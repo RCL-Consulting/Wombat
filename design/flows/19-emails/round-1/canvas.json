@@ -1,0 +1,208 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-28T09:00:00Z"
+ },
+ "title": "Wombat 19",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1200,
+   "h": 5200,
+   "title": "Spec \u00b7 round 1"
+  },
+  "f19r1-A-Invitation-600.dc.html": {
+   "x": 1400,
+   "y": 300,
+   "w": 600,
+   "h": 1150,
+   "title": "A \u00b7 Invitation \u00b7 600 px"
+  },
+  "f19r1-A-Invitation-390.dc.html": {
+   "x": 2080,
+   "y": 300,
+   "w": 390,
+   "h": 1450,
+   "title": "A \u00b7 Invitation \u00b7 390 px"
+  },
+  "f19r1-A-Invitation-text.dc.html": {
+   "x": 2550,
+   "y": 300,
+   "w": 600,
+   "h": 1000,
+   "title": "A \u00b7 Invitation \u00b7 plain text"
+  },
+  "f19r1-A-Digest-600.dc.html": {
+   "x": 3230,
+   "y": 300,
+   "w": 600,
+   "h": 1300,
+   "title": "A \u00b7 Digest \u00b7 600 px"
+  },
+  "f19r1-A-Digest-390.dc.html": {
+   "x": 3910,
+   "y": 300,
+   "w": 390,
+   "h": 1650,
+   "title": "A \u00b7 Digest \u00b7 390 px"
+  },
+  "f19r1-A-Digest-text.dc.html": {
+   "x": 4380,
+   "y": 300,
+   "w": 600,
+   "h": 1300,
+   "title": "A \u00b7 Digest \u00b7 plain text"
+  },
+  "f19r1-B-Invitation-600.dc.html": {
+   "x": 1400,
+   "y": 2370,
+   "w": 600,
+   "h": 1150,
+   "title": "B \u00b7 Invitation \u00b7 600 px"
+  },
+  "f19r1-B-Invitation-390.dc.html": {
+   "x": 2080,
+   "y": 2370,
+   "w": 390,
+   "h": 1450,
+   "title": "B \u00b7 Invitation \u00b7 390 px"
+  },
+  "f19r1-B-Invitation-text.dc.html": {
+   "x": 2550,
+   "y": 2370,
+   "w": 600,
+   "h": 1000,
+   "title": "B \u00b7 Invitation \u00b7 plain text"
+  },
+  "f19r1-B-Digest-600.dc.html": {
+   "x": 3230,
+   "y": 2370,
+   "w": 600,
+   "h": 1300,
+   "title": "B \u00b7 Digest \u00b7 600 px"
+  },
+  "f19r1-B-Digest-390.dc.html": {
+   "x": 3910,
+   "y": 2370,
+   "w": 390,
+   "h": 1650,
+   "title": "B \u00b7 Digest \u00b7 390 px"
+  },
+  "f19r1-B-Digest-text.dc.html": {
+   "x": 4380,
+   "y": 2370,
+   "w": 600,
+   "h": 1300,
+   "title": "B \u00b7 Digest \u00b7 plain text"
+  },
+  "f19r1-B-Invitation-390-nostyle.dc.html": {
+   "x": 5060,
+   "y": 2370,
+   "w": 390,
+   "h": 1450,
+   "title": "B \u00b7 Invitation \u00b7 390 px \u00b7 images off, <style> stripped"
+  },
+  "f19r1-C-Invitation-600.dc.html": {
+   "x": 1400,
+   "y": 4440,
+   "w": 600,
+   "h": 1150,
+   "title": "C \u00b7 Invitation \u00b7 600 px"
+  },
+  "f19r1-C-Invitation-390.dc.html": {
+   "x": 2080,
+   "y": 4440,
+   "w": 390,
+   "h": 1450,
+   "title": "C \u00b7 Invitation \u00b7 390 px"
+  },
+  "f19r1-C-Invitation-text.dc.html": {
+   "x": 2550,
+   "y": 4440,
+   "w": 600,
+   "h": 1000,
+   "title": "C \u00b7 Invitation \u00b7 plain text"
+  },
+  "f19r1-C-Digest-600.dc.html": {
+   "x": 3230,
+   "y": 4440,
+   "w": 600,
+   "h": 1300,
+   "title": "C \u00b7 Digest \u00b7 600 px"
+  },
+  "f19r1-C-Digest-390.dc.html": {
+   "x": 3910,
+   "y": 4440,
+   "w": 390,
+   "h": 1650,
+   "title": "C \u00b7 Digest \u00b7 390 px"
+  },
+  "f19r1-C-Digest-text.dc.html": {
+   "x": 4380,
+   "y": 4440,
+   "w": 600,
+   "h": 1300,
+   "title": "C \u00b7 Digest \u00b7 plain text"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "f19r1-A-Invitation-600.dc.html",
+  "f19r1-A-Invitation-390.dc.html",
+  "f19r1-A-Invitation-text.dc.html",
+  "f19r1-A-Digest-600.dc.html",
+  "f19r1-A-Digest-390.dc.html",
+  "f19r1-A-Digest-text.dc.html",
+  "f19r1-B-Invitation-600.dc.html",
+  "f19r1-B-Invitation-390.dc.html",
+  "f19r1-B-Invitation-text.dc.html",
+  "f19r1-B-Digest-600.dc.html",
+  "f19r1-B-Digest-390.dc.html",
+  "f19r1-B-Digest-text.dc.html",
+  "f19r1-B-Invitation-390-nostyle.dc.html",
+  "f19r1-C-Invitation-600.dc.html",
+  "f19r1-C-Invitation-390.dc.html",
+  "f19r1-C-Invitation-text.dc.html",
+  "f19r1-C-Digest-600.dc.html",
+  "f19r1-C-Digest-390.dc.html",
+  "f19r1-C-Digest-text.dc.html"
+ ],
+ "notes": {
+  "rowA": {
+   "x": 1400,
+   "y": 20,
+   "text": "A \u00b7 Letter \u2014 InvitationEmail and the weekly digest",
+   "kind": "title1",
+   "maxW": 3580
+  },
+  "rowB": {
+   "x": 1400,
+   "y": 2090,
+   "text": "B \u00b7 Card on a ground \u2014 InvitationEmail and the weekly digest",
+   "kind": "title1",
+   "maxW": 4050
+  },
+  "rowC": {
+   "x": 1400,
+   "y": 4160,
+   "text": "C \u00b7 Band and link panel \u2014 InvitationEmail and the weekly digest",
+   "kind": "title1",
+   "maxW": 3580
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Wombat",
+   "namespace": "wombat",
+   "artifact": "https://claude.ai/artifact/RsbreZ2d94q2NUNQMLch18",
+   "version": "1794474962-9c47",
+   "copiedAt": "2026-11-28T09:00:00Z"
+  }
+ ]
+}

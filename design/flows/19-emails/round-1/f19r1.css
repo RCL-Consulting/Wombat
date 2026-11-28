@@ -1,0 +1,38 @@
+/* Flow 19, round 1: the boards' own frame (caption, inbox row, text pane, spec). Never inside a mail: a mail carries its styles inline. No @font-face here: mail boards show the fallback faces, as most clients will. */
+.f19-board { box-sizing: border-box; font-family: var(--font-body, "Segoe UI", system-ui, sans-serif); color: #333333; }
+.f19-cap { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background-color: #2C3E50; color: #FFFFFF; font-size: 13px; line-height: 20px; }
+.f19-mark { height: 20px; width: auto; display: block; }
+.f19-cap-t { font-weight: 700; }
+.f19-cap-m { color: #FFFFFF; opacity: 1; margin-left: auto; text-align: right; }
+.f19-inbox { padding: 8px 12px 10px; background-color: #F1F3F5; border-bottom: 1px solid #DEE2E6; font-size: 13px; line-height: 18px; }
+.f19-inbox-l { display: flex; gap: 8px; flex-wrap: wrap; }
+.f19-from { font-weight: 700; color: #333333; }
+.f19-subj { color: #333333; }
+.f19-pre { color: #686F77; }
+.f19-mail { background-color: #FFFFFF; }
+.f19-text { padding: 20px 24px; font-family: Consolas, "Courier New", monospace; font-size: 14px; line-height: 21px; color: #333333; }
+.f19-tl { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 21px; }
+
+/* Spec board */
+.f19-spec { box-sizing: border-box; padding: 48px 56px 64px; background-color: #FFFFFF; font-family: var(--font-body, "Segoe UI", system-ui, sans-serif); color: #333333; font-size: 15px; line-height: 1.5; }
+.f19-spec h1 { font-family: var(--font-display, Georgia, serif); font-size: 36px; line-height: 1.15; margin: 0 0 6px; color: #2C3E50; font-weight: 600; }
+.f19-spec h2 { font-size: 21px; margin: 36px 0 10px; color: #2C3E50; font-weight: 700; border-top: 2px solid #2C3E50; padding-top: 12px; }
+.f19-spec h3 { font-size: 16px; margin: 18px 0 6px; font-weight: 700; color: #333333; }
+.f19-spec p { margin: 0 0 8px; }
+.f19-spec ul { margin: 0 0 8px; padding-left: 20px; }
+.f19-spec li { margin: 0 0 3px; }
+.f19-spec code { font-family: Consolas, "Courier New", monospace; font-size: 13px; background-color: #F1F3F5; padding: 0 3px; border-radius: 3px; }
+.f19-spec table { border-collapse: collapse; width: 100%; margin: 4px 0 12px; font-size: 14px; }
+.f19-spec th { text-align: left; background-color: #F1F3F5; border: 1px solid #DEE2E6; padding: 6px 8px; vertical-align: top; font-weight: 700; }
+.f19-spec td { border: 1px solid #DEE2E6; padding: 6px 8px; vertical-align: top; }
+.f19-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.f19-head img { height: 44px; width: auto; }
+.f19-sub { color: #686F77; margin: 0 0 4px; }
+.f19-tag { display: inline-block; font-size: 12px; font-weight: 700; line-height: 18px; padding: 0 6px; border-radius: 999px; border: 1px solid #2C3E50; color: #2C3E50; margin-right: 4px; }
+.f19-fail { background-color: #FFF5F5; border: 1px solid #B8322A; border-radius: 8px; padding: 12px 16px; margin: 8px 0 12px; }
+.f19-fail strong { color: #B8322A; }
+.f19-ok { background-color: #E8F5E9; border: 1px solid #1A7340; border-radius: 8px; padding: 12px 16px; margin: 8px 0 12px; }
+.f19-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.f19-col { border: 1px solid #DEE2E6; border-radius: 8px; padding: 14px 16px; }
+.f19-col h3 { margin-top: 0; }
+.f19-sw { display: inline-block; width: 14px; height: 14px; border: 1px solid #7B848D; vertical-align: -2px; margin-right: 6px; }
