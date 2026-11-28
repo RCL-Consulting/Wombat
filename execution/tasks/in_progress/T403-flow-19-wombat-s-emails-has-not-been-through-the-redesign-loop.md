@@ -129,3 +129,8 @@ T320 (built here), T311, T319, T367, T324, T325, T274, T240, D50; T400 (flow 18)
   the build); round 3's seven PROPOSED settlements kept (Outlook.com dark-mode overrides with `.w-btn`; "formative
   check-in"; M04's earlier-link sentence; "filed" on create; the STAR preheader; entrustment-only words; the appeal
   sentence only with no STAR). Next: step 6, the build plan (one Opus agent).
+- **2026-11-28, build plan** (one Opus agent, `ed80e278`: `build-lanes.md`, `build-contracts.md`): § 0 (shell, words,
+  routes, migration `T403_ExpiryNoticeStage`, five dead templates deleted, `ReviewWords`' rules to Application), lanes A
+  (activity move, Q16), B (committee, Q17–Q19), C (reminders and jobs, Q20), D (one-off and MSF mails), render sweep, W,
+  two Sonnet reviews, one fix pass: nine agents. **P1 and P2 taken as recommended** ("yes"): the full data-rights help
+  text; a create by someone other than the subject mails only the nominee. Next: § 0 on `t403`.

@@ -29,7 +29,9 @@ The operator asked "what is next?", then "do T320 together with flow 19".
 - **"Yes to both":** no round 4 (K12/C9, A9 and the nits go into the build); round 3's 7 PROPOSED kept.
 - **Build plan** (one Opus agent, `ed80e278`): § 0, lanes A (activity move, Q16), B (committee, Q18), C (reminders,
   jobs), D (one-off mails, MSF), W, two Sonnet reviews, one fix pass: nine agents.
-- **Next:** the operator's P1 (the data-rights help text) and P2 (a create by another person mails only the nominee); then § 0 on `t403`.
+- **P1 and P2 taken as recommended** ("yes"): the full help text; a create mails only the nominee. § 0 running on
+  `t403` (worktree `.claude/worktrees/t403`, one Opus agent).
+- **Next:** lanes A–D cut from § 0's commit, then the merge, the render sweep, W, two reviews, the fix pass, the squash.
 - **Pushed** 2026-11-28 up to `cb44ed64` ("yes, push"); round 1 and its assessment since are not pushed. Ask first.
 
 ## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done

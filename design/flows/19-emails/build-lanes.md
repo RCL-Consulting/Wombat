@@ -573,6 +573,9 @@ known gap it is (A6).
 
 ## For the operator
 
+**P1 and P2 decided by the operator 2026-11-28, as recommended ("yes"):** the full help text of P1; a create mails only
+the nominee (P2). Build them as settled.
+
 - **P1. The Reminder emails help text on My data rights (T320 item 4; no board draws it).** It must name only mail that
   is sent, and since this build every kind of it. Today (`MyDataRightsWords.cs:133–138`) it names three examples.
   *Recommendation:* "Stops three regular reminders: the weekly coordinator digest, the reminder of drafts left untouched
