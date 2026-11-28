@@ -23,7 +23,10 @@ The operator asked "what is next?", then "do T320 together with flow 19".
   "Wombat 19 · Round 3" https://claude.ai/artifact/WhfADqi49cHd1r4xSUfBQb (v55, round 2 as `project/r2/*.ref.html`, the
   baseline, the mark `/_blob/48e51db9c80faa9cd1c2ab685384bf03`); round 3's ask written (`77005a88`, 641 lines, ~134 boards, 7 PROPOSED).
 - **For review:** T404 proposed (the MSF report pages refuse a graduate; "file it").
-- **Next:** the operator sends round 3's ask into that canvas and says "done"; then the item-by-item check (Sonnet).
+- **Round 3 drawn** ("done"; 135 boards, `8452e64b`) and checked item by item (one Sonnet, `a63d2826`,
+  `round-3-check.md`): 66 rows, done 63, partly 3 (K12/C9 the one- and two-list sentences missing from Spec § 13; A9
+  twelve Steps rows cite R2 ids), not done 0; no regression; pixel figures not rendered.
+- **Next:** the operator decides: no round 4 (partlies into the build), and keep round 3's 7 PROPOSED; then the build.
 - **Pushed** 2026-11-28 up to `cb44ed64` ("yes, push"); round 1 and its assessment since are not pushed. Ask first.
 
 ## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done

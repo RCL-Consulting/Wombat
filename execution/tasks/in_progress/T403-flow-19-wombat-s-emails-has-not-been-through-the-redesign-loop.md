@@ -120,3 +120,8 @@ T320 (built here), T311, T319, T367, T324, T325, T274, T240, D50; T400 (flow 18)
   `/_blob/48e51db9c80faa9cd1c2ab685384bf03`). Round 3's ask (one Opus agent, `77005a88`): ~134 boards (108 redrawn, 15 new:
   A05, C06 for 5.6, C07–C08 entrustment-only, C09), 7 PROPOSED (THIS ASK). Known gap, not filed: the MSF release link
   `/msf/my-reports/{id}` refuses a graduate, like K8 (A6).
+- **2026-11-28, round 3** (135 boards on "Wombat 19 · Round 3", `8452e64b`; "done") checked item by item (one Sonnet,
+  `a63d2826`): 66 rows, done 63, partly 3 (K12 and C9: Spec § 13 lacks the one- and two-list sentences and the preheader
+  without an empty list; A9: twelve Steps rows cite R2 ids), not done 0. No regression (twins identical, eight token hexes,
+  no pronoun or title, f19r3.css = f19r2.css but comments). Nits: Spec § 6's 14 px vs 16 px link; 8 px spacers; K boards'
+  PROPOSED notes without a chip. Pixel figures not rendered. Waiting: the operator (no round 4; the PROPOSED kept).
