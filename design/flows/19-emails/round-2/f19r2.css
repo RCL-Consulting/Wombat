@@ -1,0 +1,49 @@
+/* Flow 19, round 2: canvas-only rules, each .cv-*. The board's frame, its caption bar with the mark, the chips, the
+   dark-mode inversion (R2-K), and the Spec's and Steps' tables. Never inside a mail: a mail carries its styles inline.
+   No @font-face: mail boards show the fallback faces. Every colour is a token value of app.css :root. */
+.cv-board { box-sizing: border-box; background-color: #FFFFFF; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; color: #333333; }
+.cv-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 12px; background-color: #2C3E50; color: #FFFFFF; font-size: 13px; line-height: 20px; }
+.cv-mark { height: 20px; width: auto; display: block; }
+.cv-cap-id { font-weight: 700; }
+.cv-cap-t { color: #FFFFFF; }
+.cv-chip { display: inline-block; font-size: 11px; font-weight: 700; line-height: 16px; padding: 1px 7px; border-radius: 999px; border: 1px solid #FFFFFF; color: #333333; }
+.cv-chip-ill { background-color: #FFF8E1; border-color: #9A5400; }
+.cv-chip-future { background-color: #FFF5F5; border-color: #B8322A; }
+.cv-chip-new { background-color: #F3F8FF; border-color: #2D6CDF; }
+.cv-chip-prop { background-color: #E8F5E9; border-color: #1A7340; }
+.cv-chip-data { background-color: #F1F3F5; border-color: #7B848D; }
+.cv-metabox { padding: 6px 12px 8px; background-color: #F8F9FA; border-bottom: 1px solid #DEE2E6; font-size: 12.5px; line-height: 19px; color: #333333; }
+.cv-meta { overflow-wrap: anywhere; }
+.cv-inbox { padding: 8px 12px 10px; background-color: #F1F3F5; border-bottom: 1px solid #DEE2E6; font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.cv-inbox-l { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.cv-from { font-weight: 700; color: #333333; }
+.cv-to { color: #686F77; }
+.cv-subj { color: #333333; font-weight: 600; }
+.cv-pre { color: #686F77; }
+.cv-mail { background-color: #FFFFFF; }
+.cv-text { padding: 20px 24px; font-family: Consolas, "Courier New", monospace; font-size: 14px; line-height: 21px; color: #333333; }
+.cv-tl { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 21px; }
+
+/* R2-K: a full-invert dark-mode client, drawn. The filter sits on this frame element only; the mail inside is untouched. */
+.cv-dark { filter: invert(1) hue-rotate(180deg); }
+.cv-darknote { padding: 10px 12px; background-color: #F8F9FA; border-bottom: 1px solid #DEE2E6; font-size: 12.5px; line-height: 18px; }
+.cv-darknote p { margin: 0 0 6px; }
+
+/* Spec and Steps boards */
+.cv-spec { box-sizing: border-box; padding: 44px 52px 60px; background-color: #FFFFFF; font-family: var(--font-body, "Segoe UI", system-ui, sans-serif); color: #333333; font-size: 14.5px; line-height: 1.5; }
+.cv-spec h1 { font-family: var(--font-display, Georgia, serif); font-size: 34px; line-height: 1.15; margin: 0 0 4px; color: #2C3E50; font-weight: 600; }
+.cv-spec h2 { font-size: 20px; margin: 30px 0 8px; color: #2C3E50; font-weight: 700; border-top: 2px solid #2C3E50; padding-top: 10px; }
+.cv-spec h3 { font-size: 15.5px; margin: 16px 0 4px; font-weight: 700; }
+.cv-spec p { margin: 0 0 8px; }
+.cv-spec ul { margin: 0 0 8px; padding-left: 20px; }
+.cv-spec li { margin: 0 0 2px; }
+.cv-spec code { font-family: Consolas, "Courier New", monospace; font-size: 12.5px; background-color: #F1F3F5; padding: 0 3px; border-radius: 4px; overflow-wrap: anywhere; }
+.cv-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+.cv-head img { height: 44px; width: auto; }
+.cv-sub { color: #686F77; margin: 0 0 4px; }
+.cv-ok { background-color: #E8F5E9; border: 1px solid #1A7340; border-radius: 8px; padding: 10px 14px; margin: 8px 0 12px; }
+.cv-table { border-collapse: collapse; width: 100%; margin: 4px 0 12px; font-size: 13px; line-height: 1.45; }
+.cv-table th { text-align: left; background-color: #F1F3F5; border: 1px solid #DEE2E6; padding: 5px 7px; vertical-align: top; font-weight: 700; }
+.cv-table td { border: 1px solid #DEE2E6; padding: 5px 7px; vertical-align: top; overflow-wrap: anywhere; }
+.cv-sw { display: inline-block; width: 12px; height: 12px; border: 1px solid #7B848D; vertical-align: -1px; margin-right: 4px; }
+.cv-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
