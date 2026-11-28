@@ -1,0 +1,1352 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-28T14:00:00Z"
+ },
+ "title": "Wombat 19 · Round 3",
+ "launch": {
+  "view": "canvas",
+  "page": "round-3"
+ },
+ "pages": [
+  {
+   "id": "round-3",
+   "name": "Round 3"
+  }
+ ],
+ "boards": {
+  "R3-0-check.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1200,
+   "h": 4385,
+   "title": "R3-0-check",
+   "page": "round-3"
+  },
+  "R3-0-check-2.dc.html": {
+   "x": 1280,
+   "y": 300,
+   "w": 1800,
+   "h": 7232,
+   "title": "R3-0-check-2",
+   "page": "round-3"
+  },
+  "R3-0-check-3.dc.html": {
+   "x": 3160,
+   "y": 300,
+   "w": 1800,
+   "h": 7913,
+   "title": "R3-0-check-3",
+   "page": "round-3"
+  },
+  "R3-0-spec.dc.html": {
+   "x": 5040,
+   "y": 300,
+   "w": 2400,
+   "h": 7939,
+   "title": "R3-0-spec",
+   "page": "round-3"
+  },
+  "R3-0-spec-2.dc.html": {
+   "x": 7520,
+   "y": 300,
+   "w": 2400,
+   "h": 7649,
+   "title": "R3-0-spec-2",
+   "page": "round-3"
+  },
+  "R3-0-spec-3.dc.html": {
+   "x": 10000,
+   "y": 300,
+   "w": 2400,
+   "h": 4414,
+   "title": "R3-0-spec-3",
+   "page": "round-3"
+  },
+  "R3-0-spec-4.dc.html": {
+   "x": 12480,
+   "y": 300,
+   "w": 2400,
+   "h": 7083,
+   "title": "R3-0-spec-4",
+   "page": "round-3"
+  },
+  "R3-0-spec-5.dc.html": {
+   "x": 14960,
+   "y": 300,
+   "w": 1800,
+   "h": 5885,
+   "title": "R3-0-spec-5",
+   "page": "round-3"
+  },
+  "R3-0-spec-6.dc.html": {
+   "x": 16840,
+   "y": 300,
+   "w": 1200,
+   "h": 2715,
+   "title": "R3-0-spec-6",
+   "page": "round-3"
+  },
+  "R3-0-steps.dc.html": {
+   "x": 18120,
+   "y": 300,
+   "w": 1200,
+   "h": 2238,
+   "title": "R3-0-steps",
+   "page": "round-3"
+  },
+  "R3-0-steps-2.dc.html": {
+   "x": 19400,
+   "y": 300,
+   "w": 1200,
+   "h": 1548,
+   "title": "R3-0-steps-2",
+   "page": "round-3"
+  },
+  "R3-0-steps-3.dc.html": {
+   "x": 20680,
+   "y": 300,
+   "w": 1200,
+   "h": 1446,
+   "title": "R3-0-steps-3",
+   "page": "round-3"
+  },
+  "R3-I01.dc.html": {
+   "x": 0,
+   "y": 8659,
+   "w": 600,
+   "h": 826,
+   "title": "R3-I01",
+   "page": "round-3"
+  },
+  "R3-I01-390.dc.html": {
+   "x": 680,
+   "y": 8659,
+   "w": 390,
+   "h": 983,
+   "title": "R3-I01-390",
+   "page": "round-3"
+  },
+  "R3-I02.dc.html": {
+   "x": 1310,
+   "y": 8659,
+   "w": 600,
+   "h": 795,
+   "title": "R3-I02",
+   "page": "round-3"
+  },
+  "R3-I02-390.dc.html": {
+   "x": 1990,
+   "y": 8659,
+   "w": 390,
+   "h": 926,
+   "title": "R3-I02-390",
+   "page": "round-3"
+  },
+  "R3-I03.dc.html": {
+   "x": 2620,
+   "y": 8659,
+   "w": 600,
+   "h": 873,
+   "title": "R3-I03",
+   "page": "round-3"
+  },
+  "R3-I03-390.dc.html": {
+   "x": 3300,
+   "y": 8659,
+   "w": 390,
+   "h": 1009,
+   "title": "R3-I03-390",
+   "page": "round-3"
+  },
+  "R3-D01.dc.html": {
+   "x": 0,
+   "y": 10088,
+   "w": 600,
+   "h": 753,
+   "title": "R3-D01",
+   "page": "round-3"
+  },
+  "R3-D01-390.dc.html": {
+   "x": 680,
+   "y": 10088,
+   "w": 390,
+   "h": 871,
+   "title": "R3-D01-390",
+   "page": "round-3"
+  },
+  "R3-D02.dc.html": {
+   "x": 1310,
+   "y": 10088,
+   "w": 600,
+   "h": 799,
+   "title": "R3-D02 · Illustration",
+   "page": "round-3"
+  },
+  "R3-D02-390.dc.html": {
+   "x": 1990,
+   "y": 10088,
+   "w": 390,
+   "h": 916,
+   "title": "R3-D02-390 · Illustration",
+   "page": "round-3"
+  },
+  "R3-M01.dc.html": {
+   "x": 0,
+   "y": 11424,
+   "w": 600,
+   "h": 1025,
+   "title": "R3-M01",
+   "page": "round-3"
+  },
+  "R3-M01-390.dc.html": {
+   "x": 680,
+   "y": 11424,
+   "w": 390,
+   "h": 1204,
+   "title": "R3-M01-390",
+   "page": "round-3"
+  },
+  "R3-M01-txt.dc.html": {
+   "x": 1150,
+   "y": 11424,
+   "w": 600,
+   "h": 915,
+   "title": "R3-M01-txt",
+   "page": "round-3"
+  },
+  "R3-M02.dc.html": {
+   "x": 1990,
+   "y": 11424,
+   "w": 600,
+   "h": 1065,
+   "title": "R3-M02 · Illustration",
+   "page": "round-3"
+  },
+  "R3-M02-390.dc.html": {
+   "x": 2670,
+   "y": 11424,
+   "w": 390,
+   "h": 1279,
+   "title": "R3-M02-390 · Illustration",
+   "page": "round-3"
+  },
+  "R3-M02-txt.dc.html": {
+   "x": 3140,
+   "y": 11424,
+   "w": 600,
+   "h": 978,
+   "title": "R3-M02-txt · Illustration",
+   "page": "round-3"
+  },
+  "R3-M03.dc.html": {
+   "x": 3980,
+   "y": 11424,
+   "w": 600,
+   "h": 1094,
+   "title": "R3-M03",
+   "page": "round-3"
+  },
+  "R3-M03-390.dc.html": {
+   "x": 4660,
+   "y": 11424,
+   "w": 390,
+   "h": 1273,
+   "title": "R3-M03-390",
+   "page": "round-3"
+  },
+  "R3-M03-txt.dc.html": {
+   "x": 5130,
+   "y": 11424,
+   "w": 600,
+   "h": 983,
+   "title": "R3-M03-txt",
+   "page": "round-3"
+  },
+  "R3-M04.dc.html": {
+   "x": 5970,
+   "y": 11424,
+   "w": 600,
+   "h": 1154,
+   "title": "R3-M04 · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-M04-390.dc.html": {
+   "x": 6650,
+   "y": 11424,
+   "w": 390,
+   "h": 1501,
+   "title": "R3-M04-390 · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-M04-txt.dc.html": {
+   "x": 7120,
+   "y": 11424,
+   "w": 600,
+   "h": 1063,
+   "title": "R3-M04-txt · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-M05.dc.html": {
+   "x": 7960,
+   "y": 11424,
+   "w": 600,
+   "h": 722,
+   "title": "R3-M05",
+   "page": "round-3"
+  },
+  "R3-M05-390.dc.html": {
+   "x": 8640,
+   "y": 11424,
+   "w": 390,
+   "h": 790,
+   "title": "R3-M05-390",
+   "page": "round-3"
+  },
+  "R3-N01.dc.html": {
+   "x": 0,
+   "y": 13345,
+   "w": 600,
+   "h": 924,
+   "title": "R3-N01",
+   "page": "round-3"
+  },
+  "R3-N01-390.dc.html": {
+   "x": 680,
+   "y": 13345,
+   "w": 390,
+   "h": 1033,
+   "title": "R3-N01-390",
+   "page": "round-3"
+  },
+  "R3-N01-txt.dc.html": {
+   "x": 1150,
+   "y": 13345,
+   "w": 600,
+   "h": 861,
+   "title": "R3-N01-txt",
+   "page": "round-3"
+  },
+  "R3-N02.dc.html": {
+   "x": 1990,
+   "y": 13345,
+   "w": 600,
+   "h": 1532,
+   "title": "R3-N02 · Illustration",
+   "page": "round-3"
+  },
+  "R3-N02-390.dc.html": {
+   "x": 2670,
+   "y": 13345,
+   "w": 390,
+   "h": 1648,
+   "title": "R3-N02-390 · Illustration",
+   "page": "round-3"
+  },
+  "R3-N02-txt.dc.html": {
+   "x": 3140,
+   "y": 13345,
+   "w": 600,
+   "h": 1584,
+   "title": "R3-N02-txt · Illustration",
+   "page": "round-3"
+  },
+  "R3-N03.dc.html": {
+   "x": 3980,
+   "y": 13345,
+   "w": 600,
+   "h": 904,
+   "title": "R3-N03",
+   "page": "round-3"
+  },
+  "R3-N03-390.dc.html": {
+   "x": 4660,
+   "y": 13345,
+   "w": 390,
+   "h": 1088,
+   "title": "R3-N03-390",
+   "page": "round-3"
+  },
+  "R3-N03-txt.dc.html": {
+   "x": 5130,
+   "y": 13345,
+   "w": 600,
+   "h": 816,
+   "title": "R3-N03-txt",
+   "page": "round-3"
+  },
+  "R3-N04.dc.html": {
+   "x": 5970,
+   "y": 13345,
+   "w": 600,
+   "h": 924,
+   "title": "R3-N04",
+   "page": "round-3"
+  },
+  "R3-N04-390.dc.html": {
+   "x": 6650,
+   "y": 13345,
+   "w": 390,
+   "h": 1010,
+   "title": "R3-N04-390",
+   "page": "round-3"
+  },
+  "R3-N04-txt.dc.html": {
+   "x": 7120,
+   "y": 13345,
+   "w": 600,
+   "h": 886,
+   "title": "R3-N04-txt",
+   "page": "round-3"
+  },
+  "R3-N05.dc.html": {
+   "x": 7960,
+   "y": 13345,
+   "w": 600,
+   "h": 1206,
+   "title": "R3-N05 · Illustration",
+   "page": "round-3"
+  },
+  "R3-N05-390.dc.html": {
+   "x": 8640,
+   "y": 13345,
+   "w": 390,
+   "h": 1319,
+   "title": "R3-N05-390 · Illustration",
+   "page": "round-3"
+  },
+  "R3-N05-txt.dc.html": {
+   "x": 9110,
+   "y": 13345,
+   "w": 600,
+   "h": 1176,
+   "title": "R3-N05-txt · Illustration",
+   "page": "round-3"
+  },
+  "R3-G01.dc.html": {
+   "x": 0,
+   "y": 15413,
+   "w": 600,
+   "h": 727,
+   "title": "R3-G01",
+   "page": "round-3"
+  },
+  "R3-G01-390.dc.html": {
+   "x": 680,
+   "y": 15413,
+   "w": 390,
+   "h": 828,
+   "title": "R3-G01-390",
+   "page": "round-3"
+  },
+  "R3-G01-txt.dc.html": {
+   "x": 1150,
+   "y": 15413,
+   "w": 600,
+   "h": 688,
+   "title": "R3-G01-txt",
+   "page": "round-3"
+  },
+  "R3-G02.dc.html": {
+   "x": 1990,
+   "y": 15413,
+   "w": 600,
+   "h": 1480,
+   "title": "R3-G02 · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-G02-390.dc.html": {
+   "x": 2670,
+   "y": 15413,
+   "w": 390,
+   "h": 1692,
+   "title": "R3-G02-390 · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-G02-txt.dc.html": {
+   "x": 3140,
+   "y": 15413,
+   "w": 600,
+   "h": 1422,
+   "title": "R3-G02-txt · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-G03.dc.html": {
+   "x": 3980,
+   "y": 15413,
+   "w": 600,
+   "h": 2005,
+   "title": "R3-G03 · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-G03-390.dc.html": {
+   "x": 4660,
+   "y": 15413,
+   "w": 390,
+   "h": 2238,
+   "title": "R3-G03-390 · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-G03-txt.dc.html": {
+   "x": 5130,
+   "y": 15413,
+   "w": 600,
+   "h": 1826,
+   "title": "R3-G03-txt · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-S01.dc.html": {
+   "x": 0,
+   "y": 18071,
+   "w": 600,
+   "h": 880,
+   "title": "R3-S01",
+   "page": "round-3"
+  },
+  "R3-S01-390.dc.html": {
+   "x": 680,
+   "y": 18071,
+   "w": 390,
+   "h": 981,
+   "title": "R3-S01-390",
+   "page": "round-3"
+  },
+  "R3-S02.dc.html": {
+   "x": 1310,
+   "y": 18071,
+   "w": 600,
+   "h": 799,
+   "title": "R3-S02",
+   "page": "round-3"
+  },
+  "R3-S02-390.dc.html": {
+   "x": 1990,
+   "y": 18071,
+   "w": 390,
+   "h": 871,
+   "title": "R3-S02-390",
+   "page": "round-3"
+  },
+  "R3-S03.dc.html": {
+   "x": 2620,
+   "y": 18071,
+   "w": 600,
+   "h": 861,
+   "title": "R3-S03 · Illustration",
+   "page": "round-3"
+  },
+  "R3-S03-390.dc.html": {
+   "x": 3300,
+   "y": 18071,
+   "w": 390,
+   "h": 1053,
+   "title": "R3-S03-390 · Illustration",
+   "page": "round-3"
+  },
+  "R3-S03-txt.dc.html": {
+   "x": 3770,
+   "y": 18071,
+   "w": 600,
+   "h": 702,
+   "title": "R3-S03-txt · Illustration",
+   "page": "round-3"
+  },
+  "R3-S04.dc.html": {
+   "x": 4610,
+   "y": 18071,
+   "w": 600,
+   "h": 799,
+   "title": "R3-S04 · Illustration",
+   "page": "round-3"
+  },
+  "R3-S04-390.dc.html": {
+   "x": 5290,
+   "y": 18071,
+   "w": 390,
+   "h": 971,
+   "title": "R3-S04-390 · Illustration",
+   "page": "round-3"
+  },
+  "R3-S04-txt.dc.html": {
+   "x": 5760,
+   "y": 18071,
+   "w": 600,
+   "h": 641,
+   "title": "R3-S04-txt · Illustration",
+   "page": "round-3"
+  },
+  "R3-S05.dc.html": {
+   "x": 6600,
+   "y": 18071,
+   "w": 600,
+   "h": 820,
+   "title": "R3-S05 · Illustration",
+   "page": "round-3"
+  },
+  "R3-S05-390.dc.html": {
+   "x": 7280,
+   "y": 18071,
+   "w": 390,
+   "h": 915,
+   "title": "R3-S05-390 · Illustration",
+   "page": "round-3"
+  },
+  "R3-R01.dc.html": {
+   "x": 0,
+   "y": 19544,
+   "w": 600,
+   "h": 696,
+   "title": "R3-R01",
+   "page": "round-3"
+  },
+  "R3-R01-390.dc.html": {
+   "x": 680,
+   "y": 19544,
+   "w": 390,
+   "h": 784,
+   "title": "R3-R01-390",
+   "page": "round-3"
+  },
+  "R3-R02.dc.html": {
+   "x": 1310,
+   "y": 19544,
+   "w": 600,
+   "h": 696,
+   "title": "R3-R02",
+   "page": "round-3"
+  },
+  "R3-R02-390.dc.html": {
+   "x": 1990,
+   "y": 19544,
+   "w": 390,
+   "h": 817,
+   "title": "R3-R02-390",
+   "page": "round-3"
+  },
+  "R3-R03.dc.html": {
+   "x": 2620,
+   "y": 19544,
+   "w": 600,
+   "h": 722,
+   "title": "R3-R03",
+   "page": "round-3"
+  },
+  "R3-R03-390.dc.html": {
+   "x": 3300,
+   "y": 19544,
+   "w": 390,
+   "h": 823,
+   "title": "R3-R03-390",
+   "page": "round-3"
+  },
+  "R3-R04.dc.html": {
+   "x": 3930,
+   "y": 19544,
+   "w": 600,
+   "h": 696,
+   "title": "R3-R04",
+   "page": "round-3"
+  },
+  "R3-R04-390.dc.html": {
+   "x": 4610,
+   "y": 19544,
+   "w": 390,
+   "h": 817,
+   "title": "R3-R04-390",
+   "page": "round-3"
+  },
+  "R3-R05.dc.html": {
+   "x": 5240,
+   "y": 19544,
+   "w": 600,
+   "h": 668,
+   "title": "R3-R05",
+   "page": "round-3"
+  },
+  "R3-R05-390.dc.html": {
+   "x": 5920,
+   "y": 19544,
+   "w": 390,
+   "h": 771,
+   "title": "R3-R05-390",
+   "page": "round-3"
+  },
+  "R3-R05-txt.dc.html": {
+   "x": 6390,
+   "y": 19544,
+   "w": 600,
+   "h": 573,
+   "title": "R3-R05-txt",
+   "page": "round-3"
+  },
+  "R3-A01.dc.html": {
+   "x": 0,
+   "y": 20787,
+   "w": 600,
+   "h": 851,
+   "title": "R3-A01",
+   "page": "round-3"
+  },
+  "R3-A01-390.dc.html": {
+   "x": 680,
+   "y": 20787,
+   "w": 390,
+   "h": 973,
+   "title": "R3-A01-390",
+   "page": "round-3"
+  },
+  "R3-A01-txt.dc.html": {
+   "x": 1150,
+   "y": 20787,
+   "w": 600,
+   "h": 754,
+   "title": "R3-A01-txt",
+   "page": "round-3"
+  },
+  "R3-A02.dc.html": {
+   "x": 1990,
+   "y": 20787,
+   "w": 600,
+   "h": 799,
+   "title": "R3-A02",
+   "page": "round-3"
+  },
+  "R3-A02-390.dc.html": {
+   "x": 2670,
+   "y": 20787,
+   "w": 390,
+   "h": 948,
+   "title": "R3-A02-390",
+   "page": "round-3"
+  },
+  "R3-A02-txt.dc.html": {
+   "x": 3140,
+   "y": 20787,
+   "w": 600,
+   "h": 665,
+   "title": "R3-A02-txt",
+   "page": "round-3"
+  },
+  "R3-A03.dc.html": {
+   "x": 3980,
+   "y": 20787,
+   "w": 600,
+   "h": 794,
+   "title": "R3-A03",
+   "page": "round-3"
+  },
+  "R3-A03-390.dc.html": {
+   "x": 4660,
+   "y": 20787,
+   "w": 390,
+   "h": 948,
+   "title": "R3-A03-390",
+   "page": "round-3"
+  },
+  "R3-A04.dc.html": {
+   "x": 5290,
+   "y": 20787,
+   "w": 600,
+   "h": 863,
+   "title": "R3-A04",
+   "page": "round-3"
+  },
+  "R3-A04-390.dc.html": {
+   "x": 5970,
+   "y": 20787,
+   "w": 390,
+   "h": 992,
+   "title": "R3-A04-390",
+   "page": "round-3"
+  },
+  "R3-A05.dc.html": {
+   "x": 6600,
+   "y": 20787,
+   "w": 600,
+   "h": 913,
+   "title": "R3-A05 · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-A05-390.dc.html": {
+   "x": 7280,
+   "y": 20787,
+   "w": 390,
+   "h": 1070,
+   "title": "R3-A05-390 · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-A05-txt.dc.html": {
+   "x": 7750,
+   "y": 20787,
+   "w": 600,
+   "h": 821,
+   "title": "R3-A05-txt · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-C01.dc.html": {
+   "x": 0,
+   "y": 22277,
+   "w": 600,
+   "h": 886,
+   "title": "R3-C01",
+   "page": "round-3"
+  },
+  "R3-C01-390.dc.html": {
+   "x": 680,
+   "y": 22277,
+   "w": 390,
+   "h": 1062,
+   "title": "R3-C01-390",
+   "page": "round-3"
+  },
+  "R3-C02.dc.html": {
+   "x": 1310,
+   "y": 22277,
+   "w": 600,
+   "h": 789,
+   "title": "R3-C02 · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-C02-390.dc.html": {
+   "x": 1990,
+   "y": 22277,
+   "w": 390,
+   "h": 939,
+   "title": "R3-C02-390 · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-C03.dc.html": {
+   "x": 2620,
+   "y": 22277,
+   "w": 600,
+   "h": 789,
+   "title": "R3-C03",
+   "page": "round-3"
+  },
+  "R3-C03-390.dc.html": {
+   "x": 3300,
+   "y": 22277,
+   "w": 390,
+   "h": 1010,
+   "title": "R3-C03-390",
+   "page": "round-3"
+  },
+  "R3-C03-txt.dc.html": {
+   "x": 3770,
+   "y": 22277,
+   "w": 600,
+   "h": 706,
+   "title": "R3-C03-txt",
+   "page": "round-3"
+  },
+  "R3-C04.dc.html": {
+   "x": 4610,
+   "y": 22277,
+   "w": 600,
+   "h": 722,
+   "title": "R3-C04",
+   "page": "round-3"
+  },
+  "R3-C04-390.dc.html": {
+   "x": 5290,
+   "y": 22277,
+   "w": 390,
+   "h": 822,
+   "title": "R3-C04-390",
+   "page": "round-3"
+  },
+  "R3-C05.dc.html": {
+   "x": 5920,
+   "y": 22277,
+   "w": 600,
+   "h": 742,
+   "title": "R3-C05 · Illustration",
+   "page": "round-3"
+  },
+  "R3-C05-390.dc.html": {
+   "x": 6600,
+   "y": 22277,
+   "w": 390,
+   "h": 816,
+   "title": "R3-C05-390 · Illustration",
+   "page": "round-3"
+  },
+  "R3-C06.dc.html": {
+   "x": 7230,
+   "y": 22277,
+   "w": 600,
+   "h": 1345,
+   "title": "R3-C06 · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-C06-390.dc.html": {
+   "x": 7910,
+   "y": 22277,
+   "w": 390,
+   "h": 1867,
+   "title": "R3-C06-390 · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-C06-txt.dc.html": {
+   "x": 8380,
+   "y": 22277,
+   "w": 600,
+   "h": 1231,
+   "title": "R3-C06-txt · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-C07.dc.html": {
+   "x": 9220,
+   "y": 22277,
+   "w": 600,
+   "h": 915,
+   "title": "R3-C07 · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-C07-390.dc.html": {
+   "x": 9900,
+   "y": 22277,
+   "w": 390,
+   "h": 1104,
+   "title": "R3-C07-390 · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-C07-txt.dc.html": {
+   "x": 10370,
+   "y": 22277,
+   "w": 600,
+   "h": 800,
+   "title": "R3-C07-txt · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-C08.dc.html": {
+   "x": 11210,
+   "y": 22277,
+   "w": 600,
+   "h": 783,
+   "title": "R3-C08 · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-C08-390.dc.html": {
+   "x": 11890,
+   "y": 22277,
+   "w": 390,
+   "h": 878,
+   "title": "R3-C08-390 · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-C08-txt.dc.html": {
+   "x": 12360,
+   "y": 22277,
+   "w": 600,
+   "h": 664,
+   "title": "R3-C08-txt · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-C09.dc.html": {
+   "x": 13200,
+   "y": 22277,
+   "w": 600,
+   "h": 830,
+   "title": "R3-C09 · Illustration",
+   "page": "round-3"
+  },
+  "R3-C09-390.dc.html": {
+   "x": 13880,
+   "y": 22277,
+   "w": 390,
+   "h": 1046,
+   "title": "R3-C09-390 · Illustration",
+   "page": "round-3"
+  },
+  "R3-C09-txt.dc.html": {
+   "x": 14350,
+   "y": 22277,
+   "w": 600,
+   "h": 725,
+   "title": "R3-C09-txt · Illustration",
+   "page": "round-3"
+  },
+  "R3-P01.dc.html": {
+   "x": 0,
+   "y": 24564,
+   "w": 600,
+   "h": 860,
+   "title": "R3-P01 · Illustration · FUTURE",
+   "page": "round-3"
+  },
+  "R3-P01-390.dc.html": {
+   "x": 680,
+   "y": 24564,
+   "w": 390,
+   "h": 1003,
+   "title": "R3-P01-390 · Illustration · FUTURE",
+   "page": "round-3"
+  },
+  "R3-X01.dc.html": {
+   "x": 0,
+   "y": 25987,
+   "w": 600,
+   "h": 929,
+   "title": "R3-X01 · Illustration",
+   "page": "round-3"
+  },
+  "R3-X01-390.dc.html": {
+   "x": 680,
+   "y": 25987,
+   "w": 390,
+   "h": 1107,
+   "title": "R3-X01-390 · Illustration",
+   "page": "round-3"
+  },
+  "R3-X02.dc.html": {
+   "x": 1310,
+   "y": 25987,
+   "w": 600,
+   "h": 1241,
+   "title": "R3-X02 · Illustration",
+   "page": "round-3"
+  },
+  "R3-X02-390.dc.html": {
+   "x": 1990,
+   "y": 25987,
+   "w": 390,
+   "h": 1403,
+   "title": "R3-X02-390 · Illustration",
+   "page": "round-3"
+  },
+  "R3-X03.dc.html": {
+   "x": 2620,
+   "y": 25987,
+   "w": 390,
+   "h": 1746,
+   "title": "R3-X03 · <style> removed · Illustration · PROPOSED",
+   "page": "round-3"
+  },
+  "R3-X04.dc.html": {
+   "x": 3250,
+   "y": 25987,
+   "w": 390,
+   "h": 1073,
+   "title": "R3-X04 · <style> removed · Illustration",
+   "page": "round-3"
+  },
+  "R3-K01.dc.html": {
+   "x": 0,
+   "y": 28153,
+   "w": 390,
+   "h": 1730,
+   "title": "R3-K01 · dark · R3-I01",
+   "page": "round-3"
+  },
+  "R3-K02.dc.html": {
+   "x": 630,
+   "y": 28153,
+   "w": 390,
+   "h": 1618,
+   "title": "R3-K02 · dark · R3-D01",
+   "page": "round-3"
+  },
+  "R3-K03.dc.html": {
+   "x": 1260,
+   "y": 28153,
+   "w": 390,
+   "h": 1831,
+   "title": "R3-K03 · dark · R3-C01",
+   "page": "round-3"
+  },
+  "R3-K04.dc.html": {
+   "x": 1890,
+   "y": 28153,
+   "w": 390,
+   "h": 2467,
+   "title": "R3-K04 · dark · R3-G02 · Illustration",
+   "page": "round-3"
+  },
+  "R3-K05.dc.html": {
+   "x": 2520,
+   "y": 28153,
+   "w": 390,
+   "h": 1830,
+   "title": "R3-K05 · dark · R3-N01",
+   "page": "round-3"
+  },
+  "R3-K06.dc.html": {
+   "x": 3150,
+   "y": 28153,
+   "w": 390,
+   "h": 1568,
+   "title": "R3-K06 · dark · R3-R05",
+   "page": "round-3"
+  },
+  "R3-K07.dc.html": {
+   "x": 3780,
+   "y": 28153,
+   "w": 390,
+   "h": 1724,
+   "title": "R3-K07 · dark · R3-A03",
+   "page": "round-3"
+  },
+  "R3-K08.dc.html": {
+   "x": 4410,
+   "y": 28153,
+   "w": 390,
+   "h": 1980,
+   "title": "R3-K08 · dark · R3-M01",
+   "page": "round-3"
+  }
+ },
+ "order": [
+  "R3-0-check.dc.html",
+  "R3-0-check-2.dc.html",
+  "R3-0-check-3.dc.html",
+  "R3-0-spec.dc.html",
+  "R3-0-spec-2.dc.html",
+  "R3-0-spec-3.dc.html",
+  "R3-0-spec-4.dc.html",
+  "R3-0-spec-5.dc.html",
+  "R3-0-spec-6.dc.html",
+  "R3-0-steps.dc.html",
+  "R3-0-steps-2.dc.html",
+  "R3-0-steps-3.dc.html",
+  "R3-I01.dc.html",
+  "R3-I01-390.dc.html",
+  "R3-I02.dc.html",
+  "R3-I02-390.dc.html",
+  "R3-I03.dc.html",
+  "R3-I03-390.dc.html",
+  "R3-D01.dc.html",
+  "R3-D01-390.dc.html",
+  "R3-D02.dc.html",
+  "R3-D02-390.dc.html",
+  "R3-M01.dc.html",
+  "R3-M01-390.dc.html",
+  "R3-M01-txt.dc.html",
+  "R3-M02.dc.html",
+  "R3-M02-390.dc.html",
+  "R3-M02-txt.dc.html",
+  "R3-M03.dc.html",
+  "R3-M03-390.dc.html",
+  "R3-M03-txt.dc.html",
+  "R3-M04.dc.html",
+  "R3-M04-390.dc.html",
+  "R3-M04-txt.dc.html",
+  "R3-M05.dc.html",
+  "R3-M05-390.dc.html",
+  "R3-N01.dc.html",
+  "R3-N01-390.dc.html",
+  "R3-N01-txt.dc.html",
+  "R3-N02.dc.html",
+  "R3-N02-390.dc.html",
+  "R3-N02-txt.dc.html",
+  "R3-N03.dc.html",
+  "R3-N03-390.dc.html",
+  "R3-N03-txt.dc.html",
+  "R3-N04.dc.html",
+  "R3-N04-390.dc.html",
+  "R3-N04-txt.dc.html",
+  "R3-N05.dc.html",
+  "R3-N05-390.dc.html",
+  "R3-N05-txt.dc.html",
+  "R3-G01.dc.html",
+  "R3-G01-390.dc.html",
+  "R3-G01-txt.dc.html",
+  "R3-G02.dc.html",
+  "R3-G02-390.dc.html",
+  "R3-G02-txt.dc.html",
+  "R3-G03.dc.html",
+  "R3-G03-390.dc.html",
+  "R3-G03-txt.dc.html",
+  "R3-S01.dc.html",
+  "R3-S01-390.dc.html",
+  "R3-S02.dc.html",
+  "R3-S02-390.dc.html",
+  "R3-S03.dc.html",
+  "R3-S03-390.dc.html",
+  "R3-S03-txt.dc.html",
+  "R3-S04.dc.html",
+  "R3-S04-390.dc.html",
+  "R3-S04-txt.dc.html",
+  "R3-S05.dc.html",
+  "R3-S05-390.dc.html",
+  "R3-R01.dc.html",
+  "R3-R01-390.dc.html",
+  "R3-R02.dc.html",
+  "R3-R02-390.dc.html",
+  "R3-R03.dc.html",
+  "R3-R03-390.dc.html",
+  "R3-R04.dc.html",
+  "R3-R04-390.dc.html",
+  "R3-R05.dc.html",
+  "R3-R05-390.dc.html",
+  "R3-R05-txt.dc.html",
+  "R3-A01.dc.html",
+  "R3-A01-390.dc.html",
+  "R3-A01-txt.dc.html",
+  "R3-A02.dc.html",
+  "R3-A02-390.dc.html",
+  "R3-A02-txt.dc.html",
+  "R3-A03.dc.html",
+  "R3-A03-390.dc.html",
+  "R3-A04.dc.html",
+  "R3-A04-390.dc.html",
+  "R3-A05.dc.html",
+  "R3-A05-390.dc.html",
+  "R3-A05-txt.dc.html",
+  "R3-C01.dc.html",
+  "R3-C01-390.dc.html",
+  "R3-C02.dc.html",
+  "R3-C02-390.dc.html",
+  "R3-C03.dc.html",
+  "R3-C03-390.dc.html",
+  "R3-C03-txt.dc.html",
+  "R3-C04.dc.html",
+  "R3-C04-390.dc.html",
+  "R3-C05.dc.html",
+  "R3-C05-390.dc.html",
+  "R3-C06.dc.html",
+  "R3-C06-390.dc.html",
+  "R3-C06-txt.dc.html",
+  "R3-C07.dc.html",
+  "R3-C07-390.dc.html",
+  "R3-C07-txt.dc.html",
+  "R3-C08.dc.html",
+  "R3-C08-390.dc.html",
+  "R3-C08-txt.dc.html",
+  "R3-C09.dc.html",
+  "R3-C09-390.dc.html",
+  "R3-C09-txt.dc.html",
+  "R3-P01.dc.html",
+  "R3-P01-390.dc.html",
+  "R3-X01.dc.html",
+  "R3-X01-390.dc.html",
+  "R3-X02.dc.html",
+  "R3-X02-390.dc.html",
+  "R3-X03.dc.html",
+  "R3-X04.dc.html",
+  "R3-K01.dc.html",
+  "R3-K02.dc.html",
+  "R3-K03.dc.html",
+  "R3-K04.dc.html",
+  "R3-K05.dc.html",
+  "R3-K06.dc.html",
+  "R3-K07.dc.html",
+  "R3-K08.dc.html"
+ ],
+ "notes": {
+  "r3spec": {
+   "x": 0,
+   "y": 20,
+   "text": "Round 3 · Check, Spec and Steps",
+   "kind": "title1",
+   "maxW": 21880,
+   "page": "round-3"
+  },
+  "r3I": {
+   "x": 0,
+   "y": 8379,
+   "text": "R3-I · Invitations",
+   "kind": "title1",
+   "maxW": 3690,
+   "page": "round-3"
+  },
+  "r3D": {
+   "x": 0,
+   "y": 9808,
+   "text": "R3-D · Admission",
+   "kind": "title1",
+   "maxW": 2380,
+   "page": "round-3"
+  },
+  "r3M": {
+   "x": 0,
+   "y": 11144,
+   "text": "R3-M · MSF",
+   "kind": "title1",
+   "maxW": 9030,
+   "page": "round-3"
+  },
+  "r3N": {
+   "x": 0,
+   "y": 13065,
+   "text": "R3-N · Nudges, the reminder and drafts",
+   "kind": "title1",
+   "maxW": 9710,
+   "page": "round-3"
+  },
+  "r3G": {
+   "x": 0,
+   "y": 15133,
+   "text": "R3-G · The weekly digest",
+   "kind": "title1",
+   "maxW": 5730,
+   "page": "round-3"
+  },
+  "r3S": {
+   "x": 0,
+   "y": 17791,
+   "text": "R3-S · Graduation and STARs",
+   "kind": "title1",
+   "maxW": 7670,
+   "page": "round-3"
+  },
+  "r3R": {
+   "x": 0,
+   "y": 19264,
+   "text": "R3-R · Data rights",
+   "kind": "title1",
+   "maxW": 6990,
+   "page": "round-3"
+  },
+  "r3A": {
+   "x": 0,
+   "y": 20507,
+   "text": "R3-A · Activity moves",
+   "kind": "title1",
+   "maxW": 8350,
+   "page": "round-3"
+  },
+  "r3C": {
+   "x": 0,
+   "y": 21997,
+   "text": "R3-C · Committee",
+   "kind": "title1",
+   "maxW": 14950,
+   "page": "round-3"
+  },
+  "r3P": {
+   "x": 0,
+   "y": 24284,
+   "text": "R3-P · Password reset (FUTURE)",
+   "kind": "title1",
+   "maxW": 1070,
+   "page": "round-3"
+  },
+  "r3X": {
+   "x": 0,
+   "y": 25707,
+   "text": "R3-X · Edge states",
+   "kind": "title1",
+   "maxW": 3640,
+   "page": "round-3"
+  },
+  "r3K": {
+   "x": 0,
+   "y": 27873,
+   "text": "R3-K · Dark mode",
+   "kind": "title1",
+   "maxW": 4800,
+   "page": "round-3"
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Wombat",
+   "namespace": "wombat",
+   "artifact": "https://claude.ai/artifact/RsbreZ2d94q2NUNQMLch18",
+   "version": "1794474962-9c47",
+   "copiedAt": "2026-11-28T14:00:00Z"
+  }
+ ]
+}
