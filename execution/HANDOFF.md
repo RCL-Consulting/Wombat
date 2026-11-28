@@ -21,7 +21,7 @@ The operator asked "what is next?", then "do T320 together with flow 19".
   `design/flows/19-emails/round-2-review.md`: M1–M2 (the reminder sender's role; a draft's date and EPA), S1–S19, Q16–Q20.
 - **Q16–Q20 and T1–T19 taken as recommended** ("yes"); Q16 and Q17 refine D58 (EPA-PROGRAMME § 3). Round 3's canvas
   "Wombat 19 · Round 3" https://claude.ai/artifact/WhfADqi49cHd1r4xSUfBQb (v55, round 2 as `project/r2/*.ref.html`, the
-  baseline, the mark `/_blob/48e51db9c80faa9cd1c2ab685384bf03`); round 3's ask being written (one Opus agent).
+  baseline, the mark `/_blob/48e51db9c80faa9cd1c2ab685384bf03`); round 3's ask written (`77005a88`, 641 lines, ~134 boards, 7 PROPOSED).
 - **Next:** the operator sends round 3's ask into that canvas and says "done"; then the item-by-item check (Sonnet).
 - **Pushed** 2026-11-28 up to `cb44ed64` ("yes, push"); round 1 and its assessment since are not pushed. Ask first.
 

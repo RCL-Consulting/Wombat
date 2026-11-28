@@ -113,3 +113,10 @@ T320 (built here), T311, T319, T367, T324, T325, T274, T240, D50; T400 (flow 18)
   illustrative digest's dates, 3.11/3.15's notes, the appeal body's label, the campaign's opener. Noted: the expiry
   boards are illustrations (PAED-010 superseded at 5.6); a subject's cancel of a Requested activity mails nobody, the
   assessor included (D58 as written). Waiting: the operator sends it.
+- **2026-11-28, round 2 reviewed** (three Sonnet agents; `8dd104d3`, `round-2-review.md`): M1 the reminder sender's role
+  (`WaitingRoles`), M2 a draft's date and EPA (`ObservedOnSource`, `EpaId`); S1–S19; Q16–Q20. **Q16–Q20 and T1–T19 taken
+  as recommended** ("yes"; Q16, Q17 refine D58; `dbf74931`). Round 3's canvas "Wombat 19 · Round 3"
+  https://claude.ai/artifact/WhfADqi49cHd1r4xSUfBQb (v55, R2 as `project/r2/*.ref.html`, baseline, mark
+  `/_blob/48e51db9c80faa9cd1c2ab685384bf03`). Round 3's ask (one Opus agent, `77005a88`): ~134 boards (108 redrawn, 15 new:
+  A05, C06 for 5.6, C07–C08 entrustment-only, C09), 7 PROPOSED (THIS ASK). Known gap, not filed: the MSF release link
+  `/msf/my-reports/{id}` refuses a graduate, like K8 (A6).
