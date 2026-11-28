@@ -1,0 +1,641 @@
+ROUND 3: the one correction round on round 2 as drawn (the 38 messages at 600, 390 and as text, the edge boards X01 to
+X04, the dark-mode boards K01 to K08). THIS ROUND DRAWS ABOUT 134 BOARDS: 108 redrawn (every message at 600 and 390,
+76; the 18 text twins whose words change; the 8 K boards; the 6 X boards), 15 new (five new messages, each at 600, 390
+and as text), and about 11 check, Spec and Steps boards. The canvas "Wombat 19" already holds round 1's 20 boards,
+round 2's 135 and the 44 captures, past a canvas's ceiling of about 200 (flow 16's round 3 was refused on a canvas
+past it), so ROUND 3 IS DRAWN ON A NEW CANVAS, "Wombat 19 · Round 3"
+(https://claude.ai/artifact/WhfADqi49cHd1r4xSUfBQb), on a page "Round 3", every board named R3-… after its R2 name
+(R3-N03-390 for R2-N03-390, R3-C03-txt for R2-C03-txt). Round 2's boards are NOT on this canvas as boards: they are
+copied into this canvas's project as reference files, project/r2/R2-….ref.html (a .ref.html, so it does not show as a
+board), with project/r2/f19r2.css. Draw each R3 board FRESH from the R2 file of the same id (R3-G02 from
+project/r2/R2-G02.ref.html, R3-K04 from project/r2/R2-K04.ref.html), carrying everything no item below changes exactly
+as that file has it, markup and words. Read the R2 files; never link or embed them. A new board starts from the R2 file
+its item names. Redraw ONLY the boards listed under BOARDS ROUND 3 DRAWS; then the new boards listed there; then the
+check, Spec and Steps boards WHOLE. R2 boards not listed stand where they are, on "Wombat 19": the reviews found them
+right, and the Spec says which they are. Change what the items say; draw nothing they do not ask for.
+The design system is Wombat version 55 (1794474962-9c47, namespace wombat), installed at project/ds/wombat/
+(tokens.css, components/bundle.css, its fonts): keep these files in the project so the saved round renders. As in round
+2, a board that shows a MAIL links no design-system file (a mail has no stylesheet); the Spec, Steps and check boards
+may link ds/wombat/tokens.css, then f19r3.css. The brand mark is at /_blob/48e51db9c80faa9cd1c2ab685384bf03 (this
+canvas's own copy): use it in the boards' caption bars and the Spec's head only, NEVER inside a mail, never a drawn
+disc, and never round 2's /_blob/6cba61edbc803b05a36f87f3e67aadc3. Every person, address, date, time, id and word
+stays as round 2 drew it unless an item below changes it: three reviews checked them against the code, the runbook and
+the T400 replay and found them true. Use FIXTURES only and invent nothing; where a value is not given, write a bracket
+‹…›. Never draw on one board two states that cannot hold at once. No gendered pronoun anywhere, the canvas notes
+included: the name, "the", "they" or "their". Words marked NEW are this message's own: draw them as given and list them
+on the Spec beside the words they replace. Choices marked PROPOSED (THIS ASK) are this message's settlement of a review
+finding that the operator has not yet seen: draw them, chip the board that shows one (.cv-chip-prop, "PROPOSED"), and
+list them on the Spec under that heading. The Illustration chip follows ONE rule (A2).
+
+THE MAIL RULES, unchanged from round 2 (§ THE SHELL and § CONSTRAINTS of its ask; restated so no board drifts): layout
+  in tables (role="presentation"), inline styles on every element of the mail, no image, no web font, no script, no
+  CSS variable, flex or grid inside a mail, app.css token hexes only, each a six-digit hex; ISO dates; every
+  "HH:mm SAST" and every ISO date in a span with white-space:nowrap; no free text (no note, reason, rationale,
+  condition or form answer); no title (Dr, Prof, Mr, Sister) in a mail; one action at most; a plain-text twin that
+  says everything the HTML says, in its order, starting with the h1, "--" with no trailing space before the footer.
+
+THE ITEM IDS. Each item carries the id its review gave it, so a checker can tie it back: M1 and M2 the merged
+must-fixes (round-2-review.md; M1 = code K1, M2 = code K2); K3–K16 the code review's shoulds and K17–K27 its nits
+(round-2-review-code.md); C1–C7 the cast review's shoulds and C8–C11 its nits (round-2-review-cast.md); the design-system
+review's shoulds and nits are written dsS1–dsS5 and dsN1–dsN8 (round-2-review-ds.md), never a bare S or N; Q16–Q20 and
+T1–T19 the operator's decisions; A1–A9 this message's own housekeeping. The merged review's S-numbers are named only in
+this table, so a checker can read both files:
+  merged S1 = K3; S2 = K5; S3 = K9; S4 = K10 and K24; S5 = K11; S6 = K12 and C9; S7 = K13; S8 = K15 and C4; S9 = K16;
+  S10 = C1; S11 = C2; S12 = C3; S13 = C5 and C6; S14 = dsS1; S15 = dsS2; S16 = dsS3; S17 = dsS4; S18 = dsS5;
+  S19 = K21 and K22. The merged Q16 = K4; Q17 = K7 (with C11); Q18 = K8; Q19 = C5's 5.6, K6 and K27; Q20 = K14 and C7.
+  So K4, K6, K7, K8, K14, K27, C7 and C11 are done by their Q, and the check board marks each "done by Q‹n›".
+Where this message names a stylesheet row it writes "f19r3.css K12", never a bare K-number (code K12 is a finding).
+
+THE STYLESHEET. Round 2 saved f19r2.css as a project file, rightly. Round 3 has ONE stylesheet, f19r3.css, a PROJECT
+  FILE at project/f19r3.css (write it as a file of the project, NOT as an asset, so the saved round holds it):
+  f19r2.css copied whole from project/r2/f19r2.css, every rule kept as it is, changed only in its header comment
+  ("Flow 19, round 3"). No item asks for a new canvas rule: the PROPOSED chip is round 2's .cv-chip-prop, the dark frame
+  is .cv-dark, the notes are .cv-metabox and .cv-darknote. Every mail board's head links f19r3.css alone (no
+  ds/wombat/ file, no /_blob/ stylesheet); the Spec, Steps and check boards link ds/wombat/tokens.css, then f19r3.css.
+  The frame's .cv-* classes never reach inside a mail's outer table. If the canvas has to change a rule to make a board
+  render, change the file, say so on the Spec, and quote the changed rule. The Spec's § 19 lists every f19r3.css rule
+  as a K row (f19r3.css K1, K2, …), each beside its selector, as round 2's § 19 did.
+
+THE SHELL IN ROUND 3. Five items change the shell's markup, and so every mail board this round draws (600, 390, K, X).
+  Draw them once in the shell and the same on every mail; the Spec's § 8 restates the shell with them:
+  - dsS2: every hairline cell is "border-top:1px solid #DEE2E6;height:1px;line-height:1px;font-size:1px;
+    mso-line-height-rule:exactly" (font-size 1px, not 0), and every spacer cell is "height:Hpx;line-height:Hpx;
+    font-size:Hpx;mso-line-height-rule:exactly" for its height H (16, 24 or 12), holding &nbsp; as now.
+  - dsN1: the <style> block loses "a:hover{color:#0B5CAB}". It keeps body{margin:0;background-color:#FFFFFF},
+    a{color:#0B5CAB} and the 480 px media query as round 2 wrote them.
+  - dsN3: the head gains <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">, after
+    the two color-scheme metas.
+  - dsS3, PROPOSED (THIS ASK): the <style> block gains Outlook.com's dark-mode overrides, which give back the light
+    colours Outlook.com changed, as T14's color-scheme meta asks of every client: "[data-ogsb] .w-bg{background-color:
+    #FFFFFF !important}", "[data-ogsc] .w-t{color:#333333 !important}", "[data-ogsc] .w-m{color:#686F77 !important}",
+    "[data-ogsc] .w-a{color:#0B5CAB !important}", "[data-ogsc] .w-wm{color:#2C3E50 !important}", "[data-ogsb]
+    .w-btn{background-color:#2D6CDF !important}" and "[data-ogsc] .w-btn-a{color:#FFFFFF !important}". Each class goes
+    on the elements whose inline colour it repeats: w-bg on the outer table and every cell or table with a #FFFFFF
+    bgcolor, w-t on every #333333 element, w-m on every #686F77 element, w-a on every link but the button's, w-wm on the
+    wordmark, w-btn on the button's cell, w-btn-a on its link. Every value is the inline one already there, so a client
+    that strips <style> loses nothing (X03, X04 show it). This also settles dsN2: .w-btn is no longer unused.
+  - dsS4: in the digests, each list's closing link ("Open Programme trainees", "Open MSF campaigns", "Open Committee
+    reviews", and R3-G03's "and 30 more on Programme trainees.", which stands in its list's place) is a 16 px link alone
+    in a one-cell table whose cell is padded 12px 0 (no fill, no edge, so the digest keeps its no-button decision), 44 px
+    tall at 600 and 390 in every client, Outlook included, since it is cell padding.
+  Nothing else in the shell changes. The written-out link, the copy box, the facts lines, the lists and the footer stay
+  as round 2 drew them.
+
+THE SWEEP, and put every number on R3-0-check (render each R3 mail's markup alone, with its own <style>, in the canvas's
+  browser at 600 and at 390 px; say which face drew, since no mail loads one; a figure for Outlook or Gmail is
+  reasoning from the markup, marked inferred, never rendered):
+  THE BUTTON (dsS1): on every R3 mail with a button, at 600 and 390: the cell's height and the link's box (height and
+    width). Then the Spec's sentence (§ 8) as dsS1 asks: "The cell is 44 px. In Outlook desktop only the label is the
+    link (inferred: Word ignores display, margin and padding on a link)." No VML.
+  THE SPACERS (dsS2): on every R3 mail: the count of hairline cells and of spacer cells, and the count of each that
+    carries mso-line-height-rule:exactly (they must be equal); the count of hairline cells with font-size:0 (0).
+  THE DIGEST LINKS (dsS4): on R3-G02, G02-390, G03, G03-390, X03 and K04: each closing link's cell height at 600 and 390
+    (44), its font size (16), and its link's own height.
+  THE 44 PX CHECK: on every R3 mail at 390, every action (each button, each digest closing link): how many were
+    measured, and each under 44 px named (or 0). Inline links in running text and in list items are counted apart,
+    with their heights, and exempt as dsN5 says (the 44 px rule is for actions; WCAG 2.5.8 holds by spacing).
+  CONTRAST: every colour literal in every R3 mail, listed with its token, each a six-digit hex of app.css :root (the
+    same eight as round 2, if no item added one); every text pair computed (WCAG relative luminance), text 4.5:1, a
+    button 3:1 against its surround; say there is no new pair, or compute the new one.
+  DARK (dsS3): on every R3-K board, the eight pairs after invert(1) hue-rotate(180deg), recomputed from the CSS matrix
+    (round 2's figures: 13.08, 6.68, 10.07, 7.74, 7.74, 12.01, 5.09, 1.25); and on the Spec, the partial-recolour
+    figures dsS3 gives (a dark label on the kept #2D6CDF 3.31:1 on #202124 to 3.86:1 on #121212; #333333 on #121212
+    1.48:1; the wordmark 1.71:1; links 2.80:1), recomputed, marked "the known risk, inferred".
+  THE TWINS: every R3 -390 mail byte-identical to its 600 mail inside the mail (0 differences); every R3 -txt twin
+    against its R3 HTML (first line the h1, one "--" line with no trailing space, every paragraph, list item, fact and
+    link in the HTML's order); and every standing R2 text twin (the 20 listed under BOARDS ROUND 3 DRAWS) against its
+    R3 HTML, so the check shows the words still match (0 differences but the To line, which no standing twin changes).
+  OVERFLOW: on every R3 mail at 600 and 390, the page's scrollWidth against its width, R3-X01, X02, the 13-item list of
+    R3-C06 and the copy box included (0 overflow).
+  STYLE REMOVED: R3-X03 and X04 rendered with the <style> block removed: say what changed (only the button's full width
+    and the 16 px side padding), and that no [data-og…] class carried a value the inline style lacks.
+  SIZE: each R3 mail's HTML in KB, the largest named (Gmail clips at 102 KB).
+
+THE REFERENCE FILES. This canvas's project holds, copied by the operator: round 2's 135 boards under project/r2/ (each
+  R2-….ref.html, the five Spec and two Steps boards included) with project/r2/f19r2.css; the 44 captures under
+  project/ref/baseline/ (the names round 2's ask listed: 35 under mail/, 9 under act-3/, act-4/, act-5/, act-A/); the
+  design system v55 under project/ds/wombat/; and the mark. SAY ON THE CHECK BOARD, FIRST, which arrived and opened
+  (list them), which you could not read, and draw nothing from memory in place of one that did not open. If project/r2/
+  or f19r2.css is missing, say so first and stop: every R3 board starts from its R2 file. For the boards this round
+  changes in words, open and view these captures (they are today's mails and pages, defects included; read them to
+  check a board against what it replaces, never to draw from): mail/AssessorPendingNudgeEmail-reminder.png and
+  act-3/3.31-3-reminder-dialog.png (R3-N03; M1, K9); mail/DraftNudgeEmail.png (R3-N04; K11);
+  mail/AssessorPendingNudgeEmail.png (R3-N01); mail/CoordinatorDigestEmail-items.png, .html and .txt (R3-G02, G03;
+  K12, K26); mail/MsfExpiryReminderEmail.png (R3-M04; K17); mail/MsfInvitationEmail.png (R3-M01; K18);
+  mail/DataRightsDecisionEmail-erased.png and .txt (R3-R05; K16); mail/EntrustmentDecisionExpiringReminderEmail.png
+  (R3-S03; Q20); act-4/4.27-1-zulu-ratified-stars-issued.png (R3-C06's form; Q19); mail/AssessmentRequestedEmail.png
+  (R3-A05; Q16); act-A/A.2.3-1-smit-digest-opt-out.png (the footers; K24). No capture shows 5.6, an entrustment-only
+  review or an appeal body: those boards rest on the runbook and the code as cited.
+
+THE OPERATOR'S DECISIONS. Every one is decided; none is drawn as open. Q1–Q6 (2026-11-28, before round 1; Q6 is D58);
+  the pick of A and Q8–Q10, Q13–Q15 (2026-11-28, round 1); and, added 2026-11-28 ("yes"), Q16–Q20 (§ Q16–Q20 below,
+  which refine D58 in EPA-PROGRAMME.md § 3), T1–T19 accepted as drawn (round 2's provisional settlements), and every
+  recommendation of round-2-review.md taken (M1 and M2 fixed, the shoulds carried, the nits as one list). So round 2's
+  T1–T19 are DECIDED, no longer PROPOSED: the Spec lists them under the decisions (§ 2), each with its boards, and
+  "PROPOSED (THIS ASK)" now holds only this message's own settlements. They stand as round 2 drew them, but where an
+  item below changes one: T1's subjects by K11 (submit or cancel) and Q19 (the new ratification and remit subjects);
+  T2's footers by K10/K24 (the opt-out's tail), K16 (the erasure), K18 (no answer), K15 (the MSF fallbacks) and Q20
+  (the expiry notices); T3 by K12 (the order and the count sentence) and K26 (the MSF item and the reviews' rule); T4
+  by Q19 (the ratification's STAR list is not capped); T8 by K15 (one rule: the campaign's creator); T9 by M1 (the
+  sender's role); T10 by K5 (a move with no note) and Q16 (the create); T11 by Q17, Q19 and C11; T12 by Q20; T18 by K13
+  (the five types). A board that argues against a decision is a must-fix in the check.
+
+FIXTURES: round 2's, unchanged (the T400 replay, wombat_scenario_t400, D = 2026-11-12, a Thursday; every time SAST =
+  the stored UTC + 2 h). Restated only where a corrected or new board needs them:
+  The readers' addresses (C2; in each board's To line, never inside a mail but where round 2 drew one): Pieter Smit
+    smit@kgk.wombat.local (act-2-onboarding.md:71), Thandi Zulu zulu@kgk.wombat.local (:171), Fatima Khumalo
+    khumalo@kgk.wombat.local (:112), Sipho Ndlovu ndlovu@kgk.wombat.local (:482; R3-R05's "read before the erasure",
+    A.1.11's account), Kagiso Motsepe kagiso.motsepe@kgk.wombat.local and Lindiwe Khoza lindiwe.khoza@kgk.wombat.local
+    (act-3-operations.md:965-966), David Naidoo naidoo@kgk.wombat.local (act-2-onboarding.md:96, "`zulu@`, `naidoo@`
+    and `botha@kgk.wombat.local`"; README.md:142; A1), John van Rensburg vanrensburg@sun.wombat.local (README.md:144;
+    act-2-onboarding.md:128). The bracket stays only where no address is given: R3-M02's learner, R3-D02's registrar.
+  5.6, Lerato Molefe's pre-graduation review (act-5-graduation.md:95-127, :173-212, :246-270): review 7
+    (/committee/reviews/7, act-5:127), "2026 S2", type "Pre-graduation review", outcome "Graduate (programme complete)"
+    (CommitteeDecisionWording.cs:220), ratified 2026-11-12 by Thandi Zulu, the chair; 13 STARs, each issued 2026-11-12
+    with no expiry (act-5:183, :197-199): level 5 on PAED-002, 003, 004, 005, 006, 007 and 010; level 4 on PAED-008,
+    009, 011, 013, 014 and 015. The titles not in round 2's FIXTURES, from the v11.1 seed
+    (src/Wombat.Infrastructure/Persistence/Seeds/paediatric-epa-v11.1.json): PAED-003 — Providing intensive care to
+    children; PAED-005 — Providing neonatal care in intensive and high-care settings; PAED-006 — Managing long-term
+    health conditions (LTHCs); PAED-007 — Maintaining and promoting the health and well-being of children; PAED-008 —
+    Evaluating and managing neurodevelopmental and behavioural presentations in children; PAED-009 — Providing care for
+    an adolescent patient; PAED-011 — Managing population health challenges; PAED-013 — Managing child protection,
+    legal and ethical aspects of children at risk; PAED-014 — Providing palliative and end-of-life care; PAED-015 —
+    Teaching and applying evidence-based care responsibly and ethically in clinical decision-making and research.
+  The entrustment-only review (states.md:599, a scratch state; no step ratifies one): Anele Dlamini's, the period
+    "2026 S1", the chair Thandi Zulu, the EPAs PAED-004 and PAED-005 (the neonatal panel's); its day, levels and id are
+    not given: ‹YYYY-MM-DD›, ‹level›, ‹ReviewId›. The outcome label of a review with no category is "Entrustment
+    decisions only" (CommitteeDecisionWording.cs:13). The remit's fallback words "The appeal body's decision replaces
+    the committee's." and the dismissal's "The committee's decision stays in force." (ReviewWords.cs:807-816).
+  The generic Mini-CEX (Q16): type "Mini-CEX" (ActivityTypeSeedCatalogue.cs:103), on KGK's type list beside "Mini-CEX
+    (Paediatrics)" (act-1-setup.md:1118); born Requested; its moves for the named assessor Accept, Decline and Cancel
+    (Seeds/mini_cex/workflow.json: accept and decline are field:assessor_user_id's, cancel subject|field:
+    assessor_user_id's); its observation field "Date observed" (Seeds/mini_cex/schema.json, observed_on). No step files
+    one.
+  5.24 and 5.25 (Steps only): Pieter du Plessis's Mini-CEX (Paediatrics) on PAED-002, activity 24, submitted to David
+    Naidoo 2026-11-12 07:00 SAST (act-5:786-787); completed by David Naidoo 2026-11-12 07:01 SAST (act-5:809).
+  4.30 and 4.32 (Steps only): review 3, Pieter du Plessis, Satisfactory with Observations, no STAR; review 5, Sipho
+    Ndlovu, Deferred (the progression category), no STAR (act-4-annual-review.md:834-926).
+  A.7.1 (Steps only): Anele Dlamini submits a Mini-CEX (Paediatrics) to Mohammed Patel, the encounter 2026-10-23
+    (appendix-cross-cutting.md:1536-1541).
+  The sender's role label (M1): WombatRoleLabels (src/Wombat.Domain/Identity/WombatRoleLabels.cs): "Coordinator",
+    "Speciality admin", "Sub-speciality admin".
+
+THE CHECKLIST. Each item names its boards (every width the board is drawn at unless it says otherwise, "and twins"
+meaning its -390 and its -txt) or says "Spec" or "Steps"; the check board takes each by its id and says done or not
+done from the board's text and markup. A build matter goes on the Spec's code-changes table (§ 15) or DATA table
+(§ 16), not on a board, and the item says so.
+
+MUST FIX:
+  M1. (code K1) The reminder's sender is named with the role sent as, not "a Coordinator". R3-N03 and twins: the body
+      reads "Pieter Smit, Coordinator at Kgosi Kgari Teaching Hospital, sent you a reminder about a request that waits
+      for you: Mini-CEX (Paediatrics) · PAED-004 · 2026-11-09, from Nomsa Mahlangu, waiting 8 days." (NEW, replaces
+      "Pieter Smit, a Coordinator at Kgosi Kgari Teaching Hospital, sent you …"). The label is WombatRoleLabels' for the
+      command's ActingRole (SendActivityReminderCommand.cs:79, :155), one of ProgrammeScope.WaitingRoles
+      (ProgrammeScope.cs:85-90): "Coordinator", "Speciality admin" or "Sub-speciality admin"; an Administrator cannot
+      send, so there is no case without a role. Spec § 13 (the sentence as "‹name›, ‹role label› at ‹institution›,
+      sent you a reminder …"), § 16 DATA (BuildReminder: the acting role's label), § 15.
+  M2. (code K2) An item line prints only what the activity holds. Spec § 13 and § 16 state the rule: "‹type› ·
+      ‹EPA code› · ‹encounter date›", the date only when Activity.ObservedOnSource is Declared (Activity.cs:67-70; a
+      draft with no date holds CreatedOn there), the EPA only when EpaId is set; with neither, the type alone. R3-N01,
+      N02, N03 and N04 keep their drawn items, each true by the rule (activities 27, 21 and 26 were filed with a date
+      and an EPA: appendix-cross-cutting.md:660-664 and act-3-operations.md, 3.29), and each board's note says so.
+      R3-N05 and twins draw the other three shapes in place of three bracketed items: item 2 "DOPS (Paediatrics)" (no
+      EPA, no declared date), item 3 "Case-Based Discussion (Paediatrics) · ‹PAED-0nn›" (an EPA, no declared date), item
+      4 "Clinical Case Analysis (Paediatrics) · ‹YYYY-MM-DD›" (a date, no EPA); items 1 and 5 as drawn; each "draft for
+      ‹n› days" as now; its note names the rule. Spec § 15: ActivityDraftNudgeJob's select and AssessorPendingNudgeJob's
+      tuple gain ObservedOn, ObservedOnSource and EpaId (ActivityDraftNudgeJob.cs:70-78, AssessorPendingNudgeJob.cs:
+      72-77); SendActivityReminderCommand already passes the Declared test (:196-198).
+
+SHOULD FIX, from the code review (each a build matter on the Spec unless it names a board):
+  K3. Spec § 15, the move mail's hook: the nominee is AwaitingNominees.NomineeOf(workflow, transition.To,
+      mergedDataJson) (AwaitingNominees.cs:90-103), computed among the reads before the first change
+      (ActivityService.cs:398-420, before ApplyTransition at :542), never from activity.CurrentState and DataJson; the
+      mail is built and sent after both holds commit (after :555-560), inside AccountNotices' try, so a failed send
+      never fails the move. Round 2's "read before the move, through the nudge's resolver" is restated in these words.
+  K4. Done by Q16.
+  K5. (a) A move with no note reads "Read it on its page." R3-A02 and twins: "Read it on its page." (NEW for the body,
+      replaces "Read the feedback on its page."; the preheader already says it). The note sentence "‹Actor› left a
+      note: read it on its page." stays only where the move requires_note (R3-A03, A04 as drawn). (b) Spec § 15: "Your
+      moves on it" needs the reader's actor match: ActorRuleMatcher (internal to Infrastructure, ActorRuleMatcher.cs:
+      23-45) is asked with a principal built from the reader's id and roles (AccountNotices hands the build a
+      UserIdentityDetails, AccountNotices.cs:55-75), enough for field: rules; a role: or scope: move is left out of "Your
+      moves", as D58 mails neither. Spec § 13: the generic sentences' rule says both.
+  K6. Done by Q19. K7. Done by Q17. K8. Done by Q18.
+  K9. Spec § 15 and Steps 3.31: ReminderWords.DialogMail and ReminderWords.Detail (ReminderWords.cs:72-73, :113), which
+      quote AssessorPendingNudgeEmail.Subject, change with T9's subject in this build, with their tests and the
+      runbook's 3.31 Expect, which quotes the dialog. Round 2's Steps note "the dialog's own words are flow 06's to
+      change" goes.
+  K10. (with K24) The nudge's days are a setting; the opt-out's tail names only what is true of every reader. Spec § 16
+      DATA: AssessorPendingNudgeEmail takes DashboardThresholds.AssessorNudgeDays (default 5, DashboardThresholds.cs:
+      18) for its body and footer, as the Waiting page and MyDataRightsWords.RemindersHelp do; the draft reminder's 14
+      becomes one shared constant that the job (ActivityDraftNudgeJob.cs:68) and the mail read. The drawn words stay
+      ("more than 5 days", "14 days"). R3-N01, N02, N04, N05, G01, G02, G03 and twins, R3-K04, K05, X03: the opt-out's
+      last sentence reads "That also stops the other regular reminder emails." (NEW, replaces "That also stops the weekly
+      digest and the draft reminder." on N01 and N02, "… the weekly digest and the assessor reminder." on N04 and N05,
+      and "… the draft and assessor reminders." on G01–G03), true for a reader who gets one, two or three of them (K24
+      b). The clock times in the footers stay ("each day at 11:00 SAST", "on Mondays at 10:00 SAST"), and Spec § 8 says
+      they are the jobs' default crons (ScheduledJobDefinition.CronExpression is stored and may be edited), as K24 (a)
+      accepts.
+  K11. The page has no "discard": a draft is given up by its Cancel move. R3-N04 and twins: subject "1 draft waits for
+      you to submit or cancel it", body "Submit it, or cancel it if you no longer need it." R3-N05 and twins: subject "5
+      drafts wait for you to submit or cancel them", body "Submit each, or cancel it if you no longer need it." (all NEW,
+      replace "… discard …"; Cancel is the draft's move, mini_cex_cpsa/workflow.json, subject|creator). Steps A.2.8.
+  K12. (with C9) The digest's count sentence and its order. (a) The body's count is the count of lists drawn, said in
+      words: "one list needs a Coordinator", "two lists need a Coordinator", "three lists need a Coordinator" (NEW, the
+      first two words only); the preheader leaves out an empty list's part ("1 MSF report to release · 1 committee
+      review from 2026-12-14" for a digest with no registrar listed, NEW, words only). R3-G02 and G03 keep "three lists".
+      (b) The Nothing filed list is ordered as Programme trainees orders its Nothing filed view (ProgrammeTrainees.razor:
+      345-346, as the code review read it): never filed first, then the oldest last filing first; Spec § 15 says the job
+      stops ordering by name (WeeklyCoordinatorDigestJob.cs:275-277). R3-G02 and twins keep Anele Dlamini then Nomsa
+      Mahlangu (both last filed 2026-11-12, a tie the page breaks). R3-G03 and twins redraw its first ten by the order:
+      three "‹Registrar›" "Nothing filed since admission" first, then seven "‹Registrar›" "Last filed ‹YYYY-MM-DD›"; Anele
+      Dlamini and Nomsa Mahlangu, whose last filing (2026-11-12) is two days before the cut-off, are among the 30 more,
+      not the ten oldest of forty (inferred, said in the note); then "and 30 more on Programme trainees." as now.
+  K13. Spec § 13 and § 11 (words only; R3-R01 stands as drawn, an Export): the five request types and their outcomes.
+      Approved, Access or Export: "Read the answer, and download your data, on My data rights." (built), preheader
+      "Approved on ‹day›. Download your data on My data rights." (round 2's); approved Objection: "Read the answer on My
+      data rights." (NEW for this outcome: the built line offers a download an Objection has not, DataRightsDecisionEmail.
+      cs:90-95, MyDataRightsWords.cs:238-240), preheader "Approved on ‹day›. Read the answer on My data rights." (NEW);
+      rejected, any type: "Read the answer on My data rights." (built); Rectification approved and completed as R2-R03
+      and R2-R04; Erasure approved is R3-R05; Erasure rejected is the rejected shape. Each subject is T18's "Your ‹Type›
+      request was approved" / "was rejected" / "is complete". T18's row lists all five.
+  K14. Done by Q20.
+  K15. (with C4) One rule for who asks in an MSF mail, and R3-M04 made true. (a) Every MSF mail names the campaign's
+      creator, MsfCampaign.CreatedByUserId (MsfCampaign.cs:8), never whoever pressed Open or Resend, nor the job; in the
+      story Pieter Smit created the campaign (3.35) and opened it (3.37), so R3-M01–M04's words stand. Spec § 13, words
+      only, the fallbacks: a creator with no institution, "Pieter Smit asks for your multi-source feedback on …" with no
+      "at …", and the ask line "Questions about this request: ask Pieter Smit."; a creator whose name is blank or whose
+      account is deactivated, "A coordinator asks for your multi-source feedback on Lerato Molefe, a trainee you have
+      worked with.", the why sentence "You got this email because a coordinator added this address to a feedback
+      request about Lerato Molefe. …", and no ask line (all NEW). Spec § 16 DATA: the creator's name, institution and
+      active state, read by OpenMsfCampaign, ResendMsfLinks and MsfInvitationExpiryReminderJob alike. (b) R3-M04 and
+      twins, the Illustration reason (C4 a): "A.2.9 finds no respondent due one, and the campaign closed at 3.44, which
+      removed every respondent's address (act-3-operations.md:1165), so no reminder can be sent after it." (NEW,
+      replaces "…; the campaign closed at 3.46"). (c) R3-M04 and twins, the links sentence (C4 b, K17), PROPOSED (THIS
+      ASK): "Use this link. If you have already started with the link in an earlier email, that one also works until
+      2026-11-26. Both links are yours alone, and between them take one response." (NEW, replaces the board's "If you
+      have already started with the link in your first email, …" and the built "Please use this link. If you have
+      already started with the link in your original invitation, …", MsfExpiryReminderEmail.cs:79-81). It is printed
+      only when the reminder kept a previous link (MsfInvitation.ReplaceLink keeps the link it replaces unless that
+      link's mail was dropped, MsfInvitation.cs:261-300; DATA: the invitation holds a previous link after the replace).
+      For Lindiwe Khoza it is true: the reminder keeps 3.43's resent link, and the first link, whose mail was dropped,
+      was never kept, which is what R3-M03 says.
+  K16. R3-R05 and twins, R3-K06: the footer reads "You got this email because your Erasure request was carried out.
+      Wombat sends nothing more about this account." (NEW, replaces "… nothing more to this address.": an
+      administrator may invite the address again, or a coordinator add it to an MSF request, IssueInvitation.cs:117-123).
+
+SHOULD FIX, from the cast and words review:
+  C1. R3-A02 and twins: "David Naidoo chose Complete on 2026-11-12 at 05:06 SAST: Requested → Completed." (3.5's Actual,
+      act-3-operations.md:204, "You completed it on 2026-11-12 05:06 SAST"). The Spec's sentence row (§ 13) the same;
+      ‹hh:mm› stays only on the template's own line.
+  C2. The readers' addresses the runbook gives (FIXTURES), in the To line of R3-G01–G03, N01–N03, M01, M03, M04, R05,
+      A01, C03 and their twins, and R3-K04, K05, K06, K08, X02, X03 (X02's reader is David Naidoo). Spec § 6's line is
+      corrected: "Readers whose address the fixtures do not give (R3-M02's learner, R3-D02's registrar) are bracketed in
+      the frame's To line. Never in a mail." (NEW, replaces round 2's list of seven; A1).
+  C3. The digest's invented items are said so, and the review item is one the story schedules, PROPOSED (THIS ASK).
+      R3-G02, G03, X03, K04 and twins: the review item reads "Anele Dlamini's formative check-in" (NEW, replaces
+      "Anele Dlamini's annual progression review", whose 2026 S2 review is ratified at 4.29; the story schedules
+      formative check-ins, 4.49, A.1.10), still "2026-12-17", linking /committee/reviews/‹ReviewId›; the preheader keeps
+      "1 committee review from 2026-12-14". Each board's Illustration reason reads "Monday 2026-12-14 10:00 SAST, a month
+      after the story's day, when both current registrars' last filing (2026-11-12) is over 30 days old. The MSF
+      campaign about Anele Dlamini and the formative check-in are not in the story either: no step creates them." (NEW,
+      replaces round 2's reason); R3-G03's adds "and KGK has two current registrars, not forty".
+  C4. Done with K15 (b) and (c).
+  C5. Steps: the four played steps D58 now mails, by name, values person by person (§ STEPS BOARD): 5.6 (R3-C06), 5.25
+      (R2-A02's shape, to Pieter du Plessis), 4.30 and 4.32 (R2-C02's shape; 4.32's outcome "Deferred" is the progression
+      category, not D53's deferral), and 3.3's Note. The pre-graduation shape and the 13-item list are Q19's (R3-C06).
+  C6. Steps: the word search covers the whole runbook, every hit with its step and "changes" or "stays" (§ STEPS BOARD
+      gives the hits, read from execution/knowledge/scenario-paediatrics/ for this message).
+  C7. Done by Q20.
+
+SHOULD FIX, from the design-system review:
+  dsS1. Spec § 8 and § 3: the button's sentence as THE SWEEP gives it; round 2's "it is 44 px in Outlook too" goes. No
+      VML (the merged review: "No VML.").
+  dsS2. The hairline and spacer cells (THE SHELL IN ROUND 3), every R3 mail. THE SPACERS counts them.
+  dsS3. R3-K01–K08: each note says what it stands for without claiming every client inverts: "A full-invert client,
+      drawn (inferred for Gmail for iOS, which recolours a light mail whatever its color-scheme meta says). Apple Mail
+      honours color-scheme: light and keeps it light. Outlook.com is held light by the [data-ogsc] and [data-ogsb] rules
+      (PROPOSED, inferred). A client that darkens the grounds and keeps mid-tones gives other pairs, the known risk:
+      ‹the four figures›." (NEW, replaces round 2's note, which named Outlook.com and Outlook for iOS and Android as
+      full-invert clients). The eight-row table stays. Spec § 9: the partial-recolour figures (THE SWEEP, DARK) and the
+      overrides (THE SHELL IN ROUND 3), PROPOSED (THIS ASK) as there.
+  dsS4. The digests' closing links in padded cells (THE SHELL IN ROUND 3): R3-G01 has none; R3-G02, G03, X03, K04 and
+      their 390s. Spec § 10's size line gains the 16 px of these links, and § 12 says each is its list's one action.
+  dsS5. Spec § 15, one line: every bracket in an href (‹CampaignId›, ‹ReviewId›, ‹ProfileId›, ‹id›) is a template value
+      ({CampaignId}), and R2-P01's link with no href is T340's route: the build copies neither literally. R2-P01's
+      boards stand (no word changes; its HTML is redrawn as R3-P01 for the shell only, its two links still without an
+      href, and its note says why).
+
+WHILE YOU'RE THERE (nits; on the boards this round draws, or a Spec or Steps line):
+  K17. Done with K15 (c): R3-M04's links sentence is marked NEW with the built words beside it.
+  K18. R3-M01, M02, M03, M04 and twins, R3-K08: the footer's why sentence ends "… If you did not expect it, ignore it:
+       no answer is recorded unless you respond." (NEW, replaces "nothing is recorded unless you respond": the
+       invitation and its address are stored).
+  K19. Spec § 13, the singulars, words only: "1 STAR issued" (subject) and "and it issued 1 STAR:"; "draft for 1 day";
+       "waiting 1 day" (WaitingPhrase, AssessorPendingNudgeEmail.cs:46-52, which already has it); "Your move on it:
+       ‹X›."; a STAR expiring tomorrow or today as Q20 gives.
+  K20. Spec § 20: round 2 drew 135 boards (114 messages, 6 X, 8 K, 5 Spec, 2 Steps), not 133.
+  K21. Spec § 15, T274's mail half lists all four jobs that send in a loop: the expiry job, the digest
+       (WeeklyCoordinatorDigestJob.cs:139-150), the assessor nudge (AssessorPendingNudgeJob.cs:143-147) and the draft
+       nudge (ActivityDraftNudgeJob.cs:98-101): a catch per send, one failing recipient never stopping the run.
+  K22. Spec § 15, EmailTemplateBase: the shell builds the bodies only; each Build still returns the EmailMessage with its
+       Tags and its DeliveryKey (InvitationEmail.cs:50-51, MsfInvitationEmail.cs:68-70), which the worker reports and
+       the jobs count.
+  K23. Spec § 17, T340's line: the reset token's lifespan is set to the mail's 60 minutes (no TokenLifespan is set in
+       src/ today, so Identity's default of one day would make "It works once, for 60 minutes." untrue).
+  K24. Done with K10.
+  K25. Spec § 17, a known gap beside D58: a request mail goes stale when the subject cancels the request (cancel from
+       requested, subject|creator; D58 mails nobody on a cancel). D58 stands as decided.
+  K26. R3-G02, G03, X03, K04 and twins: (a) the MSF item reads "Anele Dlamini's Default MSF" with "‹YYYY-MM-DD› to
+       ‹YYYY-MM-DD›" (round 2's ", Under review" goes: every item in that list is Under review, and the heading says
+       so); (c) the reviews' rule line reads "Reviews still to sit at Kgosi Kgari Teaching Hospital in these eight
+       days." (NEW, replaces "Reviews scheduled at …": the list holds State == Scheduled only, so a review started this
+       week is not on it). (b) stands: an Administrator with no institution gets no digest (DigestSkipReason.
+       NoInstitution), and round 2's M3 line "an Administrator's: every campaign" goes from the Spec.
+  K27. Done by Q19.
+  C8. R3-X01 and X01-390, and Spec § 5: "a 121-character address" (measured), in place of "113-character".
+  C9. Done with K12 (a).
+  C10. Steps, 5.18's row: "Words unchanged; the text twin now puts the link on its own line under "Open My progress:"
+       (the stub log flattens it, so the replay still passes)."
+  C11. Done by Q17 (R3-C03).
+  dsN1. The <style> block's a:hover goes (THE SHELL IN ROUND 3).
+  dsN2. Settled by dsS3: .w-btn is used by the [data-ogsb] rule; Spec § 8's class line names the classes.
+  dsN3. The format-detection meta (THE SHELL IN ROUND 3).
+  dsN4. Spec § 8: "Outlook desktop's list indent and item spacing are approximate (Word indents from its own margins and
+       may drop an li's bottom margin; inferred). Nothing breaks."
+  dsN5. Spec § 12: "The 44 px rule is for actions. Inline links in running text and in list items are 19 to 21 px tall
+       at 390, with spacing that meets WCAG 2.5.8." THE 44 PX CHECK counts them apart.
+  dsN6. Spec § 12: the written-out link is read aloud letter by letter after the button; accepted, no change.
+  dsN7. Spec § 10's size line: 14 px for the footer, rules, the written-out link and its lead, the copy box and its
+       lead; 16 px for the body, lists, facts, the button and the digests' closing links (dsS4).
+  dsN8. Spec § 8: "Outlook desktop ignores break-all; the longest one-time link (the MSF link, a 59-character token, about
+       454 px in Consolas 14 px) fits the 528 px cell at 600 without a break (inferred)."
+
+Q16–Q20, AS DECIDED (2026-11-28, "yes", on the review's recommendation; D58 refined in EPA-PROGRAMME.md § 3):
+  Q16. A type born in a state awaiting a field: actor (the generic mini_cex, dops, cbd and acat, whose workflow's
+      initial_state is requested) mails that nominee on create, after the create's save, with the same mail as R2-A01.
+      Spec § 15: in ActivityService.CreateDraftAsync, where the create is the filing (CreateIsTheFiling,
+      ActivityService.cs:113, :185), the nominee is NomineeOf(workflow, workflow.InitialState, the created data), and the
+      mail is sent after the create's save inside AccountNotices' try, as K3 for a move. § 14 gains the create as a
+      sender. NEW board R3-A05 and twins, Illustration ("No step files a generic type born Requested; KGK's type list
+      offers the generic Mini-CEX beside Mini-CEX (Paediatrics), act-1-setup.md:1118"), from R2-A01: to David Naidoo
+      (naidoo@kgk.wombat.local); subject "Anele Dlamini asks you: Mini-CEX · ‹PAED-0nn›"; preheader "Requested. It is in
+      your Activity inbox: Accept, Decline or Cancel."; h1 "A request waits for you"; body "Anele Dlamini filed a Mini-CEX
+      on ‹YYYY-MM-DD› at ‹hh:mm› SAST and named you. It is now Requested, in your Activity inbox." and "Your moves on it:
+      Accept, Decline or Cancel." (the generic workflow's three moves for the named assessor, FIXTURES); facts "EPA:
+      ‹PAED-0nn — title›", "Date observed: ‹YYYY-MM-DD›"; action "Open the Mini-CEX", /activities/‹id›; footer as
+      R2-A01's. The verb for a create, PROPOSED (THIS ASK): "filed" (NEW; the create's history row is labelled "Create",
+      Workflow.CreateTransitionKey, which reads as no verb in a sentence), while a move keeps R2-A01's "submitted".
+      Steps: Q16 adds no played step (none files a generic type).
+  Q17. A lodged appeal mails the first member PanelSeat.AppealBodyAt returns (PanelSeat.cs:146-153: the Chair and
+      External members who may sit now, the chair first). The sentence reads "You chair the appeal body …" only when
+      that member holds the Chair seat, else "You sit on the appeal body …"; with nobody seated, no mail and a log line.
+      Spec § 15: LodgeAppeal gains IUserAdministrationService (or PanelSeat.EligibleAsync's reads) and AccountNotices
+      (its constructor takes the db context alone today, LodgeAppeal.cs:44-49). § 14: the reader rule. And C11:
+      R3-C03 and twins: "You chair the appeal body of the Paed Annual Review Panel, with John van Rensburg (external).
+      Read the appeal on the review's page." (NEW, replaces "… Panel: Thandi Zulu (chair) and John van Rensburg
+      (external). …": the reader is the chair). Its preheader and footer stay. NEW board R3-C09 and twins,
+      Illustration ("In the story Thandi Zulu is seated at 4.43; this is the mail when the chair cannot sit, locked,
+      moved or given Trainee, and the first member AppealBodyAt returns is the External one"), from R2-C03: to John van
+      Rensburg (vanrensburg@sun.wombat.local); subject as R2-C03's; preheader "You sit on the appeal body. The review is
+      Under appeal." (NEW); body R2-C03's first sentence, then "You sit on the appeal body of the Paed Annual Review
+      Panel. Read the appeal on the review's page." (NEW; no "with" clause, since no other member is seated); footer
+      "You got this email because you sit on the appeal body of the Paed Annual Review Panel." (NEW) and the replies
+      line.
+  Q18. My committee reviews and the review page open to TraineeOrFormerTrainee (today [Authorize(Roles =
+      "Trainee,Administrator")], MyReview.razor:2, as My progress and My authorisations already are, MyProgress.razor:4,
+      MyAuthorisations.razor:4). A flow 07 page change: Spec § 15 lists both pages and their tests; § 17 does not. The
+      ratification and remit links stand (/committee/my-reviews/{ReviewId:int}). Steps: 5.22 changes (A6). R3-C06's
+      note says the link still opens after 5.17.
+  Q19. The ratification mail's STAR list is not capped (it is the record of what was issued, at most one STAR an EPA:
+      T4's ten does not apply to it), in EPA-code order (K27; RatifyCommitteeDecision.cs:100-110 orders by staged row
+      today, so § 15 says the template orders by code). NEW board R3-C06 and twins, played (5.6), from R2-C01: to Lerato
+      Molefe (molefe@kgk.wombat.local); subject "Your pre-graduation review is ratified: 13 STARs issued"; h1 "Your
+      review is ratified"; body "Thandi Zulu, the chair, ratified your 2026 S2 pre-graduation review on 2026-11-12. Its
+      outcome is Graduate (programme complete), and it issued 13 STARs:" then the ul in EPA-code order, each "‹code› —
+      ‹title›: level ‹n›" with no expiry clause (none has one): PAED-002 at 5, 003 at 5, 004 at 5, 005 at 5, 006 at 5,
+      007 at 5, 008 at 4, 009 at 4, 010 at 5, 011 at 4, 013 at 4, 014 at 4, 015 at 4, each with its title (FIXTURES);
+      then "Read the decision on your review's page. Each STAR is on My authorisations."; action "Read your review",
+      /committee/my-reviews/7; footer as R2-C01's. Its preheader, PROPOSED (THIS ASK): the preheader names each STAR as
+      "‹code› at ‹level›" while there are at most three (R2-C01's stands), and otherwise reads "‹outcome›. ‹n› STARs
+      issued, each on My authorisations." , so R3-C06's is "Graduate (programme complete). 13 STARs issued, each on My
+      authorisations." (NEW). The entrustment-only shape (FIXTURES), two NEW boards, each an Illustration ("states.md:599
+      reaches an entrustment-only review; no step ratifies or appeals one"):
+        R3-C07 and twins, ratified, from R2-C01: to Anele Dlamini (dlamini@kgk.wombat.local); subject "Your
+          entrustment-only review is ratified: 2 STARs issued"; preheader "Entrustment decisions only. PAED-004 at
+          ‹level›, PAED-005 at ‹level›." (NEW, the outcome label for no category, CommitteeDecisionWording.cs:13); body
+          "Thandi Zulu, the chair, ratified your 2026 S1 entrustment-only review on ‹YYYY-MM-DD›, and it issued 2 STARs:"
+          (NEW: no outcome clause) then "PAED-004 — Managing common neonatal conditions: level ‹level›" and "PAED-005 —
+          Providing neonatal care in intensive and high-care settings: level ‹level›", then R2-C01's closing sentence;
+          action "Read your review", /committee/my-reviews/‹ReviewId›.
+        R3-C08 and twins, remitted, from R2-C04: to Anele Dlamini; subject, PROPOSED (THIS ASK), "Your appeal is
+          remitted: 2026 S1 entrustment-only review" (NEW: no outcome to name, so the review); preheader R2-C04's; body
+          "Thandi Zulu resolved your appeal on ‹YYYY-MM-DD›: Remitted. The appeal body's decision replaces the
+          committee's, and it is final." (NEW, ReviewWords.Replaces' fallback, ReviewWords.cs:807-810) and "Read the
+          decision on your review's page."; action and footer as R2-C04's.
+      Words only (Spec § 13), the entrustment-only dismissal, PROPOSED (THIS ASK): subject "Your appeal is dismissed: the
+      committee's decision stands" and body "Thandi Zulu resolved your appeal on ‹YYYY-MM-DD›: Dismissed. The committee's
+      decision stands, and it is final." (NEW, from ReviewWords.StaysInForce's fallback, :812-816). Spec § 15: the
+      committee templates take ReviewWords.Replaces' and StaysInForce's rule, which today sit in Web
+      (src/Wombat.Web/Components/Pages/CommitteeDecisions/Review/ReviewWords.cs): the rule moves to Application beside
+      CommitteeDecisionWording, and the page calls it there (the architecture tests keep Web out of Application).
+  Q20. One expiry notice per run: the highest stage passed and not yet sent (a STAR issued with 20 days left gets the
+      30-day notice at its next run, and with 7 or fewer days left the 7-day notice alone). R3-S03, S04 and twins: the
+      footer reads "You got this email because a STAR issued to you expires within 30 days. Wombat sends this notice at
+      30 days and at 7 days before." (decided, NEW, replaces "… Wombat sends this notice twice: 30 days and 7 days
+      before."); R3-S03's note says the rule. Words only (Spec § 13), the two forms (NEW): tomorrow, body "Your STAR for
+      PAED-010 at level 4 expires tomorrow, 2026-12-02. After that day it is no longer in force." and preheader
+      "Tomorrow. Then it is no longer in force."; today, body "Your STAR for PAED-010 at level 4 expires today,
+      2026-12-02. After today it is no longer in force." and preheader "Today is its last day."; never "1 days" or "0
+      days" (EntrustmentDecisionExpiringReminderEmail.cs:10). Spec § 15: the stored stage (a migration) and the rule;
+      § 18 the edge row. Steps A.2.9.
+
+T1–T19, AS DECIDED (2026-11-28, "yes"): round 2's settlements, accepted as drawn. The Spec lists T1–T19 among the
+  decisions (§ 2), each with its boards, "Decided 2026-11-28" in place of "PROPOSED (THIS ASK)", and, where an item here
+  changes one, the change (THE OPERATOR'S DECISIONS lists them). Round 2's Settled lines (its § 6) are decided with them,
+  kept in § 6 as round 2 wrote them but where an item here amends one (C2's address line; K11's "discard").
+
+THIS MESSAGE'S OWN ITEMS:
+  A1. David Naidoo's address is given: act-2-onboarding.md:96 invites "`zulu@`, `naidoo@` and `botha@kgk.wombat.local`",
+      and README.md:142 lists "`naidoo@…`". The cast review's C2 ("only David Naidoo's is nowhere in the runbook") is
+      corrected: R3-A01 and twins and R3-X02 print naidoo@kgk.wombat.local in the To line.
+  A2. ONE Illustration rule, said once on the Spec (§ 5): the chip, and "Illustration" with its reason in the board's
+      note, on every message the story never sends as drawn, and on every X board (each holds a value or a client state
+      no step reaches); a K board carries the chip only when the message it renders is an Illustration (R3-K04), since a
+      dark-mode rendering of a played mail is that mail; § 5 lists K01–K08 apart, as renderings. Round 2's § 5 listed
+      all eight K boards as Illustrations while only K04 carried the chip: this rule settles that. The list: R3-D02,
+      M02, M04, N02, N05, G02, G03, S03, S04, S05, C05, C07, C08, C09, A05, P01 (also FUTURE), X01, X01-390, X02,
+      X02-390, X03, X04, K04, each with its twins. R3-C06 is played (5.6) and carries none.
+  A3. Every R3 board's caption bar: the mark (/_blob/48e51db9c80faa9cd1c2ab685384bf03), the R3 id, the template and the
+      view, as round 2's; its metabox's "Sent:" line as round 2's but where an item changes it; a new board's "Sent:"
+      line names its step or "Illustration". Each mail board's head links f19r3.css; no board links f19r2.css.
+  A4. Every R3 -390 board carries the same mail as its 600 board, byte for byte inside the mail (only the frame's width
+      and the title's suffix differ); every R3 -txt board is the text of its R3 HTML.
+  A5. "You can lodge an appeal there." stands in the no-STAR shape only, as T11 drew it (R2-C02, and 4.30, 4.31, 4.32
+      on the Steps), never with STARs (R2-C01, R3-C06, C07), PROPOSED (THIS ASK). Round 2's DATA "whether the review can
+      be appealed" goes: every review just ratified can be (CommitteeReview.cs:622-636 refuses only an unratified review
+      or one with an open appeal), so the template prints the sentence by shape, not by a read.
+  A6. Steps 5.22: under Q18, My committee reviews opens for the graduate (a former trainee); MSF reports still reads
+      "You cannot open this page". Spec § 17, a known gap, not filed here: R2-M05's link (/msf/my-reports/1, sent at
+      3.46) lands on that refusal once its reader has graduated, as K8 found for the review link; whether
+      /msf/my-reports widens as Q18 widened the reviews is the operator's later call.
+  A7. Every bracket ‹…› stays a bracket, and no id, for or aria-* value holds one (a mail has none; the frame's markup
+      neither).
+  A8. The 20 standing R2 text twins keep their R2 ids and stand on "Wombat 19"; the Spec's § 20 names them, and THE
+      TWINS diffs them against the R3 HTML.
+  A9. Steps: every row that cites a board this round redraws takes its R3 id (R3-I02 for 1.5, R3-A01 for 3.3, …); a
+      row citing a standing text twin keeps R2.
+
+STEPS BOARD (R3-0-steps, -steps-2, -steps-3 if long): round 2's two boards restated WHOLE from
+project/r2/R2-0-steps.ref.html and R2-0-steps-2.ref.html (never "as round 2's row": this canvas does not hold round
+2), with these:
+  - 3.3: its Note ("The AssessmentRequested, AssessmentCompleted and AssessmentDeclined email templates exist, but nothing
+    in the product sends them.", act-3-operations.md:150) goes: those templates are deleted, and the move mail
+    replaces them (C5).
+  - 3.5: "Anele Dlamini is emailed "Your Mini-CEX (Paediatrics) · PAED-001 moved to Completed"", the move at 05:06 SAST
+    (C1).
+  - 3.31: the dialog's quote of the subject becomes R3-N03's subject, in this build (K9).
+  - 4.29–4.32: by name (C5): 4.29 Anele Dlamini, two STARs (R2-C01's shape); 4.30 Pieter du Plessis, review 3,
+    "Your annual progression review is ratified: no STAR issued", outcome Satisfactory with Observations (R2-C02's
+    shape); 4.31 Nomsa Mahlangu (R2-C02); 4.32 Sipho Ndlovu, review 5, the same subject, "Its outcome is Deferred, and
+    it issued no STAR." with "You can lodge an appeal there." (a ratified review can be appealed, A5).
+  - 4.43: "Thandi Zulu is emailed "Appeal lodged: Nomsa Mahlangu's annual progression review"", the first member the
+    appeal body returns and its Chair, so "You chair …, with John van Rensburg (external)" (Q17, R3-C03).
+  - 5.6 (new row, C5, Q19): "No mail (38 to 38)" (act-5-graduation.md:270) becomes "Lerato Molefe is emailed "Your
+    pre-graduation review is ratified: 13 STARs issued", listing the thirteen in EPA-code order, linking
+    /committee/my-reviews/7" (R3-C06).
+  - 5.18: C10's line.
+  - 5.22 (new row, A6): "My committee reviews and MSF reports each read "You cannot open this page"" (act-5:723)
+    becomes "My committee reviews opens (Q18), as My authorisations does; MSF reports reads "You cannot open this
+    page""; the Actual's typed /committee/my-reviews likewise.
+  - 5.25 (new row, C5): "Nobody is emailed." (act-5:803) and "No mail (39 to 39)" (:812) become "Pieter du Plessis is
+    emailed "Your Mini-CEX (Paediatrics) · PAED-002 moved to Completed", David Naidoo's Complete at 07:01 SAST, linking
+    /activities/24" (R2-A02's shape).
+  - A.2.8: "1 draft waits for you to submit or cancel it" (K11).
+  - A.2.9: "Your PAED-0nn STAR expires on ‹day›", one notice per run, the highest stage passed and not yet sent, at 30
+    days and at 7 days before, never to a locked account (Q20, Q10).
+  - A.7.1 (new row, C6's search): "No mail." (appendix-cross-cutting.md:1541) becomes "Mohammed Patel is emailed the
+    request" (R2-A01's shape).
+  - The rows not pasted: round 2's, with 4.30 and 4.32 named and 5.6, 5.22, 5.25 and A.7.1 added.
+  - The count: of the 37 pasted, 27 change and 10 do not, unchanged; plus the rows not pasted, each "gains a mail",
+    "mails nobody" or (5.22) "a page opens". The Changed line names the four new rows.
+  - The runbook search table (C6), each phrase with every hit, file:line and step, "changes" (c) or "stays" (s), read
+    for this message from execution/knowledge/scenario-paediatrics/ (draw them as given; the canvas holds no runbook):
+      "Stub email": every hit changes ("Stub email" goes everywhere: the replay sends to a sink): README:50; act-1:194,
+        213 (1.5), 279, 287 (1.7), 298 (1.8), 343 (1.10); act-2:38, 42 (the act's head); act-3:829, 845 (3.32), 1019
+        (3.37), 1065 (3.39), 1139, 1155 (3.43), 1232, 1246 (3.46), 1664 (3.57); act-4:772 (4.27), 1050 (4.36), 1491
+        (4.51); act-5:635 (5.18); act-6:108 (6.2), 565 (6.16); appendix:106 (A.1.2), 162 (A.1.3), 265 (A.1.8), 325, 340
+        (A.1.8a), 358 (A.1.9), 462 (A.1.12), 608, 614 (A.2.4), 644 (A.2.6), 1253 (A.5.15), 2003, 2021 (A.7.14).
+      "stub mail": c, act-3:806, 819 (3.31); appendix:140 (A.1.3), 253 (A.1.8), 291, 312 (A.1.8a), 432, 441 (A.1.12), 632
+        (A.2.6), 675, 685 (A.2.8).
+      "No email is sent": act-3:148 (3.3) c; act-5:545, 559 (5.16, the withdrawal's words) s; act-5:780 (5.24) c;
+        appendix:659 (A.2.7) c; appendix:904 (A.4.4) s.
+      "Nobody is emailed": act-3:899, 912 (3.34, a draft campaign) s; act-5:803 (5.25) c; appendix:1557 (A.7.2) c.
+      "mails nobody": act-3:149 (3.3), act-5:780 (5.24), appendix:659 (A.2.7), all c.
+      "No mail": act-1:75 (1.1, the health line) s; act-3:156 (3.3) c; act-3:348 (3.12) c; act-4:773 (4.27) c;
+        act-4:1263 (4.43) c; act-5:131 (5.2, a scheduling) s; act-5:270 (5.6) c; act-5:788 (5.24) c; act-5:812 (5.25) c;
+        act-5:879 (5.27, a withdrawal) s; appendix:100 (A.1.2), 197 (A.1.5), 219 (A.1.6), 232 (A.1.7), 285, 320 (A.1.8a),
+        394 (A.1.11), each a request made, withdrawn or downloaded, s; appendix:639 (A.2.6, "no mail worker", not a
+        mail) s; appendix:667 (A.2.7) c; appendix:708 (A.2.9, no notice due) s; appendix:910 (A.4.4) s; appendix:1541
+        (A.7.1) c; appendix:1571 (A.7.2) c; appendix:2005 (A.7.14) s.
+      "is not emailed": act-5:854 (5.27) s; appendix:921, 935 (A.4.5, a reset by an administrator) s.
+      "Your Wombat invitation": act-1:194, 214 (1.5), 279, 287 (1.7); act-2:88 (2.2), 706 (2.26), all c.
+      "Activities awaiting your assessment": act-3:799, 806 (3.31), 845 (3.32); appendix:676, 686 (A.2.8), all c.
+      "You have draft activities waiting": appendix:675, 685 (A.2.8) c. "Your weekly Wombat digest": appendix:607, 614
+        (A.2.4), 632 (A.2.6) c. "has been decided": appendix:140, 163 (A.1.3), 253 (A.1.8), 325 (A.1.8a) c. "No items
+        requiring attention this week": appendix:633, 645 (A.2.6) c. "Entrustment decision expiring": appendix:699
+        (A.2.9) c. "Entrustment decision revoked": act-4:1034, 1051 (4.36), 1491 (4.51) c. "MSF report released":
+        act-3:1232, 1246 (3.46) c. "You are admitted in Wombat": act-2:815 (2.29) c.
+
+BOARDS ROUND 3 DRAWS (each R3 board from the R2 file of the same id in project/r2/; every mail board takes THE SHELL IN
+ROUND 3 and A3, A4, A7):
+  Redrawn, every message at 600 and 390 (76 boards), for the shell alone unless items are named:
+    R3-I01, I02, I03; D01, D02; M01 (K18, C2), M02 (K18), M03 (K18, C2), M04 (K15, K18, C2), M05;
+    N01 (K10, C2), N02 (K10, C2), N03 (M1, C2), N04 (K10, K11), N05 (M2, K10, K11);
+    G01 (K10, C2), G02 (K10, K12, K26, C2, C3, dsS4), G03 (the same, K12's order);
+    S01, S02, S03 (Q20), S04 (Q20), S05; R01, R02, R03, R04, R05 (K16, C2);
+    A01 (C2, A1), A02 (K5, C1), A03, A04; C01, C02, C03 (Q17, C11, C2), C04, C05; P01 (dsS5's note).   [38 x 2]
+  Redrawn text twins whose words or To line change (18): R3-A01-txt, A02-txt, C03-txt, G01-txt, G02-txt, G03-txt,
+    M01-txt, M02-txt, M03-txt, M04-txt, N01-txt, N02-txt, N03-txt, N04-txt, N05-txt, R05-txt, S03-txt, S04-txt.
+  Redrawn dark and edge boards (14): R3-K01–K08 (dsS3; K04 also C3, K10, K26, dsS4; K05 K10, C2; K06 K16, C2; K08 K18,
+    C2), each from its R3 390 twin; R3-X01, X01-390 (C8), X02, X02-390 (A1), X03 (as R3-G02), X04.
+  New (15): R3-A05 (Q16), C06 (Q19, played), C07 (Q19), C08 (Q19), C09 (Q17), each at 600, 390 and as text.
+  The check (R3-0-check, -check-2 if long), the Spec (R3-0-spec to -spec-6 as needed) and the Steps (R3-0-steps,
+    -steps-2, -steps-3 if needed), drawn WHOLE: about 11.
+  Total: 76 + 18 + 14 + 15 + about 11 = about 134, well under the canvas's ceiling.
+  Stand as drawn, on "Wombat 19" (20 text twins, not redrawn): R2-A03-txt, A04-txt, C01-txt, C02-txt, C04-txt, C05-txt,
+    D01-txt, D02-txt, I01-txt, I02-txt, I03-txt, M05-txt, P01-txt, R01-txt, R02-txt, R03-txt, R04-txt, S01-txt,
+    S02-txt, S05-txt. Round 2's Spec and Steps boards are superseded by round 3's, restated whole.
+
+CHECK BOARD, "R3-0-check", FIRST on the page (more boards "R3-0-check-2", … if long): FIRST, the reference files (which
+  arrived and opened, project/r2/ and f19r2.css included; which captures were viewed; any word a capture shows that a
+  board contradicts). Then, item by item, every id of this message (M1, M2; K3–K27; C1–C11; dsS1–dsS5; dsN1–dsN8;
+  Q16–Q20; T1–T19; A1–A9): done, not done, or "done by Q‹n›" / "done with K‹n›", the boards it was drawn on (or "Spec"
+  / "Steps"), and for "not done" why. Then f19r3.css (copied whole, the header comment changed, nothing else, or the
+  rule changed and why); THE SWEEP's tables (the button, the spacers, the digest links, the 44 px check, contrast,
+  dark, the twins, overflow, style removed, size: a row per board and width, each with its own measured numbers);
+  then the counts of boards redrawn, new and standing against this message's (108 redrawn, 15 new, 20 standing). Say
+  what was checked by rendering and what by reading the markup; a number that was not measured says so.
+
+SPEC BOARD, "R3-0-spec" (-spec-2 … -spec-6): round 2's five Spec boards restated WHOLE (from project/r2/R2-0-spec.ref.html
+  to R2-0-spec-5.ref.html; never "as round 2"), with these:
+  - § 1 the reference files as the check board says them; that round 3 is on its own canvas; which R2 boards stand on
+    "Wombat 19" (the 20 text twins) and that round 2's Spec and Steps are superseded.
+  - § 2 the decisions, all decided: Q1–Q6, the pick, Q8–Q10, Q13–Q15, Q16–Q20, each with its boards; T1–T19, "Decided
+    2026-11-28", each with its boards and, where an item here changes one, the change (THE OPERATOR'S DECISIONS).
+  - § 3 this round's items, each with its boards: M1, M2, K3–K27, C1–C11, dsS1–dsS5, dsN1–dsN8, A1–A9 (the mapping of
+    THE ITEM IDS beside them); round 2's corrections (its ask's M1–M4, S1–S12, N1–N7) kept as a table, with S2's
+    sentence replaced by dsS1's.
+  - § 4 PROPOSED (THIS ASK), apart: the [data-ogsc] and [data-ogsb] overrides and their classes (dsS3, settling dsN2);
+    the formative check-in in the digest (C3); R3-M04's links sentence and its condition (K15 c); "filed" for a create
+    (Q16); the ratification preheader's rule (Q19); the entrustment-only remit subject and the dismissal's words (Q19);
+    the appeal sentence by shape (A5).
+  - § 5 the Illustration rule (A2) and its list, and why each board is one.
+  - § 6 Settled on the canvas: round 2's lines, decided with T1–T19, amended where an item says (C2 and A1's address
+    line; K11's plural forms read "cancel").
+  - § 7 Silent, and said so: round 2's list, with "a lodged appeal with nobody seated on the appeal body (Q17: a log
+    line)".
+  - § 8 the shell, with THE SHELL IN ROUND 3 (dsS2, dsN1, dsN3, dsS3, dsS4), dsS1's button sentence, dsN4, dsN8, the
+    class line (w-pad, w-btn-t, w-btn, w-btn-a, w-bg, w-t, w-m, w-a, w-wm), the footers' clock times as the jobs'
+    default crons (K24 a).
+  - § 9 colours: round 2's tables, every bgcolor and background-color by board as read from the R3 markup (the new boards
+    included), the inverted pairs, dsS3's partial-recolour figures and the overrides.
+  - § 10 type: dsN7's size line, with dsS4's 16 px links.
+  - § 11 every subject, preheader and h1, by message (the new five included), each marked built, decided (T1, T5),
+    NEW or PROPOSED, each NEW beside what it replaces; K13's types.
+  - § 12 every link (the new five's included), dsN5 and dsN6.
+  - § 13 every sentence, by message, in reading order, each marked built, decided T, NEW or PROPOSED, each NEW beside
+    the words it replaces: M1, M2's rule, K5, K10, K11, K12, K13, K15, K16, K18, K19's singulars, K26, C1, C3, C11,
+    Q16–Q20's words and both forms of Q20; the generic sentences' rule (T10 with K5 and Q16).
+  - § 14 each mail's sender, moment, reader and skip rule: round 2's table, with Q16's create, Q17's reader rule (the
+    first AppealBodyAt member; nobody seated, no mail and a log line), R3-C06–C09 and A05.
+  - § 15 the code changes: round 2's rows, each amended, with M1, M2, K3, K5, K9, K10, K12 (b), K15, K21, K22, Q16
+    (CreateDraftAsync), Q17 (LodgeAppeal's dependencies), Q18 (MyReview and MyReviews' policy and tests), Q19 (the
+    order, no cap, ReviewWords' rule moved to Application), Q20 (the stage and the rule), dsS5's bracketed hrefs.
+  - § 16 DATA: round 2's, with M1's role label, M2's three reads, K10's setting and constant, K15's creator reads,
+    K15 (c)'s previous link, A5's row removed.
+  - § 17 later, not built, and known gaps: round 2's list, with K23's line, K25's gap and A6's gap.
+  - § 18 edge cases: round 2's, with a born-Requested type (R3-A05), the chair not seated (R3-C09), nobody seated (no
+    mail), an entrustment-only ratification and remit (R3-C07, C08), a 13-item STAR list (R3-C06), a STAR issued with 7
+    or fewer days left (one notice), a STAR expiring tomorrow or today, a draft with no date or no EPA (R3-N05), an MSF
+    creator with no institution or deactivated, a reminder sent by a Speciality admin (M1's label).
+  - § 19 K rows: project/f19r3.css, every rule quoted beside its selector.
+  - § 20 the boards: redrawn (108), new (15), standing (20), by id; and K20's count of round 2 (135).
+
+CHECK BEFORE YOU STOP: the check board first, saying which reference files opened; every mail board's head linking
+  f19r3.css alone; every colour in every mail a six-digit token hex; no image and no mark inside any mail; one h1 a mail;
+  every list ul/li; no margin on a table; every hairline and spacer cell with mso-line-height-rule:exactly and its font
+  size equal to its height; no a:hover; the format-detection meta; the [data-og…] rules and their classes, each value
+  the inline one; the digests' closing links in padded cells, 44 px; every button 44 px at 390 and the Spec's Outlook
+  sentence as dsS1 gives it; no "a Coordinator at" in R3-N03; no "discard" in any mail; no ", Under review" on a digest
+  item; "formative check-in" in the digests; the item rule drawn on R3-N05; "Read it on its page." on R3-A02 and 05:06
+  SAST; "That also stops the other regular reminder emails." on every periodic mail; "no answer is recorded" on every
+  MSF request; "nothing more about this account" on R3-R05; "at 30 days and at 7 days before" on R3-S03 and S04; R3-C03's
+  "with John van Rensburg (external)"; R3-A05, C06, C07, C08 and C09 drawn with their twins; R3-C06's thirteen in
+  EPA-code order with no "and n more"; every address the FIXTURES give in its To line; no note, reason, rationale,
+  condition or form answer in any mail; no title in any mail; every date ISO and every time "HH:mm SAST" in a nowrap
+  span; every text twin starting with the h1, in the HTML's order, "--" with no trailing space; every 390 board the 600
+  board's mail; the Illustration chip by A2's one rule; the PROPOSED chip on every board that draws a PROPOSED (THIS ASK)
+  word; no gendered pronoun on any board, notes included; every bracket ‹…› still a bracket, never filled from memory;
+  nothing scrolls sideways at 600 or 390; f19r3.css saved as a project file; the mark from
+  /_blob/48e51db9c80faa9cd1c2ab685384bf03.
