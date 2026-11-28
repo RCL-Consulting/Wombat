@@ -495,7 +495,8 @@ Stop hook refuses to end a session that changed task state without writing a han
   `harness.json` in `execution/` says `"tasks": "github"`, the open lanes are a git-ignored
   checkout of the repo's GitHub issues: read and edit them as usual, and the task commands
   and the Stop hook push the edits. Work another repo must do is filed with
-  `task new "<title>" --repo <name>`, never written into that repo's working tree.
+  `task new "<title>" --repo <name> --why "..." --done "..."`, never written into that repo's
+  working tree. The issue is all that repo's sessions will see, so the reason goes with it.
 - `execution/DECISIONS.md` — what was decided and why, including what was rejected.
 - `execution/REVIEW.md` — the review agenda. A review is a walk-through with the reviewer,
   never triage done alone: when they ask to review, `review start` adds the digest (what
@@ -526,9 +527,9 @@ Working rules:
   highest-priority task the session preview lists as ready: a queued task whose `depends_on`
   names an unfinished task waits. Move it with the `task` command below.
 - Capture and return. When the user raises a problem or idea that is not part of the task in
-  hand, file it with `task propose "<title>"` (`--repo <name>` when another repo owns it),
-  put what they said under `## Why`, confirm in one line ("Proposed as T-091"), and go back to
-  the task. Never switch to it, and never queue or rank it yourself: what gets done next is the
+  hand, file it with `task propose "<title>" --why "<what they said>"` (`--repo <name>` when
+  another repo owns it; `--done "<check>"` for each check you can name already), confirm in
+  one line ("Proposed as T-091"), and go back to the task. Never switch to it, and never queue or rank it yourself: what gets done next is the
   user's call, made with `task promote`, `task demote` or `task drop` when they ask, usually
   in a review. Two exceptions: they say to do it now (promote it, then start it), or it blocks the task in hand
   (then it is part of that task, or `task block` it). A thought that only refines the current
@@ -556,7 +557,7 @@ Working rules:
   readable reference generated from it. Tests fail when a real file does not validate, when a
   field has no description, or when the reference is out of date. A format change updates
   the schema, the reference and the tests in the same commit.
-- A document reference (`RCL-<type>-<year>-<nnn>`) is never written by hand: reserve it with
+- A document reference (`RCL-<kind>-<year>-<nnn>`) is never written by hand: reserve it with
   `python ../rcl-documents/tools/docreg.py reserve ...`, commit and push the register at once,
   and print only your project's own documents' references. `harness.py lint` runs the register's
   `audit` on this project and fails on a reference that is unregistered or another project's.
@@ -575,15 +576,15 @@ or a task id: read the lanes, work out which task they mean, and run it.
 | `task start <id> [--force]` | queued/blocked → in_progress; rewrites the status field. Refuses a task whose `depends_on` tasks are not done, unless `--force` |
 | `task done <id>` | → done; stamps the completion date |
 | `task block <id> --reason "..."` | → blocked; records what it waits on |
-| `task new "<title>" [--priority P2] [--model sonnet]` | new task in queued/ from `tasks/_template.md`; only when the user asks for a task |
-| `task propose "<title>" [--repo <name>]` | new task in proposed/, unrated; nothing starts from it. What a mid-session problem or idea becomes |
+| `task new "<title>" [--priority P2] [--model sonnet] [--why "..."] [--done "..."]` | new task in queued/ from `tasks/_template.md`; only when the user asks for a task |
+| `task propose "<title>" [--why "..."] [--done "..."] [--repo <name>]` | new task in proposed/, unrated; nothing starts from it. What a mid-session problem or idea becomes |
 | `task promote <id> [--priority P2]` | proposed → queued. Only when the user asks |
 | `task demote <id> [--reason "..."]` | queued → proposed, keeping its priority for a later promote. Only when the user asks |
 | `task drop <id> [--reason "..."]` | closes a proposal (or queued/blocked task) as not planned: `log/dropped/`, or the issue closed. Only when the user asks |
-| `task new "<title>" --repo <name>` | GitHub mode: a task in another repo's queue, as an issue there |
+| `task new "<title>" --repo <name> --why "..." [--done "..."]` | GitHub mode: a task in another repo's queue, as an issue there; `--why` and `--done` fill its `## Why` and done_when |
 | `sync [--theirs <id>] [--ours <id>]` | GitHub mode: pull the issues, push local task edits; names conflicts and settles them |
 | `status` | regenerates `execution/DASHBOARD.md` (never hand-edit it) |
-| `ref add "<book>" --licence "<terms>" [--sections 3.1,5]` | digest skeleton in `ref/` citing the library, plus its MANIFEST row; fill it, then set `status: filled` |
+| `ref add "<book>" --licence "<terms>" [--sections 3.1,5] [--into <folder>]` | digest skeleton in `ref/` (or `ref/<folder>/`) citing the library, plus its MANIFEST row; fill it, then set `status: filled` |
 | `report [--write] [--tags 'v*']` | which releases carry each defect fix, read from git tags |
 | `review` | the digest: what happened since the last review, and what waits in REVIEW.md |
 | `review start` | numbers the reviewer's notes in REVIEW.md and appends the digest as agenda items; safe to re-run |
