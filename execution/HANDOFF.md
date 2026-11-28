@@ -30,9 +30,13 @@ The operator asked "what is next?", then "do T320 together with flow 19".
 - **Build plan** (one Opus agent, `ed80e278`): § 0, lanes A (activity move, Q16), B (committee, Q18), C (reminders,
   jobs), D (one-off mails, MSF), W, two Sonnet reviews, one fix pass: nine agents.
 - **P1 and P2 taken as recommended** ("yes"): the full help text; a create mails only the nominee.
-- **§ 0 done** on `t403` (`a5a940e1`, `620ecb78`; migration `20261128142210_T403_ExpiryNoticeStage`; suites
-  924/4605/1039/52/5006/543, 0 warnings; `build-s0-notes.md`). Lanes A–D running in `.claude/worktrees/t403-{a,b,c,d}`.
-- **Next:** merge A, B, C, D into `t403`; the render sweep; W; two Sonnet reviews; the fix pass; the squash.
+- **§ 0 done** on `t403` (`a5a940e1`; migration `20261128142210_T403_ExpiryNoticeStage`; `build-s0-notes.md`).
+- **Lanes A–D merged** into `t403` (A `88debace`, B `4043433e`, C `f9ef5b74` `352cc96e`, D `17bdc6ca` `497e4ede`; merges
+  `e43ec823` `818ca024` `40c5587a` `d8a84e48`; `WrapHtml` deleted `fae99868`): suites 924/4896/1086/52/5011/547, 0 warnings.
+  The render sweep is running (one Opus agent; `sweep.md`; scratch DB `wombat_scenario_t403_sweep`, app on :5184).
+- **For the operator, from lane B:** a graduate's menu does not list My committee reviews (one line in `NavItems`); a
+  graduate sees the lodge-appeal block, but lodging needs the Trainee role.
+- **Next:** lane W; two Sonnet reviews; the fix pass; the DESIGN.md banner; the squash.
 - **Pushed** 2026-11-28 up to `cb44ed64` ("yes, push"); round 1 and its assessment since are not pushed. Ask first.
 
 ## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done
