@@ -508,6 +508,8 @@ neither. Code is cited at `3d203c7b`.
 
 ## 6. Questions for the operator
 
+**Q1–Q6 decided by the operator 2026-11-28, as recommended ("yes"); Q6 is D58.** Round 1's ask states them as settled.
+
 Each with a recommendation. **Q1–Q5 are answered before round 1** (they change what every shell draws); **Q6 before
 round 2** (it decides which messages exist); Q8–Q10 and Q13 are the operator's; Q7, Q11 and Q12 the canvas proposes.
 Dropped from the old brief: its question 5's admission (mailed since T373, flow 11's Q7) and its return for more

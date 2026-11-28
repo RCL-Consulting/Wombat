@@ -180,13 +180,21 @@ REQUIREMENTS FROM KNOWN DEFECTS:
   - Contrast: body text 4.5:1, the footer too (it is 3.5:1 today), a button 3:1 against its surround and its label 4.5:1
     on its fill.
 
-QUESTIONS THE DESIGN MUST ANSWER (my answers to 1–5 come with this message; 6 before round 2):
-  1. (Mine) Whose voice: the Wombat wordmark alone, or the institution or College named in the header too?
-  2. (Mine) Images: a text wordmark, or the mark as an image? Many clients block images until asked.
-  3. (Mine) Reply and footer: keep "do not reply", or a Reply-To; and what the footer says of why the reader got it.
-  4. (Mine) Type: may a mail name Source Sans 3 and Fraunces, with system fallbacks?
-  5. (Mine) Dates and times in mail: ISO as on every screen, or "26 November 2026"?
-  6. (Mine) T320: which activity moves and committee outcomes are mailed, and to whom.
+QUESTIONS (1–6 are SETTLED, decided by me on 2026-11-28; draw them, do not re-open them):
+  1. SETTLED, voice: the header is the Wombat wordmark alone. The institution or College is named in the body where the
+     mail is about it. No institution logo or colours; the sender stays "Wombat".
+  2. SETTLED, images: no image in any mail. The wordmark is styled text, so the mail reads with images off. The mark's
+     URL above is for the boards' own frame only, never inside a mail.
+  3. SETTLED, reply and footer: the no-reply sender stays, with no Reply-To. The footer says in one sentence why the
+     reader got the mail and, where a person can help, names whom to ask in words, never an address.
+  4. SETTLED, type: body "Source Sans 3", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+     the wordmark Fraunces, Georgia, "Times New Roman", serif. Neither font is loaded; design for the fallback.
+  5. SETTLED, dates: ISO days (2026-11-26) and a time with its zone (05:05 SAST), in the body, the facts and the subject.
+  6. SETTLED (D58), T320: a request mails the named assessor (the field: nominee of the new state); a complete,
+     decline, return or sign-off by someone else mails the trainee; the trainee's own submit or cancel mails nobody;
+     role: and scope: actors are never mailed. Ratification mails the trainee the outcome and each STAR issued by EPA
+     and level; a lodged appeal mails the appeal body's chair; a dismissed or remitted appeal mails the trainee.
+     Scheduling a review is not mailed. No mail carries a note, reason, rationale or form answer.
   7. Subjects: what each carries for someone scanning an inbox.
   8. (Mine) Silent moments: a withdrawal (5.27 "is not emailed"), a locked account's expiry notice.
   9. (Mine) The password reset mail: design it now for T340, or leave it out.
