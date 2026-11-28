@@ -17,7 +17,9 @@ The operator asked "what is next?", then "do T320 together with flow 19".
   did so at step 2). Now published into the canvas (version 7). Assessed (`4ad30318`): pick A with C's copy box and facts lines; M1–M4; Q14–Q15.
 - **Pick A (with C's copy box and facts lines), Q8–Q10, Q13–Q15 taken as recommended** ("yes"). Round 2's ask
   written (`4f7bf24c`, ~133 boards, T1–T19 PROPOSED).
-- **Next:** the operator sends round 2's ask into "Wombat 19" and says "done"; then a review of the boards (Sonnet).
+- **Round 2 drawn** ("done"; 135 boards; `4a432879`) and reviewed by three Sonnet agents (code, cast, ds), merged in
+  `design/flows/19-emails/round-2-review.md`: M1–M2 (the reminder sender's role; a draft's date and EPA), S1–S19, Q16–Q20.
+- **Next:** the operator decides Q16–Q20 and T1–T19 (all recommended); then round 3's correction ask.
 - **Pushed** 2026-11-28 up to `cb44ed64` ("yes, push"); round 1 and its assessment since are not pushed. Ask first.
 
 ## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done
