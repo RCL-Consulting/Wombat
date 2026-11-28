@@ -85,3 +85,31 @@ T320 (built here), T311, T319, T367, T324, T325, T274, T240, D50; T400 (flow 18)
   Fraunces named with fallbacks, never loaded; Q5 ISO days and SAST times; Q6 T320's recipients from the pinned
   workflow, recorded as **D58** in EPA-PROGRAMME § 3. `round-1-ask.txt` states them as settled. Next: the operator
   sends the ask in "Wombat 19" and says "done".
+- **2026-11-28, round 1** (20 boards, `f19r1.css` and `canvas.json` in `round-1/`, `66a17cf1`; the operator sent the ask
+  and said "Done"): A Letter, B Card on a ground, C Band and link panel, each with the invitation and the digest at 600,
+  390 and plain text (B also images off and <style> stripped). **Slip:** the canvas had no `project/ref/baseline/` when
+  round 1 drew, so its spec says it read none of the attachments (flow 18 published them at step 2; this flow did not).
+  Published now, the 44 staged files (version 7). Assessment: one Opus agent.
+- **2026-11-28, round 1 assessed** (one Opus agent, `4ad30318`, `round-1-assessment.md`): pick A (Letter) with C's copy
+  box for one-time links only and C's "Label: value" facts; M1 C's footer colour a leaked dict (#39E001, 2.87:1), M2 a
+  review has a day, not a time (`ScheduledOn` is `DateOnly`), M3 the MSF list is every Under-review campaign at the
+  institution, M4 the typical digest's people cannot be in A.2.6's digest (the ask's CONTENT; round 2 labels it
+  Illustration); 12 shoulds, 7 nits; routes found. Q14 (the inviter, flow 11's F3), Q15 (dark-mode boards in place of
+  per-message images-off). Round 2 ~125 boards, one canvas. **Waiting:** the pick, Q14–Q15, and Q8–Q10, Q13.
+- **2026-11-28, the pick and Q8–Q10, Q13–Q15 taken as recommended ("yes"):** A (Letter) with C's copy box for one-time
+  links only (registration, MSF, reset) and C's "Label: value" facts; no band, panel or context line. Q8 a withdrawal
+  unmailed, a locked account no expiry notice, a refused move mails nobody; Q9 the reset mail designed now, marked
+  future, its sender T340's; Q10 the STAR expiry reminder at 30 and 7 days, the expired notice once; Q13 the build folds
+  in T320, every template, the resend words, links per item, the reminder's sender, the data-rights subjects, the
+  graduation mail onto `AccountNotices`, T389, T274's mail half, Q10, the digest's SAST week (T340, T157,
+  List-Unsubscribe stay out); Q14 the inviter named only for an InstitutionalAdmin issuer still active (flow 11's F3),
+  else no inviter and no "ask" line, a resend names the original issuer; Q15 no per-message images-off boards, about
+  eight dark-mode boards instead. Round 2's ask: one Opus agent.
+- **2026-11-28, round 2's ask** (one Opus agent, `4f7bf24c`; `round-2-ask.txt`, 869 lines): ~133 boards (38 messages
+  × 600/390/text, 6 edge states, 8 dark mode, 5 Spec and Steps); every decision settled; PROPOSED T1–T19 (subjects,
+  footers, links per item, at most ten items then "and n more", h1s, resend words, the move mail's generic sentences,
+  committee words, expiry words, `color-scheme` light-only, `https://wombat.rcl.co.za` in drawn links, data-rights
+  subjects); Steps: 27 of § 8's 37 change, plus the unpasted steps that now send mail. Not verified: 3.5's time, the
+  illustrative digest's dates, 3.11/3.15's notes, the appeal body's label, the campaign's opener. Noted: the expiry
+  boards are illustrations (PAED-010 superseded at 5.6); a subject's cancel of a Requested activity mails nobody, the
+  assessor included (D58 as written). Waiting: the operator sends it.
