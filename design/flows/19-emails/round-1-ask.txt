@@ -10,7 +10,7 @@ This is flow 19 of a RESTRUCTURE with UX in scope (design/BRIEF.md § 4). Flows 
   digest, at 600 px, at 390 px and as its plain-text twin, each with its reasoning. I pick before fidelity.
   The runbook steps follow below in this same message. The brand mark is at the URL on the next line: use it, never a
   drawn disc.
-  {{MARK_URL}}
+  /_blob/6cba61edbc803b05a36f87f3e67aadc3
   Every person, institution, EPA, date and subject comes from this message and the steps below; invent none. Where a
   value is not given, write a bracket ‹…›.
 
