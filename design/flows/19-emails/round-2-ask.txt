@@ -1,0 +1,869 @@
+ROUND 1 PICKED: structure A, the Letter, with two parts of C: C's copy box for a one-time link (the registration, MSF
+and password-reset mails only, never another link) and C's facts as "Label: value" lines. Nothing else from B or C: no
+band, no tinted panel, no context line, no card on a ground, no facts table, no "=" or "-" underlines in a text twin.
+This round draws every message at full fidelity in that one shell, as email-client HTML with its plain-text twin, each
+at 600 px, at 390 px and as text, in the states of § STATES. Draw round 2 on a new page of the canvas, "Round 2", and
+name every board R2-… (a 390 twin R2-…-390, a text twin R2-…-txt). Round 1's 20 boards (project/Main.dc.html and the
+19 project/f19r1-*.dc.html) are on no page today: put them on a page "Round 1", untouched (move none of their content,
+rename none).
+The brand mark is at /_blob/6cba61edbc803b05a36f87f3e67aadc3 (this canvas's own copy). It is for the boards' own frame
+only (a board's caption bar, the Spec's head): NEVER inside a mail (Q2). Never a drawn disc.
+Every person, institution, EPA, date, time, id, address and subject comes from this message (FIXTURES and THE MESSAGES)
+and the files under project/ref/baseline/; invent none. Where a value is not given, write a bracket ‹…›. Label a
+message or state the story never reaches "Illustration", in its board title and as a chip on the board's frame (never
+inside the mail), and never draw on one board two things that cannot hold at once. Words marked NEW are this message's
+own, in neither today's templates nor round 1's boards: draw them as given and list them on the Spec as NEW. Words and
+rules marked PROPOSED (THIS ASK) are choices this message makes that the operator has not yet seen: draw them, and list
+them on the Spec under that heading with their T number. A value a template does not take today is marked DATA: draw
+it, and list it on the Spec's DATA table.
+
+THE QUESTIONS ARE ALL SETTLED. Round 1's message stated Q1–Q6 as settled and no board contradicted one; keep it so.
+  - Q1–Q6, Q8–Q10 and Q13–Q15 are the operator's (§ DECISIONS): facts, never questions to reopen. A board that argues
+    against one, or draws an alternative to one, is a must-fix in the review.
+  - Q7 (subjects), Q11 (the footer and the opt-out) and Q12 (links per item and the digest's words) are this round's to
+    propose. This message settles each with the brief's recommendation as its starting point (§ THE MESSAGES, marked
+    PROPOSED (THIS ASK), T1–T3). Draw them as settled; do not draw alternatives. You may better a word: if you do, draw
+    yours, and list it on the Spec beside the one it replaces, marked NEW, so the review can weigh both.
+  - Nothing in this message is a question. Where you find a rule this message leaves open, decide it, draw one answer,
+    and list it on the Spec under "Settled on the canvas", one line each. Do not stop to ask.
+
+THE STYLESHEET: write the round's shared stylesheet as a PROJECT FILE, project/f19r2.css (a file of the project, NOT an
+  asset, so the saved round holds it; round 1 did, f19r1.css). It holds canvas-only rules and nothing else, each named
+  .cv-* (the board's frame, its caption bar with the mark, the Illustration / NEW / PROPOSED / DATA / FUTURE chips, the
+  dark-mode inversion of § STATES, the Spec's and Steps' tables), listed on the Spec as K rows. A board that shows a MAIL
+  is the mail itself, inside the frame: every style inline on its own element, as § CONSTRAINTS says; the frame's
+  classes never reach inside the mail's outer table. The Spec and Steps boards may link ds/wombat/tokens.css, then
+  f19r2.css; no board that shows a mail links ds/wombat/components/bundle.css (a mail has no stylesheet). No /_blob/
+  stylesheet. No colour in f19r2.css outside the tokens' values, and none inside a mail but the literal values of
+  § CONSTRAINTS "Colours".
+
+THE REFERENCE FILES ARE THIS CANVAS'S OWN PROJECT FILES, now there. Round 1's Spec said, plainly and rightly, that
+  project/ref/baseline/ did not exist when it drew; the files were published to this canvas after round 1 (version 7).
+  They are under project/ref/baseline/ (the same names as design/upload/baseline/, copies of design/baseline/). 44 files:
+  - The mails as rendered today (each .png is the HTML at 600 px; some also .html and .txt): mail/InvitationEmail.png,
+    .html, .txt; mail/InvitationEmail-college.png; mail/AdmissionEmail.png; mail/AdmissionEmail-before-start.png;
+    mail/MsfInvitationEmail.png; mail/MsfInvitationEmail-resent.png; mail/MsfInvitationEmail-learner.png;
+    mail/MsfExpiryReminderEmail.png; mail/MsfReportReleasedEmail.png; mail/AssessorPendingNudgeEmail.png;
+    mail/AssessorPendingNudgeEmail-reminder.png; mail/DraftNudgeEmail.png; mail/CoordinatorDigestEmail.png;
+    mail/CoordinatorDigestEmail-items.png, .html, .txt; mail/GraduationEmail.png, .txt;
+    mail/EntrustmentDecisionRevokedEmail.png; mail/EntrustmentDecisionExpiringReminderEmail.png;
+    mail/EntrustmentDecisionExpiredEmail.png; mail/DataRightsDecisionEmail.png; mail/DataRightsDecisionEmail-rejected.png;
+    mail/DataRightsDecisionEmail-rectification-approved.png; mail/DataRightsDecisionEmail-completed.png;
+    mail/DataRightsDecisionEmail-erased.png, .txt; mail/PasswordResetEmail.png; and the five dead templates
+    mail/AssessmentRequestedEmail.png, mail/AssessmentCompletedEmail.png, mail/AssessmentAcceptedEmail.png,
+    mail/AssessmentDeclinedEmail.png, mail/StarDecisionEmail.png. That is 35.
+  - The screens where a mail is caused or promised (the T400 replay, 2026-11-12): act-3/3.3-1-requested.png,
+    act-3/3.11-3-declined.png, act-3/3.31-3-reminder-dialog.png, act-4/4.27-1-zulu-ratified-stars-issued.png,
+    act-4/4.36-1-mokoena-revoke-reason-typed.png, act-5/5.27-1-mbatha-deactivate-dialog.png,
+    act-A/A.1.12-1c-erasure-dialog.png, act-A/A.2.3-1-smit-digest-opt-out.png, act-A/A.4.4-1-forgot-password-stub.png.
+    That is 9.
+  Which to read for which message (read each before you draw its boards):
+    Invitation (R2-I): mail/InvitationEmail.png/.html/.txt, mail/InvitationEmail-college.png.
+    Admission (R2-D): mail/AdmissionEmail.png, mail/AdmissionEmail-before-start.png.
+    MSF (R2-M): mail/MsfInvitationEmail.png, -resent.png, -learner.png, mail/MsfExpiryReminderEmail.png,
+      mail/MsfReportReleasedEmail.png.
+    Nudges and reminders (R2-N): mail/AssessorPendingNudgeEmail.png, -reminder.png, mail/DraftNudgeEmail.png,
+      act-3/3.31-3-reminder-dialog.png (the reminder's promise), act-A/A.2.3-1-smit-digest-opt-out.png (the opt-out).
+    Digest (R2-G): mail/CoordinatorDigestEmail.png, mail/CoordinatorDigestEmail-items.png/.html/.txt (a review has a
+      day, no time: "Anele Dlamini on 2026-12-07"), act-A/A.2.3-1-smit-digest-opt-out.png.
+    Graduation and STARs (R2-S): mail/GraduationEmail.png/.txt, mail/EntrustmentDecisionRevokedEmail.png,
+      mail/EntrustmentDecisionExpiringReminderEmail.png, mail/EntrustmentDecisionExpiredEmail.png,
+      act-4/4.36-1-mokoena-revoke-reason-typed.png (the reason no mail may carry).
+    Data rights (R2-R): mail/DataRightsDecisionEmail.png, -rejected.png, -rectification-approved.png, -completed.png,
+      -erased.png/.txt, act-A/A.1.12-1c-erasure-dialog.png.
+    Activity moves (R2-A): act-3/3.3-1-requested.png, act-3/3.11-3-declined.png (the note no mail may carry),
+      mail/AssessmentRequestedEmail.png, mail/AssessmentCompletedEmail.png, mail/AssessmentDeclinedEmail.png (a dead
+      template printing the note: what no mail may do), mail/AssessmentAcceptedEmail.png (a state no CPSA workflow has).
+    Committee (R2-C): act-4/4.27-1-zulu-ratified-stars-issued.png, mail/StarDecisionEmail.png (the retired "STAR
+      reflection").
+    Reset (R2-P): mail/PasswordResetEmail.png, act-A/A.4.4-1-forgot-password-stub.png.
+    Withdrawal (no mail; Steps only): act-5/5.27-1-mbatha-deactivate-dialog.png.
+  - Round 1's boards, project/*.dc.html, and project/f19r1.css: read A's for the words this message keeps and C's
+    for the copy box; draw none of them again as they stand.
+  SAY ON THE SPEC BOARD, FIRST, BEFORE DRAWING, which of these 44 files and which of round 1's boards you opened (list
+  them), and which you could not read, said plainly. If any did not open, draw nothing from memory in its place: write
+  a bracket. The words in the captures are today's mails and pages, defects included; they are not the target. The
+  mails' dates are of two replays: 2026-11-28 renders use D = 2026-11-12, the 2026-09-27 renders D = 2026-09-26 (their
+  words are today's, their dates the older replay's). Every one-time link in them is PLACEHOLDER-TOKEN- padded with x;
+  no capture shows a live link, a password or a token.
+
+THE RUNBOOK STEPS: the 37 steps (1.5, 1.7, 2.16, 2.17, 2.26, 2.29, 3.3, 3.5, 3.11, 3.12, 3.31, 3.32, 3.37, 3.43, 3.46,
+  4.27, 4.36, 4.43, 4.47, 4.48, 5.17, 5.18, 5.24, 5.27, A.1.3, A.1.8, A.1.8a, A.1.12, A.2.3, A.2.4, A.2.6, A.2.7, A.2.8,
+  A.2.9, A.4.4, A.5.15, A.7.2) were pasted verbatim in round 1's message, earlier in this canvas's conversation (its
+  § 8). This message does not repeat them: read them there. § STEPS BOARD quotes the words of each that change. Where
+  this message's FIXTURES add to a step (an id, a time, a label), the FIXTURES are the T400 replay's Actual lines and
+  win.
+
+WHY A: one white surface, so a dark-mode client that inverts colours has one ground and one text colour to turn; the
+  fewest nested tables and bgcolor attributes for Outlook; the widest measure at 390 (342 px against B's 308); real
+  ul/li lists; a text twin that is the HTML with its markup taken off; no institution line to except for the admission
+  mail, which names no institution by decision (T373); the cheapest shell to write once as a C# string and fill per
+  message.
+BORROW FROM C, and only this:
+  - The copy box, for a one-time link only: under the button, the lead "Or copy your link into your browser:", then the
+    link alone in a one-cell table, white (#FFFFFF), a 1 px #7B848D (--input-border) edge, radius 6 px, padding
+    10px 12px, the link in Consolas, "Courier New", monospace (--font-mono) at 14 px, #0B5CAB, word-break:break-all.
+    Every other mail with an action writes its link out under the button in A's way: 14 px #0B5CAB in running text
+    after "If the button does not open, copy this link into your browser:", breaking anywhere.
+  - Facts as "Label: value" lines, one a line, the label #686F77 and the value #333333, 16 px; in the text twin the same
+    line. No facts table, no label over value.
+
+DECISIONS (all the operator's, 2026-11-28: Q1–Q6 before round 1, Q6 recorded as D58; the pick and Q8–Q10, Q13–Q15 on
+  2026-11-28 as round 1's assessment recommends):
+  Q1 Voice: the header is the Wombat wordmark alone. The institution or College is named in the body where the mail is
+    about one. No institution logo or colours; the sender stays "Wombat".
+  Q2 Images: no image in any mail. The wordmark is styled text, so a mail reads the same with images off. The mark's URL
+    above is for the boards' frame only.
+  Q3 Reply and footer: the no-reply sender stays, with no Reply-To. The footer says in one sentence why the reader got
+    the mail and, where a person can help, names whom to ask in words, never an address.
+  Q4 Type: body "Source Sans 3", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; the word
+    Wombat alone in Fraunces, Georgia, "Times New Roman", serif. Neither is loaded; design for the fallback.
+  Q5 Dates and times: ISO days (2026-11-26), and a time as "HH:mm SAST" (05:05 SAST), in the body, the facts and the
+    subject.
+  Q6 = D58, T320: recipients come from the pinned workflow, with no new DSL property.
+    - A move into a state whose outgoing moves have a field: actor mails the person that field names (Submit, Draft →
+      Requested, mails the assessor in assessor_user_id), resolved as the nudge resolves it (AwaitingNominees).
+    - A move made by someone other than the subject mails the subject (complete, decline, return, sign-off).
+    - A move the subject makes (submit, cancel) does not mail the subject. role: and scope: actors are never mailed.
+    - Ratification mails the trainee the review's outcome and each STAR issued, by EPA and level. A lodged appeal mails
+      the appeal body's chair. A resolved appeal (Dismissed or Remitted, D51) mails the trainee. Scheduling a review is
+      not mailed.
+    - All through AccountNotices: after the save (a refused move mails nobody), a deactivated account skipped (not the
+      opt-out), a failed send never failing the move, no free text (no note, rationale, reason or form answer).
+  THE PICK: A with C's copy box and facts lines, as above.
+  Q8 Silent moments: a withdrawal is not mailed (5.27's "No email is sent." holds); a locked account gets no STAR expiry
+    notice; a refused move, ratification or remit mails nobody.
+  Q9 The password reset mail is designed now, in the family, marked FUTURE: T340 sends it. Its boards are Illustrations.
+  Q10 The STAR expiry reminder is sent twice, at 30 days and at 7 days before the expiry, each once; the expired notice
+    once. (Today it repeats daily for the last 30 days.)
+  Q13 The build folds in: T320 whole (D58, its templates, the help text, the runbook, coverage.md); the shell and every
+    template restyled; the resend words; the links per item; the reminder naming who sent it; distinct data-rights
+    subjects; the graduation mail moved onto AccountNotices; T389 (a locked account's expiry notice); T274's mail half
+    (one failing recipient never stops a run); Q10's cadence; the digest's week on the South African calendar (T325).
+    Left as their own: T340 (the reset's sender), T157 (the deploy's mail server), a List-Unsubscribe header. Draw no
+    List-Unsubscribe and no unsubscribe link: the opt-out is My data rights (Q11).
+  Q14 The inviter: an invitation names its issuer only when it was issued as Institutional admin by an issuer still
+    active (flow 11's F3, as the pending registrar's Home does). Then the body reads "Nolwazi Mbatha invited you …" and
+    the footer has the line "Questions about this invitation: ask Nolwazi Mbatha.". Otherwise (issued as Administrator,
+    or the issuer since deactivated or erased) the body reads "You are invited to Wombat as …", the footer's why
+    sentence names no one, and there is no "ask" line. A resent invitation names the original issuer, not whoever
+    pressed Resend.
+  Q15 No images-off board per message: say once on the Spec that no mail holds an image, so images off changes nothing.
+    Instead draw a dark-mode rendering of each distinct shape, about eight boards (§ STATES, R2-K).
+
+CORRECTIONS (round 1's assessment § 6; the review checks each by number, and the boards each fixes):
+  M1 (every board): no colour that is not a hex literal of § CONSTRAINTS "Colours". Round 1's C boards wrote a Python
+    dict into a footer's bgcolor and background-color (rendered about #39E001, 2.87:1 under the footer text). The Spec
+    lists every bgcolor and background-color the round uses, by board, and you check every board's markup for a colour
+    value that is not a six-digit hex before you stop. In A there is no footer band: the footer sits on #FFFFFF under
+    a hairline.
+  M2 (R2-G): a committee review has a day, never a time (CommitteeReview.ScheduledOn is a date). Draw "Anele Dlamini's
+    annual progression review" with "2026-12-17" under it; never "hh:mm SAST" on a review. A review's type is its
+    label: "Annual progression review", "Pre-graduation review", "Entrustment-only review" or "Formative check-in",
+    lower-cased after a possessive ("Anele Dlamini's annual progression review").
+  M3 (R2-G): the MSF list is every campaign about a registrar at the Coordinator's institution (an Administrator's: every
+    campaign) that has closed and is Under review, waiting for its report to be reviewed and released; never "your
+    campaigns". Heading "MSF reports to review and release (1)", rule "Campaigns at Kgosi Kgari Teaching Hospital that
+    have closed and wait for their report to be released.", each item "‹Registrar›'s ‹questionnaire›" linking
+    /msf/reports/{CampaignId:int}, where Review and release is.
+  M4 (R2-G): round 1's CONTENT was wrong for A.2.6. At A.2.6 Dr Molefe has graduated (5.17), Dr du Plessis has withdrawn
+    (5.27), Dr Ndlovu is erased (A.1.12), Dr Molefe's campaign was released at 3.46, and review #8 was withdrawn: the
+    replayed digest at A.2.6 is EMPTY (its Actual: "No items requiring attention this week."). So R2-G01, the empty
+    digest, is A.2.6 as replayed; the typical and heavy digests are Illustrations, set on Monday 2026-12-14, and name
+    the registrars current then, Dr Anele Dlamini and Dr Nomsa Mahlangu (§ THE MESSAGES, R2-G02). Never Sipho Ndlovu,
+    Lerato Molefe or Pieter du Plessis in any digest.
+  S1 (every mail): Outlook ignores max-width. Give the mail a 600 px frame Outlook keeps: the outer table width="600"
+    inside an <!--[if mso]> ghost table of width 600, with style="width:100%;max-width:600px" for every other client.
+  S2 (every button): pad the button's cell (padding 12px 24px on the td, bgcolor and background-color #2D6CDF, radius
+    6 px), keep the link's own padding for clients that honour it, and make the link fill the cell, so the button is at
+    least 44 px tall in Outlook too.
+  S3 (every mail): no margin on any table. Space with cell padding or a spacer row (a td with height and line-height
+    and font-size:0).
+  S4 (R2-G): no href="#". Every link is a route of § FIXTURES "Routes".
+  S5 (R2-G): the at-risk list uses the pages' words: heading "Nothing filed in 30 days (n)" (Home's card and Programme
+    trainees' filter), the people "registrars", the rule once ("Current registrars with nothing filed since
+    ‹the run's day − 30›. A registrar admitted less than 30 days ago is not listed."), each item's detail its last
+    filing day ("Last filed 2026-11-12", or "Nothing filed since admission").
+  S6 (R2-G): the run's real moment and window, true of Run now and a catch-up: "As read on 2026-12-14 at 10:00 SAST"
+    (the run's own time, DATA); reviews "scheduled from 2026-12-14 to 2026-12-21" (the run's South African day and
+    seven days on, Q13). Never "Monday ‹date›" unless the run was a Monday: A.2.6's run was a Thursday at 07:37 SAST.
+  S7 (every message): each value once. A fact the reader needs before acting goes in the body sentence; the facts lines
+    hold only what the sentence does not (an EPA's title, a level, an MSF window, a field's date). The invitation has no
+    facts lines at all (its sentence carries role, scope, inviter and last day).
+  S8 (every list): lists are ul/li, so a screen reader says "list, 3 items". No list drawn as a presentation table.
+  S9 (Spec): the DATA table holds every value of § DATA below, grouped by template.
+  S10 (every one-time link): the real length on a production-length base URL: https://wombat.rcl.co.za/account/register/
+    start?token=PLACEHOLDER-TOKEN- then 25 x (43 characters of token); https://wombat.rcl.co.za/msf/respond?token=
+    PLACEHOLDER-TOKEN- then 41 x (59 characters), so the wrap at 390 and in the copy box is tested. Every other link
+    is drawn on https://wombat.rcl.co.za too (T17).
+  S11 (every text twin): the twin starts with the h1, never with "Wombat": a text-only client previews the first line.
+    The brand is in the From ("Wombat"). The HTML's preheader is the twin's second paragraph only if the HTML shows it
+    as text; it does not, so the twin has no preheader line.
+  S12 (R2-K): dark mode is drawn, not asserted (§ STATES R2-K), and the Spec checks on each dark board the button's
+    label on its fill, the copy box's edge, the hairlines and the footer's text.
+  N1 (every mail): the hidden preheader div is padded after its sentence with "&zwnj;&nbsp;" repeated (about 60 times),
+    so no client pulls the wordmark or the h1 into the inbox preview after it.
+  N2 (every periodic mail): the opt-out names the page's own path: "On My data rights, under Reminder emails, tick
+    "Stop the regular reminder emails" and press Save."
+  N3 (every mail): lang="en" dir="ltr" on the mail's outer table as well as on the html element (webmail drops html).
+  N4 (every written-out link): word-break:break-all alone; no overflow-wrap:anywhere.
+  N5 (every text twin): the line before the footer is "--" with no trailing space ("-- " is a signature delimiter).
+  N6: no images-off board (Q15).
+  N7 (R2-G): the preheader follows S5 and M3's words: "2 registrars with nothing filed in 30 days · 1 MSF report to
+    release · 1 committee review from 2026-12-14".
+
+LESSONS FROM FLOWS 15–18 AND ROUND 1 (do not repeat them):
+  - A decided question is drawn as decided; an alternative to it is a must-fix. A choice this message makes is drawn
+    with its PROPOSED mark; nothing open is drawn as decided without it.
+  - Read the captures before you draw. Round 1 drew without them and invented a review's time (M2), which
+    mail/CoordinatorDigestEmail-items.txt would have stopped.
+  - A count, a list or a name in a mail is traced to the step that sets it (flow 16): who is current, who is erased,
+    what was released, what was withdrawn, by that step. M4 is this lesson's failure.
+  - A states row needs a command that can reach it (flow 18): every board says which step sends that mail, or is
+    labelled Illustration and says why the story never sends it.
+  - A time is one unit (flow 18): "2026-11-12 05:05 SAST" never breaks between its date and its clock, in a mail or a
+    twin; wrap the pair in a span with white-space:nowrap in the HTML.
+  - A canvas has a ceiling of about 200 boards (flow 16). This round is about 133 (§ STATES): one canvas. If the canvas
+    refuses for size, stop, and say on the Spec which boards were drawn.
+  - The Spec lists what the boards need from the code as changes to the templates and their callers (§ SPEC BOARD),
+    never implied.
+
+THE SHELL (A at fidelity; every message uses it; values are literal, each named by its token on the Spec):
+  - The document: <!doctype html>, <html lang="en" dir="ltr">, a <meta charset="utf-8">, a viewport meta, a <title>
+    equal to the subject, and <meta name="color-scheme" content="light"> with <meta name="supported-color-schemes"
+    content="light"> (PROPOSED (THIS ASK), T14: a client that honours them keeps the mail light; R2-K draws one that
+    inverts anyway). One <style> block holds the 480 px media query (the button full width, the side padding 16 px)
+    and nothing the mail depends on. body margin 0, background #FFFFFF.
+  - The preheader (first in the body): a div with display:none; max-height:0; overflow:hidden; font-size:1px;
+    line-height:1px; color:#FFFFFF; opacity:0, holding the preheader sentence and N1's filler.
+  - The outer table (role="presentation", lang="en", dir="ltr", width 100%, #FFFFFF), then the 600 px frame (S1). Side
+    padding 24 px (16 px under 480 px), top 24 px.
+  - Header: the word "Wombat" in Fraunces, Georgia, "Times New Roman", serif, 24 px, weight 600, #2C3E50
+    (--primary-color), line-height 1; then a 1 px #DEE2E6 (--border-color) hairline as a bordered spacer cell, 16 px
+    above and 24 px below. The wordmark is text, not a link and not an image (Q1, Q2).
+  - Greeting, where § THE MESSAGES gives one ("Hi Pieter,"): after the h1, as the body's first paragraph (the h1 says
+    what the mail is; the greeting opens the letter). 16 px, #333333.
+  - Title: one h1, what this mail is (§ THE MESSAGES), never the subject repeated. 24 px, weight 600, line-height 1.25,
+    #333333 (--text-color), margin 0 (spacing by the cell, S3).
+  - Body: paragraphs 16 px, line-height 1.5, #333333. A list: ul/li, 16 px, each item 8 px apart; an item that is a
+    link is the item's name as the link (#0B5CAB, underlined), its detail after it on the same item in #333333 ("from
+    Nomsa Mahlangu, waiting 6 days"). A list's heading h2, 18 px, weight 600, #333333, always smaller than the h1; its
+    rule line 14 px #686F77 (--muted-text) under it.
+  - Facts: "Label: value" lines (C's), 16 px, the label #686F77, the value #333333, one p a line, after the body and
+    before the action.
+  - Action (at most one): the button of S2, its label #FFFFFF (--on-fill) 16 px weight 600 on #2D6CDF
+    (--secondary-color); then the link written out (A's way), or, for a one-time link, C's copy box (§ BORROW).
+  - Footer: a 1 px #DEE2E6 hairline, 24 px above; then 14 px #686F77 on #FFFFFF (5.09:1): the why sentence; the ask
+    line where § THE MESSAGES gives one; on a periodic mail the opt-out (N2) with its link "My data rights" written as
+    a link (#0B5CAB); and last, on every mail, "Replies to this address are not read." (PROPOSED (THIS ASK), T2).
+  - Text twin, in the same order as the HTML: the h1; a blank line; the greeting; the body paragraphs; a list's h2 as
+    its own line, its rule, then each item as "  - ‹name›: ‹detail›" with the item's link on its own line under it
+    (indented four spaces); the facts lines; the action as "‹Label›:" then the link on its own line; "--" (N5); the
+    footer's sentences, each its own paragraph, the opt-out's link on its own line. No hand wrapping inside a sentence.
+    No "Wombat" line (S11).
+
+FIXTURES (the T400 replay, wombat_scenario_t400, D = 2026-11-12, a Thursday; every time SAST = the stored UTC + 2 h):
+  Places and the programme: Kgosi Kgari Teaching Hospital (KGK); the College of Paediatricians of South Africa (CPSA);
+    the Paediatric EPA Curriculum (11.1). EPAs (code — title): PAED-001 — Providing paediatric emergency care to
+    children; PAED-002 — Managing common paediatric presentations; PAED-004 — Managing common neonatal conditions; PAED-010 — Leading and
+    operating within a clinical team; PAED-012 — Communicating with and counselling patients, caregivers and
+    healthcare teams (the long title). The panel "Paed Annual Review Panel".
+  People (names as stored, no titles in a mail; the runbook's Dr / Prof / Mr / Sister are for these notes only; the
+    product stores no pronoun, so a mail never needs one):
+    Nolwazi Mbatha, Institutional admin at KGK; issues every KGK invitation as Institutional admin, admits the
+      registrars, marks Dr Molefe complete.
+    The platform operator, the Administrator ("Demo Administrator"); issued Dr Kruger's (1.5) and Prof Mbatha's (1.7)
+      invitations as Administrator, so those name no inviter (Q14).
+    Anton Kruger, College admin at the CPSA (kruger@cmsa.wombat.local).
+    Pieter Smit, Coordinator at KGK: runs the MSF campaign, sends the reminder, decides data-rights requests, gets the
+      digest.
+    Thandi Zulu (chair of the Paed Annual Review Panel and of its appeal body), Sarah Botha, John van Rensburg
+      (external), David Naidoo: committee members; Zulu, Botha, Naidoo, Mohammed Patel and Fatima Khumalo assess.
+    Refilwe Mokoena, Speciality admin: revokes Dr Dlamini's STAR.
+    The registrars: Lerato Molefe (molefe@kgk.wombat.local; training year 4; graduates at 5.17), Anele Dlamini
+      (training year 3), Pieter du Plessis (duplessis@kgk.wombat.local; withdrawn at 5.27), Nomsa Mahlangu, Sipho
+      Ndlovu (erased at A.1.12). Current at A.2.6 and after: Anele Dlamini and Nomsa Mahlangu only.
+    MSF respondents (no account): Kagiso Motsepe (Peer doctor), Lindiwe Khoza (her link resent at 3.43), Grace Mokwena
+      (Nurse) and six others: nine in all.
+  Routes (each mail's link lands on one; absolute on https://wombat.rcl.co.za in the boards):
+    /account/register/start?token=… (registration; 303 to /account/register); /account/login (Sign in);
+    /msf/respond?token=… (MSF; no account); /msf/my-reports/{CampaignId:int} (the registrar's report; /msf/my-reports
+    lists them); /activities/inbox (Activity inbox); /activities/mine (My activities); /activities/{ActivityId:int};
+    /committee/my-reviews/{ReviewId:int} (the registrar's review; My committee reviews); /committee/reviews/{ReviewId:int}
+    (the committee's page of a review); /portfolio/progress (My progress); /portfolio/authorisations (My
+    authorisations: its "No longer in force" lists revoked and expired STARs); /account/data-rights (My data rights;
+    its section "Reminder emails" holds the box "Stop the regular reminder emails" and Save);
+    /programme/trainees/{ProfileId:int} (a registrar's page as a Coordinator reads it); /programme/trainees?filed=true
+    (Programme trainees filtered to "Nothing filed in 30 days"); /msf/reports/{CampaignId:int} (a campaign's report,
+    where Review and release is); /msf/campaigns (MSF campaigns); /committee/reviews (Committee reviews). The reset
+    page does not exist yet (T340): write ‹T340's reset page›.
+  Ids: activities 1 (Dr Dlamini's Mini-CEX, R1), 2 (Dr Ndlovu's declined Mini-CEX, R2), 4 (Dr Ndlovu's reflective
+    exercise, R4), 10 (Dr du Plessis's Portfolio and Logbook Review), 21 (Dr Mahlangu's Mini-CEX on PAED-004), 26 (Dr
+    Mahlangu's draft), 27 (Dr Mahlangu's request to Dr Khumalo); reviews 1 (Dr Molefe's), 4 (Dr Mahlangu's); trainee
+    profiles 3 (Dr Dlamini), 5 (Dr Mahlangu); MSF campaign 1 (Lerato Molefe's Default MSF).
+  The schedule (South African time; the cron is UTC): the draft reminder daily 09:00 SAST (drafts unchanged for 14
+    days), the nudge daily 11:00 SAST (requests waiting more than 5 days on a named person), the MSF reminder daily
+    10:00 SAST (two days before a respondent's last day), the STAR expiry job daily 05:30 SAST, the digest Mondays
+    10:00 SAST (cron 0 8 * * 1). Run now and the catch-up after a restart run a job at other times (S6).
+  Labels (by label, never by key): the Mini-CEX's states Draft, Requested, Completed, Declined, Cancelled, its moves
+    Submit, Complete, Decline, Cancel; the Reflective Exercise's states include Awaiting discussion and Draft, its
+    moves Record discussion and Return; the Portfolio and Logbook Review's states Awaiting review and Signed off, its
+    moves Sign off and Return. A move's label is its key in sentence case ("sign_off" → "Sign off"); a state's is the
+    workflow's own. Outcomes: Satisfactory Progress; Satisfactory with Observations; Inadequate Progress — Additional
+    Training. An appeal is Dismissed or Remitted (D51). Review types as in M2. A STAR is a Statement of Awarded
+    Responsibility, issued by ratification, never "declined"; its level is the ladder's rung (5, 4, 3b, 3a, 2).
+
+THE MESSAGES (every subject, preheader, h1, greeting, sentence, fact, action, link and footer; boards by id; the step
+  that sends each, or "Illustration" and why). Words in quotes are to be drawn as given. Subjects are PROPOSED (THIS
+  ASK), T1, unless marked "built". A mail's every body sentence is NEW unless marked "built" (today's template words,
+  kept). Footers are PROPOSED (THIS ASK), T2.
+
+  INVITATIONS (InvitationEmail; one-time link, copy box):
+  R2-I01 Lerato Molefe, 2.16 (issued by Nolwazi Mbatha as Institutional admin, active).
+    Subject "Your Wombat invitation: Trainee at Kgosi Kgari Teaching Hospital". Preheader "Nolwazi Mbatha invited you to
+    Wombat. Your link works until 2026-11-26." h1 "Register for Wombat". Body "Nolwazi Mbatha invited you to Wombat as
+    Trainee in Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital." and "Register with the link below. It is
+    yours alone, and it works until 2026-11-26." No facts (S7). Action "Register for Wombat", the registration link
+    (S10), the copy box. Footer "You got this email because Nolwazi Mbatha invited molefe@kgk.wombat.local to Wombat.
+    If you did not expect it, ignore it: nothing happens unless you register." then "Questions about this invitation:
+    ask Nolwazi Mbatha." then "Replies to this address are not read." (The address in the why sentence: PROPOSED (THIS
+    ASK), T6; it is the template's own To.)
+  R2-I02 Anton Kruger, 1.5 (issued as Administrator: no inviter, Q14).
+    Subject "Your Wombat invitation: College admin at College of Paediatricians of South Africa". Preheader "You are
+    invited to Wombat. Your link works until 2026-11-26." h1 "Register for Wombat". Body "You are invited to Wombat as
+    College admin at College of Paediatricians of South Africa." (built) and "Register with the link below. It is yours
+    alone, and it works until 2026-11-26." Footer "You got this email because kruger@cmsa.wombat.local was invited to
+    Wombat. If you did not expect it, ignore it: nothing happens unless you register." and "Replies to this address are
+    not read."; no ask line.
+  R2-I03 Pieter du Plessis, resent, 2.26 (the original issuer, Nolwazi Mbatha, named).
+    Subject "Your new Wombat invitation link: Trainee at Kgosi Kgari Teaching Hospital". Preheader "This link replaces
+    the one in an earlier email. It works until 2026-11-26." h1 "Register for Wombat". Body "Nolwazi Mbatha invited you
+    to Wombat as Trainee in Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital." and "This is a new link. It
+    replaces the link in the earlier email, which no longer works. It is yours alone, and it works until 2026-11-26."
+    (PROPOSED (THIS ASK), T7.) Footer as R2-I01's, for duplessis@kgk.wombat.local. DATA: the resend flag.
+  2.2–2.7 (the staff Prof Mbatha invites) and 1.7 (Prof Mbatha, by the Administrator) are these shapes: no board, the
+    Steps board only.
+
+  ADMISSION (AdmissionEmail; one action):
+  R2-D01 Lerato Molefe, 2.29 (four registrars are admitted; this is hers).
+    Subject "You are admitted: Paediatric EPA Curriculum (11.1)". Preheader "Sign in again to log activities and follow
+    your progress." h1 "You are admitted". Body (built) "You have been admitted to the Paediatric EPA Curriculum
+    (11.1), in training year 4." and "If you were signed in to Wombat, you have been signed out once: sign in again to
+    log activities and follow your progress." Action "Sign in to Wombat", /account/login. Footer "You got this email
+    because your Wombat account was admitted to a training programme." (no institution, no admitter: T373), "Questions
+    about your programme: ask your programme's coordinator.", and the replies line.
+  R2-D02 Before the programme starts (Illustration: every registrar in the story starts in the past). Body (built) "You
+    have been admitted to the Paediatric EPA Curriculum (11.1). Your programme starts on 2027-01-15." then the session
+    sentence; the rest as R2-D01.
+
+  MSF (MsfInvitationEmail, MsfExpiryReminderEmail: one-time link, copy box; MsfReportReleasedEmail: one action):
+  R2-M01 To Kagiso Motsepe, 3.37 (nine respondents; this is one).
+    Subject (built) "Feedback request: Lerato Molefe (Default MSF, 2026-11-12 to 2026-11-26)". Preheader "Pieter Smit
+    asks for your feedback on Lerato Molefe by 2026-11-26." h1 "Give feedback on Lerato Molefe". Body "Pieter Smit at
+    Kgosi Kgari Teaching Hospital asks for your multi-source feedback on Lerato Molefe, a trainee you have worked with."
+    (PROPOSED (THIS ASK), T8; DATA: the campaign's opener and institution) and "The link below is yours alone and takes
+    one response. The last day to respond is 2026-11-26." Facts "Questionnaire: Default MSF", "Feedback window:
+    2026-11-12 to 2026-11-26". Action "Give feedback", the MSF link (S10), the copy box. Then (built) "Your name and
+    email address are never shown to Lerato Molefe. They see the feedback only after the campaign has closed and a
+    coordinator has reviewed and released it, grouped by respondent role." Footer "You got this email because Pieter
+    Smit added this address to a feedback request about Lerato Molefe. If you did not expect it, ignore it: nothing is
+    recorded unless you respond.", "Questions about this request: ask Pieter Smit at Kgosi Kgari Teaching Hospital.",
+    and the replies line.
+  R2-M02 Learner feedback (Illustration: no learner campaign is played in the T400 story). As R2-M01 about Pieter du
+    Plessis with the built words "You have been asked to give feedback on the teaching of Pieter du Plessis, a trainee
+    who has taught you." (in T8's form: "Pieter Smit at Kgosi Kgari Teaching Hospital asks for your feedback on the
+    teaching of Pieter du Plessis, a trainee who has taught you."), "Questionnaire: Learner feedback (interim
+    questionnaire)", the window ‹YYYY-MM-DD to YYYY-MM-DD›, and the built privacy line "… together with the other
+    learners' feedback." Its subject "Feedback request: Pieter du Plessis (Learner feedback (interim questionnaire),
+    ‹window›)": say on the Spec how the nested brackets read, and draw your fix as NEW if you make one.
+  R2-M03 To Lindiwe Khoza, resent, 3.43. Subject "New feedback link: Lerato Molefe (Default MSF), due by 2026-11-26".
+    Preheader "A new link for your feedback on Lerato Molefe. The last day is 2026-11-26." Body as R2-M01's, then "This
+    is a new link to the same request. Use this one: an earlier link may no longer work." (T7; true whichever link the
+    resend kept). DATA: the resend flag.
+  R2-M04 The reminder (Illustration: A.2.9 finds no respondent due one; the campaign closed at 3.46). To Lindiwe Khoza,
+    sent 2026-11-24 10:00 SAST. Subject (built) "Reminder: feedback on Lerato Molefe (Default MSF) is due by
+    2026-11-26". Preheader "Your response has not been received. The last day is 2026-11-26." h1 "Your feedback on
+    Lerato Molefe is due". Body "Pieter Smit asked for your feedback on Lerato Molefe, and your response has not been
+    received yet. The last day to respond is 2026-11-26." then the facts, the action with its NEW link and the copy box,
+    then (built) "If you have already started with the link in your first email, that one also works until 2026-11-26.
+    Both links are yours alone, and between them take one response." and the privacy line.
+  R2-M05 Lerato Molefe, 3.46. Subject "Your MSF report is released: Default MSF". Preheader "Read it on MSF reports. This
+    email holds none of the feedback." h1 "Your MSF report is released". Body (built) "Your multi-source feedback
+    report, Default MSF, was released to you on 2026-11-12 by Pieter Smit." and "Read it on MSF reports. This email
+    holds none of the feedback." Action "Read your MSF report", /msf/my-reports/1 (PROPOSED (THIS ASK), T13; DATA: the
+    campaign id; today /msf/my-reports). Footer "You got this email because a feedback report about you was released in
+    Wombat." and the replies line. (Released by: nullable today; with none, the sentence ends at the day.)
+
+  NUDGES AND REMINDERS (periodic but the reminder; lists linked per item, Q12):
+  R2-N01 The nudge, one item, to Fatima Khumalo, A.2.8 (also 3.32's two, to Thandi Zulu and Mohammed Patel: the same
+    shape, Steps only). Subject "1 request waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu". Preheader
+    "Waiting 6 days. It is in your Activity inbox." h1 "Requests waiting for you". Greeting "Hi Fatima,". Body "This
+    request names you and has waited more than 5 days:" then the list, one item: the link "Mini-CEX (Paediatrics) ·
+    PAED-002 · 2026-11-10" (/activities/27) then "from Nomsa Mahlangu, waiting 6 days". Action "Open your Activity
+    inbox", /activities/inbox. Footer "You get this email each day at 11:00 SAST while a request that names you has
+    waited more than 5 days.", the opt-out (N2) and "That also stops the weekly digest and the draft reminder." with
+    "My data rights" linked (/account/data-rights), and the replies line. DATA: each item's activity id, EPA and
+    encounter date (the template takes the type, the trainee and the days).
+  R2-N02 The nudge, twelve items, to Thandi Zulu (Illustration: no one waits on twelve in the story). Subject "12
+    requests wait for you". The list oldest first: the first "Mini-CEX (Paediatrics) · PAED-004 · 2026-11-09", "from
+    Nomsa Mahlangu, waiting 8 days" (/activities/21); then nine more "‹Activity type› · ‹PAED-0nn› · ‹YYYY-MM-DD›",
+    "from Anele Dlamini" or "from Nomsa Mahlangu", "waiting ‹n› days", each linked to /activities/‹id›; then "and 2
+    more in your Activity inbox." (PROPOSED (THIS ASK), T4: a list shows at most ten items). The rest as R2-N01.
+  R2-N03 The coordinator's reminder, to Thandi Zulu, 3.31 (one-off: sent whatever the box says). Subject "Pieter Smit
+    sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu". Preheader "It has waited 8 days for you." h1 "A
+    reminder from Pieter Smit". Greeting "Hi Thandi,". Body "Pieter Smit, a Coordinator at Kgosi Kgari Teaching
+    Hospital, sent you a reminder about a request that waits for you: Mini-CEX (Paediatrics) · PAED-004 · 2026-11-09,
+    from Nomsa Mahlangu, waiting 8 days." and "The reminder moves nothing: the request is still Requested." Action "Open
+    the request", /activities/21 (one link, so the item is text, not a list: T9). Footer "You got this email because
+    Pieter Smit sent you a reminder from Waiting for assessors.", "Questions about it: ask Pieter Smit.", the replies
+    line; no opt-out (a one-off). DATA: the sender's name and institution, the activity id, EPA and date.
+  R2-N04 The draft reminder, one draft, to Nomsa Mahlangu, A.2.8. Subject "1 draft waits for you to submit or discard
+    it". Preheader "Unchanged for 15 days. It is in My activities." h1 "Drafts waiting for you". Greeting "Hi Nomsa,".
+    Body "This draft has not changed for 14 days or more:" then the item: the link "Mini-CEX (Paediatrics) · PAED-002 ·
+    2026-11-09" (/activities/26), then "draft for 15 days". "Submit it, or discard it if you no longer need it." Action
+    "Open My activities", /activities/mine. Footer "You get this email each day at 09:00 SAST while a draft of yours has
+    not changed for 14 days.", the opt-out and "That also stops the weekly digest and the assessor reminder.", My data
+    rights linked, the replies line. DATA: each draft's id, EPA and encounter date.
+  R2-N05 Five drafts (Illustration). Subject "5 drafts wait for you to submit or discard them". Items: "Mini-CEX
+    (Paediatrics) · PAED-002 · 2026-11-09" (draft for 15 days, /activities/26) then four "‹Activity type› · ‹PAED-0nn› ·
+    ‹YYYY-MM-DD›", "draft for ‹n› days", the types from the KGK catalogue (DOPS (Paediatrics), Case-Based Discussion
+    (Paediatrics), Clinical Case Analysis (Paediatrics), Direct Observation (Paediatrics)).
+
+  THE WEEKLY DIGEST (CoordinatorDigestEmail; periodic; no button: three lists, each item and each list linked):
+  R2-G01 Empty, to Pieter Smit, A.2.6 as replayed (run 2026-11-12 07:37 SAST, Run now). Subject "Weekly digest: Kgosi
+    Kgari Teaching Hospital, 2026-11-12" (the run's South African day). Preheader "Nothing needs a Coordinator this
+    week." h1 "Your week at Kgosi Kgari Teaching Hospital". Greeting "Hi Pieter,". Body "As read on 2026-11-12 at 07:37
+    SAST, nothing needs a Coordinator at Kgosi Kgari Teaching Hospital: no registrar has gone 30 days without filing, no
+    MSF report waits to be released, and no committee review is scheduled from 2026-11-12 to 2026-11-19." (PROPOSED
+    (THIS ASK), T16: the empty digest is still sent, as today.) Footer "You get this digest on Mondays at 10:00 SAST
+    because you are a Coordinator at Kgosi Kgari Teaching Hospital.", the opt-out and "That also stops the draft and
+    assessor reminders.", My data rights linked, the replies line.
+  R2-G02 Typical (Illustration: Monday 2026-12-14 10:00 SAST, the scheduled run, a month after the story's day, when
+    both current registrars' last filing, 2026-11-12, is more than 30 days old). Subject "Weekly digest: Kgosi Kgari
+    Teaching Hospital, 2026-12-14". Preheader N7's. Body "As read on 2026-12-14 at 10:00 SAST, three lists need a
+    Coordinator at Kgosi Kgari Teaching Hospital." Then:
+      h2 "Nothing filed in 30 days (2)"; rule "Current registrars with nothing filed since 2026-11-14. A registrar
+        admitted less than 30 days ago is not listed."; items "Anele Dlamini" (/programme/trainees/3) "Last filed
+        2026-11-12", "Nomsa Mahlangu" (/programme/trainees/5) "Last filed 2026-11-12"; then the link "Open Programme
+        trainees" (/programme/trainees?filed=true).
+      h2 "MSF reports to review and release (1)"; M3's rule; item "Anele Dlamini's Default MSF" (/msf/reports/
+        ‹CampaignId›) "‹YYYY-MM-DD› to ‹YYYY-MM-DD›, Under review"; then "Open MSF campaigns" (/msf/campaigns).
+      h2 "Committee reviews from 2026-12-14 to 2026-12-21 (1)"; rule "Reviews scheduled at Kgosi Kgari Teaching
+        Hospital in these eight days."; item "Anele Dlamini's annual progression review" (/committee/reviews/
+        ‹ReviewId›) "2026-12-17"; then "Open Committee reviews" (/committee/reviews).
+    An empty list is left out, never drawn as "(0)". The words of the headings, rules and details: PROPOSED (THIS ASK),
+    T3. Footer as R2-G01.
+  R2-G03 Heavy (Illustration): R2-G02's run with forty registrars under Nothing filed in 30 days: "Nothing filed in 30
+    days (40)", the first ten shown (Anele Dlamini, Nomsa Mahlangu, then eight "‹Registrar›", each "Last filed
+    ‹YYYY-MM-DD›" or "Nothing filed since admission"), then "and 30 more on Programme trainees." linked to
+    /programme/trainees?filed=true (T4); the other two lists as R2-G02's.
+
+  GRADUATION AND STARs (one-off; one action each):
+  R2-S01 Lerato Molefe, 5.17 and 5.18. Subject (built) "Congratulations on completing Paediatric EPA Curriculum".
+    Preheader "Your record stays in Wombat, read-only." h1 "Your programme is complete". Body (built, T379's words kept
+    whole, its greeting and its last line too: T15) "Dear Lerato Molefe,", "Congratulations on completing your training
+    programme, Paediatric EPA Curriculum, as of 2026-11-12.", "Your record of the programme stays in Wombat, read-only.
+    Sign in to read it on My progress, to export your portfolio, and to download the certificate of any STAR issued to
+    you.", "We wish you every success in the next stage of your career." Action "Open My progress",
+    /portfolio/progress. Footer "You got this email because your programme in Wombat was marked complete." and the
+    replies line. (Sent through AccountNotices from now: Q13.)
+  R2-S02 The revocation, to Anele Dlamini, 4.36. Subject "Your PAED-002 STAR was revoked". Preheader "Refilwe Mokoena
+    revoked it on 2026-11-12. It is no longer in force." h1 "A STAR was revoked". Body "Refilwe Mokoena revoked one of
+    your STARs on 2026-11-12. It is no longer in force." and (built) "My authorisations lists it under No longer in
+    force, with the reason, and its certificate states it." Facts "EPA: PAED-002 — Managing common paediatric
+    presentations", "Level: 3b". Action "Open My authorisations", /portfolio/authorisations. Footer "You got this email
+    because a STAR issued to you was revoked." and the replies line. No reason anywhere.
+  R2-S03 The first expiry notice (Illustration: in the story STAR #2 is superseded at 5.6 before a notice falls due), to
+    Lerato Molefe, sent 2026-11-13 05:30 SAST, the first run after it was issued with 20 days left (Q10: the 30-day
+    notice goes at the first run within 30 days). Subject "Your PAED-010 STAR expires on 2026-12-02". Preheader "19
+    days from today. Then it is no longer in force." h1 "A STAR expires soon". Body "Your STAR for PAED-010 at level 4
+    expires on 2026-12-02, 19 days from today. After that day it is no longer in force." Facts "EPA: PAED-010 — Leading
+    and operating within a clinical team", "Level: 4". Action "Open My authorisations". Footer "You got this email
+    because a STAR issued to you expires within 30 days. Wombat sends this notice twice: 30 days and 7 days before." and
+    the replies line. Today's "Speak to your programme coordinator about scheduling a committee review …" goes: it is
+    not true of every reader (a graduate holds STARs too) (PROPOSED (THIS ASK), T12).
+  R2-S04 The 7-day notice (Illustration), sent 2026-11-25 05:30 SAST: "… expires on 2026-12-02, 7 days from today. …";
+    the rest as R2-S03. DATA: which notice the job sent (a stored stage in place of LastExpiryReminderSentOn's daily
+    check).
+  R2-S05 Expired (Illustration), sent 2026-12-03 05:30 SAST. Subject "Your PAED-010 STAR has expired". Preheader "Its
+    last day was 2026-12-02." h1 "A STAR has expired". Body "Your STAR for PAED-010 at level 4 has expired: its last day
+    was 2026-12-02. It is no longer in force." and "My authorisations lists it under No longer in force." The facts,
+    the action and the footer "You got this email because a STAR issued to you has expired." (T12.)
+  Neither expiry notice goes to a locked account (Q8, T389); say so on the Spec.
+
+  DATA RIGHTS (DataRightsDecisionEmail; one-off; no decider named, as My data rights names none):
+  R2-R01 Anele Dlamini, Export approved, A.1.3. Subject "Your Export request was approved" (T18; today "Your data rights
+    request has been decided" for approved and rejected alike). h1 "Your Export request was approved". Body (built)
+    "Your Export request was approved on 2026-11-12." and "Read the answer, and download your data, on My data
+    rights." Action "Open My data rights", /account/data-rights. Footer "You got this email because you made a data
+    rights request in Wombat." and the replies line.
+  R2-R02 Nomsa Mahlangu, Rectification rejected, A.1.8. Subject "Your Rectification request was rejected". Body (built)
+    "Your Rectification request was rejected on 2026-11-12." and "Read the answer on My data rights."
+  R2-R03 Nomsa Mahlangu, Rectification approved, A.1.8a. Subject "Your Rectification request was approved". Body (built)
+    "Your Rectification request was approved on 2026-11-12." and "It is being corrected. You will be emailed again when
+    it is complete; read the answer on My data rights."
+  R2-R04 Nomsa Mahlangu, Rectification complete, A.1.8a. Subject "Your Rectification request is complete" (T18; today
+    "Your data rights request is complete"). Body (built) "Your Rectification request was completed on 2026-11-12." and
+    "Read what was corrected on My data rights."
+  R2-R05 Sipho Ndlovu, the erasure, A.1.12 (to the address read before the erasure; no action, no link: the account is
+    gone). Subject (built) "Your personal data has been erased from Wombat". h1 "Your personal data has been erased".
+    Body (built) "Your Erasure request was approved on 2026-11-12, and your personal data has been erased from Wombat."
+    and "Your account is closed, and you can no longer sign in. Your training records are kept under a name that
+    identifies nobody." Footer "You got this email because your Erasure request was carried out. Wombat sends nothing
+    more to this address." and the replies line.
+
+  ACTIVITY MOVES (NEW, T320, D58: one template for every pinned workflow; labels from the workflow, never keys; no note,
+  no form answer; one action, the activity's page). Its sentences are PROPOSED (THIS ASK), T10, built from the pinned
+  workflow alone: the actor chose ‹Move› on ‹day› at ‹time› SAST: ‹From› → ‹To› (the history row's own form); "Your
+  moves on it: ‹A› or ‹B›." where the new state offers the reader moves (its outgoing moves whose actor the reader
+  is); "‹Actor› left a note: read it on its page." where the move requires a note (requires_note); the facts the EPA
+  with its title and the pinned schema's observation field by its label.
+  R2-A01 To David Naidoo, 3.3 (a request: the new state's moves name him). Subject "Anele Dlamini asks you: Mini-CEX
+    (Paediatrics) · PAED-001". Preheader "Requested. It is in your Activity inbox: Complete or Decline." h1 "A request
+    waits for you". Body "Anele Dlamini submitted a Mini-CEX (Paediatrics) on 2026-11-12 at 05:05 SAST and named you. It
+    is now Requested, in your Activity inbox." and "Your moves on it: Complete or Decline." Facts "EPA: PAED-001 —
+    Providing paediatric emergency care to children", "Date observed: 2026-11-02". Action "Open the Mini-CEX
+    (Paediatrics)", /activities/1. Footer "You got this email because Anele Dlamini named you on this request.",
+    "Questions about it: ask Anele Dlamini.", the replies line. (3.12 to Sarah Botha, 3.14 and 3.16 to Sarah Botha, 3.21,
+    3.22, 3.23, 3.25, 3.27, 3.29, 5.24 and A.2.7 to their named person, and 6.16: this shape; Steps only.)
+  R2-A02 To Anele Dlamini, 3.5 (complete, by someone else). Subject "Your Mini-CEX (Paediatrics) · PAED-001 is
+    Completed". Preheader "David Naidoo chose Complete. Read it on its page." h1 "Your Mini-CEX (Paediatrics) is
+    Completed". Body "David Naidoo chose Complete on 2026-11-12 at ‹hh:mm› SAST: Requested → Completed." and "Read the
+    feedback on its page." The facts as R2-A01's. Action "Open the Mini-CEX (Paediatrics)", /activities/1. Footer "You
+    got this email because David Naidoo moved an activity of yours." and the replies line. (3.13, 3.17, 3.24, 3.26, 3.28,
+    3.33, 6.18 and A.7.2: this shape; Steps only.)
+  R2-A03 To Sipho Ndlovu, 3.11 (decline, a note required). Subject "Your Mini-CEX (Paediatrics) · PAED-002 is Declined".
+    Body "Fatima Khumalo chose Decline on 2026-11-12 at 05:07 SAST: Requested → Declined." and "Fatima Khumalo left a
+    note: read it on its page." Facts "EPA: PAED-002 — Managing common paediatric presentations", "Date observed:
+    2026-10-23". Action "Open the Mini-CEX (Paediatrics)", /activities/2. Never a word of the note
+    (act-3/3.11-3-declined.png shows it; mail/AssessmentDeclinedEmail.png shows what no mail may do).
+  R2-A04 To Sipho Ndlovu, 3.15 (return, a note required; the moves now his). Subject "Your Reflective Exercise
+    (Paediatrics) · PAED-001 is Draft". h1 "Your Reflective Exercise (Paediatrics) is Draft". Body "Sarah Botha chose
+    Return on 2026-11-12 at 05:08 SAST: Awaiting discussion → Draft.", "Sarah Botha left a note: read it on its page."
+    and "Your moves on it: Submit or Cancel." Facts "EPA: PAED-001 — Providing paediatric emergency care to children",
+    "Date of the case or incident: 2026-10-23". Action "Open the Reflective Exercise (Paediatrics)", /activities/4.
+    Say on the Spec how "is Draft" reads, and draw a better generic form as NEW if you find one that needs no word the
+    workflow does not hold.
+  A cancel by the subject (3.20) mails nobody; a sign-off (the portfolio review) is R2-A02's shape: Steps only.
+
+  COMMITTEE (NEW, T320, D58; one-off; days, no times; no rationale, condition or reason). PROPOSED (THIS ASK), T11.
+  R2-C01 To Lerato Molefe, 4.27 (ratified, three STARs). Subject "Your annual progression review is ratified: 3 STARs
+    issued". Preheader "Satisfactory Progress. PAED-001 at 5, PAED-010 at 4, PAED-012 at 5." h1 "Your review is
+    ratified". Body "Thandi Zulu, the chair, ratified your 2026 S2 annual progression review on 2026-11-12. Its outcome
+    is Satisfactory Progress, and it issued 3 STARs:" then the ul: "PAED-001 — Providing paediatric emergency care to
+    children: level 5"; "PAED-010 — Leading and operating within a clinical team: level 4, expires 2026-12-02"; "PAED-012
+    — Communicating with and counselling patients, caregivers and healthcare teams: level 5"; then "Read the decision on
+    your review's page. Each STAR is on My authorisations." Action "Read your review", /committee/my-reviews/1. Footer
+    "You got this email because a committee review of yours was ratified." and the replies line.
+  R2-C02 To Nomsa Mahlangu, 4.31 (ratified, no STAR). Subject "Your annual progression review is ratified: no STAR
+    issued". Body "Thandi Zulu, the chair, ratified your 2026 S2 annual progression review on 2026-11-12. Its outcome is
+    Inadequate Progress — Additional Training, and it issued no STAR." and "Read the decision on your review's page. You
+    can lodge an appeal there." (DATA: whether the review can be appealed.) Action "Read your review",
+    /committee/my-reviews/4. (4.29 to Anele Dlamini, two STARs; 4.30 and 4.32: these shapes; Steps only.)
+  R2-C03 To Thandi Zulu, 4.43 (the appeal body's chair). Subject "Appeal lodged: Nomsa Mahlangu's annual progression
+    review". Preheader "You chair the appeal body. The review is Under appeal." h1 "An appeal waits for the appeal body".
+    Body "Nomsa Mahlangu lodged an appeal on 2026-11-12 against the decision of the 2026 S2 annual progression review,
+    Inadequate Progress — Additional Training." and "You chair the appeal body of the Paed Annual Review Panel: Thandi
+    Zulu (chair) and John van Rensburg (external). Read the appeal on the review's page." Action "Open the review",
+    /committee/reviews/4. Footer "You got this email because you chair the appeal body of the Paed Annual Review
+    Panel." and the replies line. No word of the reason.
+  R2-C04 To Nomsa Mahlangu, 4.47 (Remitted). Subject "Your appeal is remitted: Satisfactory with Observations". Preheader
+    "The appeal body replaced the decision. It is final." h1 "Your appeal is resolved". Body "Thandi Zulu resolved your
+    appeal on 2026-11-12: Remitted. Satisfactory with Observations replaces Inadequate Progress — Additional Training,
+    and it is final." and "Read the decision on your review's page." Action "Read your review", /committee/my-reviews/4.
+    Footer "You got this email because your appeal was resolved." and the replies line. No condition, no rationale.
+  R2-C05 Dismissed (Illustration: the story remits). Subject "Your appeal is dismissed: Inadequate Progress — Additional
+    Training stands". Body "Thandi Zulu resolved your appeal on 2026-11-12: Dismissed. The decision, Inadequate Progress
+    — Additional Training, stands, and it is final." The rest as R2-C04.
+
+  PASSWORD RESET (PasswordResetEmail; FUTURE, T340 sends it; Illustration; one-time link, copy box):
+  R2-P01 To Pieter du Plessis (A.4.4's reader, once T340 exists). Subject (built) "Reset your Wombat password".
+    Preheader "The link works for 60 minutes, once." h1 "Choose a new password". Body "Someone asked to reset the
+    password of the Wombat account for duplessis@kgk.wombat.local. If it was you, choose a new one with the link below.
+    It works once, for 60 minutes." and "If you did not ask, ignore this email: your password stays as it is." Action
+    "Choose a new password", ‹T340's reset page›?token=PLACEHOLDER-TOKEN- then 25 x, the copy box. Footer "You got this
+    email because a password reset was asked for this address." and the replies line. A FUTURE chip on the frame.
+
+  SILENT, AND SAID SO ON THE SPEC: a withdrawal (5.27); a locked or address-less assessor's reminder (A.5.15: the page
+  says "Not sent …"); a refused move, ratify or remit (4.46's refused remit, 3.11's empty decline); a cancel by the
+  subject; the scheduling of a review; anyone who ticked the box, for the three periodic mails only.
+
+PROPOSED (THIS ASK: choices this message makes, for the operator and the review to weigh; list them on the Spec):
+  T1 Q7, the subjects, as § THE MESSAGES gives them: each names the event and its object, with the person where the
+    reader needs them; dates ISO; no free text; the MSF invitation's built subject kept (T202's trainee, questionnaire
+    and window).
+  T2 Q11, the footer: the why sentence on every mail, true of every reader it goes to; the ask line where a person can
+    help (Q14 for the invitation); on the three periodic mails only, N2's opt-out with what else it stops and "My data
+    rights" linked; "Replies to this address are not read." last on every mail. No List-Unsubscribe header and no
+    unsubscribe link (Q13).
+  T3 Q12, links per item and the digest's words: each nudge and draft item links its activity; one action to Activity
+    inbox or My activities; the digest's headings, rules and details as R2-G02's; each list linked to its page; a
+    campaign named by its registrar; an empty list left out.
+  T4 A list shows at most ten items, then "and ‹n› more …" linking the list's page.
+  T5 Every mail's h1 as given: what the mail is, never the subject.
+  T6 The invitation has no facts lines; its why sentence names the address it was sent to.
+  T7 The resend words: the invitation's (the old link no longer works) and the MSF link's (an earlier link may no
+    longer work).
+  T8 The MSF request names who asks (the campaign's opener) and the institution, in the body and the footer's ask line.
+  T9 The coordinator's reminder names its sender in the subject, h1 and body; its one request is text with one action.
+  T10 The activity-move mail's generic sentences (§ ACTIVITY MOVES).
+  T11 The committee mails' words: ratified with and without STARs, the STAR lines, "You can lodge an appeal there.",
+    the appeal lodged, Remitted and Dismissed.
+  T12 The STAR expiry notices' words: days from today, "its last day was", no advice to ask a coordinator.
+  T13 The MSF release links the report itself, /msf/my-reports/{CampaignId:int}.
+  T14 The color-scheme meta, light only.
+  T15 A greeting only where the template has the reader's first name today (the digest, the nudge, the reminder, the
+    draft reminder); the graduation mail keeps T379's "Dear Lerato Molefe," and its last line whole; no other one-off
+    mail greets.
+  T16 The empty digest is still sent, with its one sentence.
+  T17 Every board's links on https://wombat.rcl.co.za (a production-length base URL); the captures' localhost:5080 is
+    the replay's.
+  T18 The data-rights subjects by request type and outcome.
+  T19 The admission mail's footer: no institution and no admitter (T373), "ask your programme's coordinator".
+
+DATA (values a template does not take today; the Spec's DATA table, grouped by template, each with the read that holds
+  it):
+  InvitationEmail: the issuer's display name and the Q14 rule (IssuedByUserId, IssuedAsRole, the issuer active); the
+    role label, the speciality / sub-speciality and the institution or College apart (the subject; today one composed
+    string); the resend flag.
+  AdmissionEmail: none.
+  MsfInvitationEmail, MsfExpiryReminderEmail: the campaign's opener (MsfCampaign.CreatedByUserId) by name and the
+    institution's name; the resend flag.
+  MsfReportReleasedEmail: the campaign id.
+  AssessorPendingNudgeEmail (Build and BuildReminder), DraftNudgeEmail: each item's activity id, EPA code and encounter
+    date; the reminder's sender name and institution; the count beyond ten.
+  CoordinatorDigestEmail: the institution's name; the run's moment; the review window; each registrar's profile id and
+    last filing day; each campaign's registrar, questionnaire, window and id; each review's registrar, type (with its
+    formative flag), day and id; the count beyond ten. (Today three lists of strings.)
+  EntrustmentDecisionExpiring/Expired: the level label; which notice (30 or 7 days) was sent, stored (a migration);
+    the job skipping a locked account (T389) and catching each send's failure (T274).
+  GraduationEmail: none new; the call moves onto AccountNotices.
+  DataRightsDecisionEmail: none (the subject reads the type it has).
+  The activity-move template (NEW): the actor's name; the move's label; the from and to states' labels; the move's
+    time; the activity's id and type name; the EPA code and title; the pinned schema's observation field label and
+    value; the reader's moves in the new state; whether the move requires a note; the recipient per D58.
+  The committee templates (NEW): the review's term and type label; the outcome's label; each STAR's EPA code, title,
+    level and expiry; the ratifier; the appeal body's members and chair; the panel's name; the appeal's outcome and the
+    replacing outcome; the review id; whether the review can be appealed.
+  PasswordResetEmail: T340's route and token (FUTURE).
+
+STATES TO DRAW (each message at 600, 390 and as text: R2-‹id›, R2-‹id›-390, R2-‹id›-txt; about 133 boards):
+  R2-I invitations: I01, I02, I03 (9 boards).
+  R2-D admission: D01, D02 (6).
+  R2-M MSF: M01, M02, M03, M04, M05 (15).
+  R2-N nudges, reminder, drafts: N01, N02, N03, N04, N05 (15).
+  R2-G digest: G01, G02, G03 (9).
+  R2-S graduation and STARs: S01, S02, S03, S04, S05 (15).
+  R2-R data rights: R01, R02, R03, R04, R05 (15).
+  R2-A activity moves: A01, A02, A03, A04 (12).
+  R2-C committee: C01, C02, C03, C04, C05 (15).
+  R2-P reset: P01 (3).
+  That is 38 messages, 114 boards.
+  R2-X edge states (6 boards):
+    X01 R2-I01 sent to "m2-long-address-for-wrapping-checks-at-narrow-widths@paediatric-teaching-hospital-department-of-
+      child-health.example.test" (Illustration), at 600 and 390: the address wraps in the footer's why sentence without
+      widening the mail.
+    X02 R2-A01 with a 100-character first name and a 100-character last name for the registrar, each one unbroken word
+      (a name holds up to 100 + 100 characters), on PAED-012 with its long title (Illustration), at 600 and 390: the
+      subject, the body, the facts and the action's label wrap.
+    X03 R2-G02 at 390 with the <style> block removed: nothing but the button's full width and the 16 px side padding
+      changes. X04 R2-I01 at 390 with the <style> block removed: the copy box still breaks the link inside 390.
+  R2-K dark mode (8 boards; each a 390 rendering inside a .cv-* frame that inverts it as a full-invert client does,
+    filter: invert(1) hue-rotate(180deg) on the frame only, with a note naming the client behaviour it stands for and
+    the contrast of every pair after inversion, S12): K01 R2-I01 (the copy box), K02 R2-D01 (one action), K03 R2-C01
+    (a STAR list), K04 R2-G02 (lists), K05 R2-N01 (a list, an action and the periodic footer), K06 R2-R05 (no action),
+    K07 R2-A03 (the move mail with facts), K08 R2-M01 (the copy box with facts).
+  The Spec, R2-0-spec and R2-0-spec-2 (and -3 if it runs long), and the Steps, R2-0-steps and R2-0-steps-2: 5.
+  In all about 133. Lay them out in rows by letter, 600 then 390 then text, the Spec and Steps first.
+
+SPEC BOARD, "R2-0-spec" (more boards "R2-0-spec-2", … if it runs long):
+  - FIRST: which of the 44 reference files and of round 1's 20 boards you opened (list them), and which you could not
+    read, said plainly.
+  - The decisions (Q1–Q15 and the pick), each with the boards that draw it; then M1–M4, S1–S12, N1–N7 and T1–T19, each
+    with its boards; which boards are Illustrations and why; R2-P01 FUTURE; "Settled on the canvas" (anything this
+    message left open, decided by you).
+  - The shell's parts in order with their literal values (§ THE SHELL), and the text twin's order.
+  - Colours: a table of every colour any mail uses, its app.css token, and every pair's contrast computed (WCAG relative
+    luminance), text 4.5:1 and a button 3:1 against its surround: #333333 on #FFFFFF; #686F77 on #FFFFFF (the footer
+    and labels); #0B5CAB on #FFFFFF; #FFFFFF on #2D6CDF (the label) and #2D6CDF against #FFFFFF (the button); #2C3E50 on
+    #FFFFFF (the wordmark); #7B848D against #FFFFFF (the copy box's edge, not text); #DEE2E6 (hairlines only). Then
+    every bgcolor and background-color the boards use, by board (M1). Then the same pairs inverted, from R2-K.
+  - Type: the two named stacks (Q4) and --font-mono for the copy box; every size used.
+  - Every subject, preheader and h1, by message, in one table, each marked built, NEW or PROPOSED (T1, T5).
+  - Every sentence, by message, in reading order, each marked built or NEW (and where NEW, the built words it replaces).
+  - Every link: its words, its route, its page, and which mail carries it; one-time links marked as such and shown
+    only in their own recipient's mail.
+  - Each mail's sender (the command or job that sends it), its moment, its reader, and the rule that skips a reader:
+    one-off notices skip a deactivated account (AccountNotices); the three periodic mails also skip the box and an
+    account with no address; the expiry notices skip a locked account (T389); the coordinator's reminder, the MSF
+    request and every one-off are sent whatever the box says.
+  - The changes the boards need, written as code changes, each PROPOSED (decided ones say their Q):
+    EmailTemplateBase: the shell (§ THE SHELL) as one Wrap with optional greeting, lists, facts, action (plain or
+      one-time), footer kinds (one-off, periodic, with or without an ask line) and its text twin from the same parts;
+      no <style>-only styling.
+    Each template's Build: its new parameters (§ DATA), its subject (T1), its words.
+    InvitationEmail, IssueInvitation, ResendInvitation: the issuer and Q14's rule; the role and scope apart; the
+      resend flag.
+    MsfInvitationEmail, OpenMsfCampaign, ResendMsfLinks, MsfInvitationExpiryReminderJob: the opener and institution;
+      the resend flag.
+    AssessorPendingNudgeEmail, AssessorPendingNudgeJob, SendActivityReminderCommand: ids, EPA and date per item; the
+      reminder's sender; ten and the rest.
+    DraftNudgeEmail, ActivityDraftNudgeJob: ids, EPA and date per item.
+    CoordinatorDigestEmail, WeeklyCoordinatorDigestJob: typed lists (§ DATA); the run's moment; the week on the South
+      African calendar (T325).
+    EntrustmentDecisionExpiryJob and its two templates: Q10's stage (a migration); skip a locked account (T389); a
+      failed send logged and the run carried on (T274).
+    GraduationEmail, CompleteTraineeProfile: onto AccountNotices.
+    DataRightsDecisionEmail: the subjects (T18).
+    The activity-move template and its call in ActivityService.TransitionAsync (recipients among the reads before the
+      move, through the nudge's resolver; sent after the save), D58.
+    The committee templates and their calls in RatifyCommitteeDecision, LodgeAppeal, ResolveAppeal, D58.
+    The four Assessment* templates and StarDecisionEmail deleted.
+    PasswordResetEmail: restyled; its sender left to T340.
+    MyDataRightsWords: the Reminder emails help text names only the mail that is still sent, and all of it (T320 item 4).
+  - LATER, NOT BUILT (a line each, never drawn as built): T340 (the reset's sender and page); T157 (the deploy's mail
+    server); a List-Unsubscribe header and its signed endpoint; an institution's own sender or brand (Q1).
+  - Edge cases, one line each with its board: the long address (X01); the long names and title (X02); <style> removed
+    (X03, X04); dark mode (R2-K); a heavy list (N02, G03); an empty digest (G01); a resend (I03, M03); a mail whose
+    actor is nullable (the release's and the revocation's "by", today optional); a reader with no first name stored
+    (none: the name is required).
+
+STEPS BOARD, "R2-0-steps" (more boards "R2-0-steps-2" if it runs long): each step a row: the step, its board, today's
+  words that change (quoted) and what its Expect will say once built ("unchanged" where so), values person by person.
+  1.5: "the application log holds a stub email "Your Wombat invitation"" becomes R2-I02's subject; "You are invited to
+    Wombat as College admin at College of Paediatricians of South Africa." unchanged; "Register with this link; it works
+    until D+14." becomes R2-I02's second sentence; the footer added (R2-I02).
+  1.7: the second stub "Your Wombat invitation" becomes "Your Wombat invitation: Institutional admin at Kgosi Kgari
+    Teaching Hospital"; no inviter (Q14).
+  2.2–2.7 (not pasted): each staff invitation names Nolwazi Mbatha (R2-I01's shape) with its role and scope.
+  2.16: "Each stub reads "You are invited to Wombat as Trainee in Paediatrics / Paediatrics at Kgosi Kgari Teaching
+    Hospital."" becomes "Nolwazi Mbatha invited you to Wombat as Trainee in Paediatrics / Paediatrics at Kgosi Kgari
+    Teaching Hospital." under R2-I01's subject (R2-I01).
+  2.17: unchanged (its Expect quotes no mail; the right address's mail is 2.16's shape, and a revoke mails nobody).
+  2.26: "The log holds one more stub "Your Wombat invitation"" becomes "Your new Wombat invitation link: Trainee at
+    Kgosi Kgari Teaching Hospital", with the replacement sentence (R2-I03).
+  2.29: "You are admitted in Wombat" becomes "You are admitted: Paediatric EPA Curriculum (11.1)"; the words unchanged
+    (R2-D01).
+  3.3: "No email is sent: Wombat mails nobody when an activity moves, so Dr Naidoo learns of the request from his inbox."
+    and its Note become "David Naidoo is emailed "Anele Dlamini asks you: Mini-CEX (Paediatrics) · PAED-001", linking
+    the activity" (R2-A01).
+  3.5: gains "Anele Dlamini is emailed "Your Mini-CEX (Paediatrics) · PAED-001 is Completed"" (R2-A02).
+  3.11: gains "Sipho Ndlovu is emailed "Your Mini-CEX (Paediatrics) · PAED-002 is Declined", which carries no word of
+    the note" (R2-A03).
+  3.12: "No mail tells him of the decline (T320), so Recent decisions and My activities are where he finds it." becomes
+    "The decline's mail (3.11) and Recent decisions both tell him"; the re-filing mails Sarah Botha (R2-A01's shape).
+  3.14, 3.15, 3.16 (not pasted): Sarah Botha is mailed each request; Sipho Ndlovu the return (R2-A04).
+  3.31: the dialog's "Thandi Zulu gets one email, "Activities awaiting your assessment", listing this request: …"
+    becomes R2-N03's subject; the stub "Activities awaiting your assessment", "Hi Thandi" becomes R2-N03's, naming
+    Pieter Smit (R2-N03).
+  3.32: the three stubs "Activities awaiting your assessment" become the reminder (R2-N03) and two nudges "1 request
+    waits for you: …" (R2-N01's shape), each item linked.
+  3.37: unchanged as worded (it quotes the built subject and the /msf/respond link); the body now names Pieter Smit and
+    KGK (R2-M01).
+  3.43: "one more "Feedback request: Lerato Molefe …" stub email" becomes "New feedback link: Lerato Molefe (Default MSF),
+    due by 2026-11-26" (R2-M03).
+  3.46: "MSF report released: Default MSF" becomes "Your MSF report is released: Default MSF"; the link
+    /msf/my-reports/1 (R2-M05).
+  4.27: "It says nothing about mail (T320)" and "Stub email count stayed 37" become "Lerato Molefe is emailed "Your
+    annual progression review is ratified: 3 STARs issued", naming PAED-001 at 5, PAED-010 at 4 (expires 2026-12-02) and
+    PAED-012 at 5"; whether the dialog should say so is flow 07's, unchanged here (R2-C01).
+  4.29, 4.30, 4.31, 4.32 (not pasted): each ratification mails its registrar (R2-C01 / R2-C02).
+  4.36: "Entrustment decision revoked: PAED-002" becomes "Your PAED-002 STAR was revoked"; still "naming Refilwe Mokoena
+    and linking My authorisations, without the reason" (R2-S02).
+  4.43: "No mail (Stub count 38)" becomes "Thandi Zulu is emailed "Appeal lodged: Nomsa Mahlangu's annual progression
+    review", without the reason" (R2-C03).
+  4.47: gains "Nomsa Mahlangu is emailed "Your appeal is remitted: Satisfactory with Observations"" (R2-C04); 4.46's
+    refused remit mails nobody (not pasted: a row of its own, "mails nobody").
+  4.48: unchanged (she reads the page; the mail is 4.47's).
+  5.17, 5.18: unchanged ("a graduation email is sent"; 5.18's subject and words are kept), now sent through
+    AccountNotices (R2-S01).
+  5.24: "No email is sent: Wombat mails nobody when an activity moves (Step 3.3)." becomes "David Naidoo is emailed the
+    request" (R2-A01's shape).
+  5.27: unchanged ("he is not emailed"; Q8).
+  A.1.3: "Your data rights request has been decided" becomes "Your Export request was approved" (R2-R01).
+  A.1.8: becomes "Your Rectification request was rejected" (R2-R02).
+  A.1.8a: "Your data rights request has been decided" becomes "Your Rectification request was approved"; "Your data
+    rights request is complete" becomes "Your Rectification request is complete" (R2-R03, R2-R04).
+  A.1.12: unchanged (its subject and words are kept, in the new shell, with no link) (R2-R05).
+  A.2.3: unchanged (the page's words); the help text under Reminder emails changes with T320 item 4 (flow 14's page).
+  A.2.4: "No "Your weekly Wombat digest" mail greets Pieter." becomes "No "Weekly digest: Kgosi Kgari Teaching Hospital,
+    …" mail greets Pieter."
+  A.2.6: "A stub mail "Your weekly Wombat digest" begins "Hi Pieter,"" becomes "… "Weekly digest: Kgosi Kgari Teaching
+    Hospital, 2026-11-12" begins "Hi Pieter,""; "With nothing to list it says "No items requiring attention this
+    week."" becomes R2-G01's sentence; the lists' words become R2-G02's ("Nothing filed in 30 days", "MSF reports to
+    review and release", "Committee reviews from … to …") (R2-G01).
+  A.2.7: "No email is sent: Wombat mails nobody when an activity moves (Step 3.3)." becomes "Fatima Khumalo is emailed
+    the second request; the draft mails nobody" (R2-A01's shape).
+  A.2.8: "You have draft activities waiting" becomes "1 draft waits for you to submit or discard it", its item linked;
+    "Activities awaiting your assessment" becomes "1 request waits for you: Mini-CEX (Paediatrics) from Nomsa
+    Mahlangu"; "Hi Mohammed," likewise (R2-N04, R2-N01).
+  A.2.9: "A reminder mail is "Entrustment decision expiring soon: PAED-0nn", sent at most once a day per decision."
+    becomes "Your PAED-0nn STAR expires on ‹day›, sent at 30 days and at 7 days before, once each, and never to a locked
+    account" (Q10, R2-S03, R2-S04).
+  A.4.4: unchanged ("Wombat does not email it"); R2-P01 is FUTURE (T340).
+  A.5.15: unchanged (nothing is sent; the page says why).
+  A.7.2: "Nobody is emailed (Step 3.3)." becomes "Anele Dlamini is emailed that it was completed" (R2-A02's shape).
+  coverage.md's "Undecided" for move mail becomes D58.
+  Count: of the 37, 27 change (1.5, 1.7, 2.16, 2.26, 2.29, 3.3, 3.5, 3.11, 3.12, 3.31, 3.32, 3.43, 3.46, 4.27, 4.36,
+    4.43, 4.47, 5.24, A.1.3, A.1.8, A.1.8a, A.2.4, A.2.6, A.2.7, A.2.8, A.2.9, A.7.2) and 10 do not (2.17, 3.37, 4.48,
+    5.17, 5.18, 5.27, A.1.12, A.2.3, A.4.4, A.5.15); plus the rows not pasted (2.2–2.7, 3.13–3.17, 3.21–3.29, 3.33, 4.29–
+    4.32, 4.46, 6.16, 6.18), each "gains a mail" or "mails nobody".
+  Search the runbook for the words that change (BRIEF § 9 item 7): "Stub email" (the mails are now sent to a sink in
+  the replay), "No email is sent", "Nobody is emailed", "mails nobody", "No mail", "Your Wombat invitation",
+  "Activities awaiting your assessment", "You have draft activities waiting", "Your weekly Wombat digest", "has been
+  decided", "No items requiring attention this week", "Entrustment decision", "MSF report released", "You are admitted
+  in Wombat"; list each hit's step.
+
+CONSTRAINTS:
+WOMBAT CONSTRAINTS FOR EMAIL (this flow's own; design/BRIEF.md § 5.1 governs the screens, and only its Content and
+  Accessibility lines carry over)
+Built by: C# string templates, one static Build(...) per message returning an EmailMessage (To, Subject, HtmlBody,
+  TextBody, Tags). No template engine and no Razor. MailKit sends the HTML and the text as multipart/alternative. A
+  design comes back as HTML that Claude Code rewrites as a string template, with every value HTML-encoded.
+HTML: email-client HTML, not web HTML. Layout in nested tables (role="presentation"), 600 px wide at most and fluid
+  below it, with a 600 px ghost table for Outlook (tightened, S1). Inline styles on every element; a <style> block may
+  add a media query or a dark-mode hint, but nothing may depend on it. No web fonts loaded (@font-face or a font link),
+  no remote images (Q2: none at all), no scripts, no forms, no background images, no CSS variables, no flexbox or grid,
+  no margin on a table (tightened, S3). A button is a table cell holding a link, padded on the cell (tightened, S2),
+  with the same link written out under it.
+Colours: literal values from app.css :root, each named by its token: --primary-color #2C3E50, --secondary-color
+  #2D6CDF (the one action colour, 4.86:1 under --on-fill #FFFFFF), --text-color #333333, --muted-text #686F77,
+  --link-color #0B5CAB, --border-color #DEE2E6 (hairlines only), --input-border #7B848D (the copy box's edge only,
+  not text; tightened), --background-color #F8F9FA, --surface-color #FFFFFF, --header-bg #F1F3F5, --success-color
+  #1A7340 / --success-bg #E8F5E9, --warning-color #9A5400 / --warning-bg #FFF8E1, --danger-color #B8322A / --danger-bg
+  #FFF5F5, --info-bg #F3F8FF, the dark chrome's gradient #052767 to #3A0647. A new colour is a NEW token with its value.
+  Every colour value is a six-digit hex (tightened, M1).
+Type: the design system's faces may be NAMED in a stack, never loaded: body "Source Sans 3", "Segoe UI", system-ui,
+  -apple-system, Roboto, Helvetica, Arial, sans-serif; the word "Wombat" alone in "Fraunces", Georgia, "Times New
+  Roman", serif (Q4); a one-time link in its copy box in Consolas, "Courier New", monospace (--font-mono; tightened).
+  Most clients will show the fallback; design for it.
+Plain text: every message has a text twin that carries everything the HTML does, in the same order: the same words,
+  each link on its own line, lists as "  - ". Design it too. No hand wrapping inside a sentence. It starts with the h1
+  (tightened, S11), and its footer rule is "--" with no trailing space (tightened, N5).
+Links: every link is absolute, built from the configured base URL (Wombat:BaseUrl; MSF links from Wombat:MsfRespondUrl,
+  which must sit on that host). A registration, MSF or reset link is a one-time secret: it appears only in its own
+  recipient's mail. A written-out link breaks with word-break:break-all (tightened, N4).
+Content: people by name as stored, no titles; roles, states, outcomes and instruments by their labels; dates on the
+  South African calendar; no free text written about a person; an MSF respondent is never named to the trainee, and the
+  trainee is named to the respondent (T202). Sentence case.
+Tone: plain and specific. One action per mail, no marketing, no exclamation marks. Say what happened, who did it, what
+  to do and by when.
+Accessibility: lang="en" on the html element and on the mail's outer table (tightened, N3); text 4.5:1, a button 3:1
+  against its surround; one h1, a heading order a screen reader can walk; layout tables role="presentation"; lists as
+  ul/li (tightened, S8); link text that says where it goes; readable with images off and as plain text.
+Viewports: a 600 px desktop reading pane, a 390 px phone, and plain text.
+
+CHECK BEFORE YOU STOP: every colour value in every mail a six-digit hex of § CONSTRAINTS (M1), and the Spec's bgcolor
+  table filled; no image and no mark inside any mail; one h1 a mail, h2s smaller; every list ul/li; no margin on a
+  table; every button padded on its cell and 44 px tall; the 600 px ghost table; lang on the html element and the
+  outer table; no review with a time; no Sipho Ndlovu, Lerato Molefe or Pieter du Plessis in any digest; no href="#";
+  no note, reason, rationale, condition or form answer in any mail; no decider in a data-rights mail; no state or move
+  key, only labels; no "STAR reflection", "assessment request accepted" or "has been decided"; every one-time link at
+  its real length in its own recipient's mail only, in the copy box; every other link written out under its button;
+  every periodic mail with N2's opt-out linked to My data rights, and no one-off mail with it; "Replies to this address
+  are not read." on every mail; no List-Unsubscribe and no unsubscribe link; every date ISO and every time "HH:mm SAST"
+  in one unbreakable span; every text twin starting with the h1, in the HTML's order, "--" with no trailing space; every
+  390 board the 600 board's words; every Illustration chipped and its reason said; R2-P01 chipped FUTURE; no gendered
+  pronoun for a person on any board, annotations included; every bracket ‹…› still a bracket, never filled from memory;
+  f19r2.css saved as a project file; round 1's boards on a "Round 1" page, untouched; the Spec says first which
+  reference files opened.
