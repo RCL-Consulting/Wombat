@@ -509,6 +509,8 @@ neither. Code is cited at `3d203c7b`.
 ## 6. Questions for the operator
 
 **Q1–Q6 decided by the operator 2026-11-28, as recommended ("yes"); Q6 is D58.** Round 1's ask states them as settled.
+Q8–Q10 and Q13–Q15 (round 1's assessment) and **Q16–Q20 with T1–T19 (round 2's review, `round-2-review.md`) taken as
+recommended**, 2026-11-28 ("yes"); Q16 and Q17 refine D58.
 
 Each with a recommendation. **Q1–Q5 are answered before round 1** (they change what every shell draws); **Q6 before
 round 2** (it decides which messages exist); Q8–Q10 and Q13 are the operator's; Q7, Q11 and Q12 the canvas proposes.

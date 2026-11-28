@@ -19,7 +19,10 @@ The operator asked "what is next?", then "do T320 together with flow 19".
   written (`4f7bf24c`, ~133 boards, T1–T19 PROPOSED).
 - **Round 2 drawn** ("done"; 135 boards; `4a432879`) and reviewed by three Sonnet agents (code, cast, ds), merged in
   `design/flows/19-emails/round-2-review.md`: M1–M2 (the reminder sender's role; a draft's date and EPA), S1–S19, Q16–Q20.
-- **Next:** the operator decides Q16–Q20 and T1–T19 (all recommended); then round 3's correction ask.
+- **Q16–Q20 and T1–T19 taken as recommended** ("yes"); Q16 and Q17 refine D58 (EPA-PROGRAMME § 3). Round 3's canvas
+  "Wombat 19 · Round 3" https://claude.ai/artifact/WhfADqi49cHd1r4xSUfBQb (v55, round 2 as `project/r2/*.ref.html`, the
+  baseline, the mark `/_blob/48e51db9c80faa9cd1c2ab685384bf03`); round 3's ask being written (one Opus agent).
+- **Next:** the operator sends round 3's ask into that canvas and says "done"; then the item-by-item check (Sonnet).
 - **Pushed** 2026-11-28 up to `cb44ed64` ("yes, push"); round 1 and its assessment since are not pushed. Ask first.
 
 ## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done
