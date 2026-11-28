@@ -26,7 +26,8 @@ The operator asked "what is next?", then "do T320 together with flow 19".
 - **Round 3 drawn** ("done"; 135 boards, `8452e64b`) and checked item by item (one Sonnet, `a63d2826`,
   `round-3-check.md`): 66 rows, done 63, partly 3 (K12/C9 the one- and two-list sentences missing from Spec § 13; A9
   twelve Steps rows cite R2 ids), not done 0; no regression; pixel figures not rendered.
-- **Next:** the operator decides: no round 4 (partlies into the build), and keep round 3's 7 PROPOSED; then the build.
+- **"Yes to both":** no round 4 (K12/C9, A9 and the nits go into the build); round 3's 7 PROPOSED kept.
+- **Next:** step 6, the build plan (one Opus agent: `build-lanes.md`, `build-contracts.md`), then § 0 on branch `t403`.
 - **Pushed** 2026-11-28 up to `cb44ed64` ("yes, push"); round 1 and its assessment since are not pushed. Ask first.
 
 ## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done

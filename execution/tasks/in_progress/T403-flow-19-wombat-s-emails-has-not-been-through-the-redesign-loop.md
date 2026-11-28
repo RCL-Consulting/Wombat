@@ -125,3 +125,7 @@ T320 (built here), T311, T319, T367, T324, T325, T274, T240, D50; T400 (flow 18)
   without an empty list; A9: twelve Steps rows cite R2 ids), not done 0. No regression (twins identical, eight token hexes,
   no pronoun or title, f19r3.css = f19r2.css but comments). Nits: Spec § 6's 14 px vs 16 px link; 8 px spacers; K boards'
   PROPOSED notes without a chip. Pixel figures not rendered. Waiting: the operator (no round 4; the PROPOSED kept).
+- **2026-11-28, round 3 decisions** ("yes to both"): no round 4 (K12/C9's Spec sentences, A9's R2 ids and the nits go into
+  the build); round 3's seven PROPOSED settlements kept (Outlook.com dark-mode overrides with `.w-btn`; "formative
+  check-in"; M04's earlier-link sentence; "filed" on create; the STAR preheader; entrustment-only words; the appeal
+  sentence only with no STAR). Next: step 6, the build plan (one Opus agent).
