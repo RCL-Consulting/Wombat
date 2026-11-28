@@ -2,6 +2,20 @@
 
 Cap: 80 lines. The most recent session only; `harness.py trim` archives the rest into `log/`.
 
+## Session 2026-11-28 (Opus): T320 with flow 19 (T403) started; canvas made, the brief being restated
+
+The operator asked "what is next?", then "do T320 together with flow 19".
+- **Filed T403** (flow 19, emails) and started it with T320; T320's mail is designed in flow 19's rounds and built in
+  its build. Master was level with origin.
+- **Steps 3–4 done:** canvas "Wombat 19" https://claude.ai/artifact/QaSXYw3YpDBnJSvFn1XRub, design system v55, `tokens.css`
+  by hand (scratchpad `c19`), the mark `/_blob/6cba61edbc803b05a36f87f3e67aadc3`.
+- **Steps 1–2 done** (one Opus agent, `34d22463`; the mark and BRIEF § 8's row, `b2477f6b`): brief restated, 19
+  templates, 37 steps; checks clean; mail baseline re-rendered; 44 captures staged; `design/flows/19-emails/round-1-ask.txt`.
+- **Q1–Q6 taken as recommended** ("yes, push"); Q6 is **D58** (T320's recipients from the pinned workflow). The ask
+  states them as settled.
+- **Next:** the operator pastes `round-1-ask.txt` into "Wombat 19" and says "done"; then assess round 1 (one Opus agent).
+- **Pushed** 2026-11-28, the operator's "yes, push".
+
 ## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done
 
 The machine restarted at 22:31 on 11-11 while the session waited on F1; nothing was lost. The operator then said
@@ -49,22 +63,3 @@ Q13–Q16; Q17–Q20; round 3's two; the build's P1–P2; F1).
 - **Environment:** the replay app on :5180 (`wombat_scenario_t398`, master `277e4a78`) left running; scratch DBs
   `_sweep`, `_s10`, `_s11`, `_s20`, `_s515` kept; dumps `recovery/scenario-t398-post-act{1..6,A}`; worktrees `t398*` kept.
 - **Pushed** 2026-11-10 (`399a99be`); everything since (the replay, steps 8–9) is not pushed. Ask before pushing.
-
-## Session 2026-11-09 (Opus): T394 steps 8 and 9; T394 done
-
-The operator asked "what is next??", then "yes" to steps 8 and 9.
-- **Step 8:** one Opus agent re-synced `design/system/` to flow 16 (`0c6af0c1`, `36b3bc04`; the live system matched HEAD
-  but for CRLF). A Sonnet review (`design/flows/16-college-catalogue/resync-review.md`) found 0 must, 3 should and 4
-  nits, all fixed here (`0034f728`, `f98a61f0`). Published: the files as version 48, the index alone as **version 49**
-  (1794239792-3119). Versions 46 and 47 were not ours (presumably the type's releases).
-- **Step 9:** BRIEF § 11 "Flow 16", six lessons (`74989833`). **T394 done.**
-- **For review:**
-  - The page faults the re-sync found are in the system README's flow 16 known gaps, not filed. Among them:
-    - Colleges' and the tree's widths at 1025–1150px (inferred);
-    - the College record's empty result row;
-    - the tree's trail while it reads.
-  - T393 (curriculum and scale pages), T324, T264's scales half, T291 item 2, T326 and T331 no longer occur: close them?
-  - T396 is still proposed.
-  - The runbook's cast cell for Dr Kruger ("CMSA College registrar") reads as a College to a reader.
-- **Not pushed:** master is ahead of origin with all of flow 16. Ask before pushing.
-- **Next:** flow 17 on the operator's word, or a P2 (T320 the largest).

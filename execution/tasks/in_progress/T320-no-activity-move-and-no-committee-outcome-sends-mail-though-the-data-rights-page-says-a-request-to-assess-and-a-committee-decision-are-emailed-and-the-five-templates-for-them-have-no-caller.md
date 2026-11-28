@@ -1,11 +1,12 @@
 ---
 id: T320
 title: No activity move and no committee outcome sends mail, though the data-rights page says a request to assess and a committee decision are emailed, and the five templates for them have no caller
-status: queued
+status: in_progress
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-09-26
+started: 2026-11-28
 ---
 
 # T320 — No activity move and no committee outcome sends mail, though the data-rights page says a request to assess and a committee decision are emailed, and the five templates for them have no caller
@@ -99,3 +100,10 @@ For activities, compute the recipients among the reads before ApplyTransition, a
 ## Related
 
 The sibling task (C57 and C58: revocation and data-rights notices) builds the shared one-off notice path. T012 created the dead templates. T240 wrote the help text. T151, T274 and D50 cover the recipient rules for the periodic mail. T201 covers the audit trap. T101 covers redacted texts. T220 shows labels, not keys. T296 settled STAR's meaning. D46 covers panels and the appeal body. CUSTOMIZATION.md § 7 plans workflow-driven notifications. Runbook: Steps 3.3, 3.51, 4.27, 4.42–4.48, 5.24, 6.16, 6.18, A.2.7, A.7.2; README example step 3.4; coverage.md:116. Finding F-4.27a; the author and reviewer suspects in Acts 3, 4 and 6.
+
+## Notes
+
+- **2026-11-28.** Started with T403 (flow 19) on the operator's word; designed in flow 19's rounds and built in its
+  build. The decision is **D58** (the recommendation, the `notify` DSL property rejected), taken with flow 19's Q6.
+  The one-off path exists (`AccountNotices`, T367) and the nudge resolves nominees through `AwaitingNominees` (T376).
+  Appeals resolve as Dismissed or Remitted (D51), not "upheld".
