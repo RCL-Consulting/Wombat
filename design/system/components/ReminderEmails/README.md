@@ -72,9 +72,12 @@ line ending " Sends failed ‹n›." (K21).
 
 ## Contrast
 
-The shell's eight pairs (EmailShell).
+The shell's eight colours in its seven pairs (EmailShell).
 
 ## Known gaps
 
+- The preview's values are the captures': R3-N05's last row, "draft for 1 day", is the board's value, drawn to show the
+  singular, which the job never sends (a listed draft is 14 days old or more); R3-S03 says "19 days from today" under
+  the 30-day caption, and S03, S04 and the digests were each captured on a different day (EmailShell).
 - Met in the replay, not the mails': T382 (My activities says an undated activity was observed after the last day),
   proposed.

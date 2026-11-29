@@ -42,12 +42,12 @@
 >   flow 09, outcomes, STARs and appeals (2026-10-14, T366, with T367: § Badges (an appeal's Open, Dismissed, Remitted),
 >   § Button system (a dialog with a field), § Table system (both stack classes, flow 03's note row generalised, the STAR
 >   register), § Form system (the reason's counter; options that are sentences as radios), § Page-level patterns (My
->   committee reviews, her review at /committee/my-reviews/{id}, the loading heads), § Detail page and § The chair's
+>   committee reviews, their review at /committee/my-reviews/{id}, the loading heads), § Detail page and § The chair's
 >   controls (Go to the appeal, the resolve form's quorum line and refusal), § Entrustment-only reviews "The trainee's
 >   reviews", § Accessibility (the label in the name, the filtered count's status), the owner table's new row, and §
 >   app.css section order (three Outcomes, STARs and appeals sections)); flow 10, the MSF campaign (2026-10-15, T369:
 >   § The MSF campaign page, New MSF campaign, the campaign list and the MSF report page (the status card, Close and
->   Release in dialogs, no results before close), her MSF reports and her report at /msf/my-reports/{id}, § The
+>   Release in dialogs, no results before close), their MSF reports and their report at /msf/my-reports/{id}, § The
 >   programme's MSF coverage, § Anonymous static page (/msf/respond's h1 and Alert per state), § Form system (the
 >   required mark on the MSF forms, the narrative's counter without maxlength), § Table system (which MSF tables stack),
 >   the dialogs at 390, the owner table's new rows, and § app.css section order (four MSF campaign sections)); flow 11,
@@ -59,9 +59,9 @@
 >   § Button system (every dialog's buttons and the header's actions at 390), the owner table's two rows, and § app.css
 >   section order (three Onboarding sections)); flow 12, people admin (2026-10-23, T376: § Button system (a destructive
 >   action is an outline trigger), § Form system (a form in a note panel, the assessor training form), § Table system
->   (Users' table), § Page-level patterns (Users, Assessors, the user page, her institution's record, SSO mappings, her
->   Home), the owner table's rows, and § app.css section order (five People admin sections)); flow 13, graduation and
->   exit (2026-10-27, T379: § The NavMenu (Export portfolio for a record holder, My authorisations and My activities
+>   (Users' table), § Page-level patterns (Users, Assessors, the user page, their institution's record, SSO mappings,
+>   their Home), the owner table's rows, and § app.css section order (five People admin sections)); flow 13, graduation
+>   and exit (2026-10-27, T379: § The NavMenu (Export portfolio for a record holder, My authorisations and My activities
 >   under My progress, the staff export's row), § Button system (the programme's two ends as outline triggers), § Table
 >   system (Trainees' Completed and closed), § Badges (Completed, Withdrawn), § Page-level patterns (the profile is
 >   "‹name›'s programme", the Unavailable pages, Export portfolio own and staff, the record's pages under a personal
@@ -690,13 +690,13 @@ there, and its trail is Home › the page (§ Page-level patterns).
 | An activity (`/activities/{id}`) | Assessor: Activity inbox · Trainee, Pending trainee: My activities · Speciality and Sub-speciality admin, Coordinator: Waiting for assessors, however the activity was reached (T358) |
 | A registrar's progress (`/programme/trainees/{id}`) | Committee member, Speciality and Sub-speciality admin, Coordinator: Programme trainees; its trail Home › Programme trainees › the registrar's name (T358) |
 | A committee review | Committee member, Coordinator, Speciality and Sub-speciality admin, Institutional admin, Administrator: Committee reviews (the trainee reads theirs on My committee reviews; the page does not admit them) |
-| Schedule a review (`/committee/reviews/new`) | Coordinator, Speciality and Sub-speciality admin, Institutional admin, Administrator, the five that schedule: Committee reviews; its trail Home › Committee reviews › Schedule a review, whichever page's Schedule opened it (T364, flow 08, Q1). Not the Committee member: the page does not admit him |
-| A decision panel | Administrator, Institutional admin, Speciality and Sub-speciality admin: Decision panels. Not the Coordinator: the panel's page does not admit him, and an owner is named only for a role the page admits, so he reads the panels on the list, which lights itself (T358, D4) |
+| Schedule a review (`/committee/reviews/new`) | Coordinator, Speciality and Sub-speciality admin, Institutional admin, Administrator, the five that schedule: Committee reviews; its trail Home › Committee reviews › Schedule a review, whichever page's Schedule opened it (T364, flow 08, Q1). Not the Committee member: the page does not admit them |
+| A decision panel | Administrator, Institutional admin, Speciality and Sub-speciality admin: Decision panels. Not the Coordinator: the panel's page does not admit them, and an owner is named only for a role the page admits, so they read the panels on the list, which lights itself (T358, D4) |
 | An MSF campaign, `/msf/reports/{id}`, `/msf/coverage` | Coordinator: MSF campaigns (T331) |
 | A data-rights request | Coordinator, Administrator: Data rights requests. Its crumb is the request's id once loaded (R2-Rules § 3). R2-Rules also names the requester, under My data rights: that row was dropped, since the page admits only Administrator and Coordinator, so the owner table may not name the requester's role (the review of the t335 branch) |
 | A College's specialities and sub-specialities, and their edit pages | College admin: Specialities · Administrator: Colleges (T331). Since T394 (flow 16, Q1) the specialities are one tree, a section each, and a speciality's old Sub-specialities address sends to its section; both light the same owner |
 | A College | Administrator: Colleges |
-| An institution, New institution (`/admin/institutions/new`) | Administrator: Institutions. Creating one is the Administrator's alone (`InstitutionCreate`, T376, S12). Her own institution's record has no owner: its trail is Home › ‹name› |
+| An institution, New institution (`/admin/institutions/new`) | Administrator: Institutions. Creating one is the Administrator's alone (`InstitutionCreate`, T376, S12). Their own institution's record has no owner: its trail is Home › ‹name› |
 | An EPA, an activity type, a curriculum's items | Administrator, College admin, Institutional admin: EPAs, Activity types, Curricula |
 | A curriculum | Administrator, College admin: Curricula |
 | `/admin/curriculum-progress` | Administrator: Curricula (a link on Curricula, now that Home's Maintenance card is dropped) |
@@ -711,10 +711,10 @@ there, and its trail is Home › the page (§ Page-level patterns).
 | An audit entry | Administrator, Institutional admin: Audit log |
 | The job run history | Administrator: Scheduled jobs |
 | My authorisations | every acting role, and none: My progress, a personal link (`UnderAPersonalLink`), lit where the menu offers it, so for a Trainee and a former trainee; its trail Home › My progress › My authorisations (T379, flow 13, Q3; R3-R08). Until T379 the Trainee's alone, as its policy was |
-| My activities (`/activities/mine`) | every acting role, and none: My progress (`UnderAPersonalLink`), for a former trainee, whose menu has no My activities; its trail Home › My progress › My activities (T379, flow 13, S18; R3-R07). A Trainee's menu offers it, so for her it lights itself |
+| My activities (`/activities/mine`) | every acting role, and none: My progress (`UnderAPersonalLink`), for a former trainee, whose menu has no My activities; its trail Home › My progress › My activities (T379, flow 13, S18; R3-R07). A Trainee's menu offers it, so for them it lights itself |
 | A trainee's review (`/committee/my-reviews/{id}`) | My committee reviews wherever the menu offers it: the Trainee's own link, and a former trainee's personal link (T403, flow 19, B1); its trail Home › My committee reviews › the review ("2026 S2 annual progression review") (T366, flow 09, F8) · else My progress (`UnderAPersonalLink`), for a Trainee acting as another role; its trail Home › My progress › the review. Both owners name no role, and the shell lights the first the menu offers (`NavOwners.Lit`). The page and its list admit Trainee or former trainee (`TraineeOrFormerTrainee`, T403, flow 19, Q18), as My progress does, so a graduate opens the review the ratification mail links to; until T403 they admitted Trainee or Administrator, and the Administrator, who read nothing of their own there, reads the staff's Committee reviews |
 | My committee reviews (`/committee/my-reviews`) | a Trainee's menu offers it, and a former trainee's personal links (T403, flow 19, B1), so for both it lights itself · a Trainee acting as another role: My progress (`UnderAPersonalLink`); its trail Home › My progress › My committee reviews (T403, flow 19, Q18) |
-| Her MSF report (`/msf/my-reports/{id}`) | Trainee: MSF reports; its trail Home › MSF reports › the report ("Default MSF, released 2026-10-14"). The page admits a Coordinator and an Administrator too, as the list does (T269), but reads them nothing that is not their own (T369, flow 10, S6) |
+| Their MSF report (`/msf/my-reports/{id}`) | Trainee: MSF reports; its trail Home › MSF reports › the report ("Default MSF, released 2026-10-14"). The page admits a Coordinator and an Administrator too, as the list does (T269), but reads them nothing that is not their own (T369, flow 10, S6) |
 
 Entrustment decisions is not in the table: for both speciality admins it is a list the menu offers, which lights itself
 (T358, R2-Menus m5); for every other role it admits, the Institutional admin's Home link included, it is under no list,
@@ -1168,7 +1168,7 @@ one. Since T373 (2026-10-20, flow 11, S16) `DataTable` has the wider mode too: `
 explicit roles `Stack` gives, and a row that needs a note under it writes a second `<tr>` from its `Row` fragment. A
 stack-wide table's row buttons are 44px from 900px down, on every page (`.clinic-table--stack-wide .btn`; flows 08's and
 10's scoped copies folded into it). My authorisations' No longer in force and the STAR register are written so, and so are
-her MSF reports list (T369, flow 10, M2) and the MSF campaign list (seven columns and up to three buttons a row; build
+their MSF reports list (T369, flow 10, M2) and the MSF campaign list (seven columns and up to three buttons a row; build
 review D2). MSF coverage's two grids never stack: each scrolls inside its own named,
 focusable region, the one exception to "nothing scrolls sideways" at 390px (T369, S13).
 `DataTable`'s `Class` adds the caller's class after the system's (2026-10-30, T387, flow 14: `data-rights-table` on the
@@ -2104,7 +2104,7 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   15, Q2, Q19): `GetEpaByIdQuery` and `GetEpaPageQuery` read by the EPA list's rule (the national EPAs of the disciplines
   the institution has actively adopted, and its own; the College's for a College admin; every one for the Administrator),
   so the Demo College's EPA-001 typed by Kgosi Kgari's admin is Unavailable, never a form. A read that throws is the load
-  error ("Could not load this EPA. …", titled "EPA", T7). A national EPA she reads opens as its record (`.user-page`,
+  error ("Could not load this EPA. …", titled "EPA", T7). A national EPA they read opens as its record (`.user-page`,
   "About this EPA" as a `dl.detail-list`, Description, Required knowledge and skills; subtitle "‹College› · ‹discipline› ·
   Set by the College, so read only here"), with no form, no Save and no Deactivate…; an EPA the caller may change
   (`EpaDto.MayChange`, `UpdateEpa`'s rule) opens as its form, titled by `EpaOptionLabel` with its code as the crumb.
@@ -2379,7 +2379,7 @@ after the last day credits), lists its periods in the ended lines, and its Entru
 any EPA. The standing reads an ended programme's STARs as the programme left them: those in force on the last day, and
 any the committee issued for it after (at a review of this trainee whose period began by the last day and not before
 the programme; the operator's decision, 2026-10-27). A STAR that expired, was revoked or was superseded since still
-counts. The panel's opening says so, on her page and on a committee's review page alike ("STAR decisions are shown as
+counts. The panel's opening says so, on their page and on a committee's review page alike ("STAR decisions are shown as
 the programme left them, and ratings as they stand today"). A curriculum item on such a list cannot be removed, nor its
 pinned scale deleted or the rung its minima name taken off the scale.
 
@@ -2696,7 +2696,7 @@ Its words are `MsfReportText`'s; every date ISO and every moment "2026-10-14 16:
     closed. It closes by itself once 2026-10-28 has passed; close it sooner here.";
   - once the trainee's programme has ended, a standing warning under the line (`MsfCampaignText.ProgrammeEnded`).
 - **By respondent group** (h2, once closed): "As Lerato Molefe will read it once released." ("reads it" once released,
-  "would have read it" once her programme has ended, M5) and the rating scale's note; the groups' cards
+  "would have read it" once their programme has ended, M5) and the rating scale's note; the groups' cards
   (`MsfGroupCards`, in the enum's order, Consultant above Nurse, M2): "Consultant · 4.33 average rating, from 3 responses",
   the question once, the comments verbatim; then the suppressed line, named and never counted: "Suppressed: Peer doctor,
   Allied health professional. Fewer than 3 responses each, so their ratings and comments are not shown here. Lerato
@@ -2758,7 +2758,7 @@ and the report print too. Its badge is `BadgeFor.MsfCampaign`:
 | Released | `badge-completed` |
 | Withdrawn | `badge-declined` |
 
-**Her MSF reports** (`/msf/my-reports`, `MyMsfReports.razor`; rewritten 2026-10-15, T369, flow 10, boards R3-M1 to
+**Their MSF reports** (`/msf/my-reports`, `MyMsfReports.razor`; rewritten 2026-10-15, T369, flow 10, boards R3-M1 to
 M11). The list only: "Your released reports", a hand-written table with both stack classes (stacked at 900px and below),
 captioned "Your released MSF reports, newest first", `scope="col"` on its headers: Report (the row's header, the
 template over its kind, `.kind-line`), Released ("2026-10-14 16:34 SAST", `.nowrap`) and View, an outline small link
@@ -2767,18 +2767,19 @@ Responses column (F3): `ListMsfCampaignsForTraineeQuery` returns `MsfReleasedRep
 the campaign's total took in the suppressed groups. None: "No released reports". Loading: the section's heading, a status
 line and skeletons; a failed read fixed words with Try again (T329).
 
-**Her report** (`/msf/my-reports/{id}`, `MyMsfReport.razor`, S6) is a page of its own under MSF reports (the owner table):
-its h1, tab and crumb "{template}, released {yyyy-MM-dd}", its subtitle "{kind} · Released {SAST}". One column at the
-reading measure (`.my-report`, 52rem): Narrative (`.narrative`, its line breaks kept), What your colleagues said (the
-intro "Grouped by respondent role; no one is named." with the rating scale's note, then `MsfGroupCards` with
+**Their report** (`/msf/my-reports/{id}`, `MyMsfReport.razor`, S6) is a page of its own under MSF reports (the owner
+table): its h1, tab and crumb "{template}, released {yyyy-MM-dd}", its subtitle "{kind} · Released {SAST}". One column
+at the reading measure (`.my-report`, 52rem): Narrative (`.narrative`, its line breaks kept), What your colleagues said
+(the intro "Grouped by respondent role; no one is named." with the rating scale's note, then `MsfGroupCards` with
 `ForTrainee`: each shown group and its average, no count, T249; for learner feedback "Teaching contexts that responded:
 n", never their names, T164), On your portfolio ("Recorded as evidence on {SAST}:" and each recorded EPA a link to its
 page under My progress, `ul.portfolio-links`; an EPA not recorded is left out; none recorded, or none named, reads "This
-report records no evidence on your portfolio."). It shows a report only when the handler marks the copy hers
-(`IsSubjectsCopy`) and it is Released. Any other id, not hers, not released or unknown, sends her to her list, replacing
-the address in the history, where one info alert above the list says "That report could not be found. Your released
-reports are listed below." and takes the focus as the page loads (`/msf/my-reports?unavailable=true`, M11); a failed read
-is the load error with Try again, never that alert (M10). While loading or failed the header reads "MSF report".
+report records no evidence on your portfolio."). It shows a report only when the handler marks the copy theirs
+(`IsSubjectsCopy`) and it is Released. Any other id, not theirs, not released or unknown, sends them to their list,
+replacing the address in the history, where one info alert above the list says "That report could not be found. Your
+released reports are listed below." and takes the focus as the page loads (`/msf/my-reports?unavailable=true`, M11); a
+failed read is the load error with Try again, never that alert (M10). While loading or failed the header reads "MSF
+report".
 
 **The trainee's copies of a released report** (`/msf/my-reports` and the portfolio PDF's feedback section,
 `MsfSectionComponent`) print nothing of a respondent group below the category threshold: not its label, its answers or
@@ -2789,7 +2790,7 @@ is the campaign's category threshold. The line explains why the printed groups a
 names none of them. A count of one is singular: "1 response", "(1 rating)", and every number prints the same on any
 host (invariant culture, so an export is the same bytes, T078).
 
-The two copies differ in one respect. The web copy prints no count at all: no total since T369's F3 dropped her list's
+The two copies differ in one respect. The web copy prints no count at all: no total since T369's F3 dropped their list's
 Responses column, and no group's count. The PDF prints
 the total and each printed group's count ("Consultant: 3 responses"), and a required rating's "(3 ratings)" is the same
 figure. So the total less the printed counts is the hidden groups' count together, and with one hidden group it is that
@@ -3030,7 +3031,7 @@ names a review of their panel. The review page's `#chair-cannot-act-note` is sai
 it.
 
 **The trainee's own reviews** (`/committee/my-reviews`; rewritten 2026-10-14, T366, flow 09, boards R3-1). The list
-only: each review opens on her review's page (below). Newest first, by scheduled date, then review number, both
+only: each review opens on their review's page (below). Newest first, by scheduled date, then review number, both
 descending (F1), so one day's ties read the later review first. A hand-written `.clinic-table.clinic-table--stack
 .clinic-table--stack-wide` (S8), captioned "Your committee reviews, newest first", `scope="col"` on its headers: Panel;
 Period, the row's header (`th scope="row"`, D11), the period the review sat for over its evidence window
@@ -3041,7 +3042,7 @@ review before Paed Annual Review Panel", the type added where two rows share a n
 header at once, a visually hidden status "Loading your committee reviews." and three row skeletons, no View. A failed
 read is fixed words with Try again (T329). None yet: "No decisions yet".
 
-**Her review's page** (`/committee/my-reviews/{id}`, `MyReview.razor`; T366, flow 09, boards R3-2, F8). Only the
+**Their review's page** (`/committee/my-reviews/{id}`, `MyReview.razor`; T366, flow 09, boards R3-2, F8). Only the
 review's own trainee reads it, and only once it is ratified, under appeal or closed, for every role
 (`GetMyCommitteeReviewQuery`); anything else, an unknown id included, is flow 01's Page not found, drawn in place and
 lighting nothing. An Administrator reads a review at `/committee/reviews/{id}`. Its h1, tab and crumb are the period and
@@ -3079,17 +3080,17 @@ Evidence window, Type, State as a badge), then **Decisions**, **Appeal**, **Agen
 
 **The decision history and the appeal entry, on both review pages** (T366, contract § 1). `DecisionHistory`
 (`Review/DecisionHistory.razor`, `.decision-history`) is flow 07's read branch, lifted: `DecisionForm` renders it on the
-committee's page, and her page renders it with `ForTrainee`. Each decision a `.decision-record` (an h3, its outcome),
+committee's page, and their page renders it with `ForTrainee`. Each decision a `.decision-record` (an h3, its outcome),
 newest first, a hairline between two; one an appeal remitted says "Replaced on appeal by the decision above."
 (`.decision-replaced`) with its own rationale and who sat; an entrustment-only one replaced on appeal is headed
 "Entrustment decisions only, replaced on appeal", so two h3s never read the same. `AppealEntry`
 (`Review/AppealEntry.razor`, `li.appeal-entry` in the page's `ul.appeal-list`) is one appeal: its h3 "Your appeal" on
-her page, "Appeal by Nomsa Mahlangu" on the committee's (T308), with its badge (`BadgeFor.Appeal`); "Lodged 2026-10-13",
-then "· Resolved 2026-10-13 by Thandi Zulu" (C15), on the South African calendar; while open, "Heard by …" naming the
-appeal body that can act, or nothing when nobody can (C12a); resolved, the outcome in a sentence, hers ending "and it is
-final"; then "Reason" and the reason, clamped to six lines (`-webkit-line-clamp` and `line-clamp`), with "Show the whole
-reason" only when it overflows, measured after render by `js/review-appeal.js` (S10). Pressed, the reason reads whole and
-takes the focus.
+their page, "Appeal by Nomsa Mahlangu" on the committee's (T308), with its badge (`BadgeFor.Appeal`); "Lodged
+2026-10-13", then "· Resolved 2026-10-13 by Thandi Zulu" (C15), on the South African calendar; while open, "Heard by …"
+naming the appeal body that can act, or nothing when nobody can (C12a); resolved, the outcome in a sentence, theirs
+ending "and it is final"; then "Reason" and the reason, clamped to six lines (`-webkit-line-clamp` and `line-clamp`),
+with "Show the whole reason" only when it overflows, measured after render by `js/review-appeal.js` (S10). Pressed, the
+reason reads whole and takes the focus.
 
 **Scheduling a review.** The form asks for the period the review sits for: a select of semesters around today, labelled
 with the period itself, "2026 S2 · 1 Jul to 31 Dec 2026". Choosing one fills the evidence window, which stays editable,
@@ -3275,7 +3276,7 @@ panel's semester-1 sitting may be one too. Every page says so in the same words,
 - **A remitted appeal** on an entrustment-only review has no Replacement category either. A `.muted` line
   (`#remit-entrustment-only-note`) says why, and says what the remit does not do: the replacement changes no entrustment
   decision, the STARs the review issued stand, and one is changed by revoking it and re-deciding the EPA at a new review.
-- **The trainee's reviews** (her review's page since T366, flow 09). Under the heading of each of an entrustment-only
+- **The trainee's reviews** (their review's page since T366, flow 09). Under the heading of each of an entrustment-only
   review's decisions (`DecisionHistory` with `ForTrainee`), a `.decision-note` says "This review decided entrustment
   only, so it records no progression outcome."; under the current decision it adds, when an appeal remitted it, that the
   decision is the appeal body's and the review's STARs stand unless one is revoked, and "What it decided on each EPA is
@@ -3807,8 +3808,9 @@ yours to act on." · "This inbox holds work that assessors rate, discuss or revi
 are under My activities, in Needs you." with Open My activities. Unchanged by T350 but for the subtitle. Anyone holding
 another role gets the two sections.
 
-**Which MSF tables stack** (T369, S13): the campaign list and her list of reports, both written by hand with both stack
-classes, so at 900px and below (build review D2); the count tables on the campaign page and the report never, since two or three narrow columns fit 358px.
+**Which MSF tables stack** (T369, S13): the campaign list and their list of reports, both written by hand with both
+stack classes, so at 900px and below (build review D2); the count tables on the campaign page and the report never,
+since two or three narrow columns fit 358px.
 
 **The stacked table** (`.clinic-table--stack`, `DataTable`'s `Stack`; T342, A8). Below 641px each row is a block of its
 cells, one under another. The `thead` stays in the table, visually hidden (never `display: none`), so a screen reader
@@ -4183,10 +4185,10 @@ user page's "User unavailable" with Go to Users, under Users (Home › Users ›
 - **My authorisations and My activities are under My progress too** (T379, flow 13, Q3, S18; R3-R07, R3-R08), declared
   `UnderAPersonalLink`, for a former trainee: Home › My progress › My authorisations, Home › My progress › My activities,
   My progress lit. My authorisations' policy is `TraineeOrFormerTrainee` (the one role check flow 13 adds); a Trainee
-  reads it under My progress as before. My activities is the Trainee's own menu item, so for her it lights itself
+  reads it under My progress as before. My activities is the Trainee's own menu item, so for them it lights itself
   (`Lit` reads the menu first) and draws no trail; it admits any signed-in user (its bare `[Authorize]`), and lights
-  nothing for one offered neither link. An activity opened from it by a former trainee is under no item of hers: its trail
-  is Home › the activity (N2).
+  nothing for one offered neither link. An activity opened from it by a former trainee is under no item of theirs: its
+  trail is Home › the activity (N2).
 - **What the record's pages say to a former trainee** (flow 13, lane R). My progress: the built subtitle (S7), then, for a
   reader who holds no Trainee role, the "Your record:" line (`div.record-line`: `p.record-line-label`, then a `ul` labelled
   by it of My authorisations, only where a STAR was ever issued, F6, and My activities), drawn by `MyProgress.razor`
@@ -4266,9 +4268,9 @@ user page's "User unavailable" with Go to Users, under Users (Home › Users ›
   - a person holds it: "With Fatima Khumalo since 2026-09-29 09:12 SAST." · "Nothing for you to do. You can cancel the
     request until Fatima Khumalo acts on it." and the quiet "Cancel request…"; to that person: "Your move. Sipho Ndlovu
     asked you on …"; a role holds it: "Waiting for <state label>.";
-  - closed: "Closed. Fatima Khumalo declined it on …" + her reason and, to its registrar only, "File it again, to someone
-    else" (`/activities/new?from={id}`, E5); done: "Done. David Naidoo completed it on …" · "Rated 4. Credited 1 item to
-    PAED-001." and, to its registrar, "Open My progress".
+  - closed: "Closed. Fatima Khumalo declined it on …" + their reason and, to its registrar only, "File it again, to
+    someone else" (`/activities/new?from={id}`, E5); done: "Done. David Naidoo completed it on …" · "Rated 4. Credited 1
+    item to PAED-001." and, to its registrar, "Open My progress".
 - **The subtitle** names its people (`ActivityPageModel.Subtitle`, D5): "Sipho Ndlovu's request to Fatima Khumalo" (a
   review's too), "Sipho Ndlovu's reflection, for discussion with Sarah Botha", "Anele Dlamini's draft" with nobody named,
   and a draft cancelled before it was filed "Pieter du Plessis's draft, cancelled". **The filing** is the author's first
@@ -4506,12 +4508,12 @@ asked before any read), the page is "Admit a registrar": no name before the read
   `.col-wrap.col-wrap--curriculum`, floored at 7.5rem by the onboarding column's `.inv-page .clinic-table th.col-wrap`, which outranks `col-wrap--curriculum`'s 7rem, so its words never split from 901 to 1100px), Programme start
   (`.inv-when`: the date over "Training year ‹n›"), Expected completion and Edit.
 
-#### Her institution's record (`/admin/institutions/{Id}`, T376, flow 12, I01–I08)
+#### Their institution's record (`/admin/institutions/{Id}`, T376, flow 12, I01–I08)
 
 The Institutional admin's own institution, in `.record-page` (52rem): h1 and tab the institution's name, "Institution" before
-the read and on a failed one (S9); trail Home › ‹name› (no owner row for her); subtitle "Your institution's name, short code
-and contact email."; no header action. The form (`form.form-container`, `novalidate`, named by the institution's name):
-"* marks a field you must fill in."; Name *, Short code *, Contact email (`type="email"`); then Status read out
+the read and on a failed one (S9); trail Home › ‹name› (no owner row for them); subtitle "Your institution's name, short
+code and contact email."; no header action. The form (`form.form-container`, `novalidate`, named by the institution's
+name): "* marks a field you must fill in."; Name *, Short code *, Contact email (`type="email"`); then Status read out
 (`dl.form-group`, `dd.readonly-value`, M8) over "Set by a Wombat administrator."; `FormActions` Cancel (to Home) and "Save
 changes". **There is no `ValidationSummary`** (S22): the page's own checks and the command's typed refusals
 (`InstitutionUpdateRefusedException`, by `Field`, never by its text) sit under their field, which is marked
@@ -4555,13 +4557,13 @@ Administrator's view of the same route is below. **`/admin/institutions/new` is 
 
 #### SSO mappings (`/admin/sso/group-mappings`, T376, flow 12, O01–O10)
 
-In `.people-page`; h1 and tab "SSO mappings"; her subtitle "Which of your institution's sign-in groups give which Wombat
-role. A change applies at each person's next sign-in." (the Administrator's as built, O02). Someone who holds Trainee
-beside an admin role is shown T288's note and nothing is read.
-- **No provider for her institution** (Q11, T326, O01): `section.detail-card.not-set-up` with its h2 "Institutional sign-in
-  is not set up" (the key icon) and "Institutional sign-in is not set up for ‹institution›. A Wombat administrator sets it
-  up; …", standing content with no live region (S23); no form and no list. The Administrator's no-provider card names the
-  `Sso:Providers` setting, as built.
+In `.people-page`; h1 and tab "SSO mappings"; their subtitle "Which of your institution's sign-in groups give which
+Wombat role. A change applies at each person's next sign-in." (the Administrator's as built, O02). Someone who holds
+Trainee beside an admin role is shown T288's note and nothing is read.
+- **No provider for their institution** (Q11, T326, O01): `section.detail-card.not-set-up` with its h2 "Institutional
+  sign-in is not set up" (the key icon) and "Institutional sign-in is not set up for ‹institution›. A Wombat
+  administrator sets it up; …", standing content with no live region (S23); no form and no list. The Administrator's
+  no-provider card names the `Sso:Providers` setting, as built.
 - **The form** (`form.form-container`, h2 "Add a mapping"): one provider is read out (`dl.form-group`, "The one provider set
   up for ‹institution›."), more are a select; External group ID *, Group display name *; Wombat role * (a select starting
   "Choose a role", the staff roles by label, Institutional admin offered to the Administrator only, Q19; its help "Staff
@@ -4579,9 +4581,9 @@ beside an admin role is shown T288's note and nothing is read.
   "**Mapping deleted.** From each person's next sign-in, ‹group› no longer gives ‹role›.", focused. None: "No group gives
   a role yet. Use Add a mapping to give one."
 - **Mappings left from a removed provider** (S5; `SsoGroupMappingDto.ProviderGone`: no provider of that key serves the
-  mapping's institution any longer): listed apart, read only for her ("Read only: its provider is no longer set up." in the
-  Actions cell), the caption saying roles they gave remain and only a Wombat administrator can delete them; the delete
-  command refuses her too. The Administrator deletes them.
+  mapping's institution any longer): listed apart, read only for them ("Read only: its provider is no longer set up." in
+  the Actions cell), the caption saying roles they gave remain and only a Wombat administrator can delete them; the
+  delete command refuses them too. The Administrator deletes them.
 
 #### Export portfolio (`/portfolio/export`, `/portfolio/export/{userId}`, T379, flow 13, E01–E20)
 
@@ -4759,15 +4761,15 @@ Dashboards are a composition, not a standalone page pattern.
 - **The cards** belong to later flows (S20); today's are kept, less the duplicates the boards drop:
   - **the pending registrar's Home is the wait card** (2026-10-20, T373, flow 11, P01–P09; F8): one `DashboardCard`
     "Awaiting admission" with the `hourglass` icon, spanning three, no stripe, the control edge (`Class="wait-card"`,
-    `#card-awaiting`). Its lead names the invited speciality's programme and her institution ("…waiting to be admitted
+    `#card-awaiting`). Its lead names the invited speciality's programme and their institution ("…waiting to be admitted
     to the Paediatrics programme at Kgosi Kgari Teaching Hospital. Until then, nothing can be filed by you or about
     you."), and no discipline for a registrar invited to none (check rule 4). A `.detail-list`: Institution; Programme,
-    "‹disciplines›, on the ‹curriculum› (‹version›)", the curriculum adopted for her invited sub-speciality (M2), no line
-    with no scope (S5); Invited by, "‹name›, Institutional admin, on ‹the invitation's issue day›", only when the
+    "‹disciplines›, on the ‹curriculum› (‹version›)", the curriculum adopted for their invited sub-speciality (M2), no
+    line with no scope (S5); Invited by, "‹name›, Institutional admin, on ‹the invitation's issue day›", only when the
     invitation was issued as an Institutional admin (`Invitation.IssuedAsRole`) and the issuer, read now, is neither
     deactivated nor erased (F3, check rule 7); Who admits you, "An Institutional admin at ‹institution›." with " If it is
     taking long, ask ‹name›." beside an Invited by line. Then "When you are admitted" (h3, `.account-steps`, four lines,
-    the last naming her address) and "Meanwhile" with `.wait-links`: "Review your account" and "Open My data rights",
+    the last naming their address) and "Meanwhile" with `.wait-links`: "Review your account" and "Open My data rights",
     each with the `arrow-right` icon, 44px below 641px. Read inside Home's one read (`PendingAdmissionDto`), so a
     failure is `DashboardFrame`'s "Could not load your Home." (P09).
   - **the Assessor's Home is two cards** (2026-09-30, T350, flow 04, R1; R3-C-Home), each the Activity inbox's own read,
@@ -4940,19 +4942,19 @@ Every dashboard uses `.dashboard-grid` + `DashboardCard` + the `.dashboard-metri
 A dashboard that reads nothing (the CollegeAdmin's, a card of links to the national catalogue it authors) has no query,
 no `DashboardFrame` and no `@rendermode`: the grid and its cards are the whole file.
 
-**Her Home** (2026-10-23, T376, flow 12, lane U; Q7, Q8, S19, M7, K24; T291 items 4 and 8): People, Curriculum and Your
-institution, every count her institution's, and no Quick links (each card's footer is its way on). **A waiting line above
-the cards, only while something waits** (flow 06's oversight line is the precedent): an info `Alert` with no role, not a
-live region (S23), "5 registrars are waiting to be admitted. Nothing can be filed about them until then." with its first
-sentence bold and "Open Trainees". People: each role held, a count and its label as **one link** (`a.dashboard-metric` in
-`.dashboard-metric-row`, the label underlined in the link colour, the count inside the link's name) to Users filtered by
-that role; the footer's note on the left ("15 accounts.", "1 account: yours.": distinct accounts, those with no role
-included; `.dashboard-card-footer .field-help`) and Open Users. Curriculum: the adopted specialities and sub-specialities
-(not the College's catalogue) and each adoption's line ("Paediatrics / Paediatrics, from the CPSA's Paediatric EPA
-Curriculum (11.1).", or "Nothing is adopted yet. …"). Your institution: a `.detail-list` of Name, Short code, Contact email
-and Status over "Set by a Wombat administrator.", which wraps inside the card (M7: her card's `.dashboard-grid .home-institution-list`, not the Trainee's lists, is
-`minmax(0, max-content) minmax(0, 1fr)`, its `dd` breaking anywhere), and Open ‹institution›. Below 641px the metric links
-and the footer links are 44px.
+**Their Home** (2026-10-23, T376, flow 12, lane U; Q7, Q8, S19, M7, K24; T291 items 4 and 8): People, Curriculum and
+Your institution, every count their institution's, and no Quick links (each card's footer is its way on). **A waiting
+line above the cards, only while something waits** (flow 06's oversight line is the precedent): an info `Alert` with no
+role, not a live region (S23), "5 registrars are waiting to be admitted. Nothing can be filed about them until then."
+with its first sentence bold and "Open Trainees". People: each role held, a count and its label as **one link**
+(`a.dashboard-metric` in `.dashboard-metric-row`, the label underlined in the link colour, the count inside the link's
+name) to Users filtered by that role; the footer's note on the left ("15 accounts.", "1 account: yours.": distinct
+accounts, those with no role included; `.dashboard-card-footer .field-help`) and Open Users. Curriculum: the adopted
+specialities and sub-specialities (not the College's catalogue) and each adoption's line ("Paediatrics / Paediatrics,
+from the CPSA's Paediatric EPA Curriculum (11.1).", or "Nothing is adopted yet. …"). Your institution: a `.detail-list`
+of Name, Short code, Contact email and Status over "Set by a Wombat administrator.", which wraps inside the card (M7:
+their card's `.dashboard-grid .home-institution-list`, not the Trainee's lists, is `minmax(0, max-content) minmax(0,
+1fr)`, its `dd` breaking anywhere), and Open ‹institution›. Below 641px the metric links and the footer links are 44px.
 
 **The Administrator's Home** (2026-11-11, T400, flow 18, lane A; R3-H01–H12; Q1–Q4, Q13, Q14, Q18, T8, T9, T13, T14, S1,
 S2, S5): two cards in `DashboardCard`'s markup, each a section named by its `h2`; no System page (Q1).
@@ -5808,7 +5810,7 @@ fieldset, fieldset legend, fieldset.form-group > legend, fieldset.form-group fie
 "Flow 12: the people pages, shared (T376)": .people-page (+ > *, .list-section-title, .action-result .alert), .user-page (+ > *, .detail-list dd, .action-result .alert), .user-section (+ > *, h2, h3, .actions-cell), .section-part (+ :first-of-type, > *, ul), .note-panel--form (+ > *, .form-actions), .badge.status-locked (+ ≤640px, inside .people-page and .user-page: 44px controls; .user-page and .note-panel--form .form-actions stacked column-reverse, the primary on top; .user-page .form-actions .btn and .section-part > .btn full width, never a bare .btn, M6; .user-page .choice-group .form-check label 44px, S17)
 "Flow 12: assessors and training (T376)": .user-section .action-result:empty
 "Flow 12: the record and SSO (T376)": .record-page (+ > *, .action-result .alert, .form-grid + dl.form-group), .record-page and .people-page .action-result:empty, .people-page .form-container > h2 (+ > .form-grid + .form-grid), .not-set-up (+ h2, h2 .icon, p, p + p), .people-page th[scope="row"] .person-cell .group-id (a group's id breaks anywhere) (+ ≤640px: .record-page controls 44px, its .form-actions stacked column-reverse, the primary on top, its buttons and the SSO form's full width)
-"Flow 12: users and Home (T376)": .people-filter (+ .form-group, .field-help, .search-grid, .filter-actions), .people-page th[scope="row"] .person-cell span (break-word, check Left 3), .people-page .clinic-table th.col-wrap (Users' Institution and Scope floor, 901 to 1100px), .role-cell, .no-role-cell (+ .field-help), a.dashboard-metric (+ .dashboard-metric-label, :hover), .dashboard-card-footer .field-help, .dashboard-grid .home-institution-list (+ dd, dd p; M7; her card only) (+ ≤640px: .dashboard-grid a.dashboard-metric 44px, .dashboard-grid .dashboard-card-footer wrapping, .people-filter .filter-actions full width)
+"Flow 12: users and Home (T376)": .people-filter (+ .form-group, .field-help, .search-grid, .filter-actions), .people-page th[scope="row"] .person-cell span (break-word, check Left 3), .people-page .clinic-table th.col-wrap (Users' Institution and Scope floor, 901 to 1100px), .role-cell, .no-role-cell (+ .field-help), a.dashboard-metric (+ .dashboard-metric-label, :hover), .dashboard-card-footer .field-help, .dashboard-grid .home-institution-list (+ dd, dd p; M7; their card only) (+ ≤640px: .dashboard-grid a.dashboard-metric 44px, .dashboard-grid .dashboard-card-footer wrapping, .people-filter .filter-actions full width)
 "Flow 12: the user page (T376)": .role-rows, .role-row (+ :first-child), .role-row-label, .role-row-note, .no-role (+ > *), .choice-help-stack (+ legend, .form-check), .choice-help (+ ≤640px: .user-page .role-row stacked)
 
 /* ── Graduation and exit ────────────────────────── */
@@ -5846,7 +5848,7 @@ The Progress section replaced the Trajectory chart section that held T123's char
 rule is in it, none elsewhere. The Programme section holds every flow 06 rule, none elsewhere (2026-10-05, T358). The
 review sitting section holds every flow 07 rule, none elsewhere (2026-10-12, T361). The four Committee calendar sections hold
 every flow 08 rule, none elsewhere: the shared one first, then one per page group (2026-10-13, T364). The three Outcomes,
-STARs and appeals sections hold every flow 09 rule, none elsewhere: her review, the committee's appeal, the STARs
+STARs and appeals sections hold every flow 09 rule, none elsewhere: their review, the committee's appeal, the STARs
 (2026-10-14, T366). The three Onboarding sections hold every flow 11 rule, none elsewhere: the shared one first,
 with the general phone rules flows 08 and 10 had each written for their own pages, then the invitations and the admission
 (2026-10-20, T373). Register is on the auth card and needs no rule of its own. The People admin sections hold every

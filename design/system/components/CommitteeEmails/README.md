@@ -39,8 +39,10 @@ the shell (EmailShell).
 - **A review has a day, never a time.** The outcome by its label ("Entrustment decisions only" on an entrustment-only
   review; a deferred one "Deferred", `cc4e35f9`, where the pages keep the CPSA's "Outcome Deferred"); the appeal's
   outcome "Remitted" or "Dismissed" (D51).
-- **The replacing and standing clauses** are `CommitteeDecisionWording.Replaces` and `StaysInForce`, which the review
-  page's words share (Q19), with the mail's curly apostrophes.
+- **The replacing clause** is `CommitteeDecisionWording.Replaces`, which the review page's words share (Q19), with the
+  mail's curly apostrophes. **The dismissal's clause is the mail's own**, "The decision, ‹category›, stands, and it is
+  final.", as R3-C05 draws it; the page says the same fact with `StaysInForce`, "‹category› stays in force."
+  (ReviewAppeals).
 - **Nobody to name**: "The chair", "A trainee", "The appeal body" (K15); no ask line on these mails.
 - **No free text**: never the appeal's reason, a rationale, a condition or a decision note (T101, D58); the reader is
   sent to the page that holds them.
@@ -49,7 +51,7 @@ the shell (EmailShell).
 
 ## Contrast
 
-The shell's eight pairs (EmailShell).
+The shell's eight colours in its seven pairs (EmailShell).
 
 ## Known gaps
 

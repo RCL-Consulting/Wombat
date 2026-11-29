@@ -41,7 +41,7 @@ the release's two were built before it and kept (build-contracts § 5). The camp
 
 ## Contrast
 
-The shell's eight pairs (EmailShell); the copy box's edge 3.80:1, not text.
+The shell's eight colours in its seven pairs (EmailShell); the copy box's edge 3.80:1, not text.
 
 ## Known gaps
 

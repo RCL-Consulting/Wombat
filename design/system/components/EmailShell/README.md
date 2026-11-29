@@ -21,7 +21,7 @@ ActivityMoveEmails, CommitteeEmails, ReminderEmails, AccountEmails, MsfEmails.
 |---|---|
 | `Subject` | The subject; also the HTML's `<title>`. |
 | `Preheader` | The inbox's preview line, one or two sentences that add to the subject ("Waiting 6 days. It is in your Activity inbox."): first in the body, hidden, never in the twin. |
-| `Heading` | The one h1, never the subject repeated (T5): "A request waits for you", "Your review is ratified". |
+| `Heading` | The one h1, as a rule not the subject repeated (T5): "A request waits for you", "Your review is ratified". Two families keep the subject's words: a data rights decision's h1 is its subject ("Your Export request was approved", R01 to R04; the erasure's is shorter, R05), and a moved activity's is its subject less " · ‹EPA›" ("Your Mini-CEX (Paediatrics) moved to Completed", A02 to A04). |
 | `Greeting` | "Hi Thandi," only where a template took a first name before flow 19 (the nudge, the draft reminder, the digest; T15), and the graduation's "Dear Lerato Molefe,"; through `EmailWords.Greeting`, which gives none for a blank name. |
 | `Body`, `AfterAction` | Blocks above and below the action: `EmailParagraph` (runs of `EmailText`, `EmailNoWrap`, `EmailLink`, `EmailAddress`), `EmailFacts` (`EmailFact(Label, Value)`; the shell writes the colon), `EmailList` (an optional h2, its muted rule, `EmailListItem(Name, Url, Detail)`, and what closes it), `EmailClosingLink` (with an optional `Lead` and `Tail`). |
 | `Action` | At most one `EmailAction(Label, Url, OneTime)`; none on the digest and the erasure. |
@@ -111,11 +111,17 @@ but the eight, no colour only in `<style>`. `MailAssert.Shell` checks each, and 
 ## The preview
 
 Each mail in the Email group's previews is the body the build rendered (`design/baseline/mail/`, T403 step 7: 27 from the
-replay's SMTP sink, 16 rendered from the templates with the boards' values), inline styles and all, with the base URL
+replay's SMTP sink, 16 rendered from the templates with the boards' values; the folder is git-ignored, so a clone has
+neither the captures nor the previews' source, and the captures are retaken by a replay's step 7), inline styles and all, with the base URL
 put to production's; the caption over it is the inbox's line, the subject in bold and the preheader after it. The
 `<head>`'s `<style>` is left out: its `body` and `a` rules would be the preview's, its overrides match nothing in a
 browser, and the 480px query is repeated under `.pv-mail--390`. These previews are the only ones in the system with
-literal colours, because a mail's colours are literals.
+literal colours, because a mail's colours are literals. They are drawn in the system page's loaded Source Sans 3 and
+Fraunces; a mail loads no font, so a client falls back along the mail's own stack (Segoe UI, Georgia, …) and its line
+breaks will differ from the preview's.
+
+The values are the captures': each was taken on its own day (the replay's, or the boards' for a rendered one), so the
+previews do not share one "today".
 
 ## Known gaps
 

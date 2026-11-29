@@ -49,7 +49,7 @@ move mailed anyone (T320). Drawn in the shell (EmailShell).
 
 ## Contrast
 
-The shell's eight pairs (EmailShell); nothing of its own.
+The shell's eight colours in its seven pairs (EmailShell); nothing of its own.
 
 ## Known gaps
 

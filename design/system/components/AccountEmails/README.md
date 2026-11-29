@@ -46,7 +46,7 @@ held, read before it was erased (`SendToAddressAsync`), and nothing is sent abou
 
 ## Contrast
 
-The shell's eight pairs (EmailShell); the copy box's edge 3.80:1, not text.
+The shell's eight colours in its seven pairs (EmailShell); the copy box's edge 3.80:1, not text.
 
 ## Known gaps
 
