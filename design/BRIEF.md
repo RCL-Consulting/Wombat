@@ -1430,6 +1430,38 @@ lane, the integrator's sweep, two Sonnet reviews (one must) and one fix pass, th
   master, the worktrees and the notes were intact, and HANDOFF was rewritten from the notes alone. *Changed:* nothing;
   each decision and each agent's result goes into the task's notes as it lands.
 
+**Flow 19 (T403 with T320, 2026-11-28 to 11-29): what the nineteenth flow added**
+
+Flow 19 ran the loop over two days: three rounds (A, the Letter, picked with C's copy box and facts lines; Q1–Q20,
+T1–T19, P1, P2, B1, B2 and R1–R3 the operator's, D58 for the recipients), round 3 on a second canvas, the build
+(`921a8c6c`) from a planner and § 0 (with migration `T403_ExpiryNoticeStage`), four lanes (A the activity move, B the
+committee, C reminders and jobs, D one-off mails and the MSF) and a runbook lane, the integrator's sweep, two Sonnet
+reviews (one must) and one fix pass, the replay on a fresh database against an SMTP sink (one flow 19 fault found and
+fixed, `cc4e35f9`), a mail pass (43 captures), the states (two passes) and the re-sync (design system version 58). Its
+record is `design/flows/19-emails/`. Only what flows 01–18 did not already teach is here.
+
+- **The baseline goes into the canvas with the tokens and the mark.** Observed: round 1 was drawn without the mail
+  baseline, because it was never copied into the canvas (flow 18 did so at step 2); it went in after round 1, as
+  version 7. *Changed:* step 3 copies the baseline in with `tokens.css` and the mark, and the ask is not sent until the
+  canvas lists it.
+- **A label read in a sentence is read again.** Observed: the ratification mail put the CPSA's label into its sentence,
+  "Its outcome is Outcome Deferred"; the sweep, both reviews and the tests passed it, and the replay's mail at 4.32
+  read it. *Changed:* a mail or page sentence that takes a label is rendered for each value the label can take, and
+  the test asserts the sentence, not the label (`ADeferredOutcome_ReadsDeferred_NotOutcomeDeferred`).
+- **A runbook written against a log-only sender is wrong under a mail server.** Observed: 11 steps (1.1, 1.5, 1.7, 2.2,
+  2.7, 2.26, 3.10, 3.37, A.1.1, A.2.8, A.6.2) said what the log showed, or counted the mails one short, once a real
+  sink took them. *Changed:* a flow that sends mail replays against a sink (`scenario-replay.ps1 … smtp=keep`), and
+  each such step says what the sink shows and what the log-only sender shows instead (`8d628798`).
+- **A deleted capture outlives its citations.** Observed: the replay showed New activity refused to a former trainee,
+  so `5.22-4-molefe-new-activity-opens.png` was deleted, and T153 still cites it as its evidence. *Changed:* deleting
+  a capture searches `execution/tasks/` and `design/flows/` for its name and lists what cites it for the operator.
+- **A mail tool's output is a log.** Observed: the mail pass printed one registration token unmasked to its own
+  console while showing a mail (scenario data, copied nowhere). *Changed:* nothing yet; the next mail pass's prompt
+  reads mails through `search` and masks a token before showing one, and the tool should mask by default.
+- **A board's sample values reach the record.** Observed: the re-sync review found round 3's values in the captures
+  and previews: "‹level›" and "‹ReviewId›" placeholders, and a draft "for 1 day" under "14 days or more". *Changed:*
+  nothing; a round's check reads each board's sample values against the rule they illustrate, not only its words.
+
 **What the brief keeps as it was**
 - The flows' order (§ 8), the invariants (§ 4.4) and the acceptance check (§ 9) held. The digest (§ 5.1) is restated
   for what flow 01 fixed: the shell, its components and the states it already designed. The brief template (§ 2.4)
