@@ -100,15 +100,15 @@ Expect: The picker offers eleven types, and no name appears twice: the ten hand-
   result "Draft saved. It has not been submitted. It is in nobody's inbox until you submit it." (T127). Its status card,
   "Who has it now", is badged Draft and reads "With you. Not submitted yet."; there is no "State:" line and no summary
   card (T342).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): D 2026-11-12; the act's sitting began 05:05 SAST (03:05 UTC;
-  act 2's last audit row 05:02:35 SAST). Home "Trainee · Semester 2, 2026"; Log an activity: three groups, Rated by an
-  assessor (7 types), Discussed or reviewed, not rated (3) and Logged by you (1, KGK Teaching Session Log), eleven
-  names once each, no Multi-Source Feedback or Learner Feedback. Mini-CEX (Paediatrics) opened Request ("You fill this
-  in"), Entrustment and Feedback locked, "David Naidoo fills this in" once he was named, the button then Submit to
-  David Naidoo. EPA picker PAED-001 to 004, 006 to 008, 012, 013 (no PAED-010); Assessor picker Botha, Khumalo, Naidoo,
-  Patel, Zulu by name and address, nobody else. No warning for 2026-11-02. Save draft opened activity 1 with the
-  focused "Draft saved. It has not been submitted. It is in nobody's inbox until you submit it."; status card "Who has
-  it now", Draft, "With you. Not submitted yet."; no "State:" line, no summary card.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): D 2026-11-29; the act's sitting began 05:53 SAST (03:53 UTC;
+  sink at 23). Home "Trainee · Semester 2, 2026"; Log an activity: Rated by an assessor (7 types), Discussed or
+  reviewed, not rated (3), Logged by you (1, KGK Teaching Session Log): eleven names once each, no Multi-Source
+  Feedback or Learner Feedback. Mini-CEX (Paediatrics): Request "You fill this in"; Entrustment and Feedback "David
+  Naidoo fills this in" once named; button then Submit to David Naidoo. EPA picker PAED-001 to 004, 006 to 008, 012,
+  013 (no PAED-010); Assessor picker Botha, Khumalo, Naidoo, Patel, Zulu by name and address, nobody else. No warning
+  for 2026-11-19. Save draft: activity 1, the focused "Draft saved. It has not been submitted. It is in nobody's inbox
+  until you submit it."; "Who has it now", Draft, "With you. Not submitted yet."; no "State:" line, no summary card. No
+  mail.
 Gap: none
 
 ### Step 3.2 — Dr Dlamini reopens the draft, and a submit with a field missing is refused
@@ -126,15 +126,14 @@ Expect: My activities opens with Needs you, badged 1: the draft, linked as "Mini
   — → Draft, by Anele Dlamini. The submit is refused: the summary "Not submitted. It is still a draft. Fix the field
   below and submit again." takes the focus, and its line "Presenting problem: A value is required." links to the field,
   which is marked and reads "A value is required." (T263). The activity stays a draft.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): My activities: Needs you badged 1 with the draft ("Mini-CEX
-  (Paediatrics) · PAED-001 · 2026-11-02, to David Naidoo", Draft, "Not submitted yet. It is in nobody's inbox until you
-  submit it."); All activities (1): "You", Draft, "—". The draft's page: status "With you. Not submitted yet." /
-  "Finish the request and submit it. It is in nobody's inbox until you submit it."; actions Submit to David Naidoo,
-  Save draft, Discard changes (aria-disabled, "Nothing to discard yet."), Cancel this draft…; "When you submit: it goes
-  to David Naidoo's Activity inbox and stays Requested until David Naidoo acts on it."; history one row, Create, — →
-  Draft, Anele Dlamini. Submit refused: the focused summary "Not submitted. It is still a draft. Fix the field below
-  and submit again." with "Presenting problem: A value is required." linking to #presenting_problem-in; the field
-  aria-invalid, "A value is required.", described by its message and the summary. Still Draft.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): My activities: Needs you 1, "Mini-CEX (Paediatrics) · PAED-001
+  · 2026-11-19", "to David Naidoo", Draft, "Not submitted yet. It is in nobody's inbox until you submit it."; All
+  activities (1): You, Draft, "—". The page: "With you. Not submitted yet." / "Finish the request and submit it. …";
+  Submit to David Naidoo, Save draft, Discard changes (aria-disabled, "Nothing to discard yet."), Cancel this draft…;
+  "When you submit: it goes to David Naidoo's Activity inbox and stays Requested until David Naidoo acts on it.";
+  history Create, — → Draft, Anele Dlamini. Submit: the focused "Not submitted. It is still a draft. Fix the field
+  below and submit again." with "Presenting problem: A value is required." linking #presenting_problem-in, the field
+  aria-invalid, described by its message and the summary. Still Draft; no mail.
 Gap: none
 
 ### Step 3.3 — Dr Dlamini completes the request and submits it
@@ -154,11 +153,17 @@ Expect: The focused result reads "Submitted. It is now Requested. It is in David
     on this request." and "Questions about it: ask Anele Dlamini." Dr Dlamini, the mover, is not emailed (T320, D58).
 Note: The move mail replaces the AssessmentRequested, AssessmentCompleted and AssessmentDeclined templates, which are
   deleted (T403, T320, D58).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): The focused "Submitted. It is now Requested. It is in David
-  Naidoo's Activity inbox." Status Requested, "With David Naidoo since 2026-11-12 05:05 SAST.", "Nothing for you to do.
-  You can cancel the request until David Naidoo acts on it.", one action Cancel request…. Request "Filled in by Anele
-  Dlamini, 2026-11-12"; Entrustment and Feedback "David Naidoo fills this in". History adds Submit, Draft → Requested,
-  no lateness line. No mail in the log (23 stub lines, as act 2 left it).
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): The focused "Submitted. It is now Requested. It is in David
+  Naidoo's Activity inbox."; Requested, "With David Naidoo since 2026-11-29 05:53 SAST.", "Nothing for you to do. You
+  can cancel the request until David Naidoo acts on it.", Cancel request…; Request "Filled in by Anele Dlamini,
+  2026-11-29", Entrustment and Feedback "David Naidoo fills this in"; history adds Submit, Draft → Requested, no
+  lateness. Mail 24 (only mail; none to Dlamini) → naidoo@, "Anele Dlamini asks you: Mini-CEX (Paediatrics) ·
+  PAED-001", h1 "A request waits for you": "Anele Dlamini submitted a Mini-CEX (Paediatrics) on 2026-11-29 at 05:53
+  SAST and named you. It is now Requested, in your Activity inbox.", "Your moves on it: Complete or Decline.", EPA
+  "PAED-001 — Providing paediatric emergency care to children", Date observed 2026-11-19, Open the Mini-CEX
+  (Paediatrics) → http://localhost:5186/activities/1, "You got this email because Anele Dlamini named you on this
+  request.", "Questions about it: ask Anele Dlamini."; From Wombat <noreply@wombat.local>, no Reply-To, img 0, remote
+  0, links agree, text twin carries every line. Opened by Dr Naidoo it lands on the Mini-CEX's page.
 Gap: none
 
 ### Step 3.4 — An assessor who was not named cannot open the request
@@ -170,10 +175,10 @@ Expect: The inbox's subtitle reads "What waits for you to rate, review or discus
   reads "No decisions yet." (T350). The activity's page is headed "Activity unavailable" and reads "This activity does
   not exist, or you cannot open it.", with Go to Activity inbox, the list his acting role opens activities from (T350).
   It reads exactly so for an id that does not exist, so walking ids discloses nothing (T101, C7).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Inbox: "What waits for you to rate, review or discuss.";
-  Waiting for you "Inbox clear" / "Nothing is waiting for you."; Decided by you "No decisions yet." /activities/1 and
-  /activities/99999 both "Activity unavailable" (focused) / "This activity does not exist, or you cannot open it." with
-  Go to Activity inbox; main text identical.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Inbox "What waits for you to rate, review or discuss."; Waiting
+  for you "Inbox clear" / "Nothing is waiting for you."; Decided by you "No decisions yet." /activities/1 and
+  /activities/99999: "Activity unavailable" (h1 focused), "This activity does not exist, or you cannot open it.", Go to
+  Activity inbox; main text identical.
 Gap: none
 
 ### Step 3.5 — Dr Naidoo rates the Mini-CEX and completes it
@@ -201,18 +206,22 @@ Expect: The inbox's row is its own link, "Mini-CEX (Paediatrics) · PAED-001 · 
   moved an activity of yours." It lists no move: Completed has none (T320, D58).
 Note: Dr Naidoo also holds CommitteeMember, so his sessions open acting as a Committee member, whose menu has no
   Activity inbox. The switch is stored with his account, so he acts as Assessor until Step 4.5 switches back.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Home "Committee member · Semester 2, 2026" with "1 activity
-  waits for you in the Activity inbox: …, waiting less than a day." and Open it; Switch to Assessor: "You are now
-  acting as Assessor." (focused), menu Home, Activity inbox, My data rights. Inbox columns Activity, EPA, State,
-  Waiting; the row's one link "Mini-CEX (Paediatrics) · PAED-001 · 2026-11-02" with "from Anele Dlamini", EPA "PAED-001
-  — Providing paediatric emergency care to children", Requested, "Less than a day" over "since 2026-11-12 05:05 SAST";
-  no Open button. Status "Your move. Anele Dlamini asked you on 2026-11-12 05:05 SAST." / "Complete it, or decline it
-  with a note Anele Dlamini will read."; Request read-only, Assessor "David Naidoo" (no address); only the six radios
-  and three Feedback fields enabled; Complete, Discard changes (aria-disabled), Decline. Radios 1, 2, 3a, 3b, 4, 5 with
-  "What each rung means"; 4 marked "chosen" with "Unsupervised practice. …". After Complete: the focused "Completed.
-  Nothing else waits for you.", Go to Home; "Done. You completed it on 2026-11-12 05:06 SAST." / "Rated 4. Credited 1
-  item to PAED-001."; read-only; history Complete, Requested → Completed, David Naidoo, "1 item". Nothing shows the
-  minimum.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Home "Committee member · Semester 2, 2026" with "1 activity
+  waits for you in the Activity inbox: …, waiting less than a day." and Open it; Switch to Assessor: the focused "You
+  are now acting as Assessor."; menu Home, Activity inbox, My data rights. Inbox columns Activity, EPA, State, Waiting;
+  the row's one link "Mini-CEX (Paediatrics) · PAED-001 · 2026-11-19" / "from Anele Dlamini", EPA "PAED-001 — Providing
+  paediatric emergency care to children", Requested, "Less than a day" over "since 2026-11-29 05:53 SAST"; no Open
+  button. Status "Your move. Anele Dlamini asked you on 2026-11-29 05:53 SAST." / "Complete it, or decline it with a
+  note Anele Dlamini will read."; Request read-only, Assessor "David Naidoo" (no address); only the six radios and
+  three Feedback fields enabled; Complete, Discard changes (aria-disabled), Decline. Radios 1, 2, 3a, 3b, 4, 5 with
+  "What each rung means"; 4 "chosen" with "Unsupervised practice. …". Complete: the focused "Completed. Nothing else
+  waits for you.", Go to Home; "Done. You completed it on 2026-11-29 05:54 SAST." / "Rated 4. Credited 1 item to
+  PAED-001."; read-only; history Complete, Requested → Completed, David Naidoo, "1 item". Nothing shows the minimum.
+  Mail 25 (only mail) → dlamini@, "Your Mini-CEX (Paediatrics) · PAED-001 moved to Completed", h1 "Your Mini-CEX
+  (Paediatrics) moved to Completed": "David Naidoo chose Complete on 2026-11-29 at 05:54 SAST: Requested → Completed.",
+  "Read it on its page.", EPA, Date observed 2026-11-19, Open the Mini-CEX (Paediatrics) → /activities/1, "You got this
+  email because David Naidoo moved an activity of yours."; no move listed; From, no Reply-To, img 0, remote 0, links
+  agree, twin complete. Opened by Dr Dlamini it lands on the Mini-CEX's page (Step 3.6).
 Gap: none
 
 ### Step 3.6 — Dr Dlamini sees the completed Mini-CEX in My activities
@@ -227,13 +236,13 @@ Expect: Needs you is gone. Under All activities the row reads Who has it now "Do
   move is offered. The history holds Create, Submit and Complete, with Dr Naidoo as the actor of the Complete. Open My
   progress lands on PAED-001's page, `/portfolio/progress/{EpaId}`, whose h1, "PAED-001 — Providing paediatric emergency
   care to children", takes the focus; the menu's My progress is lit.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): My activities: no Needs you; All activities (1): Done,
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): My activities: no Needs you; All activities (1): Done,
   Completed, Credit "1 item", a link to /portfolio/progress/2 named "1 item to PAED-001, in My progress". The page
-  read-only, no move; status Completed, "Done. David Naidoo completed it on 2026-11-12 05:06 SAST.", "Rated 4. Credited
-  1 item to PAED-001. PAED-001: 1 of 3 this semester.", Open My progress (aria-label "Open My progress at PAED-001");
-  Entrustment 4 chosen, Feedback's three texts "Filled in by David Naidoo, 2026-11-12"; history Create, Submit,
-  Complete (David Naidoo). Open My progress landed on /portfolio/progress/2, focus on its h1 "PAED-001 — Providing
-  paediatric emergency care to children"; the menu's My progress is lit (active, aria-current).
+  read-only, no move; "Done. David Naidoo completed it on 2026-11-29 05:54 SAST.", "Rated 4. Credited 1 item to
+  PAED-001. PAED-001: 1 of 3 this semester.", Open My progress (aria-label "Open My progress at PAED-001"); Entrustment
+  4 chosen, Feedback's three texts "Filled in by David Naidoo, 2026-11-29"; history Create, Submit, Complete (David
+  Naidoo). Open My progress: /portfolio/progress/2, focus on the h1 "PAED-001 — Providing paediatric emergency care to
+  children", My progress lit.
 Gap: none
 
 ### Step 3.7 — Dr Dlamini's progress counts the Mini-CEX against this semester's target
@@ -255,15 +264,15 @@ Expect: My progress's subtitle reads "Training year 3 · Semester 2, 2026". The 
   At the minimum.", its chart marking Today, and its table one row: `D−10`, 4, "At or above (4, training year 3)", the
   Mini-CEX, David Naidoo. Activities on this EPA lists the Mini-CEX, Completed, Credit "1 item".
 Note: A figure is always "n of m" for a named window, never a lifetime total (T130, DESIGN.md § progress figures).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): My progress: "Training year 3 · Semester 2, 2026"; "0 of 10"
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): My progress: "Training year 3 · Semester 2, 2026"; "0 of 10"
   EPAs met this semester, "0 of 5" EPAs met in 2026, "Semester 2, 2026 ends on 2026-11-30.", "Training year 3 — it sets
   the minimum level …", "Multi-source feedback: 0 of 15 EPAs covered by a released campaign that closed this semester.
   …". "Each semester · 10 EPAs": PAED-001 "1 of 3 this semester", "2 more by 2026-11-30", "Decided each semester", "No
-  decision". No svg on My progress. /portfolio/progress/2: "3 a semester · Decided each semester · Exit level 5"; "1 of
-  3 this semester", "2 more by 2026-11-30.", "At the minimum level when observed: 1 of 1", "Last encounter 2026-11-02",
-  "Semester 1, 2026: 0 of 3, 3 short", "Training year 3: level 4, the minimum …"; "No STAR yet."; "1 rating so far,
-  from David Naidoo. At the minimum.", chart with Today; one row 2026-11-02, 4, "At or above (4, training year 3)", the
-  Mini-CEX, David Naidoo; Activities: the Mini-CEX, Completed, "1 item".
+  decision"; no chart. /portfolio/progress/2: "3 a semester · Decided each semester · Exit level 5"; "1 of 3 this
+  semester", "2 more by 2026-11-30.", "At the minimum level when observed: 1 of 1", "Last encounter 2026-11-19",
+  "Semester 1, 2026: 0 of 3, 3 short", "Training year 3: level 4, …"; "No STAR yet."; "1 rating so far, from David
+  Naidoo. At the minimum.", chart with Today; one row 2026-11-19, 4, "At or above (4, training year 3)", the Mini-CEX,
+  David Naidoo; Activities on this EPA: the Mini-CEX, Completed, "1 item".
 Gap: none
 
 ## Phase 3.B — Filing rules, a decline and a re-filing
@@ -278,10 +287,10 @@ Expect: The submit is refused. The summary "Nothing was saved. Everything you ty
   its line "Date observed: The date cannot be after today (`D`)." links to the date field. The field is marked, reads
   "The date cannot be after today (`D`).", and names the summary; everything typed is kept (T160, T263, C8). No activity
   exists.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Every field filled, date 2026-11-13. Submit to Fatima Khumalo
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Every field filled, date 2026-11-30. Submit to Fatima Khumalo
   refused: the focused summary "Nothing was saved. Everything you typed is kept below." with "Date observed: The date
-  cannot be after today (2026-11-12)." linking to #observed_on-in; the field aria-invalid with that message, described
-  by it and the summary; every value kept. No activity created (the next filed is id 2).
+  cannot be after today (2026-11-29)." linking #observed_on-in; the field aria-invalid with that message, described by
+  it and the summary; every value kept. No activity created (the next filed is id 2); no mail.
 Gap: none
 
 ### Step 3.9 — A date before the programme started is refused
@@ -294,10 +303,10 @@ Expect: Once the date is entered, the field is marked, and below it reads "This 
   Everything you typed is kept below.", with the line "Date observed: The date cannot be before your programme started
   (`J`)." A Mini-CEX can credit, so its date is held to the programme start (T160, T192). No activity exists. An
   assessor or the committee reading such a form reads "the trainee's programme" instead.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Typing 2026-01-14 marked the field: "This date is before your
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Typing 2026-01-14 marked the field: "This date is before your
   programme started (2026-01-15), and will not be accepted." Submit refused: the focused "Nothing was saved. Everything
   you typed is kept below." with "Date observed: The date cannot be before your programme started (2026-01-15)." No
-  activity created. Until that submit the summary kept the previous refusal's line (flow 03's 3.10, adopted).
+  activity created, no mail. Until that submit the summary kept the previous refusal's line (flow 03's 3.10, adopted).
 Gap: none (the summary kept until the next submit is flow 03's 3.10, adopted in STATE's open questions)
 
 ### Step 3.10 — A late filing is warned about and recorded, never refused
@@ -310,13 +319,20 @@ Expect: Changing the date drops the last refusal's mark at once (T263), and the 
   succeeds: "Submitted. It is now Requested. It is in Fatima Khumalo's Activity inbox." The status card adds "Filed 20
   days after the encounter: recorded as late.", About's Filed reads "`D`, 20 days after the encounter (late)", and in
   the history the Submit row's time carries "Filed 20 days after the encounter" (D15, T160).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Typing 2026-10-23 dropped the mark at once (aria-invalid gone)
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Typing 2026-11-09 dropped the mark at once (aria-invalid gone)
   and warned "This encounter was 20 days ago. It can still be filed, but a filing more than 14 days after the encounter
-  is recorded as late."; the check line "Filed today, 20 days after the encounter: it will be recorded as late." Submit
-  to Fatima Khumalo: activity 2 (R2), "Submitted. It is now Requested. It is in Fatima Khumalo's Activity inbox."
-  (focused); status adds "Filed 20 days after the encounter: recorded as late."; About's Filed "2026-11-12, 20 days
-  after the encounter (late)"; the Submit row "Filed 20 days after the encounter".
-Gap: none (the summary kept until the next submit is flow 03's 3.10, adopted in STATE's open questions)
+  is recorded as late."; the line above the actions added "Filed today, 20 days after the encounter: it will be
+  recorded as late." (read on the form, and again on a fresh unsubmitted form). Submit to Fatima Khumalo: activity 2
+  (R2), the focused "Submitted. It is now Requested. It is in Fatima Khumalo's Activity inbox."; status adds "Filed 20
+  days after the encounter: recorded as late."; About's Filed "2026-11-29, 20 days after the encounter (late)"; the
+  Submit row "Filed 20 days after the encounter". Mail 26 (only mail; none to Ndlovu) → khumalo@, "Sipho Ndlovu asks
+  you: Mini-CEX (Paediatrics) · PAED-002", R3-A01's shape ("… on 2026-11-29 at 05:56 SAST and named you. It is now
+  Requested, …", "Your moves on it: Complete or Decline.", EPA PAED-002, Date observed 2026-11-09, /activities/2,
+  "Questions about it: ask Sipho Ndlovu."), From, no Reply-To, img 0, links agree, twin complete; it lands on the
+  Mini-CEX's page for Dr Khumalo.
+Gap: runbook: the Expect names no mail, but the submit mails Dr Khumalo the request (mail 26, R3-A01's shape, D58), as
+  3.12 and 3.14 expect of theirs; the brief's "act 3 adds 47" leaves it out, so the act adds 48 and the sink ends at
+  71, not 70.
 
 ### Step 3.11 — Dr Khumalo declines the request, with a reason
 Role: Assessor — Dr Fatima Khumalo
@@ -337,15 +353,19 @@ Expect: The status card reads "Your move. Sipho Ndlovu asked you on …". Declin
   (Paediatrics) · PAED-002 moved to Declined" (R3-A03): "Fatima Khumalo chose Decline on `D` at hh:mm SAST: Requested →
   Declined." and "Fatima Khumalo left a note: read it on its page.", linking the activity; it carries no word of the
   note (T101, D58). The empty decline, refused, mails nobody.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Status "Your move. Sipho Ndlovu asked you on 2026-11-12 05:06
-  SAST." Decline (aria-expanded) opened "Decline this request", focus in "Note for Sipho Ndlovu *" (required), help
-  "Sipho Ndlovu reads it on the activity's page. It is kept with the activity's history." Empty: refused, panel open,
-  the focused "Not declined. It is still Requested." / "Note for Sipho Ndlovu: Decline requires a note." (link
-  #note-in); still Requested. Keep the request closed the panel, focus on Decline. With the reason: the focused
-  "Declined. Nothing else waits for you.", Go to Home; status Declined, "Closed. You declined it on 2026-11-12 05:07
-  SAST.", her reason, "It credits nothing, and nothing more can happen to it."; nothing enabled; history Decline,
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Status "Your move. Sipho Ndlovu asked you on 2026-11-29 05:56
+  SAST." Decline (aria-expanded true) opened "Decline this request", focus in "Note for Sipho Ndlovu *"
+  (aria-required), "Sipho Ndlovu reads it on the activity's page. It is kept with the activity's history." Empty:
+  refused, the panel open, the focused "Not declined. It is still Requested." / "Note for Sipho Ndlovu: Decline
+  requires a note."; still Requested; no mail. Keep the request closed the panel, focus on Decline. With the reason:
+  the focused "Declined. Nothing else waits for you.", Go to Home; Declined, "Closed. You declined it on 2026-11-29
+  05:56 SAST.", her reason, "It credits nothing, and nothing more can happen to it."; nothing enabled; history Decline,
   Requested → Declined, "—", her note on its own row. Inbox: "Inbox clear"; Decided by you "1 decision": the Mini-CEX,
-  Declined, "2026-11-12 05:07 SAST", "—".
+  Declined, "2026-11-29 05:56 SAST", "—". Mail 27 (only mail) → ndlovu@, "Your Mini-CEX (Paediatrics) · PAED-002 moved
+  to Declined", h1 "Your Mini-CEX (Paediatrics) moved to Declined": "Fatima Khumalo chose Decline on 2026-11-29 at
+  05:56 SAST: Requested → Declined.", "Fatima Khumalo left a note: read it on its page.", EPA, Date observed
+  2026-11-09, /activities/2, "You got this email because Fatima Khumalo moved an activity of yours."; no move listed;
+  From, no Reply-To, img 0, links agree, twin complete. The note is in no mail or log line (searched).
 Gap: none
 
 ### Step 3.12 — Dr Ndlovu reads the decline and files the encounter again, naming Dr Botha
@@ -375,18 +395,21 @@ Expect: Home's Recent decisions holds one row: the link "Mini-CEX (Paediatrics) 
   until Step 3.13 completes it. Your targets' Furthest short reads PAED-001 to PAED-005, each "0 of 3 this semester · 3
   more by 2026-11-30".
 Note: Declined is a dead end by design: the seed's workflow has no move out of it. The declined record is kept.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Home: Needs you "Nothing needs you. Requests you have filed are
-  in My activities."; Recent decisions one row, "Mini-CEX (Paediatrics) · PAED-002 · 2026-10-23" with "to Fatima
-  Khumalo", badge-declined, 2026-11-12, and its own link "File it again, to someone else" (aria-label "File it again,
-  to someone else: Mini-CEX (Paediatrics) · PAED-002 · 2026-10-23", /activities/new?from=2); no card is a link. Its
-  page: "Closed. Fatima Khumalo declined it on 2026-11-12 05:07 SAST.", her reason, "… To be assessed on this
-  encounter, file it again and name someone else.", File it again, to someone else. That opened the form under "Copied
-  from your request to Fatima Khumalo, which was declined. … Nothing is saved until you do.", everything copied,
-  Assessor empty, the late warning at once, Submit then Submit to Sarah Botha. Activity 3 (R3): "Submitted. It is now
-  Requested. It is in Sarah Botha's Activity inbox.", heading "… · 2026-10-23 · Sarah Botha", "Filed 20 days after the
-  encounter". My activities "… · Sarah Botha" (Requested) and "… · Fatima Khumalo" (Closed, Declined), no Needs you.
-  Home after: "Nothing needs you."; Recent decisions only the Declined row; Furthest short PAED-001 to 005, each "0 of
-  3 this semester · 3 more by 2026-11-30".
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Mail 27's link opened by Dr Ndlovu lands on the declined
+  Mini-CEX's page. Home: Needs you "Nothing needs you. Requests you have filed are in My activities."; Recent decisions
+  one row, "Mini-CEX (Paediatrics) · PAED-002 · 2026-11-09", "to Fatima Khumalo", badge-declined, 2026-11-29, and its
+  own link "File it again, to someone else" (aria-label "File it again, to someone else: Mini-CEX (Paediatrics) ·
+  PAED-002 · 2026-11-09", /activities/new?from=2); no card is a link. Its page: "Closed. Fatima Khumalo declined it on
+  2026-11-29 05:56 SAST.", her reason, "… To be assessed on this encounter, file it again and name someone else.", File
+  it again, to someone else. The form under "Copied from your request to Fatima Khumalo, which was declined. The EPA,
+  date and request are as you filed them. Name someone else, then submit. Nothing is saved until you do.", everything
+  copied, Assessor empty, the late warning at once; Submit, then Submit to Sarah Botha. Activity 3 (R3): the focused
+  "Submitted. It is now Requested. It is in Sarah Botha's Activity inbox.", "… · 2026-11-09 · Sarah Botha", "Filed 20
+  days after the encounter". My activities "… · Sarah Botha" (Requested) and "… · Fatima Khumalo" (Closed, Declined),
+  no Needs you. Home after: "Nothing needs you."; Recent decisions only the Declined row; Furthest short PAED-001 to
+  005, each "0 of 3 this semester · 3 more by 2026-11-30". Mail 28 (only mail) → botha@, "Sipho Ndlovu asks you:
+  Mini-CEX (Paediatrics) · PAED-002", R3-A01's shape, /activities/3; From, no Reply-To, img 0, links agree, twin
+  complete.
 Gap: none
 
 ### Step 3.13 — Dr Botha completes Dr Ndlovu's Mini-CEX
@@ -405,11 +428,13 @@ Note: Dr Botha also holds CommitteeMember, so her sessions open acting as a Comm
   inbox, and in-app navigation never switches the role (R2-Rules § 1). The switch is stored with her account, so she
   switches to rate and back after. Every step that sends her or Dr Zulu to rate does the same, which keeps the frames the
   later steps read: Step 3.33's first "Acting as Committee member", Step 4.14's Decision panels and Step A.5.11's head.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Switch to Assessor: "You are now acting as Assessor."; the
-  inbox held activity 3 alone (Sipho Ndlovu, PAED-002, Requested, "since 2026-11-12 05:07 SAST"). Rated 3a with
-  feedback: the focused "Completed. Nothing else waits for you.", Go to Home; "Rated 3a. Credited 1 item to PAED-002.".
-  Activity 2 stays Declined. Switch to Committee member: "You are now acting as Committee member." (focused); the
-  sidebar read "Acting as Committee member".
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Switch to Assessor: the focused "You are now acting as
+  Assessor."; the inbox held activity 3 alone (from Sipho Ndlovu, Requested, "since 2026-11-29 05:58 SAST"). Rated 3a:
+  the focused "Completed. Nothing else waits for you.", Go to Home; "Rated 3a. Credited 1 item to PAED-002." Activity 2
+  stays Declined. Switch to Committee member: the focused "You are now acting as Committee member."; the sidebar
+  "Acting as Committee member". Mail 29 (only mail) → ndlovu@, "Your Mini-CEX (Paediatrics) · PAED-002 moved to
+  Completed": "Sarah Botha chose Complete on 2026-11-29 at 05:58 SAST: Requested → Completed.", "Read it on its page.",
+  /activities/3, no move listed; From, no Reply-To, img 0, links agree, twin complete.
 Gap: none
 
 ## Phase 3.C — A reflection returned for more detail
@@ -429,13 +454,16 @@ Expect: Dr Ndlovu finds it under Discussed or reviewed, not rated. The EPA picke
   nobody (T160). Submit to Sarah Botha reads "Submitted. It is now Awaiting discussion. It is in Sarah Botha's Activity
   inbox.", and the Submit row carries no lateness note. botha@kgk.wombat.local is emailed "Sipho Ndlovu asks you:
   Reflective Exercise (Paediatrics) · PAED-001" (R3-A01's shape), linking the reflection (T320, D58).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Reflective Exercise (Paediatrics) under "Discussed or reviewed,
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Reflective Exercise (Paediatrics) under "Discussed or reviewed,
   not rated". EPA picker PAED-001, 003, 008, 014. Fields EPA, Supervisor or mentor, Date of the case or incident,
-  Reflecting on (A challenging case, A critical incident), What happened, What went well…, What I learned, What I will
-  do differently; Discussion "Sarah Botha fills this in" once named, no Entrustment section. No lateness warning for
-  2026-10-23, no "Filed today" line. Activity 4 (R4): the focused "Submitted. It is now Awaiting discussion. It is in
-  Sarah Botha's Activity inbox."; Credit "None: a reflective exercise credits nothing"; no lateness note on the Submit
-  row.
+  Reflecting on (A challenging case, A critical incident), What happened, What went well, and what could have gone
+  differently, What I learned, What I will do differently; Discussion "Sarah Botha fills this in" once named; no
+  Entrustment section. No lateness warning for 2026-11-09, no "Filed today" line. Activity 4 (R4): the focused
+  "Submitted. It is now Awaiting discussion. It is in Sarah Botha's Activity inbox."; Credit "None: a reflective
+  exercise credits nothing"; no lateness note on the Submit row. Mail 30 (only mail) → botha@, "Sipho Ndlovu asks you:
+  Reflective Exercise (Paediatrics) · PAED-001", h1 "A request waits for you", "… It is now Awaiting discussion, in
+  your Activity inbox.", "Your moves on it: Record discussion or Return.", EPA, "Date of the case or incident:
+  2026-11-09", /activities/4; From, no Reply-To, img 0, links agree, twin complete.
 Gap: none
 
 ### Step 3.15 — Dr Botha returns the reflection for more detail
@@ -456,14 +484,18 @@ Expect: The inbox lists the reflection under Waiting for you, badged Awaiting di
   PAED-001 moved to Draft" (R3-A04): "Sarah Botha chose Return on `D` at hh:mm SAST: Awaiting discussion → Draft.",
   "Sarah Botha left a note: read it on its page." and "Your moves on it: Submit or Cancel.", Date of the case or
   incident `D−20`, linking the reflection; no word of the note (T101, D58).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Acting as Assessor. Inbox: the reflection, from Sipho Ndlovu,
-  Awaiting discussion. Status "Your move. Sipho Ndlovu asked you on 2026-11-12 05:08 SAST." / "Record the discussion,
-  or return it with a note Sipho Ndlovu will read."; Record discussion, Discard changes (aria-disabled), Return; only
-  discussion_notes open. Return: "Return this reflection", focus in the required "Note for Sipho Ndlovu *"; Keep the
-  reflection closed it (focus on Return). Return with this note: the focused "Returned to Sipho Ndlovu. Nothing else
-  waits for you.", Go to Home; status Draft, "With Sipho Ndlovu. Sarah Botha returned it on 2026-11-12 05:08 SAST.",
-  her note, "It is in nobody's inbox until Sipho Ndlovu submits it."; nothing enabled; Return row Awaiting discussion →
-  Draft with her note. Switched back to Committee member.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Acting as Assessor. Inbox: the reflection, from Sipho Ndlovu,
+  Awaiting discussion. Status "Your move. Sipho Ndlovu asked you on 2026-11-29 05:59 SAST." / "Record the discussion,
+  or return it with a note Sipho Ndlovu will read."; Record discussion, Discard changes (aria-disabled, "Nothing to
+  discard yet."), Return; only discussion_notes open. Return: "Return this reflection", focus in the required "Note for
+  Sipho Ndlovu *"; Return with this note (primary), Keep the reflection (closed it, focus on Return). Returned: the
+  focused "Returned to Sipho Ndlovu. Nothing else waits for you.", Go to Home; Draft, "With Sipho Ndlovu. Sarah Botha
+  returned it on 2026-11-29 05:59 SAST.", her note, "It is in nobody's inbox until Sipho Ndlovu submits it."; nothing
+  enabled; Return row Awaiting discussion → Draft with her note. Switched back to Committee member. Mail 31 (only mail)
+  → ndlovu@, "Your Reflective Exercise (Paediatrics) · PAED-001 moved to Draft": "Sarah Botha chose Return on
+  2026-11-29 at 05:59 SAST: Awaiting discussion → Draft.", "Sarah Botha left a note: read it on its page.", "Your moves
+  on it: Submit or Cancel.", Date of the case or incident 2026-11-09, /activities/4; From, no Reply-To, img 0, links
+  agree, twin complete; the note is in no mail or log line (searched).
 Gap: none
 
 ### Step 3.16 — Dr Ndlovu finds the returned reflection in his inbox and submits it again
@@ -486,15 +518,17 @@ Expect: Needs you, badged 1, lists the reflection alone, linked as "Reflective E
   activities (T342).
 Note: A re-submission after a return is not a new filing (`Workflow.LeftInitialStateLeadingOn`, `ActivityService.IsTheFiling`).
   On this type nothing shows it, because a reflective exercise records no lateness at all.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Home's Needs you badged 1: "Reflective Exercise (Paediatrics) ·
-  PAED-001 · 2026-10-23", "with Sarah Botha", Draft, "Returned to you by Sarah Botha on 2026-11-12. Change it and
-  submit again."; not the declined Mini-CEX. The page: "With you. Sarah Botha returned it on 2026-11-12 05:08 SAST.",
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Home's Needs you badged 1: "Reflective Exercise (Paediatrics) ·
+  PAED-001 · 2026-11-09", "with Sarah Botha", Draft, "Returned to you by Sarah Botha on 2026-11-29. Change it and
+  submit again."; not the declined Mini-CEX. The page: "With you. Sarah Botha returned it on 2026-11-29 05:59 SAST.",
   her note, "Change your reflection and submit it again."; his eight fields open; Submit to Sarah Botha, Save draft,
-  Discard changes, Cancel this draft…. Submit: the focused "Submitted. It is now Awaiting discussion. It is in Sarah
-  Botha's Activity inbox."; history Create, Submit, Return, Submit, no lateness note. Home: "Nothing needs you.
-  Requests you have filed are in My activities." /activities/inbox: "What waits for you to rate, review or discuss.",
-  "Nothing here is yours to act on." / "This inbox holds work that assessors rate, discuss or review. Your drafts and
-  work returned to you are under My activities, in Needs you.", with Open My activities.
+  Discard changes ("Nothing to discard yet."), Cancel this draft…. Submit: the focused "Submitted. It is now Awaiting
+  discussion. It is in Sarah Botha's Activity inbox."; history Create, Submit, Return, Submit, no lateness note. Home:
+  "Nothing needs you. Requests you have filed are in My activities." /activities/inbox: "What waits for you to rate,
+  review or discuss.", "Nothing here is yours to act on." / "This inbox holds work that assessors rate, discuss or
+  review. Your drafts and work returned to you are under My activities, in Needs you.", Open My activities. Mail 32
+  (only mail) → botha@, "Sipho Ndlovu asks you: Reflective Exercise (Paediatrics) · PAED-001", R3-A01's shape,
+  /activities/4; From, no Reply-To, img 0, links agree, twin complete.
 Gap: none
 
 ### Step 3.17 — Dr Botha records the discussion
@@ -507,11 +541,14 @@ Expect: The result reads "Discussed. Nothing else waits for you.", with Go to Ho
   the exercise credits nothing (D7), and no "counted towards no curriculum requirement" banner shows (T108). Dr Ndlovu's
   progress does not change. ndlovu@kgk.wombat.local is emailed "Your Reflective Exercise (Paediatrics) · PAED-001 moved
   to Discussed" (R3-A02's shape), "Sarah Botha chose Record discussion on …", with no move listed (T320, D58).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Inbox held the reflection alone. Record discussion: the focused
-  "Discussed. Nothing else waits for you.", Go to Home; status Discussed, "Done. You recorded the discussion on
-  2026-11-12 05:09 SAST." / "A reflective exercise credits nothing. Nothing more happens to it."; history Record
-  discussion, Awaiting discussion → Discussed, "—"; no banner. Switched back to Committee member. Ndlovu's view
-  read-only ("Done. Sarah Botha recorded the discussion …"), no banner; his progress rows PAED-002 only (outcome SQL).
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Inbox held the reflection alone. Record discussion: the focused
+  "Discussed. Nothing else waits for you.", Go to Home; Discussed, "Done. You recorded the discussion on 2026-11-29
+  05:59 SAST." / "A reflective exercise credits nothing. Nothing more happens to it."; Record discussion row "—"; no
+  banner. Switched back to Committee member. Ndlovu's view read-only ("Done. Sarah Botha recorded the discussion …"),
+  no banner; his progress rows PAED-002 only (outcome SQL). Mail 33 (only mail) → ndlovu@, "Your Reflective Exercise
+  (Paediatrics) · PAED-001 moved to Discussed": "Sarah Botha chose Record discussion on 2026-11-29 at 05:59 SAST:
+  Awaiting discussion → Discussed.", "Read it on its page.", no move listed, /activities/4; From, no Reply-To, img 0,
+  links agree, twin complete; the discussion notes are in no mail or log line (searched).
 Gap: none
 
 ## Phase 3.D — Logs, a DOPS and work left open
@@ -530,13 +567,13 @@ Expect: The form is Act 1's: one section, Teaching session, with six fields, the
   lateness is recorded.
 Note: No seeded CPSA instrument is a procedure log; the generic `procedure_log` belongs to the Demo speciality. KGK's
   own self-logged type stands in for procedure-style logging.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): KGK Teaching Session Log under "Logged by you" (1 type). One
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): KGK Teaching Session Log under "Logged by you" (1 type). One
   section, Teaching session: Topic, EPA, Date delivered, Audience (Interns, Medical students, Nursing staff,
   Registrars), Learning objectives (each required) and Supervising consultant (optional); no rating. EPA picker all 15
   (PAED-001 to 015). Buttons Log, Save draft; above them "When you log it: it is Logged at once, and credits nothing.
-  Nobody else acts on it." Activity 5 (R5, 2026-11-06): the focused "Logged."; status Logged, "Done. Logged on
-  2026-11-12 05:09 SAST." / "A KGK teaching session log credits nothing, and nobody else acts on it."; Log row Draft →
-  Logged, "—"; no lateness recorded.
+  Nobody else acts on it." Activity 5 (R5, 2026-11-23): the focused "Logged."; Logged, "Done. Logged on 2026-11-29
+  06:03 SAST." / "A KGK teaching session log credits nothing, and nobody else acts on it."; Log row Draft → Logged,
+  "—"; no lateness. No mail.
 Gap: none
 
 ### Step 3.19 — Dr du Plessis logs two more sessions, one from before his programme
@@ -548,9 +585,9 @@ Do: Log two more sessions:
     (20 November 2024 on a replay in 2026), Nursing staff.
 Expect: Each reads "Logged.". `J−1y−56d` is before his programme started (`J−1y`), and it is accepted with no hint. A
   type that credits nothing is held only to "not after today" (T160).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Activity 6 (R6, PAED-004, 2026-10-30, Medical students):
-  "Logged." with no hint. Activity 7 (R7, PAED-015, Nursing staff) dated 2024-11-20 (J-1y-56d, before his 2025-01-15
-  start): the date field showed no mark and no message (aria-invalid absent), "Logged.", encounter 2024-11-20.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Activity 6 (R6, PAED-004, 2026-11-16, Medical students):
+  "Logged." with no hint. Activity 7 (R7, PAED-015, Nursing staff) dated 2024-11-20 (J−1y−56d, before his 2025-01-15
+  start): the date field showed no mark and no message (aria-invalid absent), "Logged.", encounter 2024-11-20. No mail.
 Gap: none
 
 ### Step 3.20 — Dr du Plessis abandons a draft started on the wrong instrument
@@ -565,14 +602,15 @@ Expect: The draft saves with its other required fields empty, because saving a d
   submitted, and it credits nothing.", and nothing is offered after it. My activities has no Needs you. All activities lists the DOPS as Cancelled, Who has it now "Closed", Credit "—",
   beside the three Logged sessions, each "Done". Nothing is emailed: a draft awaits nobody, and a cancel by the
   registrar whose activity it is mails nobody (T320, D58).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): DOPS (Paediatrics) with only PAED-002: activity 8 (R8), the
-  focused "Draft saved. It has not been submitted. It is in nobody's inbox until you submit it.", heading "DOPS
-  (Paediatrics) · PAED-002 · no date"; My activities then Needs you badged 1, the DOPS draft. Cancel this draft…, last
-  after Submit, Save draft and Discard changes, opened "Cancel this draft?" / "A cancelled draft cannot be reopened,
-  and it credits nothing.", Keep the draft and Cancel draft, no note field. Cancel draft: the focused "Cancelled.",
-  subtitle "Pieter du Plessis's draft, cancelled", status Cancelled, "Closed. You cancelled it on 2026-11-12 05:09
-  SAST." / "It was never submitted, and it credits nothing.", nothing enabled. My activities: no Needs you; All
-  activities (4): the DOPS Closed, Cancelled, "—", then the three sessions Done, Logged, "—".
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): DOPS (Paediatrics) with only PAED-002: activity 8 (R8), the
+  focused "Draft saved. It has not been submitted. It is in nobody's inbox until you submit it.", "DOPS (Paediatrics) ·
+  PAED-002 · no date"; My activities then Needs you 1, the draft. Cancel this draft…, last after Submit, Save draft and
+  Discard changes, opened "Cancel this draft?" / "A cancelled draft cannot be reopened, and it credits nothing.", Keep
+  the draft (the first focus) and Cancel draft, no note field. Cancel draft: the focused "Cancelled.", subtitle "Pieter
+  du Plessis's draft, cancelled", Cancelled, "Closed. You cancelled it on 2026-11-29 06:03 SAST." / "It was never
+  submitted, and it credits nothing.", no button left. My activities: no Needs you; All activities (4): the DOPS
+  Closed, Cancelled, "—", then the three sessions Done, Logged, "—". No mail (sink 33 before and after the save and the
+  cancel).
 Gap: none
 
 ### Step 3.21 — Dr du Plessis asks Dr Khumalo for a CBD
@@ -583,9 +621,11 @@ Do: File a Case-Based Discussion (Paediatrics). Fill in the EPA PAED-002, the as
 Expect: Submit to Fatima Khumalo reads "Submitted. It is now Requested. It is in Fatima Khumalo's Activity inbox."
   khumalo@kgk.wombat.local is emailed "Pieter du Plessis asks you: Case-Based Discussion (Paediatrics) · PAED-002"
   (R3-A01's shape), linking the CBD (T320, D58). The CBD ends Requested. It stays that way to the end of the act; Step 3.51 reads it from Dr Khumalo's side.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): CBD EPA picker PAED-001 to 005, 008, 009, 011 to 015. Activity
-  9 (R9), PAED-002, Khumalo, 2026-11-07, Clinical reasoning: the focused "Submitted. It is now Requested. It is in
-  Fatima Khumalo's Activity inbox."
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): CBD EPA picker PAED-001 to 005, 008, 009, 011 to 015. Activity
+  9 (R9), PAED-002, Khumalo, 2026-11-24, Clinical reasoning: the focused "Submitted. It is now Requested. It is in
+  Fatima Khumalo's Activity inbox." Mail 34 (only mail) → khumalo@, "Pieter du Plessis asks you: Case-Based Discussion
+  (Paediatrics) · PAED-002", R3-A01's shape ("Your moves on it: Complete or Decline.", Date observed 2026-11-24),
+  /activities/9; From, no Reply-To, img 0, links agree, twin complete.
 Gap: none
 
 ### Step 3.22 — Dr du Plessis asks Dr Patel to review his portfolio
@@ -602,12 +642,15 @@ Expect: The EPA picker offers PAED-015 only, the one EPA whose list names the po
   Logbook Review (Paediatrics) · PAED-015" (R3-A01's shape), linking the review. The status card reads "With Mohammed Patel since …", with Cancel request…. About
   reads Encounter `D−1`, the period's last day, and Credit "None: a portfolio and logbook review credits nothing". The
   review stays Awaiting review to the end of the act.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): EPA picker PAED-015 only. Fields EPA, Reviewer, Review period
-  from, Review period to, Portfolio export (file name) and Notes for your reviewer; Review "Mohammed Patel fills this
-  in"; no rating. Period 2026-09-13 to 2026-11-11, file name empty. Activity 10 (R10): the focused "Submitted. It is
-  now Awaiting review. It is in Mohammed Patel's Activity inbox."; status "With Mohammed Patel since 2026-11-12 05:10
-  SAST." with Cancel request…; About Encounter 2026-11-11, Credit "None: a portfolio and logbook review credits
-  nothing".
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): EPA picker PAED-015 only. Fields EPA, Reviewer, Review period
+  from, Review period to, Portfolio export (file name) and Notes for your reviewer (the last two optional); Review
+  "Mohammed Patel fills this in"; no rating. Period 2026-09-30 to 2026-11-28, file name empty. Activity 10 (R10): the
+  focused "Submitted. It is now Awaiting review. It is in Mohammed Patel's Activity inbox."; "With Mohammed Patel since
+  2026-11-29 06:04 SAST." with Cancel request…; About Encounter 2026-11-28, Credit "None: a portfolio and logbook
+  review credits nothing". Mail 35 (only mail) → patel@, "Pieter du Plessis asks you: Portfolio and Logbook Review
+  (Paediatrics) · PAED-015": "… It is now Awaiting review, in your Activity inbox.", "Your moves on it: Sign off or
+  Return.", EPA PAED-015, "Review period to: 2026-11-28", /activities/10; From, no Reply-To, img 0, links agree, twin
+  complete.
 Gap: none
 
 ### Step 3.23 — Dr Mahlangu files a DOPS, and the EPA picker follows the tool lists
@@ -622,10 +665,12 @@ Expect: Request's fields follow the seed: EPA, Assessor, Date observed, Procedur
   Mohammed Patel reads "Submitted. It is now Requested. It is in Mohammed Patel's Activity inbox."
   patel@kgk.wombat.local is emailed "Nomsa Mahlangu asks you: DOPS (Paediatrics) · PAED-002" (R3-A01's shape). The DOPS
   ends Requested.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Request's fields EPA, Assessor, Date observed, Procedure,
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Request's fields EPA, Assessor, Date observed, Procedure,
   Clinical setting, Procedure complexity. DOPS EPA picker PAED-001 to 008, no PAED-010. Filed PAED-002, Patel,
-  2026-11-04, "Lumbar puncture", Ward, Moderate: activity 11, the focused "Submitted. It is now Requested. It is in
-  Mohammed Patel's Activity inbox."
+  2026-11-21, "Lumbar puncture", Ward, Moderate: activity 11, the focused "Submitted. It is now Requested. It is in
+  Mohammed Patel's Activity inbox." Mail 36 (only mail) → patel@, "Nomsa Mahlangu asks you: DOPS (Paediatrics) ·
+  PAED-002", R3-A01's shape, Date observed 2026-11-21, /activities/11; From, no Reply-To, img 0, links agree, twin
+  complete.
 Gap: none
 
 ### Step 3.24 — Dr Patel completes Dr Mahlangu's DOPS
@@ -643,13 +688,16 @@ Expect: Home (Assessor view): "Waiting for you" is badged "2 waiting", with the 
   "DOPS (Paediatrics) · PAED-002 · `D−8`", from Nomsa Mahlangu, Completed, dated `D`. mahlangu@kgk.wombat.local is
   emailed "Your DOPS (Paediatrics) · PAED-002 moved to Completed" (R3-A02's shape), "Mohammed Patel chose Complete on
   …", linking the DOPS (T320, D58).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Home (Assessor): "Waiting for you" "2 waiting", "Oldest first.
-  Overdue once it has waited 7 days.", the review (from Pieter du Plessis, Awaiting review, "Waiting less than a day")
-  then "DOPS (Paediatrics) · PAED-002 · 2026-11-04", from Nomsa Mahlangu, Requested; the inbox the same two in that
-  order. Rated 3a: the focused "Completed. 1 more waits for you." with the review's row, Open the next and Back to
-  Activity inbox; "Rated 3a. Credited 1 item to PAED-002.", Complete row "1 item". Home then "1 waiting" (the review),
-  Recent decisions "DOPS (Paediatrics) · PAED-002 · 2026-11-04", from Nomsa Mahlangu, Completed, 2026-11-12, All your
-  decisions.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Home (Assessor): "Waiting for you" "2 waiting", "Oldest first.
+  Overdue once it has waited 7 days.", the review ("Portfolio and Logbook Review (Paediatrics) · PAED-015 ·
+  2026-11-28", from Pieter du Plessis, Awaiting review, "Waiting less than a day") then "DOPS (Paediatrics) · PAED-002
+  · 2026-11-21", from Nomsa Mahlangu, Requested; the inbox the same two in that order. Rated 3a: the focused
+  "Completed. 1 more waits for you." with the review's row, Open the next and Back to Activity inbox; "Rated 3a.
+  Credited 1 item to PAED-002.", Credit "1 item". Home then "1 waiting" (the review), Recent decisions "DOPS
+  (Paediatrics) · PAED-002 · 2026-11-21", from Nomsa Mahlangu, Completed, 2026-11-29, All your decisions. Mail 37 (only
+  mail) → mahlangu@, "Your DOPS (Paediatrics) · PAED-002 moved to Completed": "Mohammed Patel chose Complete on
+  2026-11-29 at 06:04 SAST: Requested → Completed.", "Read it on its page.", /activities/11; From, no Reply-To, img 0,
+  links agree, twin complete.
 Gap: none
 
 ## Phase 3.E — Evidence for the annual review
@@ -676,12 +724,17 @@ Expect: Each ends Requested, with no lateness warning, since all six are within 
   (Paediatrics) · PAED-010"; Dr Naidoo "Lerato Molefe asks you: Case-Based Discussion (Paediatrics) · PAED-001"; Dr
   Patel "Lerato Molefe asks you: DOPS (Paediatrics) · PAED-001"; Dr Botha "Lerato Molefe asks you: Mini-CEX
   (Paediatrics) · PAED-012"; Dr Khumalo "Lerato Molefe asks you: Case-Based Discussion (Paediatrics) · PAED-012".
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Activities 12 to 17 (R12 Mini-CEX 001 Zulu 2026-10-31, R13 CBD
-  001 Naidoo 11-01, R14 DOPS 001 Patel 11-03, R15 Mini-CEX 012 Botha 11-05, R16 CBD 012 Khumalo 11-07, R17 Direct
-  Observation 010 Zulu 11-08), each "Submitted. It is now Requested. It is in <assessor>'s Activity inbox." with its
-  own name, no warning. PAED-010 offered only by the Direct Observation picker. My activities: no Needs you; All
-  activities (6), newest encounter first, each Requested, "—", Who has it now Thandi Zulu, Fatima Khumalo, Sarah Botha,
-  Mohammed Patel, David Naidoo, Thandi Zulu.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Activities 12 to 17 (R12 Mini-CEX 001 Zulu 2026-11-17, R13 CBD
+  001 Naidoo 11-18, R14 DOPS 001 Patel 11-20, R15 Mini-CEX 012 Botha 11-22, R16 CBD 012 Khumalo 11-24, R17 Direct
+  Observation 010 Zulu 11-25), each the focused "Submitted. It is now Requested. It is in <assessor>'s Activity inbox."
+  with its own name, no warning. PAED-010 offered only by the Direct Observation picker (not the Mini-CEX, CBD or
+  DOPS). My activities: no Needs you; All activities (6), newest encounter first, each Requested, "—", Who has it now
+  Thandi Zulu, Fatima Khumalo, Sarah Botha, Mohammed Patel, David Naidoo, Thandi Zulu. Mails 38 to 43, one a request,
+  none to Dr Molefe: 38 zulu@ "Lerato Molefe asks you: Mini-CEX (Paediatrics) · PAED-001", 39 naidoo@ "… Case-Based
+  Discussion (Paediatrics) · PAED-001", 40 patel@ "… DOPS (Paediatrics) · PAED-001", 41 botha@ "… Mini-CEX
+  (Paediatrics) · PAED-012", 42 khumalo@ "… Case-Based Discussion (Paediatrics) · PAED-012", 43 zulu@ "… Direct
+  Observation (Paediatrics) · PAED-010"; each R3-A01's shape linking its activity (/activities/12 to 17), From, no
+  Reply-To, img 0, links agree, twin complete.
 Gap: none
 
 ### Step 3.26 — The consultants complete Dr Molefe's six
@@ -708,13 +761,19 @@ Expect: Each inbox's Waiting for you holds only that assessor's own requests. Ea
   Completed" (Dr Naidoo), "Your DOPS (Paediatrics) · PAED-001 moved to Completed" (Dr Patel), "Your Mini-CEX
   (Paediatrics) · PAED-012 moved to Completed" (Dr Botha) and "Your Case-Based Discussion (Paediatrics) · PAED-012
   moved to Completed" (Dr Khumalo).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Each inbox's Waiting for you held only that assessor's own:
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Each inbox's Waiting for you held only that assessor's own:
   Zulu 12 and 17; Naidoo 13; Patel du Plessis's review and 14; Botha 15; Khumalo du Plessis's CBD and 16. Each rated on
-  the rung picker. Zulu after 12: "Completed. 1 more waits for you.", the observation's row, Open the next and Back to
-  Activity inbox; after 17 "Completed. Nothing else waits for you.", Go to Home. Patel and Khumalo "Completed. 1 more
-  waits for you." with the review and the CBD as the next row; Naidoo and Botha "Completed. Nothing else waits for
-  you.", Go to Home. All six "Credited 1 item" (Zulu 5, 5; Naidoo 5; Patel 4; Botha 5; Khumalo 5); Zulu and Botha
-  switched to Assessor and back (Naidoo was still Assessor).
+  the rung picker. Zulu after 12: the focused "Completed. 1 more waits for you.", the observation's row, Open the next
+  and Back to Activity inbox; after 17 "Completed. Nothing else waits for you.", Go to Home. Patel and Khumalo
+  "Completed. 1 more waits for you." with the review and the CBD as the next row; Naidoo and Botha "Completed. Nothing
+  else waits for you.", Go to Home. All six "Credited 1 item" (Zulu 5, 5; Naidoo 5; Patel 4; Botha 5; Khumalo 5); Zulu
+  and Botha switched to Assessor and back (Naidoo still Assessor). Mails 44 to 49 → molefe@, none to an assessor: 44
+  "Your Mini-CEX (Paediatrics) · PAED-001 moved to Completed" and 45 "Your Direct Observation (Paediatrics) · PAED-010
+  moved to Completed" ("Thandi Zulu chose Complete on 2026-11-29 at 06:06 SAST: Requested → Completed."), 46 "Your
+  Case-Based Discussion (Paediatrics) · PAED-001 moved to Completed" (David Naidoo), 47 "Your DOPS (Paediatrics) ·
+  PAED-001 moved to Completed" (Mohammed Patel), 48 "Your Mini-CEX (Paediatrics) · PAED-012 moved to Completed" (Sarah
+  Botha), 49 "Your Case-Based Discussion (Paediatrics) · PAED-012 moved to Completed" (Fatima Khumalo); each "Read it
+  on its page.", no move listed, its activity linked, From, no Reply-To, img 0, links agree, twin complete.
 Gap: none
 
 ### Step 3.27 — Dr Dlamini files three more
@@ -731,11 +790,13 @@ Expect: Each ends Requested, its result adding its assessor's inbox: Thandi Zulu
   Each of the three is emailed its request, linking it (R3-A01's shape; T320, D58): Dr Zulu "Anele Dlamini asks you:
   Case-Based Discussion (Paediatrics) · PAED-001", Dr Botha "Anele Dlamini asks you: Clinical Case Analysis
   (Paediatrics) · PAED-001" and Dr Khumalo "Anele Dlamini asks you: Mini-CEX (Paediatrics) · PAED-004".
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Activity 18 (R18, CBD 001 Zulu, 2026-11-03), 19 (R19, CCA 001
-  Botha, 2026-11-06, documents_reviewed [admission_notes, progress_notes] by SQL) and 20 (R20, Mini-CEX 004 Khumalo,
-  2026-11-10): each "Submitted. It is now Requested." adding "It is in Thandi Zulu's Activity inbox.", "…Sarah
-  Botha's…" and "…Fatima Khumalo's…"; no lateness warning (the CCA date's help reads "When you and your assessor
-  reviewed the documentation, not when this form is completed.").
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Activity 18 (R18, CBD 001 Zulu, 2026-11-20), 19 (R19, CCA 001
+  Botha, 2026-11-23, documents_reviewed [admission_notes, progress_notes] by SQL) and 20 (R20, Mini-CEX 004 Khumalo,
+  2026-11-27): each the focused "Submitted. It is now Requested." adding "It is in Thandi Zulu's Activity inbox.",
+  "…Sarah Botha's…" and "…Fatima Khumalo's…"; no lateness warning. Mails 50 zulu@ "Anele Dlamini asks you: Case-Based
+  Discussion (Paediatrics) · PAED-001", 51 botha@ "Anele Dlamini asks you: Clinical Case Analysis (Paediatrics) ·
+  PAED-001", 52 khumalo@ "Anele Dlamini asks you: Mini-CEX (Paediatrics) · PAED-004", none to Dr Dlamini; each R3-A01's
+  shape linking /activities/18, 19, 20; From, no Reply-To, img 0, links agree, twin complete.
 Gap: none
 
 ### Step 3.28 — The consultants complete Dr Dlamini's three
@@ -752,10 +813,14 @@ Expect: Each rates on the rung picker. Dr Khumalo, who also holds Dr du Plessis'
   Case-Based Discussion (Paediatrics) · PAED-001 moved to Completed" (Dr Zulu), "Your Clinical Case Analysis
   (Paediatrics) · PAED-001 moved to Completed" (Dr Botha) and "Your Mini-CEX (Paediatrics) · PAED-004 moved to
   Completed" (Dr Khumalo).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): 18 (Zulu, 3b) and 19 (Botha, 4): "Completed. Nothing else waits
-  for you.", Go to Home; 20 (Khumalo, 4): "Completed. 1 more waits for you." with du Plessis's CBD as the next row
-  (Open the next). Each "Credited 1 item" (PAED-001, PAED-001, PAED-004); each inbox held only its own; Zulu and Botha
-  switched and back. (Outcome SQL: Dlamini PAED-001 3 counted, 2 at minimum; PAED-004 1, 1.)
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): 18 (Zulu, 3b) and 19 (Botha, 4): the focused "Completed.
+  Nothing else waits for you.", Go to Home; 20 (Khumalo, 4): "Completed. 1 more waits for you." with du Plessis's CBD
+  as the next row (Open the next). Each "Credited 1 item" (PAED-001, PAED-001, PAED-004); each inbox held only its own
+  (Khumalo's also du Plessis's CBD); Zulu and Botha switched and back. (Outcome SQL: Dlamini PAED-001 3 counted, 2 at
+  minimum; PAED-004 1, 1.) Mails 53 to 55 → dlamini@: "Your Case-Based Discussion (Paediatrics) · PAED-001 moved to
+  Completed" (Thandi Zulu), "Your Clinical Case Analysis (Paediatrics) · PAED-001 moved to Completed" (Sarah Botha; its
+  date line "Date of the review: 2026-11-23"), "Your Mini-CEX (Paediatrics) · PAED-004 moved to Completed" (Fatima
+  Khumalo); each R3-A02's shape, From, no Reply-To, img 0, links agree, twin complete.
 Gap: none
 
 ## Phase 3.F — Stalled work
@@ -768,9 +833,11 @@ Do: File a Mini-CEX (Paediatrics): PAED-004, Dr Zulu, `D−3`, Neonatal unit, "T
 Expect: Submit to Thandi Zulu reads "Submitted. It is now Requested. It is in Thandi Zulu's Activity inbox."
   zulu@kgk.wombat.local is emailed "Nomsa Mahlangu asks you: Mini-CEX (Paediatrics) · PAED-004" (R3-A01's shape),
   linking it (T320, D58). The Mini-CEX ends Requested.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Mini-CEX EPA picker the nine Mini-CEX EPAs (PAED-001 to 004,
-  006 to 008, 012, 013). Activity 21 (R21, PAED-004, Zulu, 2026-11-09, Neonatal unit, Low): the focused "Submitted. It
-  is now Requested. It is in Thandi Zulu's Activity inbox."
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Mini-CEX EPA picker the nine Mini-CEX EPAs (PAED-001 to 004,
+  006 to 008, 012, 013). Activity 21 (R21, PAED-004, Zulu, 2026-11-26, Neonatal unit, Low): the focused "Submitted. It
+  is now Requested. It is in Thandi Zulu's Activity inbox." Mail 56 (only mail) → zulu@, "Nomsa Mahlangu asks you:
+  Mini-CEX (Paediatrics) · PAED-004", R3-A01's shape, Date observed 2026-11-26, /activities/21; From, no Reply-To, img
+  0, links agree, twin complete.
 Gap: none
 
 ### Step 3.30 — Mr Smit's dashboard shows what waits for an assessor
@@ -812,17 +879,18 @@ Note: To play this in one sitting, age both requests by eight days (the statemen
   once it has waited `DashboardThresholds:AssessorDueDays` (seven); the nudge mails after
   `DashboardThresholds:AssessorNudgeDays` (five). The eight days' ageing puts both past both. If either aged request is
   not marked Overdue, that is a Gap.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Both of the Note's UPDATEs ran ("UPDATE 2": activities 10 and
-  21; "UPDATE 4"). Home "Coordinator · Semester 2, 2026", header action Start an MSF campaign (/msf/campaigns/new), no
-  Quick action card. "Waiting for assessors" badged "3 waiting, 2 overdue", "Oldest first. Overdue once it has waited 7
-  days. Its assessor is emailed after 5.": "Portfolio and Logbook Review (Paediatrics) · PAED-015 · 2026-11-11", from
-  Pieter du Plessis, Awaiting review, Overdue, "With Mohammed Patel", "Waiting 8 days"; "Mini-CEX (Paediatrics) ·
-  PAED-004 · 2026-11-09", from Nomsa Mahlangu, Requested, Overdue, "With Thandi Zulu", "Waiting 8 days"; "Case-Based
-  Discussion (Paediatrics) · PAED-002 · 2026-11-07", from Pieter du Plessis, Requested, "With Fatima Khumalo", "Waiting
-  less than a day"; links /activities/10, 21 and 9; no "Sept"; foot Open Waiting for assessors. "Nothing filed in 30
-  days": "Every current registrar has filed something in the last 30 days."; "Invitations nearing expiry": "No
-  invitations expiring soon." The menu reads Home, Programme trainees, Waiting for assessors, Decisions due, MSF
-  campaigns, Committee reviews, Decision panels, Data rights requests, My data rights.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Both of the Note's UPDATEs ran ("UPDATE 2": activities 10 and
+  21, UpdatedOn now 2026-11-21; "UPDATE 4"). Home at 06:09 SAST "Coordinator · Semester 2, 2026", header action Start
+  an MSF campaign (/msf/campaigns/new), no Quick action card. "Waiting for assessors" (detail-card--warning) "3
+  waiting, 2 overdue", "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5.": "Portfolio
+  and Logbook Review (Paediatrics) · PAED-015 · 2026-11-28", from Pieter du Plessis, Awaiting review, Overdue, "With
+  Mohammed Patel", "Waiting 8 days"; "Mini-CEX (Paediatrics) · PAED-004 · 2026-11-26", from Nomsa Mahlangu, Requested,
+  Overdue, "With Thandi Zulu", "Waiting 8 days"; "Case-Based Discussion (Paediatrics) · PAED-002 · 2026-11-24", from
+  Pieter du Plessis, Requested, "With Fatima Khumalo", "Waiting less than a day"; links /activities/10, 21 and 9; no
+  "Sept"; foot Open Waiting for assessors. "Nothing filed in 30 days": "Every current registrar has filed something in
+  the last 30 days."; "Invitations nearing expiry": "No invitations expiring soon." Menu Home, Programme trainees,
+  Waiting for assessors, Decisions due, MSF campaigns, Committee reviews, Decision panels, Data rights requests, My
+  data rights.
 Gap: none
 
 ### Step 3.31 — Mr Smit sends Dr Zulu a reminder from Waiting for assessors
@@ -854,19 +922,29 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   and "Questions about it: ask Pieter Smit." Nomsa Mahlangu is sent nothing. No page offers
   Reassign (C5). The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
   flow 01).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Menu as above (Waiting for assessors lit, aria-current).
-  /programme/waiting: subtitle "Requests at Kgosi Kgari Teaching Hospital whose next move names an assessor, supervisor
-  or reviewer, read as Coordinator. Your own requests are not listed."; filters Waiting (All / Overdue only), With
-  (Anyone, Fatima Khumalo, Mohammed Patel, Thandi Zulu), Show; "3 waiting, 2 overdue" with the full rule line; columns
-  Activity, With, State, Waiting; Step 3.30's three rows, "8 days" over "since 2026-11-04 05:10 SAST", "8 days" over
-  "since 2026-11-04 05:18 SAST", "Less than a day", each with Send a reminder. The Mini-CEX's dialog "Send Thandi Zulu
-  a reminder?" with the body as written, first focus on Don't send. Send the reminder: the focused "Reminder sent to
-  Thandi Zulu. It lists Mini-CEX (Paediatrics) · PAED-004 · 2026-11-09, from Nomsa Mahlangu, waiting 8 days. The
-  request is still Requested; its wait is unchanged."; the row "Reminded 2026-11-12 by Pieter Smit", still Requested,
-  Overdue, "8 days"; the other two keep theirs. One stub mail (tags reminder, assessor-reminder; 23 → 24) "Activities
-  awaiting your assessment", "Hi Thandi", "Mini-CEX (Paediatrics) from Nomsa Mahlangu - waiting 8 days" (the log writes
-  the em dash as "-"); nothing to Nomsa Mahlangu. No Reassign. /placeholder/stalled-activities: "Page not found",
-  "There is no page at this address. …", Go to Home.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Menu as above, Waiting for assessors lit (aria-current);
+  /programme/waiting, h1 focused: subtitle "Requests at Kgosi Kgari Teaching Hospital whose next move names an
+  assessor, supervisor or reviewer, read as Coordinator. Your own requests are not listed."; filters Waiting (All /
+  Overdue only), With (Anyone, Fatima Khumalo, Mohammed Patel, Thandi Zulu), Show; "3 waiting, 2 overdue" with the full
+  rule line; columns Activity, With, State, Waiting; Step 3.30's three rows, "8 days" over "since 2026-11-21 06:04
+  SAST", "8 days" over "since 2026-11-21 06:08 SAST", "Less than a day" over "since 2026-11-29 06:03 SAST", each Send a
+  reminder. The Mini-CEX's button (named "Send Thandi Zulu a reminder about Mini-CEX (Paediatrics) · PAED-004 ·
+  2026-11-26, from Nomsa Mahlangu") opened "Send Thandi Zulu a reminder?": "Thandi Zulu gets one email, “Pieter Smit
+  sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”, about this request: Mini-CEX (Paediatrics) ·
+  PAED-004 · 2026-11-26, waiting 8 days. It moves nothing: the request stays Requested, its wait is not restarted, and
+  Nomsa Mahlangu is not told.", the first focus on Don't send. Send the reminder (06:10 SAST): the focused "Reminder
+  sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · 2026-11-26, from Nomsa Mahlangu, waiting 8 days.
+  The request is still Requested; its wait is unchanged."; the row "Reminded 2026-11-29 by Pieter Smit", still
+  Requested, Overdue, "8 days"; the other two keep their buttons. No Reassign. States captured and checked against
+  their rows: waiting-for-assessors--dialog, waiting-for-assessors--sent. Mail 57 (only mail; none to Dr Mahlangu) →
+  zulu@, "Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu" (log tags reminder,
+  assessor-reminder), h1 "A reminder from Pieter Smit": "Hi Thandi,", "Pieter Smit, Coordinator at Kgosi Kgari Teaching
+  Hospital, sent you a reminder about a request that waits for you: Mini-CEX (Paediatrics) · PAED-004 · 2026-11-26,
+  from Nomsa Mahlangu, waiting 8 days.", "The reminder moves nothing: the request is still Requested.", Open the
+  request → /activities/21, "You got this email because Pieter Smit sent you a reminder from Waiting for assessors.",
+  "Questions about it: ask Pieter Smit."; From, no Reply-To, img 0, links agree, twin complete. Opened by Dr Zulu
+  (acting as Committee member) it lands on the Mini-CEX's page, trail Home › the activity, nothing lit.
+  /placeholder/stalled-activities: 404, "Page not found", "There is no page at this address. …", Go to Home.
 Gap: none
 
 ### Step 3.32 — The daily nudge reminds the assessors
@@ -887,17 +965,22 @@ Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nu
   du Plessis's CBD has waited less than a day.
 Note: The job reads each activity's pinned workflow and nudges on anything untouched for five days in a state whose
   next move belongs to a `field:` nominee (`AssessorPendingNudgeJob`). D50 decides whom it skips.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): /admin/jobs lists eight jobs; assessor-pending-nudge "Nudges
-  assessors about activities waiting for their assessment for more than 5 days." (no UTC clause), Schedule "Daily at
-  11:00 SAST" over "cron 0 9 * * *, UTC", Last run 2026-11-12 03:22 SAST Succeeded (the host's start-up run, before
-  this act), Next run 2026-11-12 11:00 SAST. Run now (05:19 SAST): the result "Ran assessor-pending-nudge: Succeeded at
-  2026-11-12 05:19 SAST." above the list and focused (div.action-result, tabindex -1); the row's Last run then
-  "2026-11-12 05:19 SAST" Succeeded, Next run "2026-11-12 11:00 SAST"; no "dispatched." anywhere. The log gained two
-  stub emails (tags nudge, assessor-pending; 24 → 26) "Activities awaiting your assessment", naming no address: "Hi
-  Mohammed", Portfolio and Logbook Review (Paediatrics) from Pieter du Plessis, waiting 8 days; "Hi Thandi", Mini-CEX
-  (Paediatrics) from Nomsa Mahlangu, waiting 8 days (reminded today, still nudged). Summary line
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): /admin/jobs lists eight jobs; assessor-pending-nudge "Nudges
+  assessors about activities waiting for their assessment for more than 5 days.", "Daily at 11:00 SAST" over "cron 0 9
+  * * *, UTC", Last run 2026-11-29 03:50 SAST Succeeded (the host's start-up run, before this act), Next run 2026-11-29
+  11:00 SAST. Run now (no dialog): the focused "Ran assessor-pending-nudge: Succeeded at 2026-11-29 06:10 SAST." above
+  the list; Last run then "2026-11-29 06:10 SAST" Succeeded; no "dispatched.". Mails 58 patel@ "1 request waits for
+  you: Portfolio and Logbook Review (Paediatrics) from Pieter du Plessis" ("Hi Mohammed,", "Portfolio and Logbook
+  Review (Paediatrics) · PAED-015 · 2026-11-28 from Pieter du Plessis, waiting 8 days", → /activities/10) and 59 zulu@
+  "1 request waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu" ("Hi Thandi,", "Mini-CEX (Paediatrics) ·
+  PAED-004 · 2026-11-26 from Nomsa Mahlangu, waiting 8 days", → /activities/21; reminded today, still nudged): each h1
+  "Requests waiting for you", "This request names you and has waited more than 5 days:", Open your Activity inbox →
+  /activities/inbox, the footer "You get this email each day at 11:00 SAST while a request that names you has waited
+  more than 5 days." and the My data rights line; tags nudge, assessor-pending (log); From, no Reply-To, img 0, links
+  agree, twin complete. Mail 59's Open your Activity inbox, opened by Dr Zulu, lands on her inbox (Step 3.33). Log:
   "AssessorPendingNudgeJob: assessors nudged 2 (activities 2); nominees skipped: no such account 0, deactivated 0,
-  opted out of digest emails 0, no email address 0." The CBD was not nudged.
+  opted out of digest emails 0, no email address 0. Sends failed 0." and "… mail of the run started 2026-11-29
+  04:10:50Z: sent 2, not delivered 0." The CBD was not nudged.
 Gap: none
 
 ### Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX
@@ -924,17 +1007,20 @@ Note: The card and the line count what her inbox lists, less her own portfolio (
   can read 0 beside an inbox holding one; if one does, that is a Gap. The line's Open it is a second way in: it opens
   the activity with no switch, the trail Home › the activity with nothing lit in the menu (T350). The step keeps the
   switch, which later steps' frames depend on.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Home first "Committee member · Semester 2, 2026", sidebar
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Home first "Committee member · Semester 2, 2026", sidebar
   "Acting as Committee member" with Switch to Assessor; above Registrars the warning line (alert-warning
   other-role-line) "1 activity waits for you in the Activity inbox, and it is overdue: Mini-CEX (Paediatrics) ·
-  PAED-004 · 2026-11-09, from Nomsa Mahlangu, waiting 8 days." with Open it. Open it (tried first): /activities/21 with
-  no switch, trail Home › the activity, nothing lit in the menu; status "Your move. Nomsa Mahlangu asked you on
-  2026-11-04 05:18 SAST." After the switch: "You are now acting as Assessor." (alert-info), "Assessor · Semester 2,
-  2026", no line; "Acting as Assessor" over Home and Activity inbox; Waiting for you (detail-card--warning) "1 waiting,
-  1 overdue": the Mini-CEX, Requested, Overdue, "Waiting 8 days". Inbox: Overdue, "8 days" over "since 2026-11-04 05:18
+  PAED-004 · 2026-11-26, from Nomsa Mahlangu, waiting 8 days." with Open it. The reminder mail's link, opened first
+  without a switch: /activities/21, trail Home › the activity, nothing lit; "Your move. Nomsa Mahlangu asked you on
+  2026-11-21 06:08 SAST." After the switch: "You are now acting as Assessor.", "Assessor · Semester 2, 2026", no line;
+  "Acting as Assessor" over Home and Activity inbox; Waiting for you (detail-card--warning) "1 waiting, 1 overdue": the
+  Mini-CEX, Requested, Overdue, "Waiting 8 days". Inbox (from mail 59): Overdue, "8 days" over "since 2026-11-21 06:08
   SAST", the status card the same moment. Rated 3a: the focused "Completed. Nothing else waits for you.", Go to Home;
   "Rated 3a. Credited 1 item to PAED-004."; Home then "Nothing is waiting for you." Mr Smit's card then "2 waiting, 1
-  overdue" (the review and the CBD), and With no longer offers Thandi Zulu.
+  overdue" (the review and the CBD), and With no longer offers Thandi Zulu. Mail 60 (only mail) → mahlangu@, "Your
+  Mini-CEX (Paediatrics) · PAED-004 moved to Completed": "Thandi Zulu chose Complete on 2026-11-29 at 06:11 SAST:
+  Requested → Completed.", "Read it on its page.", /activities/21; From, no Reply-To, img 0, links agree, twin
+  complete.
 Gap: none
 
 ## Phase 3.G — Multi-source feedback for Dr Molefe
@@ -958,7 +1044,7 @@ Expect:
   - **Add template:** "**Template created.** Default MSF is chosen as this campaign's template.", focused. The fold
     closes, the select reads "Default MSF (Multi-source feedback)", chosen, with its two questions under it, and Create
     campaign is offered.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): MSF campaigns (from the menu, h1 focused): "MSF campaigns",
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): MSF campaigns (from the menu, h1 focused): "MSF campaigns",
   "Create and review multi-source feedback campaigns.", header New campaign then MSF coverage; "No MSF campaigns" /
   "Create the first MSF campaign to start respondent outreach." New campaign: h1 and tab "New MSF campaign", trail Home
   › MSF campaigns › New MSF campaign, MSF campaigns lit; subtitle "… Creating it makes a draft; nobody is emailed until
@@ -968,7 +1054,7 @@ Actual (2026-11-12, T400 replay, wombat_scenario_t400): MSF campaigns (from the 
   performance.", "What should the trainee keep doing or improve?"); Create campaign aria-disabled with "Create
   campaign: write a questionnaire first." Add template: the focused "Template created. Default MSF is chosen as this
   campaign's template."; the fold closed; the select "Default MSF (Multi-source feedback)", chosen, its two questions
-  under it; Create campaign a submit, offered. No CSP violation.
+  under it; Create campaign a submit, offered. No mail.
 Gap: none
 
 ### Step 3.35 — Mr Smit creates a campaign for Dr Molefe
@@ -994,18 +1080,18 @@ Expect:
     invitee first. …" beside it (T225), and Withdraw campaign… is offered. About this campaign reads Trainee "Lerato
     Molefe, training year 4", Template "Default MSF (Multi-source feedback)", Thresholds "5 responses; 3 in a respondent
     group; 2 respondent groups reporting" and "Evidence for PAED-010 and PAED-012", each EPA by code and title.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Trainee select: the five KGK trainees by name and address,
-  nobody else. Defaults 8 / 3 / 2, 2026-11-12 to 2026-11-26. Help: group minimum "A respondent group with fewer is
-  suppressed: … At least 3 for multi-source feedback."; groups "… Two is the College's answer: eight peer doctors alone
-  are not multi-source feedback.", Opens "Today, on the South African calendar.", Closes "The respondents' last day to
-  answer, on the South African calendar." Once Molefe was chosen, "Evidence for these EPAs" listed PAED-001 to 015, "0
-  of 15 ticked", then "2 of 15 ticked" with PAED-010 and 012. Typed 5 (3 and 2 kept). Each section title stands 16 px
-  above its grid or fieldset at 1280 and at 390; nothing scrolls sideways at 390. Created campaign 1, focus on its h1:
-  "MSF campaign for Lerato Molefe", "Default MSF · Multi-source feedback · 2026-11-12 to 2026-11-26"; Draft, "Add
-  invitees, then open the campaign to send anonymous response links.", "Nobody has been invited yet."; Open campaign
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): A fresh New campaign page had Default MSF already chosen.
+  Trainee select: the five KGK trainees by name and address, nobody else. Defaults 8 / 3 / 2, 2026-11-29 to 2026-12-13.
+  Help: group minimum "A respondent group with fewer is suppressed: … At least 3 for multi-source feedback."; groups "…
+  Two is the College's answer: eight peer doctors alone are not multi-source feedback.", Opens "Today, on the South
+  African calendar.", Closes "The respondents' last day to answer, on the South African calendar." Once Molefe was
+  chosen, "Evidence for these EPAs" listed PAED-001 to 015, "0 of 15 ticked", then "2 of 15 ticked" with PAED-010 and
+  012. Typed 5 (3 and 2 kept); nothing scrolls sideways at 390. Created campaign 1 (06:13 SAST), focus on its h1: "MSF
+  campaign for Lerato Molefe", "Default MSF · Multi-source feedback · 2026-11-29 to 2026-12-13"; Draft, "Add invitees,
+  then open the campaign to send anonymous response links.", "Nobody has been invited yet."; Open campaign
   aria-disabled with "Open campaign: add at least one invitee first. …"; Withdraw campaign… offered. About: "Lerato
   Molefe, training year 4", "Default MSF (Multi-source feedback)", "5 responses; 3 in a respondent group; 2 respondent
-  groups reporting", "Evidence for PAED-010 and PAED-012" with each EPA by code and title.
+  groups reporting", "Evidence for PAED-010 and PAED-012" with each EPA by code and title. No mail.
 Gap: none
 
 ### Step 3.36 — Mr Smit invites nine colleagues, and removes one added under the wrong group
@@ -1038,18 +1124,18 @@ Expect:
     with `D+14` as their last day." beside it.
 Note: The journey is 12 presses and 18 fields: nine adds, Remove…, Remove invitee and one more add; ten addresses, and
   eight group changes: on seven of nine adds (Khoza's and Botha's keep the one before) and the last (Consultant to Nurse).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Add form "Add an invitee", "* marks a field you must fill in.",
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Add form "Add an invitee", "* marks a field you must fill in.",
   Respondent email and Respondent group (Peer doctor chosen, Consultant, Nurse, Allied health professional, Other; no
   Patient, no Learner). Each of the ten adds read "Invitee added." alone, cleared the address and put the focus back in
   it; the group was kept between adds (Khoza's and Botha's needed no change). "9 addresses", each address over its
   group, Remove… named "Remove palesa.tau@kgk.wombat.local (Allied health professional)" and so on. Remove: "Remove
   this invitee?", "Remove palesa.tau@kgk.wombat.local (Allied health professional) from this campaign? …", Keep the
   invitee (the first focus) and Remove invitee; Escape closed it with the focus back on that row's Remove…. Confirmed:
-  the focused result above the rows (role status), "palesa.tau@kgk.wombat.local (Allied health professional) has been
-  removed from this campaign, and will not be emailed a link when it opens." Re-added as Nurse. End: counts captioned
-  "… Once the campaign opens, this page never lists who was invited …": Peer doctor 2, Consultant 3, Nurse 3, Allied
-  health professional 1, All groups 9, no Responded column; "9 addresses" lists the nine; Open campaign offered with
-  "Opening emails each of the 9 invitees a link to respond, with 2026-11-26 as their last day."
+  the focused result above the rows, "palesa.tau@kgk.wombat.local (Allied health professional) has been removed from
+  this campaign, and will not be emailed a link when it opens." Re-added as Nurse. End: counts captioned "… Once the
+  campaign opens, this page never lists who was invited …": Peer doctor 2, Consultant 3, Nurse 3, Allied health
+  professional 1, All groups 9, no Responded column; "9 addresses" lists the nine; Open campaign offered with "Opening
+  emails each of the 9 invitees a link to respond, with 2026-12-13 as their last day." No mail.
 Gap: none
 
 ### Step 3.37 — Mr Smit opens the campaign
@@ -1067,14 +1153,22 @@ Expect: The page reads "Campaign opened; links are being sent.", focused. The st
   below is yours alone and takes one response. The last day to respond is `D+14`.", Questionnaire Default MSF, Feedback
   window `D` to `D+14`, Give feedback with its own `/msf/respond` link, and "Questions about this request: ask Pieter
   Smit at Kgosi Kgari Teaching Hospital." (T403, K15).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): At 03:21 UTC (05:21 SAST): the focused "Campaign opened; links
-  are being sent."; Open, "0 of 9 invitees have responded."; the note "Each respondent is emailed a link, which gives
-  2026-11-26 as their last day to respond. The campaign closes by itself once that day has passed; to close it sooner,
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 04:14:30 UTC (06:14 SAST): the focused "Campaign opened;
+  links are being sent."; Open, "0 of 9 invitees have responded."; "Each respondent is emailed a link, which gives
+  2026-12-13 as their last day to respond. The campaign closes by itself once that day has passed; to close it sooner,
   use Close campaign on its report." "Invitees by respondent group", counts only with Responded 0 (2/3/3/1, All groups
-  9), no address; Links "9 links are still being sent. Reload this page to see whether they were delivered."; actions
-  View report and Withdraw campaign…. The log gained nine stub emails "Feedback request: Lerato Molefe (Default MSF,
-  2026-11-12 to 2026-11-26)" (tags msf-invite, campaign:1; 26 → 35), each with a /msf/respond?token= link on :5180.
-Gap: none
+  9), no address; actions View report and Withdraw campaign…. No Links part at all, neither as the result landed nor
+  after a reload 10 s later: the sink took the nine within the second, so none was still being sent. Mails 61 to 69,
+  one to each invitee (motsepe, khoza, khumalo, botha, vanwyk, mokwena, nkosi, tau, sebego), each "Feedback request:
+  Lerato Molefe (Default MSF, 2026-11-29 to 2026-12-13)", log tags msf-invite, campaign:1; h1 "Give feedback on Lerato
+  Molefe": "Pieter Smit at Kgosi Kgari Teaching Hospital asks for your multi-source feedback on Lerato Molefe, a
+  trainee you have worked with.", "The link below is yours alone and takes one response. The last day to respond is
+  2026-12-13.", Questionnaire Default MSF, Feedback window 2026-11-29 to 2026-12-13, Give feedback with its own
+  /msf/respond?token= link (nine different tokens), the copy box, "Your name and email address are never shown to
+  Lerato Molefe. …", "Questions about this request: ask Pieter Smit at Kgosi Kgari Teaching Hospital."; From, no
+  Reply-To, img 0, links agree, the text twin with every fact and the link.
+Gap: runbook-wrong (sink): "9 links are still being sent. …" is not shown; against the sink every link is reported sent
+  within the second, so the Links part is absent from the first render on.
 
 ### Step 3.38 — Mr Smit withdraws a campaign started in error
 Role: Coordinator — Mr Pieter Smit
@@ -1091,17 +1185,16 @@ Expect: The list, "Campaigns (2)", is captioned "MSF campaigns, newest first. Co
   cannot be undone; its buttons are Keep the campaign and Withdraw campaign. Confirmed, it reads "The campaign for
   Pieter du Plessis (…) has been withdrawn. Its respondents' links no longer work, and their email addresses have been
   removed.", focused. The row then reads Withdrawn, with only "View campaign".
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Campaign 2 created for du Plessis (Default MSF, 8/3/2,
-  2026-11-12 to 2026-11-26, PAED-015). The list, "Campaigns (2)", captioned "MSF campaigns, newest first. Counted by
-  respondent group: this list never shows who was invited or who responded.": Pieter du Plessis, Default MSF /
-  Multi-source feedback, Draft, 0, "—", 2026-11-26, Manage and Withdraw…; Lerato Molefe, Open, 9, 0: Manage, View
-  report, Withdraw…; each link named "<label>: the campaign for <trainee> (Default MSF, closing 2026-11-26)".
-  "Campaigns (2)" stands 17 px above its table at 1280 and at 390; at 390 the rows stack and nothing scrolls sideways.
-  Withdraw: "Withdraw this campaign?", "Withdraw the campaign for Pieter du Plessis (Default MSF, closing 2026-11-26)?
-  … withdrawing cannot be undone.", Keep the campaign (the first focus) and Withdraw campaign; Escape returned the
-  focus to that row's Withdraw…. Confirmed: the focused "The campaign for Pieter du Plessis (Default MSF, closing
-  2026-11-26) has been withdrawn. Its respondents' links no longer work, and their email addresses have been removed.";
-  the row Withdrawn with only View campaign.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played in Step 3.43's hour. Campaign 2 created for du Plessis
+  (Default MSF, 8/3/2, 2026-11-29 to 2026-12-13, PAED-015). The list, "Campaigns (2)", captioned "MSF campaigns, newest
+  first. Counted by respondent group: this list never shows who was invited or who responded.": Pieter du Plessis,
+  Default MSF / Multi-source feedback, Draft, 0, "—", 2026-12-13, Manage and Withdraw…; Lerato Molefe, Open, 9, 0:
+  Manage, View report, Withdraw…; each link named "<label>: the campaign for <trainee> (Default MSF, closing
+  2026-12-13)". Nothing scrolls sideways at 390. Withdraw: "Withdraw this campaign?", "Withdraw the campaign for Pieter
+  du Plessis (Default MSF, closing 2026-12-13)? … withdrawing cannot be undone.", Keep the campaign (the first focus)
+  and Withdraw campaign; Escape returned the focus to that row's Withdraw…. Confirmed: the focused "The campaign for
+  Pieter du Plessis (Default MSF, closing 2026-12-13) has been withdrawn. Its respondents' links no longer work, and
+  their email addresses have been removed."; the row Withdrawn with only View campaign. No mail.
 Gap: none
 
 ### Step 3.39 — Three respondents answer from their links
@@ -1123,15 +1216,15 @@ Note: A link's group decides where its answer is counted. Each mail in the sink 
   log sender, which names no address (T282), match each link to its invitee before handing it out: its `token=` begins with the `TokenSelector` of its row in
   `SELECT "RespondentEmail", "RespondentCategory", "TokenSelector" FROM "MsfInvitations"
   WHERE "CampaignId" = <the campaign's id>;`.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Signed out, a fresh browser context each, each link matched to
-  its invitee by TokenSelector. One h1 "Feedback on Lerato Molefe", tab "Feedback on Lerato Molefe · Wombat", "Default
-  MSF · Last day to respond: 2026-11-26", the line asking for multi-source feedback; "Who sees your feedback" before
-  the rating ("Your name and email address are never shown to Lerato Molefe. … grouped by respondent role."); five
-  required points Well below expectations to Well above expectations; the comment "(optional)", "Up to 4,000
-  characters. Your comments may be shown to Lerato Molefe word for word, …". Mokwena Above (4), Tau Well above (5),
-  Motsepe Meets (3): each the h1 "Thank you" and the success alert "Your feedback on Lerato Molefe has been recorded."
-  No CSP violation in the console. The captures show the questionnaire and thank-you pages, no registration link and no
-  token.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): In Step 3.43's hour, signed out, a fresh browser context each,
+  each link from its own mail in the sink (Mokwena 66, Tau 68, Motsepe 61); each lands on the questionnaire (HTTP 200).
+  One h1 "Feedback on Lerato Molefe", tab "Feedback on Lerato Molefe · Wombat", "Default MSF · Last day to respond:
+  2026-12-13", "You have been asked to give multi-source feedback on Lerato Molefe, a trainee you have worked with.";
+  "Who sees your feedback" before the rating ("Your name and email address are never shown to Lerato Molefe." / "…
+  grouped by respondent role."); five required points Well below expectations to Well above expectations; the comment
+  "(optional)", "Up to 4,000 characters. Your comments may be shown to Lerato Molefe word for word, …". Mokwena Above,
+  Tau Well above, Motsepe Meets: each the h1 "Thank you" and the success alert "Your feedback on Lerato Molefe has been
+  recorded."; no CSP violation. The captures show the questionnaire and thank-you pages, no token.
 Gap: none
 
 ### Step 3.40 — A used link is refused
@@ -1140,9 +1233,9 @@ Route: /msf/respond
 Do: Open the same link again.
 Expect: The card's h1 reads "Feedback link already used", with an info Alert saying the link has already been used
   and each link takes one response. No questionnaire is shown.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): HTTP 410, one h1 "Feedback link already used", an info alert
-  "This feedback link has already been used: a response was submitted through it, and each link takes one response.";
-  no questionnaire (no radio).
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Motsepe's link again: HTTP 410, one h1 "Feedback link already
+  used", an info alert (alert-info) "This feedback link has already been used: a response was submitted through it, and
+  each link takes one response."; no questionnaire (no radio).
 Gap: none
 
 ### Step 3.41 — Mr Smit reads the report while the campaign is open
@@ -1156,15 +1249,14 @@ Expect: "MSF report for Lerato Molefe", subtitle "Default MSF · Multi-source fe
   3 of it have responded; a group with fewer is suppressed." "Evidence for" lists PAED-010 and PAED-012, and says one
   record per EPA is written when the report is released. No group card and no suppressed line are shown, whatever has
   come back. Close campaign… is offered, with its help; Release is not.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): From the list ("Campaigns (2)" 17 px above its table) View
-  report: /msf/reports/1, focus on the h1 "MSF report for Lerato Molefe", "Default MSF · Multi-source feedback ·
-  2026-11-12 to 2026-11-26" with "Open its campaign page". Status Open, "Still taking responses, until 2026-11-26.",
-  "The responses are read once the campaign has closed and every address has been removed."; "3 responses, of the 5
-  needed.", "0 respondent groups reporting, of the 2 needed.", "A respondent group reports once 3 of it have responded;
-  a group with fewer is suppressed." Evidence for PAED-010 and PAED-012, "One evidence record per EPA is written to the
-  trainee's portfolio when the report is released." No group card, no suppressed line. Close campaign… with "Release is
-  offered once the campaign has closed. It closes by itself once 2026-11-26 has passed; close it sooner here."; no
-  Release button. No CSP violation.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): From the list's View report: /msf/reports/1, focus on the h1
+  "MSF report for Lerato Molefe", "Default MSF · Multi-source feedback · 2026-11-29 to 2026-12-13" with "Open its
+  campaign page". Open, "Still taking responses, until 2026-12-13.", "The responses are read once the campaign has
+  closed and every address has been removed."; "3 responses, of the 5 needed.", "0 respondent groups reporting, of the
+  2 needed.", "A respondent group reports once 3 of it have responded; a group with fewer is suppressed." Evidence for
+  PAED-010 and PAED-012, "One evidence record per EPA is written to the trainee's portfolio when the report is
+  released." No group card, no suppressed line. Close campaign… with "Release is offered once the campaign has closed.
+  It closes by itself once 2026-12-13 has passed; close it sooner here."; no Release button. No CSP violation.
 Gap: none
 
 ### Step 3.42 — Five more respondents answer, and one never does
@@ -1178,9 +1270,9 @@ Do: The five answer, each from their own link as in Step 3.39; Dr Khoza does not
   - Dr van Wyk: Above expectations, "Thorough on ward rounds; presents concisely".
 Expect: Each submit ends on the h1 "Thank you" and "Your feedback on Lerato Molefe has been recorded." Eight of the
   nine links have now been used; Step 3.43 reads the counts.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Signed out; Khumalo, Botha, Sebego, Nkosi and van Wyk each
-  answered Above expectations with their comments, each submit the h1 "Thank you" and "Your feedback on Lerato Molefe
-  has been recorded."; no CSP violation. Khoza's link was not opened.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Signed out, each from their own mail (Khumalo 63, Botha 64,
+  Sebego 69, Nkosi 67, van Wyk 65): each Above expectations with their comment, each submit the h1 "Thank you" and
+  "Your feedback on Lerato Molefe has been recorded."; no CSP violation. Khoza's link (62) was not opened.
 Gap: none
 
 ### Step 3.43 — Mr Smit resends the undelivered link
@@ -1203,15 +1295,18 @@ Note: With `Email__SmtpHost` unset, nothing reports a delivery, so an hour after
   "DeliveryLinkSelector" = "TokenSelector" WHERE "CampaignId" = <the campaign's id> AND "RespondentEmail" =
   'lindiwe.khoza@kgk.wombat.local' AND "RespondedOn" IS NULL;` (a failure counts only against the current link,
   `MsfInvitation.LinkNotDelivered`; T369's states pass).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): At 04:22 UTC (06:22 SAST), an hour and a minute after the open
-  at 03:21 UTC (05:21 SAST) (no stand-in needed: the log sender reports no delivery; Steps 3.38 to 3.42 and 3.50 to
-  3.54c were played first, the rest of the hour in short background waits): "8 of 9 invitees have responded."; Invited
-  / Responded Peer doctor 2 / 1, Consultant 3 / 3, Nurse 3 / 3, Allied health professional 1 / 1, All groups 9 / 8. The
-  warning "1 link was not delivered. Resend sends each of these respondents a new link; this page never says who they
-  are." with "Resend 1 link" inside it, and "A link nothing was heard of for an hour counts as not delivered." under
-  it. Resend: the focused "1 new link is being sent." and "1 link is still being sent. Reload this page to see whether
-  it was delivered."; the warning gone (the explanatory line stays). One more "Feedback request: Lerato Molefe (Default
-  MSF, …)" stub email (35 → 36), naming no address: Khoza's (its token matches her row's TokenSelector).
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played at 05:16 UTC (07:16 SAST), an hour and two minutes after
+  the open at 04:14:30 UTC, with the Note's stand-in on Dr Khoza's link first ("UPDATE 1"; read first: one row, not
+  responded); Steps 3.38 to 3.42 and 3.50 to 3.54c were played in the hour, the rest in short background waits. "8 of 9
+  invitees have responded."; Invited / Responded Peer doctor 2 / 1, Consultant 3 / 3, Nurse 3 / 3, Allied health
+  professional 1 / 1, All groups 9 / 8. Links: "1 link was not delivered. Resend sends each of these respondents a new
+  link; this page never says who they are." with "Resend 1 link" inside it, and "A link nothing was heard of for an
+  hour counts as not delivered." under it. Resend: the focused "1 new link is being sent." and "1 link is still being
+  sent. Reload this page to see whether it was delivered."; the warning gone. A reload 10 s later showed no Links part
+  at all (the sink had taken the link). Mail 70 (only mail) → lindiwe.khoza@kgk.wombat.local, "New feedback link:
+  Lerato Molefe (Default MSF), due by 2026-12-13" (log tags msf-invite, campaign:1), h1 "Give feedback on Lerato
+  Molefe", R3-M01's words plus "This is a new link to the same request. Use this one: an earlier link may no longer
+  work.", its own new /msf/respond?token= link; From, no Reply-To, img 0, links agree, twin complete.
 Gap: none
 
 ### Step 3.44 — Mr Smit closes the campaign
@@ -1241,22 +1336,22 @@ Expect:
   - **The campaign page:** Under review, "Closed to responses, and every respondent's email address has been
     removed.", the counts by group with their Responded column (9 and 8), and About's "Closed to responses: on `D`". It
     offers "Review and release" and Withdraw campaign….
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Close campaign… opened "Close this campaign now?", "Close the
-  campaign for Lerato Molefe (Default MSF, closing 2026-11-26) before its last day? It takes no more responses: the 1
-  link not yet used stops working. Every respondent's email address is removed, so no link can be resent. The report
-  keeps the 8 responses it has, for you to review and release. Closing cannot be undone.", Keep it open (the first
-  focus) and Close campaign; Escape returned the focus to Close campaign…. Confirmed: the focused (role status)
-  "Campaign closed and anonymised for review. Every respondent's email address has been removed."; Under review, "Ready
-  to release: every threshold is met.", "8 responses, of the 5 needed.", "2 respondent groups reporting, of the 2
-  needed."; By respondent group "As Lerato Molefe will read it once released." and how ratings are averaged,
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Close campaign… opened "Close this campaign now?", "Close the
+  campaign for Lerato Molefe (Default MSF, closing 2026-12-13) before its last day?", "It takes no more responses: the
+  1 link not yet used stops working.", "Every respondent's email address is removed, so no link can be resent.", "The
+  report keeps the 8 responses it has, for you to review and release." and "Closing cannot be undone.", Keep it open
+  (the first focus) and Close campaign; Escape returned the focus to Close campaign…. Confirmed (07:16 SAST): the
+  focused "Campaign closed and anonymised for review. Every respondent's email address has been removed."; Under
+  review, "Ready to release: every threshold is met.", "8 responses, of the 5 needed.", "2 respondent groups reporting,
+  of the 2 needed."; By respondent group "As Lerato Molefe will read it once released." and how ratings are averaged,
   "Consultant · 4.00 average rating, from 3 responses" above "Nurse · 4.33 average rating, from 3 responses", each with
   the comment question once and its three comments; "Suppressed: Peer doctor, Allied health professional. Fewer than 3
   responses each, so their ratings and comments are not shown here. Lerato Molefe sees nothing of them, not even that
   they answered." Release to Lerato Molefe: "2 evidence records are written to Lerato Molefe's portfolio, for PAED-010
-  and PAED-012.", Narrative "0 of 4,000 characters", Supervision level Not stated, 1, 2, 3a, 3b, 4, 5; Release to
-  trainee… offered. The campaign page: Under review, "Closed to responses, and every respondent's email address has
-  been removed.", counts 9 / 8, About "Closed to responses on 2026-11-12"; Review and release and Withdraw campaign….
-  No CSP violation.
+  and PAED-012.", the email line, "It cannot be undone.", Narrative "0 of 4,000 characters", Supervision level Not
+  stated, 1, 2, 3a, 3b, 4, 5; Release to trainee… offered. The campaign page: Under review, "Closed to responses, and
+  every respondent's email address has been removed.", counts 9 / 8, About "Closed to responses on 2026-11-29"; Review
+  and release and Withdraw campaign…. No CSP violation; no mail.
 Gap: none
 
 ### Step 3.45 — A link opened after the close is refused
@@ -1265,9 +1360,9 @@ Route: /msf/respond
 Do: Open the resent link.
 Expect: The card's h1 reads "Feedback request closed", with a warning Alert saying the request has closed and is no
   longer accepting responses. No questionnaire is shown.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Signed out, the resent link (the last invitation stub,
-  Khoza's): HTTP 410, one h1 "Feedback request closed", a warning alert "This feedback request has closed and is no
-  longer accepting responses."; no questionnaire.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Signed out, the resent link (mail 70, Khoza's): HTTP 410, one
+  h1 "Feedback request closed", a warning alert (alert-warning) "This feedback request has closed and is no longer
+  accepting responses."; no questionnaire.
 Gap: none
 
 ### Step 3.46 — Mr Smit releases the report to Dr Molefe
@@ -1294,19 +1389,23 @@ Expect:
     `/msf/my-reports/1`, the report itself (T369, Q8; T403, T13).
   - **The list:** the row reads Released, Invitations 9, Responses 8, with "View campaign" and "View report" and no
     Withdraw.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Counter "106 of 4,000 characters"; level left Not stated.
-  Release to trainee… opened "Release this report to Lerato Molefe?" (she reads the narrative and the Consultant and
-  Nurse groups, nothing of the others; "2 evidence records are written to Lerato Molefe's portfolio: PAED-010 and
-  PAED-012."; "Supervision level: Not stated."; the email "holds none of the feedback"; "Releasing cannot be undone:
-  …"), Not yet (the first focus) and Release to Lerato Molefe; Escape returned the focus to Release to trainee….
-  Confirmed: the focused "Report released to Lerato Molefe."; Released, "The report has been released to the trainee.",
-  "2026-11-12 06:23 SAST · 8 responses, with 5 needed · 2 respondent groups reporting, with 2 needed"; Evidence for
-  PAED-010 and PAED-012, "Recorded on the portfolio: 2026-11-12 06:23 SAST"; "As Lerato Molefe reads it.", Consultant
-  first, the suppressed line without its last sentence; "As released": the narrative and Supervision level "Not stated"
-  as text, no form control. One stub email (tags msf, released; 36 → 37) "MSF report released: Default MSF": "Your
-  multi-source feedback report, Default MSF, was released to you on 2026-11-12 by Pieter Smit.", "Read it on MSF
-  reports. This email holds none of the feedback.", http://localhost:5180/msf/my-reports (no recipient printed, T282).
-  List row: Released, 9, 8, View campaign and View report, no Withdraw.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Counter "106 of 4,000 characters"; level left Not stated.
+  Release to trainee… opened "Release this report to Lerato Molefe?": "Lerato Molefe can read it on MSF reports: your
+  narrative, and the ratings and comments of the Consultant and Nurse groups. Nothing of the other groups is shown, not
+  even that they answered.", "2 evidence records are written to Lerato Molefe's portfolio: PAED-010 and PAED-012.",
+  "Supervision level: Not stated.", "Lerato Molefe is sent an email saying a report has been released, with a link to
+  MSF reports. The email holds none of the feedback.", "Releasing cannot be undone: …"; Not yet (the first focus) and
+  Release to Lerato Molefe; Escape returned the focus to Release to trainee…. Confirmed: the focused "Report released
+  to Lerato Molefe."; Released, "The report has been released to the trainee.", "2026-11-29 07:17 SAST · 8 responses,
+  with 5 needed · 2 respondent groups reporting, with 2 needed"; Evidence for PAED-010 and PAED-012, "Recorded on the
+  portfolio: 2026-11-29 07:17 SAST"; "As Lerato Molefe reads it.", Consultant first, the suppressed line without its
+  last sentence; "As released": the narrative and Supervision level "Not stated" as text, no form control. Mail 71
+  (only mail) → molefe@, "Your MSF report is released: Default MSF" (log tags msf, released), h1 "Your MSF report is
+  released": "Your multi-source feedback report, Default MSF, was released to you on 2026-11-29 by Pieter Smit.", "Read
+  it on MSF reports. This email holds none of the feedback.", Read your MSF report → /msf/my-reports/1, "You got this
+  email because a feedback report about you was released in Wombat."; From, no Reply-To, img 0, links agree, twin
+  complete; the narrative is in no mail or log line (searched). Opened by Dr Molefe it lands on the report itself,
+  /msf/my-reports/1, h1 focused. List row: Released, 9, 8, View campaign and View report, no Withdraw.
 Gap: none
 
 ### Step 3.47 — Dr Molefe reads her released report
@@ -1328,17 +1427,17 @@ Expect:
     and PAED-012, each a link to its page under My progress.
   - **Nothing of the others:** nothing of the peer doctors or the physiotherapist, not even that they answered, and no
     group's count (T249).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): MSF reports: "Released aggregate feedback only. Individual
-  responses are never shown."; "Your released reports" (17 px above its table at 1280 and at 390), caption "Your
-  released MSF reports, newest first", columns Report and Released (and an Actions header), no Responses; one row
-  Default MSF / Multi-source feedback, "2026-11-12 06:23 SAST" (the coordinator's moment), View named "View the Default
-  MSF report, released 2026-11-12". /msf/my-reports/1: h1 (focused) and tab "Default MSF, released 2026-11-12",
-  "Multi-source feedback · Released 2026-11-12 06:23 SAST", trail Home › MSF reports › Default MSF, released
-  2026-11-12, MSF reports lit. Narrative; "What your colleagues said": "Grouped by respondent role; no one is named.",
-  the averaging, "Comments are word for word."; "Consultant · 4.00 average rating" then "Nurse · 4.33 average rating",
-  each the question once and three comments, no ".:"; "On your portfolio": "Recorded as evidence on 2026-11-12 06:23
-  SAST:" PAED-010 and PAED-012, links to /portfolio/progress/11 and 13. Nothing of Peer doctor or Allied health, no
-  group count. Nothing scrolls sideways at 390 on the list or the report.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): MSF reports: "Released aggregate feedback only. Individual
+  responses are never shown."; "Your released reports", caption "Your released MSF reports, newest first", columns
+  Report and Released (and an Actions header), no Responses; one row Default MSF / Multi-source feedback, "2026-11-29
+  07:17 SAST" (the coordinator's moment), View named "View the Default MSF report, released 2026-11-29".
+  /msf/my-reports/1: h1 (focused) and tab "Default MSF, released 2026-11-29", "Multi-source feedback · Released
+  2026-11-29 07:17 SAST", trail Home › MSF reports › Default MSF, released 2026-11-29, MSF reports lit. Narrative;
+  "What your colleagues said": "Grouped by respondent role; no one is named.", the averaging, "Comments are word for
+  word."; "Consultant · 4.00 average rating" then "Nurse · 4.33 average rating", each the question once and three
+  comments, no ".:"; "On your portfolio": "Recorded as evidence on 2026-11-29 07:17 SAST:" PAED-010 and PAED-012, links
+  to /portfolio/progress/11 and 13. Nothing of Peer doctor or Allied health, no group count. Nothing scrolls sideways
+  at 390 on the list or the report.
 Gap: none
 
 ### Step 3.48 — Dr Molefe's record and progress show her evidence and the feedback
@@ -1358,16 +1457,17 @@ Expect: My activities holds her six Completed WBAs and two Multi-Source Feedback
   Thandi Zulu, David Naidoo and Mohammed Patel. 2 at the minimum, 1 below." The pages of PAED-010 and PAED-012 each read
   "MSF in Semester 2, 2026: covered by a released campaign that closed on `D`." first among their MSF lines, chart their
   ratings, and say under the chart "Multi-source feedback is not plotted.": no chart plots an MSF point (D36).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): My activities: eight rows, two Multi-Source Feedback
-  (Paediatrics) rows (PAED-012, PAED-010, 2026-11-12, Done, Recorded, "—") then her six Completed WBAs, each Credit "1
-  item" a link named "1 item to PAED-0nn, in My progress". My progress: "Training year 4 · Semester 2, 2026", "1 of 10"
-  EPAs met this semester, "Multi-source feedback: 2 of 15 EPAs covered by a released campaign that closed this
-  semester. MSF is tracked on its own and counts towards no target."; PAED-001 "3 of 3 this semester", "Target met for
-  Semester 2, 2026."; PAED-012 "2 of 3" and PAED-010 "1 of 3" (on their pages' Observations); no row carries an MSF
-  line; no chart. PAED-001: "At the minimum level when observed: 2 of 3", "Training year 4: level 5, …"; "3 ratings in
-  the 2026 academic year, from Thandi Zulu, David Naidoo and Mohammed Patel. 2 at the minimum, 1 below." PAED-010 and
-  PAED-012 each "MSF in Semester 2, 2026: covered by a released campaign that closed on 2026-11-12." first among their
-  MSF lines, chart their 1 and 2 ratings, "Multi-source feedback is not plotted." under the chart.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): My activities: eight rows, two Multi-Source Feedback
+  (Paediatrics) rows (PAED-012, PAED-010, 2026-11-29, Done, Recorded, "—") then her six Completed WBAs, each Credit "1
+  item" a link named "1 item to PAED-0nn, in My progress". My progress: "1 of 10" EPAs met this semester, training year
+  4, "Multi-source feedback: 2 of 15 EPAs covered by a released campaign that closed this semester. MSF is tracked on
+  its own and counts towards no target."; PAED-001 "3 of 3 this semester", "Target met for Semester 2, 2026."; PAED-012
+  "2 of 3 this semester" and PAED-010 "1 of 3 this semester"; no row carries an MSF line. PAED-001: "At the minimum
+  level when observed: 2 of 3", "Training year 4: level 5, the minimum each encounter is judged against and your STAR's
+  target."; "3 ratings in the 2026 academic year, from Thandi Zulu, David Naidoo and Mohammed Patel. 2 at the minimum,
+  1 below." PAED-010 and PAED-012 each "MSF in Semester 2, 2026: covered by a released campaign that closed on
+  2026-11-29." first among their MSF lines, chart their 1 and 2 ratings, "Multi-source feedback is not plotted." under
+  the chart.
 Gap: none
 
 ### Step 3.49 — Mr Smit reads the programme's MSF coverage
@@ -1383,14 +1483,13 @@ Expect: "MSF coverage", under the trail Home › MSF campaigns › MSF coverage,
     "0 of 5 trainees covered".
   - By trainee: Lerato Molefe reads "2 of 15 EPAs covered" in Semester 2, 2026; everyone else reads 0 of 15.
   There is no badge, tint or bar, because coverage is not a target (D8, D9). The withdrawn campaign counts for nothing.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): From the list's MSF coverage: h1 and tab "MSF coverage", trail
-  Home › MSF campaigns › MSF coverage, no Back to campaigns; subtitle ends "Coverage is not a target." One programme
-  "Paediatric EPA Curriculum 11.1 at Kgosi Kgari Teaching Hospital"; "Semester 1, 2026: 5 trainees, whose programme had
-  started by 30 June 2026", "Semester 2, 2026: 5 trainees, whose programme had started by 31 December 2026". By EPA,
-  Semester 2, 2026: PAED-010 and PAED-012 "1 of 5 trainees covered" in bold (td.is-covered, font-weight 700, no
-  background), every other cell "0 of 5 trainees covered". By trainee: Lerato Molefe "2 of 15 EPAs covered" (bold) in
-  Semester 2; everyone else 0 of 15. No badge, tint or bar; nothing from the withdrawn campaign. Nothing scrolls
-  sideways at 390.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): From the list's MSF coverage: h1 (focused) and tab "MSF
+  coverage", trail Home › MSF campaigns › MSF coverage, no Back to campaigns; subtitle ends "Coverage is not a target."
+  One programme "Paediatric EPA Curriculum 11.1 at Kgosi Kgari Teaching Hospital"; "Semester 1, 2026: 5 trainees, whose
+  programme had started by 30 June 2026", "Semester 2, 2026: 5 trainees, whose programme had started by 31 December
+  2026". By EPA, Semester 2, 2026: PAED-010 and PAED-012 "1 of 5 trainees covered" in bold (td.is-covered, weight 700,
+  no background), every other cell "0 of 5 trainees covered". By trainee: Lerato Molefe "2 of 15 EPAs covered" (bold);
+  everyone else 0 of 15. No badge, tint or bar; nothing from the withdrawn campaign. Nothing scrolls sideways at 390.
 Gap: none
 
 ## Phase 3.H — Dashboards with data
@@ -1415,17 +1514,17 @@ Note: The state capture taken here, before the MSF release (`states.md`, `my-msf
   `/msf/my-reports/<Dr Molefe's campaign id>` and lands on her own list, `/msf/my-reports?unavailable=true`, with one
   info Alert, focused, "That report could not be found. Your released reports are listed below.", above "No released
   reports" (T369, M5, M11; T270). An id that is hers but not released, or no campaign at all, lands the same way.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Played in Step 3.43's hour's wait (after 3.42). Your targets:
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played in Step 3.43's hour (after 3.42). Your targets:
   "Training year 3 — it sets the minimum level …", "1 of 10" EPAs met this semester, "0 of 5" EPAs met in 2026;
   Furthest short PAED-002, 003, 005, 010, 012, each its own link with "0 of 3 this semester · 3 more by 2026-11-30",
   then Open My progress. Needs you "Nothing needs you. Requests you have filed are in My activities." with Open My
-  activities. Recent decisions, newest first, each its own link, Completed on 2026-11-12: "Mini-CEX (Paediatrics) ·
-  PAED-004 · 2026-11-10", to Fatima Khumalo, "PAED-004: 1 of 3 this semester."; then the CCA, CBD and Mini-CEX on
+  activities. Recent decisions, newest first, each its own link, Completed on 2026-11-29: "Mini-CEX (Paediatrics) ·
+  PAED-004 · 2026-11-27", to Fatima Khumalo, "PAED-004: 1 of 3 this semester."; then the CCA, CBD and Mini-CEX on
   PAED-001, each "PAED-001: 3 of 3 this semester, met."; no nested link, no card a link. My authorisations "No STAR
   yet. When the committee issues one, it shows here against training year 3's level." with Open My authorisations;
-  header Log an activity; no Upcoming deadlines. State capture (before the release): /msf/my-reports/1 landed on
+  header Log an activity; no Upcoming deadlines. The Note's check (before the release): /msf/my-reports/1 landed on
   /msf/my-reports?unavailable=true with one info alert, focused, "That report could not be found. Your released reports
-  are listed below.", above "No released reports".
+  are listed below.", above "No released reports" (no states capture: not this act's row).
 Gap: none
 
 ### Step 3.51 — Dr Khumalo's dashboard and menu
@@ -1446,12 +1545,12 @@ Expect:
 Note: "Waiting for you" is read as in Step 3.33, from her inbox: no badge beside an inbox holding the CBD is a Gap.
   Until T297 it was "Accepted, needing action"; until T335 it was split across Pending requests and Awaiting your
   review; until T350 it was "Waiting for your rating".
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Played in Step 3.43's wait. Waiting for you "1 waiting":
-  "Case-Based Discussion (Paediatrics) · PAED-002 · 2026-11-07", from Pieter du Plessis, Requested, "Waiting less than
-  a day". Recent decisions, newest first: "Mini-CEX (Paediatrics) · PAED-004 · 2026-11-10", from Anele Dlamini,
-  Completed; "Case-Based Discussion (Paediatrics) · PAED-012 · 2026-11-07", from Lerato Molefe, Completed; "Mini-CEX
-  (Paediatrics) · PAED-002 · 2026-10-23", from Sipho Ndlovu, Declined (badge-declined); foot "All your decisions". Open
-  Activity inbox: the CBD alone, Requested, "Less than a day" over "since 2026-11-12 05:09 SAST"; Decided by you "3
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played in Step 3.43's hour. Waiting for you "1 waiting":
+  "Case-Based Discussion (Paediatrics) · PAED-002 · 2026-11-24", from Pieter du Plessis, Requested, "Waiting less than
+  a day". Recent decisions, newest first: "Mini-CEX (Paediatrics) · PAED-004 · 2026-11-27", from Anele Dlamini,
+  Completed; "Case-Based Discussion (Paediatrics) · PAED-012 · 2026-11-24", from Lerato Molefe, Completed; "Mini-CEX
+  (Paediatrics) · PAED-002 · 2026-11-09", from Sipho Ndlovu, Declined (badge-declined); foot "All your decisions". Open
+  Activity inbox: the CBD alone, Requested, "Less than a day" over "since 2026-11-29 06:03 SAST"; Decided by you "3
   decisions", the same three with their SAST moments and credit ("1 item", "1 item", "—"). Menu Home, Activity inbox
   (lit), My data rights; no Recent activities.
 Gap: none
@@ -1475,7 +1574,7 @@ Expect:
 Note: The cards read the current registrars at Dr Zulu's institution, as Committee member (`ProgrammeScope`, E4; T290),
   not the member's sub-speciality scopes: Dr Zulu's invitation carried none, and Dr Zulu's Paediatrics sub-speciality
   came with Assessor at Step 2.13 (since T376 Add a role writes the role's scope; until then the assessor profile did).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Played in Step 3.43's wait. Home opened "Assessor · Semester 2,
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played in Step 3.43's hour. Home opened "Assessor · Semester 2,
   2026" (3.33's choice kept). After the switch: "You are now acting as Committee member.", sidebar "Acting as Committee
   member", "Committee member · Semester 2, 2026". "Registrars" "5 registrars": Pieter du Plessis, Nomsa Mahlangu, Sipho
   Ndlovu, each "0 of 10" / "0 of 5", then Anele Dlamini and Lerato Molefe, each "1 of 10" / "0 of 5". "Targets by EPA":
@@ -1501,7 +1600,7 @@ Expect:
 Note: The card is Waiting for assessors' first five, the page's own read (T358, E4): each activity's pinned workflow
   (`ActivityWaiting`, T297) says it awaits a reviewer, and a `field:` nominee holds it (E3): a request waits in
   `requested`, a portfolio review in `submitted`. Until T358 it was Pending reviews, a count that linked nowhere.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Played in Step 3.43's wait. "Speciality admin · Semester 2,
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played in Step 3.43's hour. "Speciality admin · Semester 2,
   2026". "Waiting for assessors" (detail-card--warning) "2 waiting, 1 overdue": the portfolio review (Awaiting review,
   Overdue, "With Mohammed Patel", "Waiting 8 days"), then the CBD (Requested, "With Fatima Khumalo", "Waiting less than
   a day"), links /activities/10 and 9, Open Waiting for assessors. Registrars "5 registrars" and Targets by EPA as Step
@@ -1517,7 +1616,7 @@ Do: Read the dashboard.
 Expect: The same three cards and figures as Dr Mokoena's, read for Paediatrics: "2 waiting, 1 overdue", Registrars
   badged "5 registrars", and PAED-001 "2 of 5" last on Targets by EPA. Dr Sithole's menu reads as Dr Mokoena's, under
   "Acting as Sub-speciality admin".
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Played in Step 3.43's wait. "Acting as Sub-speciality admin",
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played in Step 3.43's hour. "Acting as Sub-speciality admin",
   "Sub-speciality admin · Semester 2, 2026": Waiting for assessors "2 waiting, 1 overdue" with the same two rows,
   Registrars "5 registrars" in the same order, PAED-001 "2 of 5" last; the menu reads as Dr Mokoena's.
 Gap: none
@@ -1540,17 +1639,17 @@ Expect: Programme trainees opens with Short on set to PAED-002 and Programme tra
   the bare word "year" (Q10).
 Note: The EPA's link carries the filter in the address (`?short=<EpaId>`, D3), so Back and a shared link show the same
   list. Played after Step 3.54, on its figures.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Played in the wait, after 3.54. PAED-002 on Targets by EPA
-  opened /programme/trainees?short=3, Short on PAED-002, Programme trainees lit. Subtitle "Current registrars at Kgosi
-  Kgari Teaching Hospital, read as Committee member · Semester 2, 2026". The focused heading "5 of 5 current registrars
-  are short on PAED-002", "PAED-002 — Managing common paediatric presentations, 3 per semester. Furthest from its
-  target first, then fewest EPAs met, then by surname."; columns Registrar, Training year, PAED-002, This semester, In
-  2026, Last filed; du Plessis, Dlamini, Molefe "0 of 3 this semester" over "3 more by 2026-11-30", then Mahlangu and
-  Ndlovu "1 of 3" over "2 more by 2026-11-30"; names link to /programme/trainees/{ProfileId}. Clear filters: the
-  focused "5 current registrars", "Fewest met first, then by surname. Semester 2, 2026 ends on 2026-11-30.", columns
-  Registrar, Training year, This semester, In 2026, Furthest short, Last filed; Dlamini "PAED-002, PAED-003, PAED-005",
-  Mahlangu "PAED-001, PAED-003, PAED-005", each "0 of 3 each this semester". No "n / m", no percentage; "year" only in
-  Training year.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played in the hour, after 3.54 (Dr Zulu's 3.52 session).
+  PAED-002 on Targets by EPA opened /programme/trainees?short=3, Short on PAED-002, Programme trainees lit. Subtitle
+  "Current registrars at Kgosi Kgari Teaching Hospital, read as Committee member · Semester 2, 2026". The focused
+  heading "5 of 5 current registrars are short on PAED-002", "PAED-002 — Managing common paediatric presentations, 3
+  per semester. Furthest from its target first, then fewest EPAs met, then by surname."; columns Registrar, Training
+  year, PAED-002, This semester, In 2026, Last filed; du Plessis, Dlamini, Molefe "0 of 3 this semester" over "3 more
+  by 2026-11-30", then Mahlangu and Ndlovu "1 of 3" over "2 more by 2026-11-30"; names link to the registrar's page.
+  Clear filters: the focused "5 current registrars", "Fewest met first, then by surname. Semester 2, 2026 ends on
+  2026-11-30.", columns Registrar, Training year, This semester, In 2026, Furthest short, Last filed; Dlamini
+  "PAED-002, PAED-003, PAED-005", Mahlangu "PAED-001, PAED-003, PAED-005", each "0 of 3 each this semester". No "n /
+  m", no percentage; "year" only in Training year.
 Gap: none
 
 ### Step 3.54b — Dr Zulu opens Dr Mahlangu's page
@@ -1572,15 +1671,15 @@ Expect: The registrar page's h1 reads "Nomsa Mahlangu", its tab "Nomsa Mahlangu 
   - Committee reviews: "No review is scheduled for Nomsa Mahlangu."
   Dr Zulu, a Committee member, is offered no Send a reminder; the header offers "Export Nomsa Mahlangu's portfolio"
   (T379). No word on the page names Nomsa Mahlangu by a pronoun (round-3-check 1).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Played in the wait. /programme/trainees/5: h1 "Nomsa Mahlangu"
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played in the hour. /programme/trainees/5: h1 "Nomsa Mahlangu"
   (focused), tab "Nomsa Mahlangu · Wombat", "Training year 1 · Semester 2, 2026 · Kgosi Kgari Teaching Hospital,
-  Paediatrics"; trail Home › Programme trainees › Nomsa Mahlangu, Programme trainees lit. The header carries the link
-  "Export Nomsa Mahlangu's portfolio", and no button (no Send a reminder). Sections: This period ("0 of 10", "0 of 5",
-  "Semester 2, 2026 ends on 2026-11-30. Training year 1 sets the minimum level …"); EPAs in code order, names as text,
-  PAED-001 "0 of 3", PAED-002 and 004 "1 of 3 this semester"; Entrustment against Annexure A, PAED-002's "3a ·
-  Encounter 2026-11-04" and PAED-004's "3a · Encounter 2026-11-09", each "open this … rating" link; Rating
-  trajectories, an h3 and chart each (DOPS 3a Patel, Mini-CEX 3a Zulu), no Today rule; "Nothing of Nomsa Mahlangu's
-  waits for an assessor."; "No review is scheduled for Nomsa Mahlangu."; no pronoun.
+  Paediatrics"; trail Home › Programme trainees › Nomsa Mahlangu, Programme trainees lit; header link "Export Nomsa
+  Mahlangu's portfolio", no button (no Send a reminder). Sections This period ("0 of 10", "0 of 5", "Semester 2, 2026
+  ends on 2026-11-30. Training year 1 sets the minimum level …"); EPAs in code order, names as text, PAED-001 "0 of 3",
+  PAED-002 and 004 "1 of 3 this semester"; Entrustment against Annexure A, PAED-002's "3a · Encounter 2026-11-21" and
+  PAED-004's "3a · Encounter 2026-11-26", each "— open this … rating" link; Rating trajectories, an h3 and chart each,
+  no Today rule; "Nothing of Nomsa Mahlangu's waits for an assessor."; "No review is scheduled for Nomsa Mahlangu."; no
+  pronoun for her (the one "their" is the EPAs' exit level).
 Gap: none
 
 ### Step 3.54c — Dr Mokoena filters Waiting for assessors
@@ -1596,14 +1695,14 @@ Expect: The subtitle reads "Requests in Paediatrics whose next move names an ass
   Mohammed Patel", over the portfolio review alone. After the second Show the heading reads "0 of 2 waiting", and under
   it "No request matches these filters.", "Overdue only, with Fatima Khumalo." and Clear filters (review 33). Clear
   filters returns the whole list, "2 waiting, 1 overdue". No reminder is sent.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Subtitle "Requests in Paediatrics whose next move names an
-  assessor, supervisor or reviewer, read as Speciality admin. Your own requests are not listed."; "2 waiting, 1
-  overdue", the two rows each with Send a reminder; With offers Anyone, Fatima Khumalo, Mohammed Patel. Choosing
-  Mohammed Patel changed nothing until Show (address and heading unchanged, no Clear filters); then ?with=<id>, Clear
-  filters, the focused "1 waiting, 1 overdue, with Mohammed Patel" over the review alone. Overdue only with Fatima
-  Khumalo: ?show=overdue&with=<id>, the focused "0 of 2 waiting", "No request matches these filters.", "Overdue only,
-  with Fatima Khumalo." and Clear filters. Clear filters: /programme/waiting, the two rows, "2 waiting, 1 overdue". No
-  reminder sent.
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played in the hour. Subtitle "Requests in Paediatrics whose
+  next move names an assessor, supervisor or reviewer, read as Speciality admin. Your own requests are not listed."; "2
+  waiting, 1 overdue", the two rows each with Send a reminder; With offers Anyone, Fatima Khumalo, Mohammed Patel.
+  Choosing Mohammed Patel changed nothing until Show (address and text unchanged, no Clear filters); then ?with=<id>,
+  Clear filters, the focused "1 waiting, 1 overdue, with Mohammed Patel" over the review alone. Overdue only with
+  Fatima Khumalo: ?show=overdue&with=<id>, the focused "0 of 2 waiting", "No request matches these filters.", "Overdue
+  only, with Fatima Khumalo." and Clear filters. Clear filters: /programme/waiting, the two rows, "2 waiting, 1
+  overdue". No reminder sent, no mail.
 Gap: none
 
 ## Phase 3.I — The audit trail
@@ -1627,33 +1726,22 @@ Expect:
   - "Msf" leaves Mr Smit's nineteen commands, "19 actions.": the template, two campaigns, ten invitations, one
     removal, the open, the withdrawal, the resend, the close and the release.
   - No respondent's submission and no devadmin row is listed, because those carry no institution (T101, T205).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Audit log from the menu: h1 focused, subtitle "Every
-  consequential action at Kgosi Kgari Teaching Hospital, newest first."; filters Category (by label: All categories,
-  Command, Authentication, Permission, Committee, MSF, Export, Data rights, Job, Activity type), Action, Person's user
-  id, Subject type, From (SAST), To (SAST), Result, no Institution; on arrival "325 actions." and "Read from 2026-11-11
-  06:24 SAST to 06:24 SAST: the last 24 hours, when you opened the page. Turning a page keeps this window." Typing
-  "Msf" in Action and choosing Failures only changed nothing (address, count and rows the same) until Show. From
-  2026-11-12 05:04 (the sitting; act 2's last row 05:02:35 SAST) and Show:
-  /admin/audit?from=2026-11-12T05%3A04%3A00&shown=…, the focused "165 actions." over "Read from 2026-11-12 05:04 SAST
-  to 06:24 SAST, when you pressed Show. Turning a page keeps this window."; 165 KGK rows read through the pager at 50
-  (58 Login, 24 Logout, 23 CreateActivityCommand, 40 TransitionActivityCommand, 19 MSF, 1 SendActivityReminderCommand;
-  one Logout fewer than T398's 166, the scripts' sign-outs), newest first (Prof Mbatha's own sign-in at 06:24:31 SAST),
-  each person by name (no address in the column), 161 Success and 4 Failed; no respondent or devadmin row. Next: page=2
-  in the address, focus on h2 "Actions", the window line unchanged. Failures only: result=failure, the focused "4
-  actions.", each Failed with its refusal under the badge: Fatima Khumalo's TransitionActivityCommand "Decline requires
-  a note." (05:07:12), Sipho Ndlovu's two CreateActivityCommand "Date observed: The date cannot be before your
-  programme started (2026-01-15)." (05:06:55) and "Date observed: The date cannot be after today (2026-11-12)."
-  (05:06:52), Anele Dlamini's TransitionActivityCommand "Presenting problem: A value is required." (05:05:18); SQL
-  holds the same four ErrorMessage texts, each a refusal's own words, no exception type or stack line. All results with
-  Action "Msf": action=Msf, the focused "19 actions.", all Pieter Smit's (template, two campaigns, ten invitations, one
-  removal, open, withdrawal, resend, close, release). Clear filters: /admin/audit, focus on Category. Sweep of the
-  act's window at 1280 page 1: stacked at 900 to 1150 (and 1025), a table from 1151 (spare 167 px; 296 at 1280); the
-  page never wider than the window. Columns at 1280, all results: When 215, Person 155, Category 140, Action 274,
-  Result 100, Detail 88; Failures only: When 209, Person 147, Category 106, Action 227, Result 194 (a refusal over up
-  to six lines beside its badge, the table filling its container), Detail 88; every command name on one line, every
-  name on one. At 768 and 390 the rows stack (spare 335 and 231 px), nothing scrolls sideways, and at 390 every visible
-  control in main is 44 px or more.
-Gap: none (T286's audit display no longer occurs: every row names its person by name)
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Audit log from the menu: h1 focused, subtitle "Every
+  consequential action at Kgosi Kgari Teaching Hospital, newest first."; filters Category, Action, Person's user id,
+  Subject type, From (SAST), To (SAST), Result, no Institution; on arrival "277 actions." over "Read from 2026-11-28
+  07:18 SAST to 07:18 SAST: the last 24 hours, when you opened the page. …". From 2026-11-29 05:53 (the sitting; act
+  2's last row 05:47:45 SAST) and Show: the focused "133 actions." over "Read from 2026-11-29 05:53 SAST to 07:18 SAST,
+  when you pressed Show. Turning a page keeps this window."; 133 KGK rows read through the pager, newest first (Prof
+  Mbatha's own sign-in first), each person by name: 50 Login, 23 CreateActivityCommand, 40 TransitionActivityCommand,
+  19 MSF, 1 SendActivityReminderCommand (by SQL; no Logout: this replay's scripts close the browser without signing
+  out, which is the whole difference from T398's 166); 129 Success, 4 Failed; no respondent or devadmin row. Failures
+  only: the focused "4 actions.", each Failed with its refusal under the badge: Fatima Khumalo's
+  TransitionActivityCommand "Decline requires a note." (05:56:54), Sipho Ndlovu's two CreateActivityCommand "Date
+  observed: The date cannot be before your programme started (2026-01-15)." (05:56:06) and "Date observed: The date
+  cannot be after today (2026-11-29)." (05:56:04), Anele Dlamini's TransitionActivityCommand "Presenting problem: A
+  value is required." (05:53:21). All results with Action "Msf": the focused "19 actions.", all Pieter Smit's
+  (template, two campaigns, ten invitations, one removal, open, withdrawal, resend, close, release).
+Gap: none
 
 ### Step 3.56 — Prof Mbatha opens one entry
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
@@ -1666,18 +1754,16 @@ Expect: The entry is headed "Audit entry", under the trail Home › Audit log �
   the badge. Who shows Sipho Ndlovu by name, their user id and the address ::/48, with "Cut to its first 48 bits when
   stored.". There is no Payload section: only an Administrator reads the raw JSON. The trail's Audit log returns to the
   list as it was left, Failures only, page 1, with the focus on the entry's Detail (R3-L13); there is no Back to log.
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): Failures only, Dr Ndlovu's future-date create's Detail (named
-  "Detail: CreateActivityCommand at 2026-11-12 05:06:52 SAST"): h1 "Audit entry" focused, tab "Audit entry · Wombat",
-  trail Home › Audit log › Audit entry, subtitle "CreateActivityCommand by Sipho Ndlovu, 2026-11-12 05:06:52 SAST ·
-  Failed". What happened: When "2026-11-12 05:06:52.543 SAST" over "Stored as 2026-11-12 03:06:52.543 UTC", Category
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): Failures only, Dr Ndlovu's future-date create's Detail (named
+  "Detail: CreateActivityCommand at 2026-11-29 05:56:04 SAST"): h1 "Audit entry" focused, tab "Audit entry · Wombat",
+  trail Home › Audit log › Audit entry, subtitle "CreateActivityCommand by Sipho Ndlovu, 2026-11-29 05:56:04 SAST ·
+  Failed". What happened: When "2026-11-29 05:56:04.726 SAST" over "Stored as 2026-11-29 03:56:04.726 UTC", Category
   Command, Action CreateActivityCommand, Institution Kgosi Kgari Teaching Hospital, Result Failed with "Date observed:
-  The date cannot be after today (2026-11-12)." under the badge. Who: Name Sipho Ndlovu, User id 7c356d9c-…, Address
-  "::/48" over "Cut to its first 48 bits when stored." What it was done to: "No subject". No Payload section, no Back
-  to log. Nothing scrolls sideways at 768 or 390. The trail's Audit log, by keyboard (focused, Enter): the same address
-  with &entry=<id>, Failures only and From 05:04 in the form, "4 actions.", page 1, the window line unchanged, focus on
-  that row's Detail. An unknown id: "Audit entry unavailable" (focused), "This audit entry does not exist, or you
-  cannot open it.", Go to Audit log.
-Gap: none (T286 and T277 no longer occur: Who names the person, and the trail returns to Failures only)
+  The date cannot be after today (2026-11-29)." under the badge. Who: Sipho Ndlovu, his user id, Address "::/48" over
+  "Cut to its first 48 bits when stored."; What it was done to "No subject". No Payload section, no Back to log. The
+  trail's Audit log, by keyboard (focused, Enter): the same address with &entry=<id>, Failures only and From 05:53 in
+  the form, "4 actions.", page 1, focus on that row's Detail.
+Gap: none
 
 ### Step 3.57 — devadmin reads the log across institutions
 Role: Administrator — devadmin@wombat.local
@@ -1694,25 +1780,18 @@ Expect: The page is subtitled "Every consequential action across the institution
   and the address ::/48 with "Cut to its first 48 bits when stored." (R3-E02). Its Payload, laid out one property a
   line, shows the token and the answers as "[REDACTED]" (T101, T205). Dr Naidoo's payload shows the principal as
   "[PRINCIPAL]", and the data patch and note as "[REDACTED]" (R3-E03).
-Actual (2026-11-12, T400 replay, wombat_scenario_t400): devadmin: subtitle "Every consequential action across the
+Actual (2026-11-29, T403 replay, wombat_scenario_t403): devadmin: subtitle "Every consequential action across the
   institutions, and those with no institution, newest first."; the filters end with Institution (All institutions, No
-  institution, Demo Institution, Kgosi Kgari Teaching Hospital). From 05:04 and Show: the focused "177 actions."
-  (T398's 174: here 166 KGK rows with Prof Mbatha's second sign-in for 3.56, 8 submissions, devadmin's two sign-ins and
-  his run), each person by name over their institution, no address: eight SubmitMsfResponseCommand rows "MSF respondent
-  (no account)" over "No institution"; RunScheduledJobNowCommand (05:19:09) by "Demo Administrator" over "No
-  institution". Failures only: the same four, each over Kgosi Kgari Teaching Hospital, with their refusals; Msf "27
-  actions." (the 19 and the 8 submissions). A submission (05:23:11): subtitle "SubmitMsfResponseCommand by MSF
-  respondent (no account), 2026-11-12 05:23:11 SAST · Success"; Institution "No institution"; Who "No person: an MSF
-  respondent answers by link, with no account.", User id None, "::/48" with "Cut to its first 48 bits when stored.";
-  Payload "As stored, laid out one property a line: …", { "token": "[REDACTED]", "answers": "[REDACTED]" } one property
-  a line. Dr Naidoo's complete of activity 13 (05:13:36): "note": "[REDACTED]", "principal": "[PRINCIPAL]", activityId
-  13, actorUserId in clear, "dataPatchJson": "[REDACTED]", transitionKey "complete". The payload region: pre, tabindex
-  0, role region, aria-labelledby its h2 "Payload", max-height 448px (28rem), overflow-y auto; both payloads shorter
-  than the cap (116 and 200 to 221 px, no inner scroll needed), scrollWidth equal to clientWidth at 1280, 768 and 390,
-  the page unscrolled and never wider than the window. Sweep at 1280 page 1: stacked to 1150, a table from 1151 (spare
-  137 px; 266 at 1280). Columns at 1280: When 194, Person 218, Category 131, Action 246, Result 94, Detail 88; Failures
-  only When 190, Person 191, Category 102, Action 207, Result 194, Detail 88; names at most 2 lines, command names at
-  most 2, Detail one line.
+  institution, Demo Institution, Kgosi Kgari Teaching Hospital). From 05:53 and Show: the focused "145 actions." (134
+  KGK rows with Prof Mbatha's second sign-in for 3.56, 8 submissions, devadmin's two sign-ins and his run; T398's 174
+  had the scripts' Logout rows), each person by name over their institution: eight SubmitMsfResponseCommand rows "MSF
+  respondent (no account)" over "No institution"; RunScheduledJobNowCommand (06:10:50) by "Demo Administrator" over "No
+  institution". A submission (06:16:58): subtitle "SubmitMsfResponseCommand by MSF respondent (no account), 2026-11-29
+  06:16:58 SAST · Success"; Institution "No institution"; Who "No person: an MSF respondent answers by link, with no
+  account.", User id None, "::/48" with "Cut to its first 48 bits when stored."; Payload "As stored, laid out one
+  property a line: …", { "token": "[REDACTED]", "answers": "[REDACTED]" }. Dr Naidoo's complete of activity 13
+  (06:06:34): "note": "[REDACTED]", "principal": "[PRINCIPAL]", activityId 13, actorUserId in clear, "dataPatchJson":
+  "[REDACTED]", transitionKey "complete".
 Gap: none
 
 ## Act 3 outcome state
