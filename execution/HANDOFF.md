@@ -36,8 +36,8 @@ The operator asked "what is next?", then "do T320 together with flow 19".
   Sweep (`99a56b70` G03's cell, `sweep.md` `a49b3445`): 143 texts, 0 defects; 94 Chromium renders pass. Lane W
   (`dcd72953`, merged `ad411a2c`): 66 of 70 steps; verbatim 442/0; completeness 0; scenario 49/49. Reviews merged
   (`dd474ba2`, `build-review.md`): M1 = B2, S1–S5, 15 nits.
-- **Waiting: the operator's B1** (a graduate's menu lists My committee reviews; recommended yes) **and B2** (hide Lodge
-  appeal from anyone without Trainee; recommended). Then one fix pass (Opus), the DESIGN.md banner, the squash.
+- **B1 and B2 taken as recommended** ("yes", 11-29): a graduate's menu lists My committee reviews; Lodge appeal hidden
+  without Trainee. The fix pass (one Opus agent on `t403`) running; then the DESIGN.md banner, the squash.
 - **Pushed** 2026-11-28 up to `cb44ed64` ("yes, push"); round 1 and its assessment since are not pushed. Ask first.
 
 ## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done
