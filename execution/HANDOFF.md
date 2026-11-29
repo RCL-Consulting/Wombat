@@ -56,7 +56,7 @@ The operator asked "what is next?", then "do T320 together with flow 19".
   **T403 and T320 done.**
 - **For review:** T153's dead `5.22-4` citation; B2's line; N11, the no-STAR ratification mail's "You can lodge an
   appeal" against MyReview's Trainee-only lodge, for one who graduates first; `PasswordResetEmail` uncalled (T340's).
-- **Next:** flow 20 (the PDFs) on the operator's word, or a P2. Master ahead of origin since `9cf09770`: ask to push.
+- **Next:** flow 20 (the PDFs) on the operator's word, or a P2. **Pushed** to `119a78b6` ("push", 11-29).
 
 ## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done
 
