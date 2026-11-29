@@ -40,6 +40,9 @@ The operator asked "what is next?", then "do T320 together with flow 19".
   row fixed but code N6 and pages N5, N9 (reasons in the notes); B2's new line "Only a registrar in training can lodge an
   appeal." (contracts § 6 row 32) for the operator's glance. Banner `d6834b02`. **Squashed onto master `921a8c6c`**:
   suites 932/4911/1086/52/5016/547, 0 warnings. Next: step 7 (replay against an SMTP sink), 8 (re-sync), 9 (BRIEF § 11).
+- **Step 7 started** ("proceed"): `replay-brief.md` (`ec594f32`; 74 changed steps, 60 mail checks, 35 states rows, 43
+  captures; ten agents). Fresh `wombat_scenario_t403`, app on :5186 `smtp=keep`, the sink on :25 (scratchpad `g403\`,
+  `sink.pid`). Act 1 running. Asked: R1 (2.26 by clearing `SentOn`), R2 (accept Monday's digest), R3 (19 new names).
 - **Pushed** 2026-11-28 up to `cb44ed64` ("yes, push"); round 1 and its assessment since are not pushed. Ask first.
 
 ## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done
