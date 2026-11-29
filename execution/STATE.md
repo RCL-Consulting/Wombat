@@ -6,18 +6,18 @@ This is a reset point, not a diary.
 ## Focus
 
 Wombat is **deployed but not in service**: scenario data only. **The EPA v11.1 stream is built**, the runbook is a
-replayed journey catalogue with a screenshot baseline, and **eighteen redesign flows are done**: 01 the shell (T335),
+replayed journey catalogue with a screenshot baseline, and **nineteen redesign flows are done**: 01 the shell (T335),
 02 sign-in (T339), 03 filing an activity (T342), 04 an assessor's inbox (T350), 05 a registrar's progress (T355), 06
 programme oversight (T358), 07 the review sitting (T361, D53), 08 the committee calendar (T364), 09 outcomes, STARs
-and appeals (T366, with T367), 10 the MSF campaign (T369), 11 onboarding (T373), 12 people admin (T376), 13 graduation and exit (T379), 14 data rights (T387, `e8eea1d2`) and 15 an institution adopts the catalogue (T392, `c931d56f`), 16 the College keeps the national catalogue (T394, `de4cc718`), 17 the activity-type builder (T398, `84bcffeb`), 18 platform operations (T400, `34b5077e`),
-each designed, replayed and in the design system (version 55). Left: flows 19–20, the deploy, the College's, the P2s, P3 polish. On GitHub (RCL-Consulting/Wombat, public).
+and appeals (T366, with T367), 10 the MSF campaign (T369), 11 onboarding (T373), 12 people admin (T376), 13 graduation and exit (T379), 14 data rights (T387, `e8eea1d2`) and 15 an institution adopts the catalogue (T392, `c931d56f`), 16 the College keeps the national catalogue (T394, `de4cc718`), 17 the activity-type builder (T398, `84bcffeb`), 18 platform operations (T400, `34b5077e`), 19 the emails (T403 with T320, `921a8c6c`),
+each designed, replayed and in the design system (version 58). Left: flow 20, the deploy, the College's, the P2s, P3 polish. On GitHub (RCL-Consulting/Wombat, public).
 
 ## Now
 
-- **The runbook** (`knowledge/scenario-paediatrics/`): replayed whole against flow 18 (T400, `wombat_scenario_t400`, 2026-11-12: no regression left).
+- **The runbook** (`knowledge/scenario-paediatrics/`): replayed whole against flow 19 and an SMTP sink (T403, `wombat_scenario_t403`, 2026-11-29: no regression left).
 - **Open: 68 queued; none in progress; 1 blocked; 25 proposed (see `tasks/proposed/`).**
   - **P1:** T157, the deploy, which waits for the operator.
-  - **P2, before real users:** T315, T320, T329, T334, T341 (T316, T319 closed 2026-11-02: flow 14 did their work).
+  - **P2, before real users:** T315, T329, T334, T341 (T320 closed 2026-11-29 by flow 19) (T316, T319 closed 2026-11-02: flow 14 did their work).
   - **P3:** the presentation debt the redesign absorbs (BRIEF § 6–7), and polish.
 - **Gated on the College or the operator:** T139, T170, T146, T152, T153, T171 (`knowledge/college-message-2026-09.md`).
 
@@ -32,7 +32,7 @@ each designed, replayed and in the design system (version 55). Left: flows 19–
     progress table for the bootstrapper to refill.
   - Check that production sets `Email__SmtpHost` (T157's note).
 - Send the College the § 3F questions, and decide T128.
-- **The redesign:** flow 19 (emails) on the operator's word, or a P2 (T320 the largest). Push master first (ask).
+- **The redesign:** flow 20 (the PDFs) on the operator's word, or a P2. Push master first (ask).
 
 ## Open questions
 
@@ -54,7 +54,7 @@ each designed, replayed and in the design system (version 55). Left: flows 19–
 
 ## Recent
 
-- **2026-11-12:** T400, flow 18, done (`34b5077e`; replay four flow 18 faults fixed, `4454e915`, `565b978a`, `a7d14b19`; design system v55; BRIEF § 11; T402 proposed).
+- **2026-11-29:** T403, flow 19 (the emails), done with T320 (`921a8c6c`; replay fault `cc4e35f9`; D58; design system v58; BRIEF § 11).
 - **2026-11-11:** T398, flow 17, done (`84bcffeb`; replay three flow 17 faults fixed, `c9742a18`, `277e4a78`; design system v52; BRIEF § 11).
 - **2026-11-09:** T394, flow 16, done (`de4cc718`; replay 332 steps, five column-width fixes; design system v49; BRIEF § 11).
-- **11-03 and before:** T392 (flow 15, v45), T387 (flow 14, v41), T312 and T379 (flow 13, design system v37), T376 (flow 12), T373 (flow 11), T369 (flow 10); T290 (D54, D55); T366 (flow 09), T364, T361, T358, T355, T350, T342, T339, T335 (flows 08 to 01); the repo moved to GitHub. Earlier: `git log`.
+- **11-12 and before:** T400 (flow 18, v55), T392 (flow 15, v45), T387 (flow 14, v41), T312 and T379 (flow 13, design system v37), T376 (flow 12), T373 (flow 11), T369 (flow 10); T290 (D54, D55); T366 (flow 09), T364, T361, T358, T355, T350, T342, T339, T335 (flows 08 to 01); the repo moved to GitHub. Earlier: `git log`.

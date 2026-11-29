@@ -1,12 +1,13 @@
 ---
 id: T320
 title: No activity move and no committee outcome sends mail, though the data-rights page says a request to assess and a committee decision are emailed, and the five templates for them have no caller
-status: in_progress
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-09-26
 started: 2026-11-28
+completed: 2026-11-29
 ---
 
 # T320 — No activity move and no committee outcome sends mail, though the data-rights page says a request to assess and a committee decision are emailed, and the five templates for them have no caller
@@ -88,14 +89,14 @@ For activities, compute the recipients among the reads before ApplyTransition, a
 
 ## Verification
 
-- [ ] The decision is recorded as a D-number in EPA-PROGRAMME § 3, with the rejected alternative.
-- [ ] Submitting a Mini-CEX (Paediatrics) mails the named assessor exactly once, after the save; complete and decline each mail the subject once, and the decline mail contains no part of the note; cancel by the subject mails nobody; a `role:` actor is never mailed. Infrastructure tests against ActivityService with a recording sender.
-- [ ] A move refused by ToolPermissionGate, NomineeGate or EncounterDateGate mails nobody; a deactivated nominee is skipped and the move stands; a throwing sender does not fail the move. Infrastructure tests.
-- [ ] The nudge job and the move notice name the same nominee for every seeded workflow (one shared resolver). Test over the seed catalogue.
-- [ ] Ratify mails the trainee once, naming each STAR issued; LodgeAppeal mails the appeal body's chair once; ResolveAppeal mails the trainee once; a refused ratify (quorum, not chair) mails nobody. Application tests.
-- [ ] grep finds a caller in src for every template under Common/Email/Templates (StarDecisionEmail and the four Assessment* templates are gone); no template prints a state key.
-- [ ] DataRightsDigestOptOutTests pins help text that names only mail that is actually sent.
-- [ ] Browser, the runbook against an SMTP sink: Step 3.3, one mail to Dr Naidoo naming the Mini-CEX and PAED-001; the completing step in Act 3, one mail to Dr Dlamini; Step 4.27, one mail to Dr Molefe naming STARs #1–#3; Steps 4.43 and 4.47, one mail each to the appeal body's chair and to Dr Mahlangu. The Expect lines of 3.3, 5.24, A.2.7, A.7.2, 4.27 and 4.43–4.48 and coverage.md:116 are updated, and screenshots re-captured into design/baseline/.
+- [x] The decision is recorded as a D-number in EPA-PROGRAMME § 3, with the rejected alternative. **D58** (EPA-PROGRAMME § 3, refined by Q16, Q17), rejected: a per-transition `notify` DSL property.
+- [x] Submitting a Mini-CEX (Paediatrics) mails the named assessor exactly once, after the save; complete and decline each mail the subject once, and the decline mail contains no part of the note; cancel by the subject mails nobody; a `role:` actor is never mailed. Infrastructure tests against ActivityService with a recording sender. `tests/Wombat.Infrastructure.Tests/Activities/ActivityMoveNoticeTests.cs` (Submitting_MailsTheNamedAssessorExactlyOnce_AfterTheSave, Completing_…, Declining_…NoPartOfTheNote, TheSubjectsCancel_MailsNobody, ARoleActor_IsNeverMailed); squash `921a8c6c`, Infrastructure 1086 green.
+- [x] A move refused by ToolPermissionGate, NomineeGate or EncounterDateGate mails nobody; a deactivated nominee is skipped and the move stands; a throwing sender does not fail the move. Infrastructure tests. same file: AMoveTheToolGate/NomineeGate/EncounterDateGateRefuses_MailsNobody, ADeactivatedNominee_IsSkipped_AndTheMoveStands, AThrowingSender_DoesNotFailTheMove.
+- [x] The nudge job and the move notice name the same nominee for every seeded workflow (one shared resolver). Test over the seed catalogue. `MoveNomineeSeedCatalogueTests` over `ActivityTypeSeedCatalogue.Entries` (one resolver, `AwaitingNominees`).
+- [x] Ratify mails the trainee once, naming each STAR issued; LodgeAppeal mails the appeal body's chair once; ResolveAppeal mails the trainee once; a refused ratify (quorum, not chair) mails nobody. Application tests. `tests/Wombat.Application.Tests/Features/CommitteeDecisions/CommitteeOutcomeMailTests.cs` (21 tests: Ratify_MailsTheTraineeOnce_NamingEveryStar…, ARefusedRatify_MailsNobody_*, Lodge_MailsTheAppealBodysChairOnce…, Resolve_*_MailsTheTraineeOnce…); Application 4912 green.
+- [x] grep finds a caller in src for every template under Common/Email/Templates (StarDecisionEmail and the four Assessment* templates are gone); no template prints a state key. StarDecisionEmail and the four Assessment* templates deleted in `921a8c6c`; a grep on 2026-11-29 finds a caller for each of the 18 templates except `PasswordResetEmail`, built deliberately as FUTURE for T340 (`build-lanes.md` R3-P01). State names come from the pinned version (`YourMoves_AndTheLabels_AreThePinnedVersions`); sweep 143 texts, 0 defects.
+- [x] DataRightsDigestOptOutTests pins help text that names only mail that is actually sent. `tests/Wombat.Web.Tests/Privacy/DataRightsDigestOptOutTests.cs` with P1's full help text; Web 5016 green.
+- [x] Browser, the runbook against an SMTP sink: Step 3.3, one mail to Dr Naidoo naming the Mini-CEX and PAED-001; the completing step in Act 3, one mail to Dr Dlamini; Step 4.27, one mail to Dr Molefe naming STARs #1–#3; Steps 4.43 and 4.47, one mail each to the appeal body's chair and to Dr Mahlangu. The Expect lines of 3.3, 5.24, A.2.7, A.7.2, 4.27 and 4.43–4.48 and coverage.md:116 are updated, and screenshots re-captured into design/baseline/. T403 step 7 against a sink on :25: acts `9b3e5cba`…`79cda5d2`, F-4.27a closed, 3.3/4.43/4.47 one mail each; mail pass 43 captures in `design/baseline/mail/`, 0 defects; Expect lines and coverage.md corrected `8d628798`; baseline missing 0.
 
 ## Related
 

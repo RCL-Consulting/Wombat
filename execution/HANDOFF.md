@@ -2,7 +2,7 @@
 
 Cap: 80 lines. The most recent session only; `harness.py trim` archives the rest into `log/`.
 
-## Session 2026-11-28 (Opus): T320 with flow 19 (T403) started; canvas made, the brief being restated
+## Session 2026-11-28 to 29 (Opus): T403, flow 19 (the emails), with T320, designed, built, replayed and synced; both done
 
 The operator asked "what is next?", then "do T320 together with flow 19".
 - **Filed T403** (flow 19, emails) and started it with T320; T320's mail is designed in flow 19's rounds and built in
@@ -50,27 +50,16 @@ The operator asked "what is next?", then "do T320 together with flow 19".
   Mail pass: 43 captures, 0 defects; states passes 1–2 pass; runbook corrected `8d628798` (verbatim 442/0, Web 5016).
   **Step 7 done**; app and sink stopped. For review: T153 cites the deleted `5.22-4` capture. Next: steps 8 and 9 on the
   operator's word. **Pushed** to `dba0d69d` ("yes", 11-29).
-- **Pushed** 2026-11-28 up to `cb44ed64` ("yes, push"); round 1 and its assessment since are not pushed. Ask first.
+- **Steps 8 and 9 done** ("proceed"): live v55 matched HEAD but for CRLF; re-synced (`7b29f746`, `89a91368`: an "Email"
+  group of six records, ten revised; no token, icon or CSS); review `resync-review.md` 0 must, 3 should, 8 nits, fixed
+  `5ad6d146`; published as **version 58** (1795951673-927c; files as 57). BRIEF § 11 "Flow 19", six lessons (`fbb926fc`).
+  **T403 and T320 done.**
+- **For review:** T153's dead `5.22-4` citation; B2's line; N11, the no-STAR ratification mail's "You can lodge an
+  appeal" against MyReview's Trainee-only lodge, for one who graduates first; `PasswordResetEmail` uncalled (T340's).
+- **Next:** flow 20 (the PDFs) on the operator's word, or a P2. Master ahead of origin since `9cf09770`: ask to push.
 
 ## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done
 
-The machine restarted at 22:31 on 11-11 while the session waited on F1; nothing was lost. The operator then said
-"F1 - accepted recommendation" and "proceed" (twice: the fix pass and replay; then steps 8 and 9).
-- **Design:** canvases "Wombat 18" https://claude.ai/artifact/FE7WSRNTmSp88bvS4dZRGV (rounds 1–2) and "Wombat 18 · Round 3"
-  https://claude.ai/artifact/CWTWqELyB63LfwvP7cgyJV; Q1–Q18, T1–T24, P1, F1 taken as recommended; no round 4.
-- **Built and squashed onto master `34b5077e`** (§ 0 with migration `20261111182215_T400_EmailOutcomes`, lanes A–C, the
-  sweep, lane W, two Sonnet reviews, one fix pass): suites 907/4560/1039/52/4952/542, 0 warnings.
-- **Step 7 done:** acts 1–6, A and both states passes on `wombat_scenario_t400`; four flow 18 faults fixed on master
-  (`4454e915`, `565b978a`, `a7d14b19`); flows 01–07's pointers re-synced (`1c06aa31`); baseline missing 0. T402 proposed.
-- **Steps 8 and 9 done:** the live system matched `edb4e5e2` but for CRLF; re-synced (`4e9862fb`, `66befdcc`: a
-  "Platform operations" group of seven records, StatusDot retired); review `design/flows/18-platform-operations/
-  resync-review.md` 0 must, 2 should, 7 nits, fixed but two (`24b6e812`, `65b72a7a`); published as **version 55**
-  (1794474962-9c47; 53 was the type's). BRIEF § 11 "Flow 18", six lessons (`782c145f`). **T400 done.**
-- **For review:** T402 (a failed registration's audit row stores Identity's code); not filed, in the system README's
-  flow 18 known gaps: Institutions' 200-character name over 7 lines at 1280, the audit log's
-  "TransitionActivityCommand" over two lines with failures, `audit-detail--subject` reachable only by a staged row
-  (keep the states row?); app.css's older gendered comments and DESIGN.md's "Her institution's record" heading.
-- **Next:** flow 19 (emails) on the operator's word, or a P2 (T320 the largest).
-- **Environment:** the replay app on :5180 (`wombat_scenario_t400`, master `1c06aa31`) left running; scratch DBs
-  `wombat_scenario_t400_{sweep,s10,s11,s20,s21,s22,s23,s515}` kept; dumps `recovery/scenario-t400-post-act{1..6,A}`.
-- **Pushed** 2026-11-12 (`bdfd07f6`), the operator's "yes, push".
+- Squash `34b5077e`; replay faults fixed `4454e915`, `565b978a`, `a7d14b19`; design system v55; BRIEF § 11 `782c145f`.
+- **For review (still open):** T402; the system README's flow 18 known gaps. Scratch DBs `wombat_scenario_t400_*` kept.
+  The full entry: T400's task file and this file at `9cf09770`.

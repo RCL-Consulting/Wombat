@@ -1,12 +1,13 @@
 ---
 id: T403
 title: Flow 19, Wombat's emails, has not been through the redesign loop
-status: in_progress
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-11-28
 started: 2026-11-28
+completed: 2026-11-29
 ---
 
 # T403 — Flow 19, Wombat's emails, has not been through the redesign loop
@@ -62,6 +63,14 @@ Run the loop as flow 18 ran it (T400; `design/flows/18-platform-operations/`; BR
   mail or log. States passes 1 (29 rows) and 2 (6 staged) pass, row wording corrected. Runbook `8d628798`: verbatim
   442/0, completeness 0, Web 5016. Scratch DBs `wombat_scenario_t403_{st1,st2,st3,s515}` kept; app and sink stopped.
   T153 cites the deleted `5.22-4` capture (for review). Next: steps 8 and 9.
+- **2026-11-29, steps 8 and 9** ("proceed"). Step 8 (one Opus, one Sonnet review): the live system (v55,
+  1795848284-11ba) matched HEAD in all 280 `project/` files but for CRLF; re-synced (`7b29f746`, `89a91368`: a new
+  "Email" group of six records, EmailShell, ActivityMoveEmails, CommitteeEmails, ReminderEmails, AccountEmails,
+  MsfEmails, their previews the captured mails; ReminderAction, MyReview, MyCommitteeReviews, NavMenu, MyDataRights,
+  FormerTraineeHome and four more revised; no token, icon or CSS changed). Review `resync-review.md`: 0 must, 3 should,
+  8 nits, fixed in `5ad6d146`. Published: files as version 57, the index alone as **version 58** (1795951673-927c).
+  Step 9: BRIEF § 11 "Flow 19", six lessons. For the operator: N11, the no-STAR ratification mail says "You can lodge
+  an appeal" while MyReview says only a registrar in training can, for a registrar who graduates before lodging.
 
 ## Verification
 
@@ -76,7 +85,9 @@ Run the loop as flow 18 ran it (T400; `design/flows/18-platform-operations/`; BR
 - [x] The mail-sending steps replay against a sink with no regression, and `design/baseline/mail/` is re-captured — the
   Actual lines. `9b3e5cba`…`79cda5d2` (one regression, 4.32, fixed `cc4e35f9`); 43 mail captures, 0 defects; states
   passes 1–2; runbook corrected `8d628798`; baseline missing 0.
-- [ ] The design system is re-synced and republished — its version number.
+- [x] The design system is re-synced and republished — its version number. **Version 58** (1795951673-927c; files
+  as 57): `7b29f746`, `89a91368`, review `resync-review.md` 0 must, 3 should, 8 nits, fixed but N6, N7 (disclosed), N11
+  (for the operator) in `5ad6d146`.
 
 ## Related
 
