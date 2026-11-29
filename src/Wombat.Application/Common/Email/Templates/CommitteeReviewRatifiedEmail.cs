@@ -51,7 +51,11 @@ public static class CommitteeReviewRatifiedEmail
         ArgumentNullException.ThrowIfNull(stars);
 
         var kind = CommitteeDecisionWording.ReviewInSentence(reviewType, isFormative);
-        var outcome = CommitteeDecisionWording.OutcomeLabel(category);
+        // In a sentence the category reads "Deferred": "Its outcome is Outcome Deferred" doubles the word (R3 Steps,
+        // 4.32; T403's replay). The pages keep the CPSA's "Outcome Deferred".
+        var outcome = category == CommitteeDecisionCategory.OutcomeDeferred
+            ? "Deferred"
+            : CommitteeDecisionWording.OutcomeLabel(category);
         var ordered = stars.OrderBy(star => star.EpaCode, StringComparer.Ordinal).ToArray();
         var issued = ordered.Length == 0 ? "no STAR" : EmailWords.Count(ordered.Length, "STAR", "STARs");
 

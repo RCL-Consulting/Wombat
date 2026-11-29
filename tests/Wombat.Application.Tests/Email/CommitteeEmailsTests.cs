@@ -112,6 +112,16 @@ public sealed class CommitteeEmailsTests
     }
 
     [Fact]
+    public void ADeferredOutcome_ReadsDeferred_NotOutcomeDeferred()
+    {
+        var mail = Ratified(CommitteeReviewType.AnnualProgression, CommitteeDecisionCategory.OutcomeDeferred, []);
+
+        mail.TextBody.Should().Contain("Its outcome is Deferred, and it issued no STAR.");
+        MailAssert.Preheader(mail.HtmlBody).Should().Be("Deferred. You can lodge an appeal on its page.");
+        mail.TextBody.Should().NotContain("Outcome Deferred");
+    }
+
+    [Fact]
     public void WithNoNameOnRecord_TheChairIsNamedByTheSeat()
     {
         var mail = CommitteeReviewRatifiedEmail.Build(
