@@ -52,14 +52,30 @@ Run the loop as flow 18 ran it (T400; `design/flows/18-platform-operations/`; BR
 8. **Re-sync the design system** (an email family) and republish.
 9. **Lessons** into BRIEF § 11, only what is new.
 
+- **2026-11-29, build fixed and squashed.** B1, B2 taken as recommended ("yes"). Fix pass `636f69c0`; banner
+  `d6834b02`; **squashed onto master `921a8c6c`** (932/4911/1086/52/5016/547, 0 warnings). Pushed to `1b7f78b9` ("push").
+- **2026-11-29, step 7 done** ("proceed"). `replay-brief.md` `ec594f32`; R1–R3 taken as recommended ("yes"). Fresh
+  `wombat_scenario_t403`, app :5186 `smtp=keep`, a Node sink on :25 (scratchpad `g403\`). Acts (one Opus each): 1 28/31,
+  2 41/44, 3 58/60, 4 48/50, 5 24/29, 6 42/42, A 71/76; 99 mails (+1 3.10, +1 A.2.8, both correct; +2 Demo digests).
+  One regression, 4.32's "Outcome Deferred", fixed `cc4e35f9`; F-4.27a (T320) closed; known T365, T370, T382, T404,
+  T286. Mail pass: 43 captures (27 sink, 16 rendered), 0 defects, every token in its own mail only, 73 free texts in no
+  mail or log. States passes 1 (29 rows) and 2 (6 staged) pass, row wording corrected. Runbook `8d628798`: verbatim
+  442/0, completeness 0, Web 5016. Scratch DBs `wombat_scenario_t403_{st1,st2,st3,s515}` kept; app and sink stopped.
+  T153 cites the deleted `5.22-4` capture (for review). Next: steps 8 and 9.
+
 ## Verification
 
-- [ ] The brief is restated, and `check_flow_completeness.py` exits 0 — its commit.
-- [ ] The canvas is created, with `tokens.css` and the mark copied in before round 1 — its link.
-- [ ] A chosen design with its states, reviewed, and the decisions recorded — `design/flows/19-emails/`.
-- [ ] Built with T320, all six suites green — the squash commit and counts.
-- [ ] The mail-sending steps replay against a sink with no regression, and `design/baseline/mail/` is re-captured — the
-  Actual lines.
+- [x] The brief is restated, and `check_flow_completeness.py` exits 0 — its commit. `34d22463`; exit 0 again after the
+  replay (`8d628798`).
+- [x] The canvas is created, with `tokens.css` and the mark copied in before round 1 — its link.
+  https://claude.ai/artifact/QaSXYw3YpDBnJSvFn1XRub (round 3: https://claude.ai/artifact/WhfADqi49cHd1r4xSUfBQb).
+- [x] A chosen design with its states, reviewed, and the decisions recorded — `design/flows/19-emails/`. Rounds 1–3,
+  `round-2-review.md`, `round-3-check.md`; Q1–Q20, T1–T19, P1, P2, B1, B2, R1–R3; D58 (EPA-PROGRAMME § 3).
+- [x] Built with T320, all six suites green — the squash commit and counts. `921a8c6c`: 932/4911/1086/52/5016/547, 0
+  warnings; replay fix `cc4e35f9` (Application 4912).
+- [x] The mail-sending steps replay against a sink with no regression, and `design/baseline/mail/` is re-captured — the
+  Actual lines. `9b3e5cba`…`79cda5d2` (one regression, 4.32, fixed `cc4e35f9`); 43 mail captures, 0 defects; states
+  passes 1–2; runbook corrected `8d628798`; baseline missing 0.
 - [ ] The design system is re-synced and republished — its version number.
 
 ## Related
