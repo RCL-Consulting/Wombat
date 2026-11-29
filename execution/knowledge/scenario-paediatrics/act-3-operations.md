@@ -319,6 +319,8 @@ Expect: Changing the date drops the last refusal's mark at once (T263), and the 
   succeeds: "Submitted. It is now Requested. It is in Fatima Khumalo's Activity inbox." The status card adds "Filed 20
   days after the encounter: recorded as late.", About's Filed reads "`D`, 20 days after the encounter (late)", and in
   the history the Submit row's time carries "Filed 20 days after the encounter" (D15, T160).
+  khumalo@kgk.wombat.local is emailed "Sipho Ndlovu asks you: Mini-CEX (Paediatrics) · PAED-002" (R3-A01's shape, D58),
+  "Your moves on it: Complete or Decline.", Date observed `D−20`, linking the activity; Dr Ndlovu is not.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Typing 2026-11-09 dropped the mark at once (aria-invalid gone)
   and warned "This encounter was 20 days ago. It can still be filed, but a filing more than 14 days after the encounter
   is recorded as late."; the line above the actions added "Filed today, 20 days after the encounter: it will be
@@ -1145,9 +1147,10 @@ Do: Open the campaign.
 Expect: The page reads "Campaign opened; links are being sent.", focused. The status card reads Open and "0 of 9
   invitees have responded." Its note names `D+14` as the respondents' last day, says the campaign closes by itself once
   that day has passed, and that Close campaign on its report closes it sooner. Under "Invitees by respondent group" the
-  invitees are now counted only, with a Responded column reading 0, and no address is listed (T217, T247). Beside it,
-  the Links part reads "9 links are still being sent. Reload this page to see whether they were delivered." The
-  actions are View report and Withdraw campaign…. Each of the nine respondents is emailed "Feedback request: Lerato
+  invitees are now counted only, with a Responded column reading 0, and no address is listed (T217, T247). On an SMTP
+  server (the sink) every link is reported sent within the second, so no Links part is drawn; while links are still
+  unsent (the log sender, which never reports a send), the Links part reads "9 links are still being sent. Reload this
+  page to see whether they were delivered." The actions are View report and Withdraw campaign…. Each of the nine respondents is emailed "Feedback request: Lerato
   Molefe (Default MSF, `D` to `D+14`)" (R3-M01), headed "Give feedback on Lerato Molefe": "Pieter Smit at Kgosi Kgari
   Teaching Hospital asks for your multi-source feedback on Lerato Molefe, a trainee you have worked with.", "The link
   below is yours alone and takes one response. The last day to respond is `D+14`.", Questionnaire Default MSF, Feedback
@@ -1284,7 +1287,8 @@ Expect: The status card reads "8 of 9 invitees have responded." The counts read 
   part, a warning reads "1 link was not delivered. Resend sends each of these respondents a new link; this page never
   says who they are.", with the "Resend 1 link" button inside it, and "A link nothing was heard of for an hour counts as
   not delivered." under it. After the resend, the Links part reads "1 new link is being sent.", focused, and "1 link is
-  still being sent. Reload this page to see whether it was delivered.", and the warning is gone.
+  still being sent. Reload this page to see whether it was delivered.", and the warning is gone. On an SMTP server a
+  reload seconds later draws no Links part at all, the new link reported sent (the log sender's stays "being sent").
   lindiwe.khoza@kgk.wombat.local, the only link not answered, is emailed "New feedback link: Lerato Molefe (Default
   MSF), due by `D+14`" (R3-M03), with "This is a new link to the same request. Use this one: an earlier link may no
   longer work." and the new `/msf/respond` link.

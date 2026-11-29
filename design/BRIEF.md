@@ -594,7 +594,7 @@ every pair passing):
 
 | # | Missing | Source | What the design must decide |
 |---|---|---|---|
-| B1 | **The graduate's home.** Today she lands on "No role assigned". | T311 (P2); `states/home--no-role.png`, `act-5/5.22-2-molefe-authorisations-denied.png` | A former-trainee dashboard: "You completed your programme on …", with My progress, My authorisations and Export portfolio. Her nav, and which pages admit her (F13). |
+| B1 | **The graduate's home.** Today she lands on "No role assigned". | T311 (P2); `states/home--no-role.png`, `act-5/5.22-8-molefe-authorisations-former-trainee.png` (since T403; the refusal first cited here no longer occurs) | A former-trainee dashboard: "You completed your programme on …", with My progress, My authorisations and Export portfolio. Her nav, and which pages admit her (F13). |
 | B2 | **Staff portfolio export.** It is reached only by typing `/portfolio/export/{userId}` and never names the trainee. | T314; `states/export-portfolio--staff.png` | A header naming the trainee, and links from the review page and the trainee profile page (F13). |
 | B3 | **Applying an approved correction.** No page does it. | T316 (P2); `states/data-rights-request--approved.png` | Who rectifies, then a Correction card on the request (F14). |
 | B4 | **Training year** beyond My progress. | T306; `act-2/2.29-3-four-admitted.png` | A column on Active profiles, a line on the admit form, and the trainee's targets card (F05, F11). |

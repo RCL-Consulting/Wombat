@@ -710,11 +710,12 @@ Expect: The menu item is lit and the tab reads "My data rights · Wombat"; under
     Teaching Hospital read it and approve or reject it with a note, and you are emailed when it is decided. While it
     waits you can withdraw it under Your requests."; Submit request.
   - Reminder emails: its intro ("… You can stop its regular reminders."), one checkbox, "Stop the regular reminder
-    emails", clear, and Save. Its help names the three reminders it stops (the weekly coordinator digest, the reminder
-    of drafts left untouched for 14 days, and the reminder of activities that have waited more than 5 days) and says
-    that email about one particular thing is still sent, "such as an invitation to give feedback, a coordinator's
-    reminder about one activity, or a notice that an entrustment decision is about to expire or has expired" (T240;
-    Q27, F7).
+    emails", clear, and Save. Its help names only mail that is sent (T240; T403, P1): "Stops three regular reminders:
+    the weekly coordinator digest, the reminder of drafts left untouched for 14 days, and the reminder of requests that
+    have waited more than 5 days for you to assess. Email about one particular thing is still sent: an invitation, an
+    admission, a request that names you, a move on an activity of yours, a coordinator's reminder, a committee's
+    ratification or an appeal, a STAR revoked, about to expire or expired, a feedback request or report, a data rights
+    decision, and the end of your programme."
   There is no optional-processing box (T318, Q6).
 
 Step A.1.2 — Dr Dlamini requests an export of her data (appendix-cross-cutting.md)

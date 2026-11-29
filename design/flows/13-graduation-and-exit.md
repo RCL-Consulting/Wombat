@@ -402,7 +402,7 @@ ASK:
     action named for its row, focus after every action and confirmation, refusals tied to their fields
     (aria-describedby), targets ≥ 24 px (44 at 390), Verify usable with no script.
 
-ATTACHED: act-5/5.21-1-molefe-home-graduate.png, act-5/5.22-2-molefe-authorisations-denied.png,
+ATTACHED: act-5/5.21-1-molefe-home-graduate.png, act-5/5.22-8-molefe-authorisations-former-trainee.png,
   act-5/5.10-1-mbatha-staff-export.png, act-5/5.13-1-verifier-genuine-verified.png,
   act-5/5.13-2-verifier-uppercase-hash.png, act-5/5.16-1-mbatha-complete-dialog-future-day.png,
   act-5/5.16-2-mbatha-future-day-refused.png, act-5/5.17-1-mbatha-marked-complete.png,
@@ -493,8 +493,8 @@ frame: use the step capture where there is one, and the old one for its body onl
 | `/portfolio/progress` | After the rebuild (T312's evidence) | `act-6/6.40-1-molefe-progress.png`, `act-6/6.41-1-duplessis-progress.png` | Steps 6.40, 6.41 |
 | `/activities/mine` | Credited None after leaving | `act-5/5.28-3-duplessis-my-activities-none.png` (`states/my-activities--credited-none.png`) | Step 5.28 |
 | `/activities/{ActivityId:int}` | Counted towards nothing | `act-5/5.28-4-duplessis-activity-credits-nothing.png` (`states/activity-view--after-programme-end.png`) | Step 5.28 |
-| `/access-denied` | My authorisations refused | `act-5/5.22-2-molefe-authorisations-denied.png` | Step 5.22 |
-| `/access-denied` | My committee reviews, MSF reports, New activity refused | `act-5/5.22-1-molefe-my-reviews-denied.png`, `act-5/5.22-3-molefe-msf-reports-denied.png`, `act-5/5.22-5-molefe-new-activity-denied.png` | Step 5.22 |
+| `/portfolio/authorisations` | My authorisations, once refused (since T403 admitted; the refusal's capture is gone) | `act-5/5.22-8-molefe-authorisations-former-trainee.png` | Step 5.22 |
+| `/access-denied` | MSF reports, New activity refused; My committee reviews, once refused, admitted since T403 | `act-5/5.22-3-molefe-msf-reports-denied.png`, `act-5/5.22-5-molefe-new-activity-denied.png`; `act-5/5.22-6-molefe-my-reviews-former-trainee.png` | Step 5.22 |
 | `/committee/reviews/new` | Current trainees only (flow 08's) | `act-5/5.29-1-smit-current-trainees-only.png` (`states/reviews-schedule--current-only.png`) | Step 5.29 |
 
 Not captured, so describe them in words (`states.md`; `coverage.md` § Flows and states not played):
@@ -527,7 +527,7 @@ artefact of the capture.
 
 **Key screenshots (attach these first, with § 1):**
 1. `act-5/5.21-1-molefe-home-graduate.png`: the former trainee's one card, no end named, one link
-2. `act-5/5.22-2-molefe-authorisations-denied.png`: her STAR certificates refused
+2. `act-5/5.22-8-molefe-authorisations-former-trainee.png`: her STAR certificates, refused when this flow was briefed, open to her since (T403)
 3. `act-5/5.10-1-mbatha-staff-export.png`: the staff export by address, naming nobody, nothing lit
 4. `act-5/5.13-1-verifier-genuine-verified.png`: Verify's answer, UTC, ids, an <h3> card
 5. `act-5/5.13-2-verifier-uppercase-hash.png`: the genuine hash in upper case, "No matching export found"
@@ -540,7 +540,7 @@ artefact of the capture.
 12. `act-A/A.7.4-1-home-390.png`: the former trainee's Home at 390
 
 **Home and the menu:** `act-5/5.28-1-duplessis-home-ended.png`, `act-A/A.7.4-2-menu-open-390.png`,
-`act-5/5.22-1-molefe-my-reviews-denied.png`, `act-5/5.22-3-molefe-msf-reports-denied.png`,
+`act-5/5.22-6-molefe-my-reviews-former-trainee.png` (refused when briefed; admitted since T403), `act-5/5.22-3-molefe-msf-reports-denied.png`,
 `act-5/5.22-5-molefe-new-activity-denied.png`.
 
 **Export:** `act-5/5.9-1-molefe-exported.png`, `act-5/5.12-1-smit-reproduces-export.png`,
@@ -571,7 +571,7 @@ capture; A.4.6's other captures keep their old names but show the former trainee
 `--deactivated`; `pending-trainees-list--closed`; `user-detail--no-roles`; `my-progress--exit-met`, `--completed`,
 `--withdrawn`, `--narrow-former`; `my-activities--credited-none`; `activity-view--after-programme-end`;
 `reviews-schedule--current-only`); the PDF and email captures (`act-5/5.11-*`, `act-5/5.18-1…`: flows 20 and 19's);
-the other flows' step captures (`act-5/5.10-0…`, `-0b…`, `act-5/5.17-4…`, `-5…`, `act-5/5.19-1…`, `act-5/5.22-4…`,
+the other flows' step captures (`act-5/5.10-0…`, `-0b…`, `act-5/5.17-4…`, `-5…`, `act-5/5.19-1…`,
 `act-5/5.24-*`, `act-5/5.25-*`, `act-5/5.26-*`, `act-5/5.29-1…`, `act-A/A.7.12-1…`, `-2…`).
 
 ## 5. Known problems this design must solve
@@ -582,7 +582,7 @@ neither.
 
 | Task | What it means for the design | Evidence |
 |---|---|---|
-| **T311** (P2, queued; its Home, menu, My authorisations and email items) | **Closed in the build (T379), its Home, menu, My authorisations and email items:** Home's no-role branch draws FormerTraineeRecordCard under DashboardFrame, "Your training record" naming the end and its day, then My progress, My authorisations ("Your 15 STARs in force, …", plain text with none issued, F6), My activities and Export portfolio (5.21, 5.28, A.1.6, A.4.6, A.7.4); a former trainee's personal links are My progress, Export portfolio and My data rights (Q2); My authorisations is `TraineeOrFormerTrainee` (Q3, 5.22) and the EPA page offers Open My authorisations to a record holder; the email drops the ratification sentence and links My progress (Q12, 5.18). **Home:** the no-role branch draws "Your training record" for a holder of the claim (`W/Home.razor:57–79`), naming no end and linking only My progress (observed 5.21, 5.28, A.7.4, A.1.6, A.4.6); T311's root cause about a withdrawn registrar keeping Trainee is void since D54. `TraineeHomeWords.Ended` already words the ended line. **Menu:** the personal links are My progress and My data rights (`Nav/NavItems.cs:212–214`); Export portfolio is a Trainee item only (`:180`), though the page admits her (`P/ExportPortfolio.razor:3`, observed 5.23). **My authorisations** is `Roles = "Trainee"` (`P/MyAuthorisations.razor:2`; observed 5.22), though its queries admit her as herself; the EPA page hides "Open My authorisations" from her (`P/EpaProgress.razor:146`, `:298`; DESIGN.md:3652). **The email** (`src/Wombat.Application/Common/Email/Templates/GraduationEmail.cs:15`, `:24`) claims a ratification Mark complete never checks (observed 5.18; flow 19's output). | `act-5/5.21-1…`, `act-5/5.22-2…`, `act-A/A.7.4-1…` |
+| **T311** (P2, queued; its Home, menu, My authorisations and email items) | **Closed in the build (T379), its Home, menu, My authorisations and email items:** Home's no-role branch draws FormerTraineeRecordCard under DashboardFrame, "Your training record" naming the end and its day, then My progress, My authorisations ("Your 15 STARs in force, …", plain text with none issued, F6), My activities and Export portfolio (5.21, 5.28, A.1.6, A.4.6, A.7.4); a former trainee's personal links are My progress, Export portfolio and My data rights (Q2); My authorisations is `TraineeOrFormerTrainee` (Q3, 5.22) and the EPA page offers Open My authorisations to a record holder; the email drops the ratification sentence and links My progress (Q12, 5.18). **Home:** the no-role branch draws "Your training record" for a holder of the claim (`W/Home.razor:57–79`), naming no end and linking only My progress (observed 5.21, 5.28, A.7.4, A.1.6, A.4.6); T311's root cause about a withdrawn registrar keeping Trainee is void since D54. `TraineeHomeWords.Ended` already words the ended line. **Menu:** the personal links are My progress and My data rights (`Nav/NavItems.cs:212–214`); Export portfolio is a Trainee item only (`:180`), though the page admits her (`P/ExportPortfolio.razor:3`, observed 5.23). **My authorisations** is `Roles = "Trainee"` (`P/MyAuthorisations.razor:2`; observed 5.22), though its queries admit her as herself; the EPA page hides "Open My authorisations" from her (`P/EpaProgress.razor:146`, `:298`; DESIGN.md:3652). **The email** (`src/Wombat.Application/Common/Email/Templates/GraduationEmail.cs:15`, `:24`) claims a ratification Mark complete never checks (observed 5.18; flow 19's output). | `act-5/5.21-1…`, `act-5/5.22-8…` (the refusal's capture is gone since T403), `act-A/A.7.4-1…` |
 | **T314** (P3, queued) | **Closed in the build (T379):** the staff export is its own page, ExportTraineePortfolio, reached from "Export ‹name›'s portfolio" in the header of the trainee profile, the committee review and the registrar's programme page where `MayExport` (F1, 5.10, 5.12); its h1, subtitle, trail (M4), hints and result name the registrar; every refusal, an unknown id and an erased person read "Portfolio unavailable" before any form (Q19). A fixed header (`P/ExportPortfolio.razor:10`); the staff route resolves no name (`:62–69`); a refusal only after the press, under a drawn form (`:101–104`; observed old frame, `export-portfolio--refused`); no page links `/portfolio/export/{id}` (observed 5.10, 5.12); nothing lit, trail Home › Export portfolio (observed 5.10). The command's one refusal (`A/Reporting/ExportPortfolio.cs:35`) stays. | `act-5/5.10-1…`, `states/export-portfolio--refused.png` |
 | **T313** (P2, queued) and **T287**'s verify item (P3, queued) | **Closed in the build (T379):** the query drops whitespace and case (5.13's upper case verifies) and refuses what cannot be a hash under the field from a typed reason (S10, R3-V06); `portfolio-export-cleanup` and its rows are retired by migration (A.2.1, A.2.9: eight jobs); the field's help replaces the footer placeholder (T287's verify item). An exact, case-sensitive match with no order (`A/Reporting/VerifyExport.cs:26–30`; observed 5.13: upper case "No matching export found"); the page sends `Hash.Trim()` as typed (`P/VerifyExport.razor:103`); no format check, so a 12-digit prefix reads "No matching export found"; the 90-day cleanup deletes the records (`src/Wombat.Infrastructure/Scheduling/Jobs/PortfolioExportCleanupJob.cs:27–39`; code, A.2.9's job list); the placeholder "Enter the hash from the PDF footer" (`P/VerifyExport.razor:27`; observed 5.13) for a PDF that prints none (it cannot: the hash is of the whole file). Removing the job changes A.1/A.2's job lists (flow 18's steps A.2.1, A.2.9). | `act-5/5.13-1…`, `-2…` |
 | **T312** (P2, queued; lands first, Q10) | **Closed before the build (T312, 2026-10-27):** an ended record reads the list its programme ended with; 6.21, 6.40 and 6.41 are rewritten for it, and the build left them unchanged but for the record line (5.20). An ended record reads the live catalogue: a pause drops PAED-012 from her completed record and her standing (observed 6.21: 14 of 14); KGK-001 added after she graduated appears with a shortfall in each closed year and "1 with no decision" (observed 6.40, 6.41); the PDF reads the same. A data rule across the progress readers, the standing and the PDF, not a screen: the design draws its outcome. | `act-6/6.21-1…`, `act-6/6.40-1…` |

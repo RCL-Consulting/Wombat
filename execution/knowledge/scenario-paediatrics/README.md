@@ -52,7 +52,9 @@ Rewritten 2026-09-26 (T293) from the single file that T091 and T159 had re-basel
   "is emailed" is checked, each mail by its reader, subject and link. Without `smtp=keep`, `start` sets
   `Email:SmtpHost` to empty, the log sender, which writes each email's body to the log (`.scenario-app/<db>.log`, with
   the subject and the text and no address, T282). The log sender is also what lets an invitation read "Not delivered"
-  and be resent (Step 2.26); an SMTP server that accepts the mail never gets there.
+  and be resent unaided; an SMTP server that accepts the mail never gets there, so under the sink Step 2.26 stands in
+  for a lost mail by clearing the invitation's `SentOn` (T403, R1), as Step 3.43 does for an MSF link. Under an SMTP
+  server a row's Delivery reads "Sent" within seconds; the log sender's reads "Being sent" for an hour.
 - **Downloads.** The browser a replay drives may be the operator's own, where a download manager can take over a
   download before it reaches the browser, so a missing file proves nothing. Check a download from inside the page
   instead: `fetch` its link with the page's cookies and read the status, the `Content-Type`, the

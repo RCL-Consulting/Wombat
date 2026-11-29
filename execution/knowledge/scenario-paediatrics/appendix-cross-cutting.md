@@ -65,11 +65,12 @@ Expect: The menu item is lit and the tab reads "My data rights · Wombat"; under
     Teaching Hospital read it and approve or reject it with a note, and you are emailed when it is decided. While it
     waits you can withdraw it under Your requests."; Submit request.
   - Reminder emails: its intro ("… You can stop its regular reminders."), one checkbox, "Stop the regular reminder
-    emails", clear, and Save. Its help names the three reminders it stops (the weekly coordinator digest, the reminder
-    of drafts left untouched for 14 days, and the reminder of activities that have waited more than 5 days) and says
-    that email about one particular thing is still sent, "such as an invitation to give feedback, a coordinator's
-    reminder about one activity, or a notice that an entrustment decision is about to expire or has expired" (T240;
-    Q27, F7).
+    emails", clear, and Save. Its help names only mail that is sent (T240; T403, P1): "Stops three regular reminders:
+    the weekly coordinator digest, the reminder of drafts left untouched for 14 days, and the reminder of requests that
+    have waited more than 5 days for you to assess. Email about one particular thing is still sent: an invitation, an
+    admission, a request that names you, a move on an activity of yours, a coordinator's reminder, a committee's
+    ratification or an appeal, a STAR revoked, about to expire or expired, a feedback request or report, a data rights
+    decision, and the end of your programme."
   There is no optional-processing box (T318, Q6).
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): D = 2026-11-29 (SAST; the appendix started 08:43). The menu
   reads "Acting as Trainee": Home, Log an activity, My activities, MSF reports, My committee reviews, Export portfolio,
@@ -672,8 +673,9 @@ Expect: smit@kgk.wombat.local is emailed "Weekly digest: Kgosi Kgari Teaching Ho
   - under "Committee reviews from `D` to `D+7`", any committee review scheduled in the coming week.
   Its footer reads "You get this digest on Mondays at 10:00 SAST because you are a Coordinator at Kgosi Kgari Teaching
   Hospital." and the opt-out sentence linking My data rights.
-Note: A second log line accounts for the earlier run's mail. On dev, where no mail worker reports, it counts that mail
-  as "not reported before the job ran again" (T283).
+Note: A second log line accounts for the earlier run's mail. On an SMTP server (the sink), which reported A.2.4's run's
+  mail sent, it reads "mail of the run started ‹time›: sent 1, not delivered 0."; with the log sender, where nothing
+  reports a send, it counts that mail as "not reported before the job ran again" (T283).
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): "Ran weekly-coordinator-digest: Succeeded at 2026-11-29 08:54
   SAST." above the list, focused. The log: "WeeklyCoordinatorDigestJob mail of the run started 2026-11-29 06:54:34Z:
   sent 1, not delivered 0." (the sink reported the earlier mail sent; the Note's "not reported before the job ran
@@ -733,9 +735,13 @@ Expect: mahlangu@kgk.wombat.local is emailed "1 draft waits for you to submit or
   longer need it." and Open My activities (K11: cancel, never discard). khumalo@kgk.wombat.local is emailed "1 request
   waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu" (R3-N01), beginning "Hi Fatima,": "This request names
   you and has waited more than 5 days:", the item "Mini-CEX (Paediatrics) · ‹EPA› · `D−2`" linked to it, "from Nomsa
-  Mahlangu, waiting 6 days", and Open your Activity inbox. Each carries the opt-out sentence linking My data rights. ‹EPA› is the code of Step A.2.7's chosen EPA, which
-  neither step fixes; the subjects name none. Each job logs one line counting whom it reminded and whom it skipped, and why (T151, T240), ending " Sends failed
-  0." (T274).
+  Mahlangu, waiting 6 days", and Open your Activity inbox. patel@kgk.wombat.local is emailed the same shape, "1
+  request waits for you: Portfolio and Logbook Review (Paediatrics) from Pieter du Plessis", beginning "Hi Mohammed,",
+  the item "Portfolio and Logbook Review (Paediatrics) · PAED-015 · ‹its date›" linked to it, "from Pieter du Plessis,
+  waiting ‹n› days": Dr du Plessis's request still waits (Step A.5.10), so it is due. Each carries the opt-out
+  sentence linking My data rights. ‹EPA› is the code of Step A.2.7's chosen EPA, which neither step fixes; the
+  subjects name none. Each job logs one line counting whom it reminded and whom it skipped, and why (T151, T240),
+  ending " Sends failed 0." (T274); assessor-pending-nudge's counts "assessors nudged 2 (activities 2)".
 Note: This is a stand-in for elapsed time, since both jobs read the real clock. Run
   `UPDATE "Activities" SET "UpdatedOn" = "UpdatedOn" - interval '15 days' WHERE "Id" = <the draft>;` and the same with
   `interval '6 days'` for the request. Both ids are in the activities' addresses.
@@ -1385,8 +1391,9 @@ Role: Administrator — devadmin
 Route: /
 Do: Read Home's System health and Accounts cards.
 Expect: System health's three lines, in this order, each its state as a word on a badge, with no coloured dot and no
-  task id (T400, R3-H01): Database reads OK, "The database answers."; Mail reads Not configured, "Mail is written to
-  the log, not sent."; Scheduled jobs reads OK, "All 8 jobs last succeeded." (A.2.4 ran the weekly digest, the last
+  task id (T400, R3-H01): Database reads OK, "The database answers."; Mail reads OK, "Mail is sent. Last sent
+  ‹YYYY-MM-DD hh:mm› SAST; none waiting; none dropped in the last 24 hours." on an SMTP server (the sink; with the log
+  sender, Not configured, "Mail is written to the log, not sent."); Scheduled jobs reads OK, "All 8 jobs last succeeded." (A.2.4 ran the weekly digest, the last
   never run). Accounts reads 24, every account but an erased one: Step 1.11's 11 and the fourteen people Act 2
   registered, 25, less Dr Ndlovu's, erased in A.1.12. Under it, "Every account Wombat holds but an erased one." and
   "None is locked.". Scheduled jobs and Users are buttons in the cards' footers.

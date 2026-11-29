@@ -426,7 +426,7 @@ describes the product as it is today, after flow 03 (re-synced 2026-09-30). `D` 
 (`act-3-operations.md` § The clock in this act).
 
 ```text
-Step 2.36 — Dr Patel and Dr Khumalo, assessors (act-2-onboarding.md:1008)
+Step 2.36 — Dr Patel and Dr Khumalo, assessors (act-2-onboarding.md:1048)
 Role: Assessor — Dr Mohammed Patel and Dr Fatima Khumalo
 Route: /account/login → /
 Do: Each signs in and reads the dashboard and nav.
@@ -435,7 +435,7 @@ Expect: Each sees "Assessor · Semester N, YYYY" on Home, and the empty Assessor
   yet." (T350). The sidebar reads "Acting as Assessor" with no switch, over Home and Activity inbox, then My data
   rights.
 
-Step 3.4 — An assessor who was not named cannot open the request (act-3-operations.md:164)
+Step 3.4 — An assessor who was not named cannot open the request (act-3-operations.md:169)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: Look for Dr Dlamini's Mini-CEX in the inbox, then open its address directly, using the id from Step 3.1.
@@ -445,7 +445,7 @@ Expect: The inbox's subtitle reads "What waits for you to rate, review or discus
   not exist, or you cannot open it.", with Go to Activity inbox, the list his acting role opens activities from (T350).
   It reads exactly so for an id that does not exist, so walking ids discloses nothing (T101, C7).
 
-Step 3.5 — Dr Naidoo rates the Mini-CEX and completes it (act-3-operations.md:179)
+Step 3.5 — Dr Naidoo rates the Mini-CEX and completes it (act-3-operations.md:184)
 Role: Assessor — Dr David Naidoo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int}
 Do: Choose Switch to Assessor in the sidebar, then open Activity inbox from the menu and Dr Dlamini's Mini-CEX in it.
@@ -469,7 +469,7 @@ Expect: The inbox's row is its own link, "Mini-CEX (Paediatrics) · PAED-001 · 
   observed, and Open the Mini-CEX (Paediatrics), linking `/activities/1`; "You got this email because David Naidoo
   moved an activity of yours." It lists no move: Completed has none (T320, D58).
 
-Step 3.11 — Dr Khumalo declines the request, with a reason (act-3-operations.md:321)
+Step 3.11 — Dr Khumalo declines the request, with a reason (act-3-operations.md:339)
 Role: Assessor — Dr Fatima Khumalo
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: Open Dr Ndlovu's Mini-CEX. Press Decline and send it with the reason left empty. Then send it with the reason "I was
@@ -489,7 +489,7 @@ Expect: The status card reads "Your move. Sipho Ndlovu asked you on …". Declin
   Declined." and "Fatima Khumalo left a note: read it on its page.", linking the activity; it carries no word of the
   note (T101, D58). The empty decline, refused, mails nobody.
 
-Step 3.13 — Dr Botha completes Dr Ndlovu's Mini-CEX (act-3-operations.md:392)
+Step 3.13 — Dr Botha completes Dr Ndlovu's Mini-CEX (act-3-operations.md:417)
 Role: Assessor — Dr Sarah Botha
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Choose Switch to Assessor in the sidebar, then open Activity inbox from the menu and Dr Ndlovu's re-filed Mini-CEX
@@ -502,7 +502,7 @@ Expect: The inbox lists the re-filed Mini-CEX alone under Waiting for you. Dr Bo
   lands on Home with its one-time info alert, "You are now acting as Assessor." and then "You are now acting as
   Committee member." (Step 2.34), and the sidebar ends reading "Acting as Committee member".
 
-Step 3.15 — Dr Botha returns the reflection for more detail (act-3-operations.md:441)
+Step 3.15 — Dr Botha returns the reflection for more detail (act-3-operations.md:471)
 Role: Assessor — Dr Sarah Botha
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Choose Switch to Assessor in the sidebar, then open Dr Ndlovu's reflection from Activity inbox. Return it with the
@@ -521,7 +521,7 @@ Expect: The inbox lists the reflection under Waiting for you, badged Awaiting di
   "Sarah Botha left a note: read it on its page." and "Your moves on it: Submit or Cancel.", Date of the case or
   incident `D−20`, linking the reflection; no word of the note (T101, D58).
 
-Step 3.17 — Dr Botha records the discussion (act-3-operations.md:500)
+Step 3.17 — Dr Botha records the discussion (act-3-operations.md:536)
 Role: Assessor — Dr Sarah Botha
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Choose Switch to Assessor in the sidebar, then open the re-submitted reflection from Activity inbox, write the
@@ -532,7 +532,7 @@ Expect: The result reads "Discussed. Nothing else waits for you.", with Go to Ho
   progress does not change. ndlovu@kgk.wombat.local is emailed "Your Reflective Exercise (Paediatrics) · PAED-001 moved
   to Discussed" (R3-A02's shape), "Sarah Botha chose Record discussion on …", with no move listed (T320, D58).
 
-Step 3.24 — Dr Patel completes Dr Mahlangu's DOPS (act-3-operations.md:631)
+Step 3.24 — Dr Patel completes Dr Mahlangu's DOPS (act-3-operations.md:678)
 Role: Assessor — Dr Mohammed Patel
 Route: / → /activities/inbox → /activities/{ActivityId:int}
 Do: From the dashboard, open the inbox, then the DOPS. Rate it 3a with feedback, and complete it.
@@ -548,7 +548,7 @@ Expect: Home (Assessor view): "Waiting for you" is badged "2 waiting", with the 
   emailed "Your DOPS (Paediatrics) · PAED-002 moved to Completed" (R3-A02's shape), "Mohammed Patel chose Complete on
   …", linking the DOPS (T320, D58).
 
-Step 3.26 — The consultants complete Dr Molefe's six (act-3-operations.md:687)
+Step 3.26 — The consultants complete Dr Molefe's six (act-3-operations.md:742)
 Role: Assessor — Dr Thandi Zulu, Dr David Naidoo, Dr Mohammed Patel, Dr Sarah Botha and Dr Fatima Khumalo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Each consultant opens their own requests from Activity inbox and completes them with feedback, rating:
@@ -573,7 +573,7 @@ Expect: Each inbox's Waiting for you holds only that assessor's own requests. Ea
   (Paediatrics) · PAED-012 moved to Completed" (Dr Botha) and "Your Case-Based Discussion (Paediatrics) · PAED-012
   moved to Completed" (Dr Khumalo).
 
-Step 3.28 — The consultants complete Dr Dlamini's three (act-3-operations.md:741)
+Step 3.28 — The consultants complete Dr Dlamini's three (act-3-operations.md:804)
 Role: Assessor — Dr Thandi Zulu, Dr Sarah Botha and Dr Fatima Khumalo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Each completes their own from Activity inbox with feedback, rating: Dr Zulu 3b on the CBD, Dr Botha 4 on the CCA,
@@ -588,7 +588,7 @@ Expect: Each rates on the rung picker. Dr Khumalo, who also holds Dr du Plessis'
   (Paediatrics) · PAED-001 moved to Completed" (Dr Botha) and "Your Mini-CEX (Paediatrics) · PAED-004 moved to
   Completed" (Dr Khumalo).
 
-Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX (act-3-operations.md:903)
+Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX (act-3-operations.md:988)
 Role: Assessor — Dr Thandi Zulu
 Route: / → /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int}
 Do: Dr Zulu's sessions open acting as a Committee member; choose Switch to Assessor in the sidebar. From "Waiting for you",
@@ -609,7 +609,7 @@ Expect: The sidebar first reads "Acting as Committee member", with "Switch to As
   Home card. mahlangu@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-004 moved to Completed" (R3-A02's
   shape), "Thandi Zulu chose Complete on …", linking the Mini-CEX (T320, D58).
 
-Step 3.51 — Dr Khumalo's dashboard, and Recent Activities (act-3-operations.md:1431)
+Step 3.51 — Dr Khumalo's dashboard, and Recent Activities (act-3-operations.md:1534)
 Role: Assessor — Dr Fatima Khumalo
 Route: / → /activities/inbox
 Do: Read the dashboard, then follow "Open Activity inbox". Then read the menu.
@@ -625,7 +625,7 @@ Expect:
   - The inbox lights Activity inbox in the menu: Home and Activity inbox, then My data rights. There is no Recent
     activities: the flow 01 pick dropped it, with its placeholder.
 
-Step 5.25 — Dr Naidoo rates it (act-5-graduation.md:807)
+Step 5.25 — Dr Naidoo rates it (act-5-graduation.md:835)
 Role: Assessor — Dr David Naidoo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Dr Naidoo has acted as a Committee member since Step 4.5: choose Switch to Assessor in the sidebar, then open Dr du
@@ -642,7 +642,7 @@ Expect: Before the switch, Dr Naidoo's Committee member's Home carries, under th
   moved to Completed" (R3-A02's shape): "David Naidoo chose Complete on `D` at hh:mm SAST: Requested → Completed.",
   linking the activity (T320, D58).
 
-Step 6.18 — Dr Patel completes the Mini-CEX during the pause (act-6-catalogue.md:604)
+Step 6.18 — Dr Patel completes the Mini-CEX during the pause (act-6-catalogue.md:588)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: Open Dr Dlamini's Mini-CEX from the inbox. Rate it at the rung that Dr Dlamini's PAED-012 card named as the minimum
@@ -659,7 +659,7 @@ Expect:
   - dlamini@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-012 moved to Completed" (R3-A02's shape),
     "Mohammed Patel chose Complete on …", linking the activity (T320, D58). It says nothing of the credit.
 
-Step A.4.3 — Dr Khumalo's other session ends (appendix-cross-cutting.md:908)
+Step A.4.3 — Dr Khumalo's other session ends (appendix-cross-cutting.md:963)
 Role: Assessor — Dr Fatima Khumalo (the second browser)
 Route: /activities/inbox → /account/session-ended → /account/login → /activities/inbox
 Do: Go back to the second browser and wait up to a minute. Sign in with the old password, then with the new one.
@@ -667,7 +667,7 @@ Expect: The tab leaves for the sign-in page by a full page load, which says "You
   (T279), an information notice. The old password is refused, and "Invalid email or password." takes the notice's
   place. The new one brings her back to her Activity inbox: the return address survives the refusal.
 
-Step A.6.8 — Dr Patel signs in again (appendix-cross-cutting.md:1471)
+Step A.6.8 — Dr Patel signs in again (appendix-cross-cutting.md:1513)
 Role: Assessor — Dr Mohammed Patel
 Route: /account/login → /
 Do: Sign in with his own password.
@@ -676,7 +676,7 @@ Expect: He lands on his Assessor dashboard. "Waiting for you", in the warning st
   it, "Waiting 8 days", as his inbox lists it, "8 days" over "since `D−8` … SAST" (T297, T335, T350). Recent decisions
   lists the three he decided on `D`. Dr Dlamini's assessor list names him again (checked at A.7.1).
 
-Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1572)
+Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1624)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: At 390 px, open Dr Dlamini's Mini-CEX from Activity inbox. Rate the supervision at `3b`, write the three

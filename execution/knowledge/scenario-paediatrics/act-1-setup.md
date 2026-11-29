@@ -56,7 +56,8 @@ Expect: Home is headed "Home", with "Administrator · Semester N, YYYY" under it
   has two cards (T400, R3-H02):
   - System health, three lines in this order, each its name and its state as a word on a badge, with no coloured dot
     and no task id: Database OK, "The database answers."; Mail, against the SMTP sink (README § Mail), OK, "Nothing
-    sent since ‹the app's start, HH:mm SAST›; none waiting; none dropped in the last 24 hours." (once a mail has gone,
+    sent since ‹now less 90 days, YYYY-MM-DD HH:mm SAST›; none waiting; none dropped in the last 24 hours." (the mail
+    outcomes' window start, `WindowStart`; once a mail has gone,
     "Mail is sent. Last sent ‹time›; …"), or with the log sender Not configured, "Mail is written to the log, not
     sent." and "To send mail, set Email__SmtpHost on the server and restart Wombat."; Scheduled jobs OK, "7 jobs last
     succeeded. weekly-coordinator-digest has not run yet: its first run is ‹next Monday› 10:00 SAST." Scheduled jobs
@@ -186,7 +187,8 @@ Expect:
   - **The row** (L03): "Active invitations" "1 active", captioned "Every institution and College. Not delivered first,
     then newest first. A used or revoked invitation leaves this list."; Invitee kruger@cmsa.wombat.local; Role and
     scope "College admin" over "College of Paediatricians of South Africa"; Issued `D` over its time, "hh:mm SAST";
-    Last day `D+14`; Delivery "Being sent"; Revoke…. No Expired, not used section.
+    Last day `D+14`; Delivery "Sent", within seconds on an SMTP server (the sink), as the list lands and after a reload;
+    Revoke…. No Expired, not used section. With the log sender it reads "Being sent" until it reads "Not delivered".
   - **The mail** (R3-I02): kruger@cmsa.wombat.local is emailed "Your Wombat invitation: College admin at College of
     Paediatricians of South Africa", tagged `invitation` and nothing else (T373, S12: the role left the tags), headed
     "Register for Wombat". It reads "You are invited to Wombat as College admin at College of Paediatricians of South
@@ -268,9 +270,10 @@ Do: Press Invite a person. Invite `mbatha@kgk.wombat.local` as Institutional adm
 Expect: No role is chosen until one is picked: Institutional admin is chosen here, not a default. It draws Institution
   alone, starred, at "Choose an institution", offering the Demo Institution and KGK; no Speciality or Sub-speciality
   field is drawn. The result and the link read as in Step 1.5, for mbatha@kgk.wombat.local. Active invitations reads
-  "2 active": Mbatha's row first (newest first), "Institutional admin" over "Kgosi Kgari Teaching Hospital", then
-  Kruger's. mbatha@kgk.wombat.local is emailed "Your Wombat invitation: Institutional admin at Kgosi Kgari Teaching
-  Hospital" (R3-I02's shape), tagged `invitation`, reading "You are invited to Wombat as Institutional admin at Kgosi
+  "2 active": Mbatha's row first (newest first), "Institutional admin" over "Kgosi Kgari Teaching Hospital", Delivery
+  "Sent" within seconds on an SMTP server (the log sender's "Being sent" is not seen), then Kruger's.
+  mbatha@kgk.wombat.local is emailed "Your Wombat invitation: Institutional admin at Kgosi Kgari Teaching Hospital"
+  (R3-I02's shape), tagged `invitation`, reading "You are invited to Wombat as Institutional admin at Kgosi
   Kgari Teaching Hospital."; it names no inviter (issued by the Administrator, T403, Q14).
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Invite a person opened with no role chosen and no select;
   Institutional admin draws "Institution *" alone, "Choose an institution", Demo Institution and Kgosi Kgari Teaching

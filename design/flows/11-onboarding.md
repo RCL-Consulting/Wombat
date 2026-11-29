@@ -705,7 +705,8 @@ Expect:
   - **The row** (L03): "Active invitations" "1 active", captioned "Every institution and College. Not delivered first,
     then newest first. A used or revoked invitation leaves this list."; Invitee kruger@cmsa.wombat.local; Role and
     scope "College admin" over "College of Paediatricians of South Africa"; Issued `D` over its time, "hh:mm SAST";
-    Last day `D+14`; Delivery "Being sent"; Revoke…. No Expired, not used section.
+    Last day `D+14`; Delivery "Sent", within seconds on an SMTP server (the sink), as the list lands and after a reload;
+    Revoke…. No Expired, not used section. With the log sender it reads "Being sent" until it reads "Not delivered".
   - **The mail** (R3-I02): kruger@cmsa.wombat.local is emailed "Your Wombat invitation: College admin at College of
     Paediatricians of South Africa", tagged `invitation` and nothing else (T373, S12: the role left the tags), headed
     "Register for Wombat". It reads "You are invited to Wombat as College admin at College of Paediatricians of South
@@ -721,9 +722,10 @@ Do: Press Invite a person. Invite `mbatha@kgk.wombat.local` as Institutional adm
 Expect: No role is chosen until one is picked: Institutional admin is chosen here, not a default. It draws Institution
   alone, starred, at "Choose an institution", offering the Demo Institution and KGK; no Speciality or Sub-speciality
   field is drawn. The result and the link read as in Step 1.5, for mbatha@kgk.wombat.local. Active invitations reads
-  "2 active": Mbatha's row first (newest first), "Institutional admin" over "Kgosi Kgari Teaching Hospital", then
-  Kruger's. mbatha@kgk.wombat.local is emailed "Your Wombat invitation: Institutional admin at Kgosi Kgari Teaching
-  Hospital" (R3-I02's shape), tagged `invitation`, reading "You are invited to Wombat as Institutional admin at Kgosi
+  "2 active": Mbatha's row first (newest first), "Institutional admin" over "Kgosi Kgari Teaching Hospital", Delivery
+  "Sent" within seconds on an SMTP server (the log sender's "Being sent" is not seen), then Kruger's.
+  mbatha@kgk.wombat.local is emailed "Your Wombat invitation: Institutional admin at Kgosi Kgari Teaching Hospital"
+  (R3-I02's shape), tagged `invitation`, reading "You are invited to Wombat as Institutional admin at Kgosi
   Kgari Teaching Hospital."; it names no inviter (issued by the Administrator, T403, Q14).
 
 Step 1.8 — Dr Kruger registers
@@ -811,7 +813,7 @@ Expect: Coordinator draws Speciality with no star, at "Any speciality" (offering
   Wombat invitation: Coordinator at Kgosi Kgari Teaching Hospital" (R3-I01's shape), tagged `invitation`, reading
   "Nolwazi Mbatha invited you to Wombat as Coordinator at Kgosi Kgari Teaching Hospital." and "Questions about this
   invitation: ask Nolwazi Mbatha." (T403, Q14). The row, read at Step 2.7, is "Coordinator" over "Any speciality", Issued `D` over its time in SAST, Last
-  day `D+14`, Delivery "Being sent".
+  day `D+14`, Delivery "Sent" (within seconds on an SMTP server; the log sender's row reads "Being sent").
 
 Step 2.3 — Mbatha invites Dr Zulu, Dr Naidoo and Dr Botha as committee members
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
@@ -869,7 +871,8 @@ Expect: The first is refused under Sub-speciality: "The selected role requires s
   - van Rensburg, "Committee member" over "Any speciality"; Khumalo and Patel, "Assessor" over "Paediatrics /
     Paediatrics";
   - Botha, Naidoo and Zulu, "Committee member" over "Paediatrics"; Smit, "Coordinator" over "Any speciality".
-  Each reads Issued `D` over its time in SAST, Last day `D+14` and Delivery "Being sent", with Revoke… named for its
+  Each reads Issued `D` over its time in SAST, Last day `D+14` and Delivery "Sent" (within seconds on an SMTP server,
+  as the list lands and after a reload; the log sender's rows read "Being sent"), with Revoke… named for its
   row ("Revoke the Committee member invitation to zulu@kgk.wombat.local"). There is no Expired, not used section. The
   sink holds 11 invitation mails (Act 1's two and these nine), each tagged `invitation`; Sithole's, "Your Wombat
   invitation: Sub-speciality admin at Kgosi Kgari Teaching Hospital", names Nolwazi Mbatha as the others do.
@@ -996,16 +999,16 @@ Step 2.26 — Mbatha resends Dr du Plessis's invitation
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations
 Do: At least an hour after Step 2.16, open Invitations and press Resend on du Plessis's row. Copy the new link.
-  The log sender's step (README § Mail): play it on a restart without `smtp=keep`, and restart on the sink after it.
-Expect: (Log sender.) Dr du Plessis's is the only row left. Its Delivery reads "Not delivered", with the warning icon, and a note row under it
+Expect: Dr du Plessis's is the only row left. Its Delivery reads "Not delivered", with the warning icon, and a note row under it
   reads "Resend emails a new link in place of the current one, which then stops working." The row offers Resend
   (named "Resend the Trainee invitation to duplessis@kgk.wombat.local", described by the note) before Revoke….
   Afterwards the result, focused: "**A new invitation link is being emailed to duplessis@kgk.wombat.local.** The link
   it replaces no longer works. Copy the new link below — it is shown only once.", then the link with Copy link and "It
   works until `D+14`. It is shown here until your next action, then never again." The row reads Issued `D` over the
-  resend's time in SAST, with no "Resent" mark (F2), Last day `D+14` and "Being sent"; it has no note row and offers
-  only Revoke…. The new link's mail to Dr du Plessis is read in the log, which holds its subject and text and no
-  address (T282): "Your new Wombat invitation link: Trainee at Kgosi Kgari Teaching Hospital" (R3-I03): "Nolwazi
+  resend's time in SAST, with no "Resent" mark (F2), Last day `D+14` and "Being sent" as the result lands, "Sent" after
+  a reload on an SMTP server (the log sender's stays "Being sent"); it has no note row and offers only Revoke…. Dr du
+  Plessis is emailed (in the log sender's log, the subject and text with no address, T282) "Your new Wombat
+  invitation link: Trainee at Kgosi Kgari Teaching Hospital" (R3-I03): "Nolwazi
   Mbatha invited you to Wombat as Trainee in Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital." and "This is
   a new link. It replaces the link in the earlier email, which no longer works. It is yours alone, and it works until
   `D+14`.", with the new link. It names Nolwazi Mbatha, the original issuer, never the presser (T403, Q14).

@@ -137,7 +137,7 @@ last day.
 
 | Job | Mails | Run now at | The story expects |
 |---|---|---|---|
-| `assessor-pending-nudge` | R3-N01's shape to each nominee with a request waiting more than 5 days | 3.32 (after 3.30's ageing), A.2.8 | 3.32: Dr Zulu and Dr Patel, one each; A.2.8: Dr Khumalo |
+| `assessor-pending-nudge` | R3-N01's shape to each nominee with a request waiting more than 5 days | 3.32 (after 3.30's ageing), A.2.8 | 3.32: Dr Zulu and Dr Patel, one each; A.2.8: Dr Khumalo, and Dr Patel for du Plessis's portfolio review, which still waits |
 | `activity-draft-nudge` | R3-N04 to a draft's subject, drafts untouched 14 days | A.2.8 (after its ageing) | Dr Mahlangu, one |
 | `weekly-coordinator-digest` | R3-G01 or G02's shape to each Coordinator not opted out | A.2.4, A.2.6 | A.2.4: none to Mr Smit (opted out at A.2.3); A.2.6: one to him. The Demo Institution's dev coordinator gets one each run: ignored |
 | `entrustment-decision-expiry` | R3-S03/S04 at 30 and 7 days before a STAR's expiry (one notice a run, the highest stage passed and not yet sent), R3-S05 once when it expires (Q20, Q10); none to a locked account (T389) | A.2.9 | Whatever the story's STARs reach: PAED-010 at level 4 is issued at 4.27 expiring `D+20`, inside 30 days, until 5.6's pre-graduation STARs replace it (inferred from the boards' note). Any expiry notice in the sink is traced to its run and its STAR |
@@ -218,6 +218,8 @@ because ‹Mover› moved an activity of yours."; the moves left to the reader, 
   the T400 numbering; Dr Dlamini not mailed.
 - **3.5** R3-A02 → dlamini@, "Your Mini-CEX (Paediatrics) · PAED-001 moved to Completed", "David Naidoo chose Complete
   on `D` at hh:mm SAST: Requested → Completed.", no move listed.
+- **3.10** R3-A01's shape → khumalo@, "Sipho Ndlovu asks you: Mini-CEX (Paediatrics) · PAED-002", Date observed
+  `D−20`; Dr Ndlovu not mailed (added after the replay, which found it unlisted: Step 3.10's Gap).
 - **3.11** R3-A03 → ndlovu@, "Your Mini-CEX (Paediatrics) · PAED-002 moved to Declined", "Fatima Khumalo chose Decline
   …: Requested → Declined." and "Fatima Khumalo left a note: read it on its page."; **no word of the note** (search it);
   (none) the empty decline, refused.
@@ -266,7 +268,7 @@ because ‹Mover› moved an activity of yours."; the moves left to the reader, 
 - **3.46** R3-M05 → molefe@, "Your MSF report is released: Default MSF": "Your multi-source feedback report, Default
   MSF, was released to you on `D` by Pieter Smit." and "Read it on MSF reports. This email holds none of the feedback.",
   Read your MSF report, `/msf/my-reports/1`; no word of the narrative (search it).
-- Sink after act 3: **70** (act 3 adds 47).
+- Sink after act 3: **71** (act 3 adds 48, 3.10's request included).
 
 ### Act 4
 - **4.27** R3-C01 → molefe@, "Your annual progression review is ratified: 3 STARs issued", h1 "Your review is ratified":
@@ -297,7 +299,7 @@ because ‹Mover› moved an activity of yours."; the moves left to the reader, 
   Additional Training, and it is final." and "Read the decision on your review’s page.", `/committee/my-reviews/4`; no
   rationale, no condition.
 - **4.48** reads the outcome the mail named.
-- Sink after act 4: **78** (act 4 adds 8).
+- Sink after act 4: **79** (act 4 adds 8).
 
 ### Act 5
 - **5.6** R3-C06 → molefe@, "Your pre-graduation review is ratified: 13 STARs issued": "Thandi Zulu, the chair, ratified
@@ -319,13 +321,13 @@ because ‹Mover› moved an activity of yours."; the moves left to the reader, 
   (Paediatrics) · PAED-002 moved to Completed", "David Naidoo chose Complete on …".
 - **5.27** (none): "No email is sent." for the withdrawal. **5.28** his menu (B1). States:
   `home--former-trainee-withdrawn`.
-- Sink after act 5: **82** (act 5 adds 4).
+- Sink after act 5: **83** (act 5 adds 4).
 
 ### Act 6
 - The restart after 6.14a keeps `smtp=keep` (the app's command line), and the sink must answer before it.
 - **6.16** patel@, "Anele Dlamini asks you: Mini-CEX (Paediatrics) · PAED-012". **6.18** dlamini@, "Your Mini-CEX
   (Paediatrics) · PAED-012 moved to Completed", "Mohammed Patel chose Complete on …"; nothing of the credit.
-- Sink after act 6: **84** (act 6 adds 2).
+- Sink after act 6: **85** (act 6 adds 2).
 
 ### Appendix
 - **A.1.1–A.1.9** My data rights' Reminder emails help (P1 with N2) on every capture of the page. States, each at its
@@ -357,8 +359,9 @@ because ‹Mover› moved an activity of yours."; the moves left to the reader, 
   Nomsa,", "This draft has not changed for 14 days or more:", the item linked to the draft, "draft for 15 days",
   "Submit it, or cancel it if you no longer need it.", Open My activities (never "discard", K11); R3-N01 → khumalo@,
   "1 request waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu", "Hi Fatima,", "This request names you and has
-  waited more than 5 days:", the item, "from Nomsa Mahlangu, waiting 6 days", Open your Activity inbox; each the opt-out
-  sentence; each job's line ending " Sends failed 0.".
+  waited more than 5 days:", the item, "from Nomsa Mahlangu, waiting 6 days", Open your Activity inbox; R3-N01's shape →
+  patel@, "1 request waits for you: Portfolio and Logbook Review (Paediatrics) from Pieter du Plessis" (his request
+  still waits; added after the replay); each the opt-out sentence; each job's line ending " Sends failed 0.".
 - **A.2.9** each job's line; the expiry line's " Trainees skipped n. Sends failed n."; any expiry notice traced (above).
 - **A.4.6** du Plessis's menu (B1).
 - **A.5.15** (none): on the scratch app (5187, the log sender), the refused reminders send nothing.
@@ -366,11 +369,12 @@ because ‹Mover› moved an activity of yours."; the moves left to the reader, 
 - **A.7.1** patel@, "Anele Dlamini asks you: Mini-CEX (Paediatrics) · PAED-002", Date observed `D−20`. **A.7.2**
   dlamini@, "Your Mini-CEX (Paediatrics) · PAED-002 moved to Completed", "Mohammed Patel chose Complete on …".
 - **A.7.4** at 390, Menu pressed: My committee reviews listed (B1). States: `home--narrow-former-trainee-menu`.
-- Sink after the appendix: **95** KGK mails (it adds 11), plus the Demo Institution's dev coordinator's digests (A.2.4,
-  A.2.6) and anything a scheduled run sent, each named.
+- Sink after the appendix: **97** KGK mails (it adds 12, A.2.8's nudge to Dr Patel included), plus the Demo
+  Institution's dev coordinator's digests (A.2.4, A.2.6) and anything a scheduled run sent, each named.
 
-**Counts.** 74 steps changed; **60 steps check a mail sent** (act 1 two, act 2 eleven, act 3 twenty-four, act 4 eight,
-act 5 four, act 6 two, the appendix nine) for **95 mails** to the cast, and **13 check that nothing is sent** (3.11's
+**Counts.** 74 steps changed; **61 steps check a mail sent** (act 1 two, act 2 eleven, act 3 twenty-five, act 4 eight,
+act 5 four, act 6 two, the appendix nine) for **97 mails** to the cast (3.10's request and A.2.8's nudge to Dr Patel
+added after the replay), and **13 check that nothing is sent** (3.11's
 empty decline, 3.20, 3.31 to Dr Mahlangu, 4.36's and 4.43's blank presses, 4.46, 5.27, A.1.6, A.2.4, A.2.7's draft,
 A.2.9's MSF reminder, A.5.15, 2.17's revoke).
 

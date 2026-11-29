@@ -707,7 +707,8 @@ Expect: Home is headed "Home", with "Administrator · Semester N, YYYY" under it
   has two cards (T400, R3-H02):
   - System health, three lines in this order, each its name and its state as a word on a badge, with no coloured dot
     and no task id: Database OK, "The database answers."; Mail, against the SMTP sink (README § Mail), OK, "Nothing
-    sent since ‹the app's start, HH:mm SAST›; none waiting; none dropped in the last 24 hours." (once a mail has gone,
+    sent since ‹now less 90 days, YYYY-MM-DD HH:mm SAST›; none waiting; none dropped in the last 24 hours." (the mail
+    outcomes' window start, `WindowStart`; once a mail has gone,
     "Mail is sent. Last sent ‹time›; …"), or with the log sender Not configured, "Mail is written to the log, not
     sent." and "To send mail, set Email__SmtpHost on the server and restart Wombat."; Scheduled jobs OK, "7 jobs last
     succeeded. weekly-coordinator-digest has not run yet: its first run is ‹next Monday› 10:00 SAST." Scheduled jobs
@@ -920,9 +921,13 @@ Expect: mahlangu@kgk.wombat.local is emailed "1 draft waits for you to submit or
   longer need it." and Open My activities (K11: cancel, never discard). khumalo@kgk.wombat.local is emailed "1 request
   waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu" (R3-N01), beginning "Hi Fatima,": "This request names
   you and has waited more than 5 days:", the item "Mini-CEX (Paediatrics) · ‹EPA› · `D−2`" linked to it, "from Nomsa
-  Mahlangu, waiting 6 days", and Open your Activity inbox. Each carries the opt-out sentence linking My data rights. ‹EPA› is the code of Step A.2.7's chosen EPA, which
-  neither step fixes; the subjects name none. Each job logs one line counting whom it reminded and whom it skipped, and why (T151, T240), ending " Sends failed
-  0." (T274).
+  Mahlangu, waiting 6 days", and Open your Activity inbox. patel@kgk.wombat.local is emailed the same shape, "1
+  request waits for you: Portfolio and Logbook Review (Paediatrics) from Pieter du Plessis", beginning "Hi Mohammed,",
+  the item "Portfolio and Logbook Review (Paediatrics) · PAED-015 · ‹its date›" linked to it, "from Pieter du Plessis,
+  waiting ‹n› days": Dr du Plessis's request still waits (Step A.5.10), so it is due. Each carries the opt-out
+  sentence linking My data rights. ‹EPA› is the code of Step A.2.7's chosen EPA, which neither step fixes; the
+  subjects name none. Each job logs one line counting whom it reminded and whom it skipped, and why (T151, T240),
+  ending " Sends failed 0." (T274); assessor-pending-nudge's counts "assessors nudged 2 (activities 2)".
 
 Step A.2.9 — devadmin runs the other five jobs (appendix-cross-cutting.md)
 Role: Administrator — devadmin
@@ -993,8 +998,9 @@ Role: Administrator — devadmin
 Route: /
 Do: Read Home's System health and Accounts cards.
 Expect: System health's three lines, in this order, each its state as a word on a badge, with no coloured dot and no
-  task id (T400, R3-H01): Database reads OK, "The database answers."; Mail reads Not configured, "Mail is written to
-  the log, not sent."; Scheduled jobs reads OK, "All 8 jobs last succeeded." (A.2.4 ran the weekly digest, the last
+  task id (T400, R3-H01): Database reads OK, "The database answers."; Mail reads OK, "Mail is sent. Last sent
+  ‹YYYY-MM-DD hh:mm› SAST; none waiting; none dropped in the last 24 hours." on an SMTP server (the sink; with the log
+  sender, Not configured, "Mail is written to the log, not sent."); Scheduled jobs reads OK, "All 8 jobs last succeeded." (A.2.4 ran the weekly digest, the last
   never run). Accounts reads 24, every account but an erased one: Step 1.11's 11 and the fourteen people Act 2
   registered, 25, less Dr Ndlovu's, erased in A.1.12. Under it, "Every account Wombat holds but an erased one." and
   "None is locked.". Scheduled jobs and Users are buttons in the cards' footers.

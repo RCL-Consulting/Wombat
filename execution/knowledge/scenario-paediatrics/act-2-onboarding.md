@@ -81,7 +81,7 @@ Expect: Coordinator draws Speciality with no star, at "Any speciality" (offering
   Wombat invitation: Coordinator at Kgosi Kgari Teaching Hospital" (R3-I01's shape), tagged `invitation`, reading
   "Nolwazi Mbatha invited you to Wombat as Coordinator at Kgosi Kgari Teaching Hospital." and "Questions about this
   invitation: ask Nolwazi Mbatha." (T403, Q14). The row, read at Step 2.7, is "Coordinator" over "Any speciality", Issued `D` over its time in SAST, Last
-  day `D+14`, Delivery "Being sent".
+  day `D+14`, Delivery "Sent" (within seconds on an SMTP server; the log sender's row reads "Being sent").
 Note: One invitation from Home's Invite a person is 4 presses and 1 field: Invite a person, Coordinator, Issue
   invitation and Copy link; the address.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Coordinator drew Speciality, no star, at "Any speciality"
@@ -187,7 +187,8 @@ Expect: The first is refused under Sub-speciality: "The selected role requires s
   - van Rensburg, "Committee member" over "Any speciality"; Khumalo and Patel, "Assessor" over "Paediatrics /
     Paediatrics";
   - Botha, Naidoo and Zulu, "Committee member" over "Paediatrics"; Smit, "Coordinator" over "Any speciality".
-  Each reads Issued `D` over its time in SAST, Last day `D+14` and Delivery "Being sent", with Revoke… named for its
+  Each reads Issued `D` over its time in SAST, Last day `D+14` and Delivery "Sent" (within seconds on an SMTP server,
+  as the list lands and after a reload; the log sender's rows read "Being sent"), with Revoke… named for its
   row ("Revoke the Committee member invitation to zulu@kgk.wombat.local"). There is no Expired, not used section. The
   sink holds 11 invitation mails (Act 1's two and these nine), each tagged `invitation`; Sithole's, "Your Wombat
   invitation: Sub-speciality admin at Kgosi Kgari Teaching Hospital", names Nolwazi Mbatha as the others do.
@@ -734,21 +735,24 @@ Gap: none
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations
 Do: At least an hour after Step 2.16, open Invitations and press Resend on du Plessis's row. Copy the new link.
-  The log sender's step (README § Mail): play it on a restart without `smtp=keep`, and restart on the sink after it.
-Expect: (Log sender.) Dr du Plessis's is the only row left. Its Delivery reads "Not delivered", with the warning icon, and a note row under it
+Expect: Dr du Plessis's is the only row left. Its Delivery reads "Not delivered", with the warning icon, and a note row under it
   reads "Resend emails a new link in place of the current one, which then stops working." The row offers Resend
   (named "Resend the Trainee invitation to duplessis@kgk.wombat.local", described by the note) before Revoke….
   Afterwards the result, focused: "**A new invitation link is being emailed to duplessis@kgk.wombat.local.** The link
   it replaces no longer works. Copy the new link below — it is shown only once.", then the link with Copy link and "It
   works until `D+14`. It is shown here until your next action, then never again." The row reads Issued `D` over the
-  resend's time in SAST, with no "Resent" mark (F2), Last day `D+14` and "Being sent"; it has no note row and offers
-  only Revoke…. The new link's mail to Dr du Plessis is read in the log, which holds its subject and text and no
-  address (T282): "Your new Wombat invitation link: Trainee at Kgosi Kgari Teaching Hospital" (R3-I03): "Nolwazi
+  resend's time in SAST, with no "Resent" mark (F2), Last day `D+14` and "Being sent" as the result lands, "Sent" after
+  a reload on an SMTP server (the log sender's stays "Being sent"); it has no note row and offers only Revoke…. Dr du
+  Plessis is emailed (in the log sender's log, the subject and text with no address, T282) "Your new Wombat
+  invitation link: Trainee at Kgosi Kgari Teaching Hospital" (R3-I03): "Nolwazi
   Mbatha invited you to Wombat as Trainee in Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital." and "This is
   a new link. It replaces the link in the earlier email, which no longer works. It is yours alone, and it works until
   `D+14`.", with the new link. It names Nolwazi Mbatha, the original issuer, never the presser (T403, Q14).
-Note: This needs the log sender (see Mail). Against the SMTP sink, which accepted the first email, the row reads
-  "Sent" and offers no Resend (build review S4). The resend is 2 presses: Resend and Copy link.
+Note: An SMTP server that accepted 2.16's mail never lets the row read "Not delivered", so under the sink play it with
+  a stand-in (T403, the operator's R1), as 3.43 does for the MSF link: read the one open row, then `UPDATE
+  "Invitations" SET "SentOn" = NULL WHERE "Email" = 'duplessis@kgk.wombat.local' AND "UsedOn" IS NULL AND "RevokedOn"
+  IS NULL;` (one row), and the row reads "Not delivered" with Resend offered, with no "Check the address" (no failure
+  counted). The log sender reaches it unaided. The resend is 2 presses: Resend and Copy link.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played by the stand-in (R1): du Plessis's invitation was
   issued 04:41:36 SAST and reported sent; at 05:42:20 the one open row was read (SentOn set) and SentOn cleared
   (UPDATE 1), the app left on the sink. Invitations at 05:42:27, his row alone ("1 active"): Delivery "Not delivered"
