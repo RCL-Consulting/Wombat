@@ -4,7 +4,7 @@ A former trainee's Home (`/`, `Pages/Home.razor`'s no-role branch; the card `Pag
 
 ## Who reads it
 
-A signed-in person with no role and the record's claim. A former trainee with a staff role keeps that role's Home and dashboard; their menu still offers My progress and Export portfolio (NavMenu). Anyone else with no role, and a record holder whose read finds no ended programme to show (a running profile, none, or an end with no recorded day), gets flow 01's "No role assigned" (`info`): "Your account holds no role at the moment, so there is nothing to show you here. An administrator can give you one." (R3-H04).
+A signed-in person with no role and the record's claim. A former trainee with a staff role keeps that role's Home and dashboard; their menu still offers My progress, My committee reviews (since flow 19, T403, B1: the ratification mail links them to their review) and Export portfolio (NavMenu). Anyone else with no role, and a record holder whose read finds no ended programme to show (a running profile, none, or an end with no recorded day), gets flow 01's "No role assigned" (`info`): "Your account holds no role at the moment, so there is nothing to show you here. An administrator can give you one." (R3-H04).
 
 ## The page
 

@@ -1,10 +1,10 @@
 # MyCommitteeReviews
 
-My committee reviews (`/committee/my-reviews`, `Pages/CommitteeDecisions/MyReviews.razor`; its words in `MyReviewWords.cs`): **the trainee's own list of committee reviews**, newest first, each opening her review's own page (MyReview). Flow 09 (T366, 2026-10-14, 49e7cf5e; boards R3-1; round 3 F1, M1, S8; T212, T329; build review D11) made it the list alone. Until then View opened a "Review detail" card under the list, on the same page, holding the decisions, the appeal form and the agenda; the window sat beside the period after a "·"; State was words, not a badge; ties on one day had no second order; and an appeal lodged there was not shown after the lodge (T308).
+My committee reviews (`/committee/my-reviews`, `Pages/CommitteeDecisions/MyReviews.razor`; its words in `MyReviewWords.cs`): **the trainee's own list of committee reviews**, newest first, each opening the review's own page (MyReview). Flow 09 (T366, 2026-10-14, 49e7cf5e; boards R3-1; round 3 F1, M1, S8; T212, T329; build review D11) made it the list alone; flow 19 (T403, 2026-11-29, `921a8c6c`; Q18, B1) opened it to a former trainee and put it in their menu. Until then View opened a "Review detail" card under the list, on the same page, holding the decisions, the appeal form and the agenda; the window sat beside the period after a "·"; State was words, not a badge; ties on one day had no second order; and an appeal lodged there was not shown after the lodge (T308).
 
 ## Who reads it
 
-The Trainee (`[Authorize(Roles = "Trainee,Administrator")]`): the list holds only the caller's own reviews (`ListReviewsForTraineeQuery`), so it admits an Administrator too but reads them nothing that is not their own. The Trainee's menu offers it (NavMenu); it owns her review's page.
+The Trainee, and since flow 19 a former trainee (`[Authorize(Policy = "TraineeOrFormerTrainee")]`, Q18: until then Trainee or Administrator): the list holds only the caller's own reviews (`ListReviewsForTraineeQuery`). The Trainee's menu offers it among the Trainee's own links, and a former trainee's among their personal links, beside My progress (NavMenu, B1), so for both it lights itself; a Trainee acting as another role has it under My progress (Home › My progress › My committee reviews). It owns the review's page.
 
 ## The page
 

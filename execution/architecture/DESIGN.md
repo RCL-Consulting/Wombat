@@ -99,10 +99,11 @@
 >   history the 1024px one; an error's column asks for a share), § Button system (Run now on a disabled job unavailable;
 >   `ConfirmDialog`'s action mode), § Pager (Run history and the audit log), the null-read words (Institution
 >   unavailable), and § app.css section order (three Flow 18 sections)).
->   Flow 19, the emails (2026-11-29, T403 with T320: § Email (one shell, `EmailTemplateBase.Render`, an HTML body and its
->   text twin; the palette from app.css's tokens; the move, committee, reminder, digest, expiry and one-off mails; what the
->   build settled beyond the boards), the NavMenu table (My committee reviews for a former trainee), and § Page-level
->   patterns (the reminder dialog's sender and item line as the mail's; Lodge appeal for the Trainee role only)).
+>   Flow 19, the emails (2026-11-29, T403 with T320: § Email (one shell, `EmailTemplateBase.Render`, an HTML body and
+>   its text twin; the palette from app.css's tokens; the move, committee, reminder, digest, expiry and one-off mails;
+>   what the build settled beyond the boards), the NavMenu table (My committee reviews for a former trainee), and
+>   § Page-level patterns (the reminder dialog's sender and item line as the mail's; Lodge appeal for the Trainee role
+>   only)).
 
 This file is the visual contract for the Wombat rewrite. It exists because the first pass at T010 said "copy ClinicAssist" without enumerating what that actually means, and the current `Wombat.Web/wwwroot/app.css` is still the 37-line Blazor default — raw `<h1>` + `<table class="table">` — which is nowhere near the reference.
 
@@ -3052,22 +3053,22 @@ Evidence window, Type, State as a badge), then **Decisions**, **Appeal**, **Agen
 - **Decisions** is `DecisionHistory`, the committee page's history (below), newest first, with `ForTrainee`. A formative
   check-in records none: "No binding decision. A formative check-in records no decision and issues no STAR.", and it has
   no Appeal section and no agenda.
-- **Appeal** lists her appeals (`ul.appeal-list` of `AppealEntry`, headed "Your appeal"). While the review is Ratified
+- **Appeal** lists their appeals (`ul.appeal-list` of `AppealEntry`, headed "Your appeal"). While the review is Ratified
   it carries the lodge block (`.lodge-block`, 48rem): "What happens next" (an h3) over a list naming who hears an
-  appeal, the appeal body read for her Ratified review ("today, Thandi Zulu (chair) and John van Rensburg (external)"),
-  what they may do (dismiss or remit, either final; D51), and every reader of the reason truly, the panel's institution
-  by name; then "Why you are appealing", required, a textarea with no `maxlength` (a paste is never cut), its help "Up to
-  4,000 characters." and its counter, a second `.field-help` (§ Form system); then Lodge appeal. Pressed blank, "Give
-  your reason for appealing." under the field, which takes the focus; over 4,000 characters, "Give your reason in 4,000
-  characters or fewer."; else `ConfirmDialog` as built, "Lodge your appeal?", its safe button Keep editing first, which
-  returns the focus to Lodge appeal with the reason kept (F6). After the lodge, done or refused, the page reads the
-  review again (S5): "Appeal lodged." heads the section in an `ActionResult` with the focus, the state Under appeal, her
-  open entry, no form; a refusal in Wombat's words ("Only ratified reviews can be appealed.", a second tab, M3) in the
-  same place. An unexpected failure is a fixed sentence, logged. Closed: "This review is closed and cannot be appealed
-  again." under her entry. The lodge block and its dialog are drawn only for a holder of the Trainee role, as the lodge's
-  handler demands (T403, flow 19, B2): a former trainee, whom the page admits since Q18, reads a Ratified review's
-  Appeal section with "Only a registrar in training can lodge an appeal." (`p.muted.appeal-closed`,
-  `#appeal-trainees-only`) in the block's place, and no form to be refused.
+  appeal, the appeal body read for their Ratified review ("today, Thandi Zulu (chair) and John van Rensburg
+  (external)"), what they may do (dismiss or remit, either final; D51), and every reader of the reason truly, the
+  panel's institution by name; then "Why you are appealing", required, a textarea with no `maxlength` (a paste is never
+  cut), its help "Up to 4,000 characters." and its counter, a second `.field-help` (§ Form system); then Lodge appeal.
+  Pressed blank, "Give your reason for appealing." under the field, which takes the focus; over 4,000 characters, "Give
+  your reason in 4,000 characters or fewer."; else `ConfirmDialog` as built, "Lodge your appeal?", its safe button Keep
+  editing first, which returns the focus to Lodge appeal with the reason kept (F6). After the lodge, done or refused,
+  the page reads the review again (S5): "Appeal lodged." heads the section in an `ActionResult` with the focus, the
+  state Under appeal, their open entry, no form; a refusal in Wombat's words ("Only ratified reviews can be appealed.",
+  a second tab, M3) in the same place. An unexpected failure is a fixed sentence, logged. Closed: "This review is closed
+  and cannot be appealed again." under their entry. The lodge block and its dialog are drawn only for a holder of the
+  Trainee role, as the lodge's handler demands (T403, flow 19, B2): a former trainee, whom the page admits since Q18,
+  reads a Ratified review's Appeal section with "Only a registrar in training can lodge an appeal."
+  (`p.muted.appeal-closed`, `#appeal-trainees-only`) in the block's place, and no form to be refused.
 - **Agenda** is read-only: a `.clinic-table.agenda-table` captioned with the period ("The EPAs this review was there to
   decide for 2026 S2, and what the committee did with each."), three columns, EPA (the row header, code over title),
   Window and Outcome: the agenda's badge and under it "STAR #n." on a decided line (no download, Q6), or the decision's
@@ -5549,35 +5550,35 @@ this file's classes, tokens or components reach it, and `app.css` is never edite
 ### The shell's parts, in order (Spec § 8)
 
 - **Document:** `<!doctype html>`, `<html lang="en" dir="ltr">`, meta charset utf-8, viewport, `<title>` = the subject,
-  `color-scheme` and `supported-color-schemes` light (T14), `format-detection` off for telephone, date, address and email
-  (dsN3). One `<style>`: `body{margin:0;background-color:#FFFFFF}`, `a{color:#0B5CAB}`, the 480 px query (`.w-pad` 16 px
-  sides, the button full width), and Outlook.com's seven overrides (below). No `a:hover` (dsN1). `body` margin 0,
+  `color-scheme` and `supported-color-schemes` light (T14), `format-detection` off for telephone, date, address and
+  email (dsN3). One `<style>`: `body{margin:0;background-color:#FFFFFF}`, `a{color:#0B5CAB}`, the 480 px query (`.w-pad`
+  16 px sides, the button full width), and Outlook.com's seven overrides (below). No `a:hover` (dsN1). `body` margin 0,
   #FFFFFF, inline as well.
-- **Preheader:** first in the body, a `div` with `display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;
-  color:#FFFFFF;opacity:0`, its sentence then `&zwnj;&nbsp;` × 60 (N1).
+- **Preheader:** first in the body, a `div` with `display:none;max-height:0;overflow:hidden;font-size:1px;
+  line-height:1px;color:#FFFFFF;opacity:0`, its sentence then `&zwnj;&nbsp;` × 60 (N1).
 - **Frame:** the outer table (`role="presentation"`, `lang`, `dir`, `width="100%"`, `bgcolor="#FFFFFF"`, class `w-bg`),
   the Outlook ghost table of 600 in a conditional comment, the frame `width="600"` styled `width:100%;max-width:600px`
   (S1). Side padding 24 px (16 under 480 px).
 - **Header:** "Wombat" as text, never a link or an image: Fraunces, Georgia, "Times New Roman", serif, 24 px, 600,
   #2C3E50, line-height 1, class `w-wm`. Then the hairline, 16 px above and 24 px below. A hairline is a bordered cell,
-  `border-top:1px solid #DEE2E6;height:1px;line-height:1px;font-size:1px;mso-line-height-rule:exactly`; a spacer is a cell
-  `height:Hpx;line-height:Hpx;font-size:Hpx;mso-line-height-rule:exactly` for H = 8, 16 or 24 (dsS2).
+  `border-top:1px solid #DEE2E6;height:1px;line-height:1px;font-size:1px;mso-line-height-rule:exactly`; a spacer is a
+  cell `height:Hpx;line-height:Hpx;font-size:Hpx;mso-line-height-rule:exactly` for H = 8, 16 or 24 (dsS2).
 - **Content:** the h1 (24 px, 600, 1.25, #333333, margin 0) and a 16 px spacer; the greeting; paragraphs 16 px / 1.5
   #333333, `word-break:break-word`, 16 px apart; facts lines 4 px apart, the label #686F77 with its colon, the value
   #333333, a 16 px spacer after the last; a list's h2 18 px 600 / 1.3, its rule 14 px #686F77, `ul` indented 24 px, each
   `li` 16 px 8 px apart, the name the link and its detail after a `<br>` (Spec § 6), or "‹name›: ‹detail›" when the item
   has no link; a list's closing link 16 px alone in a cell padded `12px 0` (a 44 px target, dsS4), then an 8 px spacer.
 - **The action:** a 44 px button cell (#2D6CDF, radius 6, padding `12px 24px`) whose whole area is the link (16 px 600
-  #FFFFFF, `display:block`, `margin:-12px -24px`); no VML. Then, for an ordinary link, the link written out, 14 px #686F77:
-  "If the button does not open, copy this link into your browser: ‹url›" (the URL `break-all`). For a link that works
-  once (an invitation, an MSF request, the reset: `OneTime`), the copy box instead: "Or copy your link into your browser:"
-  (14 px #333333), then the URL in a box with a 1 px #7B848D edge, radius 6, padded `10px 12px`, in Consolas, "Courier
-  New", monospace, 14 px, `break-all`, and a 16 px spacer.
-- **Footer:** a cell padded `8px 24px 32px 24px` (24 px above the hairline with the content's last margin), the hairline,
-  a 16 px spacer, then 14 px #686F77 paragraphs 8 px apart: the why sentence (one, always); the ask line, in words
-  ("Questions about this invitation: ask Nolwazi Mbatha."), only where someone can be named; on a periodic mail the
-  opt-out, "On [My data rights], under Reminder emails, tick “Stop the regular reminder emails” and press Save. That also
-  stops the other regular reminder emails." (curly quotes); and last on every mail "Replies to this address are not
+  #FFFFFF, `display:block`, `margin:-12px -24px`); no VML. Then, for an ordinary link, the link written out, 14 px
+  #686F77: "If the button does not open, copy this link into your browser: ‹url›" (the URL `break-all`). For a link that
+  works once (an invitation, an MSF request, the reset: `OneTime`), the copy box instead: "Or copy your link into your
+  browser:" (14 px #333333), then the URL in a box with a 1 px #7B848D edge, radius 6, padded `10px 12px`, in Consolas,
+  "Courier New", monospace, 14 px, `break-all`, and a 16 px spacer.
+- **Footer:** a cell padded `8px 24px 32px 24px` (24 px above the hairline with the content's last margin), the
+  hairline, a 16 px spacer, then 14 px #686F77 paragraphs 8 px apart: the why sentence (one, always); the ask line, in
+  words ("Questions about this invitation: ask Nolwazi Mbatha."), only where someone can be named; on a periodic mail
+  the opt-out, "On [My data rights], under Reminder emails, tick “Stop the regular reminder emails” and press Save. That
+  also stops the other regular reminder emails." (curly quotes); and last on every mail "Replies to this address are not
   read." No unsubscribe link and no `List-Unsubscribe` header (Q11, later); no Reply-To (Q3).
 
 ### Colours (Spec § 9)
@@ -5599,10 +5600,10 @@ overrides, so a client that strips `<style>` loses nothing (R3-X03, X04).
 
 **Dark mode** (dsS3, kept by the operator): the metas say light, and the `<style>` carries Outlook.com's overrides, each
 repeating an inline value: `[data-ogsb] .w-bg`, `[data-ogsc] .w-t`, `.w-m`, `.w-a`, `.w-wm`, `[data-ogsb] .w-btn`,
-`[data-ogsc] .w-btn-a`. A client that inverts the whole mail keeps every pair legible (Spec § 9 "Inverted": 13.08:1 body,
-6.68:1 footer, 10.07:1 links, 7.74:1 the button). A client that recolours only part of it is the known risk, inferred:
-a dark label on the kept #2D6CDF reads at 3.31:1, #333333 on #121212 at 1.48:1, links at 2.80:1. No board or test can
-settle what a given client does; the overrides are why the risk is a partial recolour and not the default.
+`[data-ogsc] .w-btn-a`. A client that inverts the whole mail keeps every pair legible (Spec § 9 "Inverted": 13.08:1
+body, 6.68:1 footer, 10.07:1 links, 7.74:1 the button). A client that recolours only part of it is the known risk,
+inferred: a dark label on the kept #2D6CDF reads at 3.31:1, #333333 on #121212 at 1.48:1, links at 2.80:1. No board or
+test can settle what a given client does; the overrides are why the risk is a partial recolour and not the default.
 
 ### Type (Spec § 10)
 
@@ -5618,11 +5619,11 @@ settle what a given client does; the overrides are why the risk is a partial rec
 - **A day ISO, a time HH:mm SAST, both unbreakable.** `EmailWords.Day` "2026-11-12", `Time` "05:05 SAST" (UTC+2, no
   daylight saving), `DayAtTime` "2026-11-12 at 05:05 SAST", the day by `ProgrammeCalendar.DateOf` (22:30 UTC is
   "2026-11-13 at 00:30 SAST"); `EmailTimeAgreesTests` holds them to the pages' `SastTime`. The shell keeps every
-  "YYYY-MM-DD", "YYYY-MM-DD at HH:mm SAST" and "HH:mm SAST" it finds, in any value (the preheader, a heading, a list item,
-  a fact), in one `white-space:nowrap` span; `EmailNoWrap` does it for any other words. Never `DateTime.Now`,
+  "YYYY-MM-DD", "YYYY-MM-DD at HH:mm SAST" and "HH:mm SAST" it finds, in any value (the preheader, a heading, a list
+  item, a fact), in one `white-space:nowrap` span; `EmailNoWrap` does it for any other words. Never `DateTime.Now`,
   `ToLocalTime()` or a hand-written offset.
-- Counts by `EmailWords.Count` and `Days` ("1 day", never "1 days"); a list of moves by `OrList` ("Complete or Decline");
-  an EPA by `Epa` ("PAED-001 — title"); a person by `Name` ("First Last"), no title, no pronoun.
+- Counts by `EmailWords.Count` and `Days` ("1 day", never "1 days"); a list of moves by `OrList` ("Complete or
+  Decline"); an EPA by `Epa` ("PAED-001 — title"); a person by `Name` ("First Last"), no title, no pronoun.
 - An address in running text is `EmailAddress`, which may break anywhere (X01); a long name breaks at a word.
 - **No free text written about a person** in the subject, the preheader, either body or a log line (T101, D58): no note,
   reason, rationale, condition, decision note or form answer. A mail says what happened, when and by whom, and links to
@@ -5635,9 +5636,9 @@ settle what a given client does; the overrides are why the risk is a partial rec
 The h1; then each block, one blank line between blocks: the greeting; each paragraph, an inline link's URL on its own
 line after it; a list's h2, its rule and its items with no blank line between them, each item "  - ‹name›: ‹detail›" and
 its URL on the next line indented four spaces; facts lines with no blank line between them; the action as "‹Label›:"
-with its URL on its own line; a closing link the same way; the after-action paragraphs. Then `--` (no trailing space) and
-each footer sentence a paragraph, the opt-out's URL on its own line. No "Wombat" line, no preheader, no hand wrapping,
-`\n` line ends. `MailAssert.TwinsAgree` holds the twin to the HTML's every sentence and link, in order.
+with its URL on its own line; a closing link the same way; the after-action paragraphs. Then `--` (no trailing space)
+and each footer sentence a paragraph, the opt-out's URL on its own line. No "Wombat" line, no preheader, no hand
+wrapping, `\n` line ends. `MailAssert.TwinsAgree` holds the twin to the HTML's every sentence and link, in order.
 
 ### What the build settled beyond the boards (T403's lanes and fix pass)
 
@@ -5646,10 +5647,12 @@ of `design/flows/19-emails/build-contracts.md` § 6.
 - **Nobody to name.** A person the directory has no name for is never their user id. A mover or a reminder's sender is
   "Someone" (`EmailWords.Unnamed`; `ReminderSenderName`), and that mail then has no "Questions about it: ask …" line. A
   chair, a trainee, a resolver, a reviser or a campaign's coordinator with no name is "The chair", "A trainee", "The
-  appeal body", no reviser clause, "A coordinator" (K15). A greeting with no name is no greeting (`EmailWords.Greeting`).
+  appeal body", no reviser clause, "A coordinator" (K15). A greeting with no name is no greeting
+  (`EmailWords.Greeting`).
 - **Counts and parts.** One STAR is "1 STAR" and its singular forms; one move "Your move on it: ‹X›."; an activity with
-  no EPA drops " · ‹EPA›" from its subject and its facts; no declared date drops the date (M2); a STAR with no level label
-  drops "at level ‹n›" and the Level line; under a day is "less than a day"; a nudge setting below a day "some time".
+  no EPA drops " · ‹EPA›" from its subject and its facts; no declared date drops the date (M2); a STAR with no level
+  label drops "at level ‹n›" and the Level line; under a day is "less than a day"; a nudge setting below a day "some
+  time".
 - **"a" or "an"** before a type's name by its sound: an initialism by its first letter's name ("an MRI review", "a
   DOPS"), a word by its first letter (`ActivityMovedEmail.Article`).
 - **Apostrophes are curly in a mail** ("review’s", "learners’"), as the boards draw them; a page's shared words keep
@@ -5662,8 +5665,8 @@ of `design/flows/19-emails/build-contracts.md` § 6.
 - **Every sender's link is a `MailRoutes` member** (Login, DataRights, MyAuthorisations, …), never a route literal.
 - **What a page quotes of a mail is the mail's own.** Send a reminder's dialog quotes the reminder's subject with the
   sender named by the page's query (`WaitingForAssessorsDto.SenderName`, the mail's rule) and the item by the mail's
-  `AssessorPendingNudgeEmail.ItemName`, as the Sent result does; My data rights' Reminder emails help names every kind of
-  one-off mail, a STAR revoked, about to expire or expired among them (P1).
+  `AssessorPendingNudgeEmail.ItemName`, as the Sent result does; My data rights' Reminder emails help names every kind
+  of one-off mail, a STAR revoked, about to expire or expired among them (P1).
 - **Where a link lands.** A ratification's link opens the review for a former trainee too (`TraineeOrFormerTrainee`,
   Q18; their menu offers My committee reviews, B1); a Ratified review offers the lodge block only to a holder of the
   Trainee role, and reads "Only a registrar in training can lodge an appeal." to anyone else (B2), since the lodge's
