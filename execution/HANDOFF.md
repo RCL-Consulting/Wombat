@@ -49,7 +49,7 @@ The operator asked "what is next?", then "do T320 together with flow 19".
   T382, T404, T286; **one regression, 4.32 "Outcome Deferred", fixed on master `cc4e35f9`**. F-4.27a (T320) closed.
   Mail pass: 43 captures, 0 defects; states passes 1–2 pass; runbook corrected `8d628798` (verbatim 442/0, Web 5016).
   **Step 7 done**; app and sink stopped. For review: T153 cites the deleted `5.22-4` capture. Next: steps 8 and 9 on the
-  operator's word. **Pushed** to `1b7f78b9`.
+  operator's word. **Pushed** to `dba0d69d` ("yes", 11-29).
 - **Pushed** 2026-11-28 up to `cb44ed64` ("yes, push"); round 1 and its assessment since are not pushed. Ask first.
 
 ## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done
