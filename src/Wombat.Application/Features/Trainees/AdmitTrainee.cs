@@ -196,7 +196,7 @@ public sealed class AdmitTraineeCommandHandler : IRequestHandler<AdmitTraineeCom
             curriculum.Version,
             trainingYear,
             profile.ProgrammeStartDate,
-            _notices.LinkTo("/account/login"))));
+            _notices.LinkTo(MailRoutes.Login))));
 
         return new TraineeProfileDto(
             profile.Id,

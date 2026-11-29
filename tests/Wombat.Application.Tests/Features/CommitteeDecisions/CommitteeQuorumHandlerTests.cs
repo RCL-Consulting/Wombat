@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using System.Security.Claims;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -512,7 +513,7 @@ public sealed class CommitteeQuorumHandlerTests
         foreach (var outcome in new[] { CommitteeAppealOutcome.Dismissed, CommitteeAppealOutcome.Remitted })
         {
             db.ChangeTracker.Clear();
-            var resolve = () => new ResolveAppealCommandHandler(db, directory ?? Directory()).Handle(
+            var resolve = () => new ResolveAppealCommandHandler(db, directory ?? Directory(), TestNotices.None(directory ?? Directory())).Handle(
                 new ResolveAppealCommand(
                     ReviewId,
                     outcome,
@@ -834,7 +835,7 @@ public sealed class CommitteeQuorumHandlerTests
         await using var db = await RatifiedDbAsync();
         var before = await SnapshotAsync();
 
-        var act = () => new LodgeAppealCommandHandler(db).Handle(
+        var act = () => new LodgeAppealCommandHandler(db, FakeUserDirectory.Empty, TestNotices.None(FakeUserDirectory.Empty), NullLogger<LodgeAppealCommandHandler>.Instance).Handle(
             new LodgeAppealCommand(ReviewId, "Lodged for the trainee.", TestPrincipals.Administrator()), CancellationToken.None);
 
         await act.Should().ThrowAsync<UnauthorizedAccessException>();
@@ -1242,12 +1243,12 @@ public sealed class CommitteeQuorumHandlerTests
             CancellationToken.None);
 
     private Task<CommitteeReviewDetailDto> RatifyAsync(ApplicationDbContext db, ClaimsPrincipal principal)
-        => new RatifyCommitteeDecisionCommandHandler(db, Directory()).Handle(
+        => new RatifyCommitteeDecisionCommandHandler(db, Directory(), TestNotices.None(Directory())).Handle(
             new RatifyCommitteeDecisionCommand(ReviewId, principal), CancellationToken.None);
 
     private Task<CommitteeReviewDetailDto> ResolveAsync(
         ApplicationDbContext db, ClaimsPrincipal principal, CommitteeAppealOutcome outcome, params string[]? present)
-        => new ResolveAppealCommandHandler(db, Directory()).Handle(
+        => new ResolveAppealCommandHandler(db, Directory(), TestNotices.None(Directory())).Handle(
             new ResolveAppealCommand(
                 ReviewId,
                 outcome,
@@ -1395,7 +1396,7 @@ public sealed class CommitteeQuorumHandlerTests
         string? extraMember = null, DecisionPanelMemberRole extraRole = DecisionPanelMemberRole.Member)
     {
         var db = await RatifiedDbAsync(extraMember, extraRole);
-        await new LodgeAppealCommandHandler(db).Handle(
+        await new LodgeAppealCommandHandler(db, FakeUserDirectory.Empty, TestNotices.None(FakeUserDirectory.Empty), NullLogger<LodgeAppealCommandHandler>.Instance).Handle(
             new LodgeAppealCommand(ReviewId, "The conditions are disproportionate.", TestPrincipals.Trainee(Trainee, InstitutionId)),
             CancellationToken.None);
         db.ChangeTracker.Clear();

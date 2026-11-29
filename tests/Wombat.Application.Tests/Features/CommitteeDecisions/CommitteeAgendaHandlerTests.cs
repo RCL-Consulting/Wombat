@@ -1377,7 +1377,7 @@ public sealed class CommitteeAgendaHandlerTests
 
     private static async Task RatifyAsync(ApplicationDbContext db, int reviewId)
     {
-        await new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
+        await new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db), TestNotices.None(FakeUserDirectory.PanelMembersOf(db))).Handle(
             new RatifyCommitteeDecisionCommand(reviewId, await ChairOfAsync(db, reviewId)), CancellationToken.None);
         db.ChangeTracker.Clear();
     }

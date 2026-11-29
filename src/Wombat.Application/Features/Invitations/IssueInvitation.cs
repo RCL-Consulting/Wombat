@@ -3,6 +3,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Wombat.Application.Common.Email;
 using Wombat.Application.Common.Email.Templates;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
@@ -10,6 +11,7 @@ using Wombat.Application.Features.Users;
 using Wombat.Application.Common.Options;
 using Wombat.Application.Common.Security;
 using Wombat.Domain.Curricula;
+using Wombat.Domain.Institutions;
 using Wombat.Domain.Identity;
 using Wombat.Domain.Invitations;
 
@@ -126,7 +128,9 @@ public sealed class IssueInvitationCommandHandler : IRequestHandler<IssueInvitat
         await RefuseAnAccountHoldingAsync(email, request.Principal, cancellationToken);
         await RefuseAnActiveInvitationToAsync(email, request.Principal, utcNow, cancellationToken);
 
-        var roleAndScope = await InvitationRules.RoleAndScopeAsync(
+        // The mail's words before anything is stored (S12), so a failed read stores no link: the scope, and the inviter by
+        // Q14's rule (T403): the caller, named only when issuing as Institutional admin.
+        var scope = await InvitationMailWords.ScopeAsync(
             _dbContext,
             request.TargetRole,
             request.InstitutionId,
@@ -134,6 +138,8 @@ public sealed class IssueInvitationCommandHandler : IRequestHandler<IssueInvitat
             request.SpecialityId,
             request.SubSpecialityId,
             cancellationToken);
+        var issuedAsRole = request.Principal.IsAdministrator() ? WombatRoles.Administrator : WombatRoles.InstitutionalAdmin;
+        var inviter = await InvitationMailWords.InviterAsync(_users, request.IssuedByUserId, issuedAsRole, cancellationToken);
 
         var token = _tokenService.GenerateToken();
         var invitation = new Invitation
@@ -150,7 +156,7 @@ public sealed class IssueInvitationCommandHandler : IRequestHandler<IssueInvitat
             // The role the issue was authorised as (T373, F3), from the principal, never from the page: the page admits
             // no one else (AdministratorOrInstitutionalAdmin). An Administrator acting as an Institutional admin is
             // recorded as Administrator, so the pending registrar's Home shows no "Invited by" line for that issue.
-            IssuedAsRole = request.Principal.IsAdministrator() ? WombatRoles.Administrator : WombatRoles.InstitutionalAdmin,
+            IssuedAsRole = issuedAsRole,
             IssuedOn = utcNow,
             ExpiresOn = Invitation.LinkExpiresOn(utcNow)
         };
@@ -164,7 +170,9 @@ public sealed class IssueInvitationCommandHandler : IRequestHandler<IssueInvitat
         await _emailSender.SendAsync(
             InvitationEmail.Build(
                 invitation.Email,
-                roleAndScope,
+                scope.RoleAndScope,
+                scope.RoleAtPlace,
+                inviter,
                 InvitationLinks.RegistrationUrl(_options, token),
                 invitation.ExpiresOn,
                 Invitation.DeliveryKey(invitation.Id, invitation.TokenHash)),
@@ -230,5 +238,69 @@ public sealed class IssueInvitationCommandHandler : IRequestHandler<IssueInvitat
             ActiveExpiresOn = inScope ? active.ExpiresOn : null,
             HeldByCollege = !inScope && active.CollegeId.HasValue
         };
+    }
+}
+
+/// <summary>
+/// What an invitation's mail says beyond its link, read alike by the issue and the resend (T403, flow 19, Q14, T1, T7):
+/// the role and its scope, and who invited.
+/// </summary>
+internal static class InvitationMailWords
+{
+    /// <summary>
+    /// The body's "Trainee in Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital", and the subject's "Trainee at
+    /// Kgosi Kgari Teaching Hospital" (the role and the institution or College apart, T1), from one read of the names.
+    /// </summary>
+    public static async Task<(string RoleAndScope, string RoleAtPlace)> ScopeAsync(
+        IApplicationDbContext dbContext,
+        string targetRole,
+        int? institutionId,
+        int? collegeId,
+        int? specialityId,
+        int? subSpecialityId,
+        CancellationToken cancellationToken)
+    {
+        var institutionName = institutionId is int institution
+            ? await dbContext.Set<Institution>().Where(entity => entity.Id == institution).Select(entity => entity.Name).FirstOrDefaultAsync(cancellationToken)
+            : null;
+        var collegeName = collegeId is int college
+            ? await dbContext.Set<College>().Where(entity => entity.Id == college).Select(entity => entity.Name).FirstOrDefaultAsync(cancellationToken)
+            : null;
+        var specialityName = specialityId is int speciality
+            ? await dbContext.Set<Speciality>().Where(entity => entity.Id == speciality).Select(entity => entity.Name).FirstOrDefaultAsync(cancellationToken)
+            : null;
+        var subSpecialityName = subSpecialityId is int subSpeciality
+            ? await dbContext.Set<SubSpeciality>().Where(entity => entity.Id == subSpeciality).Select(entity => entity.Name).FirstOrDefaultAsync(cancellationToken)
+            : null;
+
+        return (
+            InvitationScopeWords.RoleAndScope(targetRole, institutionName, collegeName, specialityName, subSpecialityName),
+            InvitationScopeWords.RoleAndScope(targetRole, institutionName, collegeName, null, null));
+    }
+
+    /// <summary>
+    /// Q14: the inviter's name, only when the invitation was issued as Institutional admin by an issuer whose account is
+    /// still active and named; otherwise null, and the mail names nobody (an Administrator's invitation, R3-I02). A resend
+    /// names the original issuer, never who pressed Resend (R3-I03).
+    /// </summary>
+    public static async Task<string?> InviterAsync(
+        IUserAdministrationService users,
+        string issuedByUserId,
+        string? issuedAsRole,
+        CancellationToken cancellationToken)
+    {
+        if (issuedAsRole != WombatRoles.InstitutionalAdmin || string.IsNullOrWhiteSpace(issuedByUserId))
+        {
+            return null;
+        }
+
+        var issuer = await users.GetByIdAsync(issuedByUserId, cancellationToken);
+        if (issuer is null || issuer.IsDeactivated)
+        {
+            return null;
+        }
+
+        var name = EmailWords.Name(issuer.FirstName, issuer.LastName);
+        return name.Length == 0 ? null : name;
     }
 }

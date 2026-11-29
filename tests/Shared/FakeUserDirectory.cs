@@ -153,8 +153,22 @@ internal sealed class FakeUserDirectory : IUserAdministrationService
             : records[0] with { Roles = records.SelectMany(user => user.Roles).Distinct(StringComparer.Ordinal).ToArray() });
     }
 
+    /// <summary>
+    /// Makes <see cref="ListUsersInRoleAsync" /> throw, as a user store that fails would: for a handler's own catch of a
+    /// read made after its save (T403, build review S2).
+    /// </summary>
+    public FakeUserDirectory FailingRoleLists()
+    {
+        _failRoleLists = true;
+        return this;
+    }
+
+    private bool _failRoleLists;
+
     public Task<IReadOnlyList<UserIdentityDetails>> ListUsersInRoleAsync(string role, CancellationToken cancellationToken = default)
-        => Task.FromResult<IReadOnlyList<UserIdentityDetails>>(_users
+        => _failRoleLists
+            ? throw new InvalidOperationException("The user store is unavailable.")
+            : Task.FromResult<IReadOnlyList<UserIdentityDetails>>(_users
             .Where(user => user.Roles.Contains(role, StringComparer.OrdinalIgnoreCase))
             .Select(user => user with { Roles = [role] })
             .ToArray());

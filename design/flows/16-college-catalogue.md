@@ -1100,11 +1100,13 @@ Expect:
   - The inbox's Waiting for you lists Dr du Plessis's portfolio review first, Overdue since Step 3.30's ageing, then
     "Mini-CEX (Paediatrics) · PAED-012 · `D`", from Anele Dlamini (T350). The row's EPA cell and the request's EPA both
     read "PAED-012 — Communicating with and counselling patients, caregivers and healthcare teams (no longer in use)".
-  - He rates it on the rung picker. The completion is not refused (D48): "Completed. 1 more waits for you.", with the
+  - Dr Patel rates it on the rung picker. The completion is not refused (D48): "Completed. 1 more waits for you.", with the
     review's row, Open the next and Back to Activity inbox under it (T350). The activity is read-only.
   - The status card reads "Done. You completed it on …" and "Rated <the rung>. Its credit to PAED-012 waits while the
     EPA is paused." About's Credit reads None, with "This activity's EPA is paused: its credit waits." under it. In
     its history, the completion's Credit reads None.
+  - dlamini@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-012 moved to Completed" (R3-A02's shape),
+    "Mohammed Patel chose Complete on …", linking the activity (T320, D58). It says nothing of the credit.
 
 Step 6.19 — Dr Dlamini during the pause (act-6-catalogue.md)
 Role: Trainee — Dr Anele Dlamini

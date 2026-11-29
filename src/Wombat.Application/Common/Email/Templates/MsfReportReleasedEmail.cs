@@ -4,8 +4,8 @@ using Wombat.Domain.MultiSourceFeedback;
 namespace Wombat.Application.Common.Email.Templates;
 
 /// <summary>
-/// Tells a trainee that an MSF report about her was released: which questionnaire, when and by whom, and where to read it.
-/// (T369, round 1 Q8, F4)
+/// Tells a trainee that an MSF report about her was released: which questionnaire, when and by whom, and the report's own
+/// page. (T369, round 1 Q8, F4; T403, flow 19, R3-M05, T13)
 /// </summary>
 /// <remarks>
 /// It carries none of the feedback: no rating, no comment, no group, no count, and not the releasing clinician's narrative
@@ -15,41 +15,46 @@ namespace Wombat.Application.Common.Email.Templates;
 /// </remarks>
 public static class MsfReportReleasedEmail
 {
-    /// <param name="releasedBy">The releaser's name; null when the account has no name on record, and the mail then names nobody.</param>
-    /// <param name="myReportsUrl">MSF reports, <c>/msf/my-reports</c>, under the configured base URL.</param>
+    public const string Heading = "Your MSF report is released";
+
+    /// <param name="releasedBy">
+    /// The releaser's name; null when the account has no name on record, and the sentence then ends at the day (Spec § 18).
+    /// </param>
+    /// <param name="reportUrl">The released report, <c>/msf/my-reports/{campaignId}</c>, under the configured base URL (T13).</param>
     public static EmailMessage Build(
         string toEmail,
         string templateName,
         MsfTemplateKind kind,
         DateOnly releasedOn,
         string? releasedBy,
-        string myReportsUrl)
+        string reportUrl)
     {
         var what = MsfEvidenceKinds.Describe(kind).ToLowerInvariant();
-        var subject = $"MSF report released: {templateName}";
-        var by = string.IsNullOrWhiteSpace(releasedBy) ? string.Empty : $" by {releasedBy}";
+        var subject = $"Your MSF report is released: {templateName}";
+        var by = string.IsNullOrWhiteSpace(releasedBy) ? string.Empty : $" by {releasedBy.Trim()}";
+        const string readIt = "Read it on MSF reports. This email holds none of the feedback.";
 
-        var html = EmailTemplateBase.WrapHtml(subject, $"""
-            <p>Your {Encode(what)} report, <strong>{Encode(templateName)}</strong>, was released to you on <strong>{releasedOn:yyyy-MM-dd}</strong>{Encode(by)}.</p>
-            <p>Read it on MSF reports. This email holds none of the feedback.</p>
-            <p><a class="btn" href="{Encode(myReportsUrl)}">Open MSF reports</a></p>
-            """);
-
-        var text = $"""
-            Your {what} report, {templateName}, was released to you on {releasedOn:yyyy-MM-dd}{by}.
-
-            Read it on MSF reports. This email holds none of the feedback.
-
-            {myReportsUrl}
-            """;
+        var bodies = EmailTemplateBase.Render(new EmailDocument(
+            subject,
+            readIt,
+            Heading,
+            null,
+            [
+                EmailParagraph.Of($"Your {what} report, {templateName}, was released to you on {EmailWords.Day(releasedOn)}{by}."),
+                EmailParagraph.Of(readIt)
+            ],
+            new EmailAction("Read your MSF report", reportUrl, OneTime: false),
+            [],
+            new EmailFooter(
+                EmailParagraph.Of("You got this email because a feedback report about you was released in Wombat."),
+                null,
+                null)));
 
         return new EmailMessage(
             To: toEmail,
             Subject: subject,
-            HtmlBody: html,
-            TextBody: text,
+            HtmlBody: bodies.Html,
+            TextBody: bodies.Text,
             Tags: ["msf", "released"]);
     }
-
-    private static string Encode(string value) => System.Net.WebUtility.HtmlEncode(value);
 }

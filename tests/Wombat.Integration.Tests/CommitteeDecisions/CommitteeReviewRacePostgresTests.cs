@@ -492,7 +492,7 @@ public sealed class CommitteeReviewRacePostgresTests : IAsyncLifetime
     {
         await using var db = NewContext(review.Schema, beforeSave);
         var command = new RatifyCommitteeDecisionCommand(review.ReviewId, Chair());
-        await ThroughTheAuditPipelineAsync(db, command, () => new RatifyCommitteeDecisionCommandHandler(db, Committee(review)).Handle(command, CancellationToken.None));
+        await ThroughTheAuditPipelineAsync(db, command, () => new RatifyCommitteeDecisionCommandHandler(db, Committee(review), TestNotices.None(Committee(review))).Handle(command, CancellationToken.None));
     }
 
     /// <summary>Records the committee's decision with a quorate sitting, the chair and the other member (T165).</summary>

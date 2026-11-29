@@ -18,9 +18,11 @@ public sealed class EntrustmentDecisionConfiguration : IEntityTypeConfiguration<
 
         builder.Property(entity => entity.IssuedOn).HasColumnType("date");
         builder.Property(entity => entity.ExpiresOn).HasColumnType("date");
-        builder.Property(entity => entity.LastExpiryReminderSentOn).HasColumnType("date");
 
         builder.Property(entity => entity.Status).HasConversion<int>();
+
+        // T403 (Q20): the last expiry notice sent, as its number like the status; 0 (none) for every STAR stored before it.
+        builder.Property(entity => entity.ExpiryNoticeSent).HasConversion<int>().IsRequired();
 
         builder.HasOne(entity => entity.Epa)
             .WithMany()

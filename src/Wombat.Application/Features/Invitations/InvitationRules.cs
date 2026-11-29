@@ -146,35 +146,6 @@ internal static class InvitationRules
     }
 
     /// <summary>
-    /// An invitation's role and scope in the pages' words (<see cref="InvitationScopeWords.RoleAndScope" />), its names read
-    /// by id: what the invitation's mail says it is for (T373, S12).
-    /// </summary>
-    public static async Task<string> RoleAndScopeAsync(
-        IApplicationDbContext dbContext,
-        string targetRole,
-        int? institutionId,
-        int? collegeId,
-        int? specialityId,
-        int? subSpecialityId,
-        CancellationToken cancellationToken)
-    {
-        var institutionName = institutionId is int institution
-            ? await dbContext.Set<Institution>().Where(entity => entity.Id == institution).Select(entity => entity.Name).FirstOrDefaultAsync(cancellationToken)
-            : null;
-        var collegeName = collegeId is int college
-            ? await dbContext.Set<College>().Where(entity => entity.Id == college).Select(entity => entity.Name).FirstOrDefaultAsync(cancellationToken)
-            : null;
-        var specialityName = specialityId is int speciality
-            ? await dbContext.Set<Speciality>().Where(entity => entity.Id == speciality).Select(entity => entity.Name).FirstOrDefaultAsync(cancellationToken)
-            : null;
-        var subSpecialityName = subSpecialityId is int subSpeciality
-            ? await dbContext.Set<SubSpeciality>().Where(entity => entity.Id == subSpeciality).Select(entity => entity.Name).FirstOrDefaultAsync(cancellationToken)
-            : null;
-
-        return InvitationScopeWords.RoleAndScope(targetRole, institutionName, collegeName, specialityName, subSpecialityName);
-    }
-
-    /// <summary>
     /// Whether <paramref name="principal" /> may see an invitation scoped so: an Administrator every one; anyone else one at an
     /// institution they can access, never a College's (T093). Q10's in-scope judgement, the expired list and the prefill read
     /// it (T373).

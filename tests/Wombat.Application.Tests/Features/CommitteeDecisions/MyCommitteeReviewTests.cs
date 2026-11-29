@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using System.Security.Claims;
 using FluentAssertions;
 using FluentValidation;
@@ -113,12 +114,33 @@ public sealed class MyCommitteeReviewTests
     }
 
     [Fact]
+    public async Task AFormerTrainee_HoldingOnlyTheRecordClaim_ReadsTheirOwnReviewAndList_AndNoOneElses()
+    {
+        // T403 (flow 19, Q18): the two pages admit TraineeOrFormerTrainee, so a graduate opens the review the ratification
+        // mail links to. The handlers read by the caller's own id, so the claim reads nothing wider.
+        await using var db = SeededDb();
+        var reviewId = await RatifiedReviewAsync(db);
+        var graduate = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, Trainee), new Claim(WombatClaimTypes.TraineeRecord, "true")], "test"));
+        var another = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, "trainee-2"), new Claim(WombatClaimTypes.TraineeRecord, "true")], "test"));
+
+        (await ReadMineAsync(db, reviewId, graduate)).Should().NotBeNull();
+        (await new ListReviewsForTraineeQueryHandler(db).Handle(new ListReviewsForTraineeQuery(Trainee, graduate), CancellationToken.None))
+            .Select(review => review.Id).Should().Equal(reviewId);
+
+        (await ReadMineAsync(db, reviewId, another)).Should().BeNull("another former trainee's record claim reads nothing of hers");
+        (await new ListReviewsForTraineeQueryHandler(db).Handle(new ListReviewsForTraineeQuery(Trainee, another), CancellationToken.None))
+            .Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task AfterLodging_TheReviewReadAgain_IsUnderAppeal_WithTheOpenEntryAndWhoLodgedIt()
     {
         await using var db = SeededDb();
         var reviewId = await RatifiedReviewAsync(db);
 
-        await new LodgeAppealCommandHandler(db).Handle(
+        await new LodgeAppealCommandHandler(db, FakeUserDirectory.Empty, TestNotices.None(FakeUserDirectory.Empty), NullLogger<LodgeAppealCommandHandler>.Instance).Handle(
             new LodgeAppealCommand(reviewId, "The Mini-CEX waited on the assessor.", TraineePrincipal()), CancellationToken.None);
         var review = await ReadMineAsync(db, reviewId, TraineePrincipal());
 
@@ -136,9 +158,9 @@ public sealed class MyCommitteeReviewTests
     {
         await using var db = SeededDb();
         var reviewId = await RatifiedReviewAsync(db);
-        await new LodgeAppealCommandHandler(db).Handle(
+        await new LodgeAppealCommandHandler(db, FakeUserDirectory.Empty, TestNotices.None(FakeUserDirectory.Empty), NullLogger<LodgeAppealCommandHandler>.Instance).Handle(
             new LodgeAppealCommand(reviewId, "The Mini-CEX waited on the assessor.", TraineePrincipal()), CancellationToken.None);
-        await new ResolveAppealCommandHandler(db, Directory(db)).Handle(
+        await new ResolveAppealCommandHandler(db, Directory(db), TestNotices.None(Directory(db))).Handle(
             new ResolveAppealCommand(reviewId, CommitteeAppealOutcome.Dismissed, null, null, null, null,
                 Principal("chair-1", WombatRoles.CommitteeMember)),
             CancellationToken.None);
@@ -176,7 +198,7 @@ public sealed class MyCommitteeReviewTests
     {
         await using var db = SeededDb();
         var reviewId = await RatifiedReviewAsync(db);
-        var handler = new LodgeAppealCommandHandler(db);
+        var handler = new LodgeAppealCommandHandler(db, FakeUserDirectory.Empty, TestNotices.None(FakeUserDirectory.Empty), NullLogger<LodgeAppealCommandHandler>.Instance);
         await handler.Handle(new LodgeAppealCommand(reviewId, "First tab.", TraineePrincipal()), CancellationToken.None);
 
         var second = () => handler.Handle(new LodgeAppealCommand(reviewId, "Second tab.", TraineePrincipal()), CancellationToken.None);
@@ -195,7 +217,7 @@ public sealed class MyCommitteeReviewTests
         var reviewId = await RatifiedReviewAsync(db);
         save.Arm(new DbUpdateConcurrencyException("induced: the review changed since it was read"));
 
-        var lodge = () => new LodgeAppealCommandHandler(db).Handle(
+        var lodge = () => new LodgeAppealCommandHandler(db, FakeUserDirectory.Empty, TestNotices.None(FakeUserDirectory.Empty), NullLogger<LodgeAppealCommandHandler>.Instance).Handle(
             new LodgeAppealCommand(reviewId, "Second tab.", TraineePrincipal()), CancellationToken.None);
 
         var refusal = (await lodge.Should().ThrowAsync<CommitteeRefusedException>())
@@ -210,7 +232,7 @@ public sealed class MyCommitteeReviewTests
         await using var db = SeededDb();
         var reviewId = await RatifiedReviewAsync(db);
 
-        var resolve = () => new ResolveAppealCommandHandler(db, Directory(db)).Handle(
+        var resolve = () => new ResolveAppealCommandHandler(db, Directory(db), TestNotices.None(Directory(db))).Handle(
             new ResolveAppealCommand(reviewId, CommitteeAppealOutcome.Dismissed, null, null, null, null,
                 Principal("chair-1", WombatRoles.CommitteeMember)),
             CancellationToken.None);
@@ -291,7 +313,7 @@ public sealed class MyCommitteeReviewTests
             return review.Id;
         }
 
-        await new RatifyCommitteeDecisionCommandHandler(db, Directory(db)).Handle(
+        await new RatifyCommitteeDecisionCommandHandler(db, Directory(db), TestNotices.None(Directory(db))).Handle(
             new RatifyCommitteeDecisionCommand(review.Id, chair), CancellationToken.None);
         return review.Id;
     }

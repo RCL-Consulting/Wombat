@@ -2,8 +2,11 @@ using System.Security.Claims;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Wombat.Application.Common.Email;
 using Wombat.Application.Common.Email.Templates;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Options;
 using Wombat.Application.Common.Persistence;
 using Wombat.Application.Common.Users;
 using Wombat.Application.Features.Activities.Dtos;
@@ -13,6 +16,8 @@ using Wombat.Application.Features.Curricula.Quota;
 using Wombat.Application.Features.Programme.Waiting;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Epas;
+using Wombat.Domain.Identity;
+using Wombat.Domain.Institutions;
 
 namespace Wombat.Application.Features.Programme.Commands.SendActivityReminder;
 
@@ -52,7 +57,8 @@ public enum ReminderOutcome
 
 /// <summary>
 /// A member of staff reminds the assessor a waiting request names (T358, flow 06; Q4, C4, E1; review 1–3): one email,
-/// the nudge's "Activities awaiting your assessment" listing this request, and a record of who sent it when.
+/// "‹Sender› sent you a reminder: ‹type› from ‹registrar›" naming the sender by the role sent as and their institution
+/// (T403, flow 19, R3-N03, M1), and a record of who sent it when.
 /// </summary>
 /// <param name="ActingRole">The role sent as, which must be one of <see cref="ProgrammeScope.WaitingRoles" />.</param>
 /// <param name="ExpectedState">The row's <c>CurrentState</c> as the list read it.</param>
@@ -105,6 +111,13 @@ public sealed record SendActivityReminderResult(
     /// </summary>
     public bool StillWaiting { get; init; }
 
+    /// <summary>
+    /// The request as the mail names it (<c>AssessorPendingNudgeEmail.ItemName</c>: its type, its EPA's code when it has
+    /// one, its date when declared): what a sent reminder's result says it named (T403, build review S3). Null on
+    /// <see cref="NotFound" />.
+    /// </summary>
+    public string? ItemName { get; init; }
+
     /// <summary>The answer for a request the reader cannot reach (D7).</summary>
     public static SendActivityReminderResult NotFound { get; } = new(ReminderOutcome.NotFound, null, null, null, null, null, null, null);
 }
@@ -131,19 +144,23 @@ public sealed class SendActivityReminderCommandHandler : IRequestHandler<SendAct
     private readonly IReminderRecipients _recipients;
     private readonly IEmailSender _emailSender;
     private readonly TimeProvider _clock;
+    private readonly string? _baseUrl;
 
+    /// <param name="options"><c>Wombat:BaseUrl</c>, which the mail's link is absolute on (T403, T17); the container injects it.</param>
     public SendActivityReminderCommandHandler(
         IApplicationDbContext dbContext,
         IUserAdministrationService users,
         IReminderRecipients recipients,
         IEmailSender emailSender,
-        TimeProvider clock)
+        TimeProvider clock,
+        IOptions<WombatOptions>? options = null)
     {
         _dbContext = dbContext;
         _users = users;
         _recipients = recipients;
         _emailSender = emailSender;
         _clock = clock;
+        _baseUrl = options?.Value.BaseUrl;
     }
 
     public async Task<SendActivityReminderResult> Handle(SendActivityReminderCommand request, CancellationToken cancellationToken)
@@ -219,7 +236,13 @@ public sealed class SendActivityReminderCommandHandler : IRequestHandler<SendAct
             waitedDays,
             PinnedWorkflows.StateLabel(form.Workflow, activity.CurrentState),
             null,
-            null);
+            null)
+        {
+            ItemName = AssessorPendingNudgeEmail.ItemName(
+                activity.ActivityType.Name,
+                epaCode,
+                activity.ObservedOnSource == ObservationDateSource.Declared ? activity.ObservedOn : null)
+        };
 
         if (!waitsForAPerson ||
             !string.Equals(activity.CurrentState, request.ExpectedState, StringComparison.Ordinal) ||
@@ -246,6 +269,30 @@ public sealed class SendActivityReminderCommandHandler : IRequestHandler<SendAct
         {
             return answer with { Outcome = refusal };
         }
+
+        // What the mail says of its sender (M1), read with the checks so nothing is read after the save: the institution
+        // the scope is held to (ProgrammeScope.ResolveAsync found it, so it exists).
+        var institutionName = await _dbContext.Set<Institution>()
+            .AsNoTracking()
+            .Where(institution => institution.Id == scope.InstitutionId)
+            .Select(institution => institution.Name)
+            .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
+        var mail = AssessorPendingNudgeEmail.BuildReminder(
+            recipient!.Email!,
+            new AssessorReminderContent(
+                recipient.FirstName,
+                ReminderSenderName.Of(names, callerUserId),
+                WombatRoleLabels.For(request.ActingRole),
+                institutionName,
+                new PendingRequestItem(
+                    activity.Id,
+                    activity.ActivityType.Name,
+                    epaCode,
+                    activity.ObservedOnSource == ObservationDateSource.Declared ? activity.ObservedOn : null,
+                    names.NameOf(activity.SubjectUserId),
+                    waitedDays),
+                answer.CurrentStateLabel!),
+            _baseUrl);
 
         // ---- Nothing can refuse it now but the unique index: stage the one row. ----
 
@@ -275,10 +322,7 @@ public sealed class SendActivityReminderCommandHandler : IRequestHandler<SendAct
             };
         }
 
-        await _emailSender.SendAsync(
-            AssessorPendingNudgeEmail.BuildReminder(
-                recipient!.Email!, recipient.FirstName, activity.ActivityType.Name, names.NameOf(activity.SubjectUserId), waitedDays),
-            cancellationToken);
+        await _emailSender.SendAsync(mail, cancellationToken);
 
         return answer with { Reminder = ReminderOf(row, names) };
     }

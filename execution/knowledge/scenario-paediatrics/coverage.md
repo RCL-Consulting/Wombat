@@ -224,7 +224,7 @@ state, `states.md` is where it belongs.
 | `/Error` reached through an unhandled exception | Outside Development only (`ErrorPages`, T321); the replay runs in Development, whose developer exception page answers instead. `Hosting/ErrorPageFlowTests` plays it; A.5.8 plays the page by its address. | Reported at A.5.8 |
 | Three of the five features the nav once linked as "Coming soon": Recent activities (Assessor), STAR review queue (SpecialityAdmin, SubSpecialityAdmin) and System (Administrator) | Not built, and not offered: the nav links to no unbuilt page, and the placeholder page is gone (T335, flow 01). Recent activities and System were dropped; the STAR review queue is not restored, Entrustment decisions taking its place in the speciality admins' menu (T358). The other two are built: Stalled activities as Waiting for assessors and Programme trainees (T358, flow 06). The menus are read at 3.31, 3.51–3.53 and A.5.9–A.5.13. | Dropped, or flow 09 |
 | Reassigning a waiting request to another assessor | No page offers it (T358, Q4, C5): Waiting for assessors sends a reminder (3.31, A.5.15), and nothing reassigns. | Not built |
-| An email when an activity is requested, completed, declined or returned | Nothing sends the `AssessmentRequested`, `AssessmentAccepted`, `AssessmentCompleted` or `AssessmentDeclined` templates. Steps 3.3, 5.24, A.2.7 and A.7.2 expect that nothing is sent. | Undecided |
+| An email when an activity is requested, completed, declined or returned | Decided and built (T320, T403): a move mails the person the new state names, and the registrar when someone else moves it; the actor is never mailed about their own move, and a draft, a save or a registrar's cancel mails nobody (`ActivityMovedEmail`, R3-A01 to A05). Steps 3.3, 3.5, 3.11 to 3.17, 3.21 to 3.29, 3.33, 5.24, 5.25, 6.16, 6.18, A.2.7, A.7.1 and A.7.2 play it. Not played: a creator filing and submitting for a registrar (the registrar is mailed too), and a generic type's accept (the registrar is mailed "… moved to Accepted"); no step makes either move. | D58 |
 | An assessor's training status (`AssessorProfile.TrainingStatus`) changing an assessment | Nothing on the activity path reads it (2.14 records it). | Undecided |
 | An invitation's Delivery reading "Sent", or "check the address" after a second failure | The replay logs mail (`Email__SmtpHost` unset), so nothing reports a delivery or a refusal. Rows read "Being sent", then "Not delivered" with its note row. | `states.md`, with an SMTP sink |
 | The Administrator adopting for an institution under Curricula's "An institution's curricula" (Institution and Show, then Adopt… for it; T392, R3-A10, A11) | The story's InstitutionalAdmin adopts for her own institution (1.20, 6.32). | `states.md` |
@@ -541,7 +541,7 @@ and Assessor) appears under each role for the jobs done in it.
 
 | Job | Steps | Pages |
 |---|---|---|
-| Be emailed that my programme is complete | 5.18 | None: the email is read in the application log |
+| Be emailed that my programme is complete | 5.18 | None: the email is read in the SMTP sink |
 | Be signed out when my programme is marked complete, and told why | 5.19 | `/portfolio/progress`, `/account/session-ended`, `/account/login` |
 | Read my read-only record of the programme | 5.20, 6.21, 6.40 | `/account/login`, `/account/login/submit`, `/portfolio/progress`, `/portfolio/progress/{EpaId:int}` |
 | See what Home and the menu offer me now: the end and its day, and the record's four pages (Home's FormerTraineeRecordCard) | 5.21, 5.28, A.1.6, A.4.6 | `/` |

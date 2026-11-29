@@ -217,7 +217,7 @@ public sealed class CommitteeEvidenceSnapshotPostgresTests : IAsyncLifetime
 
             await using (var db = NewContext(schema))
             {
-                await new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
+                await new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db), TestNotices.None(FakeUserDirectory.PanelMembersOf(db))).Handle(
                     new RatifyCommitteeDecisionCommand(reviewId, Chair()), CancellationToken.None);
             }
 

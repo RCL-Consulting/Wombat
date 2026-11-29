@@ -1,3 +1,4 @@
+using Wombat.Application.Common.Email;
 using Wombat.Application.Common.Options;
 
 namespace Wombat.Application.Features.Invitations;
@@ -16,7 +17,6 @@ public static class InvitationLinks
         ArgumentNullException.ThrowIfNull(options);
         ArgumentException.ThrowIfNullOrWhiteSpace(token);
 
-        var baseUrl = (options.BaseUrl ?? string.Empty).TrimEnd('/');
-        return $"{baseUrl}/account/register/start?token={Uri.EscapeDataString(token)}";
+        return MailRoutes.Absolute(options.BaseUrl, MailRoutes.Register(token));
     }
 }

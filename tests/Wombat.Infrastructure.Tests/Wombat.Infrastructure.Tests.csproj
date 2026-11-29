@@ -38,5 +38,7 @@
     <Compile Include="../Shared/StarEvidence.cs" Link="TestSupport/StarEvidence.cs" />
     <!-- T290: withdrawal takes the Trainee role away, through the user store. -->
     <Compile Include="../Shared/FakeUserDirectory.cs" Link="TestSupport/FakeUserDirectory.cs" />
+    <!-- T403: what every mail's test asserts of the shell (flow 19). -->
+    <Compile Include="../Shared/MailAssert.cs" Link="TestSupport/MailAssert.cs" />
   </ItemGroup>
 </Project>

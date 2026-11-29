@@ -209,23 +209,27 @@ public sealed class InvitationListsAndMailTests
     [Fact]
     public void TheMail_SaysTheRolesLabelAndScope_AndHowLongTheLinkWorks_AndNeverTheRolesKey()
     {
+        var roleAndScope = InvitationScopeWords.RoleAndScope(WombatRoles.InstitutionalAdmin, "Kgosi Kgari Teaching Hospital", null, null, null);
         var mail = InvitationEmail.Build(
             "mbatha@kgk.wombat.local",
-            InvitationScopeWords.RoleAndScope(WombatRoles.InstitutionalAdmin, "Kgosi Kgari Teaching Hospital", null, null, null),
+            roleAndScope,
+            roleAndScope,
+            null,
             "https://wombat.test/account/register/start?token=abc",
             new DateOnly(2026, 11, 2),
             Invitation.DeliveryKey(4, new string('b', 64)));
 
-        mail.Subject.Should().Be("Your Wombat invitation");
+        mail.Subject.Should().Be("Your Wombat invitation: Institutional admin at Kgosi Kgari Teaching Hospital");
         foreach (var body in new[] { mail.TextBody, mail.HtmlBody })
         {
             body.Should().Contain("You are invited to Wombat as Institutional admin at Kgosi Kgari Teaching Hospital.");
-            body.Should().Contain("Register with this link; it works until 2026-11-02.");
+            body.Should().Contain("Register with the link below. It is yours alone, and it works until");
             body.Should().Contain("https://wombat.test/account/register/start?token=abc");
             body.Should().NotContain(WombatRoles.InstitutionalAdmin).And.NotContain("expires");
         }
 
         mail.Tags.Should().Equal("invitation");
+        mail.DeliveryKey.Should().Be(Invitation.DeliveryKey(4, new string('b', 64)), "the key is kept (T283, K22)");
     }
 
     [Fact]
@@ -248,6 +252,91 @@ public sealed class InvitationListsAndMailTests
         sender.Sent.Should().ContainSingle().Which.TextBody.Should().Contain(
             "You are invited to Wombat as Trainee in Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital.");
     }
+
+    // ─── Q14: who the mail says invited (T403) ────────────────────────────────
+
+    /// <summary>
+    /// T403, Q14, R3-I01: an invitation issued as Institutional admin by an issuer still active names them, in the body, the
+    /// preheader, the footer and the ask line; the subject names the role and the institution apart (T1).
+    /// </summary>
+    [Fact]
+    public async Task AnInstitutionalAdminsInvitation_NamesTheIssuer()
+    {
+        await using var db = await SeededAsync();
+        var sender = new CapturingSender();
+
+        await Issue(db, sender, Issuer(), TestPrincipals.InstitutionalAdmin(Kgk));
+
+        var mail = sender.Sent.Should().ContainSingle().Which;
+        mail.Subject.Should().Be("Your Wombat invitation: Trainee at Kgosi Kgari Teaching Hospital");
+        mail.TextBody.Should().StartWith("Register for Wombat\n\nNolwazi Mbatha invited you to Wombat as Trainee in Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital.\n")
+            .And.Contain("You got this email because Nolwazi Mbatha invited molefe@kgk.wombat.local to Wombat.")
+            .And.Contain("Questions about this invitation: ask Nolwazi Mbatha.");
+        MailAssert.Preheader(mail.HtmlBody).Should().StartWith("Nolwazi Mbatha invited you to Wombat. Your link works until ");
+        MailAssert.Shell(mail);
+        MailAssert.TwinsAgree(mail);
+        MailAssert.LinksAbsolute(mail, "https://wombat.test");
+        Invitation.TryReadDeliveryKey(mail.DeliveryKey, out _, out _).Should().BeTrue("the key is kept (T283, K22)");
+    }
+
+    /// <summary>T403, Q14, R3-I02: an Administrator's invitation names nobody, even an Administrator with a name.</summary>
+    [Fact]
+    public async Task AnAdministratorsInvitation_NamesNobody()
+    {
+        await using var db = await SeededAsync();
+        var sender = new CapturingSender();
+
+        await Issue(db, sender, Issuer(), TestPrincipals.Administrator());
+
+        var mail = sender.Sent.Should().ContainSingle().Which;
+        mail.TextBody.Should().Contain("You are invited to Wombat as Trainee in Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital.")
+            .And.Contain("You got this email because molefe@kgk.wombat.local was invited to Wombat.")
+            .And.NotContain("Nolwazi").And.NotContain("Questions about this invitation");
+        (await db.Set<Invitation>().AsNoTracking().SingleAsync()).IssuedAsRole.Should().Be(WombatRoles.Administrator);
+    }
+
+    /// <summary>T403, Q14: an issuer whose account is deactivated, or missing, is not named.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AnIssuerNoLongerActive_IsNotNamed(bool deactivatedRatherThanMissing)
+    {
+        await using var db = await SeededAsync();
+        var sender = new CapturingSender();
+        var directory = deactivatedRatherThanMissing
+            ? new FakeUserDirectory().With(IssuerAccount() with { IsDeactivated = true })
+            : FakeUserDirectory.Empty;
+
+        await Issue(db, sender, directory, TestPrincipals.InstitutionalAdmin(Kgk));
+
+        sender.Sent.Should().ContainSingle().Which.TextBody.Should().Contain("You are invited to Wombat as")
+            .And.NotContain("Nolwazi").And.NotContain("Questions about this invitation");
+    }
+
+    // The resend (R3-I03) stores its link with ExecuteUpdate, which the in-memory provider cannot run: its Q14 case is
+    // AccountInvitationDeliveryPostgresTests.AResend_IsANewLink_NamingTheOriginalIssuer.
+
+    private async Task<IssuedInvitationResult> Issue(
+        ApplicationDbContext db, CapturingSender sender, IUserAdministrationService directory, System.Security.Claims.ClaimsPrincipal caller)
+    {
+        // A Trainee's invitation names its speciality and sub-speciality (InvitationRules.CheckScope).
+        db.Specialities.Add(new Speciality { Id = 5, CollegeId = 7, Name = "Paediatrics", IsActive = true });
+        db.SubSpecialities.Add(new SubSpeciality { Id = 6, SpecialityId = 5, Name = "Paediatrics", IsActive = true });
+        await db.SaveChangesAsync();
+
+        return await new IssueInvitationCommandHandler(
+                db, new InvitationTokenService(), sender, directory,
+                Microsoft.Extensions.Options.Options.Create(new Wombat.Application.Common.Options.WombatOptions { BaseUrl = "https://wombat.test" }),
+                new FixedClock(Now))
+            .Handle(new IssueInvitationCommand(
+                "molefe@kgk.wombat.local", WombatRoles.Trainee, Kgk, null, 5, 6, "admin-1", caller),
+                CancellationToken.None);
+    }
+
+    private static UserIdentityDetails IssuerAccount()
+        => new("admin-1", "mbatha@kgk.wombat.local", "Nolwazi", "Mbatha", Kgk, [], [], [WombatRoles.InstitutionalAdmin]);
+
+    private static FakeUserDirectory Issuer() => new FakeUserDirectory().With(IssuerAccount());
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
 

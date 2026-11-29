@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using System.Security.Claims;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -288,11 +289,11 @@ public sealed class CommitteeRequestsAuthoriseFirstTests
 
         var detail = await new GetCommitteeReviewByIdQueryHandler(db, FakeUserDirectory.Empty).Handle(
             new GetCommitteeReviewByIdQuery(reviewId, ownTrainee), CancellationToken.None);
-        var dismissed = await RefusalAsync(() => new ResolveAppealCommandHandler(db, users).Handle(
+        var dismissed = await RefusalAsync(() => new ResolveAppealCommandHandler(db, users, TestNotices.None(users)).Handle(
             new ResolveAppealCommand(reviewId, CommitteeAppealOutcome.Dismissed, null, null, null, null, ownTrainee),
             CancellationToken.None));
         await SaveAndClearAsAuditPipelineWouldAsync(db);
-        var remitted = await RefusalAsync(() => new ResolveAppealCommandHandler(db, users).Handle(
+        var remitted = await RefusalAsync(() => new ResolveAppealCommandHandler(db, users, TestNotices.None(users)).Handle(
             new ResolveAppealCommand(
                 reviewId, CommitteeAppealOutcome.Remitted, CommitteeDecisionCategory.SatisfactoryProgress,
                 "Remitted by the trainee.", null, ["chair-a", "member-a"], ownTrainee),
@@ -412,14 +413,14 @@ public sealed class CommitteeRequestsAuthoriseFirstTests
                     null,
                     ["chair-a", "member-a"], principal),
                 CancellationToken.None),
-            "Ratify" => await new RatifyCommitteeDecisionCommandHandler(db, users).Handle(
+            "Ratify" => await new RatifyCommitteeDecisionCommandHandler(db, users, TestNotices.None(users)).Handle(
                 new RatifyCommitteeDecisionCommand(reviewId, principal), CancellationToken.None),
             "Close" => await new CloseFormativeReviewCommandHandler(db, users).Handle(
                 new CloseFormativeReviewCommand(reviewId, principal), CancellationToken.None),
-            "ResolveAppeal" => await new ResolveAppealCommandHandler(db, users).Handle(
+            "ResolveAppeal" => await new ResolveAppealCommandHandler(db, users, TestNotices.None(users)).Handle(
                 new ResolveAppealCommand(reviewId, CommitteeAppealOutcome.Dismissed, null, null, null, null, principal),
                 CancellationToken.None),
-            "LodgeAppeal" => await new LodgeAppealCommandHandler(db).Handle(
+            "LodgeAppeal" => await new LodgeAppealCommandHandler(db, FakeUserDirectory.Empty, TestNotices.None(FakeUserDirectory.Empty), NullLogger<LodgeAppealCommandHandler>.Instance).Handle(
                 new LodgeAppealCommand(reviewId, "The window missed my rotation.", principal), CancellationToken.None),
             "Stage" => await new StagePendingEntrustmentDecisionCommandHandler(db, users).Handle(
                 new StagePendingEntrustmentDecisionCommand(

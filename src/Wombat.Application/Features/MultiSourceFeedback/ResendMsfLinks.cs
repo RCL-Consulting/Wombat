@@ -118,6 +118,9 @@ public sealed class ResendMsfLinksCommandHandler : IRequestHandler<ResendMsfLink
             throw new MsfRefusedException(TraineeHasNoName);
         }
 
+        // Who asks: the campaign's creator, as the open named them (T403, K15), never who pressed Resend.
+        var requester = await MsfCampaignRequester.ReadAsync(_dbContext, _users, campaign.CreatedByUserId, cancellationToken);
+
         var links = undelivered
             .Select(invitation => (Invitation: invitation, Token: _tokenService.GenerateSelectorToken()))
             .ToList();
@@ -128,7 +131,8 @@ public sealed class ResendMsfLinksCommandHandler : IRequestHandler<ResendMsfLink
 
             try
             {
-                // The invitation's own words: most of these respondents were never sent one.
+                // The invitation's own words, said as a new link (T403, T7, R3-M03): most of these respondents were never
+                // sent one, and the one they may hold may no longer work.
                 await _emailSender.SendAsync(
                     MsfInvitationEmail.Build(new MsfInvitationEmailContent(
                         campaign.Id,
@@ -140,7 +144,9 @@ public sealed class ResendMsfLinksCommandHandler : IRequestHandler<ResendMsfLink
                         link.Invitation.ExpiresOn,
                         responseUrl,
                         campaign.Template.Kind,
-                        MsfInvitation.DeliveryKey(link.Invitation.Id, link.Token.Selector))),
+                        MsfInvitation.DeliveryKey(link.Invitation.Id, link.Token.Selector),
+                        requester,
+                        IsResend: true)),
                     cancellationToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)

@@ -89,7 +89,7 @@ public sealed class RejectDataRightsRequestHandlerTests
         result.Status.Should().Be(DataRightsRequestStatus.Rejected);
         var mail = notices.Sender.Sent.Should().ContainSingle().Which;
         mail.To.Should().Be("user.one@test.local");
-        mail.Subject.Should().Be(DataRightsDecisionEmail.DecidedSubject);
+        mail.Subject.Should().Be("Your Rectification request was rejected", "the subject says the type and the outcome (T403, T18)");
         mail.TextBody.Should().Contain("Your Rectification request was rejected on")
             .And.Contain("https://wombat.test/account/data-rights")
             .And.NotContain(Note, "the note is read on My data rights, never mailed (Q5)")

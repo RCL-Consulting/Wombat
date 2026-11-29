@@ -426,7 +426,7 @@ describes the product as it is today, after flow 03 (re-synced 2026-09-30). `D` 
 (`act-3-operations.md` § The clock in this act).
 
 ```text
-Step 2.36 — Dr Patel and Dr Khumalo, assessors (act-2-onboarding.md:991)
+Step 2.36 — Dr Patel and Dr Khumalo, assessors (act-2-onboarding.md:1008)
 Role: Assessor — Dr Mohammed Patel and Dr Fatima Khumalo
 Route: /account/login → /
 Do: Each signs in and reads the dashboard and nav.
@@ -435,7 +435,7 @@ Expect: Each sees "Assessor · Semester N, YYYY" on Home, and the empty Assessor
   yet." (T350). The sidebar reads "Acting as Assessor" with no switch, over Home and Activity inbox, then My data
   rights.
 
-Step 3.4 — An assessor who was not named cannot open the request (act-3-operations.md:159)
+Step 3.4 — An assessor who was not named cannot open the request (act-3-operations.md:164)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: Look for Dr Dlamini's Mini-CEX in the inbox, then open its address directly, using the id from Step 3.1.
@@ -445,7 +445,7 @@ Expect: The inbox's subtitle reads "What waits for you to rate, review or discus
   not exist, or you cannot open it.", with Go to Activity inbox, the list his acting role opens activities from (T350).
   It reads exactly so for an id that does not exist, so walking ids discloses nothing (T101, C7).
 
-Step 3.5 — Dr Naidoo rates the Mini-CEX and completes it (act-3-operations.md:174)
+Step 3.5 — Dr Naidoo rates the Mini-CEX and completes it (act-3-operations.md:179)
 Role: Assessor — Dr David Naidoo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int}
 Do: Choose Switch to Assessor in the sidebar, then open Activity inbox from the menu and Dr Dlamini's Mini-CEX in it.
@@ -464,8 +464,12 @@ Expect: The inbox's row is its own link, "Mini-CEX (Paediatrics) · PAED-001 · 
   completed it on …" and "Rated 4. Credited 1 item to PAED-001.", and the page is read-only. The history's Complete row
   reads Requested → Completed, by David Naidoo, credited "1 item". Year 3's minimum on PAED-001 is rung 4, so the
   encounter counts at the minimum; nothing on the page says the minimum (Q7), so that is the tester's check.
+  dlamini@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-001 moved to Completed" (R3-A02): "David
+  Naidoo chose Complete on `D` at hh:mm SAST: Requested → Completed." and "Read it on its page.", the EPA and Date
+  observed, and Open the Mini-CEX (Paediatrics), linking `/activities/1`; "You got this email because David Naidoo
+  moved an activity of yours." It lists no move: Completed has none (T320, D58).
 
-Step 3.11 — Dr Khumalo declines the request, with a reason (act-3-operations.md:312)
+Step 3.11 — Dr Khumalo declines the request, with a reason (act-3-operations.md:321)
 Role: Assessor — Dr Fatima Khumalo
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: Open Dr Ndlovu's Mini-CEX. Press Decline and send it with the reason left empty. Then send it with the reason "I was
@@ -479,22 +483,26 @@ Expect: The status card reads "Your move. Sipho Ndlovu asked you on …". Declin
   Nothing else waits for you.", with Go to Home after it. The status card, badged Declined, reads "Closed. You declined
   it on …", quotes her reason, and reads "It credits nothing, and nothing more can happen to it." The page is
   read-only, with no move left. The history's Decline row, Requested → Declined, is credited "—", with her note on a
-  row of its own under it. Her inbox's Waiting for you reads "Inbox clear", and Decided by you ("1 decision") holds the
-  request, Declined, decided "… SAST", Credit "—".
+  row of its own under it. Dr Khumalo's inbox's Waiting for you reads "Inbox clear", and Decided by you ("1 decision")
+  holds the request, Declined, decided "… SAST", Credit "—". ndlovu@kgk.wombat.local is emailed "Your Mini-CEX
+  (Paediatrics) · PAED-002 moved to Declined" (R3-A03): "Fatima Khumalo chose Decline on `D` at hh:mm SAST: Requested →
+  Declined." and "Fatima Khumalo left a note: read it on its page.", linking the activity; it carries no word of the
+  note (T101, D58). The empty decline, refused, mails nobody.
 
-Step 3.13 — Dr Botha completes Dr Ndlovu's Mini-CEX (act-3-operations.md:378)
+Step 3.13 — Dr Botha completes Dr Ndlovu's Mini-CEX (act-3-operations.md:392)
 Role: Assessor — Dr Sarah Botha
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Choose Switch to Assessor in the sidebar, then open Activity inbox from the menu and Dr Ndlovu's re-filed Mini-CEX
   in it. Rate it 3a with feedback and complete it. Then choose Switch to Committee member in the sidebar.
-Expect: The inbox lists the re-filed Mini-CEX alone under Waiting for you. She rates it on the rung picker, choosing
-  3a. After Complete the result reads "Completed. Nothing else waits for you." (T350). The Mini-CEX is Completed,
+Expect: The inbox lists the re-filed Mini-CEX alone under Waiting for you. Dr Botha rates it on the rung picker,
+  choosing 3a. After Complete the result reads "Completed. Nothing else waits for you." (T350). The Mini-CEX is Completed,
   credited "1 item". Year 1's minimum on PAED-002 is 3a, so it counts at the minimum. The declined request stays
-  Declined and credits nothing. Each switch lands on Home with its one-time info alert, "You
-  are now acting as Assessor." and then "You are now acting as Committee member." (Step 2.34), and the sidebar ends
-  reading "Acting as Committee member".
+  Declined and credits nothing. ndlovu@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-002 moved to
+  Completed" (R3-A02's shape), "Sarah Botha chose Complete on …", linking the re-filed activity (T320, D58). Each switch
+  lands on Home with its one-time info alert, "You are now acting as Assessor." and then "You are now acting as
+  Committee member." (Step 2.34), and the sidebar ends reading "Acting as Committee member".
 
-Step 3.15 — Dr Botha returns the reflection for more detail (act-3-operations.md:425)
+Step 3.15 — Dr Botha returns the reflection for more detail (act-3-operations.md:441)
 Role: Assessor — Dr Sarah Botha
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Choose Switch to Assessor in the sidebar, then open Dr Ndlovu's reflection from Activity inbox. Return it with the
@@ -507,10 +515,13 @@ Expect: The inbox lists the reflection under Waiting for you, badged Awaiting di
   Ndlovu", marked required; Return with this note (primary) sends it, and Keep the reflection would close the panel
   (T350). Once it is returned, the result reads "Returned to Sipho Ndlovu. Nothing else waits for you.", with Go to Home after
   it; the status card reads "With Sipho Ndlovu. Sarah Botha returned it on …" and "It is in nobody's inbox until Sipho
-  Ndlovu submits it.", quoting her note, and the page offers Dr Botha nothing. The history's Return row (Awaiting
-  discussion → Draft) carries her note.
+  Ndlovu submits it.", quoting the note, and the page offers Dr Botha nothing. The history's Return row (Awaiting
+  discussion → Draft) carries the note. ndlovu@kgk.wombat.local is emailed "Your Reflective Exercise (Paediatrics) ·
+  PAED-001 moved to Draft" (R3-A04): "Sarah Botha chose Return on `D` at hh:mm SAST: Awaiting discussion → Draft.",
+  "Sarah Botha left a note: read it on its page." and "Your moves on it: Submit or Cancel.", Date of the case or
+  incident `D−20`, linking the reflection; no word of the note (T101, D58).
 
-Step 3.17 — Dr Botha records the discussion (act-3-operations.md:480)
+Step 3.17 — Dr Botha records the discussion (act-3-operations.md:500)
 Role: Assessor — Dr Sarah Botha
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Choose Switch to Assessor in the sidebar, then open the re-submitted reflection from Activity inbox, write the
@@ -518,9 +529,10 @@ Do: Choose Switch to Assessor in the sidebar, then open the re-submitted reflect
 Expect: The result reads "Discussed. Nothing else waits for you.", with Go to Home after it (T350). The state is
   Discussed, finished and read-only to both of them. The Record discussion row is credited "—":
   the exercise credits nothing (D7), and no "counted towards no curriculum requirement" banner shows (T108). Dr Ndlovu's
-  progress does not change.
+  progress does not change. ndlovu@kgk.wombat.local is emailed "Your Reflective Exercise (Paediatrics) · PAED-001 moved
+  to Discussed" (R3-A02's shape), "Sarah Botha chose Record discussion on …", with no move listed (T320, D58).
 
-Step 3.24 — Dr Patel completes Dr Mahlangu's DOPS (act-3-operations.md:606)
+Step 3.24 — Dr Patel completes Dr Mahlangu's DOPS (act-3-operations.md:631)
 Role: Assessor — Dr Mohammed Patel
 Route: / → /activities/inbox → /activities/{ActivityId:int}
 Do: From the dashboard, open the inbox, then the DOPS. Rate it 3a with feedback, and complete it.
@@ -528,13 +540,15 @@ Expect: Home (Assessor view): "Waiting for you" is badged "2 waiting", with the 
   it has waited 7 days.", and lists the same two rows as the inbox, in the same order, oldest first (T297, T350):
   "Portfolio and Logbook Review (Paediatrics) · PAED-015 · `D−1`", from Pieter du Plessis, Awaiting review, "Waiting
   less than a day"; then "DOPS (Paediatrics) · PAED-002 · `D−8`", from Nomsa Mahlangu, Requested. The inbox's Waiting
-  for you holds those two rows, in that order. He rates the DOPS 3a on the rung picker. After Complete the result
+  for you holds those two rows, in that order. Dr Patel rates the DOPS 3a on the rung picker. After Complete the result
   reads "Completed. 1 more waits for you.", and under it the review's row, Open the next and Back to Activity inbox
   (T350). The DOPS is Completed, credited "1 item". Year 1's minimum on PAED-002 is 3a, so it counts at the minimum.
-  The portfolio review stays in his inbox, Home's card is then badged "1 waiting", and Recent decisions lists "DOPS
-  (Paediatrics) · PAED-002 · `D−8`", from Nomsa Mahlangu, Completed, dated `D`.
+  The portfolio review stays in Dr Patel's inbox, Home's card is then badged "1 waiting", and Recent decisions lists
+  "DOPS (Paediatrics) · PAED-002 · `D−8`", from Nomsa Mahlangu, Completed, dated `D`. mahlangu@kgk.wombat.local is
+  emailed "Your DOPS (Paediatrics) · PAED-002 moved to Completed" (R3-A02's shape), "Mohammed Patel chose Complete on
+  …", linking the DOPS (T320, D58).
 
-Step 3.26 — The consultants complete Dr Molefe's six (act-3-operations.md:656)
+Step 3.26 — The consultants complete Dr Molefe's six (act-3-operations.md:687)
 Role: Assessor — Dr Thandi Zulu, Dr David Naidoo, Dr Mohammed Patel, Dr Sarah Botha and Dr Fatima Khumalo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Each consultant opens their own requests from Activity inbox and completes them with feedback, rating:
@@ -546,15 +560,20 @@ Do: Each consultant opens their own requests from Activity inbox and completes t
   Dr Zulu and Dr Botha act as Committee members: each first chooses Switch to Assessor in the sidebar, and after rating
   chooses Switch to Committee member (Step 3.13). Dr Naidoo still acts as Assessor, his choice from Step 3.5.
 Expect: Each inbox's Waiting for you holds only that assessor's own requests. Each rates on the rung picker. After each
-  Complete the result says what is left: Dr Zulu reads "Completed. 1 more waits for you." after her first, with the
-  second's row and Open the next, and "Completed. Nothing else waits for you." after her second; Dr Patel reads
+  Complete the result says what is left: Dr Zulu reads "Completed. 1 more waits for you." after the first, with the
+  second's row and Open the next, and "Completed. Nothing else waits for you." after the second; Dr Patel reads
   "Completed. 1 more waits for you.", with Dr du Plessis's portfolio review as the next row; Dr Khumalo reads the same,
   with Dr du Plessis's CBD (Step 3.21) still waiting; Dr Naidoo and Dr Botha read "Completed. Nothing else waits for
   you.", with Go to Home (T350). All six end Completed, each credited "1 item". Year 4's
   minimum is rung 5 on PAED-001, PAED-010 and PAED-012. So Dr Patel's rung 4 counts towards the target, but not at the
-  minimum.
+  minimum. molefe@kgk.wombat.local is emailed six times, once per completion, each naming its assessor (R3-A02's
+  shape; T320, D58): "Your Mini-CEX (Paediatrics) · PAED-001 moved to Completed" and "Your Direct Observation
+  (Paediatrics) · PAED-010 moved to Completed" (Dr Zulu), "Your Case-Based Discussion (Paediatrics) · PAED-001 moved to
+  Completed" (Dr Naidoo), "Your DOPS (Paediatrics) · PAED-001 moved to Completed" (Dr Patel), "Your Mini-CEX
+  (Paediatrics) · PAED-012 moved to Completed" (Dr Botha) and "Your Case-Based Discussion (Paediatrics) · PAED-012
+  moved to Completed" (Dr Khumalo).
 
-Step 3.28 — The consultants complete Dr Dlamini's three (act-3-operations.md:702)
+Step 3.28 — The consultants complete Dr Dlamini's three (act-3-operations.md:741)
 Role: Assessor — Dr Thandi Zulu, Dr Sarah Botha and Dr Fatima Khumalo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Each completes their own from Activity inbox with feedback, rating: Dr Zulu 3b on the CBD, Dr Botha 4 on the CCA,
@@ -563,13 +582,16 @@ Do: Each completes their own from Activity inbox with feedback, rating: Dr Zulu 
 Expect: Each rates on the rung picker. Dr Khumalo, who also holds Dr du Plessis's CBD, reads "Completed. 1 more waits
   for you.", with the CBD's row as the next; Dr Zulu and Dr Botha read "Completed. Nothing else waits for you." (T350).
   All three end Completed, each credited "1 item". Dr Dlamini's PAED-001 now holds three encounters this semester.
-  Two are at year 3's minimum of rung 4; the CBD at 3b counts towards the target only. Her PAED-004 holds one, at the
-  minimum.
+  Two are at year 3's minimum of rung 4; the CBD at 3b counts towards the target only. Dr Dlamini's PAED-004 holds
+  one, at the minimum. dlamini@kgk.wombat.local is emailed each completion (R3-A02's shape; T320, D58): "Your
+  Case-Based Discussion (Paediatrics) · PAED-001 moved to Completed" (Dr Zulu), "Your Clinical Case Analysis
+  (Paediatrics) · PAED-001 moved to Completed" (Dr Botha) and "Your Mini-CEX (Paediatrics) · PAED-004 moved to
+  Completed" (Dr Khumalo).
 
-Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX (act-3-operations.md:852)
+Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX (act-3-operations.md:903)
 Role: Assessor — Dr Thandi Zulu
 Route: / → /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int}
-Do: Her sessions open acting as a Committee member; choose Switch to Assessor in the sidebar. From "Waiting for you",
+Do: Dr Zulu's sessions open acting as a Committee member; choose Switch to Assessor in the sidebar. From "Waiting for you",
   open Dr Mahlangu's Mini-CEX (the Activity inbox lists it too), rate it 3a with feedback, and complete it.
 Expect: The sidebar first reads "Acting as Committee member", with "Switch to Assessor" under it, and Home "Committee
   member · Semester N, YYYY" under its heading. Under the header, above the committee cards (Registrars and Targets by
@@ -584,9 +606,10 @@ Expect: The sidebar first reads "Acting as Committee member", with "Switch to As
   rung picker. After Complete the result reads "Completed. Nothing else waits for you.", with Go to Home, and Home then
   reads "Nothing is waiting for you." The Mini-CEX is Completed, credited "1 item". Year 1's minimum on PAED-004 is 3a.
   Nothing of Dr Mahlangu's waits for an assessor any more: the Mini-CEX has left Waiting for assessors and Mr Smit's
-  Home card.
+  Home card. mahlangu@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-004 moved to Completed" (R3-A02's
+  shape), "Thandi Zulu chose Complete on …", linking the Mini-CEX (T320, D58).
 
-Step 3.51 — Dr Khumalo's dashboard, and Recent Activities (act-3-operations.md:1371)
+Step 3.51 — Dr Khumalo's dashboard, and Recent Activities (act-3-operations.md:1431)
 Role: Assessor — Dr Fatima Khumalo
 Route: / → /activities/inbox
 Do: Read the dashboard, then follow "Open Activity inbox". Then read the menu.
@@ -602,21 +625,24 @@ Expect:
   - The inbox lights Activity inbox in the menu: Home and Activity inbox, then My data rights. There is no Recent
     activities: the flow 01 pick dropped it, with its placeholder.
 
-Step 5.25 — Dr Naidoo rates it (act-5-graduation.md:791)
+Step 5.25 — Dr Naidoo rates it (act-5-graduation.md:807)
 Role: Assessor — Dr David Naidoo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
-Do: He has acted as a Committee member since Step 4.5: choose Switch to Assessor in the sidebar, then open Dr du
+Do: Dr Naidoo has acted as a Committee member since Step 4.5: choose Switch to Assessor in the sidebar, then open Dr du
   Plessis's Mini-CEX from Activity inbox and rate it `3b`, PAED-002's minimum in training year 2. Write what was done
   well, what to develop and the agreed plan, and complete it. Then choose Switch to Committee member in the sidebar.
-Expect: Before the switch, his Committee member's Home carries, under the header, the line "1 activity waits for you
+Expect: Before the switch, Dr Naidoo's Committee member's Home carries, under the header, the line "1 activity waits for you
   in the Activity inbox: Mini-CEX (Paediatrics) · PAED-002 · `D−1`, from Pieter du Plessis, waiting less than a day.",
   with Open it (T350). After it, Home's "Waiting for you" is badged "1 waiting", and the inbox lists the Mini-CEX as
-  "Mini-CEX (Paediatrics) · PAED-002 · `D−1`", from Pieter du Plessis, Requested. He rates it on the rung picker. After
+  "Mini-CEX (Paediatrics) · PAED-002 · `D−1`", from Pieter du Plessis, Requested. Dr Naidoo rates it on the rung
+  picker. After
   Complete the result reads "Completed. Nothing else waits for you.", with Go to Home. The activity reads Completed and
   is read-only to both of them. It credits PAED-002 in the semester that holds `D−1` (checked in Step 5.26), and My
-  activities reads it credited "1 item". Nobody is emailed.
+  activities reads it credited "1 item". duplessis@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-002
+  moved to Completed" (R3-A02's shape): "David Naidoo chose Complete on `D` at hh:mm SAST: Requested → Completed.",
+  linking the activity (T320, D58).
 
-Step 6.18 — Dr Patel completes the Mini-CEX during the pause (act-6-catalogue.md:603)
+Step 6.18 — Dr Patel completes the Mini-CEX during the pause (act-6-catalogue.md:604)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: Open Dr Dlamini's Mini-CEX from the inbox. Rate it at the rung that Dr Dlamini's PAED-012 card named as the minimum
@@ -625,13 +651,15 @@ Expect:
   - The inbox's Waiting for you lists Dr du Plessis's portfolio review first, Overdue since Step 3.30's ageing, then
     "Mini-CEX (Paediatrics) · PAED-012 · `D`", from Anele Dlamini (T350). The row's EPA cell and the request's EPA both
     read "PAED-012 — Communicating with and counselling patients, caregivers and healthcare teams (no longer in use)".
-  - He rates it on the rung picker. The completion is not refused (D48): "Completed. 1 more waits for you.", with the
+  - Dr Patel rates it on the rung picker. The completion is not refused (D48): "Completed. 1 more waits for you.", with the
     review's row, Open the next and Back to Activity inbox under it (T350). The activity is read-only.
   - The status card reads "Done. You completed it on …" and "Rated <the rung>. Its credit to PAED-012 waits while the
     EPA is paused." About's Credit reads None, with "This activity's EPA is paused: its credit waits." under it. In
     its history, the completion's Credit reads None.
+  - dlamini@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-012 moved to Completed" (R3-A02's shape),
+    "Mohammed Patel chose Complete on …", linking the activity (T320, D58). It says nothing of the credit.
 
-Step A.4.3 — Dr Khumalo's other session ends (appendix-cross-cutting.md:882)
+Step A.4.3 — Dr Khumalo's other session ends (appendix-cross-cutting.md:908)
 Role: Assessor — Dr Fatima Khumalo (the second browser)
 Route: /activities/inbox → /account/session-ended → /account/login → /activities/inbox
 Do: Go back to the second browser and wait up to a minute. Sign in with the old password, then with the new one.
@@ -639,7 +667,7 @@ Expect: The tab leaves for the sign-in page by a full page load, which says "You
   (T279), an information notice. The old password is refused, and "Invalid email or password." takes the notice's
   place. The new one brings her back to her Activity inbox: the return address survives the refusal.
 
-Step A.6.8 — Dr Patel signs in again (appendix-cross-cutting.md:1445)
+Step A.6.8 — Dr Patel signs in again (appendix-cross-cutting.md:1471)
 Role: Assessor — Dr Mohammed Patel
 Route: /account/login → /
 Do: Sign in with his own password.
@@ -648,18 +676,19 @@ Expect: He lands on his Assessor dashboard. "Waiting for you", in the warning st
   it, "Waiting 8 days", as his inbox lists it, "8 days" over "since `D−8` … SAST" (T297, T335, T350). Recent decisions
   lists the three he decided on `D`. Dr Dlamini's assessor list names him again (checked at A.7.1).
 
-Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1544)
+Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1572)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: At 390 px, open Dr Dlamini's Mini-CEX from Activity inbox. Rate the supervision at `3b`, write the three
   feedback fields, and complete it.
 Expect: Home's "Waiting for you" is badged "2 waiting, 1 overdue". The inbox's rows stack, nothing scrolling sideways:
   the review first, then "Mini-CEX (Paediatrics) · PAED-002 · `D−20`", from Anele Dlamini, each row its own link named
-  for it, with no Open button (T350). On the activity, her request is read-only to him and folded: "Request", "Filled in
+  for it, with no Open button (T350). On the activity, Dr Dlamini's request is read-only to Dr Patel and folded: "Request", "Filled in
   by Anele Dlamini, `D`" and Show, reading Hide while open. Entrustment comes first, the rung picker's six radios
   abreast, then the three feedback fields, all fitting the width. Complete, Discard changes and Decline stack, each 44
   px tall, reachable without scrolling sideways, and About sits under them. The history folds into "All N moves", the
   same moves as stacked blocks (A7). Once completed, the result reads "Completed. 1 more waits for you.", with the
   review's row, Open the next and Back to Activity inbox; the completed page folds nothing, and it is read-only to both
-  of them. Nobody is emailed (Step 3.3).
+  of them. dlamini@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-002 moved to Completed" (R3-A02's
+  shape), "Mohammed Patel chose Complete on …", linking the activity (T320, D58).
 ```

@@ -244,7 +244,7 @@ public sealed class ErasureEndsOpenRecordsPostgresTests : IAsyncLifetime
                 var users = new UserAdministrationService(
                     resolve.ServiceProvider.GetRequiredService<UserManager<WombatIdentityUser>>(), context);
 
-                var resolved = await new ResolveAppealCommandHandler(context, users).Handle(
+                var resolved = await new ResolveAppealCommandHandler(context, users, TestNotices.None(users)).Handle(
                     new ResolveAppealCommand(
                         seeded.UnderAppealReviewId, CommitteeAppealOutcome.Dismissed, null, null, null, null, Chair(seeded.HostId)),
                     CancellationToken.None);

@@ -52,7 +52,9 @@ public sealed class ScheduledJobCompositionTests
             ["activity-draft-nudge"] = "Reminds trainees about draft activities older than 14 days.",
             ["assessor-pending-nudge"] = "Nudges assessors about activities waiting for their assessment for more than 5 days.",
             ["audit-log-retention"] = "Archives audit log entries older than 2 years into the archive table.",
-            ["entrustment-decision-expiry"] = "Expires entrustment decisions past their expiry date and sends 30-day expiry reminders.",
+            // T403 (build-contracts § 6 row 8): the notices it sends, Q20.
+            ["entrustment-decision-expiry"] =
+                "Expires STARs past their last day, and mails each trainee a notice at 30 days and at 7 days before, and once when it expires.",
             ["msf-campaign-auto-close"] = "Closes open MSF campaigns whose window has ended and anonymises their respondents.",
             ["msf-invitation-expiry-reminder"] =
                 "Reminds MSF respondents who have not responded, once, two days before their last day to respond.",

@@ -370,7 +370,7 @@ public sealed class StagedEvidenceTests
             CancellationToken.None);
 
     private static Task RatifyAsync(ApplicationDbContext db)
-        => new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
+        => new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db), TestNotices.None(FakeUserDirectory.PanelMembersOf(db))).Handle(
             new RatifyCommitteeDecisionCommand(ReviewId, Chair()), CancellationToken.None);
 
     private static async Task RunAsync(ApplicationDbContext db, string command, int reviewId, ClaimsPrincipal principal)
@@ -388,7 +388,7 @@ public sealed class StagedEvidenceTests
                     CancellationToken.None);
                 break;
             case "Ratify":
-                await new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
+                await new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db), TestNotices.None(FakeUserDirectory.PanelMembersOf(db))).Handle(
                     new RatifyCommitteeDecisionCommand(reviewId, principal), CancellationToken.None);
                 break;
             default:

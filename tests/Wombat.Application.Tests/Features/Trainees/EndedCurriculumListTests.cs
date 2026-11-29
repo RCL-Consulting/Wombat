@@ -596,7 +596,7 @@ public sealed class EndedCurriculumListTests
         ApplicationDbContext db,
         Mock<IUserAdministrationService> users,
         Mock<IEmailSender> email)
-        => new(db, users.Object, email.Object, new CreditApplier(db), new TraineeCreditLock(db), new FixedClock(Now));
+        => new(db, users.Object, CompleteTraineeProfileCommandHandlerTests.Notices(users.Object, email.Object), new CreditApplier(db), new TraineeCreditLock(db), new FixedClock(Now));
 
     private static DeactivateTraineeProfileCommandHandler WithdrawalHandler(ApplicationDbContext db)
         => new(db, new Mock<IUserAdministrationService>().Object, new CreditApplier(db), new TraineeCreditLock(db), new FixedClock(Now));

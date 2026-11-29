@@ -28,7 +28,12 @@ public sealed class EntrustmentDecision
     public string? RevokedByUserId { get; private set; }
     public string? RevocationReason { get; private set; }
     public int? SupersededByDecisionId { get; private set; }
-    public DateOnly? LastExpiryReminderSentOn { get; private set; }
+
+    /// <summary>
+    /// The last expiry notice this STAR's trainee was sent (T403, Q10, Q20): none, the 30-day one or the 7-day one. A stage
+    /// replaces the day of the last reminder, which sent one every day of the last 30.
+    /// </summary>
+    public ExpiryNotice ExpiryNoticeSent { get; private set; } = ExpiryNotice.None;
 
     public Epa Epa { get; private set; } = null!;
     public EntrustmentLevel AuthorisedLevel { get; private set; } = null!;
@@ -191,9 +196,25 @@ public sealed class EntrustmentDecision
         }
     }
 
-    public void RecordExpiryReminderSent(DateOnly sentOn)
+    /// <summary>
+    /// Records that <paramref name="stage" />'s notice was handed to the mail sender (T403, Q20). Refuses
+    /// <see cref="ExpiryNotice.None" />, and a stage not above the one stored: each notice is sent once, and the 30-day one
+    /// never after the 7-day one.
+    /// </summary>
+    public void RecordExpiryNotice(ExpiryNotice stage)
     {
-        LastExpiryReminderSentOn = sentOn;
+        if (stage == ExpiryNotice.None || !Enum.IsDefined(stage))
+        {
+            throw new ArgumentOutOfRangeException(nameof(stage), stage, "An expiry notice is the 30-day or the 7-day one.");
+        }
+
+        if (stage <= ExpiryNoticeSent)
+        {
+            throw new InvalidOperationException(
+                $"This STAR's expiry notice is already at stage {(int)ExpiryNoticeSent}; stage {(int)stage} is not after it.");
+        }
+
+        ExpiryNoticeSent = stage;
     }
 
     public void Amend()

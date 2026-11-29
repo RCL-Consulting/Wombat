@@ -199,6 +199,38 @@ public static class CommitteeDecisionWording
         _ => type.ToString()
     };
 
+    /// <summary>
+    /// A review's type in running text (T403, Q19, C3): "annual progression review", "pre-graduation review",
+    /// "entrustment-only review", or "formative check-in" for a formative review whatever its stored type:
+    /// <see cref="ReviewTypeLabel(CommitteeReviewType, bool)" /> with its first letter in lower case. Read by the committee's
+    /// mails and the coordinator's digest.
+    /// </summary>
+    public static string ReviewInSentence(CommitteeReviewType type, bool isFormative)
+    {
+        var label = ReviewTypeLabel(type, isFormative);
+        return label.Length == 0 ? label : char.ToLowerInvariant(label[0]) + label[1..];
+    }
+
+    /// <summary>
+    /// What a remit replaces, as a clause with no full stop (T403, Q19, moved from the review page's words): "Satisfactory
+    /// with Observations replaces Inadequate Progress — Additional Training", or, when either category is missing (an
+    /// entrustment-only review records none, C17), "The appeal body's decision replaces the committee's". The mail continues
+    /// it (", and it is final."); the page adds the full stop.
+    /// </summary>
+    public static string Replaces(CommitteeDecisionCategory? replacement, CommitteeDecisionCategory? current)
+        => replacement is { } next && current is { } now
+            ? $"{CategoryLabel(next)} replaces {CategoryLabel(now)}"
+            : "The appeal body's decision replaces the committee's";
+
+    /// <summary>
+    /// What a dismissal leaves, as a clause with no full stop (T403, Q19): "Inadequate Progress — Additional Training stays
+    /// in force", or "The committee's decision stays in force" when the review records no category.
+    /// </summary>
+    public static string StaysInForce(CommitteeDecisionCategory? current)
+        => current is { } now
+            ? $"{CategoryLabel(now)} stays in force"
+            : "The committee's decision stays in force";
+
     /// <summary>The review's type as a list column says it: "Entrustment only".</summary>
     public static string ReviewTypeShortLabel(CommitteeReviewType type) => type switch
     {

@@ -378,7 +378,7 @@ public sealed class ChairMaySitTests
                 new RecordCommitteeDecisionCommand(
                     reviewId, CommitteeDecisionCategory.SatisfactoryProgress, "On track.", null, null, [ChairUserId, "member-a"], principal),
                 CancellationToken.None),
-            "Ratify" => await new RatifyCommitteeDecisionCommandHandler(db, users).Handle(
+            "Ratify" => await new RatifyCommitteeDecisionCommandHandler(db, users, TestNotices.None(users)).Handle(
                 new RatifyCommitteeDecisionCommand(reviewId, principal), CancellationToken.None),
             "Close" => await new CloseFormativeReviewCommandHandler(db, users).Handle(
                 new CloseFormativeReviewCommand(reviewId, principal), CancellationToken.None),

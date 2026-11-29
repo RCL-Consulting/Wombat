@@ -6,6 +6,7 @@ using Wombat.Application.Common.Email.Templates;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Options;
 using Wombat.Application.Common.Security;
+using Wombat.Application.Features.MultiSourceFeedback;
 using Wombat.Application.Scheduling;
 using Wombat.Domain.MultiSourceFeedback;
 
@@ -85,6 +86,9 @@ public sealed class MsfInvitationExpiryReminderJob : IScheduledJob
             due.Select(invitation => invitation.Campaign.SubjectUserId).Distinct(StringComparer.Ordinal).ToList(),
             cancellationToken);
 
+        // Who asks, per campaign: its creator, as the open and the resend name them (T403, K15).
+        var requesters = new Dictionary<int, MsfRequester>();
+
         var sentCount = 0;
         foreach (var invitation in due)
         {
@@ -122,6 +126,12 @@ public sealed class MsfInvitationExpiryReminderJob : IScheduledJob
             var token = tokenService.GenerateSelectorToken();
             var responseUrl = $"{respondUrl}?token={Uri.EscapeDataString(token.Token)}";
 
+            if (!requesters.TryGetValue(campaign.Id, out var requester))
+            {
+                requester = await MsfCampaignRequester.ReadAsync(dbContext, users, campaign.CreatedByUserId, cancellationToken);
+                requesters[campaign.Id] = requester;
+            }
+
             await emailSender.SendAsync(
                 MsfExpiryReminderEmail.Build(new MsfInvitationEmailContent(
                     campaign.Id,
@@ -134,7 +144,9 @@ public sealed class MsfInvitationExpiryReminderJob : IScheduledJob
                     responseUrl,
                     campaign.Template.Kind,
                     // So the campaign page can say whether this link arrived, and resend it if not (T251).
-                    MsfInvitation.DeliveryKey(invitation.Id, token.Selector))),
+                    MsfInvitation.DeliveryKey(invitation.Id, token.Selector),
+                    requester,
+                    EarlierLinkWorks: invitation.WillKeepAnEarlierLinkOnReplace())),
                 cancellationToken);
 
             // Stored after the send, and one respondent at a time (T206). A send that throws leaves this respondent's

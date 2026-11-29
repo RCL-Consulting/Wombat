@@ -128,6 +128,11 @@ public static class AppealWords
     /// <summary>A lodge that failed for no reason Wombat gave: never the exception's text (T329, T338).</summary>
     public const string LodgeFailed = "Your appeal could not be lodged. Nothing has changed. Try again, or come back in a few minutes.";
 
+    /// <summary>
+    /// A Ratified review read by a former trainee, who holds no Trainee role and so lodges nothing (T403, flow 19, B2).
+    /// </summary>
+    public const string OnlyInTraining = "Only a registrar in training can lodge an appeal.";
+
     /// <summary>A closed review, once its appeal is resolved (4.48).</summary>
     public const string ClosedNoMoreAppeals = "This review is closed and cannot be appealed again.";
 

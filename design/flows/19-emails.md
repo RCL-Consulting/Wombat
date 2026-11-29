@@ -629,7 +629,7 @@ and Expect only), as the T400 replay left them (2026-11-12). `D` is the replay d
 says a mail is not sent, that is today's behaviour (§ 1, STEPS).
 
 ```text
-Step 1.5 — Invite Dr Kruger as the CPSA's CollegeAdmin (act-1-setup.md:163)
+Step 1.5 — Invite Dr Kruger as the CPSA's CollegeAdmin (act-1-setup.md:166)
 Role: Administrator — the platform operator
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: Open Invitations and press Invite a person. Enter `kruger@cmsa.wombat.local` and choose College admin. Press Issue
@@ -660,12 +660,14 @@ Expect:
     then newest first. A used or revoked invitation leaves this list."; Invitee kruger@cmsa.wombat.local; Role and
     scope "College admin" over "College of Paediatricians of South Africa"; Issued `D` over its time, "hh:mm SAST";
     Last day `D+14`; Delivery "Being sent"; Revoke…. No Expired, not used section.
-  - **The mail:** the application log holds a stub email "Your Wombat invitation", tagged `invitation` and nothing
-    else (T373, S12: the role left the tags). Its text reads "You are invited to Wombat as College admin at College of
-    Paediatricians of South Africa." and "Register with this link; it works until `D+14`.", then the same link. The log
-    never names the address (T282), so the mail's own words tell it from Mbatha's.
+  - **The mail** (R3-I02): kruger@cmsa.wombat.local is emailed "Your Wombat invitation: College admin at College of
+    Paediatricians of South Africa", tagged `invitation` and nothing else (T373, S12: the role left the tags), headed
+    "Register for Wombat". It reads "You are invited to Wombat as College admin at College of Paediatricians of South
+    Africa." and "Register with the link below. It is yours alone, and it works until `D+14`.", then Register for
+    Wombat and the same link (`/account/register/start?token=…`). It names no inviter and has no "Questions about this
+    invitation" line: the Administrator issued it (T403, Q14).
 
-Step 1.7 — Invite Prof Mbatha as KGK's InstitutionalAdmin (act-1-setup.md:270)
+Step 1.7 — Invite Prof Mbatha as KGK's InstitutionalAdmin (act-1-setup.md:275)
 Role: Administrator — the platform operator
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: Press Invite a person. Invite `mbatha@kgk.wombat.local` as Institutional admin at `Kgosi Kgari Teaching Hospital`.
@@ -674,22 +676,27 @@ Expect: No role is chosen until one is picked: Institutional admin is chosen her
   alone, starred, at "Choose an institution", offering the Demo Institution and KGK; no Speciality or Sub-speciality
   field is drawn. The result and the link read as in Step 1.5, for mbatha@kgk.wombat.local. Active invitations reads
   "2 active": Mbatha's row first (newest first), "Institutional admin" over "Kgosi Kgari Teaching Hospital", then
-  Kruger's. The log holds a second stub email "Your Wombat invitation", tagged `invitation`, reading "You are invited
-  to Wombat as Institutional admin at Kgosi Kgari Teaching Hospital."
+  Kruger's. mbatha@kgk.wombat.local is emailed "Your Wombat invitation: Institutional admin at Kgosi Kgari Teaching
+  Hospital" (R3-I02's shape), tagged `invitation`, reading "You are invited to Wombat as Institutional admin at Kgosi
+  Kgari Teaching Hospital."; it names no inviter (issued by the Administrator, T403, Q14).
 
-Step 2.16 — Mbatha invites the five registrars, one to a mistyped address (act-2-onboarding.md:459)
+Step 2.16 — Mbatha invites the five registrars, one to a mistyped address (act-2-onboarding.md:467)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: From Invitations, press Invite a person. Invite `molefe@`, `dlamini@`, `duplessis@` and `mahlangu@kgk.wombat.local`
-  as Trainee at KGK, Paediatrics / Paediatrics. Copy each link. For Dr Ndlovu she types `ndlvou@kgk.wombat.local`.
+  as Trainee at KGK, Paediatrics / Paediatrics. Copy each link. For Dr Ndlovu, type `ndlvou@kgk.wombat.local`.
   Then press Open Invitations.
 Expect: A Trainee invitation needs both speciality and sub-speciality: Speciality is starred, and Sub-speciality is
-  drawn, starred, once Paediatrics is chosen. Each stub reads "You are invited to Wombat as Trainee in Paediatrics /
-  Paediatrics at Kgosi Kgari Teaching Hospital." Active invitations reads "5 active": five rows "Trainee" over
+  drawn, starred, once Paediatrics is chosen. Each registrar is emailed "Your Wombat invitation: Trainee at Kgosi
+  Kgari Teaching Hospital" (R3-I01), headed "Register for Wombat": "Nolwazi Mbatha invited you to Wombat as Trainee in
+  Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital.", "Register with the link below. It is yours alone, and
+  it works until `D+14`.", Register for Wombat and the link, then "You got this email because Nolwazi Mbatha invited
+  ‹address› to Wombat." and "Questions about this invitation: ask Nolwazi Mbatha." (T403, Q14). Active invitations reads "5 active": five rows "Trainee" over
   "Paediatrics / Paediatrics", newest first (`ndlvou@` first), each Issued `D` over its time in SAST, Last day `D+14`
-  and Delivery "Being sent".
+  and Delivery "Sent" within seconds against the SMTP sink, the mail worker having reported each send (README § Mail);
+  with the log sender, "Being sent" for an hour, then "Not delivered" (Step 2.26).
 
-Step 2.17 — Mbatha revokes the mistyped invitation and issues the right one (act-2-onboarding.md:478)
+Step 2.17 — Mbatha revokes the mistyped invitation and issues the right one (act-2-onboarding.md:490)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations → /admin/invitations/new → /account/register/start → /account/register
 Do: Press Revoke… on the `ndlvou@` row and confirm. From the result, press Invite another address as Trainee,
@@ -711,21 +718,25 @@ Expect:
   - **The revoked link:** "Invitation revoked" (its tab too): "This invitation has been revoked." and "Ask the person
     who invited you for a new invitation."; no form.
 
-Step 2.26 — Mbatha resends Dr du Plessis's invitation (act-2-onboarding.md:695)
+Step 2.26 — Mbatha resends Dr du Plessis's invitation (act-2-onboarding.md:707)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations
 Do: At least an hour after Step 2.16, open Invitations and press Resend on du Plessis's row. Copy the new link.
-Expect: His is the only row left. Its Delivery reads "Not delivered", with the warning icon, and a note row under it
+  The log sender's step (README § Mail): play it on a restart without `smtp=keep`, and restart on the sink after it.
+Expect: (Log sender.) Dr du Plessis's is the only row left. Its Delivery reads "Not delivered", with the warning icon, and a note row under it
   reads "Resend emails a new link in place of the current one, which then stops working." The row offers Resend
   (named "Resend the Trainee invitation to duplessis@kgk.wombat.local", described by the note) before Revoke….
   Afterwards the result, focused: "**A new invitation link is being emailed to duplessis@kgk.wombat.local.** The link
   it replaces no longer works. Copy the new link below — it is shown only once.", then the link with Copy link and "It
   works until `D+14`. It is shown here until your next action, then never again." The row reads Issued `D` over the
   resend's time in SAST, with no "Resent" mark (F2), Last day `D+14` and "Being sent"; it has no note row and offers
-  only Revoke…. The log holds one more stub "Your Wombat invitation", "… as Trainee in Paediatrics / Paediatrics at
-  Kgosi Kgari Teaching Hospital."
+  only Revoke…. The new link's mail to Dr du Plessis is read in the log, which holds its subject and text and no
+  address (T282): "Your new Wombat invitation link: Trainee at Kgosi Kgari Teaching Hospital" (R3-I03): "Nolwazi
+  Mbatha invited you to Wombat as Trainee in Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital." and "This is
+  a new link. It replaces the link in the earlier email, which no longer works. It is yours alone, and it works until
+  `D+14`.", with the new link. It names Nolwazi Mbatha, the original issuer, never the presser (T403, Q14).
 
-Step 2.29 — Mbatha admits four registrars (act-2-onboarding.md:785)
+Step 2.29 — Mbatha admits four registrars (act-2-onboarding.md:801)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/admit → /admin/trainees
 Do: Admit each from its Admit…, with its programme start and expected completion. Molefe starts `J−3y` and completes
@@ -755,9 +766,10 @@ Expect:
     captioned "Admitted to a curriculum, by surname. Training years turn every 365 days from the programme start.",
     lists each with "Paediatric EPA Curriculum (11.1)" over "Paediatrics", the programme start over "Training year N"
     (Dlamini 3, du Plessis 2, Mahlangu 1, Molefe 4), the completion entered, and Edit named "Edit ‹name›'s profile".
-  - **The mail:** each admission writes a stub "You are admitted in Wombat", tagged `trainee, admitted`: "You have been
-    admitted to the Paediatric EPA Curriculum (11.1), in training year 4." and "If you were signed in to Wombat, you
-    have been signed out once: sign in again to log activities and follow your progress.", with the sign-in link.
+  - **The mail** (R3-D01): each registrar is emailed "You are admitted: Paediatric EPA Curriculum (11.1)", tagged
+    `trainee, admitted`, headed "You are admitted": "You have been admitted to the Paediatric EPA Curriculum (11.1), in
+    training year 4." (Molefe's) and "If you were signed in to Wombat, you have been signed out once: sign in again to
+    log activities and follow your progress.", with Sign in to Wombat and the sign-in link (`/account/login`).
 
 Step 3.3 — Dr Dlamini completes the request and submits it (act-3-operations.md:140)
 Role: Trainee — Dr Anele Dlamini
@@ -765,12 +777,17 @@ Route: /activities/{ActivityId:int}
 Do: Type the presenting problem "Two-year-old with bronchiolitis and rising work of breathing" and submit.
 Expect: The focused result reads "Submitted. It is now Requested. It is in David Naidoo's Activity inbox." The status
   card, badged Requested, reads "With David Naidoo since …" and "Nothing for you to do. You can cancel the request until
-  David Naidoo acts on it.", and its one action is Cancel request…, quiet. The page is read-only to her: Request reads
-  "Filled in by Anele Dlamini, `D`", and Entrustment and Feedback are locked, "David Naidoo fills this in". The history
-  adds Submit, Draft → Requested. It carries no lateness note, because ten days is on time (D15). No email is sent:
-  Wombat mails nobody when an activity moves, so Dr Naidoo learns of the request from his inbox.
+  David Naidoo acts on it.", and its one action is Cancel request…, quiet. The page is read-only to Dr Dlamini: Request
+  reads "Filled in by Anele Dlamini, `D`", and Entrustment and Feedback are locked, "David Naidoo fills this in". The
+  history adds Submit, Draft → Requested. It carries no lateness note, because ten days is on time (D15).
+  - **The mail** (R3-A01), sent once the move is saved: naidoo@kgk.wombat.local is emailed "Anele Dlamini asks you:
+    Mini-CEX (Paediatrics) · PAED-001", headed "A request waits for you": "Anele Dlamini submitted a Mini-CEX
+    (Paediatrics) on `D` at hh:mm SAST and named you. It is now Requested, in your Activity inbox.", "Your moves on it:
+    Complete or Decline.", EPA "PAED-001 — Providing paediatric emergency care to children", Date observed `D−10`, and
+    Open the Mini-CEX (Paediatrics), linking `/activities/1`; then "You got this email because Anele Dlamini named you
+    on this request." and "Questions about it: ask Anele Dlamini." Dr Dlamini, the mover, is not emailed (T320, D58).
 
-Step 3.5 — Dr Naidoo rates the Mini-CEX and completes it (act-3-operations.md:174)
+Step 3.5 — Dr Naidoo rates the Mini-CEX and completes it (act-3-operations.md:179)
 Role: Assessor — Dr David Naidoo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int}
 Do: Choose Switch to Assessor in the sidebar, then open Activity inbox from the menu and Dr Dlamini's Mini-CEX in it.
@@ -789,8 +806,12 @@ Expect: The inbox's row is its own link, "Mini-CEX (Paediatrics) · PAED-001 · 
   completed it on …" and "Rated 4. Credited 1 item to PAED-001.", and the page is read-only. The history's Complete row
   reads Requested → Completed, by David Naidoo, credited "1 item". Year 3's minimum on PAED-001 is rung 4, so the
   encounter counts at the minimum; nothing on the page says the minimum (Q7), so that is the tester's check.
+  dlamini@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-001 moved to Completed" (R3-A02): "David
+  Naidoo chose Complete on `D` at hh:mm SAST: Requested → Completed." and "Read it on its page.", the EPA and Date
+  observed, and Open the Mini-CEX (Paediatrics), linking `/activities/1`; "You got this email because David Naidoo
+  moved an activity of yours." It lists no move: Completed has none (T320, D58).
 
-Step 3.11 — Dr Khumalo declines the request, with a reason (act-3-operations.md:312)
+Step 3.11 — Dr Khumalo declines the request, with a reason (act-3-operations.md:321)
 Role: Assessor — Dr Fatima Khumalo
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: Open Dr Ndlovu's Mini-CEX. Press Decline and send it with the reason left empty. Then send it with the reason "I was
@@ -804,10 +825,13 @@ Expect: The status card reads "Your move. Sipho Ndlovu asked you on …". Declin
   Nothing else waits for you.", with Go to Home after it. The status card, badged Declined, reads "Closed. You declined
   it on …", quotes her reason, and reads "It credits nothing, and nothing more can happen to it." The page is
   read-only, with no move left. The history's Decline row, Requested → Declined, is credited "—", with her note on a
-  row of its own under it. Her inbox's Waiting for you reads "Inbox clear", and Decided by you ("1 decision") holds the
-  request, Declined, decided "… SAST", Credit "—".
+  row of its own under it. Dr Khumalo's inbox's Waiting for you reads "Inbox clear", and Decided by you ("1 decision")
+  holds the request, Declined, decided "… SAST", Credit "—". ndlovu@kgk.wombat.local is emailed "Your Mini-CEX
+  (Paediatrics) · PAED-002 moved to Declined" (R3-A03): "Fatima Khumalo chose Decline on `D` at hh:mm SAST: Requested →
+  Declined." and "Fatima Khumalo left a note: read it on its page.", linking the activity; it carries no word of the
+  note (T101, D58). The empty decline, refused, mails nobody.
 
-Step 3.12 — Dr Ndlovu reads the decline and files the encounter again, naming Dr Botha (act-3-operations.md:339)
+Step 3.12 — Dr Ndlovu reads the decline and files the encounter again, naming Dr Botha (act-3-operations.md:351)
 Role: Trainee — Dr Sipho Ndlovu
 Route: / → /activities/{ActivityId:int} → /activities/new?from={ActivityId} → /activities/{ActivityId:int} → /
 Do: Open the declined Mini-CEX from Home's Recent decisions. Then file the same encounter again from its page, File it
@@ -816,8 +840,8 @@ Expect: Home's Recent decisions holds one row: the link "Mini-CEX (Paediatrics) 
   Khumalo" on its second line, a red Declined badge and `D`, and under it "File it again, to someone else", a link of
   its own named "File it again, to someone else: Mini-CEX (Paediatrics) · PAED-002 · `D−20`" (T355, E5). No card is one
   link around its rows (T280). Home's Needs you card reads "Nothing needs you. Requests you have filed are in My
-  activities.": a declined request has no move left (T297). No mail tells him of the decline (T320), so Recent decisions
-  and My activities are where he finds it. Its page's status card, badged Declined, reads "Closed. Fatima Khumalo
+  activities.": a declined request has no move left (T297). The decline's mail (Step 3.11) and Recent decisions both
+  tell Sipho Ndlovu. Its page's status card, badged Declined, reads "Closed. Fatima Khumalo
   declined it on …", quotes her reason, and reads "It credits nothing, and nothing more can happen to it. To be assessed
   on this encounter, file it again and name someone else.", with File it again, to someone else. That opens Log an
   activity on the Mini-CEX, under the notice "Copied from your request to Fatima Khumalo, which was declined. The EPA,
@@ -827,12 +851,14 @@ Expect: Home's Recent decisions holds one row: the link "Mini-CEX (Paediatrics) 
   Dr Botha is named, then Submit to Sarah Botha. The re-filing is a new activity: "Submitted. It is now Requested. It is
   in Sarah Botha's Activity inbox." Its own Submit row records "Filed 20 days after the encounter". The two now share
   type, EPA and date, so each name adds its assessor: "Mini-CEX (Paediatrics) · PAED-002 · `D−20` · Fatima Khumalo" and
-  "… · Sarah Botha" (E7). Needs you lists neither: the new request is with Dr Botha, and he may cancel it from its page.
+  "… · Sarah Botha" (E7). Needs you lists neither: the new request is with Dr Botha, and Dr Ndlovu may cancel it from
+  its page. botha@kgk.wombat.local is emailed "Sipho Ndlovu asks you: Mini-CEX (Paediatrics) · PAED-002" (R3-A01's
+  shape), linking the new activity; Dr Ndlovu is not.
   Back on Home, Recent decisions still lists only the Declined row: the new request is Requested, which is no decision,
   until Step 3.13 completes it. Your targets' Furthest short reads PAED-001 to PAED-005, each "0 of 3 this semester · 3
   more by 2026-11-30".
 
-Step 3.31 — Mr Smit sends Dr Zulu a reminder from Waiting for assessors (act-3-operations.md:785)
+Step 3.31 — Mr Smit sends Dr Zulu a reminder from Waiting for assessors (act-3-operations.md:828)
 Role: Coordinator — Mr Pieter Smit
 Route: / → /programme/waiting → /not-found
 Do: Open Waiting for assessors from the menu. On the Mini-CEX's row choose Send a reminder, read the dialog, then choose
@@ -846,32 +872,40 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   any save restarts it.", and the table's columns are Activity, With, State and Waiting: Step 3.30's three rows in its
   order, each Waiting cell "8 days" or "Less than a day" over "since … SAST", then Send a reminder.
   On the Mini-CEX's row Send a reminder opens a dialog titled "Send Thandi Zulu a reminder?", which says "Thandi Zulu
-  gets one email, "Activities awaiting your assessment", listing this request: Mini-CEX (Paediatrics) from Nomsa
-  Mahlangu — waiting 8 days. It moves nothing: the request stays Requested, its wait is not restarted, and Nomsa
-  Mahlangu is not told." and opens on Don't send (C4). After Send the reminder, above the table and with the focus:
-  "Reminder sent to Thandi Zulu. It lists Mini-CEX (Paediatrics) · PAED-004 · `D−3`, from Nomsa Mahlangu, waiting 8
-  days. The request is still Requested; its wait is unchanged." The list is read again: the Mini-CEX's row reads
+  gets one email, “Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”, about this request:
+  Mini-CEX (Paediatrics) · PAED-004 · `D−3`, waiting 8 days. It moves nothing: the request stays Requested, its wait is
+  not restarted, and Nomsa Mahlangu is not told." and opens on Don't send (C4; T403, K9). After Send the reminder,
+  above the table and with the focus: "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · `D−3`,
+  from Nomsa Mahlangu, waiting 8 days. The request is still Requested; its wait is unchanged." The list is read again: the Mini-CEX's row reads
   "Reminded `D` by Pieter Smit" where its button was, still Requested, Overdue and "8 days"; the other two keep their
   buttons.
-  The log holds one stub mail (tags reminder, assessor-reminder) "Activities awaiting your assessment", "Hi Thandi",
-  listing "Mini-CEX (Paediatrics) from Nomsa Mahlangu — waiting 8 days". Nomsa Mahlangu is sent nothing. No page offers
+  zulu@kgk.wombat.local is emailed "Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu"
+  (R3-N03; tags reminder, assessor-reminder), headed "A reminder from Pieter Smit": "Hi Thandi,", "Pieter Smit,
+  Coordinator at Kgosi Kgari Teaching Hospital, sent you a reminder about a request that waits for you: Mini-CEX
+  (Paediatrics) · PAED-004 · `D−3`, from Nomsa Mahlangu, waiting 8 days." and "The reminder moves nothing: the request
+  is still Requested.", then Open the request, linking the Mini-CEX (`/activities/21` in the T400 replay's numbering),
+  and "Questions about it: ask Pieter Smit." Nomsa Mahlangu is sent nothing. No page offers
   Reassign (C5). The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
   flow 01).
 
-Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md:825)
+Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md:872)
 Role: Administrator — devadmin@wombat.local
 Route: /admin/jobs
 Do: Run `assessor-pending-nudge` now.
-Expect: The job's last run updates. The application log then holds three stub emails "Activities awaiting your
-  assessment", naming no address (T282), each greeting its assessor by first name: Step 3.31's reminder (tags reminder,
-  assessor-reminder), "Hi Thandi", and the nudge's two (tags nudge, assessor-pending):
-  - "Hi Thandi", listing Mini-CEX (Paediatrics) from Nomsa Mahlangu — waiting 8 days;
-  - "Hi Mohammed", listing Portfolio and Logbook Review (Paediatrics) from Pieter du Plessis — waiting 8 days.
+Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nudge sends two mails (R3-N01's shape;
+  tags nudge, assessor-pending), each headed "Requests waiting for you", greeting its assessor by first name, its item
+  linked to the activity, with Open your Activity inbox and the footer "You get this email each day at 11:00 SAST while
+  a request that names you has waited more than 5 days.":
+  - zulu@kgk.wombat.local, "1 request waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu", "Hi Thandi,", the
+    item "Mini-CEX (Paediatrics) · PAED-004 · `D−3`" from Nomsa Mahlangu, waiting 8 days;
+  - patel@kgk.wombat.local, "1 request waits for you: Portfolio and Logbook Review (Paediatrics) from Pieter du
+    Plessis", "Hi Mohammed,", the item "Portfolio and Logbook Review (Paediatrics) · PAED-015 · `D−1`" from Pieter du
+    Plessis, waiting 8 days.
   The nudge still mails a request reminded today: a reminder moves nothing (T358, C4). The run's summary line reads
   "assessors nudged 2 (activities 2)" and skips nobody. Nothing else has waited five days, so nobody else is nudged: Dr
   du Plessis's CBD has waited less than a day.
 
-Step 3.37 — Mr Smit opens the campaign (act-3-operations.md:1003)
+Step 3.37 — Mr Smit opens the campaign (act-3-operations.md:1055)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/campaigns/{CampaignId:int}
 Do: Open the campaign.
@@ -880,10 +914,14 @@ Expect: The page reads "Campaign opened; links are being sent.", focused. The st
   that day has passed, and that Close campaign on its report closes it sooner. Under "Invitees by respondent group" the
   invitees are now counted only, with a Responded column reading 0, and no address is listed (T217, T247). Beside it,
   the Links part reads "9 links are still being sent. Reload this page to see whether they were delivered." The
-  actions are View report and Withdraw campaign…. The application log holds nine "Feedback request: Lerato Molefe
-  (Default MSF, …)" emails, each with a `/msf/respond` link.
+  actions are View report and Withdraw campaign…. Each of the nine respondents is emailed "Feedback request: Lerato
+  Molefe (Default MSF, `D` to `D+14`)" (R3-M01), headed "Give feedback on Lerato Molefe": "Pieter Smit at Kgosi Kgari
+  Teaching Hospital asks for your multi-source feedback on Lerato Molefe, a trainee you have worked with.", "The link
+  below is yours alone and takes one response. The last day to respond is `D+14`.", Questionnaire Default MSF, Feedback
+  window `D` to `D+14`, Give feedback with its own `/msf/respond` link, and "Questions about this request: ask Pieter
+  Smit at Kgosi Kgari Teaching Hospital." (T403, K15).
 
-Step 3.43 — Mr Smit resends the undelivered link (act-3-operations.md:1129)
+Step 3.43 — Mr Smit resends the undelivered link (act-3-operations.md:1186)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/campaigns/{CampaignId:int}
 Do: At least an hour after the open, open the campaign and resend.
@@ -892,10 +930,12 @@ Expect: The status card reads "8 of 9 invitees have responded." The counts read 
   part, a warning reads "1 link was not delivered. Resend sends each of these respondents a new link; this page never
   says who they are.", with the "Resend 1 link" button inside it, and "A link nothing was heard of for an hour counts as
   not delivered." under it. After the resend, the Links part reads "1 new link is being sent.", focused, and "1 link is
-  still being sent. Reload this page to see whether it was delivered.", and the warning is gone. The log holds one more
-  "Feedback request: Lerato Molefe …" stub email. It names no address; it is Dr Khoza's, the only link not answered.
+  still being sent. Reload this page to see whether it was delivered.", and the warning is gone.
+  lindiwe.khoza@kgk.wombat.local, the only link not answered, is emailed "New feedback link: Lerato Molefe (Default
+  MSF), due by `D+14`" (R3-M03), with "This is a new link to the same request. Use this one: an earlier link may no
+  longer work." and the new `/msf/respond` link.
 
-Step 3.46 — Mr Smit releases the report to Dr Molefe (act-3-operations.md:1214)
+Step 3.46 — Mr Smit releases the report to Dr Molefe (act-3-operations.md:1273)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/reports/{CampaignId:int} → /msf/campaigns
 Do: Write the narrative "Consistently strong feedback from nursing and consultant colleagues; keep documenting
@@ -913,9 +953,10 @@ Expect:
     reporting, with 2 needed" (T325). "Evidence for" lists PAED-010 and PAED-012, "Recorded on the portfolio: `D` hh:mm
     SAST". The groups read "As Lerato Molefe reads it.", the Consultant card first, and the suppressed line without its
     last sentence. "As released" shows the narrative and Supervision level "Not stated" as stored, with no form (T246).
-  - **The mail:** the log holds one more stub email, "MSF report released: Default MSF": "Your multi-source feedback
-    report, Default MSF, was released to you on `D` by Pieter Smit.", that it holds none of the feedback, and the link
-    to `/msf/my-reports` (T369, Q8). The stub line prints no recipient (T282); it is Dr Molefe's.
+  - **The mail** (R3-M05): molefe@kgk.wombat.local is emailed "Your MSF report is released: Default MSF", headed "Your
+    MSF report is released": "Your multi-source feedback report, Default MSF, was released to you on `D` by Pieter
+    Smit." and "Read it on MSF reports. This email holds none of the feedback.", with Read your MSF report, linking
+    `/msf/my-reports/1`, the report itself (T369, Q8; T403, T13).
   - **The list:** the row reads Released, Invitations 9, Responses 8, with "View campaign" and "View report" and no
     Withdraw.
 
@@ -927,7 +968,7 @@ Expect:
   - **The dialog** is titled "Ratify and issue 3 STARs to Lerato Molefe?". It lists "PAED-001 at 5, issued `D`",
     "PAED-010 at 4, issued `D`, expires `D+20`" and "PAED-012 at 5, issued `D`", then "PAED-002 and 11 others were not
     decided at this sitting." (E1) and "Ratifying cannot be undone: nothing on this review can change afterwards." It
-    says nothing about mail (T320). The focus is on "Not yet"; the confirm is "Ratify and issue 3 STARs".
+    says nothing about mail (whether it should is flow 07's, unchanged by T403). The focus is on "Not yet"; the confirm is "Ratify and issue 3 STARs".
   - **Ratified:** "Decision ratified." under the bar, with the focus there. The bar reads Ratified and "Satisfactory
     Progress · 3 STARs issued", and Ratify… is gone.
   - **Agenda:** "Nothing is pending: ratifying the review issued what was staged as STARs, and the agenda names each
@@ -939,8 +980,15 @@ Expect:
     target of `5`, and PAED-010 at `4` is below it. The exit rule reads "2 of 15 EPAs at their exit level by STAR
     decision".
   - **What ratifying locks:** nothing on the review can now be staged, removed or recorded.
+  - **The mail** (R3-C01), once the ratification is saved: molefe@kgk.wombat.local is emailed "Your annual progression
+    review is ratified: 3 STARs issued", headed "Your review is ratified": "Thandi Zulu, the chair, ratified your 2026
+    S2 annual progression review on `D`. Its outcome is Satisfactory Progress, and it issued 3 STARs:", then
+    "PAED-001 — Providing paediatric emergency care to children: level 5", "PAED-010 — Leading and operating within a
+    clinical team: level 4, expires `D+20`" and "PAED-012 — Communicating with and counselling patients, caregivers and
+    healthcare teams: level 5", in EPA-code order; "Read the decision on your review’s page. Each STAR is on My
+    authorisations."; Read your review, linking `/committee/my-reviews/1`. It holds no rationale (T101, D58).
 
-Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs (act-4-annual-review.md:1013)
+Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs (act-4-annual-review.md:1035)
 Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: /admin/entrustment-decisions
 Do: Open Entrustment decisions from the menu. Choose Revoke on Dr Dlamini's PAED-002 decision. Press Revoke the STAR
@@ -961,10 +1009,13 @@ Expect:
     Revoked, offers Download only, and carries the line "Revoked `D` at hh:mm SAST by Refilwe Mokoena: Staged on
     evidence about PAED-001, not PAED-002; to be decided again.", hh:mm the stored RevokedOn on the South African clock
     (S4, C22).
-  - **Dr Dlamini is emailed:** the application log holds a mail to her, "Entrustment decision revoked: PAED-002", naming
-    Refilwe Mokoena and linking My authorisations, without the reason (T367).
+  - **Dr Dlamini is emailed** (R3-S02): dlamini@kgk.wombat.local gets "Your PAED-002 STAR was revoked", headed "A STAR
+    was revoked": "Refilwe Mokoena revoked one of your STARs on `D`. It is no longer in force." and "My authorisations
+    lists it under No longer in force, with the reason, and its certificate states it.", EPA "PAED-002 — Managing common
+    paediatric presentations", Level 3b, and Open My authorisations (`/portfolio/authorisations`), without the reason
+    (T367). The blank press mails nobody.
 
-Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1227)
+Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1252)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /committee/my-reviews
 Do: View her ratified review and read it. Press Lodge appeal with the reason blank. Then give the reason "The single
@@ -987,9 +1038,16 @@ Expect:
   - **After lodging:** "Appeal lodged." heads the Appeal section, with the focus. The state reads Under appeal. Her
     entry, "Your appeal", reads Open, "Lodged `D`" and "Heard by Thandi Zulu (chair) and John van Rensburg
     (external).", with her reason. The form is gone and the agenda stays in view.
-  - **The list:** her row reads Under appeal (T308).
+  - **The list:** Dr Mahlangu's row reads Under appeal (T308).
+  - **The mail** (R3-C03), once the appeal is saved: zulu@kgk.wombat.local, the first member the appeal body returns
+    and its Chair, is emailed "Appeal lodged: Nomsa Mahlangu’s annual progression review", headed "An appeal waits for
+    the appeal body": "Nomsa Mahlangu lodged an appeal on `D` against the decision of the 2026 S2 annual progression
+    review, Inadequate Progress — Additional Training." and "You chair the appeal body of the Paed Annual Review Panel,
+    with John van Rensburg (external). Read the appeal on the review’s page.", with Open the review, linking
+    `/committee/reviews/4`. It carries no word of the reason (T403, Q17; T101). Nobody else is emailed; the blank
+    press mails nobody.
 
-Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1336)
+Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1368)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Keep Remitted, Satisfactory with Observations, and the rationale "The stalled Mini-CEX was the assessor's delay;
@@ -1008,25 +1066,31 @@ Expect:
   - **Appeals:** the entry reads Remitted, "Lodged `D` · Resolved `D` by Thandi Zulu" and "Remitted: the appeal body
     replaced the decision. The replacement decision is above."; no form.
   - **No STAR changed:** the review issued none.
+  - **The mail** (R3-C04): mahlangu@kgk.wombat.local is emailed "Your appeal is remitted: Satisfactory with
+    Observations", headed "Your appeal is resolved": "Thandi Zulu resolved your appeal on `D`: Remitted. Satisfactory
+    with Observations replaces Inadequate Progress — Additional Training, and it is final." and "Read the decision on
+    your review’s page.", with Read your review, linking `/committee/my-reviews/4`. It holds neither the rationale nor
+    the conditions (T101, D58).
 
-Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1368)
+Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1405)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: Open My committee reviews and view the review.
-Expect: The row reads State Closed and Decision Satisfactory with Observations. Her review's page reads Closed, and its
+Expect: The row reads State Closed and Decision Satisfactory with Observations, the outcome Step 4.47's mail named.
+  The review's page reads Closed, and its
   Decisions holds both decisions, newest first (T308):
   - the replacement, "Satisfactory with Observations", with its rationale, "About the EPAs not decided: Not enough
     observed evidence yet this year.", "Conditions: Two observed Mini-CEX and one DOPS before the next review." and
     "Present: Thandi Zulu (chair), Sarah Botha";
   - the first, "Inadequate Progress — Additional Training", marked "Replaced on appeal by the decision above.", with
     its rationale and "Present: Thandi Zulu (chair), Sarah Botha, John van Rensburg (external)".
-  Her Appeal section holds "Your appeal", Remitted, "Lodged `D` · Resolved `D` by Thandi Zulu", "Remitted: the appeal
+  The Appeal section holds "Your appeal", Remitted, "Lodged `D` · Resolved `D` by Thandi Zulu", "Remitted: the appeal
   body replaced the decision. The decision above is theirs, and it is final." and her reason, then "This review is
   closed and cannot be appealed again." No appeal form is offered. The agenda's fifteen lines still read "Not decided at
   this sitting" with "Not enough observed evidence yet this year.": the replacement carries the first decision's
   sentence (T361, E5).
 
-Step 5.17 — Prof Mbatha marks Dr Molefe's programme complete on `D` (act-5-graduation.md:567)
+Step 5.17 — Prof Mbatha marks Dr Molefe's programme complete on `D` (act-5-graduation.md:572)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees/edit → /admin/trainees → /admin/users → /admin/users/{UserId}
 Do: Set the last day to `D`, press Mark complete… and, in its dialog, Mark complete. Then open Trainees from the menu,
@@ -1057,18 +1121,21 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
     or withdrawn registrar keeps an account and its records."
   - No credit is taken back, because nothing of hers is observed after `D` (T281; Step 5.27 shows a take-back).
 
-Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:625)
+Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:630)
 Role: System — the graduation email sent by Mark complete
 Route: n/a
-Do: Read the application log for the mail sent in Step 5.17.
+Do: Read the SMTP sink for the mail sent in Step 5.17.
 Expect: There is one email to `molefe@kgk.wombat.local` with the subject "Congratulations on completing Paediatric EPA
-  Curriculum". It congratulates her on completing her training programme, Paediatric EPA Curriculum, as of `D`, then
+  Curriculum" (R3-S01), sent through the account notices, so a deactivated account would get none (T403, Q13). It
+  reads "Dear Lerato Molefe," and "Congratulations on completing your training programme, Paediatric EPA Curriculum, as
+  of `D`.", then
   reads "Your record of the programme stays in Wombat, read-only. Sign in to read it on My progress, to export your
   portfolio, and to download the certificate of any STAR issued to you.", with "Open My progress" linking
-  `/portfolio/progress` under the configured base URL (in the text part, "Open My progress: <url>"). It no longer says
-  that her committee has ratified her final entrustment decisions, which Mark complete never checks (Q12, Q13).
+  `/portfolio/progress` under the configured base URL (in the text part, "Open My progress:" with the link on its own
+  line under it). It does not say that the committee has ratified the final entrustment decisions, which Mark complete
+  never checks (Q12, Q13).
 
-Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:770)
+Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:784)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics) on PAED-002 with:
@@ -1078,9 +1145,11 @@ Do: File a Mini-CEX (Paediatrics) on PAED-002 with:
   Submit it.
 Expect: The EPA list offers PAED-002, because its tool list includes the Mini-CEX. There is no late-filing warning.
   Submit to David Naidoo reads "Submitted. It is now Requested. It is in David Naidoo's Activity inbox.", and the
-  activity is in his inbox. No email is sent: Wombat mails nobody when an activity moves (Step 3.3).
+  activity is in Dr Naidoo's inbox. naidoo@kgk.wombat.local is emailed the request, "Pieter du Plessis asks you:
+  Mini-CEX (Paediatrics) · PAED-002" (R3-A01's shape), linking the activity (`/activities/24` in the T400 replay's
+  numbering; T320, D58).
 
-Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:830)
+Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:849)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/edit → /admin/trainees
 Do: Open Dr du Plessis's profile from Current trainees (Edit Pieter du Plessis's profile) and set the last day in the
@@ -1137,11 +1206,12 @@ Expect: The queue holds only KGK's requests (T112): the subtitle "Requests from 
     a new Decision section and takes the focus, its first sentence bold (R3-D03). The request reads Completed at once,
     because an export is built when it is downloaded. Decision reads Approved; Decided by "Pieter Smit" over the
     decider's id (43ad0cb7-5ce6-46d7-8595-7117d130c7dc); Decided on and Completed on in SAST; the note. Decide is gone.
-  - A stub mail is logged after the approval (T319, Q5): subject "Your data rights request has been decided", "Your
-    Export request was approved on `D`." and "Read the answer, and download your data, on My data rights.", with the
-    link to My data rights. It names neither the note nor the decider.
+  - **The mail** (R3-R01), after the approval (T319, Q5): dlamini@kgk.wombat.local is emailed "Your Export request was
+    approved", headed the same: "Your Export request was approved on `D`." and "Read the answer, and download your
+    data, on My data rights.", with Open My data rights (`/account/data-rights`). It names neither the note nor the
+    decider (T403, T18).
 
-Step A.1.8 — Mr Smit reads the queue and rejects the correction (appendix-cross-cutting.md:235)
+Step A.1.8 — Mr Smit reads the queue and rejects the correction (appendix-cross-cutting.md:236)
 Role: Coordinator — Mr Pieter Smit
 Route: /admin/data-rights → /admin/data-rights/{Id:guid} → /admin/data-rights/{Id:guid}
 Do: Open Data rights requests from the menu, set both filters to All and press Show. Open Dr du Plessis's withdrawn
@@ -1159,10 +1229,11 @@ Expect: "Requests (3)" takes the focus, with no Clear filters (no filter is appl
     emailed, and reads your note on My data rights." heads a new Decision section and takes the focus (R3-D05); the
     badge Rejected (red); Decision reads Rejected, Decided by Pieter Smit over the decider's id, Decided on in SAST, and
     the note. No Correction section and no Decide.
-  - A stub mail is logged after the rejection: "Your data rights request has been decided", "Your Rectification request
-    was rejected on `D`." and "Read the answer on My data rights.", with the link; no note.
+  - **The mail** (R3-R02), after the rejection: mahlangu@kgk.wombat.local is emailed "Your Rectification request was
+    rejected": "Your Rectification request was rejected on `D`." and "Read the answer on My data rights.", with Open My
+    data rights; no note, no decider.
 
-Step A.1.8a — Dr Mahlangu has a misspelt last name corrected through a Rectification (appendix-cross-cutting.md:270)
+Step A.1.8a — Dr Mahlangu has a misspelt last name corrected through a Rectification (appendix-cross-cutting.md:272)
 Role: Trainee and Coordinator — Dr Nomsa Mahlangu and Mr Pieter Smit
 Route: /account/profile → /account/profile/submit → /account/data-rights → /admin/data-rights → /admin/data-rights/{Id:guid} → /account/data-rights → /account/profile → /account/profile/submit → /admin/data-rights/{Id:guid} → /account/data-rights
 Do: Dr Mahlangu opens My account from the name in the top bar, sets Last name to "Mahlngu" and presses Save name.
@@ -1183,9 +1254,9 @@ Expect: The misspelling is saved: "Name saved." takes the focus and the top bar 
     their Review names (N4).
   - The request's h1 and tab read "Rectification request from Nomsa Mahlngu". Approved: "Request approved. Nomsa
     Mahlngu is emailed. Record each correction below, then complete the request." heads Decision and takes the focus;
-    the badge Approved (amber); Decision names Pieter Smit (R3-C01). A stub mail: "Your data rights request has been
-    decided", "Your Rectification request was approved on `D`." and "It is being corrected. You will be emailed again
-    when it is complete; read the answer on My data rights."
+    the badge Approved (amber); Decision names Pieter Smit (R3-C01). mahlangu@kgk.wombat.local is emailed "Your
+    Rectification request was approved" (R3-R03): "Your Rectification request was approved on `D`." and "It is being
+    corrected. You will be emailed again when it is complete; read the answer on My data rights."
   - The Correction section (R3-C02): "Record each change as it is made on the page that holds the data." and "No
     correction is recorded yet." Record (required) offers four described radios: Account › First name and Account ›
     Last name, each "Changed by Nomsa Mahlngu on My account. No staff page changes a name."; Trainee profile ›
@@ -1204,11 +1275,12 @@ Expect: The misspelling is saved: "Name saved." takes the focus and the top bar 
     form is cleared (R3-C05).
   - Completed: "Request completed. Nomsa Mahlangu is emailed, and reads it as Completed on My data rights." heads
     Correction and takes the focus; the badge Completed (green); Decision adds Completed on in SAST; the form and
-    Complete request are gone, the table stays (R3-C06). A stub mail: "Your data rights request is complete", "Your
-    Rectification request was completed on `D`." and "Read what was corrected on My data rights."
+    Complete request are gone, the table stays (R3-C06). mahlangu@kgk.wombat.local is emailed "Your Rectification
+    request is complete" (R3-R04): "Your Rectification request was completed on `D`." and "Read what was corrected on My
+    data rights."
   - Dr Mahlangu's row reads Completed (green), "Completed on `D`. Corrected: Account › Last name." (R3-M09).
 
-Step A.1.12 — devadmin approves the erasure (appendix-cross-cutting.md:401)
+Step A.1.12 — devadmin approves the erasure (appendix-cross-cutting.md:404)
 Role: Administrator — devadmin
 Route: /admin/data-rights → /admin/data-rights/{Id:guid} → /admin/data-rights
 Do: Open Data rights requests, choose type Erasure and press Show, and review Dr Ndlovu's request. Type the note
@@ -1237,46 +1309,59 @@ Expect: The Administrator's queue holds every institution's requests: the subtit
   - The page now reads "Erasure request from deleted_user_0ae1d64b", with the standing notice "This person's personal
     data was erased on `D`, at this request. The request is kept as the record of it, under the pseudonym."; Requester
     deleted_user_0ae1d64b over "Erased `D`", no Email; the badge Completed; the Reason "Erased with the person's data on
-    `D`." in place of the one he typed (review S1, the operator's decision of 2026-10-30), the decision note kept; Decided
+    `D`." in place of the one Dr Ndlovu typed (review S1, the operator's decision of 2026-10-30), the decision note kept; Decided
     by Demo Administrator over the decider's id; Decided on and Completed on in SAST (F3, Q11).
-  - One stub mail is logged after the approval, the erasure's confirmation with no link: "Your personal data has been
-    erased from Wombat", "Your Erasure request was approved on `D`, and your personal data has been erased from
+  - **The mail** (R3-R05), after the approval, the erasure's confirmation with no link, to the address the account held
+    before the erasure, ndlovu@kgk.wombat.local: "Your personal data has been erased from Wombat", headed "Your personal
+    data has been erased": "Your Erasure request was approved on `D`, and your personal data has been erased from
     Wombat." and "Your account is closed, and you can no longer sign in. Your training records are kept under a name
-    that identifies nobody." (F4).
+    that identifies nobody.", then "You got this email because your Erasure request was carried out. Wombat sends
+    nothing more about this account." (F4; T403, K16).
   - The queue's row reads deleted_user_0ae1d64b over "Erased `D`", Completed, with Review named "Review the Erasure
     request from deleted_user_0ae1d64b, ‹its time›" (N5, R3-Q07). The filter is not kept across pages, so all five rows
     show.
 
-Step A.2.3 — Mr Smit opts out of digest emails (appendix-cross-cutting.md:587)
+Step A.2.3 — Mr Smit opts out of digest emails (appendix-cross-cutting.md:592)
 Role: Coordinator — Mr Pieter Smit
 Route: /account/data-rights
 Do: Open My data rights from the menu. Under Reminder emails, tick "Stop the regular reminder emails" and press Save.
-Expect: The box is clear as the page opens. Saved: "Reminder emails stopped." heads Reminder emails and takes the focus,
+Expect: The box is clear as the page opens. Its help names only mail that is sent (T403, P1; T320 item 4): "Stops
+  three regular reminders: the weekly coordinator digest, the reminder of drafts left untouched for 14 days, and the
+  reminder of requests that have waited more than 5 days for you to assess. Email about one particular thing is still
+  sent: an invitation, an admission, a request that names you, a move on an activity of yours, a coordinator's
+  reminder, a committee's ratification or an appeal, a STAR revoked, about to expire or expired, a feedback request or report, a
+  data rights decision, and the end of your programme." Saved: "Reminder emails stopped." heads Reminder emails and takes the focus,
   and the box stays ticked (T387, Q24; R3-M11). Saving it again unchanged would say "Nothing changed: reminder emails
   are still stopped." (N3).
 
-Step A.2.4 — devadmin runs the weekly digest, and Mr Smit is skipped (appendix-cross-cutting.md:600)
+Step A.2.4 — devadmin runs the weekly digest, and Mr Smit is skipped (appendix-cross-cutting.md:610)
 Role: Administrator — devadmin
 Route: /admin/jobs
-Do: Run weekly-coordinator-digest now, then read the application log.
+Do: Run weekly-coordinator-digest now, then read the application log and the SMTP sink.
 Expect: "Ran weekly-coordinator-digest: Succeeded at ‹YYYY-MM-DD hh:mm› SAST." above the list, focused, once the run
   has ended (T400, R3-J04); the row's last run is now, and it reads Succeeded. The log holds
   "WeeklyCoordinatorDigestJob: digests sent n; coordinators skipped: …", with at least one counted as "opted out of
-  digest emails". No "Your weekly Wombat digest" mail greets Pieter.
+  digest emails", and ending " Sends failed 0." (T403, T274). No "Weekly digest: Kgosi Kgari Teaching Hospital, …" mail
+  reaches smit@kgk.wombat.local.
 
-Step A.2.6 — devadmin runs the digest again, and Mr Smit gets it (appendix-cross-cutting.md:628)
+Step A.2.6 — devadmin runs the digest again, and Mr Smit gets it (appendix-cross-cutting.md:639)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run weekly-coordinator-digest now, then read the log.
-Expect: A stub mail "Your weekly Wombat digest" begins "Hi Pieter,". It covers KGK only (T117). With nothing to list
-  it says "No items requiring attention this week." Otherwise it lists:
-  - under "Trainees at risk", any current KGK trainee who has filed nothing in the last 30 days by the real clock
-    (T284): a draft is not a filing, and a registrar admitted less than 30 days ago is not listed (T358, E5); never
-    Dr Molefe or Dr du Plessis, whose programmes have ended, or Dr Ndlovu, who has been erased;
-  - any MSF campaign of his waiting on its review;
-  - any committee review scheduled in the coming week.
+Expect: smit@kgk.wombat.local is emailed "Weekly digest: Kgosi Kgari Teaching Hospital, `D`" (R3-G01), headed "Your
+  week at Kgosi Kgari Teaching Hospital", beginning "Hi Pieter,". It covers KGK only (T117). With nothing to list it
+  says "As read on `D` at hh:mm SAST, nothing needs a Coordinator at Kgosi Kgari Teaching Hospital: no registrar has
+  gone 30 days without filing, no MSF report waits to be released, and no committee review is scheduled from `D` to
+  `D+7`." Otherwise it lists (R3-G02's shape):
+  - under "Nothing filed in 30 days", any current KGK trainee who has filed nothing in the last 30 days by the real
+    clock (T284): a draft is not a filing, and a registrar admitted less than 30 days ago is not listed (T358, E5);
+    never Dr Molefe or Dr du Plessis, whose programmes have ended, or Dr Ndlovu, who has been erased;
+  - under "MSF reports to review and release", any MSF campaign of Mr Smit's waiting on its review;
+  - under "Committee reviews from `D` to `D+7`", any committee review scheduled in the coming week.
+  Its footer reads "You get this digest on Mondays at 10:00 SAST because you are a Coordinator at Kgosi Kgari Teaching
+  Hospital." and the opt-out sentence linking My data rights.
 
-Step A.2.7 — Dr Mahlangu leaves a draft and a request waiting (appendix-cross-cutting.md:649)
+Step A.2.7 — Dr Mahlangu leaves a draft and a request waiting (appendix-cross-cutting.md:665)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int} → /activities/new →
   /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int} → /activities/mine
@@ -1286,31 +1371,41 @@ Do: File two Mini-CEX (Paediatrics) activities, each with every request field fi
   - The second: the encounter on `D−2`, then Submit to Fatima Khumalo.
 Expect: The first reads "Draft saved. It has not been submitted. It is in nobody's inbox until you submit it." The
   second reads "Submitted. It is now Requested. It is in Fatima Khumalo's Activity inbox." My activities' Needs you
-  lists the first and not the second. No email is sent: Wombat mails nobody when an activity moves (Step 3.3).
+  lists the first and not the second. khumalo@kgk.wombat.local is emailed the second, "Nomsa Mahlangu asks you:
+  Mini-CEX (Paediatrics) · ‹EPA›" (R3-A01's shape), linking it (T320, D58), where ‹EPA› is the code of the EPA chosen,
+  which this step leaves to the replay (no title); the draft mails nobody.
 
-Step A.2.8 — devadmin runs the two reminders against aged work (appendix-cross-cutting.md:670)
+Step A.2.8 — devadmin runs the two reminders against aged work (appendix-cross-cutting.md:688)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Age the draft by 15 days and the request by 6 (see the Note). Then run activity-draft-nudge and
   assessor-pending-nudge now, and read the log.
-Expect: The log holds a stub mail "You have draft activities waiting" beginning "Hi Nomsa,", listing "Mini-CEX
-  (Paediatrics) — draft for 15 days". It also holds "Activities awaiting your assessment", beginning "Hi Fatima,",
-  which lists "Mini-CEX (Paediatrics) from Nomsa Mahlangu — waiting 6 days". Each job logs one line counting whom it
-  reminded and whom it skipped, and why (T151, T240).
+Expect: mahlangu@kgk.wombat.local is emailed "1 draft waits for you to submit or cancel it" (R3-N04), headed "Drafts
+  waiting for you", beginning "Hi Nomsa,": "This draft has not changed for 14 days or more:", the item "Mini-CEX
+  (Paediatrics) · ‹EPA› · `D−3`" linked to the draft, "draft for 15 days", then "Submit it, or cancel it if you no
+  longer need it." and Open My activities (K11: cancel, never discard). khumalo@kgk.wombat.local is emailed "1 request
+  waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu" (R3-N01), beginning "Hi Fatima,": "This request names
+  you and has waited more than 5 days:", the item "Mini-CEX (Paediatrics) · ‹EPA› · `D−2`" linked to it, "from Nomsa
+  Mahlangu, waiting 6 days", and Open your Activity inbox. Each carries the opt-out sentence linking My data rights. ‹EPA› is the code of Step A.2.7's chosen EPA, which
+  neither step fixes; the subjects name none. Each job logs one line counting whom it reminded and whom it skipped, and why (T151, T240), ending " Sends failed
+  0." (T274).
 
-Step A.2.9 — devadmin runs the other five jobs (appendix-cross-cutting.md:693)
+Step A.2.9 — devadmin runs the other five jobs (appendix-cross-cutting.md:716)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run each of the remaining jobs now, one at a time, and read each one's log line.
 Expect: Each run reads Succeeded, and each job logs one line:
-  - entrustment-decision-expiry: how many decisions it expired and how many expiring within 30 days it reminded. A
-    reminder mail is "Entrustment decision expiring soon: PAED-0nn", sent at most once a day per decision.
+  - entrustment-decision-expiry: how many decisions it expired and how many expiring within 30 days it reminded, then
+    " Trainees skipped n. Sends failed n." (T403, T274). A notice is "Your PAED-0nn STAR expires on ‹day›" (R3-S03,
+    S04): one notice per run, the highest stage passed and not yet sent, at 30 days and at 7 days before; and once,
+    when it expires, "Your PAED-0nn STAR has expired" (R3-S05). None goes to a locked account (T403, Q20, Q10;
+    T389).
   - msf-campaign-auto-close: "no expired campaigns found.", since Act 3's campaign was closed and released.
   - msf-invitation-expiry-reminder: "no respondent is due a reminder."
   - audit-log-retention: "complete. Total archived: 0.", since nothing is two years old.
   - scheduled-job-run-retention: "no old runs or mail outcomes to delete."
 
-Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:896)
+Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:922)
 Role: Anonymous — Dr Pieter du Plessis
 Route: /account/login → /account/forgot-password → /account/login
 Do: Follow "Forgotten your password?" from the sign-in page.
@@ -1320,7 +1415,7 @@ Expect: A "Forgotten password" page: "A Wombat administrator can set a new passw
   it." "Choose your own password on My account, under Change password."), and Back to sign in. There is no field, and
   no email is sent.
 
-Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1218)
+Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1244)
 Role: Coordinator and Administrator — Mr Pieter Smit and devadmin
 Route: /programme/waiting → /admin/users/{UserId} → /programme/waiting → /admin/users/{UserId} → /programme/waiting
 Do: On a scratch database (the Note), Mr Smit opens Waiting for assessors and leaves it open. devadmin locks Dr Khumalo
@@ -1337,18 +1432,19 @@ Expect: The first answer stands above the table and takes the focus: "Not sent. 
   Neither request moves: each keeps its state and its wait, and no "Reminded …" line is recorded. The log gains no
   reminder mail. A reminder is never refused because an assessor opted out of digest emails (E1).
 
-Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1544)
+Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1572)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: At 390 px, open Dr Dlamini's Mini-CEX from Activity inbox. Rate the supervision at `3b`, write the three
   feedback fields, and complete it.
 Expect: Home's "Waiting for you" is badged "2 waiting, 1 overdue". The inbox's rows stack, nothing scrolling sideways:
   the review first, then "Mini-CEX (Paediatrics) · PAED-002 · `D−20`", from Anele Dlamini, each row its own link named
-  for it, with no Open button (T350). On the activity, her request is read-only to him and folded: "Request", "Filled in
+  for it, with no Open button (T350). On the activity, Dr Dlamini's request is read-only to Dr Patel and folded: "Request", "Filled in
   by Anele Dlamini, `D`" and Show, reading Hide while open. Entrustment comes first, the rung picker's six radios
   abreast, then the three feedback fields, all fitting the width. Complete, Discard changes and Decline stack, each 44
   px tall, reachable without scrolling sideways, and About sits under them. The history folds into "All N moves", the
   same moves as stacked blocks (A7). Once completed, the result reads "Completed. 1 more waits for you.", with the
   review's row, Open the next and Back to Activity inbox; the completed page folds nothing, and it is read-only to both
-  of them. Nobody is emailed (Step 3.3).
+  of them. dlamini@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-002 moved to Completed" (R3-A02's
+  shape), "Mohammed Patel chose Complete on …", linking the activity (T320, D58).
 ```

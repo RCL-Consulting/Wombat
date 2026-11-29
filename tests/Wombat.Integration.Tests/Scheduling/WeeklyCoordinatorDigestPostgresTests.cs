@@ -10,6 +10,7 @@ using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Scheduling;
 using Wombat.Domain.Activities;
 using Wombat.Domain.CommitteeDecisions;
+using Wombat.Domain.Curricula;
 using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
 using Wombat.Domain.MultiSourceFeedback;
@@ -83,7 +84,7 @@ public sealed class WeeklyCoordinatorDigestPostgresTests : IAsyncLifetime
             }
 
             var now = DateTime.UtcNow;
-            var today = DateOnly.FromDateTime(now);
+            var today = ProgrammeCalendar.DateOf(now);
             int campaignA, campaignB;
 
             await using (var arrange = root.CreateAsyncScope())
@@ -160,19 +161,20 @@ public sealed class WeeklyCoordinatorDigestPostgresTests : IAsyncLifetime
                 ["coord-a@test.local", "coord-b@test.local", "admin-coord@test.local", "coord-locked-out@test.local"]);
             logger.Messages.Should().ContainSingle().Which.Should().Be(
                 "WeeklyCoordinatorDigestJob: digests sent 4; coordinators skipped: deactivated 1, opted out of digest emails 1, " +
-                "no email address 1, holds Trainee 0, no institution 0.");
+                "no email address 1, holds Trainee 0, no institution 0. Sends failed 0.");
 
+            // T403 (R3-G02): the typed lists, in list order, each item "‹name›: ‹detail›" then its link.
             var expectedA = new[]
             {
-                "Aisha Idle",
-                $"T117 MSF (campaign #{campaignA})",
-                $"Aisha Idle on {today.AddDays(2):yyyy-MM-dd}"
+                "Aisha Idle: Nothing filed since admission",
+                $"Andile Busy’s T117 MSF: {today.AddDays(-40):yyyy-MM-dd} to {today.AddDays(-5):yyyy-MM-dd}",
+                $"Aisha Idle’s annual progression review: {today.AddDays(2):yyyy-MM-dd}"
             };
             var expectedB = new[]
             {
-                "Bongani Idle",
-                $"T117 MSF (campaign #{campaignB})",
-                $"Bongani Idle on {today.AddDays(3):yyyy-MM-dd}"
+                "Bongani Idle: Nothing filed since admission",
+                $"Bongani Idle’s T117 MSF: {today.AddDays(-40):yyyy-MM-dd} to {today.AddDays(-5):yyyy-MM-dd}",
+                $"Bongani Idle’s annual progression review: {today.AddDays(3):yyyy-MM-dd}"
             };
 
             // The Administrator who also coordinates is held to their institution, on the server as in memory.
@@ -182,6 +184,10 @@ public sealed class WeeklyCoordinatorDigestPostgresTests : IAsyncLifetime
             }
 
             ListedItems(emailSender.To("coord-b")).Should().Equal(expectedB);
+            emailSender.To("coord-a").TextBody.Should()
+                .Contain($"/msf/reports/{campaignA}\n")
+                .And.NotContain($"/msf/reports/{campaignB}");
+            emailSender.To("coord-b").Subject.Should().Be($"Weekly digest: Elsewhere General, {today:yyyy-MM-dd}");
 
             // The activity table is read for who filed, and for nothing a mail could carry (the class remarks).
             var activityReads = commands.Texts.Where(text => text.Contains("FROM \"Activities\"", StringComparison.Ordinal)).ToList();

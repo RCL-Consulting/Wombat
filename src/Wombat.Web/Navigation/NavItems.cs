@@ -67,7 +67,8 @@ public sealed record NavMenuModel(IReadOnlyList<NavGroup> Groups, IReadOnlyList<
 /// T358 build review G4), it is grouped under headings that are not links.</item>
 /// <item><b>The personal links</b>, last and under a rule, belong to the person rather than the role, so they are shown
 /// whatever the role: My progress to anyone holding a trainee record (the claim sign-in issues, T252, D8) or the Trainee
-/// role, a graduate acting as Assessor included; My data rights to everyone signed in.</item>
+/// role, a graduate acting as Assessor included; for a holder of the record without Trainee, My committee reviews and
+/// Export portfolio after it (T379, T403); My data rights to everyone signed in.</item>
 /// <item><b>Nothing unbuilt.</b> The nav never links to a page that does not exist. The five placeholders (Recent
 /// activities, Stalled activities, Programme trainees, STAR review queue, System) went with the placeholder page. Flow 06
 /// built Programme trainees and, in Stalled activities' place, Waiting for assessors (T358); Entrustment decisions, the
@@ -215,6 +216,9 @@ public static class NavItems
     /// trainee, whatever role they act as now, exports the portfolio from the menu, never by typing its address. A holder of
     /// Trainee has it among the Trainee's own links, so it is not offered twice; acting as another role, they are offered My
     /// progress and My data rights only, as before (N3). It lights itself and draws no trail (F4).
+    /// <para>My committee reviews beside My progress for the same holder (T403, flow 19, B1): the ratification mail links a
+    /// graduate to their review, and the list admits them (Q18), so it is in their menu, not only under My progress. A
+    /// holder of Trainee has it among the Trainee's own links, as with Export portfolio.</para>
     /// </remarks>
     private static IReadOnlyList<NavItem> PersonalFor(ClaimsPrincipal user)
     {
@@ -224,7 +228,7 @@ public static class NavItems
         }
 
         return user.HasClaim(claim => claim.Type == WombatClaimTypes.TraineeRecord)
-            ? [MyProgress, ExportPortfolio, MyDataRights]
+            ? [MyProgress, MyCommitteeReviews, ExportPortfolio, MyDataRights]
             : [MyDataRights];
     }
 }

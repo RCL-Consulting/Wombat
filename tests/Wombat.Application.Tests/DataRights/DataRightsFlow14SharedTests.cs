@@ -88,7 +88,7 @@ public sealed class DataRightsFlow14SharedTests
             "dlamini@kgk.wombat.local", DataRightsRequestType.Export, DataRightsNoticeOutcome.Approved,
             new DateOnly(2026, 10, 28), "https://wombat.test/account/data-rights");
 
-        message.Subject.Should().Be(DataRightsDecisionEmail.DecidedSubject);
+        message.Subject.Should().Be("Your Export request was approved", "the subject says the type and the outcome (T403, T18)");
         message.TextBody.Should().Contain("Your Export request was approved on 2026-10-28.")
             .And.Contain("https://wombat.test/account/data-rights");
     }

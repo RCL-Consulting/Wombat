@@ -153,7 +153,7 @@ public sealed class FormerTraineeHomeQueryTests
     private static async Task CompleteAsync(ApplicationDbContext db, int profileId)
     {
         await new CompleteTraineeProfileCommandHandler(
-                db, new Mock<IUserAdministrationService>().Object, new Mock<IEmailSender>().Object, new CreditApplier(db),
+                db, new Mock<IUserAdministrationService>().Object, TestNotices.None(new Mock<IUserAdministrationService>().Object), new CreditApplier(db),
                 new TraineeCreditLock(db), new FixedClock(Now))
             .Handle(new CompleteTraineeProfileCommand(profileId, LastDay, TestPrincipals.Administrator()), CancellationToken.None);
         db.ChangeTracker.Clear();

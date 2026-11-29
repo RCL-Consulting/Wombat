@@ -269,3 +269,30 @@ that no board draws (rows 10 on), from the lanes' reports and the mails review, 
 | 7 | "It named ‹item›, from ‹subject›, ‹waiting phrase›. The request is still ‹State›; its wait is unchanged." | lane C, `ReminderWords.Detail` (Sent) | "It lists ‹item›, from …" |
 | 8 | "Expires STARs past their last day, and mails each trainee a notice at 30 days and at 7 days before, and once when it expires." (the job's description, on Scheduled jobs; flow 18's T15 form) | lane C, `EntrustmentDecisionExpiryJob.Description` | "Expires entrustment decisions past their expiry date and sends 30-day expiry reminders." |
 | 9 | The Reminder emails help text (P1's recommendation, or the operator's words) | lane D, `MyDataRightsWords.RemindersHelp` | `MyDataRightsWords.cs:133–138` |
+| 10 | "‹Actor› asks you: ‹type›" and "Your ‹type› moved to ‹State›", no " · ‹EPA›" | lane A, subjects of an activity with no EPA | R3-A01's and A02's subjects |
+| 11 | "an ‹type›" before a vowel sound: a word by its first letter ("an ACAT"), an initialism by its letter's name ("an MRI review", "an SBA"; "a DOPS", "a UKCAT"); fix pass, pages N4, `ActivityMovedEmail.Article` | lane A, request's first sentence | "a ‹type›" |
+| 12 | "Someone" for a mover with no name (`EmailWords.Unnamed`), and then no "Questions about it: ask …" line (fix pass, pages N3) | lane A | the actor's name |
+| 13 | "Your move on it: ‹X›." (one move) | lane A, body and preheader | "Your moves on it: …" at one move (K19) |
+| 14 | "The chair ratified your ‹period› ‹kind› on ‹day›…" | lane B, ratification with no chair name | R3-C01's "‹Chair›, the chair, ratified …" |
+| 15 | "A trainee lodged an appeal on ‹day› …"; subject "Appeal lodged: a trainee’s ‹kind›" | lane B | R3-C03's named forms |
+| 16 | "The appeal body resolved your appeal on ‹day›: …" | lane B, resolver with no name | R3-C04's "‹Resolver› resolved …" |
+| 17 | ", with ‹A› (external) and ‹B› (external)" / "‹A›, ‹B› and ‹C›" | lane B, more than one other member | R3-C03's one member |
+| 18 | "…, and it issued 1 STAR:"; subject "… ratified: 1 STAR issued"; preheader "‹outcome›. ‹code› at ‹level›." | lane B, one STAR | R3-C01's plural forms |
+| 19 | "…, and it issued no STAR."; preheader "Entrustment decisions only. You can lodge an appeal on its page." | lane B, unreachable (E4) | R3-C07's STAR shape |
+| 20 | "The appeal body’s decision replaces the committee’s" (curly) | lane B | `CommitteeDecisionWording.Replaces`' straight fallback, kept for the page |
+| 21 | "Waiting less than a day. It is in your Activity inbox."; "The oldest has waited less than a day."; "It has waited less than a day for you." | lane C, preheaders under a day | nothing drawn |
+| 22 | "has waited some time" | lane C, a nudge setting below one day | "more than 0 days" |
+| 23 | "Your STAR for ‹code›" with no "at level ‹n›", and no "Level:" line | lane C, S03–S05, and lane D, S02 | the board's two-line facts |
+| 24 | "A coordinator asks for your feedback on ‹trainee› by ‹day›." / "A coordinator asked for your feedback …" / "A coordinator asks for your …" | lane D, K15 fallback (M01 preheader, M04 first sentence, M01's body) | "Pieter Smit asks …" |
+| 25 | "It was revoked on ‹day›. It is no longer in force." / "One of your STARs was revoked on ‹day›. It is no longer in force." | lane D, S02 with no reviser | "‹Reviser› revoked it / one of your STARs on …" |
+| 26 | "Your ‹Objection or Erasure› request was approved" / "Approved on ‹day›. Read the answer on My data rights." | lane D, a type with nothing to download | none (reached only by a caller passing it) |
+| 27 | "The link works for ‹n› minutes, once." / "It works once, for ‹n› minutes." | lane D, P01 with other than 60 | the 60 of the board |
+| 28 | The curly "learners’", "programme’s" | lane D, M01–M04 anonymity sentence and D01/D02 | the straight ones |
+| 29 | " Sends failed ‹n›." and " Trainees skipped ‹n›." at the end of four run lines and the expiry line (log text, shown on Scheduled jobs' run detail) | lane C | the old run lines |
+| 30 | "The appeal lodged on committee review ‹id› was not mailed: nobody on its appeal body may sit at it now." (Information log line) | lane B | none |
+| 31 | "‹Job›: the ‹mail› to user ‹id› could not be sent." (Error log line, id only, never an address); since the fix pass (code N5) the digest's line also covers a failed read of that coordinator's principal or digest | lane C | none |
+| 32 | "Only a registrar in training can lodge an appeal." (muted, `#appeal-trainees-only`, `AppealWords.OnlyInTraining`) | fix pass, B2: a Ratified review read by a former trainee, in the lodge block's place | the lodge block (What happens next, the reason, Lodge appeal) |
+| 33 | "… a STAR revoked, about to expire or expired, …" | fix pass, pages N2: `MyDataRightsWords.RemindersHelp` (row 9) | "a STAR revoked or about to expire" |
+| 34 | No greeting line where there is no name (`EmailWords.Greeting`: "Dear ‹name›," and "Hi ‹first›," only with a name) | fix pass, pages N6: graduation, both nudges, the reminder, the digest | "Dear ," / "Hi ," |
+| 35 | "Someone sent you a reminder: ‹type› from ‹subject›" (`ReminderSenderName.Unnamed`), with no "Questions about it: ask …" line; and row 6's ‹Sender› is the page query's `WaitingForAssessorsDto.SenderName`, read by the same rule, and its ‹item› the mail's (`AssessorPendingNudgeEmail.ItemName`) | fix pass, code S3 and pages S2: the reminder's mail and dialog, and row 7's ‹item› | "‹user id› sent you a reminder: …"; row 6's claim-read sender and the page's display name ("· no EPA yet · no date") |
+| 36 | "…expires within 30 days. Wombat sends this notice at 30 days and at 7 days before." and the digest's "30 days", each read from its constant (`ExpiryNotices`, `FilingMoments.WindowDays`) | fix pass, code N4 | the same words as literals |

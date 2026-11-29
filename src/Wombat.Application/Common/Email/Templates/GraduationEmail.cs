@@ -3,13 +3,16 @@ namespace Wombat.Application.Common.Email.Templates;
 /// <summary>
 /// Tells a registrar that their programme was marked complete (T080), and where their record is now (T379, flow 13, Q12,
 /// T311 item 4). Until T379 it said "Your committee has ratified your final entrustment decisions", which Wombat does not
-/// require before a completion (Q13: the last ratified decision gates nothing), and named no page.
+/// require before a completion (Q13: the last ratified decision gates nothing), and named no page. In the flow 19 shell
+/// since T403 (R3-S01), and sent through <c>AccountNotices</c> (Q13).
 /// </summary>
 public static class GraduationEmail
 {
+    public const string Heading = "Your programme is complete";
+
     /// <summary>
-    /// What the graduate keeps (T379, NEW: no board draws an email): the record, read-only, and what they can still do with it.
-    /// Words, not a promise of a certificate: My authorisations has one only for a STAR that was issued.
+    /// What the graduate keeps (T379): the record, read-only, and what they can still do with it. Words, not a promise of a
+    /// certificate: My authorisations has one only for a STAR that was issued.
     /// </summary>
     public const string RecordKept =
         "Your record of the programme stays in Wombat, read-only. Sign in to read it on My progress, to export your " +
@@ -22,36 +25,25 @@ public static class GraduationEmail
     public static EmailMessage Build(string toEmail, string traineeName, string programmeName, DateOnly completedOn, string progressUrl)
     {
         var subject = $"Congratulations on completing {programmeName}";
-        var encodedName = System.Net.WebUtility.HtmlEncode(traineeName);
-        var encodedProgramme = System.Net.WebUtility.HtmlEncode(programmeName);
-        var encodedUrl = System.Net.WebUtility.HtmlEncode(progressUrl);
 
-        var html = EmailTemplateBase.WrapHtml(subject, $"""
-            <p>Dear {encodedName},</p>
-            <p>Congratulations on completing your training programme,
-               <strong>{encodedProgramme}</strong>, as of {completedOn:yyyy-MM-dd}.</p>
-            <p>{System.Net.WebUtility.HtmlEncode(RecordKept)}</p>
-            <p><a class="btn" href="{encodedUrl}">{OpenMyProgress}</a></p>
-            <p>We wish you every success in the next stage of your career.</p>
-            """);
-
-        var text = $"""
-            Dear {traineeName},
-
-            Congratulations on completing your training programme, {programmeName}, as of {completedOn:yyyy-MM-dd}.
-
-            {RecordKept}
-
-            {OpenMyProgress}: {progressUrl}
-
-            We wish you every success in the next stage of your career.
-            """;
+        var bodies = EmailTemplateBase.Render(new EmailDocument(
+            subject,
+            "Your record stays in Wombat, read-only.",
+            Heading,
+            EmailWords.Greeting("Dear", traineeName),
+            [
+                EmailParagraph.Of($"Congratulations on completing your training programme, {programmeName}, as of {EmailWords.Day(completedOn)}."),
+                EmailParagraph.Of(RecordKept)
+            ],
+            new EmailAction(OpenMyProgress, progressUrl, OneTime: false),
+            [EmailParagraph.Of("We wish you every success in the next stage of your career.")],
+            new EmailFooter(EmailParagraph.Of("You got this email because your programme in Wombat was marked complete."), null, null)));
 
         return new EmailMessage(
             To: toEmail,
             Subject: subject,
-            HtmlBody: html,
-            TextBody: text,
+            HtmlBody: bodies.Html,
+            TextBody: bodies.Text,
             Tags: ["graduation"]);
     }
 }

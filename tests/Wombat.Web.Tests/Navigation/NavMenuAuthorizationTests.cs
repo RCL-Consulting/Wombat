@@ -6,6 +6,7 @@ using Wombat.Application.Common.Security;
 using Wombat.Domain.Identity;
 using Wombat.Infrastructure.Identity;
 using Wombat.Web.Components.Layout;
+using Wombat.Web.Components.Pages.CommitteeDecisions;
 using Wombat.Web.Navigation;
 using static Wombat.Web.Tests.Navigation.PageAccess;
 
@@ -111,7 +112,7 @@ public sealed partial class NavMenuAuthorizationTests : TestContext
             "Home", "Programme trainees", "Waiting for assessors", "Decisions due", "MSF campaigns", "Committee reviews",
             "Decision panels", "Data rights requests");
         // T379, flow 13, Q2: a record holder who does not hold Trainee exports from the personal links.
-        menu.Personal.Select(item => item.Label).Should().Equal("My progress", "Export portfolio", "My data rights");
+        menu.Personal.Select(item => item.Label).Should().Equal("My progress", "My committee reviews", "Export portfolio", "My data rights");
         menu.Groups.Single().Items.Should().HaveCount(NavItems.FlatLimit);
     }
 
@@ -182,18 +183,59 @@ public sealed partial class NavMenuAuthorizationTests : TestContext
     // ---- the personal links (D8, T252) ----
 
     [Fact]
-    public async Task AGraduateHoldingNoRole_IsOfferedHomeMyProgressExportPortfolioAndMyDataRights_ByPagesThatAdmitThem()
+    public async Task AGraduateHoldingNoRole_IsOfferedHomeMyProgressMyCommitteeReviewsExportPortfolioAndMyDataRights_ByPagesThatAdmitThem()
     {
         var graduate = Holder([], TraineeRecord());
         var menu = NavItems.For(ActingRole.None, graduate);
 
-        // T379, flow 13, Q2 (A.7.4): Export portfolio between My progress and My data rights.
-        Labels(menu).Should().Equal("Home", "My progress", "Export portfolio", "My data rights");
-        menu.Personal.Should().Equal(NavItems.MyProgress, NavItems.ExportPortfolio, NavItems.MyDataRights);
+        // T379, flow 13, Q2 (A.7.4): Export portfolio between My progress and My data rights. T403 (flow 19, B1): My
+        // committee reviews beside My progress, the list the ratification mail's review is under.
+        Labels(menu).Should().Equal("Home", "My progress", "My committee reviews", "Export portfolio", "My data rights");
+        menu.Personal.Should().Equal(NavItems.MyProgress, NavItems.MyCommitteeReviews, NavItems.ExportPortfolio, NavItems.MyDataRights);
         foreach (var item in menu.Items)
         {
             (await RefusalOf(PageFor(item.Href)!, graduate)).Should().BeNull($"a graduate is offered {item.Href}");
         }
+    }
+
+    [Theory]
+    [InlineData(typeof(MyReviews))]
+    [InlineData(typeof(MyReview))]
+    public async Task AGraduate_OpensMyCommitteeReviewsAndHerReview_UnderMyCommitteeReviews(Type page)
+    {
+        // T403 (flow 19, Q18): both admit TraineeOrFormerTrainee, so the ratification mail's link still opens after
+        // graduation; B1: her menu offers My committee reviews, so the list lights itself and the review is under it,
+        // Home > My committee reviews > the review, as for a Trainee.
+        var graduate = Holder([], TraineeRecord());
+        var menu = NavItems.For(ActingRole.None, graduate);
+
+        (await RefusalOf(page, graduate)).Should().BeNull($"a graduate opens {page.Name}");
+        NavOwners.Lit(page, null, menu).Item.Should().Be(NavItems.MyCommitteeReviews);
+        if (page == typeof(MyReview))
+        {
+            NavOwners.TrailTo(page, null, menu).Should().Equal(
+                [new Crumb("Home", "/"), new Crumb("My committee reviews", "/committee/my-reviews")]);
+        }
+
+        var trainee = NavItems.For(ActingAs(WombatRoles.Trainee, WombatRoles.Trainee), Holder([WombatRoles.Trainee]));
+        NavOwners.Lit(page, WombatRoles.Trainee, trainee).Item.Should().Be(NavItems.MyCommitteeReviews,
+            "a Trainee's menu offers My committee reviews, which lights itself or owns her review, as before");
+    }
+
+    [Theory]
+    [InlineData(typeof(MyReviews))]
+    [InlineData(typeof(MyReview))]
+    public void ATraineeActingAsAnotherRole_HasHerCommitteeReviewsUnderMyProgress(Type page)
+    {
+        // T403 (flow 19, B1): acting as Assessor, her menu offers My progress but not My committee reviews (the Trainee's
+        // own link), so Lit takes the next owner the menu offers: Home > My progress > the page.
+        var user = Holder([WombatRoles.Trainee, WombatRoles.Assessor], TraineeRecord());
+        var menu = NavItems.For(ActingAs(WombatRoles.Assessor, [WombatRoles.Trainee, WombatRoles.Assessor]), user);
+
+        menu.Offers(NavItems.MyCommitteeReviews).Should().BeFalse();
+        NavOwners.Lit(page, WombatRoles.Assessor, menu).Should().Be((NavItems.MyProgress, NavCurrent.Owner));
+        NavOwners.TrailTo(page, WombatRoles.Assessor, menu).Should().Equal(
+            [new Crumb("Home", "/"), new Crumb("My progress", "/portfolio/progress")]);
     }
 
     [Fact]
@@ -203,7 +245,8 @@ public sealed partial class NavMenuAuthorizationTests : TestContext
 
         cut.FindAll(".nav-items:not(.nav-personal) a").Select(a => a.TextContent.Trim()).Should().Equal("Home", "Activity inbox");
         // T379, flow 13, Q2 and Q25 (R3-H03): a staff role later keeps that role's Home, the record's links under the rule.
-        cut.FindAll(".nav-personal a").Select(a => a.TextContent.Trim()).Should().Equal("My progress", "Export portfolio", "My data rights");
+        cut.FindAll(".nav-personal a").Select(a => a.TextContent.Trim()).Should().Equal(
+            "My progress", "My committee reviews", "Export portfolio", "My data rights");
     }
 
     /// <summary>

@@ -5,6 +5,7 @@ using FluentAssertions;
 using MediatR;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Wombat.Application.Common.Security;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Programme.Commands.SendActivityReminder;
 using Wombat.Application.Features.Programme.Waiting;
@@ -36,7 +37,7 @@ public sealed class ReminderActionTests : WombatTestContext
         var auth = this.AddTestAuthorization();
         auth.SetAuthorized("smit@kgk.test");
         auth.SetRoles(WombatRoles.Coordinator);
-        auth.SetClaims(new Claim(ClaimTypes.NameIdentifier, "smit"));
+        auth.SetClaims(new Claim(ClaimTypes.NameIdentifier, "smit"), new Claim(WombatClaimTypes.DisplayName, "Pieter Smit"));
         Services.AddSingleton<IScopedSender>(_sender);
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
@@ -79,13 +80,28 @@ public sealed class ReminderActionTests : WombatTestContext
         var dialog = cut.Find("dialog");
         dialog.QuerySelector("h2")!.TextContent.Should().Be("Send Thandi Zulu a reminder?");
         dialog.QuerySelector("p")!.TextContent.Should().Be(
-            "Thandi Zulu gets one email, \"Activities awaiting your assessment\", listing this request: Mini-CEX (Paediatrics) " +
-            "from Nomsa Mahlangu — waiting 8 days. It moves nothing: the request stays Requested, its wait is not restarted, " +
+            "Thandi Zulu gets one email, “Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”, " +
+            "about this request: Mini-CEX (Paediatrics) · PAED-004 · 2026-10-01, waiting 8 days. It moves nothing: the request stays Requested, its wait is not restarted, " +
             "and Nomsa Mahlangu is not told.");
         var buttons = dialog.QuerySelectorAll("button").ToList();
         buttons.Select(button => button.TextContent).Should().Equal("Don't send", "Send the reminder");
         buttons[0].ClassList.Should().Contain("btn-outline", "the safe button comes first, so the modal opens on it");
         _sender.Received.Should().BeEmpty("opening the dialog sends nothing");
+    }
+
+    /// <summary>
+    /// T403 (build review S3): the dialog names the sender as the page's query read them, by the mail's own rule, never
+    /// from the circuit's claim: a claim that says otherwise (a rename since sign-in) is not what the mail will say.
+    /// </summary>
+    [Fact]
+    public void TheDialog_NamesTheSenderAsThePagesQueryReadThem_NotFromTheClaim()
+    {
+        var cut = Render(Row(), senderName: "Pieter Smit-Mokoena");
+
+        cut.Find("button.reminder-action").Click();
+
+        cut.Find("dialog p").TextContent.Should().StartWith(
+            "Thandi Zulu gets one email, “Pieter Smit-Mokoena sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”");
     }
 
     // ---- w2b: in flight ----
@@ -149,7 +165,7 @@ public sealed class ReminderActionTests : WombatTestContext
         identifiers.IndexOf("wombatDialog.close").Should().BeLessThan(identifiers.IndexOf(FocusIdentifier),
             "while a modal dialog is open nothing outside it can take the focus");
         region.Find(".alert-success").TextContent.Should().Be(
-            "Reminder sent to Thandi Zulu. It lists Mini-CEX (Paediatrics) · PAED-004 · 2026-10-01, from Nomsa Mahlangu, " +
+            "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · 2026-10-01, from Nomsa Mahlangu, " +
             "waiting 8 days. The request is still Requested; its wait is unchanged.");
         region.Find(".alert-success").GetAttribute("role").Should().Be("status");
     }
@@ -245,11 +261,13 @@ public sealed class ReminderActionTests : WombatTestContext
 
     // ---- helpers ----
 
-    private IRenderedComponent<ReminderHost> Render(ActivitySummaryDto item, string? linkName = null, string actingRole = WombatRoles.Coordinator)
+    private IRenderedComponent<ReminderHost> Render(
+        ActivitySummaryDto item, string? linkName = null, string actingRole = WombatRoles.Coordinator, string senderName = "Pieter Smit")
         => RenderComponent<ReminderHost>(parameters => parameters
             .Add(host => host.Item, item)
             .Add(host => host.LinkName, linkName)
-            .Add(host => host.ActingRole, actingRole));
+            .Add(host => host.ActingRole, actingRole)
+            .Add(host => host.SenderName, senderName));
 
     private static AngleSharp.Dom.IElement Confirm(IRenderedComponent<ReminderHost> cut) => cut.Find("dialog button.btn-primary");
 

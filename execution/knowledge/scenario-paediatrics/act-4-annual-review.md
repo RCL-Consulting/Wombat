@@ -749,7 +749,7 @@ Expect:
   - **The dialog** is titled "Ratify and issue 3 STARs to Lerato Molefe?". It lists "PAED-001 at 5, issued `D`",
     "PAED-010 at 4, issued `D`, expires `D+20`" and "PAED-012 at 5, issued `D`", then "PAED-002 and 11 others were not
     decided at this sitting." (E1) and "Ratifying cannot be undone: nothing on this review can change afterwards." It
-    says nothing about mail (T320). The focus is on "Not yet"; the confirm is "Ratify and issue 3 STARs".
+    says nothing about mail (whether it should is flow 07's, unchanged by T403). The focus is on "Not yet"; the confirm is "Ratify and issue 3 STARs".
   - **Ratified:** "Decision ratified." under the bar, with the focus there. The bar reads Ratified and "Satisfactory
     Progress · 3 STARs issued", and Ratify… is gone.
   - **Agenda:** "Nothing is pending: ratifying the review issued what was staged as STARs, and the agenda names each
@@ -761,6 +761,15 @@ Expect:
     target of `5`, and PAED-010 at `4` is below it. The exit rule reads "2 of 15 EPAs at their exit level by STAR
     decision".
   - **What ratifying locks:** nothing on the review can now be staged, removed or recorded.
+  - **The mail** (R3-C01), once the ratification is saved: molefe@kgk.wombat.local is emailed "Your annual progression
+    review is ratified: 3 STARs issued", headed "Your review is ratified": "Thandi Zulu, the chair, ratified your 2026
+    S2 annual progression review on `D`. Its outcome is Satisfactory Progress, and it issued 3 STARs:", then
+    "PAED-001 — Providing paediatric emergency care to children: level 5", "PAED-010 — Leading and operating within a
+    clinical team: level 4, expires `D+20`" and "PAED-012 — Communicating with and counselling patients, caregivers and
+    healthcare teams: level 5", in EPA-code order; "Read the decision on your review’s page. Each STAR is on My
+    authorisations."; Read your review, linking `/committee/my-reviews/1`. It holds no rationale (T101, D58).
+Note: F-4.27a is closed by T403: the ratification's mail is sent (R3-C01, above). The Gap below is the T400 replay's,
+  as it recorded it; the next replay records its own.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Dialog "Ratify and issue 3 STARs to Lerato Molefe?": "PAED-001
   at 5, issued 2026-11-12", "PAED-010 at 4, issued 2026-11-12, expires 2026-12-02", "PAED-012 at 5, issued 2026-11-12",
   "PAED-002 and 11 others were not decided at this sitting.", "Ratifying cannot be undone: nothing on this review can
@@ -820,6 +829,8 @@ Expect:
     sitting" with "Not at a decision point this year."
   - **Standing:** "1 at or above · 1 below · 13 with no decision, of 15 EPAs". PAED-001 at `4` meets year 3's target of
     `4`, and PAED-002 at `3b` is below it.
+  - **The mail** (R3-C01's shape): dlamini@kgk.wombat.local is emailed "Your annual progression review is ratified: 2
+    STARs issued", listing PAED-001 at level 4 and PAED-002 at level 3b, linking the review's page (T320, D58).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Naidoo and Botha ticked: "3 present: the chair and 2 others.
   The quorum is met.", hint "Recording fixes the 2 staged decisions, and records the 13 EPAs not staged as not
   decided.". Record dialog "Fixes 2 staged decisions: PAED-001 at 4, PAED-002 at 3b." and "Records 13 EPAs as not
@@ -856,6 +867,10 @@ Expect:
     "Satisfactory with Observations · no STAR issued", and the agenda says "Nothing was staged when the review was
     ratified, so ratifying it issued no STAR." All fifteen lines read "Not decided at this sitting" with "Not at a
     decision point this year."
+  - **The mail** (R3-C02's shape): duplessis@kgk.wombat.local is emailed "Your annual progression review is ratified:
+    no STAR issued", review 3: "Its outcome is Satisfactory with Observations, and it issued no STAR." and "Read the
+    decision on your review’s page. You can lodge an appeal there." It quotes neither the rationale nor the condition
+    (T101, D58).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Review #3 started (dialog "the 5 items ... (5 activities)",
   "Review started." focused). Snapshot: PAED-002 CBD #9 Fatima Khumalo Requested and DOPS #8 Cancelled; PAED-004
   Teaching Session Log #6 Logged; PAED-015 Log #5 Logged and Portfolio and Logbook Review #10 Awaiting review; #7
@@ -885,6 +900,10 @@ Expect:
   - **Ratified:** the state reads Ratified. All fifteen lines read "Not decided at this sitting" with "Not enough
     observed evidence yet this year." (D53, E1).
   - **Present:** "Present: Thandi Zulu (chair), Sarah Botha, John van Rensburg (external)".
+  - **The mail** (R3-C02): mahlangu@kgk.wombat.local is emailed "Your annual progression review is ratified: no STAR
+    issued": "Thandi Zulu, the chair, ratified your 2026 S2 annual progression review on `D`. Its outcome is Inadequate
+    Progress — Additional Training, and it issued no STAR." and "Read the decision on your review’s page. You can lodge
+    an appeal there.", with Read your review, linking `/committee/my-reviews/4`.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Review #4 started ("the 2 items ... (2 activities)"). Snapshot
   PAED-002 DOPS #11 Mohammed Patel 3a and PAED-004 Mini-CEX #21 Thandi Zulu 3a, both Completed. Sampling names PAED-002
   and PAED-004, "1 rating · 1 assessor · 1 source". Record dialog "Fixes no staged decision.", "Records 15 EPAs as not
@@ -907,12 +926,15 @@ Do: Open Dr Ndlovu's review and start it through its dialog, and read the snapsh
 Expect:
   - **The agenda, once ratified:** all fifteen lines read "Not decided at this sitting" with "Too early in the programme
     to decide."
-  - **Evidence snapshot:** his three Act 3 activities, each with its state: the Mini-CEX Dr Khumalo declined and the
+  - **Evidence snapshot:** Dr Ndlovu's three Act 3 activities, each with its state: the Mini-CEX Dr Khumalo declined and the
     one Dr Botha completed at 3a, both under PAED-002, and the reflective exercise under PAED-001, discussed. A declined
     request is evidence too (T138).
   - **Trajectory:** PAED-002 alone, from Dr Botha's rating.
   - **Sampling:** "Before the committee decides" names PAED-002, one rating from one assessor.
   - **Ratified:** the review reads Ratified, with "Outcome Deferred".
+  - **The mail** (R3-C02's shape): ndlovu@kgk.wombat.local is emailed "Your annual progression review is ratified: no
+    STAR issued", review 5: "Its outcome is Deferred, and it issued no STAR." (Deferred is the progression category,
+    not D53's deferral) and "You can lodge an appeal there." (A5).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Review #5 started ("the 3 items ... (3 activities)"). Snapshot:
   PAED-001 Reflective Exercise #4 Unrated Discussed; PAED-002 Mini-CEX #2 Fatima Khumalo Declined and #3 Sarah Botha 3a
   Completed. Trajectory PAED-002 alone, "Sipho Ndlovu · 1 rating in the review window, 2026-01-01 to 2026-12-31, from
@@ -1031,8 +1053,11 @@ Expect:
     Revoked, offers Download only, and carries the line "Revoked `D` at hh:mm SAST by Refilwe Mokoena: Staged on
     evidence about PAED-001, not PAED-002; to be decided again.", hh:mm the stored RevokedOn on the South African clock
     (S4, C22).
-  - **Dr Dlamini is emailed:** the application log holds a mail to her, "Entrustment decision revoked: PAED-002", naming
-    Refilwe Mokoena and linking My authorisations, without the reason (T367).
+  - **Dr Dlamini is emailed** (R3-S02): dlamini@kgk.wombat.local gets "Your PAED-002 STAR was revoked", headed "A STAR
+    was revoked": "Refilwe Mokoena revoked one of your STARs on `D`. It is no longer in force." and "My authorisations
+    lists it under No longer in force, with the reason, and its certificate states it.", EPA "PAED-002 — Managing common
+    paediatric presentations", Level 3b, and Open My authorisations (`/portfolio/authorisations`), without the reason
+    (T367). The blank press mails nobody.
 Note: Until T358 the page was linked from no nav item or dashboard card for her role, and was reached by typing its
   address. Until T366 the revocation was an inline section whose Confirm revocation stayed disabled until the reason
   box lost focus (T260), and which said "The trainee is notified." though nothing was sent (T319).
@@ -1247,7 +1272,14 @@ Expect:
   - **After lodging:** "Appeal lodged." heads the Appeal section, with the focus. The state reads Under appeal. Her
     entry, "Your appeal", reads Open, "Lodged `D`" and "Heard by Thandi Zulu (chair) and John van Rensburg
     (external).", with her reason. The form is gone and the agenda stays in view.
-  - **The list:** her row reads Under appeal (T308).
+  - **The list:** Dr Mahlangu's row reads Under appeal (T308).
+  - **The mail** (R3-C03), once the appeal is saved: zulu@kgk.wombat.local, the first member the appeal body returns
+    and its Chair, is emailed "Appeal lodged: Nomsa Mahlangu’s annual progression review", headed "An appeal waits for
+    the appeal body": "Nomsa Mahlangu lodged an appeal on `D` against the decision of the 2026 S2 annual progression
+    review, Inadequate Progress — Additional Training." and "You chair the appeal body of the Paed Annual Review Panel,
+    with John van Rensburg (external). Read the appeal on the review’s page.", with Open the review, linking
+    `/committee/reviews/4`. It carries no word of the reason (T403, Q17; T101). Nobody else is emailed; the blank
+    press mails nobody.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): /committee/my-reviews/4: "Inadequate Progress — Additional
   Training", its rationale, "Present: Thandi Zulu (chair), Sarah Botha, John van Rensburg (external)"; all fifteen
   lines "Not decided at this sitting" with "Not enough observed evidence yet this year."; Appeal: What happens next,
@@ -1323,8 +1355,8 @@ Expect: Before pressing, the quorum line reads "Only the chair is ticked. A comm
   members present: the chair and at least one other." Resolve appeal is refused on the page, and nothing is sent
   (T366, M8): "Resolve appeal was refused: A committee decision needs at least two panel members present: the chair
   and at least one other." after the form's actions, in the Appeals section, with the focus on it (T165: a remit
-  records its own quorate sitting; T361, round 3 item 15). What she chose and typed is kept, and the review stays
-  Under appeal.
+  records its own quorate sitting; T361, round 3 item 15). What Dr Zulu chose and typed is kept, and the review stays
+  Under appeal. The refused remit mails nobody (T320, D58).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Remitted, Satisfactory with Observations and 4.47's rationale;
   for her only Thandi Zulu (chair) is ticked and locked, van Rensburg unticked. The quorum line before pressing: "Only
   the chair is ticked. A committee decision needs at least two panel members present: the chair and at least one
@@ -1352,6 +1384,11 @@ Expect:
   - **Appeals:** the entry reads Remitted, "Lodged `D` · Resolved `D` by Thandi Zulu" and "Remitted: the appeal body
     replaced the decision. The replacement decision is above."; no form.
   - **No STAR changed:** the review issued none.
+  - **The mail** (R3-C04): mahlangu@kgk.wombat.local is emailed "Your appeal is remitted: Satisfactory with
+    Observations", headed "Your appeal is resolved": "Thandi Zulu resolved your appeal on `D`: Remitted. Satisfactory
+    with Observations replaces Inadequate Progress — Additional Training, and it is final." and "Read the decision on
+    your review’s page.", with Read your review, linking `/committee/my-reviews/4`. It holds neither the rationale nor
+    the conditions (T101, D58).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Conditions written and Sarah Botha ticked: "2 present: the
   chair and 1 other. The quorum is met." Dialog "Remit Nomsa Mahlangu's appeal?": "Satisfactory with Observations
   replaces Inadequate Progress — Additional Training.", "Present: Thandi Zulu (chair), Sarah Botha", "This closes the
@@ -1369,14 +1406,15 @@ Gap: none
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: Open My committee reviews and view the review.
-Expect: The row reads State Closed and Decision Satisfactory with Observations. Her review's page reads Closed, and its
+Expect: The row reads State Closed and Decision Satisfactory with Observations, the outcome Step 4.47's mail named.
+  The review's page reads Closed, and its
   Decisions holds both decisions, newest first (T308):
   - the replacement, "Satisfactory with Observations", with its rationale, "About the EPAs not decided: Not enough
     observed evidence yet this year.", "Conditions: Two observed Mini-CEX and one DOPS before the next review." and
     "Present: Thandi Zulu (chair), Sarah Botha";
   - the first, "Inadequate Progress — Additional Training", marked "Replaced on appeal by the decision above.", with
     its rationale and "Present: Thandi Zulu (chair), Sarah Botha, John van Rensburg (external)".
-  Her Appeal section holds "Your appeal", Remitted, "Lodged `D` · Resolved `D` by Thandi Zulu", "Remitted: the appeal
+  The Appeal section holds "Your appeal", Remitted, "Lodged `D` · Resolved `D` by Thandi Zulu", "Remitted: the appeal
   body replaced the decision. The decision above is theirs, and it is final." and her reason, then "This review is
   closed and cannot be appealed again." No appeal form is offered. The agenda's fifteen lines still read "Not decided at
   this sitting" with "Not enough observed evidence yet this year.": the replacement carries the first decision's

@@ -287,7 +287,7 @@ public sealed class MsfInvitation
         ArgumentException.ThrowIfNullOrWhiteSpace(tokenSelector);
         ArgumentException.ThrowIfNullOrWhiteSpace(tokenHash);
 
-        if (LinkDeliveryFailed || PreviousLinkDeliveredOverUnreported)
+        if (ReplaceLeavesThePreviousLink)
         {
             TokenSelector = tokenSelector;
             TokenHash = tokenHash;
@@ -301,6 +301,21 @@ public sealed class MsfInvitation
         PreviousTokenSelector = replacedSelector;
         PreviousTokenHash = replacedHash;
     }
+
+    /// <summary>
+    /// Whether the invitation will still answer to an earlier link once <see cref="ReplaceLink" /> stores a new one: the
+    /// previous link as it is, where the replace leaves it, else the current link, which the replace keeps as the previous
+    /// one. The expiry reminder reads it before its send, since the store follows it, to say the earlier email's link
+    /// still works only when it will (T403, K15 c; R3-M04). One rule with <see cref="ReplaceLink" />'s (build review S1).
+    /// </summary>
+    public bool WillKeepAnEarlierLinkOnReplace()
+        => ReplaceLeavesThePreviousLink ? PreviousTokenSelector is not null : TokenSelector is not null;
+
+    /// <summary>
+    /// Whether <see cref="ReplaceLink" /> leaves the previous link as it is and lets the current one go: its mail was
+    /// reported dropped, or the previous link is the one reported sent while nothing was heard of the current one (T251).
+    /// </summary>
+    private bool ReplaceLeavesThePreviousLink => LinkDeliveryFailed || PreviousLinkDeliveredOverUnreported;
 
     /// <summary>
     /// Records the respondent's one response, through either link, and retires the previous link: nothing is left for it

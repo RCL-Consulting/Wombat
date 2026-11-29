@@ -1,5 +1,8 @@
 @page "/committee/my-reviews"
-@attribute [Authorize(Roles = "Trainee,Administrator")]
+@* T403 (flow 19, Q18): the Trainee role, or a trainee record (TraineeOrFormerTrainee), as My progress: a graduate
+   still opens the review the ratification mail links to. Until T403 Trainee or Administrator; the handler reads by the
+   caller's own id, so nothing wider is read, and an Administrator reads the staff's Committee reviews. *@
+@attribute [Authorize(Policy = "TraineeOrFormerTrainee")]
 @inject IScopedSender Sender
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject ILogger<MyReviews> Logger

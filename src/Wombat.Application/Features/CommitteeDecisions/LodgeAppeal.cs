@@ -2,8 +2,12 @@ using System.Security.Claims;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Wombat.Application.Common.Email;
+using Wombat.Application.Common.Email.Templates;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Domain.CommitteeDecisions;
+using Wombat.Domain.Curricula;
 using Wombat.Application.Audit;
 
 namespace Wombat.Application.Features.CommitteeDecisions;
@@ -41,13 +45,29 @@ public sealed class LodgeAppealCommandValidator : AbstractValidator<LodgeAppealC
     }
 }
 
+/// <remarks>
+/// After the save, the appeal body is told (T320, D58; T403, Q17): one mail, to the first member
+/// <see cref="PanelSeat.AppealBodyAt" /> returns, who may sit at the review now. With nobody seated, no mail and one log
+/// line naming the review. Everything read for the mail runs after the lodge has committed, inside a catch, so nothing it
+/// reads can refuse or fail the lodge.
+/// </remarks>
 public sealed class LodgeAppealCommandHandler : IRequestHandler<LodgeAppealCommand, CommitteeReviewDetailDto>
 {
     private readonly IApplicationDbContext _dbContext;
+    private readonly IUserAdministrationService _users;
+    private readonly AccountNotices _notices;
+    private readonly ILogger<LodgeAppealCommandHandler> _logger;
 
-    public LodgeAppealCommandHandler(IApplicationDbContext dbContext)
+    public LodgeAppealCommandHandler(
+        IApplicationDbContext dbContext,
+        IUserAdministrationService users,
+        AccountNotices notices,
+        ILogger<LodgeAppealCommandHandler> logger)
     {
         _dbContext = dbContext;
+        _users = users;
+        _notices = notices;
+        _logger = logger;
     }
 
     public async Task<CommitteeReviewDetailDto> Handle(LodgeAppealCommand request, CancellationToken cancellationToken)
@@ -67,9 +87,12 @@ public sealed class LodgeAppealCommandHandler : IRequestHandler<LodgeAppealComma
         // Then one refusal for an unknown review, another trainee's, and the caller's own before it is ratified, before
         // the review's state is said (T194 item 1).
         review = CommitteeDecisionAuthorization.DemandOwnRatifiedReview(request.Principal, review);
+
+        // One instant for the stamp and the mail's day (T403, Settled here 8).
+        var utcNow = DateTime.UtcNow;
         try
         {
-            review.LodgeAppeal(request.Reason, CommitteeDecisionAuthorization.GetRequiredUserId(request.Principal), DateTime.UtcNow);
+            review.LodgeAppeal(request.Reason, CommitteeDecisionAuthorization.GetRequiredUserId(request.Principal), utcNow);
         }
         catch (InvalidOperationException refusal) when (refusal.Message is CommitteeReview.OnlyRatifiedAppealed or CommitteeReview.AppealAlreadyOpen)
         {
@@ -91,6 +114,54 @@ public sealed class LodgeAppealCommandHandler : IRequestHandler<LodgeAppealComma
             throw new CommitteeRefusedException(CommitteeReview.OnlyRatifiedAppealed, exception);
         }
 
-        return review.ToDetailDto();
+        var detail = review.ToDetailDto();
+        await NotifyAppealBodyAsync(review, detail.PeriodLabel, ProgrammeCalendar.DateOf(utcNow));
+        return detail;
+    }
+
+    /// <summary>
+    /// The lodged appeal's mail to the appeal body's first member who may sit now (Q17): the Chair when they may, else the
+    /// first External member. Never the appeal's reason (T101, D58). The lodge has committed: a failure here is logged by
+    /// the review's id and the lodge stands.
+    /// </summary>
+    private async Task NotifyAppealBodyAsync(CommitteeReview review, string periodLabel, DateOnly lodgedOn)
+    {
+        try
+        {
+            var eligible = await PanelSeat.EligibleAsync(_users, review.Panel.InstitutionId, CancellationToken.None);
+            var body = PanelSeat.AppealBodyAt(review, eligible);
+            if (body.Count == 0)
+            {
+                _logger.LogInformation(
+                    "The appeal lodged on committee review {ReviewId} was not mailed: nobody on its appeal body may sit at it now.",
+                    review.Id);
+                return;
+            }
+
+            var reader = body[0];
+            var others = body.Skip(1).Select(member => member.UserId).ToArray();
+            await _notices.SendAsync(reader.UserId, "appeal lodged", async account =>
+            {
+                var names = await _users.GetDisplayNamesAsync([review.TraineeUserId, .. others], CancellationToken.None);
+
+                return AppealLodgedEmail.Build(
+                    account.Email,
+                    names.GetValueOrDefault(review.TraineeUserId),
+                    periodLabel,
+                    review.ReviewType,
+                    review.IsFormative,
+                    review.GetCurrentDecision()?.Category,
+                    lodgedOn,
+                    review.Panel.Name,
+                    reader.Role == DecisionPanelMemberRole.Chair,
+                    others.Select(userId => names.GetValueOrDefault(userId) ?? string.Empty).ToArray(),
+                    _notices.LinkTo(MailRoutes.Review(review.Id)));
+            });
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                exception, "The appeal lodged on committee review {ReviewId} could not be mailed to its appeal body.", review.Id);
+        }
     }
 }

@@ -804,16 +804,14 @@ public static class ReviewWords
     /// What a remit replaces: "Satisfactory with Observations replaces Inadequate Progress — Additional Training.", or, on
     /// an entrustment-only review, which records no category (C17), "The appeal body's decision replaces the committee's.".
     /// </summary>
+    /// <remarks>The clause is <see cref="CommitteeDecisionWording.Replaces" />'s, which the mails share (T403, Q19).</remarks>
     public static string Replaces(CommitteeDecisionCategory? replacement, CommitteeDecisionCategory? current)
-        => replacement is { } next && current is { } now
-            ? $"{CommitteeDecisionWording.CategoryLabel(next)} replaces {CommitteeDecisionWording.CategoryLabel(now)}."
-            : "The appeal body's decision replaces the committee's.";
+        => CommitteeDecisionWording.Replaces(replacement, current) + ".";
 
     /// <summary>What a dismissal leaves: "Inadequate Progress — Additional Training stays in force.".</summary>
+    /// <remarks>The clause is <see cref="CommitteeDecisionWording.StaysInForce" />'s, which the mails share (T403, Q19).</remarks>
     public static string StaysInForce(CommitteeDecisionCategory? current)
-        => current is { } now
-            ? $"{CommitteeDecisionWording.CategoryLabel(now)} stays in force."
-            : "The committee's decision stays in force.";
+        => CommitteeDecisionWording.StaysInForce(current) + ".";
 
     /// <summary>"This closes the 2026 S2 review. Nothing reopens it, and no STAR changes." (a remit changes no STAR, C17)</summary>
     public static string ClosesTheReview(string periodLabel, bool remitted)

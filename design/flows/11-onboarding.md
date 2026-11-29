@@ -706,10 +706,12 @@ Expect:
     then newest first. A used or revoked invitation leaves this list."; Invitee kruger@cmsa.wombat.local; Role and
     scope "College admin" over "College of Paediatricians of South Africa"; Issued `D` over its time, "hh:mm SAST";
     Last day `D+14`; Delivery "Being sent"; Revoke…. No Expired, not used section.
-  - **The mail:** the application log holds a stub email "Your Wombat invitation", tagged `invitation` and nothing
-    else (T373, S12: the role left the tags). Its text reads "You are invited to Wombat as College admin at College of
-    Paediatricians of South Africa." and "Register with this link; it works until `D+14`.", then the same link. The log
-    never names the address (T282), so the mail's own words tell it from Mbatha's.
+  - **The mail** (R3-I02): kruger@cmsa.wombat.local is emailed "Your Wombat invitation: College admin at College of
+    Paediatricians of South Africa", tagged `invitation` and nothing else (T373, S12: the role left the tags), headed
+    "Register for Wombat". It reads "You are invited to Wombat as College admin at College of Paediatricians of South
+    Africa." and "Register with the link below. It is yours alone, and it works until `D+14`.", then Register for
+    Wombat and the same link (`/account/register/start?token=…`). It names no inviter and has no "Questions about this
+    invitation" line: the Administrator issued it (T403, Q14).
 
 Step 1.7 — Invite Prof Mbatha as KGK's InstitutionalAdmin
 Role: Administrator — the platform operator
@@ -720,13 +722,14 @@ Expect: No role is chosen until one is picked: Institutional admin is chosen her
   alone, starred, at "Choose an institution", offering the Demo Institution and KGK; no Speciality or Sub-speciality
   field is drawn. The result and the link read as in Step 1.5, for mbatha@kgk.wombat.local. Active invitations reads
   "2 active": Mbatha's row first (newest first), "Institutional admin" over "Kgosi Kgari Teaching Hospital", then
-  Kruger's. The log holds a second stub email "Your Wombat invitation", tagged `invitation`, reading "You are invited
-  to Wombat as Institutional admin at Kgosi Kgari Teaching Hospital."
+  Kruger's. mbatha@kgk.wombat.local is emailed "Your Wombat invitation: Institutional admin at Kgosi Kgari Teaching
+  Hospital" (R3-I02's shape), tagged `invitation`, reading "You are invited to Wombat as Institutional admin at Kgosi
+  Kgari Teaching Hospital."; it names no inviter (issued by the Administrator, T403, Q14).
 
 Step 1.8 — Dr Kruger registers
 Role: Anonymous — Dr Anton Kruger, invited
 Route: /account/register/start → /account/register → /
-Do: In a fresh browser session, open the link from the College admin stub email in the application log (the link Step
+Do: In a fresh browser session, open the link from Dr Kruger's invitation email in the SMTP sink (the link Step
   1.5 showed). Enter:
   - First name `Anton` and Last name `Kruger`;
   - a password, twice, that meets the policy: at least 12 characters, with an upper-case and a lower-case letter, a
@@ -755,7 +758,7 @@ Expect: The page is "Invitation already used" (its tab too): "This invitation ha
 Step 1.10 — Prof Mbatha registers
 Role: Anonymous — Prof Nolwazi Mbatha, invited
 Route: /account/register/start → /account/register → /
-Do: Register as in Step 1.8, from the Institutional admin stub email in the log, with First name `Nolwazi` and Last name
+Do: Register as in Step 1.8, from Prof Mbatha's invitation email in the SMTP sink, with First name `Nolwazi` and Last name
   `Mbatha`. Write her password to `pwd_DO_NOT_COMMIT.txt`.
 Expect: The page reads "This invitation is for mbatha@kgk.wombat.local, as Institutional admin at Kgosi Kgari Teaching
   Hospital." Register lands her on Home, with "Institutional admin · Semester N, YYYY" under its heading and "Invite a
@@ -804,9 +807,10 @@ Expect: Coordinator draws Speciality with no star, at "Any speciality" (offering
   speciality for the whole institution."; no Sub-speciality field (T060). The result, focused, reads "**Invitation
   issued for smit@kgk.wombat.local.** Its email is being sent. Copy the link below — it is shown only once.", then the
   link with Copy link and "It works until `D+14`. …" as in Step 1.5, and Open Invitations. Copy link says "Link
-  copied.". The form is drawn again, empty, under "Invite the next person". The log holds a stub "Your Wombat
-  invitation", tagged `invitation`, reading "You are invited to Wombat as Coordinator at Kgosi Kgari Teaching
-  Hospital." His row, read at Step 2.7, is "Coordinator" over "Any speciality", Issued `D` over its time in SAST, Last
+  copied.". The form is drawn again, empty, under "Invite the next person". smit@kgk.wombat.local is emailed "Your
+  Wombat invitation: Coordinator at Kgosi Kgari Teaching Hospital" (R3-I01's shape), tagged `invitation`, reading
+  "Nolwazi Mbatha invited you to Wombat as Coordinator at Kgosi Kgari Teaching Hospital." and "Questions about this
+  invitation: ask Nolwazi Mbatha." (T403, Q14). The row, read at Step 2.7, is "Coordinator" over "Any speciality", Issued `D` over its time in SAST, Last
   day `D+14`, Delivery "Being sent".
 
 Step 2.3 — Mbatha invites Dr Zulu, Dr Naidoo and Dr Botha as committee members
@@ -816,8 +820,8 @@ Do: Issue one invitation each to `zulu@`, `naidoo@` and `botha@kgk.wombat.local`
   speciality Paediatrics. Copy each link before issuing the next.
 Expect: Committee member draws Speciality with no star, offering Paediatrics alone: KGK's adopted specialities (T092).
   No Sub-speciality field is drawn, because a committee member may not be scoped to one. Each issue reads as Step
-  2.2's, and each stub reads "You are invited to Wombat as Committee member in Paediatrics at Kgosi Kgari Teaching
-  Hospital." Their rows (Step 2.7) read "Committee member" over "Paediatrics".
+  2.2's, and each mail, "Your Wombat invitation: Committee member at Kgosi Kgari Teaching Hospital", reads "Nolwazi
+  Mbatha invited you to Wombat as Committee member in Paediatrics at Kgosi Kgari Teaching Hospital." Their rows (Step 2.7) read "Committee member" over "Paediatrics".
 
 Step 2.4 — Mbatha invites Dr Patel and Dr Khumalo as assessors
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
@@ -826,17 +830,19 @@ Do: Issue an invitation each to `patel@` and `khumalo@kgk.wombat.local` as Asses
   and sub-speciality Paediatrics.
 Expect: For an Assessor, Speciality is starred, with "Then choose its sub-speciality." under it until the
   sub-speciality is chosen. Once Paediatrics is chosen, Sub-speciality is drawn, starred, offering that speciality's
-  sub-speciality, Paediatrics, and the hint stays; it goes once Paediatrics is chosen as the sub-speciality. Each stub reads "You are invited to Wombat as Assessor in Paediatrics / Paediatrics at Kgosi Kgari
-  Teaching Hospital." Their rows (Step 2.7) read "Assessor" over "Paediatrics / Paediatrics".
+  sub-speciality, Paediatrics, and the hint stays; it goes once Paediatrics is chosen as the sub-speciality. Each mail, "Your Wombat invitation: Assessor at Kgosi Kgari
+  Teaching Hospital", reads "Nolwazi Mbatha invited you to Wombat as Assessor in Paediatrics / Paediatrics at Kgosi
+  Kgari Teaching Hospital." Their rows (Step 2.7) read "Assessor" over "Paediatrics / Paediatrics".
 
 Step 2.5 — Mbatha invites Dr van Rensburg as an external committee member
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations/new
 Do: Issue an invitation to `vanrensburg@sun.wombat.local` as Committee member at KGK, with the speciality left at Any
   speciality.
-Expect: It is issued with no speciality (T060). Its stub reads "You are invited to Wombat as Committee member at Kgosi
-  Kgari Teaching Hospital.", and its row (Step 2.7) reads "Committee member" over "Any speciality". The address's
-  domain does not matter: the invitation scopes him to KGK.
+Expect: It is issued with no speciality (T060). Its mail, "Your Wombat invitation: Committee member at Kgosi Kgari
+  Teaching Hospital", reads "Nolwazi Mbatha invited you to Wombat as Committee member at Kgosi Kgari Teaching
+  Hospital.", and its row (Step 2.7) reads "Committee member" over "Any speciality". The address's domain does not
+  matter: the invitation scopes Dr van Rensburg to KGK.
 
 Step 2.6 — Mbatha invites Dr Mokoena as the programme's SpecialityAdmin
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
@@ -846,7 +852,8 @@ Do: Issue `mokoena@kgk.wombat.local` as Speciality admin at KGK with no speciali
 Expect: Speciality admin draws Speciality, starred, at "Choose a speciality", and no Sub-speciality. The first press is
   refused under Speciality: "Speciality administrators must be scoped to a speciality." (T060), the field marked and
   focused. Nothing is issued, and no registration link is on the page: van Rensburg's, from Step 2.5, went when the
-  press began (T264, M5). The second is issued; its stub reads "… as Speciality admin in Paediatrics at Kgosi Kgari
+  press began (T264, M5). The second is issued; its mail, "Your Wombat invitation: Speciality admin at Kgosi Kgari
+  Teaching Hospital", reads "Nolwazi Mbatha invited you to Wombat as Speciality admin in Paediatrics at Kgosi Kgari
   Teaching Hospital.", and its row (Step 2.7) reads "Speciality admin" over "Paediatrics".
 
 Step 2.7 — Mbatha invites Dr Sithole as the SubSpecialityAdmin
@@ -864,7 +871,8 @@ Expect: The first is refused under Sub-speciality: "The selected role requires s
   - Botha, Naidoo and Zulu, "Committee member" over "Paediatrics"; Smit, "Coordinator" over "Any speciality".
   Each reads Issued `D` over its time in SAST, Last day `D+14` and Delivery "Being sent", with Revoke… named for its
   row ("Revoke the Committee member invitation to zulu@kgk.wombat.local"). There is no Expired, not used section. The
-  log holds 11 invitation stubs (Act 1's two and these nine), each tagged `invitation`.
+  sink holds 11 invitation mails (Act 1's two and these nine), each tagged `invitation`; Sithole's, "Your Wombat
+  invitation: Sub-speciality admin at Kgosi Kgari Teaching Hospital", names Nolwazi Mbatha as the others do.
 
 Step 2.8 — Mr Smit registers from his link
 Role: Anonymous — Mr Pieter Smit, holding his invitation link
@@ -918,13 +926,17 @@ Step 2.16 — Mbatha invites the five registrars, one to a mistyped address
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: From Invitations, press Invite a person. Invite `molefe@`, `dlamini@`, `duplessis@` and `mahlangu@kgk.wombat.local`
-  as Trainee at KGK, Paediatrics / Paediatrics. Copy each link. For Dr Ndlovu she types `ndlvou@kgk.wombat.local`.
+  as Trainee at KGK, Paediatrics / Paediatrics. Copy each link. For Dr Ndlovu, type `ndlvou@kgk.wombat.local`.
   Then press Open Invitations.
 Expect: A Trainee invitation needs both speciality and sub-speciality: Speciality is starred, and Sub-speciality is
-  drawn, starred, once Paediatrics is chosen. Each stub reads "You are invited to Wombat as Trainee in Paediatrics /
-  Paediatrics at Kgosi Kgari Teaching Hospital." Active invitations reads "5 active": five rows "Trainee" over
+  drawn, starred, once Paediatrics is chosen. Each registrar is emailed "Your Wombat invitation: Trainee at Kgosi
+  Kgari Teaching Hospital" (R3-I01), headed "Register for Wombat": "Nolwazi Mbatha invited you to Wombat as Trainee in
+  Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital.", "Register with the link below. It is yours alone, and
+  it works until `D+14`.", Register for Wombat and the link, then "You got this email because Nolwazi Mbatha invited
+  ‹address› to Wombat." and "Questions about this invitation: ask Nolwazi Mbatha." (T403, Q14). Active invitations reads "5 active": five rows "Trainee" over
   "Paediatrics / Paediatrics", newest first (`ndlvou@` first), each Issued `D` over its time in SAST, Last day `D+14`
-  and Delivery "Being sent".
+  and Delivery "Sent" within seconds against the SMTP sink, the mail worker having reported each send (README § Mail);
+  with the log sender, "Being sent" for an hour, then "Not delivered" (Step 2.26).
 
 Step 2.17 — Mbatha revokes the mistyped invitation and issues the right one
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
@@ -984,15 +996,19 @@ Step 2.26 — Mbatha resends Dr du Plessis's invitation
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations
 Do: At least an hour after Step 2.16, open Invitations and press Resend on du Plessis's row. Copy the new link.
-Expect: His is the only row left. Its Delivery reads "Not delivered", with the warning icon, and a note row under it
+  The log sender's step (README § Mail): play it on a restart without `smtp=keep`, and restart on the sink after it.
+Expect: (Log sender.) Dr du Plessis's is the only row left. Its Delivery reads "Not delivered", with the warning icon, and a note row under it
   reads "Resend emails a new link in place of the current one, which then stops working." The row offers Resend
   (named "Resend the Trainee invitation to duplessis@kgk.wombat.local", described by the note) before Revoke….
   Afterwards the result, focused: "**A new invitation link is being emailed to duplessis@kgk.wombat.local.** The link
   it replaces no longer works. Copy the new link below — it is shown only once.", then the link with Copy link and "It
   works until `D+14`. It is shown here until your next action, then never again." The row reads Issued `D` over the
   resend's time in SAST, with no "Resent" mark (F2), Last day `D+14` and "Being sent"; it has no note row and offers
-  only Revoke…. The log holds one more stub "Your Wombat invitation", "… as Trainee in Paediatrics / Paediatrics at
-  Kgosi Kgari Teaching Hospital."
+  only Revoke…. The new link's mail to Dr du Plessis is read in the log, which holds its subject and text and no
+  address (T282): "Your new Wombat invitation link: Trainee at Kgosi Kgari Teaching Hospital" (R3-I03): "Nolwazi
+  Mbatha invited you to Wombat as Trainee in Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital." and "This is
+  a new link. It replaces the link in the earlier email, which no longer works. It is yours alone, and it works until
+  `D+14`.", with the new link. It names Nolwazi Mbatha, the original issuer, never the presser (T403, Q14).
 
 Step 2.27 — Dr du Plessis registers from the new link
 Role: Anonymous — Dr Pieter du Plessis
@@ -1061,9 +1077,10 @@ Expect:
     captioned "Admitted to a curriculum, by surname. Training years turn every 365 days from the programme start.",
     lists each with "Paediatric EPA Curriculum (11.1)" over "Paediatrics", the programme start over "Training year N"
     (Dlamini 3, du Plessis 2, Mahlangu 1, Molefe 4), the completion entered, and Edit named "Edit ‹name›'s profile".
-  - **The mail:** each admission writes a stub "You are admitted in Wombat", tagged `trainee, admitted`: "You have been
-    admitted to the Paediatric EPA Curriculum (11.1), in training year 4." and "If you were signed in to Wombat, you
-    have been signed out once: sign in again to log activities and follow your progress.", with the sign-in link.
+  - **The mail** (R3-D01): each registrar is emailed "You are admitted: Paediatric EPA Curriculum (11.1)", tagged
+    `trainee, admitted`, headed "You are admitted": "You have been admitted to the Paediatric EPA Curriculum (11.1), in
+    training year 4." (Molefe's) and "If you were signed in to Wombat, you have been signed out once: sign in again to
+    log activities and follow your progress.", with Sign in to Wombat and the sign-in link (`/account/login`).
 
 Step 2.30 — Dr Ndlovu's completion date is derived, then corrected
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha

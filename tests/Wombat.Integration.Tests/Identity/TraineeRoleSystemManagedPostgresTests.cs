@@ -211,7 +211,7 @@ public sealed class TraineeRoleSystemManagedPostgresTests : IAsyncLifetime
                 .Should().BeNull();
 
             // T373 (Q7): one mail, after the commit, to the registrar's address, in the admission's words.
-            mail.Should().ContainSingle().Which.Subject.Should().Be("You are admitted in Wombat");
+            mail.Should().ContainSingle().Which.Subject.Should().Be("You are admitted: General Paediatrics (1)", "T403, T1");
 
             await using (var read = root.CreateAsyncScope())
             {

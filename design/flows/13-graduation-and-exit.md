@@ -892,13 +892,16 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
 Step 5.18 — Dr Molefe is emailed
 Role: System — the graduation email sent by Mark complete
 Route: n/a
-Do: Read the application log for the mail sent in Step 5.17.
+Do: Read the SMTP sink for the mail sent in Step 5.17.
 Expect: There is one email to `molefe@kgk.wombat.local` with the subject "Congratulations on completing Paediatric EPA
-  Curriculum". It congratulates her on completing her training programme, Paediatric EPA Curriculum, as of `D`, then
+  Curriculum" (R3-S01), sent through the account notices, so a deactivated account would get none (T403, Q13). It
+  reads "Dear Lerato Molefe," and "Congratulations on completing your training programme, Paediatric EPA Curriculum, as
+  of `D`.", then
   reads "Your record of the programme stays in Wombat, read-only. Sign in to read it on My progress, to export your
   portfolio, and to download the certificate of any STAR issued to you.", with "Open My progress" linking
-  `/portfolio/progress` under the configured base URL (in the text part, "Open My progress: <url>"). It no longer says
-  that her committee has ratified her final entrustment decisions, which Mark complete never checks (Q12, Q13).
+  `/portfolio/progress` under the configured base URL (in the text part, "Open My progress:" with the link on its own
+  line under it). It does not say that the committee has ratified the final entrustment decisions, which Mark complete
+  never checks (Q12, Q13).
 
 Step 5.19 — Dr Molefe's open session ends
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
@@ -932,7 +935,8 @@ Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
 Route: /
 Do: Open Home and read the menu.
 Expect: The sidebar has no "Acting as" head, since she holds no role, and the menu offers Home, then My progress,
-  Export portfolio and My data rights under the rule, and nothing else (DESIGN § The NavMenu, D8, T252; Q2). The top
+  My committee reviews, Export portfolio and My data rights under the rule, and nothing else (DESIGN § The NavMenu, D8,
+  T252; Q2; T403 B1). The top
   bar names her, "Lerato Molefe", with Sign out. Home has no subtitle and one emphasised card, "Your training record"
   (dates ISO, T355):
   - "You completed your programme on `D`." and "Your record is kept, read-only: no target applies to you any more.";
@@ -943,17 +947,22 @@ Expect: The sidebar has no "Acting as" head, since she holds no role, and the me
 
 Step 5.22 — What a graduate can no longer open
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
-Route: /committee/my-reviews → /access-denied → /portfolio/authorisations → /msf/my-reports → /access-denied → /activities/new → /access-denied
-Do: Type the addresses of My committee reviews, My authorisations and MSF reports in turn. Then type the address of the
-  new-activity page.
-Expect: My committee reviews and MSF reports each read "You cannot open this page", "Your account holds no role that
-  opens this page." and "If you need it for your work, ask your institution's Wombat administrator.", with Go to Home:
-  those pages still require the Trainee role (DESIGN § The NavMenu).
+Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /portfolio/authorisations → /msf/my-reports → /access-denied → /activities/new → /access-denied
+Do: Open My committee reviews from her menu, and View the pre-graduation review. Then type the addresses of My
+  authorisations and MSF reports in turn, and then the address of the new-activity page.
+Expect: My committee reviews opens (T403, Q18: its policy is `TraineeOrFormerTrainee`, as My progress's) from her menu,
+  lit, with no trail (B1), listing Dr Molefe's two reviews newest first: the pre-graduation review, Ratified, Graduate
+  (programme complete), then the annual progression review, Ratified, Satisfactory Progress, each with View. So the
+  link in Step 5.6's mail still opens. The pre-graduation review opens under "Home › My committee reviews", Ratified,
+  and its Appeal section offers no lodge block, no reason box and no Lodge appeal, only "Only a registrar in training
+  can lodge an appeal." (T403, B2: lodging still needs the Trainee role). MSF reports reads "You cannot open this page", "Your account
+  holds no role that opens this page." and "If you need it for your work, ask your institution's Wombat
+  administrator.", with Go to Home: it still requires the Trainee role (DESIGN § The NavMenu; T404).
   My authorisations opens (T379, Q3: its policy is `TraineeOrFormerTrainee`, as My progress's), under "Home › My
-  progress › My authorisations" with My progress lit: In force holds her 15 cards as in Step 5.8, each with "Download
+  progress › My authorisations" with My progress lit: In force holds the 15 cards as in Step 5.8, each with "Download
   certificate" named for its EPA, and PAED-001's certificate downloads as it did there.
-  Nothing offers her an activity to file: there is no menu link and no dashboard action, and the new-activity page
-  reads the same "You cannot open this page" when she types its address. Only a registrar whose programme is running
+  Nothing offers Dr Molefe an activity to file: there is no menu link and no dashboard action, and the new-activity
+  page reads the same "You cannot open this page" when its address is typed. Only a registrar whose programme is running
   files (D55); the create refuses anyone else too.
 
 Step 5.23 — Dr Molefe exports her portfolio as a graduate
@@ -979,21 +988,26 @@ Do: File a Mini-CEX (Paediatrics) on PAED-002 with:
   Submit it.
 Expect: The EPA list offers PAED-002, because its tool list includes the Mini-CEX. There is no late-filing warning.
   Submit to David Naidoo reads "Submitted. It is now Requested. It is in David Naidoo's Activity inbox.", and the
-  activity is in his inbox. No email is sent: Wombat mails nobody when an activity moves (Step 3.3).
+  activity is in Dr Naidoo's inbox. naidoo@kgk.wombat.local is emailed the request, "Pieter du Plessis asks you:
+  Mini-CEX (Paediatrics) · PAED-002" (R3-A01's shape), linking the activity (`/activities/24` in the T400 replay's
+  numbering; T320, D58).
 
 Step 5.25 — Dr Naidoo rates it
 Role: Assessor — Dr David Naidoo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
-Do: He has acted as a Committee member since Step 4.5: choose Switch to Assessor in the sidebar, then open Dr du
+Do: Dr Naidoo has acted as a Committee member since Step 4.5: choose Switch to Assessor in the sidebar, then open Dr du
   Plessis's Mini-CEX from Activity inbox and rate it `3b`, PAED-002's minimum in training year 2. Write what was done
   well, what to develop and the agreed plan, and complete it. Then choose Switch to Committee member in the sidebar.
-Expect: Before the switch, his Committee member's Home carries, under the header, the line "1 activity waits for you
+Expect: Before the switch, Dr Naidoo's Committee member's Home carries, under the header, the line "1 activity waits for you
   in the Activity inbox: Mini-CEX (Paediatrics) · PAED-002 · `D−1`, from Pieter du Plessis, waiting less than a day.",
   with Open it (T350). After it, Home's "Waiting for you" is badged "1 waiting", and the inbox lists the Mini-CEX as
-  "Mini-CEX (Paediatrics) · PAED-002 · `D−1`", from Pieter du Plessis, Requested. He rates it on the rung picker. After
+  "Mini-CEX (Paediatrics) · PAED-002 · `D−1`", from Pieter du Plessis, Requested. Dr Naidoo rates it on the rung
+  picker. After
   Complete the result reads "Completed. Nothing else waits for you.", with Go to Home. The activity reads Completed and
   is read-only to both of them. It credits PAED-002 in the semester that holds `D−1` (checked in Step 5.26), and My
-  activities reads it credited "1 item". Nobody is emailed.
+  activities reads it credited "1 item". duplessis@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-002
+  moved to Completed" (R3-A02's shape): "David Naidoo chose Complete on `D` at hh:mm SAST: Requested → Completed.",
+  linking the activity (T320, D58).
 
 Step 5.26 — Dr du Plessis sees it counted
 Role: Trainee — Dr Pieter du Plessis
@@ -1035,7 +1049,8 @@ Route: /account/login → /account/login/submit → / → /portfolio/progress �
 Do: Sign in, then read Home, My progress and My activities.
 Expect: Each page records that his programme ended on `D−2`, every date ISO (T355, D1):
   - He holds no role (T290: withdrawal takes Trainee away, as completion does), so the phone bar shows no "Acting as"
-    and the menu holds Home, My progress, Export portfolio and My data rights. Home's card, "Your training record",
+    and the menu holds Home, My progress, My committee reviews, Export portfolio and My data rights (T403, B1). Home's
+    card, "Your training record",
     reads "Your programme ended on `D−2`." and "Your record is kept, read-only: no target applies to you any more.";
     then My progress, "Every period of your programme, to training year 2, and your standing against Annexure A.";
     "STARs" as plain text, no link, with "No STAR was issued to you, so there is no certificate to download." (F6);
@@ -1113,7 +1128,8 @@ Route: / → /portfolio/progress
 Do: At 390 px, sign in, read Home, and open My progress from the menu.
 Expect: Home's card says that she completed her programme on `D` and links the record's four pages, as at Step 5.21
   (T252, T379), fitting the width. The phone bar shows no "Acting as", since she holds no role, and the menu holds
-  Home, My progress, Export portfolio and My data rights, then her name and Sign out at its foot (R3-H08). My progress
+  Home, My progress, My committee reviews, Export portfolio and My data rights (T403, B1), then her name and Sign out at
+  its foot (R3-H08). My progress
   shows her read-only record of past periods (T252), its cards fitting the width; her charts are on each EPA's page,
   not on My progress (T355).
 

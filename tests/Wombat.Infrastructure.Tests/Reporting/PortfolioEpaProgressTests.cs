@@ -382,9 +382,15 @@ public sealed class PortfolioEpaProgressTests
         // periods and printed it as "deactivated, no longer a target". The record reads the list the programme ended with,
         // kept by Mark complete, so the export prints what it printed before the pause, the EPA marked as no longer in use.
         await using var db = SeededDb();
+        var directory = new Wombat.Tests.Shared.FakeUserDirectory().AllowingRoleRemoval();
         await new CompleteTraineeProfileCommandHandler(
-                db, new Wombat.Tests.Shared.FakeUserDirectory().AllowingRoleRemoval(), new NoEmail(), new CreditApplier(db),
-                new TraineeCreditLock(db), new FixedClock(Now))
+                db, directory,
+                new Wombat.Application.Common.Email.AccountNotices(
+                    directory,
+                    new NoEmail(),
+                    Microsoft.Extensions.Options.Options.Create(new Wombat.Application.Common.Options.WombatOptions()),
+                    Microsoft.Extensions.Logging.Abstractions.NullLogger<Wombat.Application.Common.Email.AccountNotices>.Instance),
+                new CreditApplier(db), new TraineeCreditLock(db), new FixedClock(Now))
             .Handle(new CompleteTraineeProfileCommand(1, new DateOnly(2026, 8, 20), Administrator()), CancellationToken.None);
         db.ChangeTracker.Clear();
 

@@ -121,15 +121,14 @@ public sealed class MsfInvitationExpiryReminderJobTests
         var lastDay = Date(closesOn);
 
         message.Subject.Should().Be($"Reminder: feedback on {TraineeName} ({LearnerTemplateName}) is due by {lastDay}");
+        // T403 (R3-M04): "your feedback", of either kind; the anonymity sentence pools a learner's answers.
         message.TextBody.Should().Contain(
-                $"You were asked to give feedback on the teaching of {TraineeName}, a trainee who has taught you, and your " +
-                "response has not been received yet.")
+                $"asked for your feedback on {TraineeName}, and your response has not been received yet.")
             .And.Contain($"The last day to respond is {lastDay}.")
-            .And.Contain("together with the other learners' feedback")
+            .And.Contain("together with the other learners’ feedback")
             .And.NotContain("multi-source")
             .And.NotContain("respondent role");
-        message.HtmlBody.Should().Contain("Learner feedback reminder")
-            .And.Contain($"feedback on the teaching of <strong>{TraineeName}</strong>")
+        message.HtmlBody.Should().Contain($"Your feedback on {TraineeName} is due</h1>")
             .And.NotContain("multi-source");
     }
 
@@ -150,18 +149,20 @@ public sealed class MsfInvitationExpiryReminderJobTests
         var lastDay = Date(closesOn);
 
         message.Subject.Should().Be($"Reminder: feedback on {TraineeName} ({TemplateName}) is due by {lastDay}");
-        message.TextBody.Should().Contain($"give multi-source feedback on {TraineeName}, a trainee you have worked with")
+        message.TextBody.Should().Contain($"asked for your feedback on {TraineeName}, and your response has not been received yet.")
             .And.Contain($"Questionnaire: {TemplateName}")
             .And.Contain($"Feedback window: {Date(Today)} to {lastDay}")
             .And.Contain($"The last day to respond is {lastDay}.")
             .And.Contain(
-                "Please use this link. If you have already started with the link in your original invitation, that one " +
+                "Use this link. If you have already started with the link in an earlier email, that one " +
                 $"also works until {lastDay}. Both links are yours alone, and between them take one response.")
             .And.NotContain("no longer works")
             .And.Contain($"never shown to {TraineeName}")
             .And.NotContain("colleague");
-        message.HtmlBody.Should().Contain($"<strong>{TraineeName}</strong>")
-            .And.Contain($"The last day to respond is <strong>{lastDay}</strong>.");
+        message.HtmlBody.Should().Contain($"Your feedback on {TraineeName} is due</h1>")
+            .And.Contain($"The last day to respond is <span style=\"white-space:nowrap\">{lastDay}</span>.");
+        MailAssert.Shell(message);
+        MailAssert.TwinsAgree(message);
         message.Tags.Should().Contain($"campaign:{campaign.Id}");
 
         // One deadline, the one the invitation and the page give: never the expiry a week after the window closes.
@@ -336,6 +337,68 @@ public sealed class MsfInvitationExpiryReminderJobTests
     }
 
     // ─── The campaign, as the product builds it ──────────────────────────────
+
+    // ─── K15 and K15 c (T403) ────────────────────────────────────────────────
+
+    /// <summary>T403, K15: the reminder names the campaign's creator, as the open did, with their institution; never the job.</summary>
+    [Fact]
+    public async Task TheReminder_NamesTheCampaignsCreator_AsTheOpenDid()
+    {
+        var closesOn = Today.AddDays(4);
+        var reminders = new DatedEmailSender();
+        var directory = new FakeUserDirectory((TraineeId, TraineeName)).With(new UserIdentityDetails(
+            "coordinator-user", "smit@kgk.wombat.local", "Pieter", "Smit", 1, [], [], ["Coordinator"]));
+        using var provider = BuildProvider(reminders, directory: directory);
+        using (var scope = provider.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            db.Institutions.Add(new Wombat.Domain.Institutions.Institution
+            {
+                Id = 1, Name = "Kgosi Kgari Teaching Hospital", ShortCode = "KGK", IsActive = true, CreatedOn = DateTime.UtcNow
+            });
+            await db.SaveChangesAsync();
+        }
+
+        await OpenCampaignAsync(provider, closesOn);
+
+        await RunReminderAsync(provider, closesOn.AddDays(-2));
+
+        var message = reminders.Sent.Select(sent => sent.Message).First();
+        message.TextBody.Should().StartWith($"Your feedback on {TraineeName} is due\n\nPieter Smit asked for your feedback on {TraineeName},")
+            .And.Contain("You got this email because Pieter Smit added this address to a feedback request about Thandi Nkosi.")
+            .And.Contain("Questions about this request: ask Pieter Smit at Kgosi Kgari Teaching Hospital.");
+    }
+
+    /// <summary>
+    /// T403, K15 c: the reminder says the earlier email's link still works only when the invitation keeps it. A link whose
+    /// own mail was reported dropped is not kept (<see cref="MsfInvitation.ReplaceLink" />), so its reminder says nothing
+    /// of an earlier link, and the respondent's previous link stays none.
+    /// </summary>
+    [Fact]
+    public async Task TheReminder_OfALinkWhoseMailWasDropped_SaysNothingOfAnEarlierLink()
+    {
+        var closesOn = Today.AddDays(4);
+        var reminders = new DatedEmailSender();
+        using var provider = BuildProvider(reminders);
+        await OpenCampaignAsync(provider, closesOn);
+        using (var scope = provider.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var dropped = await db.MsfInvitations.SingleAsync(invitation => invitation.RespondentEmail == "nurse-1@example.test");
+            dropped.DeliveryLinkSelector = dropped.TokenSelector;
+            dropped.DeliveryFailedOn = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+        }
+
+        await RunReminderAsync(provider, closesOn.AddDays(-2));
+
+        var toNurse = reminders.Sent.Single(sent => sent.Message.To == "nurse-1@example.test").Message;
+        var toConsultant = reminders.Sent.Single(sent => sent.Message.To == "consultant-1@example.test").Message;
+        toNurse.TextBody.Should().NotContain("an earlier email").And.NotContain("Both links");
+        toConsultant.TextBody.Should().Contain("If you have already started with the link in an earlier email");
+        (await ReadInvitationsAsync(provider)).Single(invitation => invitation.RespondentEmail == "nurse-1@example.test")
+            .PreviousTokenSelector.Should().BeNull("the job's words agree with what ReplaceLink kept");
+    }
 
     private sealed record OpenedCampaign(int Id, IReadOnlyDictionary<string, string> Links);
 

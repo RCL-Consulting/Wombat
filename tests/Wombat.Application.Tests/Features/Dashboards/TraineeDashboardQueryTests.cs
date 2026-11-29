@@ -184,7 +184,7 @@ public sealed class TraineeDashboardQueryTests
     /// awaiting discussion, which she may still cancel, while the inbox it opens did the opposite. It lists what the inbox
     /// lists. T342 (B6): a request or a reflection she may only cancel is with its assessor, so it is on neither the card
     /// nor Needs you, and a declined one has no move left. A declined request is shown, with its badge, on Recent
-    /// decisions (T355, E6) and on My Activities. No mail announces it: <c>AssessmentDeclinedEmail</c> has no sender (T320).
+    /// decisions (T355, E6) and on My Activities, and the decline's mail tells her of it (<c>ActivityMovedEmail</c>, T320, D58).
     /// </summary>
     [Fact]
     public async Task ADeclinedCpsaRequest_AndOneSheMayOnlyCancel_AreNotOnTheCard()

@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Wombat.Application.Common.Email.Templates;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Options;
 using Wombat.Application.Common.Security;
 using Wombat.Application.Features.CommitteeDecisions;
 using Wombat.Application.Features.MultiSourceFeedback;
@@ -14,6 +16,7 @@ using Wombat.Application.Scheduling;
 using Wombat.Domain.CommitteeDecisions;
 using Wombat.Domain.Curricula;
 using Wombat.Domain.Identity;
+using Wombat.Domain.Institutions;
 using Wombat.Domain.MultiSourceFeedback;
 using Wombat.Infrastructure.Identity;
 
@@ -78,6 +81,14 @@ namespace Wombat.Infrastructure.Scheduling.Jobs;
 /// cancelled requests included, and a trainee admitted the day before was listed.
 /// </para>
 /// <para>
+/// <b>The mail</b> (T403, flow 19, R3-G01 to G03) names the institution, the run's moment and the eight South African days
+/// from the run's day (T325: a run at 23:30 UTC on a Sunday reads Monday's week). Each list is typed: a registrar by their
+/// profile and last filing, ordered as Programme trainees orders its Nothing filed view, never filed first, then the oldest
+/// last filing, then by surname (K12 b); a campaign by its registrar, questionnaire and window; a review by its registrar,
+/// kind and day. A recipient whose institution claim names no institution is skipped as having none. One coordinator's
+/// failed send is logged by their id and counted at the end of the run's line, and the run goes on (T274's mail half, K21).
+/// </para>
+/// <para>
 /// The activity table is read outside <c>ActivityReadScope.WhereReadableBy</c> (an Application extension over a
 /// principal's stamps), and only for the moments current trainees filed (<see cref="FilingMoments.LastFiledAsync" />). No
 /// activity reaches a mail; what a recipient is told is decided by the roster above, so the per-recipient boundary is the
@@ -108,6 +119,7 @@ public sealed class WeeklyCoordinatorDigestJob : IScheduledJob
 
         var outcome = new DigestOutcome();
         var coordinators = await userManager.GetUsersInRoleAsync(WombatRoles.Coordinator);
+        var baseUrl = scope.ServiceProvider.GetService<IOptions<WombatOptions>>()?.Value.BaseUrl;
 
         // What became of each digest is logged once the mail worker has reported on them all (T283).
         var mail = scope.ServiceProvider.GetRequiredService<ScheduledJobMailTally>().Start(nameof(WeeklyCoordinatorDigestJob), context);
@@ -126,24 +138,51 @@ public sealed class WeeklyCoordinatorDigestJob : IScheduledJob
                         continue;
                     }
 
-                    var recipient = await claimsFactory.CreateAsync(coordinator);
-                    if (SkipReasonFor(recipient) is { } reason)
+                    // One coordinator's failed digest never stops the run (T274's mail half, K21): logged by id, counted, and
+                    // the next coordinator is still sent theirs. Their own reads (the principal, the digest) are under the same
+                    // catch as the send, so a read that fails for one coordinator fails only theirs (build review N5).
+                    try
                     {
-                        outcome.SkippedRecipients.Add(reason);
+                        var recipient = await claimsFactory.CreateAsync(coordinator);
+                        if (SkipReasonFor(recipient) is { } reason)
+                        {
+                            outcome.SkippedRecipients.Add(reason);
+                            continue;
+                        }
+
+                        var institutionId = recipient.GetInstitutionId()!.Value;
+                        if (facts.InstitutionNames.GetValueOrDefault(institutionId) is not { } institutionName)
+                        {
+                            // An institution claim naming no institution oversees nobody, as ProgrammeScope reads it.
+                            outcome.SkippedRecipients.Add(DigestSkipReason.NoInstitution);
+                            continue;
+                        }
+
+                        var digest = await DigestForAsync(dbContext, users, facts, recipient, institutionId, cancellationToken);
+
+                        var email = CoordinatorDigestEmail.Build(
+                            coordinator.Email!,
+                            new CoordinatorDigestContent(
+                                coordinator.FirstName,
+                                institutionName,
+                                context.UtcNow,
+                                digest.NothingFiled,
+                                digest.Campaigns,
+                                digest.Reviews,
+                                facts.FiledSince,
+                                facts.WeekStart,
+                                facts.WeekEnd),
+                            baseUrl);
+                        await emailSender.SendAsync(mail.Keyed(email), cancellationToken);
+                    }
+                    catch (Exception exception) when (exception is not OperationCanceledException)
+                    {
+                        context.Logger.LogError(
+                            exception, "WeeklyCoordinatorDigestJob: the digest to user {UserId} could not be sent.", coordinator.Id);
+                        outcome.Failed++;
                         continue;
                     }
 
-                    var institutionId = recipient.GetInstitutionId()!.Value;
-                    var digest = await DigestForAsync(dbContext, users, facts, recipient, institutionId, cancellationToken);
-
-                    var email = CoordinatorDigestEmail.Build(
-                        coordinator.Email!,
-                        coordinator.FirstName,
-                        digest.InactiveTrainees,
-                        digest.MsfCampaignsNeedingReview,
-                        digest.CommitteeReviewsThisWeek);
-
-                    await emailSender.SendAsync(mail.Keyed(email), cancellationToken);
                     mail.HandedOver();
                     outcome.Sent++;
                 }
@@ -154,13 +193,14 @@ public sealed class WeeklyCoordinatorDigestJob : IScheduledJob
             context.Logger.LogInformation(
                 "WeeklyCoordinatorDigestJob: digests sent {SentCount}; coordinators skipped: deactivated {DeactivatedCount}, " +
                 "opted out of digest emails {OptedOutCount}, no email address {NoEmailCount}, holds Trainee " +
-                "{HoldsTraineeCount}, no institution {NoInstitutionCount}.",
+                "{HoldsTraineeCount}, no institution {NoInstitutionCount}. Sends failed {FailedCount}.",
                 outcome.Sent,
                 outcome.SkippedAccounts[ReminderSkipReason.Deactivated],
                 outcome.SkippedAccounts[ReminderSkipReason.OptedOut],
                 outcome.SkippedAccounts[ReminderSkipReason.NoEmail],
                 outcome.SkippedRecipients[DigestSkipReason.HoldsTrainee],
-                outcome.SkippedRecipients[DigestSkipReason.NoInstitution]);
+                outcome.SkippedRecipients[DigestSkipReason.NoInstitution],
+                outcome.Failed);
         }
         finally
         {
@@ -194,14 +234,19 @@ public sealed class WeeklyCoordinatorDigestJob : IScheduledJob
         DateTime utcNow,
         CancellationToken cancellationToken)
     {
+        // The South African day, for the 30 days and the week alike (T325): a run at 23:30 UTC on a Sunday is Monday's.
         var today = ProgrammeCalendar.DateOf(utcNow);
-        var weekStart = DateOnly.FromDateTime(utcNow);
+        var weekStart = today;
         var weekEnd = weekStart.AddDays(7);
 
         var trainees = await userManager.GetUsersInRoleAsync(WombatRoles.Trainee);
         var traineeNames = trainees.ToDictionary(
             trainee => trainee.Id,
             trainee => $"{trainee.FirstName} {trainee.LastName}",
+            StringComparer.Ordinal);
+        var traineeSurnames = trainees.ToDictionary(
+            trainee => trainee.Id,
+            trainee => (LastName: trainee.LastName ?? string.Empty, FirstName: trainee.FirstName ?? string.Empty),
             StringComparer.Ordinal);
 
         // Which of them are current trainees, by the one rule every list of the programme's trainees reads (T284): see the
@@ -213,18 +258,23 @@ public sealed class WeeklyCoordinatorDigestJob : IScheduledJob
         // When each filed last, and nothing else about the activities, against the day each was admitted (E5): see the
         // class remarks. A current trainee's active profile is their preferred one, so its admission is theirs.
         var lastFiled = await FilingMoments.LastFiledAsync(dbContext, traineeIds, cancellationToken);
-        var admittedOn = await TraineeScopeResolver.ActiveProfiles(dbContext)
+        var profiles = await TraineeScopeResolver.ActiveProfiles(dbContext)
             .AsNoTracking()
             .Where(profile => traineeIds.Contains(profile.UserId))
-            .Select(profile => new { profile.UserId, profile.AdmittedOn })
-            .ToDictionaryAsync(profile => profile.UserId, profile => profile.AdmittedOn, StringComparer.Ordinal, cancellationToken);
-        var inactiveTraineeIds = traineeIds
-            .Where(userId => admittedOn.TryGetValue(userId, out var admitted) &&
+            .Select(profile => new { profile.UserId, profile.Id, profile.AdmittedOn })
+            .ToDictionaryAsync(profile => profile.UserId, StringComparer.Ordinal, cancellationToken);
+        var inactiveTrainees = traineeIds
+            .Where(userId => profiles.TryGetValue(userId, out var profile) &&
                              FilingMoments.NothingFiled(
-                                 admitted,
+                                 profile.AdmittedOn,
                                  lastFiled.TryGetValue(userId, out var filed) ? filed : null,
                                  today))
-            .ToHashSet(StringComparer.Ordinal);
+            .ToDictionary(
+                userId => userId,
+                userId => new InactiveTrainee(
+                    profiles[userId].Id,
+                    lastFiled.TryGetValue(userId, out var filed) ? ProgrammeCalendar.DateOf(filed) : null),
+                StringComparer.Ordinal);
 
         // Panel and members loaded, as the review read ladder requires.
         var reviewsThisWeek = await dbContext.Set<CommitteeReview>()
@@ -241,12 +291,21 @@ public sealed class WeeklyCoordinatorDigestJob : IScheduledJob
             .Where(user => reviewTraineeIds.Contains(user.Id))
             .ToDictionaryAsync(user => user.Id, user => $"{user.FirstName} {user.LastName}", cancellationToken);
 
+        var institutionNames = await dbContext.Set<Institution>()
+            .AsNoTracking()
+            .ToDictionaryAsync(institution => institution.Id, institution => institution.Name, cancellationToken);
+
         return new DigestFacts(
             traineeNames,
+            traineeSurnames,
             currentTraineeIds,
-            inactiveTraineeIds,
+            inactiveTrainees,
             reviewsThisWeek,
-            reviewTraineeNames);
+            reviewTraineeNames,
+            institutionNames,
+            today.AddDays(-FilingMoments.WindowDays),
+            weekStart,
+            weekEnd);
     }
 
     /// <summary>
@@ -269,22 +328,59 @@ public sealed class WeeklyCoordinatorDigestJob : IScheduledJob
             .Select(entry => entry.Key)
             .ToArray();
 
-        var inactiveTrainees = roster
+        // Programme trainees' Nothing filed order (ProgrammeRosterReader.Order, K12 b): never filed first, then the oldest
+        // last filing, then by surname, first name and id, so a tie reads as the page does.
+        var nothingFiled = roster
             .Where(facts.CurrentTraineeIds.Contains)
-            .Where(facts.InactiveTraineeIds.Contains)
-            .Select(userId => facts.TraineeNames.GetValueOrDefault(userId))
-            .OfType<string>()
-            .Order(StringComparer.Ordinal)
+            .Where(facts.InactiveTrainees.ContainsKey)
+            .Where(facts.TraineeNames.ContainsKey)
+            .OrderBy(userId => facts.InactiveTrainees[userId].LastFiledOn ?? DateOnly.MinValue)
+            .ThenBy(userId => Surname(facts, userId), StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(userId => facts.TraineeSurnames[userId].FirstName, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(userId => userId, StringComparer.Ordinal)
+            .Select(userId => new DigestRegistrar(
+                facts.InactiveTrainees[userId].ProfileId,
+                facts.TraineeNames[userId],
+                facts.InactiveTrainees[userId].LastFiledOn))
             .ToList();
 
-        var msfCampaignsNeedingReview = await dbContext.Set<MsfCampaign>()
+        var campaignRows = await dbContext.Set<MsfCampaign>()
             .AsNoTracking()
             .Where(campaign => campaign.State == MsfCampaignState.UnderReview)
             .WhereRunBy(dbContext, recipient)
             .Where(campaign => roster.Contains(campaign.SubjectUserId))
             .OrderBy(campaign => campaign.Id)
-            .Select(campaign => $"{campaign.Template.Name} (campaign #{campaign.Id})")
+            .Select(campaign => new
+            {
+                campaign.Id,
+                campaign.SubjectUserId,
+                QuestionnaireName = campaign.Template.Name,
+                campaign.OpensOn,
+                campaign.ClosesOn
+            })
             .ToListAsync(cancellationToken);
+        // A campaign about someone who no longer holds Trainee still waits on its review (the class remarks): named from
+        // the directory, as the reviews' registrars are.
+        var unnamed = campaignRows.Select(campaign => campaign.SubjectUserId)
+            .Where(userId => !facts.TraineeNames.ContainsKey(userId))
+            .Distinct()
+            .ToList();
+        var otherNames = unnamed.Count == 0
+            ? new Dictionary<string, string>()
+            : await dbContext.Set<WombatIdentityUser>()
+                .AsNoTracking()
+                .Where(user => unnamed.Contains(user.Id))
+                .ToDictionaryAsync(user => user.Id, user => $"{user.FirstName} {user.LastName}", cancellationToken);
+        var campaigns = campaignRows
+            .Select(campaign => new DigestCampaign(
+                campaign.Id,
+                facts.TraineeNames.GetValueOrDefault(campaign.SubjectUserId)
+                    ?? otherNames.GetValueOrDefault(campaign.SubjectUserId)
+                    ?? "Unknown trainee",
+                campaign.QuestionnaireName,
+                campaign.OpensOn,
+                campaign.ClosesOn))
+            .ToList();
 
         var reviewsAtInstitution = facts.ReviewsThisWeek
             .Where(review => review.Panel.InstitutionId == institutionId)
@@ -292,18 +388,24 @@ public sealed class WeeklyCoordinatorDigestJob : IScheduledJob
         var readableReviews = await CommitteeReviewReadAccess.ReadableAsync(
             dbContext, users, recipient, reviewsAtInstitution, cancellationToken);
 
-        var committeeReviewsThisWeek = readableReviews
+        var reviews = readableReviews
             .OrderBy(review => review.ScheduledOn)
             .ThenBy(review => review.Id)
-            .Select(review =>
-            {
-                var name = facts.ReviewTraineeNames.GetValueOrDefault(review.TraineeUserId) ?? "Unknown trainee";
-                return $"{name} on {review.ScheduledOn:yyyy-MM-dd}";
-            })
+            .Select(review => new DigestReview(
+                review.Id,
+                facts.ReviewTraineeNames.GetValueOrDefault(review.TraineeUserId) ?? "Unknown trainee",
+                CommitteeDecisionWording.ReviewInSentence(review.ReviewType, review.IsFormative),
+                review.ScheduledOn))
             .ToList();
 
-        return new Digest(inactiveTrainees, msfCampaignsNeedingReview, committeeReviewsThisWeek);
+        return new Digest(nothingFiled, campaigns, reviews);
     }
+
+    /// <summary>What a registrar sorts by first: the surname, else the name shown (as <c>ThenBySurname</c> reads it).</summary>
+    private static string Surname(DigestFacts facts, string userId)
+        => !string.IsNullOrWhiteSpace(facts.TraineeSurnames[userId].LastName)
+            ? facts.TraineeSurnames[userId].LastName.Trim()
+            : facts.TraineeNames[userId];
 
     /// <summary>The digest's own reasons, asked after <see cref="ReminderSkipReason" />'s.</summary>
     internal enum DigestSkipReason
@@ -314,15 +416,23 @@ public sealed class WeeklyCoordinatorDigestJob : IScheduledJob
 
     private sealed record DigestFacts(
         IReadOnlyDictionary<string, string> TraineeNames,
+        IReadOnlyDictionary<string, (string LastName, string FirstName)> TraineeSurnames,
         IReadOnlySet<string> CurrentTraineeIds,
-        IReadOnlySet<string> InactiveTraineeIds,
+        IReadOnlyDictionary<string, InactiveTrainee> InactiveTrainees,
         IReadOnlyList<CommitteeReview> ReviewsThisWeek,
-        IReadOnlyDictionary<string, string> ReviewTraineeNames);
+        IReadOnlyDictionary<string, string> ReviewTraineeNames,
+        IReadOnlyDictionary<int, string> InstitutionNames,
+        DateOnly FiledSince,
+        DateOnly WeekStart,
+        DateOnly WeekEnd);
+
+    /// <summary>A current trainee with nothing filed in 30 days: their active profile and last filing's day, if any.</summary>
+    private sealed record InactiveTrainee(int ProfileId, DateOnly? LastFiledOn);
 
     private sealed record Digest(
-        IReadOnlyList<string> InactiveTrainees,
-        IReadOnlyList<string> MsfCampaignsNeedingReview,
-        IReadOnlyList<string> CommitteeReviewsThisWeek);
+        IReadOnlyList<DigestRegistrar> NothingFiled,
+        IReadOnlyList<DigestCampaign> Campaigns,
+        IReadOnlyList<DigestReview> Reviews);
 
     private sealed class DigestOutcome
     {
@@ -331,5 +441,7 @@ public sealed class WeeklyCoordinatorDigestJob : IScheduledJob
         public SkipTally<ReminderSkipReason> SkippedAccounts { get; } = new();
 
         public SkipTally<DigestSkipReason> SkippedRecipients { get; } = new();
+
+        public int Failed { get; set; }
     }
 }

@@ -225,7 +225,7 @@ public sealed class AdmissionFlow11Tests
 
         var mail = notices.Sender.Sent.Should().ContainSingle().Subject;
         mail.To.Should().Be("molefe@kgk.wombat.local");
-        mail.Subject.Should().Be("You are admitted in Wombat");
+        mail.Subject.Should().Be("You are admitted: Paediatric EPA Curriculum (11.1)", "T403, T1");
         mail.TextBody.Should().Contain("You have been admitted to the Paediatric EPA Curriculum (11.1), in training year 4.")
             .And.Contain("If you were signed in to Wombat, you have been signed out once: sign in again to log activities and follow your progress.")
             .And.Contain("https://wombat.test/account/login");

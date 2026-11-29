@@ -55,8 +55,10 @@ Expect: Home is headed "Home", with "Administrator · Semester N, YYYY" under it
   header offers no action. No switch is offered, in the sidebar or on Home, since devadmin holds one role. The dashboard
   has two cards (T400, R3-H02):
   - System health, three lines in this order, each its name and its state as a word on a badge, with no coloured dot
-    and no task id: Database OK, "The database answers."; Mail Not configured, "Mail is written to the log, not sent."
-    and "To send mail, set Email__SmtpHost on the server and restart Wombat."; Scheduled jobs OK, "7 jobs last
+    and no task id: Database OK, "The database answers."; Mail, against the SMTP sink (README § Mail), OK, "Nothing
+    sent since ‹the app's start, HH:mm SAST›; none waiting; none dropped in the last 24 hours." (once a mail has gone,
+    "Mail is sent. Last sent ‹time›; …"), or with the log sender Not configured, "Mail is written to the log, not
+    sent." and "To send mail, set Email__SmtpHost on the server and restart Wombat."; Scheduled jobs OK, "7 jobs last
     succeeded. weekly-coordinator-digest has not run yet: its first run is ‹next Monday› 10:00 SAST." Scheduled jobs
     is a button in the card's footer;
   - Accounts, which counts every account but an erased one: the seeded accounts, 8, or 9 where the bootstrap
@@ -72,7 +74,8 @@ Note: The sign-in page offers no institutional sign-in, because dev configures n
   scheduler runs each job never run whose time fell in the last day at its first check, within 30 seconds of the first
   start, so by now seven jobs have run once; the weekly digest (Mondays at 10:00 SAST) has not, unless the replay
   starts on a Monday after 10:00 SAST or a Tuesday before it, and then the line reads "All 8 jobs last succeeded."
-  The replay sets no mail server, so Mail reads Not configured throughout (Q18).
+  The replay runs against the SMTP sink (README § Mail, T403), so Mail reads OK; Not configured is the log sender's
+  line, read on a start without `smtp=keep` (Q18).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): As expected: sign-in landed on Home, tab "Home · Wombat",
   "Administrator · Semester 2, 2026", no header action, no switch; two cards (h2s System health, Accounts). System
   health, in order: Database "OK" (badge), "The database answers."; Mail "Not configured", "Mail is written to the
@@ -191,12 +194,14 @@ Expect:
     then newest first. A used or revoked invitation leaves this list."; Invitee kruger@cmsa.wombat.local; Role and
     scope "College admin" over "College of Paediatricians of South Africa"; Issued `D` over its time, "hh:mm SAST";
     Last day `D+14`; Delivery "Being sent"; Revoke…. No Expired, not used section.
-  - **The mail:** the application log holds a stub email "Your Wombat invitation", tagged `invitation` and nothing
-    else (T373, S12: the role left the tags). Its text reads "You are invited to Wombat as College admin at College of
-    Paediatricians of South Africa." and "Register with this link; it works until `D+14`.", then the same link. The log
-    never names the address (T282), so the mail's own words tell it from Mbatha's.
-Note: Only an Administrator is offered College admin (T093). With `Email__SmtpHost` unset, nothing ever reports the mail
-  as sent. After an hour the row reads "Not delivered", with a note row under it, and offers Resend (T283). That state
+  - **The mail** (R3-I02): kruger@cmsa.wombat.local is emailed "Your Wombat invitation: College admin at College of
+    Paediatricians of South Africa", tagged `invitation` and nothing else (T373, S12: the role left the tags), headed
+    "Register for Wombat". It reads "You are invited to Wombat as College admin at College of Paediatricians of South
+    Africa." and "Register with the link below. It is yours alone, and it works until `D+14`.", then Register for
+    Wombat and the same link (`/account/register/start?token=…`). It names no inviter and has no "Questions about this
+    invitation" line: the Administrator issued it (T403, Q14).
+Note: Only an Administrator is offered College admin (T093). With `Email__SmtpHost` unset (the log sender), nothing ever
+  reports the mail as sent. After an hour the row reads "Not delivered", with a note row under it, and offers Resend (T283). That state
   belongs to `states.md`.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): As expected. The list: "Invitations", the quoted subtitle,
   Invite a person beside the h1 at 1024 and 1280, "No active invitations" / "Issue an invitation to create the first
@@ -276,8 +281,9 @@ Expect: No role is chosen until one is picked: Institutional admin is chosen her
   alone, starred, at "Choose an institution", offering the Demo Institution and KGK; no Speciality or Sub-speciality
   field is drawn. The result and the link read as in Step 1.5, for mbatha@kgk.wombat.local. Active invitations reads
   "2 active": Mbatha's row first (newest first), "Institutional admin" over "Kgosi Kgari Teaching Hospital", then
-  Kruger's. The log holds a second stub email "Your Wombat invitation", tagged `invitation`, reading "You are invited
-  to Wombat as Institutional admin at Kgosi Kgari Teaching Hospital."
+  Kruger's. mbatha@kgk.wombat.local is emailed "Your Wombat invitation: Institutional admin at Kgosi Kgari Teaching
+  Hospital" (R3-I02's shape), tagged `invitation`, reading "You are invited to Wombat as Institutional admin at Kgosi
+  Kgari Teaching Hospital."; it names no inviter (issued by the Administrator, T403, Q14).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Invite a person opened with no role chosen and no select;
   Institutional admin draws "Institution *" alone, "Choose an institution", Demo Institution and Kgosi Kgari Teaching
   Hospital; no Speciality or Sub-speciality. Issue invitation was pressed once; the script then stopped on its own
@@ -295,7 +301,7 @@ Gap: none (the result, its focus and Copy link not seen in this replay: a script
 ### Step 1.8 — Dr Kruger registers
 Role: Anonymous — Dr Anton Kruger, invited
 Route: /account/register/start → /account/register → /
-Do: In a fresh browser session, open the link from the College admin stub email in the application log (the link Step
+Do: In a fresh browser session, open the link from Dr Kruger's invitation email in the SMTP sink (the link Step
   1.5 showed). Enter:
   - First name `Anton` and Last name `Kruger`;
   - a password, twice, that meets the policy: at least 12 characters, with an upper-case and a lower-case letter, a
@@ -340,7 +346,7 @@ Gap: none
 ### Step 1.10 — Prof Mbatha registers
 Role: Anonymous — Prof Nolwazi Mbatha, invited
 Route: /account/register/start → /account/register → /
-Do: Register as in Step 1.8, from the Institutional admin stub email in the log, with First name `Nolwazi` and Last name
+Do: Register as in Step 1.8, from Prof Mbatha's invitation email in the SMTP sink, with First name `Nolwazi` and Last name
   `Mbatha`. Write her password to `pwd_DO_NOT_COMMIT.txt`.
 Expect: The page reads "This invitation is for mbatha@kgk.wombat.local, as Institutional admin at Kgosi Kgari Teaching
   Hospital." Register lands her on Home, with "Institutional admin · Semester N, YYYY" under its heading and "Invite a

@@ -238,8 +238,10 @@ Suites at flow 18's squash (`34b5077e`, T400's notes): Domain 907, Application 4
 52, Web 4952, Integration 542; flow 18's replay fixes and the design commits since may have added a few. § 0 re-runs them
 at master `0d3c89bf` first, then records the counts on `t403` after its commit here; the integrator fills the squash's.
 
-**Measured by § 0** (‹date›): at `0d3c89bf` …; on `t403` after § 0's commit …; build 0 warnings. What the lanes must
-know beyond the contracts: `build-s0-notes.md`.
+**Measured by § 0** (2026-11-28): at `d7e01f6b` (master; `0d3c89bf` plus execution-only commits) Domain 907,
+Application 4560, Infrastructure 1039, Architecture 52, Web 4956, Integration 542; on `t403` after § 0's commit
+`a5a940e1` Domain 924, Application 4605, Infrastructure 1039, Architecture 52, Web 5006, Integration 543; build 0
+warnings; `has-pending-model-changes` exits 0. What the lanes must know beyond the contracts: `build-s0-notes.md`.
 
 ## The lane plan
 

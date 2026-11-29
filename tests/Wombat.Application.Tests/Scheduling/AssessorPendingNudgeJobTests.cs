@@ -8,6 +8,7 @@ using Wombat.Application.Common.Options;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Scheduling;
 using Wombat.Domain.Activities;
+using Wombat.Domain.Epas;
 using Wombat.Domain.Identity;
 using Wombat.Infrastructure.Identity;
 using Wombat.Infrastructure.Persistence;
@@ -293,7 +294,7 @@ public sealed class AssessorPendingNudgeJobTests
         new DashboardThresholds().AssessorNudgeDays.Should().Be(5);
     }
 
-    /// <summary>Review 3: a wait of one day reads "waiting 1 day", never "waiting 1 days".</summary>
+    /// <summary>Review 3, K19: a wait of one day reads "waiting 1 day", never "waiting 1 days".</summary>
     [Fact]
     public async Task OneDaysWait_ReadsWaitingOneDay()
     {
@@ -302,7 +303,9 @@ public sealed class AssessorPendingNudgeJobTests
 
         await RunAsync(provider, new DashboardThresholds { AssessorNudgeDays = 0 });
 
-        emailSender.Sent.Single().TextBody.Should().Contain("— waiting 1 day").And.NotContain("1 days");
+        var mail = emailSender.Sent.Single();
+        mail.TextBody.Should().Contain("from Thandi Trainee, waiting 1 day").And.NotContain("1 days").And.NotContain("0 days");
+        MailAssert.Preheader(mail.HtmlBody).Should().Be("Waiting 1 day. It is in your Activity inbox.");
     }
 
     [Theory]
@@ -312,20 +315,148 @@ public sealed class AssessorPendingNudgeJobTests
     public void TheDaysPhrase_IsWholeDays_AndUnderADayIsLessThanADay(int days, string expected)
         => AssessorPendingNudgeEmail.WaitingPhrase(days).Should().Be(expected);
 
+    /// <summary>T403 (R3-N01): one request's subject names it and its registrar; the tags are kept (K22).</summary>
     [Fact]
-    public void TheNudge_KeepsItsSubjectAndTags()
+    public async Task OneRequest_IsNamedInTheSubject_AndTheTagsAreKept()
     {
-        var mail = AssessorPendingNudgeEmail.Build("zulu@test", "Thandi", [("Mini-CEX (Paediatrics)", "Nomsa Mahlangu", 0)]);
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, (SchemaVersion: 1, DaysAgo: 6));
 
-        mail.Subject.Should().Be("Activities awaiting your assessment");
+        await RunAsync(provider);
+
+        var mail = emailSender.Sent.Single();
+        mail.Subject.Should().Be("1 request waits for you: Mini-CEX from Thandi Trainee");
         mail.Tags.Should().Equal("nudge", "assessor-pending");
-        mail.TextBody.Should().Contain("Mini-CEX (Paediatrics) from Nomsa Mahlangu — waiting less than a day")
-            .And.NotContain("0 days");
+        mail.TextBody.Should().Contain("This request names you and has waited more than 5 days:");
+        MailAssert.Shell(mail);
+        MailAssert.TwinsAgree(mail);
     }
+
+    /// <summary>
+    /// T403, M2: each item is "‹type› · ‹EPA code› · ‹encounter date›", the EPA only when one is set and the date only
+    /// when its author declared it, linked to the activity; oldest first.
+    /// </summary>
+    [Fact]
+    public async Task EachItem_ReadsItsEpaAndDeclaredDate_ByM2_OldestFirst()
+    {
+        var (provider, emailSender) = BuildServices();
+        int withBoth, withEpaOnly, withNeither;
+        using (var scope = provider.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            AddActivityType(db);
+            db.Set<Epa>().Add(new Epa { Id = 2, SubSpecialityId = 9, Code = "PAED-002", Title = "Ward care", IsActive = true });
+            var both = AddPendingActivity(db, 1, 9, Nominee(PinnedAssessorId));
+            both.EpaId = 2;
+            both.ObservedOn = new DateOnly(2026, 11, 10);
+            both.ObservedOnSource = ObservationDateSource.Declared;
+            var epaOnly = AddPendingActivity(db, 1, 12, Nominee(PinnedAssessorId));
+            epaOnly.EpaId = 2;
+            epaOnly.ObservedOnSource = ObservationDateSource.CreatedOn;
+            var neither = AddPendingActivity(db, 1, 7, Nominee(PinnedAssessorId));
+            neither.ObservedOnSource = ObservationDateSource.CreatedOn;
+            db.Users.AddRange(User(TraineeId, "Nomsa", "Mahlangu"), User(PinnedAssessorId, "Fatima", "Khumalo"));
+            await db.SaveChangesAsync();
+            (withBoth, withEpaOnly, withNeither) = (both.Id, epaOnly.Id, neither.Id);
+        }
+
+        await RunAsync(provider);
+
+        var text = emailSender.Sent.Single().TextBody;
+        text.Should().Contain(
+            $"  - Mini-CEX · PAED-002: from Nomsa Mahlangu, waiting 12 days\n    /activities/{withEpaOnly}\n" +
+            $"  - Mini-CEX · PAED-002 · 2026-11-10: from Nomsa Mahlangu, waiting 9 days\n    /activities/{withBoth}\n" +
+            $"  - Mini-CEX: from Nomsa Mahlangu, waiting 7 days\n    /activities/{withNeither}\n",
+            "oldest first, and the date only where it was declared");
+        emailSender.Sent.Single().Subject.Should().Be("3 requests wait for you");
+        MailAssert.Preheader(emailSender.Sent.Single().HtmlBody).Should().Be("The oldest has waited 12 days. They are in your Activity inbox.");
+    }
+
+    /// <summary>T403, T4: at most ten listed, then "and ‹n› more in your Activity inbox." with the inbox linked.</summary>
+    [Fact]
+    public async Task TwelveRequests_ListTen_ThenSayHowManyMore()
+    {
+        var (provider, emailSender) = BuildServices();
+        using (var scope = provider.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            AddActivityType(db);
+            for (var index = 0; index < 12; index++)
+            {
+                AddPendingActivity(db, 1, 6 + index, Nominee(PinnedAssessorId));
+            }
+
+            db.Users.AddRange(User(TraineeId, "Nomsa", "Mahlangu"), User(PinnedAssessorId, "Thandi", "Zulu"));
+            await db.SaveChangesAsync();
+        }
+
+        await RunAsync(provider);
+
+        var mail = emailSender.Sent.Single();
+        mail.Subject.Should().Be("12 requests wait for you");
+        mail.TextBody.Split('\n').Count(line => line.StartsWith("  - ", StringComparison.Ordinal)).Should().Be(10);
+        mail.TextBody.Should().Contain("These requests name you and have waited more than 5 days, oldest first:")
+            .And.Contain("\n\nand 2 more in your Activity inbox.\n/activities/inbox\n");
+        mail.HtmlBody.Should().Contain("and 2 more in your <a class=\"w-a\" href=\"/activities/inbox\"");
+    }
+
+    /// <summary>T403, K10: the body and the footer say the setting's days, not a hand-written 5.</summary>
+    [Fact]
+    public async Task TheMailsDays_AreTheNudgeDaysSetting()
+    {
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, (SchemaVersion: 1, DaysAgo: 3));
+
+        await RunAsync(provider, new DashboardThresholds { AssessorNudgeDays = 2 });
+
+        emailSender.Sent.Single().TextBody.Should()
+            .Contain("This request names you and has waited more than 2 days:")
+            .And.Contain("You get this email each day at 11:00 SAST while a request that names you has waited more than 2 days.")
+            .And.NotContain("5 days");
+    }
+
+    /// <summary>T403, T17: with <c>Wombat:BaseUrl</c> set, every link is absolute on it.</summary>
+    [Fact]
+    public async Task EveryLink_IsAbsoluteOnTheBaseUrl()
+    {
+        var (provider, emailSender) = BuildServices(baseUrl: "https://wombat.rcl.co.za");
+        await SeedAsync(provider, (SchemaVersion: 1, DaysAgo: 6));
+
+        await RunAsync(provider);
+
+        MailAssert.LinksAbsolute(emailSender.Sent.Single(), "https://wombat.rcl.co.za");
+    }
+
+    /// <summary>T274's mail half (K21): one nominee's failed send is logged by id and counted; the next is still nudged.</summary>
+    [Fact]
+    public async Task AFailedSend_IsLoggedAndCounted_AndTheNextNomineeIsStillNudged()
+    {
+        var failing = new FailingForEmailSender(EmailOf("assessor-failing"));
+        var (provider, _) = BuildServices(sender: failing);
+        await SeedNomineesAsync(provider, ["assessor-failing", ActiveAssessorId], db =>
+        {
+            NomineeSeed.AddUser(db, "assessor-failing", InstitutionId, WombatRoles.Assessor);
+            NomineeSeed.AddUser(db, ActiveAssessorId, InstitutionId, WombatRoles.Assessor);
+        });
+
+        var logger = await RunAsync(provider);
+
+        failing.Attempts.Should().Be(2);
+        failing.Recipients.Should().Equal(EmailOf(ActiveAssessorId));
+        var error = logger.Entries.Should().ContainSingle(entry => entry.Level == LogLevel.Error).Which;
+        error.Values["UserId"].Should().Be("assessor-failing");
+        error.Message.Should().NotContain("@");
+        var line = logger.Entries.Single(entry => entry.Values.ContainsKey("NudgedCount"));
+        line.Count("NudgedCount").Should().Be(1);
+        line.Count("FailedCount").Should().Be(1);
+    }
+
+    private static string Nominee(string userId) => $$"""{ "assessor_user_id": "{{userId}}" }""";
 
     // ---- helpers ----------------------------------------------------------------------------------------------
 
-    private static (ServiceProvider Provider, RecordingEmailSender EmailSender) BuildServices()
+    private static (ServiceProvider Provider, RecordingEmailSender EmailSender) BuildServices(
+        IEmailSender? sender = null, string? baseUrl = null)
     {
         var emailSender = new RecordingEmailSender();
         var dbName = Guid.NewGuid().ToString();
@@ -333,8 +464,12 @@ public sealed class AssessorPendingNudgeJobTests
         var services = new ServiceCollection();
         services.AddDbContext<ApplicationDbContext>(options => options.UseInMemoryDatabase(dbName));
         services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
-        services.AddScoped<IEmailSender>(_ => emailSender);
+        services.AddScoped<IEmailSender>(_ => sender ?? emailSender);
         services.AddSingleton<ScheduledJobMailTally>();
+        if (baseUrl is not null)
+        {
+            services.AddSingleton(Options.Create(new WombatOptions { BaseUrl = baseUrl }));
+        }
 
         return (services.BuildServiceProvider(), emailSender);
     }
@@ -447,10 +582,10 @@ public sealed class AssessorPendingNudgeJobTests
         db.ActivityTypes.Add(activityType);
     }
 
-    private static void AddPendingActivity(ApplicationDbContext db, int schemaVersion, int daysAgo, string dataJson)
+    private static Activity AddPendingActivity(ApplicationDbContext db, int schemaVersion, int daysAgo, string dataJson)
     {
         var updatedOn = DateTime.UtcNow.AddDays(-daysAgo).AddHours(-1);
-        db.Activities.Add(new Activity
+        var activity = new Activity
         {
             ActivityTypeId = ActivityTypeId,
             SchemaVersion = schemaVersion,
@@ -461,7 +596,9 @@ public sealed class AssessorPendingNudgeJobTests
             InstitutionId = InstitutionId,
             CreatedOn = updatedOn,
             UpdatedOn = updatedOn
-        });
+        };
+        db.Activities.Add(activity);
+        return activity;
     }
 
     private static ActivityTypeVersion Version(int version, string workflowJson, DateTime publishedOn)

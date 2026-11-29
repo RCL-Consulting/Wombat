@@ -188,10 +188,14 @@ public sealed class ReleaseMsfCampaignCommandHandler : IRequestHandler<ReleaseMs
                 campaign.Template.Kind,
                 ProgrammeCalendar.DateOf(releasedOn),
                 names.TryGetValue(releasedByUserId, out var name) ? name : null,
-                _notices.LinkTo(MyReportsPath));
+                // The report itself (T403, T13), not the list of them.
+                _notices.LinkTo(MailRoutes.MyMsfReport(campaign.Id)));
         });
 
-    /// <summary>MSF reports, where the release mail links: the Web's <c>MsfLinks.MyReports</c> (a Web test holds the two equal).</summary>
+    /// <summary>
+    /// MSF reports, the trainee's list: the Web's <c>MsfLinks.MyReports</c> (a Web test holds the two equal). Since T403 (T13)
+    /// the release mail links the released report itself (<see cref="MailRoutes.MyMsfReport" />), under this path.
+    /// </summary>
     public const string MyReportsPath = "/msf/my-reports";
 
     /// <summary>

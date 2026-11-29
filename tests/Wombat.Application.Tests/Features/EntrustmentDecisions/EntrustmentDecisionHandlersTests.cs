@@ -43,7 +43,7 @@ public sealed class EntrustmentDecisionHandlersTests
         await StageAsync(dbContext, review.Id, epaId: 7, levelId: 4, new DateOnly(2026, 4, 1), null, "Level advanced.", EvidenceOnEpa7);
         await RecordDecisionAsync(dbContext, review.Id);
 
-        var ratify = new RatifyCommitteeDecisionCommandHandler(dbContext, Committee);
+        var ratify = new RatifyCommitteeDecisionCommandHandler(dbContext, Committee, TestNotices.None(Committee));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => ratify.Handle(
             new RatifyCommitteeDecisionCommand(review.Id, CreatePrincipal("member-1", [WombatRoles.CommitteeMember])),
             CancellationToken.None));
@@ -111,7 +111,7 @@ public sealed class EntrustmentDecisionHandlersTests
 
         await RecordDecisionAsync(dbContext, review.Id);
 
-        var ratifyHandler = new RatifyCommitteeDecisionCommandHandler(dbContext, Committee);
+        var ratifyHandler = new RatifyCommitteeDecisionCommandHandler(dbContext, Committee, TestNotices.None(Committee));
         await ratifyHandler.Handle(
             new RatifyCommitteeDecisionCommand(review.Id, CreatePrincipal("chair-1", [WombatRoles.CommitteeMember])),
             CancellationToken.None);
@@ -195,10 +195,13 @@ public sealed class EntrustmentDecisionHandlersTests
 
         var mail = notices.Sender.Sent.Should().ContainSingle().Subject;
         mail.To.Should().Be("trainee-1@test");
-        mail.Subject.Should().Be("Entrustment decision revoked: EPA-07");
-        mail.TextBody.Should().Contain("EPA-07 — Emergency triage at level Level 3")
-            .And.Contain($"revoked on {ProgrammeCalendar.DateOf(result.RevokedOn!.Value):yyyy-MM-dd} by Refilwe Mokoena.")
+        // T403 (R3-S02): the subject names the EPA's STAR; the reviser, the day, then the EPA and the level as facts lines.
+        mail.Subject.Should().Be("Your EPA-07 STAR was revoked");
+        mail.TextBody.Should().Contain(
+                $"Refilwe Mokoena revoked one of your STARs on {ProgrammeCalendar.DateOf(result.RevokedOn!.Value):yyyy-MM-dd}. It is no longer in force.")
+            .And.Contain("EPA: EPA-07 — Emergency triage\nLevel: Level 3\n")
             .And.Contain("https://wombat.test/portfolio/authorisations");
+        MailAssert.HoldsNone(mail, "A concern about unsupervised practice.");
         mail.TextBody.Should().NotContain("unsupervised");
         mail.HtmlBody.Should().NotContain("unsupervised");
     }
@@ -476,7 +479,7 @@ public sealed class EntrustmentDecisionHandlersTests
     {
         var review = await SeedReviewInStateAsync(dbContext, startReview: true);
         await RecordDecisionAsync(dbContext, review.Id);
-        var ratifyHandler = new RatifyCommitteeDecisionCommandHandler(dbContext, Committee);
+        var ratifyHandler = new RatifyCommitteeDecisionCommandHandler(dbContext, Committee, TestNotices.None(Committee));
         await ratifyHandler.Handle(
             new RatifyCommitteeDecisionCommand(review.Id, CreatePrincipal("chair-1", [WombatRoles.CommitteeMember])),
             CancellationToken.None);

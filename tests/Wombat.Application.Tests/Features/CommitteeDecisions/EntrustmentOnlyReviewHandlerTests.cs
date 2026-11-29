@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using System.Security.Claims;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -570,7 +571,7 @@ public sealed class EntrustmentOnlyReviewHandlerTests
 
     private static async Task<CommitteeReviewDetailDto> RatifyAsync(ApplicationDbContext db, int reviewId, ClaimsPrincipal chair)
     {
-        var ratified = await new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
+        var ratified = await new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db), TestNotices.None(FakeUserDirectory.PanelMembersOf(db))).Handle(
             new RatifyCommitteeDecisionCommand(reviewId, chair), CancellationToken.None);
         db.ChangeTracker.Clear();
         return ratified;
@@ -580,7 +581,7 @@ public sealed class EntrustmentOnlyReviewHandlerTests
         ApplicationDbContext db, int panelId, ClaimsPrincipal resolver, CommitteeDecisionCategory? category, params string[] present)
     {
         var reviewId = await db.CommitteeReviews.Where(review => review.PanelId == panelId).Select(review => review.Id).SingleAsync();
-        var resolved = await new ResolveAppealCommandHandler(db, FakeUserDirectory.CommitteeMembersAt(InstitutionA, present)).Handle(
+        var resolved = await new ResolveAppealCommandHandler(db, FakeUserDirectory.CommitteeMembersAt(InstitutionA, present), TestNotices.None(FakeUserDirectory.CommitteeMembersAt(InstitutionA, present))).Handle(
             new ResolveAppealCommand(
                 reviewId, CommitteeAppealOutcome.Remitted, category, "Re-read on appeal.", null, present, resolver),
             CancellationToken.None);
@@ -650,7 +651,7 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     {
         var db = await RatifiedDbAsync(panelId);
         var reviewId = await db.CommitteeReviews.Select(review => review.Id).SingleAsync();
-        await new LodgeAppealCommandHandler(db).Handle(
+        await new LodgeAppealCommandHandler(db, FakeUserDirectory.Empty, TestNotices.None(FakeUserDirectory.Empty), NullLogger<LodgeAppealCommandHandler>.Instance).Handle(
             new LodgeAppealCommand(reviewId, "The level understates my supervised practice.", TestPrincipals.Trainee(Trainee, InstitutionA)),
             CancellationToken.None);
         db.ChangeTracker.Clear();

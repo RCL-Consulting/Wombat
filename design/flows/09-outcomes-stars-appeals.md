@@ -625,8 +625,11 @@ Expect:
     Revoked, offers Download only, and carries the line "Revoked `D` at hh:mm SAST by Refilwe Mokoena: Staged on
     evidence about PAED-001, not PAED-002; to be decided again.", hh:mm the stored RevokedOn on the South African clock
     (S4, C22).
-  - **Dr Dlamini is emailed:** the application log holds a mail to her, "Entrustment decision revoked: PAED-002", naming
-    Refilwe Mokoena and linking My authorisations, without the reason (T367).
+  - **Dr Dlamini is emailed** (R3-S02): dlamini@kgk.wombat.local gets "Your PAED-002 STAR was revoked", headed "A STAR
+    was revoked": "Refilwe Mokoena revoked one of your STARs on `D`. It is no longer in force." and "My authorisations
+    lists it under No longer in force, with the reason, and its certificate states it.", EPA "PAED-002 — Managing common
+    paediatric presentations", Level 3b, and Open My authorisations (`/portfolio/authorisations`), without the reason
+    (T367). The blank press mails nobody.
 
 Step 4.37 — Dr Sithole reads the list and what must be decided again
 Role: SubSpecialityAdmin — Dr Kabelo Sithole
@@ -716,7 +719,14 @@ Expect:
   - **After lodging:** "Appeal lodged." heads the Appeal section, with the focus. The state reads Under appeal. Her
     entry, "Your appeal", reads Open, "Lodged `D`" and "Heard by Thandi Zulu (chair) and John van Rensburg
     (external).", with her reason. The form is gone and the agenda stays in view.
-  - **The list:** her row reads Under appeal (T308).
+  - **The list:** Dr Mahlangu's row reads Under appeal (T308).
+  - **The mail** (R3-C03), once the appeal is saved: zulu@kgk.wombat.local, the first member the appeal body returns
+    and its Chair, is emailed "Appeal lodged: Nomsa Mahlangu’s annual progression review", headed "An appeal waits for
+    the appeal body": "Nomsa Mahlangu lodged an appeal on `D` against the decision of the 2026 S2 annual progression
+    review, Inadequate Progress — Additional Training." and "You chair the appeal body of the Paed Annual Review Panel,
+    with John van Rensburg (external). Read the appeal on the review’s page.", with Open the review, linking
+    `/committee/reviews/4`. It carries no word of the reason (T403, Q17; T101). Nobody else is emailed; the blank
+    press mails nobody.
 
 Step 4.44 — Dr Naidoo sees who hears the appeal
 Role: CommitteeMember — Dr David Naidoo
@@ -758,8 +768,8 @@ Expect: Before pressing, the quorum line reads "Only the chair is ticked. A comm
   members present: the chair and at least one other." Resolve appeal is refused on the page, and nothing is sent
   (T366, M8): "Resolve appeal was refused: A committee decision needs at least two panel members present: the chair
   and at least one other." after the form's actions, in the Appeals section, with the focus on it (T165: a remit
-  records its own quorate sitting; T361, round 3 item 15). What she chose and typed is kept, and the review stays
-  Under appeal.
+  records its own quorate sitting; T361, round 3 item 15). What Dr Zulu chose and typed is kept, and the review stays
+  Under appeal. The refused remit mails nobody (T320, D58).
 
 Step 4.47 — Dr Zulu remits the decision
 Role: CommitteeMember (chair) — Dr Thandi Zulu
@@ -780,19 +790,25 @@ Expect:
   - **Appeals:** the entry reads Remitted, "Lodged `D` · Resolved `D` by Thandi Zulu" and "Remitted: the appeal body
     replaced the decision. The replacement decision is above."; no form.
   - **No STAR changed:** the review issued none.
+  - **The mail** (R3-C04): mahlangu@kgk.wombat.local is emailed "Your appeal is remitted: Satisfactory with
+    Observations", headed "Your appeal is resolved": "Thandi Zulu resolved your appeal on `D`: Remitted. Satisfactory
+    with Observations replaces Inadequate Progress — Additional Training, and it is final." and "Read the decision on
+    your review’s page.", with Read your review, linking `/committee/my-reviews/4`. It holds neither the rationale nor
+    the conditions (T101, D58).
 
 Step 4.48 — Dr Mahlangu reads the outcome
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: Open My committee reviews and view the review.
-Expect: The row reads State Closed and Decision Satisfactory with Observations. Her review's page reads Closed, and its
+Expect: The row reads State Closed and Decision Satisfactory with Observations, the outcome Step 4.47's mail named.
+  The review's page reads Closed, and its
   Decisions holds both decisions, newest first (T308):
   - the replacement, "Satisfactory with Observations", with its rationale, "About the EPAs not decided: Not enough
     observed evidence yet this year.", "Conditions: Two observed Mini-CEX and one DOPS before the next review." and
     "Present: Thandi Zulu (chair), Sarah Botha";
   - the first, "Inadequate Progress — Additional Training", marked "Replaced on appeal by the decision above.", with
     its rationale and "Present: Thandi Zulu (chair), Sarah Botha, John van Rensburg (external)".
-  Her Appeal section holds "Your appeal", Remitted, "Lodged `D` · Resolved `D` by Thandi Zulu", "Remitted: the appeal
+  The Appeal section holds "Your appeal", Remitted, "Lodged `D` · Resolved `D` by Thandi Zulu", "Remitted: the appeal
   body replaced the decision. The decision above is theirs, and it is final." and her reason, then "This review is
   closed and cannot be appealed again." No appeal form is offered. The agenda's fifteen lines still read "Not decided at
   this sitting" with "Not enough observed evidence yet this year.": the replacement carries the first decision's

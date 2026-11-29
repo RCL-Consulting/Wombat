@@ -35,14 +35,17 @@ before `J`'s fourth anniversary. Written from `J`, each registrar's training yea
 1) whenever the act is replayed. `TraineeProfile.GetStage` counts whole 365-day blocks, so a leap day can put a
 registrar a year ahead in the last day or two before the next 15 January.
 
-**Mail.** With `Email__SmtpHost` unset (README § Mail), each email's text goes to the application log as a stub email.
-The stub is tagged by kind only (`invitation`; since T373 no role) and does not name the address (T282): its text says
-whom it invites, as what ("You are invited to Wombat as Coordinator at Kgosi Kgari Teaching Hospital."). Invite a
-person shows each link once, when it is issued, and Invitations a resent one. Copy it then, and use the log to confirm
-that the email was written. Nothing reports a stub email as delivered. So an invitation's Delivery column reads "Being
-sent" for its first hour and "Not delivered" after that, with a note row under it (T283, `LoggingEmailSender`).
-Against a mail server that accepts the email, it reads "Sent". Since T373 each admission mails the registrar too ("You
-are admitted in Wombat", Step 2.29), so the log holds five more stubs after this act than before T373.
+**Mail.** The replay sends every email to an SMTP sink (README § Mail, T403): each mail is read there by its reader's
+address, subject and text. An invitation is tagged by kind only (`invitation`; since T373 no role); its subject names
+the role and the institution ("Your Wombat invitation: Coordinator at Kgosi Kgari Teaching Hospital"), and its text whom
+it invites, as what, and who invited them ("Nolwazi Mbatha invited you to Wombat as Coordinator at Kgosi Kgari Teaching
+Hospital.", R3-I01's shape; T403, Q14). Invite a person shows each link once, when it is issued, and Invitations a
+resent one. Copy it then, and use the sink to confirm that the email was written. With the log sender
+(`Email__SmtpHost` unset), nothing reports an email as delivered, so an invitation's Delivery column reads "Being sent"
+for its first hour and "Not delivered" after that, with a note row under it (T283, `LoggingEmailSender`). Against a
+mail server that accepts the email, it reads "Sent". Since T373 each admission mails the registrar too ("You are
+admitted: Paediatric EPA Curriculum (11.1)", Step 2.29), so the sink holds five more mails after this act than before
+T373.
 
 ## Phase 2.A — Staff invitations
 
@@ -74,9 +77,10 @@ Expect: Coordinator draws Speciality with no star, at "Any speciality" (offering
   speciality for the whole institution."; no Sub-speciality field (T060). The result, focused, reads "**Invitation
   issued for smit@kgk.wombat.local.** Its email is being sent. Copy the link below — it is shown only once.", then the
   link with Copy link and "It works until `D+14`. …" as in Step 1.5, and Open Invitations. Copy link says "Link
-  copied.". The form is drawn again, empty, under "Invite the next person". The log holds a stub "Your Wombat
-  invitation", tagged `invitation`, reading "You are invited to Wombat as Coordinator at Kgosi Kgari Teaching
-  Hospital." His row, read at Step 2.7, is "Coordinator" over "Any speciality", Issued `D` over its time in SAST, Last
+  copied.". The form is drawn again, empty, under "Invite the next person". smit@kgk.wombat.local is emailed "Your
+  Wombat invitation: Coordinator at Kgosi Kgari Teaching Hospital" (R3-I01's shape), tagged `invitation`, reading
+  "Nolwazi Mbatha invited you to Wombat as Coordinator at Kgosi Kgari Teaching Hospital." and "Questions about this
+  invitation: ask Nolwazi Mbatha." (T403, Q14). The row, read at Step 2.7, is "Coordinator" over "Any speciality", Issued `D` over its time in SAST, Last
   day `D+14`, Delivery "Being sent".
 Note: One invitation from Home's Invite a person is 4 presses and 1 field: Invite a person, Coordinator, Issue
   invitation and Copy link; the address.
@@ -97,8 +101,8 @@ Do: Issue one invitation each to `zulu@`, `naidoo@` and `botha@kgk.wombat.local`
   speciality Paediatrics. Copy each link before issuing the next.
 Expect: Committee member draws Speciality with no star, offering Paediatrics alone: KGK's adopted specialities (T092).
   No Sub-speciality field is drawn, because a committee member may not be scoped to one. Each issue reads as Step
-  2.2's, and each stub reads "You are invited to Wombat as Committee member in Paediatrics at Kgosi Kgari Teaching
-  Hospital." Their rows (Step 2.7) read "Committee member" over "Paediatrics".
+  2.2's, and each mail, "Your Wombat invitation: Committee member at Kgosi Kgari Teaching Hospital", reads "Nolwazi
+  Mbatha invited you to Wombat as Committee member in Paediatrics at Kgosi Kgari Teaching Hospital." Their rows (Step 2.7) read "Committee member" over "Paediatrics".
 Note: An invitation carries one role. Assessor is added on each user's page in Step 2.13 (T061).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Committee member drew Speciality, no star, at Any speciality
   offering Paediatrics alone; no Sub-speciality field. Each issue read as 2.2's for its address, focused, Copy link
@@ -113,8 +117,9 @@ Do: Issue an invitation each to `patel@` and `khumalo@kgk.wombat.local` as Asses
   and sub-speciality Paediatrics.
 Expect: For an Assessor, Speciality is starred, with "Then choose its sub-speciality." under it until the
   sub-speciality is chosen. Once Paediatrics is chosen, Sub-speciality is drawn, starred, offering that speciality's
-  sub-speciality, Paediatrics, and the hint stays; it goes once Paediatrics is chosen as the sub-speciality. Each stub reads "You are invited to Wombat as Assessor in Paediatrics / Paediatrics at Kgosi Kgari
-  Teaching Hospital." Their rows (Step 2.7) read "Assessor" over "Paediatrics / Paediatrics".
+  sub-speciality, Paediatrics, and the hint stays; it goes once Paediatrics is chosen as the sub-speciality. Each mail, "Your Wombat invitation: Assessor at Kgosi Kgari
+  Teaching Hospital", reads "Nolwazi Mbatha invited you to Wombat as Assessor in Paediatrics / Paediatrics at Kgosi
+  Kgari Teaching Hospital." Their rows (Step 2.7) read "Assessor" over "Paediatrics / Paediatrics".
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Assessor drew Speciality * at "Choose a speciality" with
   "Then choose its sub-speciality."; with Paediatrics chosen, Sub-speciality * appeared ("Choose a sub-speciality",
   Paediatrics) and the hint stayed; it went once the sub-speciality was chosen. Two stubs "You are invited to Wombat
@@ -127,9 +132,10 @@ Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations/new
 Do: Issue an invitation to `vanrensburg@sun.wombat.local` as Committee member at KGK, with the speciality left at Any
   speciality.
-Expect: It is issued with no speciality (T060). Its stub reads "You are invited to Wombat as Committee member at Kgosi
-  Kgari Teaching Hospital.", and its row (Step 2.7) reads "Committee member" over "Any speciality". The address's
-  domain does not matter: the invitation scopes him to KGK.
+Expect: It is issued with no speciality (T060). Its mail, "Your Wombat invitation: Committee member at Kgosi Kgari
+  Teaching Hospital", reads "Nolwazi Mbatha invited you to Wombat as Committee member at Kgosi Kgari Teaching
+  Hospital.", and its row (Step 2.7) reads "Committee member" over "Any speciality". The address's domain does not
+  matter: the invitation scopes Dr van Rensburg to KGK.
 Note: A panel seats only committee members at its own institution (T165), so the Stellenbosch examiner is invited at KGK.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Issued with Speciality left at Any speciality: "Invitation
   issued for vanrensburg@sun.wombat.local. …" (focused, "Link copied."); stub "You are invited to Wombat as Committee
@@ -144,7 +150,8 @@ Do: Issue `mokoena@kgk.wombat.local` as Speciality admin at KGK with no speciali
 Expect: Speciality admin draws Speciality, starred, at "Choose a speciality", and no Sub-speciality. The first press is
   refused under Speciality: "Speciality administrators must be scoped to a speciality." (T060), the field marked and
   focused. Nothing is issued, and no registration link is on the page: van Rensburg's, from Step 2.5, went when the
-  press began (T264, M5). The second is issued; its stub reads "… as Speciality admin in Paediatrics at Kgosi Kgari
+  press began (T264, M5). The second is issued; its mail, "Your Wombat invitation: Speciality admin at Kgosi Kgari
+  Teaching Hospital", reads "Nolwazi Mbatha invited you to Wombat as Speciality admin in Paediatrics at Kgosi Kgari
   Teaching Hospital.", and its row (Step 2.7) reads "Speciality admin" over "Paediatrics".
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Speciality admin drew Speciality * at "Choose a speciality",
   no Sub-speciality. The first press: "Speciality administrators must be scoped to a speciality." under Speciality,
@@ -169,7 +176,8 @@ Expect: The first is refused under Sub-speciality: "The selected role requires s
   - Botha, Naidoo and Zulu, "Committee member" over "Paediatrics"; Smit, "Coordinator" over "Any speciality".
   Each reads Issued `D` over its time in SAST, Last day `D+14` and Delivery "Being sent", with Revoke… named for its
   row ("Revoke the Committee member invitation to zulu@kgk.wombat.local"). There is no Expired, not used section. The
-  log holds 11 invitation stubs (Act 1's two and these nine), each tagged `invitation`.
+  sink holds 11 invitation mails (Act 1's two and these nine), each tagged `invitation`; Sithole's, "Your Wombat
+  invitation: Sub-speciality admin at Kgosi Kgari Teaching Hospital", names Nolwazi Mbatha as the others do.
 Note: The nine in a row, from Home's Invite a person with both refusals, are 40 presses and 9 fields (counting a Copy
   link for each, and not Open Invitations), the same at 1280 and 390. "Invite the next person" is the reset form's heading, not a press.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): The first press: "The selected role requires speciality and
@@ -460,13 +468,17 @@ Gap: none (T264/T289 and the old edit form no longer occur: /admin/assessors/edi
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: From Invitations, press Invite a person. Invite `molefe@`, `dlamini@`, `duplessis@` and `mahlangu@kgk.wombat.local`
-  as Trainee at KGK, Paediatrics / Paediatrics. Copy each link. For Dr Ndlovu she types `ndlvou@kgk.wombat.local`.
+  as Trainee at KGK, Paediatrics / Paediatrics. Copy each link. For Dr Ndlovu, type `ndlvou@kgk.wombat.local`.
   Then press Open Invitations.
 Expect: A Trainee invitation needs both speciality and sub-speciality: Speciality is starred, and Sub-speciality is
-  drawn, starred, once Paediatrics is chosen. Each stub reads "You are invited to Wombat as Trainee in Paediatrics /
-  Paediatrics at Kgosi Kgari Teaching Hospital." Active invitations reads "5 active": five rows "Trainee" over
+  drawn, starred, once Paediatrics is chosen. Each registrar is emailed "Your Wombat invitation: Trainee at Kgosi
+  Kgari Teaching Hospital" (R3-I01), headed "Register for Wombat": "Nolwazi Mbatha invited you to Wombat as Trainee in
+  Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital.", "Register with the link below. It is yours alone, and
+  it works until `D+14`.", Register for Wombat and the link, then "You got this email because Nolwazi Mbatha invited
+  ‹address› to Wombat." and "Questions about this invitation: ask Nolwazi Mbatha." (T403, Q14). Active invitations reads "5 active": five rows "Trainee" over
   "Paediatrics / Paediatrics", newest first (`ndlvou@` first), each Issued `D` over its time in SAST, Last day `D+14`
-  and Delivery "Being sent".
+  and Delivery "Sent" within seconds against the SMTP sink, the mail worker having reported each send (README § Mail);
+  with the log sender, "Being sent" for an hour, then "Not delivered" (Step 2.26).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): From Invitations, Invite a person. For Trainee, Speciality *
   at "Choose a speciality"; with Paediatrics chosen, Sub-speciality * was drawn. Each issue read as 2.2's for its
   address (focused result, "Link copied."). Five stubs "You are invited to Wombat as Trainee in Paediatrics /
@@ -696,17 +708,21 @@ Gap: none
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations
 Do: At least an hour after Step 2.16, open Invitations and press Resend on du Plessis's row. Copy the new link.
-Expect: His is the only row left. Its Delivery reads "Not delivered", with the warning icon, and a note row under it
+  The log sender's step (README § Mail): play it on a restart without `smtp=keep`, and restart on the sink after it.
+Expect: (Log sender.) Dr du Plessis's is the only row left. Its Delivery reads "Not delivered", with the warning icon, and a note row under it
   reads "Resend emails a new link in place of the current one, which then stops working." The row offers Resend
   (named "Resend the Trainee invitation to duplessis@kgk.wombat.local", described by the note) before Revoke….
   Afterwards the result, focused: "**A new invitation link is being emailed to duplessis@kgk.wombat.local.** The link
   it replaces no longer works. Copy the new link below — it is shown only once.", then the link with Copy link and "It
   works until `D+14`. It is shown here until your next action, then never again." The row reads Issued `D` over the
   resend's time in SAST, with no "Resent" mark (F2), Last day `D+14` and "Being sent"; it has no note row and offers
-  only Revoke…. The log holds one more stub "Your Wombat invitation", "… as Trainee in Paediatrics / Paediatrics at
-  Kgosi Kgari Teaching Hospital."
-Note: This needs the log sender (see Mail). Against a mail server that accepted the first email, the row reads "Sent"
-  and offers no Resend. The resend is 2 presses: Resend and Copy link.
+  only Revoke…. The new link's mail to Dr du Plessis is read in the log, which holds its subject and text and no
+  address (T282): "Your new Wombat invitation link: Trainee at Kgosi Kgari Teaching Hospital" (R3-I03): "Nolwazi
+  Mbatha invited you to Wombat as Trainee in Paediatrics / Paediatrics at Kgosi Kgari Teaching Hospital." and "This is
+  a new link. It replaces the link in the earlier email, which no longer works. It is yours alone, and it works until
+  `D+14`.", with the new link. It names Nolwazi Mbatha, the original issuer, never the presser (T403, Q14).
+Note: This needs the log sender (see Mail). Against the SMTP sink, which accepted the first email, the row reads
+  "Sent" and offers no Resend (build review S4). The resend is 2 presses: Resend and Copy link.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Played over an hour after Step 2.16 (du Plessis's invitation
   issued 03:55 SAST; Resend pressed 04:56); the hour was waited in short waits, with Step 2.36 played first. His row
   alone ("1 active"): Delivery "Not delivered" with the warning icon (circle-alert), a note row under it "Resend
@@ -812,9 +828,10 @@ Expect:
     captioned "Admitted to a curriculum, by surname. Training years turn every 365 days from the programme start.",
     lists each with "Paediatric EPA Curriculum (11.1)" over "Paediatrics", the programme start over "Training year N"
     (Dlamini 3, du Plessis 2, Mahlangu 1, Molefe 4), the completion entered, and Edit named "Edit ‹name›'s profile".
-  - **The mail:** each admission writes a stub "You are admitted in Wombat", tagged `trainee, admitted`: "You have been
-    admitted to the Paediatric EPA Curriculum (11.1), in training year 4." and "If you were signed in to Wombat, you
-    have been signed out once: sign in again to log activities and follow your progress.", with the sign-in link.
+  - **The mail** (R3-D01): each registrar is emailed "You are admitted: Paediatric EPA Curriculum (11.1)", tagged
+    `trainee, admitted`, headed "You are admitted": "You have been admitted to the Paediatric EPA Curriculum (11.1), in
+    training year 4." (Molefe's) and "If you were signed in to Wombat, you have been signed out once: sign in again to
+    log activities and follow your progress.", with Sign in to Wombat and the sign-in link (`/account/login`).
 Note: Admission into a version KGK has not adopted is refused (T091); the page offers none. One admission from
   Trainees is 2 presses and 2 fields: Admit… and Admit ‹name›; the start and the completion.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): "Admit Lerato Molefe" (its tab too), Home › Trainees › Admit

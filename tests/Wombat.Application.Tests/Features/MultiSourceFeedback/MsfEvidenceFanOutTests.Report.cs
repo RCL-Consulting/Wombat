@@ -237,11 +237,11 @@ public sealed partial class MsfEvidenceFanOutTests
 
         var message = mail.Sent.Should().ContainSingle().Which;
         message.To.Should().Be($"{TraineeUserId}@test");
-        message.Subject.Should().Be("MSF report released: Annual MSF");
+        message.Subject.Should().Be("Your MSF report is released: Annual MSF", "T403, T1");
         message.TextBody.Should().Contain("Your multi-source feedback report, Annual MSF, was released to you on")
             .And.Contain($"by {CoordinatorName}.")
             .And.Contain("This email holds none of the feedback.")
-            .And.Contain("https://wombat.test/msf/my-reports");
+            .And.Contain($"https://wombat.test/msf/my-reports/{campaign.Id}", "the report itself (T403, T13)");
         foreach (var body in new[] { message.TextBody, message.HtmlBody })
         {
             body.Should().NotContain("Unfailingly patient", "no comment leaves Wombat by mail")

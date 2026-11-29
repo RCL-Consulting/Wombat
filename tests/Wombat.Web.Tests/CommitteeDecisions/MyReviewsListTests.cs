@@ -124,6 +124,19 @@ public sealed partial class MyReviewsListTests : TestContext
     }
 
     [Fact]
+    public async Task AGraduate_IsLetIn_AsATraineeIs_AndTheAdministratorAndAnAssessorWithNoRecordAreNot()
+    {
+        // T403 (flow 19, Q18): TraineeOrFormerTrainee, as My progress. The list reads by the caller's own id
+        // (ListReviewsForTraineeQuery), so a graduate lists only her own reviews.
+        var page = typeof(MyReviews);
+
+        (await Navigation.PageAccess.RefusalOf(page, Graduate())).Should().BeNull("Q18: a former trainee's record admits her");
+        (await Navigation.PageAccess.RefusalOf(page, WombatRoles.Trainee)).Should().BeNull();
+        (await Navigation.PageAccess.RefusalOf(page, WombatRoles.Administrator)).Should().NotBeNull();
+        (await Navigation.PageAccess.RefusalOf(page, WombatRoles.Assessor)).Should().NotBeNull();
+    }
+
+    [Fact]
     public void NoReviews_ReadsTodaysEmptyState()
     {
         var cut = RenderPage();
@@ -212,4 +225,9 @@ public sealed partial class MyReviewsListTests : TestContext
         public Task Send(IRequest request, CancellationToken cancellationToken = default)
             => throw new NotSupportedException();
     }
+
+    private static ClaimsPrincipal Graduate()
+        => new(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, "lerato"), new Claim(Wombat.Application.Common.Security.WombatClaimTypes.TraineeRecord, "true")],
+            "Test"));
 }

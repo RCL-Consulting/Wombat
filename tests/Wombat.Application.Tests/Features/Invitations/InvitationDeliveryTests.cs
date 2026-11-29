@@ -214,7 +214,7 @@ public sealed class InvitationDeliveryTests
 
     private Task<IssuedInvitationResult> Resend(
         ApplicationDbContext db, IEmailSender sender, int invitationId, System.Security.Claims.ClaimsPrincipal principal)
-        => new ResendInvitationCommandHandler(db, _tokens, sender, Options(), new FixedClock(Now))
+        => new ResendInvitationCommandHandler(db, _tokens, sender, FakeUserDirectory.Empty, Options(), new FixedClock(Now))
             .Handle(new ResendInvitationCommand(invitationId, principal), CancellationToken.None);
 
     /// <summary>

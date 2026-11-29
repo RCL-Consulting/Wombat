@@ -1084,11 +1084,11 @@ public sealed class CommitteeTraineeScopeTests
                     // The actor and one member present (T165): the chair records, and sat.
                     [principal.FindFirst(ClaimTypes.NameIdentifier)!.Value, "member-a"], principal),
                 CancellationToken.None),
-            "Ratify" => await new RatifyCommitteeDecisionCommandHandler(db, Committee).Handle(
+            "Ratify" => await new RatifyCommitteeDecisionCommandHandler(db, Committee, TestNotices.None(Committee)).Handle(
                 new RatifyCommitteeDecisionCommand(reviewId, principal), CancellationToken.None),
             "Close" => await new CloseFormativeReviewCommandHandler(db, Committee).Handle(
                 new CloseFormativeReviewCommand(reviewId, principal), CancellationToken.None),
-            "ResolveAppeal" => await new ResolveAppealCommandHandler(db, Committee).Handle(
+            "ResolveAppeal" => await new ResolveAppealCommandHandler(db, Committee, TestNotices.None(Committee)).Handle(
                 new ResolveAppealCommand(reviewId, CommitteeAppealOutcome.Dismissed, null, null, null, null, principal),
                 CancellationToken.None),
             "Stage" => await new StagePendingEntrustmentDecisionCommandHandler(db, Committee).Handle(

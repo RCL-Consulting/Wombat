@@ -16,6 +16,9 @@ public sealed partial class ReminderWordsTests
 {
     private static readonly DateTime UpdatedOn = new(2026, 9, 26, 6, 10, 0, DateTimeKind.Utc);
 
+    /// <summary>The signed-in sender the dialog names (T403, K9).</summary>
+    private const string Sender = "Pieter Smit";
+
     [Fact]
     public void TheButton_AndItsName()
     {
@@ -30,12 +33,13 @@ public sealed partial class ReminderWordsTests
     public void TheDialog_NamesTheAssessor_TheMail_AndWhatItDoesNotDo()
     {
         ReminderWords.DialogTitle(Row()).Should().Be("Send Thandi Zulu a reminder?");
-        ReminderWords.DialogMail(Row()).Should().Be(
-            "Thandi Zulu gets one email, \"Activities awaiting your assessment\", listing this request: Mini-CEX (Paediatrics) " +
-            "from Nomsa Mahlangu — waiting 8 days.");
+        // T403, K9 (Steps 3.31): the mail's own subject, with its sender, in the boards' curly quotes.
+        ReminderWords.DialogMail(Row(), Sender).Should().Be(
+            "Thandi Zulu gets one email, “Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”, " +
+            "about this request: Mini-CEX (Paediatrics) · PAED-004 · 2026-10-01, waiting 8 days.");
         ReminderWords.DialogMovesNothing(Row()).Should().Be(
             "It moves nothing: the request stays Requested, its wait is not restarted, and Nomsa Mahlangu is not told.");
-        ReminderWords.DialogBody(Row()).Should().Be($"{ReminderWords.DialogMail(Row())} {ReminderWords.DialogMovesNothing(Row())}");
+        ReminderWords.DialogBody(Row(), Sender).Should().Be($"{ReminderWords.DialogMail(Row(), Sender)} {ReminderWords.DialogMovesNothing(Row())}");
         (ReminderWords.Cancel, ReminderWords.Confirm, ReminderWords.Sending)
             .Should().Be(("Don't send", "Send the reminder", "Sending…"));
     }
@@ -45,7 +49,7 @@ public sealed partial class ReminderWordsTests
     [InlineData(0, "waiting less than a day")]
     [InlineData(1, "waiting 1 day")]
     public void TheDialogsWait_IsTheMailsWords(int days, string phrase)
-        => ReminderWords.DialogMail(Row() with { WaitedDays = days }).Should().EndWith($"— {phrase}.");
+        => ReminderWords.DialogMail(Row() with { WaitedDays = days }, Sender).Should().EndWith($"2026-10-01, {phrase}.");
 
     [Fact]
     public void TheResult_SaysWhatWasSent_AndThatNothingMoved()
@@ -55,8 +59,26 @@ public sealed partial class ReminderWordsTests
         ReminderWords.IsRefusal(sent).Should().BeFalse();
         ReminderWords.Lead(sent).Should().Be("Reminder sent to Thandi Zulu.");
         ReminderWords.Result(sent).Should().Be(
-            "Reminder sent to Thandi Zulu. It lists Mini-CEX (Paediatrics) · PAED-004 · 2026-10-01, from Nomsa Mahlangu, " +
+            "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · 2026-10-01, from Nomsa Mahlangu, " +
             "waiting 8 days. The request is still Requested; its wait is unchanged.");
+    }
+
+    /// <summary>
+    /// T403 (build review S3): the dialog and a sent result name the request as the mail does (its item line,
+    /// <c>AssessorPendingNudgeEmail.ItemName</c>): no "no EPA yet" or "no date", which the page's display name says and
+    /// the mail does not.
+    /// </summary>
+    [Fact]
+    public void ARequestWithNoEpaAndNoDeclaredDate_IsNamedAsTheMailNamesIt()
+    {
+        var row = Row() with { EpaCode = null, ObservedOnDeclared = false, DisplayName = "Mini-CEX (Paediatrics) · no EPA yet · no date" };
+
+        ReminderWords.MailItem(row).Should().Be("Mini-CEX (Paediatrics)");
+        ReminderWords.DialogMail(row, Sender).Should().Be(
+            "Thandi Zulu gets one email, “Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”, " +
+            "about this request: Mini-CEX (Paediatrics), waiting 8 days.");
+        ReminderWords.Detail(Result(ReminderOutcome.Sent) with { ItemName = "Mini-CEX (Paediatrics)" }).Should().StartWith(
+            "It named Mini-CEX (Paediatrics), from Nomsa Mahlangu, waiting 8 days.");
     }
 
     [Fact]
@@ -120,7 +142,7 @@ public sealed partial class ReminderWordsTests
         var words = new List<string>
         {
             ReminderWords.Button, ReminderWords.Cancel, ReminderWords.Confirm, ReminderWords.Sending, ReminderWords.Failed,
-            ReminderWords.ButtonName(Row(), null), ReminderWords.DialogTitle(Row()), ReminderWords.DialogBody(Row()),
+            ReminderWords.ButtonName(Row(), null), ReminderWords.DialogTitle(Row()), ReminderWords.DialogBody(Row(), Sender),
             ReminderWords.Reminded(Reminder())
         };
         words.AddRange(Enum.GetValues<ReminderOutcome>().Select(outcome => ReminderWords.Result(Result(outcome) with { Reminder = Reminder() })));

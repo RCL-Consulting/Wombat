@@ -143,12 +143,17 @@ Route: /activities/{ActivityId:int}
 Do: Type the presenting problem "Two-year-old with bronchiolitis and rising work of breathing" and submit.
 Expect: The focused result reads "Submitted. It is now Requested. It is in David Naidoo's Activity inbox." The status
   card, badged Requested, reads "With David Naidoo since …" and "Nothing for you to do. You can cancel the request until
-  David Naidoo acts on it.", and its one action is Cancel request…, quiet. The page is read-only to her: Request reads
-  "Filled in by Anele Dlamini, `D`", and Entrustment and Feedback are locked, "David Naidoo fills this in". The history
-  adds Submit, Draft → Requested. It carries no lateness note, because ten days is on time (D15). No email is sent:
-  Wombat mails nobody when an activity moves, so Dr Naidoo learns of the request from his inbox.
-Note: The AssessmentRequested, AssessmentCompleted and AssessmentDeclined email templates exist, but nothing in the
-  product sends them.
+  David Naidoo acts on it.", and its one action is Cancel request…, quiet. The page is read-only to Dr Dlamini: Request
+  reads "Filled in by Anele Dlamini, `D`", and Entrustment and Feedback are locked, "David Naidoo fills this in". The
+  history adds Submit, Draft → Requested. It carries no lateness note, because ten days is on time (D15).
+  - **The mail** (R3-A01), sent once the move is saved: naidoo@kgk.wombat.local is emailed "Anele Dlamini asks you:
+    Mini-CEX (Paediatrics) · PAED-001", headed "A request waits for you": "Anele Dlamini submitted a Mini-CEX
+    (Paediatrics) on `D` at hh:mm SAST and named you. It is now Requested, in your Activity inbox.", "Your moves on it:
+    Complete or Decline.", EPA "PAED-001 — Providing paediatric emergency care to children", Date observed `D−10`, and
+    Open the Mini-CEX (Paediatrics), linking `/activities/1`; then "You got this email because Anele Dlamini named you
+    on this request." and "Questions about it: ask Anele Dlamini." Dr Dlamini, the mover, is not emailed (T320, D58).
+Note: The move mail replaces the AssessmentRequested, AssessmentCompleted and AssessmentDeclined templates, which are
+  deleted (T403, T320, D58).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): The focused "Submitted. It is now Requested. It is in David
   Naidoo's Activity inbox." Status Requested, "With David Naidoo since 2026-11-12 05:05 SAST.", "Nothing for you to do.
   You can cancel the request until David Naidoo acts on it.", one action Cancel request…. Request "Filled in by Anele
@@ -190,6 +195,10 @@ Expect: The inbox's row is its own link, "Mini-CEX (Paediatrics) · PAED-001 · 
   completed it on …" and "Rated 4. Credited 1 item to PAED-001.", and the page is read-only. The history's Complete row
   reads Requested → Completed, by David Naidoo, credited "1 item". Year 3's minimum on PAED-001 is rung 4, so the
   encounter counts at the minimum; nothing on the page says the minimum (Q7), so that is the tester's check.
+  dlamini@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-001 moved to Completed" (R3-A02): "David
+  Naidoo chose Complete on `D` at hh:mm SAST: Requested → Completed." and "Read it on its page.", the EPA and Date
+  observed, and Open the Mini-CEX (Paediatrics), linking `/activities/1`; "You got this email because David Naidoo
+  moved an activity of yours." It lists no move: Completed has none (T320, D58).
 Note: Dr Naidoo also holds CommitteeMember, so his sessions open acting as a Committee member, whose menu has no
   Activity inbox. The switch is stored with his account, so he acts as Assessor until Step 4.5 switches back.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Home "Committee member · Semester 2, 2026" with "1 activity
@@ -323,8 +332,11 @@ Expect: The status card reads "Your move. Sipho Ndlovu asked you on …". Declin
   Nothing else waits for you.", with Go to Home after it. The status card, badged Declined, reads "Closed. You declined
   it on …", quotes her reason, and reads "It credits nothing, and nothing more can happen to it." The page is
   read-only, with no move left. The history's Decline row, Requested → Declined, is credited "—", with her note on a
-  row of its own under it. Her inbox's Waiting for you reads "Inbox clear", and Decided by you ("1 decision") holds the
-  request, Declined, decided "… SAST", Credit "—".
+  row of its own under it. Dr Khumalo's inbox's Waiting for you reads "Inbox clear", and Decided by you ("1 decision")
+  holds the request, Declined, decided "… SAST", Credit "—". ndlovu@kgk.wombat.local is emailed "Your Mini-CEX
+  (Paediatrics) · PAED-002 moved to Declined" (R3-A03): "Fatima Khumalo chose Decline on `D` at hh:mm SAST: Requested →
+  Declined." and "Fatima Khumalo left a note: read it on its page.", linking the activity; it carries no word of the
+  note (T101, D58). The empty decline, refused, mails nobody.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Status "Your move. Sipho Ndlovu asked you on 2026-11-12 05:06
   SAST." Decline (aria-expanded) opened "Decline this request", focus in "Note for Sipho Ndlovu *" (required), help
   "Sipho Ndlovu reads it on the activity's page. It is kept with the activity's history." Empty: refused, panel open,
@@ -345,8 +357,8 @@ Expect: Home's Recent decisions holds one row: the link "Mini-CEX (Paediatrics) 
   Khumalo" on its second line, a red Declined badge and `D`, and under it "File it again, to someone else", a link of
   its own named "File it again, to someone else: Mini-CEX (Paediatrics) · PAED-002 · `D−20`" (T355, E5). No card is one
   link around its rows (T280). Home's Needs you card reads "Nothing needs you. Requests you have filed are in My
-  activities.": a declined request has no move left (T297). No mail tells him of the decline (T320), so Recent decisions
-  and My activities are where he finds it. Its page's status card, badged Declined, reads "Closed. Fatima Khumalo
+  activities.": a declined request has no move left (T297). The decline's mail (Step 3.11) and Recent decisions both
+  tell Sipho Ndlovu. Its page's status card, badged Declined, reads "Closed. Fatima Khumalo
   declined it on …", quotes her reason, and reads "It credits nothing, and nothing more can happen to it. To be assessed
   on this encounter, file it again and name someone else.", with File it again, to someone else. That opens Log an
   activity on the Mini-CEX, under the notice "Copied from your request to Fatima Khumalo, which was declined. The EPA,
@@ -356,7 +368,9 @@ Expect: Home's Recent decisions holds one row: the link "Mini-CEX (Paediatrics) 
   Dr Botha is named, then Submit to Sarah Botha. The re-filing is a new activity: "Submitted. It is now Requested. It is
   in Sarah Botha's Activity inbox." Its own Submit row records "Filed 20 days after the encounter". The two now share
   type, EPA and date, so each name adds its assessor: "Mini-CEX (Paediatrics) · PAED-002 · `D−20` · Fatima Khumalo" and
-  "… · Sarah Botha" (E7). Needs you lists neither: the new request is with Dr Botha, and he may cancel it from its page.
+  "… · Sarah Botha" (E7). Needs you lists neither: the new request is with Dr Botha, and Dr Ndlovu may cancel it from
+  its page. botha@kgk.wombat.local is emailed "Sipho Ndlovu asks you: Mini-CEX (Paediatrics) · PAED-002" (R3-A01's
+  shape), linking the new activity; Dr Ndlovu is not.
   Back on Home, Recent decisions still lists only the Declined row: the new request is Requested, which is no decision,
   until Step 3.13 completes it. Your targets' Furthest short reads PAED-001 to PAED-005, each "0 of 3 this semester · 3
   more by 2026-11-30".
@@ -380,12 +394,13 @@ Role: Assessor — Dr Sarah Botha
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Choose Switch to Assessor in the sidebar, then open Activity inbox from the menu and Dr Ndlovu's re-filed Mini-CEX
   in it. Rate it 3a with feedback and complete it. Then choose Switch to Committee member in the sidebar.
-Expect: The inbox lists the re-filed Mini-CEX alone under Waiting for you. She rates it on the rung picker, choosing
-  3a. After Complete the result reads "Completed. Nothing else waits for you." (T350). The Mini-CEX is Completed,
+Expect: The inbox lists the re-filed Mini-CEX alone under Waiting for you. Dr Botha rates it on the rung picker,
+  choosing 3a. After Complete the result reads "Completed. Nothing else waits for you." (T350). The Mini-CEX is Completed,
   credited "1 item". Year 1's minimum on PAED-002 is 3a, so it counts at the minimum. The declined request stays
-  Declined and credits nothing. Each switch lands on Home with its one-time info alert, "You
-  are now acting as Assessor." and then "You are now acting as Committee member." (Step 2.34), and the sidebar ends
-  reading "Acting as Committee member".
+  Declined and credits nothing. ndlovu@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-002 moved to
+  Completed" (R3-A02's shape), "Sarah Botha chose Complete on …", linking the re-filed activity (T320, D58). Each switch
+  lands on Home with its one-time info alert, "You are now acting as Assessor." and then "You are now acting as
+  Committee member." (Step 2.34), and the sidebar ends reading "Acting as Committee member".
 Note: Dr Botha also holds CommitteeMember, so her sessions open acting as a Committee member, whose menu has no Activity
   inbox, and in-app navigation never switches the role (R2-Rules § 1). The switch is stored with her account, so she
   switches to rate and back after. Every step that sends her or Dr Zulu to rate does the same, which keeps the frames the
@@ -404,15 +419,16 @@ Role: Trainee — Dr Sipho Ndlovu
 Route: /activities/new → /activities/new?type=reflective_exercise_cpsa → /activities/{ActivityId:int}
 Do: File a Reflective Exercise (Paediatrics) on a critical incident. Fill in the EPA PAED-001, the supervisor
   Dr Botha and the date of the incident `D−20`. For what happened, write "A three-year-old in septic shock waited
-  90 minutes for antibiotics after triage". Add the analysis, what he learned and a one-line plan, then submit.
-Expect: He finds it under Discussed or reviewed, not rated. The EPA picker offers only PAED-001, 003, 008 and 014, the
+  90 minutes for antibiotics after triage". Add the analysis, what was learned and a one-line plan, then submit.
+Expect: Dr Ndlovu finds it under Discussed or reviewed, not rated. The EPA picker offers only PAED-001, 003, 008 and 014, the
   EPAs whose list names the reflective exercise (D45). Reflection's fields follow the seed: EPA, Supervisor or mentor,
   Date of the case or incident, Reflecting on (Critical incident), then the four answers "What happened", "What went
   well, and what could have gone differently", "What I learned" and "What I will do differently". The form has no
   Entrustment section, because the exercise is unrated (D6). Discussion is locked, "Sarah Botha fills this in" once she
   is named. No lateness warning shows for `D−20`: a reflective exercise credits nothing, so its filing is late for
   nobody (T160). Submit to Sarah Botha reads "Submitted. It is now Awaiting discussion. It is in Sarah Botha's Activity
-  inbox.", and the Submit row carries no lateness note.
+  inbox.", and the Submit row carries no lateness note. botha@kgk.wombat.local is emailed "Sipho Ndlovu asks you:
+  Reflective Exercise (Paediatrics) · PAED-001" (R3-A01's shape), linking the reflection (T320, D58).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Reflective Exercise (Paediatrics) under "Discussed or reviewed,
   not rated". EPA picker PAED-001, 003, 008, 014. Fields EPA, Supervisor or mentor, Date of the case or incident,
   Reflecting on (A challenging case, A critical incident), What happened, What went well…, What I learned, What I will
@@ -435,8 +451,11 @@ Expect: The inbox lists the reflection under Waiting for you, badged Awaiting di
   Ndlovu", marked required; Return with this note (primary) sends it, and Keep the reflection would close the panel
   (T350). Once it is returned, the result reads "Returned to Sipho Ndlovu. Nothing else waits for you.", with Go to Home after
   it; the status card reads "With Sipho Ndlovu. Sarah Botha returned it on …" and "It is in nobody's inbox until Sipho
-  Ndlovu submits it.", quoting her note, and the page offers Dr Botha nothing. The history's Return row (Awaiting
-  discussion → Draft) carries her note.
+  Ndlovu submits it.", quoting the note, and the page offers Dr Botha nothing. The history's Return row (Awaiting
+  discussion → Draft) carries the note. ndlovu@kgk.wombat.local is emailed "Your Reflective Exercise (Paediatrics) ·
+  PAED-001 moved to Draft" (R3-A04): "Sarah Botha chose Return on `D` at hh:mm SAST: Awaiting discussion → Draft.",
+  "Sarah Botha left a note: read it on its page." and "Your moves on it: Submit or Cancel.", Date of the case or
+  incident `D−20`, linking the reflection; no word of the note (T101, D58).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Acting as Assessor. Inbox: the reflection, from Sipho Ndlovu,
   Awaiting discussion. Status "Your move. Sipho Ndlovu asked you on 2026-11-12 05:08 SAST." / "Record the discussion,
   or return it with a note Sipho Ndlovu will read."; Record discussion, Discard changes (aria-disabled), Return; only
@@ -456,11 +475,12 @@ Do: From the dashboard's Needs you card, open the reflection. Expand "What I wil
 Expect: Needs you, badged 1, lists the reflection alone, linked as "Reflective Exercise (Paediatrics) · PAED-001 ·
   `D−20`" with "with Sarah Botha" under it, badged Draft: "Returned to you by Sarah Botha on `D`. Change it and submit
   again." It does not list the declined Mini-CEX (T297). On its page the status card reads "With you. Sarah Botha
-  returned it on …", quotes her note, and reads "Change your reflection and submit it again." His fields are open again,
-  with Submit to Sarah Botha, Save draft, Discard changes ("Nothing to discard yet." beside it until he types) and
-  Cancel this draft…. The submit reads "Submitted. It is now Awaiting discussion. It is in Sarah Botha's Activity
-  inbox." The history reads Create, Submit, Return and Submit, and neither Submit row carries a lateness note. Needs you
-  no longer lists it. The Activity inbox is not his: under its subtitle, "What waits for you to rate, review or
+  returned it on …", quotes the note, and reads "Change your reflection and submit it again." Dr Ndlovu's fields are
+  open again, with Submit to Sarah Botha, Save draft, Discard changes ("Nothing to discard yet." beside it until
+  something is typed) and Cancel this draft…. The submit reads "Submitted. It is now Awaiting discussion. It is in Sarah
+  Botha's Activity inbox." Dr Botha is emailed the request again, "Sipho Ndlovu asks you: Reflective Exercise
+  (Paediatrics) · PAED-001" (R3-A01's shape). The history reads Create, Submit, Return and Submit, and neither Submit row carries a lateness note. Needs you
+  no longer lists it. The Activity inbox is not Dr Ndlovu's: under its subtitle, "What waits for you to rate, review or
   discuss." (T350), it reads "Nothing here is yours to act on." and "This inbox holds work that assessors rate,
   discuss or review. Your drafts and work returned to you are under My activities, in Needs you.", with Open My
   activities (T342).
@@ -485,7 +505,8 @@ Do: Choose Switch to Assessor in the sidebar, then open the re-submitted reflect
 Expect: The result reads "Discussed. Nothing else waits for you.", with Go to Home after it (T350). The state is
   Discussed, finished and read-only to both of them. The Record discussion row is credited "—":
   the exercise credits nothing (D7), and no "counted towards no curriculum requirement" banner shows (T108). Dr Ndlovu's
-  progress does not change.
+  progress does not change. ndlovu@kgk.wombat.local is emailed "Your Reflective Exercise (Paediatrics) · PAED-001 moved
+  to Discussed" (R3-A02's shape), "Sarah Botha chose Record discussion on …", with no move listed (T320, D58).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Inbox held the reflection alone. Record discussion: the focused
   "Discussed. Nothing else waits for you.", Go to Home; status Discussed, "Done. You recorded the discussion on
   2026-11-12 05:09 SAST." / "A reflective exercise credits nothing. Nothing more happens to it."; history Record
@@ -542,7 +563,8 @@ Expect: The draft saves with its other required fields empty, because saving a d
   draft and Cancel draft. It asks for no note. Cancel draft reads "Cancelled."; the page's subtitle reads "Pieter du
   Plessis's draft, cancelled", the status card, badged Cancelled, reads "Closed. You cancelled it on …" and "It was never
   submitted, and it credits nothing.", and nothing is offered after it. My activities has no Needs you. All activities lists the DOPS as Cancelled, Who has it now "Closed", Credit "—",
-  beside the three Logged sessions, each "Done".
+  beside the three Logged sessions, each "Done". Nothing is emailed: a draft awaits nobody, and a cancel by the
+  registrar whose activity it is mails nobody (T320, D58).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): DOPS (Paediatrics) with only PAED-002: activity 8 (R8), the
   focused "Draft saved. It has not been submitted. It is in nobody's inbox until you submit it.", heading "DOPS
   (Paediatrics) · PAED-002 · no date"; My activities then Needs you badged 1, the DOPS draft. Cancel this draft…, last
@@ -558,8 +580,9 @@ Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=cbd_cpsa → /activities/{ActivityId:int}
 Do: File a Case-Based Discussion (Paediatrics). Fill in the EPA PAED-002, the assessor Dr Khumalo, the date `D−5`, the
   case discussed (a toddler with a first febrile seizure) and the focus Clinical reasoning. Submit.
-Expect: Submit to Fatima Khumalo reads "Submitted. It is now Requested. It is in Fatima Khumalo's Activity inbox." The
-  CBD ends Requested. It stays that way to the end of the act; Step 3.51 reads it from Dr Khumalo's side.
+Expect: Submit to Fatima Khumalo reads "Submitted. It is now Requested. It is in Fatima Khumalo's Activity inbox."
+  khumalo@kgk.wombat.local is emailed "Pieter du Plessis asks you: Case-Based Discussion (Paediatrics) · PAED-002"
+  (R3-A01's shape), linking the CBD (T320, D58). The CBD ends Requested. It stays that way to the end of the act; Step 3.51 reads it from Dr Khumalo's side.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): CBD EPA picker PAED-001 to 005, 008, 009, 011 to 015. Activity
   9 (R9), PAED-002, Khumalo, 2026-11-07, Clinical reasoning: the focused "Submitted. It is now Requested. It is in
   Fatima Khumalo's Activity inbox."
@@ -574,8 +597,9 @@ Do: File a Portfolio and Logbook Review (Paediatrics). Fill in the EPA PAED-015,
 Expect: The EPA picker offers PAED-015 only, the one EPA whose list names the portfolio review (D45). Review request's
   fields follow the seed: EPA, Reviewer, Review period from, Review period to, Portfolio export (file name) and Notes
   for your reviewer, the last two optional. The form has no rating, and its Review section is locked, "Mohammed Patel
-  fills this in" once he is named. Submit to Mohammed Patel reads "Submitted. It is now Awaiting review. It is in
-  Mohammed Patel's Activity inbox." The status card reads "With Mohammed Patel since …", with Cancel request…. About
+  fills this in" once Dr Patel is named. Submit to Mohammed Patel reads "Submitted. It is now Awaiting review. It is
+  in Mohammed Patel's Activity inbox." patel@kgk.wombat.local is emailed "Pieter du Plessis asks you: Portfolio and
+  Logbook Review (Paediatrics) · PAED-015" (R3-A01's shape), linking the review. The status card reads "With Mohammed Patel since …", with Cancel request…. About
   reads Encounter `D−1`, the period's last day, and Credit "None: a portfolio and logbook review credits nothing". The
   review stays Awaiting review to the end of the act.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): EPA picker PAED-015 only. Fields EPA, Reviewer, Review period
@@ -595,8 +619,9 @@ Do: File a DOPS (Paediatrics) for a lumbar puncture on a four-month-old with sus
 Expect: Request's fields follow the seed: EPA, Assessor, Date observed, Procedure, Clinical setting and Procedure
   complexity. The EPA picker offers the eight EPAs whose list names the DOPS, PAED-001 to PAED-008. It does not offer
   PAED-010, whose list is Direct observation and MSF only (T122); the old runbook filed this DOPS there. Submit to
-  Mohammed Patel reads "Submitted. It is now Requested. It is in Mohammed Patel's Activity inbox." The DOPS ends
-  Requested.
+  Mohammed Patel reads "Submitted. It is now Requested. It is in Mohammed Patel's Activity inbox."
+  patel@kgk.wombat.local is emailed "Nomsa Mahlangu asks you: DOPS (Paediatrics) · PAED-002" (R3-A01's shape). The DOPS
+  ends Requested.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Request's fields EPA, Assessor, Date observed, Procedure,
   Clinical setting, Procedure complexity. DOPS EPA picker PAED-001 to 008, no PAED-010. Filed PAED-002, Patel,
   2026-11-04, "Lumbar puncture", Ward, Moderate: activity 11, the focused "Submitted. It is now Requested. It is in
@@ -611,11 +636,13 @@ Expect: Home (Assessor view): "Waiting for you" is badged "2 waiting", with the 
   it has waited 7 days.", and lists the same two rows as the inbox, in the same order, oldest first (T297, T350):
   "Portfolio and Logbook Review (Paediatrics) · PAED-015 · `D−1`", from Pieter du Plessis, Awaiting review, "Waiting
   less than a day"; then "DOPS (Paediatrics) · PAED-002 · `D−8`", from Nomsa Mahlangu, Requested. The inbox's Waiting
-  for you holds those two rows, in that order. He rates the DOPS 3a on the rung picker. After Complete the result
+  for you holds those two rows, in that order. Dr Patel rates the DOPS 3a on the rung picker. After Complete the result
   reads "Completed. 1 more waits for you.", and under it the review's row, Open the next and Back to Activity inbox
   (T350). The DOPS is Completed, credited "1 item". Year 1's minimum on PAED-002 is 3a, so it counts at the minimum.
-  The portfolio review stays in his inbox, Home's card is then badged "1 waiting", and Recent decisions lists "DOPS
-  (Paediatrics) · PAED-002 · `D−8`", from Nomsa Mahlangu, Completed, dated `D`.
+  The portfolio review stays in Dr Patel's inbox, Home's card is then badged "1 waiting", and Recent decisions lists
+  "DOPS (Paediatrics) · PAED-002 · `D−8`", from Nomsa Mahlangu, Completed, dated `D`. mahlangu@kgk.wombat.local is
+  emailed "Your DOPS (Paediatrics) · PAED-002 moved to Completed" (R3-A02's shape), "Mohammed Patel chose Complete on
+  …", linking the DOPS (T320, D58).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Home (Assessor): "Waiting for you" "2 waiting", "Oldest first.
   Overdue once it has waited 7 days.", the review (from Pieter du Plessis, Awaiting review, "Waiting less than a day")
   then "DOPS (Paediatrics) · PAED-002 · 2026-11-04", from Nomsa Mahlangu, Requested; the inbox the same two in that
@@ -644,7 +671,11 @@ Expect: Each ends Requested, with no lateness warning, since all six are within 
   their assessors. All activities lists the six, newest encounter first, as Requested, credit "—", Who has it now naming
   each assessor: Thandi Zulu, Fatima Khumalo, Sarah Botha, Mohammed Patel, David Naidoo and Thandi Zulu. The Direct
   Observation's EPA picker offers PAED-010, because its list names Direct observation. The Mini-CEX and DOPS pickers do
-  not offer it.
+  not offer it. Each named assessor is emailed one request per activity, linking it (R3-A01's shape; T320, D58):
+  Dr Zulu "Lerato Molefe asks you: Mini-CEX (Paediatrics) · PAED-001" and "Lerato Molefe asks you: Direct Observation
+  (Paediatrics) · PAED-010"; Dr Naidoo "Lerato Molefe asks you: Case-Based Discussion (Paediatrics) · PAED-001"; Dr
+  Patel "Lerato Molefe asks you: DOPS (Paediatrics) · PAED-001"; Dr Botha "Lerato Molefe asks you: Mini-CEX
+  (Paediatrics) · PAED-012"; Dr Khumalo "Lerato Molefe asks you: Case-Based Discussion (Paediatrics) · PAED-012".
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Activities 12 to 17 (R12 Mini-CEX 001 Zulu 2026-10-31, R13 CBD
   001 Naidoo 11-01, R14 DOPS 001 Patel 11-03, R15 Mini-CEX 012 Botha 11-05, R16 CBD 012 Khumalo 11-07, R17 Direct
   Observation 010 Zulu 11-08), each "Submitted. It is now Requested. It is in <assessor>'s Activity inbox." with its
@@ -665,13 +696,18 @@ Do: Each consultant opens their own requests from Activity inbox and completes t
   Dr Zulu and Dr Botha act as Committee members: each first chooses Switch to Assessor in the sidebar, and after rating
   chooses Switch to Committee member (Step 3.13). Dr Naidoo still acts as Assessor, his choice from Step 3.5.
 Expect: Each inbox's Waiting for you holds only that assessor's own requests. Each rates on the rung picker. After each
-  Complete the result says what is left: Dr Zulu reads "Completed. 1 more waits for you." after her first, with the
-  second's row and Open the next, and "Completed. Nothing else waits for you." after her second; Dr Patel reads
+  Complete the result says what is left: Dr Zulu reads "Completed. 1 more waits for you." after the first, with the
+  second's row and Open the next, and "Completed. Nothing else waits for you." after the second; Dr Patel reads
   "Completed. 1 more waits for you.", with Dr du Plessis's portfolio review as the next row; Dr Khumalo reads the same,
   with Dr du Plessis's CBD (Step 3.21) still waiting; Dr Naidoo and Dr Botha read "Completed. Nothing else waits for
   you.", with Go to Home (T350). All six end Completed, each credited "1 item". Year 4's
   minimum is rung 5 on PAED-001, PAED-010 and PAED-012. So Dr Patel's rung 4 counts towards the target, but not at the
-  minimum.
+  minimum. molefe@kgk.wombat.local is emailed six times, once per completion, each naming its assessor (R3-A02's
+  shape; T320, D58): "Your Mini-CEX (Paediatrics) · PAED-001 moved to Completed" and "Your Direct Observation
+  (Paediatrics) · PAED-010 moved to Completed" (Dr Zulu), "Your Case-Based Discussion (Paediatrics) · PAED-001 moved to
+  Completed" (Dr Naidoo), "Your DOPS (Paediatrics) · PAED-001 moved to Completed" (Dr Patel), "Your Mini-CEX
+  (Paediatrics) · PAED-012 moved to Completed" (Dr Botha) and "Your Case-Based Discussion (Paediatrics) · PAED-012
+  moved to Completed" (Dr Khumalo).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Each inbox's Waiting for you held only that assessor's own:
   Zulu 12 and 17; Naidoo 13; Patel du Plessis's review and 14; Botha 15; Khumalo du Plessis's CBD and 16. Each rated on
   the rung picker. Zulu after 12: "Completed. 1 more waits for you.", the observation's row, Open the next and Back to
@@ -692,6 +728,9 @@ Do: File and submit:
   - Mini-CEX, PAED-004, Dr Khumalo, `D−2`, Neonatal unit, complexity Moderate: a term neonate with respiratory
     distress.
 Expect: Each ends Requested, its result adding its assessor's inbox: Thandi Zulu's, Sarah Botha's and Fatima Khumalo's.
+  Each of the three is emailed its request, linking it (R3-A01's shape; T320, D58): Dr Zulu "Anele Dlamini asks you:
+  Case-Based Discussion (Paediatrics) · PAED-001", Dr Botha "Anele Dlamini asks you: Clinical Case Analysis
+  (Paediatrics) · PAED-001" and Dr Khumalo "Anele Dlamini asks you: Mini-CEX (Paediatrics) · PAED-004".
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Activity 18 (R18, CBD 001 Zulu, 2026-11-03), 19 (R19, CCA 001
   Botha, 2026-11-06, documents_reviewed [admission_notes, progress_notes] by SQL) and 20 (R20, Mini-CEX 004 Khumalo,
   2026-11-10): each "Submitted. It is now Requested." adding "It is in Thandi Zulu's Activity inbox.", "…Sarah
@@ -708,8 +747,11 @@ Do: Each completes their own from Activity inbox with feedback, rating: Dr Zulu 
 Expect: Each rates on the rung picker. Dr Khumalo, who also holds Dr du Plessis's CBD, reads "Completed. 1 more waits
   for you.", with the CBD's row as the next; Dr Zulu and Dr Botha read "Completed. Nothing else waits for you." (T350).
   All three end Completed, each credited "1 item". Dr Dlamini's PAED-001 now holds three encounters this semester.
-  Two are at year 3's minimum of rung 4; the CBD at 3b counts towards the target only. Her PAED-004 holds one, at the
-  minimum.
+  Two are at year 3's minimum of rung 4; the CBD at 3b counts towards the target only. Dr Dlamini's PAED-004 holds
+  one, at the minimum. dlamini@kgk.wombat.local is emailed each completion (R3-A02's shape; T320, D58): "Your
+  Case-Based Discussion (Paediatrics) · PAED-001 moved to Completed" (Dr Zulu), "Your Clinical Case Analysis
+  (Paediatrics) · PAED-001 moved to Completed" (Dr Botha) and "Your Mini-CEX (Paediatrics) · PAED-004 moved to
+  Completed" (Dr Khumalo).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): 18 (Zulu, 3b) and 19 (Botha, 4): "Completed. Nothing else waits
   for you.", Go to Home; 20 (Khumalo, 4): "Completed. 1 more waits for you." with du Plessis's CBD as the next row
   (Open the next). Each "Credited 1 item" (PAED-001, PAED-001, PAED-004); each inbox held only its own; Zulu and Botha
@@ -723,8 +765,9 @@ Role: Trainee — Dr Nomsa Mahlangu
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics): PAED-004, Dr Zulu, `D−3`, Neonatal unit, "Term neonate with jaundice on day three",
   complexity Low. Submit. Dr Zulu does not act on it.
-Expect: Submit to Thandi Zulu reads "Submitted. It is now Requested. It is in Thandi Zulu's Activity inbox." The
-  Mini-CEX ends Requested.
+Expect: Submit to Thandi Zulu reads "Submitted. It is now Requested. It is in Thandi Zulu's Activity inbox."
+  zulu@kgk.wombat.local is emailed "Nomsa Mahlangu asks you: Mini-CEX (Paediatrics) · PAED-004" (R3-A01's shape),
+  linking it (T320, D58). The Mini-CEX ends Requested.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Mini-CEX EPA picker the nine Mini-CEX EPAs (PAED-001 to 004,
   006 to 008, 012, 013). Activity 21 (R21, PAED-004, Zulu, 2026-11-09, Neonatal unit, Low): the focused "Submitted. It
   is now Requested. It is in Thandi Zulu's Activity inbox."
@@ -796,15 +839,19 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   any save restarts it.", and the table's columns are Activity, With, State and Waiting: Step 3.30's three rows in its
   order, each Waiting cell "8 days" or "Less than a day" over "since … SAST", then Send a reminder.
   On the Mini-CEX's row Send a reminder opens a dialog titled "Send Thandi Zulu a reminder?", which says "Thandi Zulu
-  gets one email, "Activities awaiting your assessment", listing this request: Mini-CEX (Paediatrics) from Nomsa
-  Mahlangu — waiting 8 days. It moves nothing: the request stays Requested, its wait is not restarted, and Nomsa
-  Mahlangu is not told." and opens on Don't send (C4). After Send the reminder, above the table and with the focus:
-  "Reminder sent to Thandi Zulu. It lists Mini-CEX (Paediatrics) · PAED-004 · `D−3`, from Nomsa Mahlangu, waiting 8
-  days. The request is still Requested; its wait is unchanged." The list is read again: the Mini-CEX's row reads
+  gets one email, “Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”, about this request:
+  Mini-CEX (Paediatrics) · PAED-004 · `D−3`, waiting 8 days. It moves nothing: the request stays Requested, its wait is
+  not restarted, and Nomsa Mahlangu is not told." and opens on Don't send (C4; T403, K9). After Send the reminder,
+  above the table and with the focus: "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · `D−3`,
+  from Nomsa Mahlangu, waiting 8 days. The request is still Requested; its wait is unchanged." The list is read again: the Mini-CEX's row reads
   "Reminded `D` by Pieter Smit" where its button was, still Requested, Overdue and "8 days"; the other two keep their
   buttons.
-  The log holds one stub mail (tags reminder, assessor-reminder) "Activities awaiting your assessment", "Hi Thandi",
-  listing "Mini-CEX (Paediatrics) from Nomsa Mahlangu — waiting 8 days". Nomsa Mahlangu is sent nothing. No page offers
+  zulu@kgk.wombat.local is emailed "Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu"
+  (R3-N03; tags reminder, assessor-reminder), headed "A reminder from Pieter Smit": "Hi Thandi,", "Pieter Smit,
+  Coordinator at Kgosi Kgari Teaching Hospital, sent you a reminder about a request that waits for you: Mini-CEX
+  (Paediatrics) · PAED-004 · `D−3`, from Nomsa Mahlangu, waiting 8 days." and "The reminder moves nothing: the request
+  is still Requested.", then Open the request, linking the Mini-CEX (`/activities/21` in the T400 replay's numbering),
+  and "Questions about it: ask Pieter Smit." Nomsa Mahlangu is sent nothing. No page offers
   Reassign (C5). The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
   flow 01).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Menu as above (Waiting for assessors lit, aria-current).
@@ -826,11 +873,15 @@ Gap: none
 Role: Administrator — devadmin@wombat.local
 Route: /admin/jobs
 Do: Run `assessor-pending-nudge` now.
-Expect: The job's last run updates. The application log then holds three stub emails "Activities awaiting your
-  assessment", naming no address (T282), each greeting its assessor by first name: Step 3.31's reminder (tags reminder,
-  assessor-reminder), "Hi Thandi", and the nudge's two (tags nudge, assessor-pending):
-  - "Hi Thandi", listing Mini-CEX (Paediatrics) from Nomsa Mahlangu — waiting 8 days;
-  - "Hi Mohammed", listing Portfolio and Logbook Review (Paediatrics) from Pieter du Plessis — waiting 8 days.
+Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nudge sends two mails (R3-N01's shape;
+  tags nudge, assessor-pending), each headed "Requests waiting for you", greeting its assessor by first name, its item
+  linked to the activity, with Open your Activity inbox and the footer "You get this email each day at 11:00 SAST while
+  a request that names you has waited more than 5 days.":
+  - zulu@kgk.wombat.local, "1 request waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu", "Hi Thandi,", the
+    item "Mini-CEX (Paediatrics) · PAED-004 · `D−3`" from Nomsa Mahlangu, waiting 8 days;
+  - patel@kgk.wombat.local, "1 request waits for you: Portfolio and Logbook Review (Paediatrics) from Pieter du
+    Plessis", "Hi Mohammed,", the item "Portfolio and Logbook Review (Paediatrics) · PAED-015 · `D−1`" from Pieter du
+    Plessis, waiting 8 days.
   The nudge still mails a request reminded today: a reminder moves nothing (T358, C4). The run's summary line reads
   "assessors nudged 2 (activities 2)" and skips nobody. Nothing else has waited five days, so nobody else is nudged: Dr
   du Plessis's CBD has waited less than a day.
@@ -852,7 +903,7 @@ Gap: none
 ### Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX
 Role: Assessor — Dr Thandi Zulu
 Route: / → /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int}
-Do: Her sessions open acting as a Committee member; choose Switch to Assessor in the sidebar. From "Waiting for you",
+Do: Dr Zulu's sessions open acting as a Committee member; choose Switch to Assessor in the sidebar. From "Waiting for you",
   open Dr Mahlangu's Mini-CEX (the Activity inbox lists it too), rate it 3a with feedback, and complete it.
 Expect: The sidebar first reads "Acting as Committee member", with "Switch to Assessor" under it, and Home "Committee
   member · Semester N, YYYY" under its heading. Under the header, above the committee cards (Registrars and Targets by
@@ -867,7 +918,8 @@ Expect: The sidebar first reads "Acting as Committee member", with "Switch to As
   rung picker. After Complete the result reads "Completed. Nothing else waits for you.", with Go to Home, and Home then
   reads "Nothing is waiting for you." The Mini-CEX is Completed, credited "1 item". Year 1's minimum on PAED-004 is 3a.
   Nothing of Dr Mahlangu's waits for an assessor any more: the Mini-CEX has left Waiting for assessors and Mr Smit's
-  Home card.
+  Home card. mahlangu@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-004 moved to Completed" (R3-A02's
+  shape), "Thandi Zulu chose Complete on …", linking the Mini-CEX (T320, D58).
 Note: The card and the line count what her inbox lists, less her own portfolio (`ActivityWaiting`, T297), so neither
   can read 0 beside an inbox holding one; if one does, that is a Gap. The line's Open it is a second way in: it opens
   the activity with no switch, the trail Home › the activity with nothing lit in the menu (T350). The step keeps the
@@ -1009,8 +1061,12 @@ Expect: The page reads "Campaign opened; links are being sent.", focused. The st
   that day has passed, and that Close campaign on its report closes it sooner. Under "Invitees by respondent group" the
   invitees are now counted only, with a Responded column reading 0, and no address is listed (T217, T247). Beside it,
   the Links part reads "9 links are still being sent. Reload this page to see whether they were delivered." The
-  actions are View report and Withdraw campaign…. The application log holds nine "Feedback request: Lerato Molefe
-  (Default MSF, …)" emails, each with a `/msf/respond` link.
+  actions are View report and Withdraw campaign…. Each of the nine respondents is emailed "Feedback request: Lerato
+  Molefe (Default MSF, `D` to `D+14`)" (R3-M01), headed "Give feedback on Lerato Molefe": "Pieter Smit at Kgosi Kgari
+  Teaching Hospital asks for your multi-source feedback on Lerato Molefe, a trainee you have worked with.", "The link
+  below is yours alone and takes one response. The last day to respond is `D+14`.", Questionnaire Default MSF, Feedback
+  window `D` to `D+14`, Give feedback with its own `/msf/respond` link, and "Questions about this request: ask Pieter
+  Smit at Kgosi Kgari Teaching Hospital." (T403, K15).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): At 03:21 UTC (05:21 SAST): the focused "Campaign opened; links
   are being sent."; Open, "0 of 9 invitees have responded."; the note "Each respondent is emailed a link, which gives
   2026-11-26 as their last day to respond. The campaign closes by itself once that day has passed; to close it sooner,
@@ -1051,7 +1107,8 @@ Gap: none
 ### Step 3.39 — Three respondents answer from their links
 Role: Anonymous — Sister Grace Mokwena, Sister Palesa Tau and Dr Kagiso Motsepe (MSF respondents)
 Route: /msf/respond
-Do: Each respondent opens their own link from the log, in a browser signed in to nothing, and answers:
+Do: Each respondent opens their own link from their mail in the SMTP sink, in a browser signed in to nothing, and
+  answers:
   - Sister Mokwena: Above expectations, "Calm and kind with parents at night; hands over clearly".
   - Sister Tau: Well above expectations, "Leads neonatal resuscitations and explains her decisions to the nurses".
   - Dr Motsepe: Meets expectations, "A supportive senior; could delegate more".
@@ -1062,8 +1119,8 @@ Expect: The card's one h1 is "Feedback on Lerato Molefe" (T280), its tab the sam
   expectations to Well above expectations (D47), and is required. The comment is marked "(optional)", with help that
   reads "Up to 4,000 characters." and warns that it may reach her word for word. Each submit ends on the h1 "Thank you"
   and a success Alert, "Your feedback on Lerato Molefe has been recorded."
-Note: The stub emails name no address (T282), and a link's group decides where its answer is counted. Match each link
-  to its invitee before handing it out: its `token=` begins with the `TokenSelector` of its row in
+Note: A link's group decides where its answer is counted. Each mail in the sink is addressed to its invitee; with the
+  log sender, which names no address (T282), match each link to its invitee before handing it out: its `token=` begins with the `TokenSelector` of its row in
   `SELECT "RespondentEmail", "RespondentCategory", "TokenSelector" FROM "MsfInvitations"
   WHERE "CampaignId" = <the campaign's id>;`.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Signed out, a fresh browser context each, each link matched to
@@ -1135,8 +1192,10 @@ Expect: The status card reads "8 of 9 invitees have responded." The counts read 
   part, a warning reads "1 link was not delivered. Resend sends each of these respondents a new link; this page never
   says who they are.", with the "Resend 1 link" button inside it, and "A link nothing was heard of for an hour counts as
   not delivered." under it. After the resend, the Links part reads "1 new link is being sent.", focused, and "1 link is
-  still being sent. Reload this page to see whether it was delivered.", and the warning is gone. The log holds one more
-  "Feedback request: Lerato Molefe …" stub email. It names no address; it is Dr Khoza's, the only link not answered.
+  still being sent. Reload this page to see whether it was delivered.", and the warning is gone.
+  lindiwe.khoza@kgk.wombat.local, the only link not answered, is emailed "New feedback link: Lerato Molefe (Default
+  MSF), due by `D+14`" (R3-M03), with "This is a new link to the same request. Use this one: an earlier link may no
+  longer work." and the new `/msf/respond` link.
 Note: With `Email__SmtpHost` unset, nothing reports a delivery, so an hour after the open every unanswered link reads as
   not delivered (INFRASTRUCTURE.md § After T251). Where the mail reaches a server that accepts it (a local SMTP sink),
   every link is reported sent and none ever reads as not delivered, so stand in for a dropped mail on Dr Khoza's link;
@@ -1229,9 +1288,10 @@ Expect:
     reporting, with 2 needed" (T325). "Evidence for" lists PAED-010 and PAED-012, "Recorded on the portfolio: `D` hh:mm
     SAST". The groups read "As Lerato Molefe reads it.", the Consultant card first, and the suppressed line without its
     last sentence. "As released" shows the narrative and Supervision level "Not stated" as stored, with no form (T246).
-  - **The mail:** the log holds one more stub email, "MSF report released: Default MSF": "Your multi-source feedback
-    report, Default MSF, was released to you on `D` by Pieter Smit.", that it holds none of the feedback, and the link
-    to `/msf/my-reports` (T369, Q8). The stub line prints no recipient (T282); it is Dr Molefe's.
+  - **The mail** (R3-M05): molefe@kgk.wombat.local is emailed "Your MSF report is released: Default MSF", headed "Your
+    MSF report is released": "Your multi-source feedback report, Default MSF, was released to you on `D` by Pieter
+    Smit." and "Read it on MSF reports. This email holds none of the feedback.", with Read your MSF report, linking
+    `/msf/my-reports/1`, the report itself (T369, Q8; T403, T13).
   - **The list:** the row reads Released, Invitations 9, Responses 8, with "View campaign" and "View report" and no
     Withdraw.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Counter "106 of 4,000 characters"; level left Not stated.

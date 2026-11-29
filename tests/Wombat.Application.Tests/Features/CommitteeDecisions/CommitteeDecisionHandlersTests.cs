@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using System.Globalization;
 using System.Security.Claims;
 using FluentAssertions;
@@ -293,7 +294,7 @@ public sealed class CommitteeDecisionHandlersTests
                 CreatePrincipal("chair-1", [WombatRoles.CommitteeMember])),
             CancellationToken.None);
 
-        var ratifyHandler = new RatifyCommitteeDecisionCommandHandler(dbContext, committee);
+        var ratifyHandler = new RatifyCommitteeDecisionCommandHandler(dbContext, committee, TestNotices.None(committee));
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             ratifyHandler.Handle(new RatifyCommitteeDecisionCommand(review.Id, CreatePrincipal("member-1", [WombatRoles.CommitteeMember])), CancellationToken.None));
@@ -302,7 +303,7 @@ public sealed class CommitteeDecisionHandlersTests
             new RatifyCommitteeDecisionCommand(review.Id, CreatePrincipal("chair-1", [WombatRoles.CommitteeMember])),
             CancellationToken.None);
 
-        var appealHandler = new LodgeAppealCommandHandler(dbContext);
+        var appealHandler = new LodgeAppealCommandHandler(dbContext, FakeUserDirectory.Empty, TestNotices.None(FakeUserDirectory.Empty), NullLogger<LodgeAppealCommandHandler>.Instance);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             appealHandler.Handle(new LodgeAppealCommand(review.Id, "Not my record.", CreatePrincipal("other-trainee", [WombatRoles.Trainee])), CancellationToken.None));
@@ -311,7 +312,7 @@ public sealed class CommitteeDecisionHandlersTests
             new LodgeAppealCommand(review.Id, "The conditions are too broad.", CreatePrincipal("trainee-1", [WombatRoles.Trainee])),
             CancellationToken.None);
 
-        var resolveHandler = new ResolveAppealCommandHandler(dbContext, committee);
+        var resolveHandler = new ResolveAppealCommandHandler(dbContext, committee, TestNotices.None(committee));
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             resolveHandler.Handle(
@@ -362,13 +363,13 @@ public sealed class CommitteeDecisionHandlersTests
                 ["chair-1", "member-1"],
                 chair),
             CancellationToken.None);
-        await new RatifyCommitteeDecisionCommandHandler(dbContext, committee).Handle(
+        await new RatifyCommitteeDecisionCommandHandler(dbContext, committee, TestNotices.None(committee)).Handle(
             new RatifyCommitteeDecisionCommand(review.Id, chair), CancellationToken.None);
-        await new LodgeAppealCommandHandler(dbContext).Handle(
+        await new LodgeAppealCommandHandler(dbContext, FakeUserDirectory.Empty, TestNotices.None(FakeUserDirectory.Empty), NullLogger<LodgeAppealCommandHandler>.Instance).Handle(
             new LodgeAppealCommand(review.Id, "The Mini-CEX waited on the assessor.", CreatePrincipal("trainee-1", [WombatRoles.Trainee])),
             CancellationToken.None);
 
-        await new ResolveAppealCommandHandler(dbContext, committee).Handle(
+        await new ResolveAppealCommandHandler(dbContext, committee, TestNotices.None(committee)).Handle(
             new ResolveAppealCommand(
                 review.Id,
                 CommitteeAppealOutcome.Remitted,

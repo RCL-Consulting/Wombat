@@ -23,7 +23,7 @@
     <tr>
       <td class="waited-cell">
         <b>8 days</b><span>since 2026-09-26 08:10 SAST</span>
-        <ReminderAction Item="Item" ActingRole="@ActingRole" LinkName="@LinkName" OnResult="ShowAsync" OnFailed="FailAsync" />
+        <ReminderAction Item="Item" ActingRole="@ActingRole" SenderName="@SenderName" LinkName="@LinkName" OnResult="ShowAsync" OnFailed="FailAsync" />
       </td>
     </tr>
   </tbody>
@@ -39,6 +39,9 @@
   [Parameter] public string ActingRole { get; set; } = "Coordinator";
 
   [Parameter] public string? LinkName { get; set; }
+
+  /// <summary>The page query's SenderName (T403, build review S3).</summary>
+  [Parameter] public string SenderName { get; set; } = "Pieter Smit";
 
   /// <summary>Every answer handed over, in order.</summary>
   public List<SendActivityReminderResult> Answers { get; } = [];

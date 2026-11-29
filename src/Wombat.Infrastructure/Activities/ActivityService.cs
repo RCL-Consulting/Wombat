@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Wombat.Application.Common.Email;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Security;
@@ -31,6 +32,7 @@ public sealed class ActivityService : IActivityService
     private readonly TimeProvider _timeProvider;
     private readonly IEpaCreditLock _epaCreditLock;
     private readonly ITraineeCreditLock _traineeCreditLock;
+    private readonly ActivityMoveNotices _moveNotices;
 
     /// <param name="timeProvider">
     /// The clock every write takes its instant from, and so the South African "today" the encounter date is judged
@@ -45,6 +47,11 @@ public sealed class ActivityService : IActivityService
     /// Holds the trainee a completion's credit judges until its save commits, against the recording of their programme's
     /// end (T281). Optional on the same terms as <paramref name="epaCreditLock" />.
     /// </param>
+    /// <param name="notices">
+    /// Mails a move's nominee and subject once the move has committed (T320, D58, flow 19). Optional, as the locks are, so
+    /// a caller that does not read mail need not build one; a caller without it mails nobody. The container injects the
+    /// registered one.
+    /// </param>
     public ActivityService(
         IApplicationDbContext dbContext,
         ISchemaValidator schemaValidator,
@@ -53,7 +60,8 @@ public sealed class ActivityService : IActivityService
         IFieldPermissionEvaluator fieldPermissionEvaluator,
         TimeProvider? timeProvider = null,
         IEpaCreditLock? epaCreditLock = null,
-        ITraineeCreditLock? traineeCreditLock = null)
+        ITraineeCreditLock? traineeCreditLock = null,
+        AccountNotices? notices = null)
     {
         _dbContext = dbContext;
         _schemaValidator = schemaValidator;
@@ -63,9 +71,13 @@ public sealed class ActivityService : IActivityService
         _timeProvider = timeProvider ?? TimeProvider.System;
         _epaCreditLock = epaCreditLock ?? new EpaCreditLock(dbContext);
         _traineeCreditLock = traineeCreditLock ?? new TraineeCreditLock(dbContext);
+        _moveNotices = new ActivityMoveNotices(dbContext, notices);
     }
 
     private DateTime UtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
+
+    /// <summary>Whether a move or a create mails anyone: false for a service built without notices (T320's wiring test).</summary>
+    internal bool SendsMoveNotices => _moveNotices.Sends;
 
     public async Task<ActivityDto> CreateDraftAsync(CreateActivityInput input, CancellationToken cancellationToken = default)
     {
@@ -166,8 +178,25 @@ public sealed class ActivityService : IActivityService
             RecordFiling(activity, activity.Transitions.Single());
         }
 
+        // T320, D58 with flow 19 Q16 and P2: a create that hands the activity to a nominee (a type born in a state awaiting
+        // a `field:` actor) mails that nominee, by the move's rule from the initial state and the created data, and mails
+        // nobody else: a create is not a move, and the registrar finds it in My activities. A draft-born create awaits
+        // nobody and mails nobody. Worked out here, before the save, from the same inputs, as the move's are (build review
+        // N1): nothing that can fail runs between the save and the send, which is AccountNotices' to catch.
+        var nominees = MoveRecipients.For(
+                workflow, workflow.InitialState, activity.DataJson, activity.SubjectUserId, activity.CreatedByUserId)
+            .Where(recipient => recipient.Kind == MoveRecipientKind.Nominee)
+            .ToList();
+
         _dbContext.Set<Activity>().Add(activity);
         await _dbContext.SaveChangesAsync(cancellationToken);
+
+        await _moveNotices.SendAsync(
+            activity,
+            workflow,
+            schema,
+            new ActivityMove(null, workflow.InitialState, workflow.InitialState, RequiresNote: false, activity.CreatedByUserId, utcNow),
+            nominees);
 
         return Map(activity);
     }
@@ -530,6 +559,13 @@ public sealed class ActivityService : IActivityService
         // so a trainee who corrects the EPA in the submit's own patch moves the stamp with it.
         var epaId = await EvidenceEpaResolver.ResolveAsync(_dbContext, schema, mergedDataJson, cancellationToken);
 
+        // T320, D58 (flow 19 K3, S1): whom the move mails, decided here, among the reads and before the first mutation,
+        // from the state the move goes to and the data it is about to write, never the stored state and data. Pure: it
+        // reads nothing and cannot refuse the move. The mails themselves are worded and sent after both holds commit.
+        var moveRecipients = MoveRecipients.For(
+            workflow, transition.To, mergedDataJson, activity.SubjectUserId, input.ActorUserId);
+        var fromState = activity.CurrentState;
+
         // T119. Ordering here is load-bearing twice: stamping BEFORE ApplyTransition keeps the column and
         // the transition's SnapshotJson in agreement, and the stamp is the same pure function of (pinned
         // schema, data, CreatedOn) that the credit plan above was built from, so the two cannot disagree
@@ -557,6 +593,16 @@ public sealed class ActivityService : IActivityService
         // One of the two holds owns the transaction and the other joined it (ICreditHold), so committing both commits it once.
         await epaHold.CommitAsync(cancellationToken);
         await traineeHold.CommitAsync(cancellationToken);
+
+        // T320, D58: only now, with the move committed, each recipient's mail, inside AccountNotices' try, so a read for
+        // the mail or a failed send never fails the move (T201).
+        await _moveNotices.SendAsync(
+            activity,
+            workflow,
+            schema,
+            new ActivityMove(transition.Key, fromState, transition.To, transition.RequiresNote, input.ActorUserId, utcNow),
+            moveRecipients);
+
         return Map(activity);
     }
 

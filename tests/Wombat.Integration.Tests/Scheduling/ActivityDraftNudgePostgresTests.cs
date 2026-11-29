@@ -94,10 +94,16 @@ public sealed class ActivityDraftNudgePostgresTests : IAsyncLifetime
 
             emailSender.Sent.Select(message => message.To).Should().BeEquivalentTo(
                 ["t240-active@test.local", "t240-locked-out@test.local"]);
-            emailSender.Sent.Should().AllSatisfy(message => message.TextBody.Should().Contain(typeName).And.Contain("20 days"));
+            // T403 (R3-N04): one draft each, named by M2 (no EPA set; its date declared, as Draft writes it), "draft for 20 days".
+            var declared = DateOnly.FromDateTime(now.AddDays(-20)).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            emailSender.Sent.Should().AllSatisfy(message =>
+            {
+                message.Subject.Should().Be("1 draft waits for you to submit or cancel it");
+                message.TextBody.Should().Contain($"  - {typeName} · {declared}: draft for 20 days\n");
+            });
             logger.Messages.Should().ContainSingle().Which.Should().Be(
                 "ActivityDraftNudgeJob: trainees reminded 2 (drafts 2); trainees skipped: no such account 0, deactivated 1, " +
-                "opted out of digest emails 1, no email address 0.");
+                "opted out of digest emails 1, no email address 0. Sends failed 0.");
         }
         finally
         {

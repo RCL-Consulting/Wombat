@@ -59,6 +59,13 @@ public sealed record WaitingForAssessorsDto(
     /// asked" read it, so the page's words cannot disagree with the rows it was given.
     /// </summary>
     public WaitingForAssessorsFilter Filter { get; init; } = new();
+
+    /// <summary>
+    /// The reader's own name as a reminder's mail names its sender (<see cref="ReminderSenderName" />): the directory's,
+    /// "Someone" with none, never an id, read in the rows' one lookup. Send a reminder's dialog quotes the mail's subject
+    /// with it, so the dialog and the mail name the sender from one source (T403, build review S3).
+    /// </summary>
+    public string SenderName { get; init; } = ReminderSenderName.Unnamed;
 }
 
 /// <summary>

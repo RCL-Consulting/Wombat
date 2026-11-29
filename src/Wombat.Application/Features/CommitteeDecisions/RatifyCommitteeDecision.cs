@@ -2,6 +2,8 @@ using System.Security.Claims;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Wombat.Application.Common.Email;
+using Wombat.Application.Common.Email.Templates;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.EntrustmentDecisions;
 using Wombat.Domain.CommitteeDecisions;
@@ -41,11 +43,16 @@ public sealed class RatifyCommitteeDecisionCommandHandler : IRequestHandler<Rati
 {
     private readonly IApplicationDbContext _dbContext;
     private readonly IUserAdministrationService _users;
+    private readonly AccountNotices _notices;
 
-    public RatifyCommitteeDecisionCommandHandler(IApplicationDbContext dbContext, IUserAdministrationService users)
+    public RatifyCommitteeDecisionCommandHandler(
+        IApplicationDbContext dbContext,
+        IUserAdministrationService users,
+        AccountNotices notices)
     {
         _dbContext = dbContext;
         _users = users;
+        _notices = notices;
     }
 
     public async Task<CommitteeReviewDetailDto> Handle(RatifyCommitteeDecisionCommand request, CancellationToken cancellationToken)
@@ -162,8 +169,48 @@ public sealed class RatifyCommitteeDecisionCommandHandler : IRequestHandler<Rati
             throw new InvalidOperationException(ReviewChanged, exception);
         }
 
-        return review.ToDetailDto();
+        var detail = review.ToDetailDto();
+
+        // T320, D58: the trainee is told, after the save, so a refused ratify mails nobody. Everything the mail prints is
+        // read inside the notice's build, where a failure is logged and the ratification stands (AccountNotices). The day
+        // is the stamp's own instant (T403, Settled here 8).
+        await NotifyTraineeAsync(review, detail.PeriodLabel, chairUserId, issued.Select(pair => pair.Decision.Id).ToArray(), utcNow);
+        return detail;
     }
+
+    /// <summary>
+    /// The ratified review's mail to its trainee: every STAR it issued, uncapped, in EPA-code order (T403, Q19, K27), read
+    /// by the ids the save gave them (K11).
+    /// </summary>
+    private Task NotifyTraineeAsync(
+        CommitteeReview review,
+        string periodLabel,
+        string chairUserId,
+        IReadOnlyCollection<int> issuedIds,
+        DateTime utcNow)
+        => _notices.SendAsync(review.TraineeUserId, "review ratified", async trainee =>
+        {
+            var stars = issuedIds.Count == 0
+                ? []
+                : await _dbContext.Set<EntrustmentDecision>()
+                    .AsNoTracking()
+                    .Where(decision => issuedIds.Contains(decision.Id))
+                    .Select(decision => new RatifiedStar(
+                        decision.Epa.Code, decision.Epa.Title, decision.AuthorisedLevel.Label, decision.ExpiresOn))
+                    .ToListAsync(CancellationToken.None);
+            var names = await _users.GetDisplayNamesAsync([chairUserId], CancellationToken.None);
+
+            return CommitteeReviewRatifiedEmail.Build(
+                trainee.Email,
+                names.GetValueOrDefault(chairUserId),
+                periodLabel,
+                review.ReviewType,
+                review.IsFormative,
+                review.GetCurrentDecision()?.Category,
+                ProgrammeCalendar.DateOf(utcNow),
+                stars,
+                _notices.LinkTo(MailRoutes.MyReview(review.Id)));
+        });
 
     /// <summary>The refusal when the review changed between being read and the save. Nothing is written.</summary>
     public const string ReviewChanged =

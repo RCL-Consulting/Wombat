@@ -200,6 +200,67 @@ public sealed class AccountInvitationDeliveryPostgresTests : IAsyncLifetime
     }
 
     /// <summary>
+    /// T403 (Q14, T7, R3-I03): a resend names the original issuer (an Institutional admin, still active), never who pressed
+    /// Resend (here an Administrator), and says the link is new and the earlier one no longer works; its key names the new
+    /// link.
+    /// </summary>
+    [Fact]
+    public async Task AResend_IsANewLink_NamingTheOriginalIssuer()
+    {
+        try
+        {
+            var schema = await MigratedSchemaAsync();
+            var directory = new FakeUserDirectory().With(new UserIdentityDetails(
+                "admin-1", "mbatha@gsh.test", "Nolwazi", "Mbatha", null, [], [], [WombatRoles.InstitutionalAdmin]));
+
+            await using (var seed = NewContext(schema))
+            {
+                seed.Institutions.Add(new Institution { Name = "Groote Schuur Hospital", ShortCode = "GSH", IsActive = true });
+                await seed.SaveChangesAsync();
+            }
+
+            IssuedInvitationResult issued;
+            var first = new CapturingSender();
+            await using (var db = NewContext(schema))
+            {
+                var institutionId = await db.Institutions.Select(institution => institution.Id).SingleAsync();
+                issued = await new IssueInvitationCommandHandler(db, _tokens, first, directory, Options())
+                    .Handle(
+                        new IssueInvitationCommand(
+                            Invitee, WombatRoles.Coordinator, institutionId, null, null, null, "admin-1", InstitutionalAdmin(institutionId)),
+                        CancellationToken.None);
+            }
+
+            first.Sent.Single().TextBody.Should().Contain("Nolwazi Mbatha invited you to Wombat as Coordinator at Groote Schuur Hospital.");
+            await AgeTheLinkAsync(schema);
+
+            var resender = new CapturingSender();
+            await using (var db = NewContext(schema))
+            {
+                await new ResendInvitationCommandHandler(db, _tokens, resender, directory, Options())
+                    .Handle(new ResendInvitationCommand(issued.InvitationId, Administrator()), CancellationToken.None);
+            }
+
+            var mail = resender.Sent.Should().ContainSingle().Which;
+            mail.Subject.Should().Be("Your new Wombat invitation link: Coordinator at Groote Schuur Hospital");
+            mail.TextBody.Should().Contain("Nolwazi Mbatha invited you to Wombat as Coordinator at Groote Schuur Hospital.")
+                .And.Contain("This is a new link. It replaces the link in the earlier email, which no longer works.")
+                .And.Contain("Questions about this invitation: ask Nolwazi Mbatha.");
+            MailAssert.Shell(mail);
+            MailAssert.TwinsAgree(mail);
+
+            await using var read = NewContext(schema);
+            var stored = await read.Set<Invitation>().AsNoTracking().SingleAsync();
+            mail.DeliveryKey.Should().Be(Invitation.DeliveryKey(stored.Id, stored.TokenHash), "the key names the new link (T283)");
+            stored.IssuedAsRole.Should().Be(WombatRoles.InstitutionalAdmin);
+        }
+        finally
+        {
+            await _schemas.DropAllAsync();
+        }
+    }
+
+    /// <summary>
     /// An address the mail server always refuses stays not delivered however often it is resent. From the second failure
     /// the list says to check the address; Resend is still offered, since a mail server down twice looks the same.
     /// </summary>
@@ -461,7 +522,7 @@ public sealed class AccountInvitationDeliveryPostgresTests : IAsyncLifetime
     {
         await using var db = NewContext(schema, interceptors);
         var command = new ResendInvitationCommand(invitationId, caller);
-        var handler = new ResendInvitationCommandHandler(db, _tokens, sender, Options());
+        var handler = new ResendInvitationCommandHandler(db, _tokens, sender, FakeUserDirectory.Empty, Options());
 
         return await new AuditPipelineBehavior<ResendInvitationCommand, IssuedInvitationResult>(
                 new AuditWriter(db), new FixedAuditContext())

@@ -2,9 +2,8 @@ using System.Security.Claims;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
+using Wombat.Application.Common.Email;
 using Wombat.Application.Common.Email.Templates;
-using Wombat.Application.Common.Options;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.Activities.Services;
@@ -40,33 +39,30 @@ public sealed class CompleteTraineeProfileCommandHandler : IRequestHandler<Compl
 {
     private readonly IApplicationDbContext _dbContext;
     private readonly IUserAdministrationService _userAdministrationService;
-    private readonly IEmailSender _emailSender;
+    private readonly AccountNotices _notices;
     private readonly ICreditApplier _creditApplier;
     private readonly ITraineeCreditLock _traineeCreditLock;
     private readonly TimeProvider _timeProvider;
-    private readonly string? _baseUrl;
 
-    /// <param name="options">Wombat's options, whose base URL the graduation email's link to My progress is under (T379, Q12).</param>
+    /// <param name="notices">
+    /// The graduation mail's sender (T403, flow 19, Q13): after the commit, a deactivated account skipped, a failed send
+    /// logged and never a failed completion, its link to My progress under the configured base URL (T379, Q12).
+    /// </param>
     public CompleteTraineeProfileCommandHandler(
         IApplicationDbContext dbContext,
         IUserAdministrationService userAdministrationService,
-        IEmailSender emailSender,
+        AccountNotices notices,
         ICreditApplier creditApplier,
         ITraineeCreditLock traineeCreditLock,
-        TimeProvider? timeProvider = null,
-        IOptions<WombatOptions>? options = null)
+        TimeProvider? timeProvider = null)
     {
         _dbContext = dbContext;
         _userAdministrationService = userAdministrationService;
-        _emailSender = emailSender;
+        _notices = notices;
         _creditApplier = creditApplier;
         _traineeCreditLock = traineeCreditLock;
         _timeProvider = timeProvider ?? TimeProvider.System;
-        _baseUrl = options?.Value.BaseUrl;
     }
-
-    /// <summary>My progress, where the graduate reads the record (T379, Q12): the web app's <c>PortfolioLinks.MyProgress</c>.</summary>
-    private const string MyProgressPath = "/portfolio/progress";
 
     public async Task<ProgrammeEndResult> Handle(CompleteTraineeProfileCommand request, CancellationToken cancellationToken)
     {
@@ -114,18 +110,15 @@ public sealed class CompleteTraineeProfileCommandHandler : IRequestHandler<Compl
         // Role transition: there is no Alumnus role, so the Trainee role is removed and the profile archived.
         await _userAdministrationService.RemoveRoleAsync(profile.UserId, WombatRoles.Trainee, cancellationToken);
 
-        var user = await _userAdministrationService.GetByIdAsync(profile.UserId, cancellationToken);
-        if (user is not null)
-        {
-            await _emailSender.SendAsync(
-                GraduationEmail.Build(
-                    user.Email,
-                    $"{user.FirstName} {user.LastName}".Trim(),
-                    profile.Curriculum.Name,
-                    request.CompletedOn,
-                    $"{(_baseUrl ?? string.Empty).TrimEnd('/')}{MyProgressPath}"),
-                cancellationToken);
-        }
+        // Q13 (T403): through AccountNotices, as every other one-off notice, so a deactivated account is skipped and a send
+        // that throws is logged and never surfaces as a failed completion: the end has committed.
+        var programmeName = profile.Curriculum.Name;
+        await _notices.SendAsync(profile.UserId, "graduation", graduate => Task.FromResult(GraduationEmail.Build(
+            graduate.Email,
+            EmailWords.Name(graduate.FirstName, graduate.LastName),
+            programmeName,
+            request.CompletedOn,
+            _notices.LinkTo(MailRoutes.MyProgress))));
 
         return new ProgrammeEndResult(takenBack);
     }

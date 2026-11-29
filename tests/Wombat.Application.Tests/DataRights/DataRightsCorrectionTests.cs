@@ -185,7 +185,7 @@ public sealed class DataRightsCorrectionTests
         result.Status.Should().Be(DataRightsRequestStatus.Completed);
         var mail = notices.Sender.Sent.Should().ContainSingle().Which;
         mail.To.Should().Be("mahlangu@kgk.wombat.local");
-        mail.Subject.Should().Be(DataRightsDecisionEmail.CompletedSubject);
+        mail.Subject.Should().Be("Your Rectification request is complete", "the subject says the type and the outcome (T403, T18)");
         var day = ProgrammeCalendar.DateOf(result.CompletedOn!.Value).ToString("yyyy-MM-dd");
         mail.TextBody.Should().Contain($"Your Rectification request was completed on {day}.")
             .And.Contain("https://wombat.test/account/data-rights")

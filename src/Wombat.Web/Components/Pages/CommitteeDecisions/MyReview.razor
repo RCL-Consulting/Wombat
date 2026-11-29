@@ -1,5 +1,8 @@
 @page "/committee/my-reviews/{ReviewId:int}"
-@attribute [Authorize(Roles = "Trainee,Administrator")]
+@* T403 (flow 19, Q18): the Trainee role, or a trainee record (TraineeOrFormerTrainee), as My progress: a graduate
+   still opens the review the ratification mail links to. Until T403 Trainee or Administrator; the handler reads by the
+   caller's own id, so nothing wider is read, and an Administrator reads the staff's Committee reviews. *@
+@attribute [Authorize(Policy = "TraineeOrFormerTrainee")]
 @implements IAsyncDisposable
 @using System.Security.Claims
 @using Wombat.Web.Components.Pages.CommitteeDecisions.Review
@@ -18,7 +21,8 @@
     in place so the shell lights nothing (as the EPA page does, T358 build review D1).
   - Decisions: DecisionHistory, newest first, a replaced decision saying so (T308). A formative check-in records none
     (S13) and has no Appeal section.
-  - Appeal: her AppealEntry list; while Ratified, the lodge block (C8): what happens next, naming the appeal body and every
+  - Appeal: her AppealEntry list; while Ratified, for a holder of the Trainee role (T403, B2; a former trainee reads one
+    sentence instead), the lodge block (C8): what happens next, naming the appeal body and every
     reader of the reason truly; the reason with its counter, a second .field-help counted in the browser by the page's
     script module; Lodge appeal refusing a blank reason under the field, else ConfirmDialog as built ("Lodge your
     appeal?", Keep editing safe and returning the focus to Lodge appeal with the reason kept, F6).
@@ -99,15 +103,19 @@
         }
       </div>
 
-      <ConfirmDialog @ref="_lodgeDialog" Title="@AppealWords.DialogTitle" CancelLabel="@AppealWords.KeepEditing"
-                     ConfirmLabel="@AppealWords.LodgeLabel" OnConfirm="LodgeAsync" OnClosed="DialogClosedAsync"
-                     ReturnFocusId="@LodgeButtonId">
-        <BodyContent>
-          <p>@AppealWords.Against(Heading, review.Decisions.FirstOrDefault()?.Category)</p>
-          <p>@AppealWords.DialogHeardBy(review.AppealBody)</p>
-          <p>@AppealWords.Readers(review.PanelInstitutionName)</p>
-        </BodyContent>
-      </ConfirmDialog>
+      @* Only for a reader who may lodge (B2): a former trainee's page holds no lodge control at all. *@
+      @if (MayLodge)
+      {
+        <ConfirmDialog @ref="_lodgeDialog" Title="@AppealWords.DialogTitle" CancelLabel="@AppealWords.KeepEditing"
+                       ConfirmLabel="@AppealWords.LodgeLabel" OnConfirm="LodgeAsync" OnClosed="DialogClosedAsync"
+                       ReturnFocusId="@LodgeButtonId">
+          <BodyContent>
+            <p>@AppealWords.Against(Heading, review.Decisions.FirstOrDefault()?.Category)</p>
+            <p>@AppealWords.DialogHeardBy(review.AppealBody)</p>
+            <p>@AppealWords.Readers(review.PanelInstitutionName)</p>
+          </BodyContent>
+        </ConfirmDialog>
+      }
     }
   </ChildContent>
 </StatePanel>
@@ -148,6 +156,12 @@
   private string Heading => _loading || _loadError is not null ? MyReviewWords.LoadingHeading
     : _notFound || _review is null ? "Page not found"
     : MyReviewWords.Heading(_review);
+
+  /// <summary>
+  /// Whether the reader may lodge an appeal: the Trainee role, as the lodge's handler demands (T403, flow 19, B2). A former
+  /// trainee is let in by the record's claim and reads the review, but is offered no lodge block.
+  /// </summary>
+  private bool MayLodge => _user.IsInRole(WombatRoles.Trainee);
 
   private string? Subtitle => _loading || _loadError is not null || _notFound ? null : _review?.PanelName;
 
@@ -223,9 +237,15 @@
         </ul>
       }
 
-      @if (review.State == CommitteeReviewState.Ratified)
+      @if (review.State == CommitteeReviewState.Ratified && MayLodge)
       {
         @LodgeBlock
+      }
+      else if (review.State == CommitteeReviewState.Ratified)
+      {
+        @* T403 (flow 19, B2): a graduate or a withdrawn registrar reads the review the ratification mail links to, but only
+           the Trainee role lodges (CommitteeDecisionAuthorization.DemandLodgesAppeals, which stays): no form to be refused. *@
+        <p class="muted appeal-closed" id="appeal-trainees-only">@AppealWords.OnlyInTraining</p>
       }
       else if (review.State == CommitteeReviewState.Final)
       {
@@ -457,7 +477,7 @@
       await _reasonBox.FocusAsync();
     }
 
-    if (_review is { State: CommitteeReviewState.Ratified, IsFormative: false } && !_loading)
+    if (_review is { State: CommitteeReviewState.Ratified, IsFormative: false } && !_loading && MayLodge)
     {
       await CountAsync();
     }

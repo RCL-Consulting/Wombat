@@ -106,7 +106,7 @@ public sealed class RevokeEntrustmentDecisionCommandHandler : IRequestHandler<Re
                 decision.AuthorisedLevel?.Label ?? string.Empty,
                 ProgrammeCalendar.DateOf(decision.RevokedOn!.Value),
                 names.TryGetValue(actorUserId, out var name) ? name : null,
-                _notices.LinkTo("/portfolio/authorisations"));
+                _notices.LinkTo(MailRoutes.MyAuthorisations));
         });
 
         return decision.ToDto();

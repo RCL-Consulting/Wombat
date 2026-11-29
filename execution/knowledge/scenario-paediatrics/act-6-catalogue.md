@@ -556,7 +556,8 @@ Do: File a Mini-CEX (Paediatrics) and submit it:
   - complexity: Moderate.
   Note the activity's id from its address.
 Expect: The EPA picker offers nine EPAs for the Mini-CEX, PAED-012 among them. Submit to Mohammed Patel reads
-  "Submitted. It is now Requested. It is in Mohammed Patel's Activity inbox."
+  "Submitted. It is now Requested. It is in Mohammed Patel's Activity inbox." patel@kgk.wombat.local is emailed "Anele
+  Dlamini asks you: Mini-CEX (Paediatrics) · PAED-012" (R3-A01's shape), linking the activity (T320, D58).
 Note: The trainee files it. The assessor must be an active Assessor at KGK (T102).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Log an activity lists "Rated by an assessor", 7 types.
   Mini-CEX (Paediatrics) (/activities/new?type=mini_cex_cpsa): the EPA picker offers nine, PAED-001 to 004, 006
@@ -609,11 +610,13 @@ Expect:
   - The inbox's Waiting for you lists Dr du Plessis's portfolio review first, Overdue since Step 3.30's ageing, then
     "Mini-CEX (Paediatrics) · PAED-012 · `D`", from Anele Dlamini (T350). The row's EPA cell and the request's EPA both
     read "PAED-012 — Communicating with and counselling patients, caregivers and healthcare teams (no longer in use)".
-  - He rates it on the rung picker. The completion is not refused (D48): "Completed. 1 more waits for you.", with the
+  - Dr Patel rates it on the rung picker. The completion is not refused (D48): "Completed. 1 more waits for you.", with the
     review's row, Open the next and Back to Activity inbox under it (T350). The activity is read-only.
   - The status card reads "Done. You completed it on …" and "Rated <the rung>. Its credit to PAED-012 waits while the
     EPA is paused." About's Credit reads None, with "This activity's EPA is paused: its credit waits." under it. In
     its history, the completion's Credit reads None.
+  - dlamini@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-012 moved to Completed" (R3-A02's shape),
+    "Mohammed Patel chose Complete on …", linking the activity (T320, D58). It says nothing of the credit.
 Note: Only the nominated assessor completes it (`field:assessor_user_id`). T231.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Dr Patel's inbox reads "2 waiting, 1 overdue": du Plessis's
   Portfolio and Logbook Review (Paediatrics) · PAED-015 · 2026-11-11 first, Overdue, 8 days (since 2026-11-04 05:10

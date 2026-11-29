@@ -706,8 +706,10 @@ Expect: Home is headed "Home", with "Administrator · Semester N, YYYY" under it
   header offers no action. No switch is offered, in the sidebar or on Home, since devadmin holds one role. The dashboard
   has two cards (T400, R3-H02):
   - System health, three lines in this order, each its name and its state as a word on a badge, with no coloured dot
-    and no task id: Database OK, "The database answers."; Mail Not configured, "Mail is written to the log, not sent."
-    and "To send mail, set Email__SmtpHost on the server and restart Wombat."; Scheduled jobs OK, "7 jobs last
+    and no task id: Database OK, "The database answers."; Mail, against the SMTP sink (README § Mail), OK, "Nothing
+    sent since ‹the app's start, HH:mm SAST›; none waiting; none dropped in the last 24 hours." (once a mail has gone,
+    "Mail is sent. Last sent ‹time›; …"), or with the log sender Not configured, "Mail is written to the log, not
+    sent." and "To send mail, set Email__SmtpHost on the server and restart Wombat."; Scheduled jobs OK, "7 jobs last
     succeeded. weekly-coordinator-digest has not run yet: its first run is ‹next Monday› 10:00 SAST." Scheduled jobs
     is a button in the card's footer;
   - Accounts, which counts every account but an erased one: the seeded accounts, 8, or 9 where the bootstrap
@@ -752,11 +754,15 @@ Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md)
 Role: Administrator — devadmin@wombat.local
 Route: /admin/jobs
 Do: Run `assessor-pending-nudge` now.
-Expect: The job's last run updates. The application log then holds three stub emails "Activities awaiting your
-  assessment", naming no address (T282), each greeting its assessor by first name: Step 3.31's reminder (tags reminder,
-  assessor-reminder), "Hi Thandi", and the nudge's two (tags nudge, assessor-pending):
-  - "Hi Thandi", listing Mini-CEX (Paediatrics) from Nomsa Mahlangu — waiting 8 days;
-  - "Hi Mohammed", listing Portfolio and Logbook Review (Paediatrics) from Pieter du Plessis — waiting 8 days.
+Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nudge sends two mails (R3-N01's shape;
+  tags nudge, assessor-pending), each headed "Requests waiting for you", greeting its assessor by first name, its item
+  linked to the activity, with Open your Activity inbox and the footer "You get this email each day at 11:00 SAST while
+  a request that names you has waited more than 5 days.":
+  - zulu@kgk.wombat.local, "1 request waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu", "Hi Thandi,", the
+    item "Mini-CEX (Paediatrics) · PAED-004 · `D−3`" from Nomsa Mahlangu, waiting 8 days;
+  - patel@kgk.wombat.local, "1 request waits for you: Portfolio and Logbook Review (Paediatrics) from Pieter du
+    Plessis", "Hi Mohammed,", the item "Portfolio and Logbook Review (Paediatrics) · PAED-015 · `D−1`" from Pieter du
+    Plessis, waiting 8 days.
   The nudge still mails a request reminded today: a reminder moves nothing (T358, C4). The run's summary line reads
   "assessors nudged 2 (activities 2)" and skips nobody. Nothing else has waited five days, so nobody else is nudged: Dr
   du Plessis's CBD has waited less than a day.
@@ -879,41 +885,55 @@ Expect: Disabling says "Disabled msf-campaign-auto-close. The scheduler will not
 Step A.2.4 — devadmin runs the weekly digest, and Mr Smit is skipped (appendix-cross-cutting.md)
 Role: Administrator — devadmin
 Route: /admin/jobs
-Do: Run weekly-coordinator-digest now, then read the application log.
+Do: Run weekly-coordinator-digest now, then read the application log and the SMTP sink.
 Expect: "Ran weekly-coordinator-digest: Succeeded at ‹YYYY-MM-DD hh:mm› SAST." above the list, focused, once the run
   has ended (T400, R3-J04); the row's last run is now, and it reads Succeeded. The log holds
   "WeeklyCoordinatorDigestJob: digests sent n; coordinators skipped: …", with at least one counted as "opted out of
-  digest emails". No "Your weekly Wombat digest" mail greets Pieter.
+  digest emails", and ending " Sends failed 0." (T403, T274). No "Weekly digest: Kgosi Kgari Teaching Hospital, …" mail
+  reaches smit@kgk.wombat.local.
 
 Step A.2.6 — devadmin runs the digest again, and Mr Smit gets it (appendix-cross-cutting.md)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run weekly-coordinator-digest now, then read the log.
-Expect: A stub mail "Your weekly Wombat digest" begins "Hi Pieter,". It covers KGK only (T117). With nothing to list
-  it says "No items requiring attention this week." Otherwise it lists:
-  - under "Trainees at risk", any current KGK trainee who has filed nothing in the last 30 days by the real clock
-    (T284): a draft is not a filing, and a registrar admitted less than 30 days ago is not listed (T358, E5); never
-    Dr Molefe or Dr du Plessis, whose programmes have ended, or Dr Ndlovu, who has been erased;
-  - any MSF campaign of his waiting on its review;
-  - any committee review scheduled in the coming week.
+Expect: smit@kgk.wombat.local is emailed "Weekly digest: Kgosi Kgari Teaching Hospital, `D`" (R3-G01), headed "Your
+  week at Kgosi Kgari Teaching Hospital", beginning "Hi Pieter,". It covers KGK only (T117). With nothing to list it
+  says "As read on `D` at hh:mm SAST, nothing needs a Coordinator at Kgosi Kgari Teaching Hospital: no registrar has
+  gone 30 days without filing, no MSF report waits to be released, and no committee review is scheduled from `D` to
+  `D+7`." Otherwise it lists (R3-G02's shape):
+  - under "Nothing filed in 30 days", any current KGK trainee who has filed nothing in the last 30 days by the real
+    clock (T284): a draft is not a filing, and a registrar admitted less than 30 days ago is not listed (T358, E5);
+    never Dr Molefe or Dr du Plessis, whose programmes have ended, or Dr Ndlovu, who has been erased;
+  - under "MSF reports to review and release", any MSF campaign of Mr Smit's waiting on its review;
+  - under "Committee reviews from `D` to `D+7`", any committee review scheduled in the coming week.
+  Its footer reads "You get this digest on Mondays at 10:00 SAST because you are a Coordinator at Kgosi Kgari Teaching
+  Hospital." and the opt-out sentence linking My data rights.
 
 Step A.2.8 — devadmin runs the two reminders against aged work (appendix-cross-cutting.md)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Age the draft by 15 days and the request by 6 (see the Note). Then run activity-draft-nudge and
   assessor-pending-nudge now, and read the log.
-Expect: The log holds a stub mail "You have draft activities waiting" beginning "Hi Nomsa,", listing "Mini-CEX
-  (Paediatrics) — draft for 15 days". It also holds "Activities awaiting your assessment", beginning "Hi Fatima,",
-  which lists "Mini-CEX (Paediatrics) from Nomsa Mahlangu — waiting 6 days". Each job logs one line counting whom it
-  reminded and whom it skipped, and why (T151, T240).
+Expect: mahlangu@kgk.wombat.local is emailed "1 draft waits for you to submit or cancel it" (R3-N04), headed "Drafts
+  waiting for you", beginning "Hi Nomsa,": "This draft has not changed for 14 days or more:", the item "Mini-CEX
+  (Paediatrics) · ‹EPA› · `D−3`" linked to the draft, "draft for 15 days", then "Submit it, or cancel it if you no
+  longer need it." and Open My activities (K11: cancel, never discard). khumalo@kgk.wombat.local is emailed "1 request
+  waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu" (R3-N01), beginning "Hi Fatima,": "This request names
+  you and has waited more than 5 days:", the item "Mini-CEX (Paediatrics) · ‹EPA› · `D−2`" linked to it, "from Nomsa
+  Mahlangu, waiting 6 days", and Open your Activity inbox. Each carries the opt-out sentence linking My data rights. ‹EPA› is the code of Step A.2.7's chosen EPA, which
+  neither step fixes; the subjects name none. Each job logs one line counting whom it reminded and whom it skipped, and why (T151, T240), ending " Sends failed
+  0." (T274).
 
 Step A.2.9 — devadmin runs the other five jobs (appendix-cross-cutting.md)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run each of the remaining jobs now, one at a time, and read each one's log line.
 Expect: Each run reads Succeeded, and each job logs one line:
-  - entrustment-decision-expiry: how many decisions it expired and how many expiring within 30 days it reminded. A
-    reminder mail is "Entrustment decision expiring soon: PAED-0nn", sent at most once a day per decision.
+  - entrustment-decision-expiry: how many decisions it expired and how many expiring within 30 days it reminded, then
+    " Trainees skipped n. Sends failed n." (T403, T274). A notice is "Your PAED-0nn STAR expires on ‹day›" (R3-S03,
+    S04): one notice per run, the highest stage passed and not yet sent, at 30 days and at 7 days before; and once,
+    when it expires, "Your PAED-0nn STAR has expired" (R3-S05). None goes to a locked account (T403, Q20, Q10;
+    T389).
   - msf-campaign-auto-close: "no expired campaigns found.", since Act 3's campaign was closed and released.
   - msf-invitation-expiry-reminder: "no respondent is due a reminder."
   - audit-log-retention: "complete. Total archived: 0.", since nothing is two years old.

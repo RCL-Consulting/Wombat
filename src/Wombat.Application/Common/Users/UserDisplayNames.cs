@@ -54,5 +54,12 @@ public sealed class UserDisplayNames
     /// "First Last" for this user, or their id when there is no user by that id or the user has no name.
     /// </summary>
     public string NameOf(string userId)
-        => _names.TryGetValue(userId, out var name) && !string.IsNullOrWhiteSpace(name) ? name : userId;
+        => NameOrNull(userId) ?? userId;
+
+    /// <summary>
+    /// "First Last" for this user, or null when there is no user by that id or the user has no name: for words that put a
+    /// fallback of their own in its place, never an id (a mail's sender, T403).
+    /// </summary>
+    public string? NameOrNull(string userId)
+        => _names.TryGetValue(userId, out var name) && !string.IsNullOrWhiteSpace(name) ? name : null;
 }

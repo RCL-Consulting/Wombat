@@ -122,6 +122,45 @@ public sealed class MsfLinkDeliveryTests
     }
 
     /// <summary>
+    /// T403 (K15, T7, R3-M03): the resend's mail is a new link to the same request, from the campaign's creator with their
+    /// institution, never from whoever pressed Resend (here an Administrator); its key names the new link.
+    /// </summary>
+    [Fact]
+    public async Task TheResendsMail_IsANewLink_FromTheCampaignsCreator()
+    {
+        var campaignId = await SeedDraftAsync();
+        await using (var db = CreateDb())
+        {
+            db.Institutions.Add(new Wombat.Domain.Institutions.Institution
+            {
+                Id = 1, Name = "Kgosi Kgari Teaching Hospital", ShortCode = "KGK", IsActive = true, CreatedOn = DateTime.UtcNow
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var opening = new EmailQueue();
+        await OpenAsync(campaignId, opening);
+        await DrainAsync(opening, new ScriptedSmtp(refuses: message => message.To == "nurse-2@example.test"));
+        var sender = new CapturingSender();
+        var users = new FakeUserDirectory((TraineeId, "Thandi Nkosi")).With(new UserIdentityDetails(
+            "coordinator-user", "smit@kgk.wombat.local", "Pieter", "Smit", 1, [], [], ["Coordinator"]));
+
+        (await ResendAsync(campaignId, sender, users: users)).Should().Be(1);
+
+        var message = sender.Sent.Should().ContainSingle().Which;
+        message.Subject.Should().StartWith("New feedback link: Thandi Nkosi (Annual MSF), due by ");
+        message.TextBody.Should().Contain(
+                "Pieter Smit at Kgosi Kgari Teaching Hospital asks for your multi-source feedback on Thandi Nkosi, a trainee you have worked with.")
+            .And.Contain("This is a new link to the same request. Use this one: an earlier link may no longer work.")
+            .And.Contain("Questions about this request: ask Pieter Smit at Kgosi Kgari Teaching Hospital.");
+        MailAssert.Preheader(message.HtmlBody).Should().StartWith("A new link for your feedback on Thandi Nkosi. The last day is ");
+        var stored = (await ReadAsync(campaignId)).Of("nurse-2@example.test");
+        MsfInvitation.TryReadDeliveryKey(message.DeliveryKey, out var keyed, out var selector).Should().BeTrue();
+        keyed.Should().Be(stored.Id);
+        selector.Should().Be(stored.TokenSelector, "the key names the link the resend stored (T251)");
+    }
+
+    /// <summary>
     /// A host that crashed reports nothing, so its links would read as being sent for ever. Past the deadline they count
     /// as not delivered; the link replaced may have arrived after all, so it is kept as the previous link and still works.
     /// </summary>

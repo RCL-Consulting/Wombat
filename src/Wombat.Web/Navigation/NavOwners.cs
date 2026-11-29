@@ -173,9 +173,15 @@ public static class NavOwners
         [typeof(AuditDetail)] = [new([WombatRoles.Administrator, WombatRoles.InstitutionalAdmin], NavItems.AuditLog)],
         [typeof(ScheduledJobRunsList)] = [new([WombatRoles.Administrator], NavItems.ScheduledJobs)],
 
-        // Her own committee review (T366, flow 09, F8): Home › My committee reviews › the review. Only the Trainee: the page
-        // admits an Administrator too, as the list does, but reads them nothing that is not their own.
-        [typeof(MyReview)] = [new([WombatRoles.Trainee], NavItems.MyCommitteeReviews)],
+        // Her own committee review (T366, flow 09, F8): Home › My committee reviews › the review. Since T403 (flow 19, Q18)
+        // the page and its list admit a former trainee too (TraineeOrFormerTrainee), and since B1 a former trainee's menu
+        // offers My committee reviews beside My progress, so the review is under it for them as for a Trainee. Whoever's
+        // menu does not offer it (a Trainee acting as another role) has the list and the review under My progress, a
+        // personal link, as My activities is (T379): Lit takes the first owner the menu offers. The Administrator, admitted
+        // until T403, is no longer.
+        [typeof(MyReview)] =
+            [new(UnderAPersonalLink, NavItems.MyCommitteeReviews), new(UnderAPersonalLink, NavItems.MyProgress)],
+        [typeof(MyReviews)] = [new(UnderAPersonalLink, NavItems.MyProgress)],
 
         // Her own released MSF report (T369, flow 10, S6): Home › MSF reports › the report. Only the Trainee: the page
         // admits a Coordinator and an Administrator too (T269), as the list does, but reads them nothing not their own.
@@ -248,7 +254,7 @@ public static class NavOwners
             return (own, NavCurrent.Page);
         }
 
-        return OwnerFor(page, role) is { } owner && menu.Offers(owner) ? (owner, NavCurrent.Owner) : (null, NavCurrent.None);
+        return Matching(page, role).FirstOrDefault(menu.Offers) is { } owner ? (owner, NavCurrent.Owner) : (null, NavCurrent.None);
     }
 
     /// <summary>The item <paramref name="page" /> is under for <paramref name="role" /> in the table, or null.</summary>
@@ -259,11 +265,19 @@ public static class NavOwners
     /// roles keeps them, whatever item it is under: My authorisations is under My progress for the Trainee alone (T355,
     /// build review R7, G5).
     /// </remarks>
-    public static NavItem? OwnerFor(Type page, string? role)
+    public static NavItem? OwnerFor(Type page, string? role) => Matching(page, role).FirstOrDefault();
+
+    /// <summary>
+    /// The items <paramref name="page" /> is under for <paramref name="role" />, in the table's order: an entry naming no
+    /// role whatever the acting role, and one naming roles for those roles. <see cref="Lit" /> lights the first the menu
+    /// offers (T403, flow 19, B1: a review is under My committee reviews where the menu offers it, else My progress).
+    /// </summary>
+    private static IEnumerable<NavItem> Matching(Type page, string? role)
         => Table.TryGetValue(page, out var owners)
-            ? owners.FirstOrDefault(owner => (owner.Roles.Count == 0 && IsPersonal(owner.Item))
-                || (role is not null && owner.Roles.Contains(role, StringComparer.Ordinal)))?.Item
-            : null;
+            ? owners.Where(owner => owner.Roles.Count == 0
+                    || (role is not null && owner.Roles.Contains(role, StringComparer.Ordinal)))
+                .Select(owner => owner.Item)
+            : [];
 
     /// <summary>Whether <paramref name="item" /> is a personal link, the person's rather than the role's (D8).</summary>
     public static bool IsPersonal(NavItem item) => item == NavItems.MyProgress || item == NavItems.MyDataRights;

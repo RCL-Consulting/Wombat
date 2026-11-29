@@ -41,5 +41,7 @@
     <Compile Include="../Shared/FakeUserDirectory.cs" Link="TestSupport/FakeUserDirectory.cs" />
     <!-- T367: the one-off notice sender, with a capturing mail sender. -->
     <Compile Include="../Shared/TestNotices.cs" Link="TestSupport/TestNotices.cs" />
+    <!-- T403: what every mail's test asserts of the shell (flow 19). -->
+    <Compile Include="../Shared/MailAssert.cs" Link="TestSupport/MailAssert.cs" />
   </ItemGroup>
 </Project>

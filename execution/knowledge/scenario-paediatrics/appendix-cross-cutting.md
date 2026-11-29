@@ -137,9 +137,10 @@ Expect: The queue holds only KGK's requests (T112): the subtitle "Requests from 
     a new Decision section and takes the focus, its first sentence bold (R3-D03). The request reads Completed at once,
     because an export is built when it is downloaded. Decision reads Approved; Decided by "Pieter Smit" over the
     decider's id (43ad0cb7-5ce6-46d7-8595-7117d130c7dc); Decided on and Completed on in SAST; the note. Decide is gone.
-  - A stub mail is logged after the approval (T319, Q5): subject "Your data rights request has been decided", "Your
-    Export request was approved on `D`." and "Read the answer, and download your data, on My data rights.", with the
-    link to My data rights. It names neither the note nor the decider.
+  - **The mail** (R3-R01), after the approval (T319, Q5): dlamini@kgk.wombat.local is emailed "Your Export request was
+    approved", headed the same: "Your Export request was approved on `D`." and "Read the answer, and download your
+    data, on My data rights.", with Open My data rights (`/account/data-rights`). It names neither the note nor the
+    decider (T403, T18).
 Note: A Coordinator decides only their own institution's requests (T112), and never their own (F9, Q21).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Smit: Data rights requests from the menu, lit, tab "Data
   rights requests · Wombat"; subtitle "Requests from people at Kgosi Kgari Teaching Hospital about their personal
@@ -201,8 +202,8 @@ Gap: none
 Role: Former trainee (no role; a trainee record) — Dr Pieter du Plessis
 Route: /account/data-rights
 Do: Submit an Access request with the reason "Everything held about me." Then withdraw it from "Your requests".
-Expect: Dr du Plessis signs in to Home with no role: the menu reads Home, My progress, Export portfolio and My data
-  rights, and Home is the former trainee's card as at Step 5.28, "Your programme ended on `D−2`." with the record's four
+Expect: Dr du Plessis signs in to Home with no role: the menu reads Home, My progress, My committee reviews, Export
+  portfolio and My data rights (T403, B1), and Home is the former trainee's card as at Step 5.28, "Your programme ended on `D−2`." with the record's four
   rows, STARs plain text (T379, R3-H02). Submitted: "Request submitted. You will be notified when it is reviewed." heads
   Your requests and takes the focus; the row reads its time in SAST, Access, Submitted, "Waiting for a decision.", with
   Withdraw named "Withdraw the Access request made ‹its time›" (T387, R3-M05). Withdraw acts at once, with no dialog
@@ -250,8 +251,9 @@ Expect: "Requests (3)" takes the focus, with no Clear filters (no filter is appl
     emailed, and reads your note on My data rights." heads a new Decision section and takes the focus (R3-D05); the
     badge Rejected (red); Decision reads Rejected, Decided by Pieter Smit over the decider's id, Decided on in SAST, and
     the note. No Correction section and no Decide.
-  - A stub mail is logged after the rejection: "Your data rights request has been decided", "Your Rectification request
-    was rejected on `D`." and "Read the answer on My data rights.", with the link; no note.
+  - **The mail** (R3-R02), after the rejection: mahlangu@kgk.wombat.local is emailed "Your Rectification request was
+    rejected": "Your Rectification request was rejected on `D`." and "Read the answer on My data rights.", with Open My
+    data rights; no note, no decider.
 Note: A.1.8a carries an approved rectification through, which no page could before T387 (T112 § Still open).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Smit, both filters at All, Show: "Requests (3)" took the
   focus; no Clear filters; newest first, each name over its address: Nomsa Mahlangu, Rectification, Submitted
@@ -288,9 +290,9 @@ Expect: The misspelling is saved: "Name saved." takes the focus and the top bar 
     their Review names (N4).
   - The request's h1 and tab read "Rectification request from Nomsa Mahlngu". Approved: "Request approved. Nomsa
     Mahlngu is emailed. Record each correction below, then complete the request." heads Decision and takes the focus;
-    the badge Approved (amber); Decision names Pieter Smit (R3-C01). A stub mail: "Your data rights request has been
-    decided", "Your Rectification request was approved on `D`." and "It is being corrected. You will be emailed again
-    when it is complete; read the answer on My data rights."
+    the badge Approved (amber); Decision names Pieter Smit (R3-C01). mahlangu@kgk.wombat.local is emailed "Your
+    Rectification request was approved" (R3-R03): "Your Rectification request was approved on `D`." and "It is being
+    corrected. You will be emailed again when it is complete; read the answer on My data rights."
   - The Correction section (R3-C02): "Record each change as it is made on the page that holds the data." and "No
     correction is recorded yet." Record (required) offers four described radios: Account › First name and Account ›
     Last name, each "Changed by Nomsa Mahlngu on My account. No staff page changes a name."; Trainee profile ›
@@ -309,8 +311,9 @@ Expect: The misspelling is saved: "Name saved." takes the focus and the top bar 
     form is cleared (R3-C05).
   - Completed: "Request completed. Nomsa Mahlangu is emailed, and reads it as Completed on My data rights." heads
     Correction and takes the focus; the badge Completed (green); Decision adds Completed on in SAST; the form and
-    Complete request are gone, the table stays (R3-C06). A stub mail: "Your data rights request is complete", "Your
-    Rectification request was completed on `D`." and "Read what was corrected on My data rights."
+    Complete request are gone, the table stays (R3-C06). mahlangu@kgk.wombat.local is emailed "Your Rectification
+    request is complete" (R3-R04): "Your Rectification request was completed on `D`." and "Read what was corrected on My
+    data rights."
   - Dr Mahlangu's row reads Completed (green), "Completed on `D`. Corrected: Account › Last name." (R3-M09).
 Note: New in T387 (round 3's T1; F2, Q25, Q26). No staff page changes a name: the record says what was corrected and
   by whom, and the correction itself is the person's own save. The ids, the minutes and the request's time are the
@@ -427,20 +430,22 @@ Expect: The Administrator's queue holds every institution's requests: the subtit
   - The page now reads "Erasure request from deleted_user_0ae1d64b", with the standing notice "This person's personal
     data was erased on `D`, at this request. The request is kept as the record of it, under the pseudonym."; Requester
     deleted_user_0ae1d64b over "Erased `D`", no Email; the badge Completed; the Reason "Erased with the person's data on
-    `D`." in place of the one he typed (review S1, the operator's decision of 2026-10-30), the decision note kept; Decided
+    `D`." in place of the one Dr Ndlovu typed (review S1, the operator's decision of 2026-10-30), the decision note kept; Decided
     by Demo Administrator over the decider's id; Decided on and Completed on in SAST (F3, Q11).
-  - One stub mail is logged after the approval, the erasure's confirmation with no link: "Your personal data has been
-    erased from Wombat", "Your Erasure request was approved on `D`, and your personal data has been erased from
+  - **The mail** (R3-R05), after the approval, the erasure's confirmation with no link, to the address the account held
+    before the erasure, ndlovu@kgk.wombat.local: "Your personal data has been erased from Wombat", headed "Your personal
+    data has been erased": "Your Erasure request was approved on `D`, and your personal data has been erased from
     Wombat." and "Your account is closed, and you can no longer sign in. Your training records are kept under a name
-    that identifies nobody." (F4).
+    that identifies nobody.", then "You got this email because your Erasure request was carried out. Wombat sends
+    nothing more about this account." (F4; T403, K16).
   - The queue's row reads deleted_user_0ae1d64b over "Erased `D`", Completed, with Review named "Review the Erasure
     request from deleted_user_0ae1d64b, ‹its time›" (N5, R3-Q07). The filter is not kept across pages, so all five rows
     show.
 Note: Without `Wombat__PseudonymSalt` the dialog's confirm is refused: "Nothing has been erased. Erasure is not set up
   on this server. The request is still Submitted. Ask whoever runs the server to set it up, then approve again." (N1,
-  R3-D10), ready to approve again (T084). The mail log carries a stub mail's subject and text, never its address (A.2.4's Note, T282), so this step cannot
-  show that the confirmation went to the address the account held before the erasure (F4);
-  `ApproveDataRightsRequestHandlerTests` and `ErasureEndsOpenRecordsPostgresTests` hold it. Nothing for the replay to do.
+  R3-D10), ready to approve again (T084). The SMTP sink shows the confirmation's address, so this step shows that it
+  went to the address the account held before the erasure (F4); with the log sender, which never names an address
+  (T282), `ApproveDataRightsRequestHandlerTests` and `ErasureEndsOpenRecordsPostgresTests` hold it.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): devadmin: subtitle "Requests from people at every institution
   about their personal data: decide each, and carry an approved correction through."; columns Submitted, Requester,
   Institution, Type, Status, Request id, Actions; "Requests (5)", all KGK's, Ndlovu's first. Erasure, Show: "Requests
@@ -588,7 +593,12 @@ Gap: none
 Role: Coordinator — Mr Pieter Smit
 Route: /account/data-rights
 Do: Open My data rights from the menu. Under Reminder emails, tick "Stop the regular reminder emails" and press Save.
-Expect: The box is clear as the page opens. Saved: "Reminder emails stopped." heads Reminder emails and takes the focus,
+Expect: The box is clear as the page opens. Its help names only mail that is sent (T403, P1; T320 item 4): "Stops
+  three regular reminders: the weekly coordinator digest, the reminder of drafts left untouched for 14 days, and the
+  reminder of requests that have waited more than 5 days for you to assess. Email about one particular thing is still
+  sent: an invitation, an admission, a request that names you, a move on an activity of yours, a coordinator's
+  reminder, a committee's ratification or an appeal, a STAR revoked, about to expire or expired, a feedback request or report, a
+  data rights decision, and the end of your programme." Saved: "Reminder emails stopped." heads Reminder emails and takes the focus,
   and the box stays ticked (T387, Q24; R3-M11). Saving it again unchanged would say "Nothing changed: reminder emails
   are still stopped." (N3).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Smit, My data rights from the menu: "Stop the regular reminder
@@ -600,13 +610,14 @@ Gap: none
 ### Step A.2.4 — devadmin runs the weekly digest, and Mr Smit is skipped
 Role: Administrator — devadmin
 Route: /admin/jobs
-Do: Run weekly-coordinator-digest now, then read the application log.
+Do: Run weekly-coordinator-digest now, then read the application log and the SMTP sink.
 Expect: "Ran weekly-coordinator-digest: Succeeded at ‹YYYY-MM-DD hh:mm› SAST." above the list, focused, once the run
   has ended (T400, R3-J04); the row's last run is now, and it reads Succeeded. The log holds
   "WeeklyCoordinatorDigestJob: digests sent n; coordinators skipped: …", with at least one counted as "opted out of
-  digest emails". No "Your weekly Wombat digest" mail greets Pieter.
-Note: Each mail is logged as "Stub email <reference> … not sent", with its subject and text and no address (T282). The
-  Demo Institution's dev coordinator may be sent a digest; ignore it.
+  digest emails", and ending " Sends failed 0." (T403, T274). No "Weekly digest: Kgosi Kgari Teaching Hospital, …" mail
+  reaches smit@kgk.wombat.local.
+Note: Each mail is read in the SMTP sink by its address (README § Mail); the log names none (T282). The Demo
+  Institution's dev coordinator may be sent a digest; ignore it.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Run now on weekly-coordinator-digest: "Ran
   weekly-coordinator-digest: Succeeded at 2026-11-12 07:36 SAST." above the list (y177, the table y252), focused, once
   the run ended; the row's last run 2026-11-12 07:36 SAST, Succeeded. The log: "WeeklyCoordinatorDigestJob: digests
@@ -629,13 +640,18 @@ Gap: none
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run weekly-coordinator-digest now, then read the log.
-Expect: A stub mail "Your weekly Wombat digest" begins "Hi Pieter,". It covers KGK only (T117). With nothing to list
-  it says "No items requiring attention this week." Otherwise it lists:
-  - under "Trainees at risk", any current KGK trainee who has filed nothing in the last 30 days by the real clock
-    (T284): a draft is not a filing, and a registrar admitted less than 30 days ago is not listed (T358, E5); never
-    Dr Molefe or Dr du Plessis, whose programmes have ended, or Dr Ndlovu, who has been erased;
-  - any MSF campaign of his waiting on its review;
-  - any committee review scheduled in the coming week.
+Expect: smit@kgk.wombat.local is emailed "Weekly digest: Kgosi Kgari Teaching Hospital, `D`" (R3-G01), headed "Your
+  week at Kgosi Kgari Teaching Hospital", beginning "Hi Pieter,". It covers KGK only (T117). With nothing to list it
+  says "As read on `D` at hh:mm SAST, nothing needs a Coordinator at Kgosi Kgari Teaching Hospital: no registrar has
+  gone 30 days without filing, no MSF report waits to be released, and no committee review is scheduled from `D` to
+  `D+7`." Otherwise it lists (R3-G02's shape):
+  - under "Nothing filed in 30 days", any current KGK trainee who has filed nothing in the last 30 days by the real
+    clock (T284): a draft is not a filing, and a registrar admitted less than 30 days ago is not listed (T358, E5);
+    never Dr Molefe or Dr du Plessis, whose programmes have ended, or Dr Ndlovu, who has been erased;
+  - under "MSF reports to review and release", any MSF campaign of Mr Smit's waiting on its review;
+  - under "Committee reviews from `D` to `D+7`", any committee review scheduled in the coming week.
+  Its footer reads "You get this digest on Mondays at 10:00 SAST because you are a Coordinator at Kgosi Kgari Teaching
+  Hospital." and the opt-out sentence linking My data rights.
 Note: A second log line accounts for the earlier run's mail. On dev, where no mail worker reports, it counts that mail
   as "not reported before the job ran again" (T283).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): "Ran weekly-coordinator-digest: Succeeded at 2026-11-12 07:37
@@ -656,7 +672,9 @@ Do: File two Mini-CEX (Paediatrics) activities, each with every request field fi
   - The second: the encounter on `D−2`, then Submit to Fatima Khumalo.
 Expect: The first reads "Draft saved. It has not been submitted. It is in nobody's inbox until you submit it." The
   second reads "Submitted. It is now Requested. It is in Fatima Khumalo's Activity inbox." My activities' Needs you
-  lists the first and not the second. No email is sent: Wombat mails nobody when an activity moves (Step 3.3).
+  lists the first and not the second. khumalo@kgk.wombat.local is emailed the second, "Nomsa Mahlangu asks you:
+  Mini-CEX (Paediatrics) · ‹EPA›" (R3-A01's shape), linking it (T320, D58), where ‹EPA› is the code of the EPA chosen,
+  which this step leaves to the replay (no title); the draft mails nobody.
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): Mahlangu: Log an activity, Mini-CEX (Paediatrics)
   (/activities/new?type=mini_cex_cpsa), its EPA list offering 9 (PAED-001 to 004, 006 to 008, 012, 013). Both with
   PAED-002, Khumalo, every request field filled; the button "Submit to Fatima Khumalo". Activity 26 (encounter
@@ -672,10 +690,15 @@ Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Age the draft by 15 days and the request by 6 (see the Note). Then run activity-draft-nudge and
   assessor-pending-nudge now, and read the log.
-Expect: The log holds a stub mail "You have draft activities waiting" beginning "Hi Nomsa,", listing "Mini-CEX
-  (Paediatrics) — draft for 15 days". It also holds "Activities awaiting your assessment", beginning "Hi Fatima,",
-  which lists "Mini-CEX (Paediatrics) from Nomsa Mahlangu — waiting 6 days". Each job logs one line counting whom it
-  reminded and whom it skipped, and why (T151, T240).
+Expect: mahlangu@kgk.wombat.local is emailed "1 draft waits for you to submit or cancel it" (R3-N04), headed "Drafts
+  waiting for you", beginning "Hi Nomsa,": "This draft has not changed for 14 days or more:", the item "Mini-CEX
+  (Paediatrics) · ‹EPA› · `D−3`" linked to the draft, "draft for 15 days", then "Submit it, or cancel it if you no
+  longer need it." and Open My activities (K11: cancel, never discard). khumalo@kgk.wombat.local is emailed "1 request
+  waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu" (R3-N01), beginning "Hi Fatima,": "This request names
+  you and has waited more than 5 days:", the item "Mini-CEX (Paediatrics) · ‹EPA› · `D−2`" linked to it, "from Nomsa
+  Mahlangu, waiting 6 days", and Open your Activity inbox. Each carries the opt-out sentence linking My data rights. ‹EPA› is the code of Step A.2.7's chosen EPA, which
+  neither step fixes; the subjects name none. Each job logs one line counting whom it reminded and whom it skipped, and why (T151, T240), ending " Sends failed
+  0." (T274).
 Note: This is a stand-in for elapsed time, since both jobs read the real clock. Run
   `UPDATE "Activities" SET "UpdatedOn" = "UpdatedOn" - interval '15 days' WHERE "Id" = <the draft>;` and the same with
   `interval '6 days'` for the request. Both ids are in the activities' addresses.
@@ -695,8 +718,11 @@ Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run each of the remaining jobs now, one at a time, and read each one's log line.
 Expect: Each run reads Succeeded, and each job logs one line:
-  - entrustment-decision-expiry: how many decisions it expired and how many expiring within 30 days it reminded. A
-    reminder mail is "Entrustment decision expiring soon: PAED-0nn", sent at most once a day per decision.
+  - entrustment-decision-expiry: how many decisions it expired and how many expiring within 30 days it reminded, then
+    " Trainees skipped n. Sends failed n." (T403, T274). A notice is "Your PAED-0nn STAR expires on ‹day›" (R3-S03,
+    S04): one notice per run, the highest stage passed and not yet sent, at 30 days and at 7 days before; and once,
+    when it expires, "Your PAED-0nn STAR has expired" (R3-S05). None goes to a locked account (T403, Q20, Q10;
+    T389).
   - msf-campaign-auto-close: "no expired campaigns found.", since Act 3's campaign was closed and released.
   - msf-invitation-expiry-reminder: "no respondent is due a reminder."
   - audit-log-retention: "complete. Total archived: 0.", since nothing is two years old.
@@ -952,7 +978,7 @@ Do: Sign in with the password Prof Mbatha set. Then change it, from My account (
 Expect: He lands on Home, with the former trainee's card "Your training record" as at Step 5.28 (T290: he holds no
   role; T379, R3-H02): "Your programme ended on `D−2`.", My progress, STARs as plain text with "No STAR was issued to
   you, so there is no certificate to download.", My activities and Export portfolio; his menu reads Home, My progress,
-  Export portfolio and My data rights. The change lands on My account with "Password updated."
+  My committee reviews, Export portfolio and My data rights (T403, B1). The change lands on My account with "Password updated."
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): With the password Prof Mbatha set he lands on /, no role: the
   menu reads Home, My progress, Export portfolio, My data rights. Home's one card "Your training record": "Your
   programme ended on 2026-11-10." (D-2), "Your record is kept, read-only: ...", My progress, STARs as plain text ("No
@@ -1524,6 +1550,8 @@ Expect: Focus follows the page's order. On the picker, Tab reaches Mini-CEX (Pae
     encounter: it will be recorded as late."
   - Submitted, it reads "Submitted. It is now Requested. It is in Mohammed Patel's Activity inbox.", and its history
     records the filing as 20 days after the encounter.
+  - patel@kgk.wombat.local is emailed the request, "Anele Dlamini asks you: Mini-CEX (Paediatrics) · PAED-002"
+    (R3-A01's shape), Date observed `D−20`, linking the activity (T320, D58).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): At 1280 px, keyboard only (07:50 SAST). Log an activity from
   the menu by Tab and Enter: the picker, the focus on the h1 "Log an activity" with no ring; Tab walks the "Rated by
   an assessor" links to Mini-CEX (Paediatrics), each with the 2px rgb(45,108,223) ring; Enter opened
@@ -1548,13 +1576,14 @@ Do: At 390 px, open Dr Dlamini's Mini-CEX from Activity inbox. Rate the supervis
   feedback fields, and complete it.
 Expect: Home's "Waiting for you" is badged "2 waiting, 1 overdue". The inbox's rows stack, nothing scrolling sideways:
   the review first, then "Mini-CEX (Paediatrics) · PAED-002 · `D−20`", from Anele Dlamini, each row its own link named
-  for it, with no Open button (T350). On the activity, her request is read-only to him and folded: "Request", "Filled in
+  for it, with no Open button (T350). On the activity, Dr Dlamini's request is read-only to Dr Patel and folded: "Request", "Filled in
   by Anele Dlamini, `D`" and Show, reading Hide while open. Entrustment comes first, the rung picker's six radios
   abreast, then the three feedback fields, all fitting the width. Complete, Discard changes and Decline stack, each 44
   px tall, reachable without scrolling sideways, and About sits under them. The history folds into "All N moves", the
   same moves as stacked blocks (A7). Once completed, the result reads "Completed. 1 more waits for you.", with the
   review's row, Open the next and Back to Activity inbox; the completed page folds nothing, and it is read-only to both
-  of them. Nobody is emailed (Step 3.3).
+  of them. dlamini@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-002 moved to Completed" (R3-A02's
+  shape), "Mohammed Patel chose Complete on …", linking the activity (T320, D58).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): At 390 px. The bar: Wombat, "Acting as Assessor", Menu; the
   menu opens Home, Activity inbox, My data rights (44 px), "Mohammed Patel" and Sign out at its foot; Close folds it,
   and following a link folds it. Home: "Waiting for you" "2 waiting, 1 overdue". The inbox: 390 in 390; rows stack as
@@ -1607,7 +1636,8 @@ Route: / → /portfolio/progress
 Do: At 390 px, sign in, read Home, and open My progress from the menu.
 Expect: Home's card says that she completed her programme on `D` and links the record's four pages, as at Step 5.21
   (T252, T379), fitting the width. The phone bar shows no "Acting as", since she holds no role, and the menu holds
-  Home, My progress, Export portfolio and My data rights, then her name and Sign out at its foot (R3-H08). My progress
+  Home, My progress, My committee reviews, Export portfolio and My data rights (T403, B1), then her name and Sign out at
+  its foot (R3-H08). My progress
   shows her read-only record of past periods (T252), its cards fitting the width; her charts are on each EPA's page,
   not on My progress (T355).
 Actual (2026-11-12, T400 replay, wombat_scenario_t400): At 390 px, as Dr Molefe (completed 2026-11-12). The bar:
@@ -2018,9 +2048,13 @@ The appendix changed shared state as follows:
 Everything else is as the appendix found it: every job enabled, Dr Patel active, Mr Smit sent the reminder emails again,
 KGK active, and no SSO mapping. Replace `<appendix start>` with the time noted before A.1.1.
 
-The log holds 11 stub emails since the app's restart in Act 6: the three digests, the three nudges, and the five
-data-rights notices, one each at A.1.3 (approved), A.1.8 (rejected) and A.1.12 (erased), and two at A.1.8a (approved,
-completed). None is sent at a submission, a withdrawal, a download or a reminder save.
+The SMTP sink holds, since the app's restart in Act 6, the three digests, the three nudges, and the five data-rights
+notices, one each at A.1.3 (approved), A.1.8 (rejected) and A.1.12 (erased), and two at A.1.8a (approved, completed).
+
+It also holds the move mails (T320, D58): Step 6.16's request and 6.18's completion, A.2.7's request, A.7.1's request
+and A.7.2's completion.
+
+None is sent at a data-rights submission, a withdrawal, a download, a reminder save or a saved draft.
 
 ```sql
 -- The five KGK requests. Type: 0 Access, 1 Rectification, 2 Export, 4 Erasure.

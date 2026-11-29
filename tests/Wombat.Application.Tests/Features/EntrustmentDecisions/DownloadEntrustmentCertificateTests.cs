@@ -250,7 +250,7 @@ public sealed class DownloadEntrustmentCertificateTests
             new RecordCommitteeDecisionCommand(review.Id, CommitteeDecisionCategory.SatisfactoryProgress, "Satisfactory.", null, null, ["chair-1", "member-1"],
                 CreatePrincipal("chair-1", [WombatRoles.CommitteeMember])),
             CancellationToken.None);
-        var ratifyHandler = new RatifyCommitteeDecisionCommandHandler(dbContext, FakeUserDirectory.PanelMembersOf(dbContext));
+        var ratifyHandler = new RatifyCommitteeDecisionCommandHandler(dbContext, FakeUserDirectory.PanelMembersOf(dbContext), TestNotices.None(FakeUserDirectory.PanelMembersOf(dbContext)));
         await ratifyHandler.Handle(new RatifyCommitteeDecisionCommand(review.Id, CreatePrincipal("chair-1", [WombatRoles.CommitteeMember])), CancellationToken.None);
 
         return await dbContext.Set<EntrustmentDecision>()

@@ -18,8 +18,9 @@ namespace Wombat.Web.Components.Shared.Programme;
 /// this request names". The reader is addressed as "you", as every Wombat page does.
 /// </para>
 /// <para>
-/// The mail's own words come from the mail (<see cref="AssessorPendingNudgeEmail" />): its subject and its days phrase
-/// ("waiting less than a day", "waiting 1 day", "waiting 8 days"), so the dialog says exactly what the assessor will read.
+/// The mail's own words come from the mail (<see cref="AssessorPendingNudgeEmail" />): its subject, quoted with the
+/// sender's name (T403, K9), and its days phrase ("waiting less than a day", "waiting 1 day", "waiting 8 days"), so the
+/// dialog says exactly what the assessor will read.
 /// Dates are ISO and times South African with the zone (<see cref="ActivityMoments.When" />).
 /// </para>
 /// </remarks>
@@ -63,14 +64,30 @@ public static class ReminderWords
     }
 
     /// <summary>
-    /// What the mail is: "Thandi Zulu gets one email, "Activities awaiting your assessment", listing this request:
-    /// Mini-CEX (Paediatrics) from Nomsa Mahlangu — waiting 8 days."
+    /// What the mail is (T403, K9, Steps 3.31): "Thandi Zulu gets one email, “Pieter Smit sent you a reminder: Mini-CEX
+    /// (Paediatrics) from Nomsa Mahlangu”, about this request: Mini-CEX (Paediatrics) · PAED-004 · 2026-10-01, waiting 8
+    /// days." The subject is the mail's own (<see cref="AssessorPendingNudgeEmail.ReminderSubject" />), in the boards'
+    /// curly quotes; <paramref name="senderName" /> is the page query's <c>WaitingForAssessorsDto.SenderName</c>, read
+    /// by the rule the mail's is (<c>ReminderSenderName</c>), and the item is named as the mail names it
+    /// (<see cref="MailItem" />), not as the page's link does (T403, build review S3).
     /// </summary>
-    public static string DialogMail(ActivitySummaryDto item)
+    public static string DialogMail(ActivitySummaryDto item, string senderName)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return $"{AssessorOf(item)} gets one email, \"{AssessorPendingNudgeEmail.Subject}\", listing this request: " +
-               $"{item.ActivityTypeName} from {item.SubjectName} — {AssessorPendingNudgeEmail.WaitingPhrase(item.WaitedDays ?? 0)}.";
+        var subject = AssessorPendingNudgeEmail.ReminderSubject(senderName, item.ActivityTypeName, item.SubjectName ?? string.Empty);
+        return $"{AssessorOf(item)} gets one email, “{subject}”, about this request: " +
+               $"{MailItem(item)}, {AssessorPendingNudgeEmail.WaitingPhrase(item.WaitedDays ?? 0)}.";
+    }
+
+    /// <summary>
+    /// The request as the mail names it (<see cref="AssessorPendingNudgeEmail.ItemName" />, M2's rule): its type, then
+    /// its EPA's code only when it has one, then its date only when declared. The page's display name says "no EPA yet"
+    /// and "no date", and adds a nominee on a collision, which the mail does not.
+    /// </summary>
+    public static string MailItem(ActivitySummaryDto item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return AssessorPendingNudgeEmail.ItemName(item.ActivityTypeName, item.EpaCode, item.ObservedOnDeclared ? item.ObservedOn : null);
     }
 
     /// <summary>
@@ -85,7 +102,8 @@ public static class ReminderWords
     }
 
     /// <summary>The dialog's body: what the mail is, then what it does not do (w2).</summary>
-    public static string DialogBody(ActivitySummaryDto item) => $"{DialogMail(item)} {DialogMovesNothing(item)}";
+    public static string DialogBody(ActivitySummaryDto item, string senderName)
+        => $"{DialogMail(item, senderName)} {DialogMovesNothing(item)}";
 
     /// <summary>Whether the answer is a refusal: anything but sent.</summary>
     public static bool IsRefusal(SendActivityReminderResult result)
@@ -110,7 +128,7 @@ public static class ReminderWords
         return result.Outcome switch
         {
             ReminderOutcome.Sent =>
-                $"It lists {result.ActivityName}, from {result.SubjectName}, {AssessorPendingNudgeEmail.WaitingPhrase(result.WaitedDays ?? 0)}. " +
+                $"It named {result.ItemName ?? result.ActivityName}, from {result.SubjectName}, {AssessorPendingNudgeEmail.WaitingPhrase(result.WaitedDays ?? 0)}. " +
                 $"The request is still {result.CurrentStateLabel}; its wait is unchanged.",
             ReminderOutcome.RemindedToday =>
                 $"{result.Reminder?.SentByName ?? "Someone"} reminded {result.AssessorName} today already.",
@@ -128,7 +146,7 @@ public static class ReminderWords
     }
 
     /// <summary>
-    /// The whole result, as one sentence run: "Reminder sent to Thandi Zulu. It lists Mini-CEX (Paediatrics) · PAED-004 ·
+    /// The whole result, as one sentence run: "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 ·
     /// 2026-10-01, from Nomsa Mahlangu, waiting 8 days. The request is still Requested; its wait is unchanged.", or "Not
     /// sent. " and the reason.
     /// </summary>

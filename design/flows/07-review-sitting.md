@@ -792,7 +792,7 @@ Expect:
   - **The dialog** is titled "Ratify and issue 3 STARs to Lerato Molefe?". It lists "PAED-001 at 5, issued `D`",
     "PAED-010 at 4, issued `D`, expires `D+20`" and "PAED-012 at 5, issued `D`", then "PAED-002 and 11 others were not
     decided at this sitting." (E1) and "Ratifying cannot be undone: nothing on this review can change afterwards." It
-    says nothing about mail (T320). The focus is on "Not yet"; the confirm is "Ratify and issue 3 STARs".
+    says nothing about mail (whether it should is flow 07's, unchanged by T403). The focus is on "Not yet"; the confirm is "Ratify and issue 3 STARs".
   - **Ratified:** "Decision ratified." under the bar, with the focus there. The bar reads Ratified and "Satisfactory
     Progress · 3 STARs issued", and Ratify… is gone.
   - **Agenda:** "Nothing is pending: ratifying the review issued what was staged as STARs, and the agenda names each
@@ -804,8 +804,15 @@ Expect:
     target of `5`, and PAED-010 at `4` is below it. The exit rule reads "2 of 15 EPAs at their exit level by STAR
     decision".
   - **What ratifying locks:** nothing on the review can now be staged, removed or recorded.
+  - **The mail** (R3-C01), once the ratification is saved: molefe@kgk.wombat.local is emailed "Your annual progression
+    review is ratified: 3 STARs issued", headed "Your review is ratified": "Thandi Zulu, the chair, ratified your 2026
+    S2 annual progression review on `D`. Its outcome is Satisfactory Progress, and it issued 3 STARs:", then
+    "PAED-001 — Providing paediatric emergency care to children: level 5", "PAED-010 — Leading and operating within a
+    clinical team: level 4, expires `D+20`" and "PAED-012 — Communicating with and counselling patients, caregivers and
+    healthcare teams: level 5", in EPA-code order; "Read the decision on your review’s page. Each STAR is on My
+    authorisations."; Read your review, linking `/committee/my-reviews/1`. It holds no rationale (T101, D58).
 
-Step 4.28 — Dr Zulu stages two decisions for Dr Dlamini (act-4-annual-review.md:777)
+Step 4.28 — Dr Zulu stages two decisions for Dr Dlamini (act-4-annual-review.md:786)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: Open Dr Dlamini's review and start it through its dialog. Stage, each on two finished PAED-001 lines (Dr Naidoo's
@@ -824,7 +831,7 @@ Expect:
   - **Record decision…** is held back only by the quorum: it becomes available once a second member is ticked (Step
     4.29).
 
-Step 4.29 — Dr Zulu records and ratifies Dr Dlamini's decision (act-4-annual-review.md:806)
+Step 4.29 — Dr Zulu records and ratifies Dr Dlamini's decision (act-4-annual-review.md:815)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Choose Satisfactory Progress with a rationale, write "Not at a decision point this year." in About the EPAs not
@@ -841,8 +848,10 @@ Expect:
     sitting" with "Not at a decision point this year."
   - **Standing:** "1 at or above · 1 below · 13 with no decision, of 15 EPAs". PAED-001 at `4` meets year 3's target of
     `4`, and PAED-002 at `3b` is below it.
+  - **The mail** (R3-C01's shape): dlamini@kgk.wombat.local is emailed "Your annual progression review is ratified: 2
+    STARs issued", listing PAED-001 at level 4 and PAED-002 at level 3b, linking the review's page (T320, D58).
 
-Step 4.30 — Dr du Plessis's sitting: progress with an observation, no STAR (act-4-annual-review.md:834)
+Step 4.30 — Dr du Plessis's sitting: progress with an observation, no STAR (act-4-annual-review.md:845)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: Open Dr du Plessis's review and start it through its dialog. Stage nothing. Record Satisfactory with Observations,
@@ -867,8 +876,12 @@ Expect:
     "Satisfactory with Observations · no STAR issued", and the agenda says "Nothing was staged when the review was
     ratified, so ratifying it issued no STAR." All fifteen lines read "Not decided at this sitting" with "Not at a
     decision point this year."
+  - **The mail** (R3-C02's shape): duplessis@kgk.wombat.local is emailed "Your annual progression review is ratified:
+    no STAR issued", review 3: "Its outcome is Satisfactory with Observations, and it issued no STAR." and "Read the
+    decision on your review’s page. You can lodge an appeal there." It quotes neither the rationale nor the condition
+    (T101, D58).
 
-Step 4.31 — Dr Mahlangu's sitting: additional training (act-4-annual-review.md:872)
+Step 4.31 — Dr Mahlangu's sitting: additional training (act-4-annual-review.md:887)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: Open Dr Mahlangu's review and start it through its dialog, and read the snapshot. Stage nothing. Record Inadequate
@@ -884,8 +897,12 @@ Expect:
   - **Ratified:** the state reads Ratified. All fifteen lines read "Not decided at this sitting" with "Not enough
     observed evidence yet this year." (D53, E1).
   - **Present:** "Present: Thandi Zulu (chair), Sarah Botha, John van Rensburg (external)".
+  - **The mail** (R3-C02): mahlangu@kgk.wombat.local is emailed "Your annual progression review is ratified: no STAR
+    issued": "Thandi Zulu, the chair, ratified your 2026 S2 annual progression review on `D`. Its outcome is Inadequate
+    Progress — Additional Training, and it issued no STAR." and "Read the decision on your review’s page. You can lodge
+    an appeal there.", with Read your review, linking `/committee/my-reviews/4`.
 
-Step 4.32 — Dr Ndlovu's sitting: the outcome deferred (act-4-annual-review.md:897)
+Step 4.32 — Dr Ndlovu's sitting: the outcome deferred (act-4-annual-review.md:916)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: Open Dr Ndlovu's review and start it through its dialog, and read the snapshot. Stage nothing. Record Outcome
@@ -898,14 +915,17 @@ Do: Open Dr Ndlovu's review and start it through its dialog, and read the snapsh
 Expect:
   - **The agenda, once ratified:** all fifteen lines read "Not decided at this sitting" with "Too early in the programme
     to decide."
-  - **Evidence snapshot:** his three Act 3 activities, each with its state: the Mini-CEX Dr Khumalo declined and the
+  - **Evidence snapshot:** Dr Ndlovu's three Act 3 activities, each with its state: the Mini-CEX Dr Khumalo declined and the
     one Dr Botha completed at 3a, both under PAED-002, and the reflective exercise under PAED-001, discussed. A declined
     request is evidence too (T138).
   - **Trajectory:** PAED-002 alone, from Dr Botha's rating.
   - **Sampling:** "Before the committee decides" names PAED-002, one rating from one assessor.
   - **Ratified:** the review reads Ratified, with "Outcome Deferred".
+  - **The mail** (R3-C02's shape): ndlovu@kgk.wombat.local is emailed "Your annual progression review is ratified: no
+    STAR issued", review 5: "Its outcome is Deferred, and it issued no STAR." (Deferred is the progression category,
+    not D53's deferral) and "You can lodge an appeal there." (A5).
 
-Step 4.50 — Dr Zulu starts and closes the check-in (act-4-annual-review.md:1432)
+Step 4.50 — Dr Zulu starts and closes the check-in (act-4-annual-review.md:1470)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Start the formative review through its dialog, read it, and close it through its dialog.
@@ -1001,8 +1021,13 @@ Expect: The dialog, "Ratify and issue 13 STARs to Lerato Molefe?", lists the thi
   - Act 4's active STAR on PAED-010 [#2], re-decided today as [#18], is superseded.
   The standing's exit rule reads "15 of 15 EPAs at their exit level by STAR decision (level 5: 9 of 9 · level 4: 6 of
   6). Every EPA is at its exit level." Its year line reads "15 at or above · 0 below · 0 with no decision, of 15 EPAs".
+  molefe@kgk.wombat.local is emailed "Your pre-graduation review is ratified: 13 STARs issued" (R3-C06): "Thandi Zulu,
+  the chair, ratified your 2026 S2 pre-graduation review on `D`. Its outcome is Graduate (programme complete), and it
+  issued 13 STARs:", the thirteen listed in EPA-code order, PAED-002 to PAED-015 without PAED-001 and PAED-012, each
+  "‹code› — ‹title›: level ‹n›", none left out (T403, Q19); then "Read the decision on your review’s page. Each STAR is
+  on My authorisations." and Read your review, linking `/committee/my-reviews/7`.
 
-Step A.7.6 — Dr Zulu on her phone (appendix-cross-cutting.md:1662)
+Step A.7.6 — Dr Zulu on her phone (appendix-cross-cutting.md:1692)
 Role: CommitteeMember — Dr Thandi Zulu
 Route: / → /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: At 390 px, open Committee reviews and Dr Molefe's final review.
@@ -1020,7 +1045,7 @@ Expect: Home's Registrars and Targets by EPA cards are one column: each registra
   the charts at 322 px. Nothing scrolls sideways. Checked at 768 px as well: the agenda still stacks, and nothing
   scrolls sideways.
 
-Step A.7.13 — Dr Zulu hears a populated review with a screen reader (appendix-cross-cutting.md:1916)
+Step A.7.13 — Dr Zulu hears a populated review with a screen reader (appendix-cross-cutting.md:1946)
 Role: CommitteeMember — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: With NVDA (or Narrator) on, open Dr Molefe's final review (review #7). Walk it by headings, then by tables, then by

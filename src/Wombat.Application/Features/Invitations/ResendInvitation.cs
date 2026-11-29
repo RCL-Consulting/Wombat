@@ -31,6 +31,7 @@ public sealed class ResendInvitationCommandHandler : IRequestHandler<ResendInvit
     private readonly IApplicationDbContext _dbContext;
     private readonly IInvitationTokenService _tokenService;
     private readonly IEmailSender _emailSender;
+    private readonly IUserAdministrationService _users;
     private readonly WombatOptions _options;
     private readonly TimeProvider _timeProvider;
 
@@ -38,12 +39,14 @@ public sealed class ResendInvitationCommandHandler : IRequestHandler<ResendInvit
         IApplicationDbContext dbContext,
         IInvitationTokenService tokenService,
         IEmailSender emailSender,
+        IUserAdministrationService users,
         IOptions<WombatOptions> options,
         TimeProvider? timeProvider = null)
     {
         _dbContext = dbContext;
         _tokenService = tokenService;
         _emailSender = emailSender;
+        _users = users;
         _options = options.Value;
         _timeProvider = timeProvider ?? TimeProvider.System;
     }
@@ -126,7 +129,7 @@ public sealed class ResendInvitationCommandHandler : IRequestHandler<ResendInvit
         }
 
         // The mail's words before anything is stored (S12): read now, so a failed read stores no link.
-        var roleAndScope = await InvitationRules.RoleAndScopeAsync(
+        var scope = await InvitationMailWords.ScopeAsync(
             _dbContext,
             invitation.TargetRole,
             invitation.InstitutionId,
@@ -134,6 +137,10 @@ public sealed class ResendInvitationCommandHandler : IRequestHandler<ResendInvit
             invitation.SpecialityId,
             invitation.SubSpecialityId,
             cancellationToken);
+
+        // Q14 (T403): the original issuer, as the issue named them, never who pressed Resend (R3-I03).
+        var inviter = await InvitationMailWords.InviterAsync(
+            _users, invitation.IssuedByUserId, invitation.IssuedAsRole, cancellationToken);
 
         var token = _tokenService.GenerateToken();
         var tokenHash = _tokenService.HashToken(token);
@@ -163,10 +170,13 @@ public sealed class ResendInvitationCommandHandler : IRequestHandler<ResendInvit
         await _emailSender.SendAsync(
             InvitationEmail.Build(
                 invitation.Email,
-                roleAndScope,
+                scope.RoleAndScope,
+                scope.RoleAtPlace,
+                inviter,
                 InvitationLinks.RegistrationUrl(_options, token),
                 expiresOn,
-                Invitation.DeliveryKey(invitation.Id, tokenHash)),
+                Invitation.DeliveryKey(invitation.Id, tokenHash),
+                resend: true),
             CancellationToken.None);
 
         return new IssuedInvitationResult(invitation.Id, token) { ExpiresOn = expiresOn };

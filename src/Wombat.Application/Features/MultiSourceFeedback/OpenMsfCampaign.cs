@@ -77,6 +77,10 @@ public sealed class OpenMsfCampaignCommandHandler : IRequestHandler<OpenMsfCampa
         // Whom the invitations ask about, resolved before the first mail for the same reason as the check above. (T202)
         var traineeName = await ResolveTraineeNameAsync(campaign.SubjectUserId, cancellationToken);
 
+        // Who asks, read before the first mail for the same reason: the campaign's creator (T403, K15), as the resend and
+        // the reminder read it.
+        var requester = await MsfCampaignRequester.ReadAsync(_dbContext, _users, campaign.CreatedByUserId, cancellationToken);
+
         // Every link is minted and every respondent mailed BEFORE the campaign or any invitation is touched. (T184)
         //
         // The audit pipeline saves this request's DbContext from its catch, so a throw with a mutation pending commits
@@ -118,7 +122,8 @@ public sealed class OpenMsfCampaignCommandHandler : IRequestHandler<OpenMsfCampa
                         link.Invitation.ExpiresOn,
                         submitUrl,
                         campaign.Template.Kind,
-                        MsfInvitation.DeliveryKey(link.Invitation.Id, link.Token.Selector))),
+                        MsfInvitation.DeliveryKey(link.Invitation.Id, link.Token.Selector),
+                        requester)),
                     cancellationToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)

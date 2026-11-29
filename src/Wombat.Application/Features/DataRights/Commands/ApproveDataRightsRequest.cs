@@ -232,7 +232,7 @@ public sealed class ApproveDataRightsRequestCommandHandler : IRequestHandler<App
 public static class DataRightsDecisionRefusals
 {
     /// <summary>My data rights, which a decision notice links to.</summary>
-    public const string MyDataRightsPath = "/account/data-rights";
+    public const string MyDataRightsPath = MailRoutes.DataRights;
 
     public const string WithdrawnMessage =
         "The requester withdrew this request before it was decided. Nothing was decided or erased.";

@@ -87,7 +87,7 @@ public sealed class InvitationTraineeFirstTests
         => new(db, _tokenService, Mock.Of<IEmailSender>(), FakeUserDirectory.Empty, Options.Create(new WombatOptions { BaseUrl = "https://x" }));
 
     private ResendInvitationCommandHandler ResendHandler(ApplicationDbContext db)
-        => new(db, _tokenService, Mock.Of<IEmailSender>(), Options.Create(new WombatOptions { BaseUrl = "https://x" }));
+        => new(db, _tokenService, Mock.Of<IEmailSender>(), FakeUserDirectory.Empty, Options.Create(new WombatOptions { BaseUrl = "https://x" }));
 
     private static async Task<ApplicationDbContext> SeededDbAsync()
     {

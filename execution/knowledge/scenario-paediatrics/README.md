@@ -46,11 +46,13 @@ Rewritten 2026-09-26 (T293) from the single file that T091 and T159 had re-basel
   an empty `wombat_scenario*` database, `publish` the app away from the dev app's locked output, `start` it on its own
   port (5180 by default), run `sql` checks, and `dump` or `restore` a snapshot.
 - **Mail.** `appsettings.Development.json` sends mail to an SMTP server on `localhost:25` and builds every emailed link
-  from `Wombat:BaseUrl`, `http://localhost:5080`. So `start` overrides both on the command line: `Email:SmtpHost` to
-  empty, which writes each email's body to the log (`.scenario-app/<db>.log`, a "Stub email" line with the subject and
-  the text), and `Wombat:BaseUrl` to the replay's own address. That is where the registration and MSF links come from,
-  and where a step's "is emailed" is checked. The log sender is also what lets an invitation read "Not delivered" and
-  be resent (Step 2.26); an SMTP server that accepts the mail never gets there.
+  from `Wombat:BaseUrl`, `http://localhost:5080`. `start` overrides `Wombat:BaseUrl` with the replay's own address. The
+  replay runs against an SMTP sink on port 25 (`start <db> <port> smtp=keep`, T403 step 7): each email lands there with
+  its address, subject, HTML and text, and that is where the registration and MSF links come from and where a step's
+  "is emailed" is checked, each mail by its reader, subject and link. Without `smtp=keep`, `start` sets
+  `Email:SmtpHost` to empty, the log sender, which writes each email's body to the log (`.scenario-app/<db>.log`, with
+  the subject and the text and no address, T282). The log sender is also what lets an invitation read "Not delivered"
+  and be resent (Step 2.26); an SMTP server that accepts the mail never gets there.
 - **Downloads.** The browser a replay drives may be the operator's own, where a download manager can take over a
   download before it reaches the browser, so a missing file proves nothing. Check a download from inside the page
   instead: `fetch` its link with the page's cookies and read the status, the `Content-Type`, the
@@ -86,8 +88,9 @@ Rewritten 2026-09-26 (T293) from the single file that T091 and T159 had re-basel
 Role: Assessor — Dr David Naidoo
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: Open Dr Dlamini's Mini-CEX from the inbox, rate every item on the six-rung ladder, add feedback, and complete it.
-Expect: The activity reads Completed and is read-only to both of them. Dr Dlamini is emailed that it was completed.
-  Her progress for the EPA it credits counts one more this semester (checked in Step 3.6).
+Expect: The activity reads Completed and is read-only to both of them. Dr Dlamini is emailed "Your Mini-CEX
+  (Paediatrics) · PAED-001 moved to Completed", linking the activity. Dr Dlamini's progress for the EPA it credits
+  counts one more this semester (checked in Step 3.6).
 Actual:
 Gap:
 ```

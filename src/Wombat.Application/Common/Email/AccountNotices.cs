@@ -45,7 +45,7 @@ public sealed class AccountNotices
     }
 
     /// <summary>A page of the web app, under the configured base URL, as a notice links to it.</summary>
-    public string LinkTo(string path) => $"{(_options.BaseUrl ?? string.Empty).TrimEnd('/')}{path}";
+    public string LinkTo(string path) => MailRoutes.Absolute(_options.BaseUrl, path);
 
     /// <summary>
     /// Sends the notice <paramref name="build" /> writes for <paramref name="userId" />'s account. True when it was handed

@@ -2,9 +2,11 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Wombat.Application.Common.Email;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Scheduling;
 using Wombat.Domain.Activities;
+using Wombat.Domain.Epas;
 using Wombat.Domain.Identity;
 using Wombat.Infrastructure.DataRights;
 using Wombat.Infrastructure.Identity;
@@ -84,6 +86,100 @@ public sealed class ActivityDraftNudgeJobTests
         emailSender.To(ActiveTraineeId).TextBody.Should().Contain("Mini-CEX").And.Contain("DOPS");
         Summary(logger).Should().Be(new DraftSummary(Reminded: 1, RemindedDrafts: 2));
     }
+
+    // ---- T403 (flow 19, R3-N04, N05): the mail's words ------------------------------------------------------------
+
+    /// <summary>T403, K11, K19: one draft's subject, preheader and day count; "cancel", never "discard".</summary>
+    [Fact]
+    public async Task OneDraft_ReadsInTheSingular_AndSaysCancel()
+    {
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, db =>
+        {
+            AddTrainee(db, ActiveTraineeId).FirstName = "Nomsa";
+            AddDraft(db, ActiveTraineeId, MiniCex, daysAgo: 15);
+        });
+
+        await RunAsync(provider);
+
+        var mail = emailSender.To(ActiveTraineeId);
+        mail.Subject.Should().Be("1 draft waits for you to submit or cancel it");
+        MailAssert.Preheader(mail.HtmlBody).Should().Be("Unchanged for 15 days. It is in My activities.");
+        mail.TextBody.Should().Contain("Hi Nomsa,")
+            .And.Contain("This draft has not changed for 14 days or more:")
+            .And.Contain(": draft for 15 days\n")
+            .And.Contain("Submit it, or cancel it if you no longer need it.")
+            .And.Contain("Open My activities:\n/activities/mine")
+            .And.Contain("You get this email each day at 09:00 SAST while a draft of yours has not changed for 14 days.")
+            .And.NotContain("discard");
+        mail.Tags.Should().Equal("nudge", "draft-reminder");
+        MailAssert.Shell(mail);
+        MailAssert.TwinsAgree(mail);
+    }
+
+    /// <summary>
+    /// T403, M2 (R3-N05's four forms): the EPA's code only when one is set, the date only when declared; oldest first,
+    /// each linked to its draft; the plural's words.
+    /// </summary>
+    [Fact]
+    public async Task EachDraft_ReadsItsEpaAndDeclaredDate_ByM2_OldestFirst()
+    {
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, db =>
+        {
+            AddTrainee(db, ActiveTraineeId);
+            db.Set<Epa>().Add(new Epa { Id = 2, SubSpecialityId = 9, Code = "PAED-002", Title = "Ward care", IsActive = true });
+            AddDraft(db, ActiveTraineeId, MiniCex, daysAgo: 15, epaId: 2, declaredOn: new DateOnly(2026, 9, 9));
+            AddDraft(db, ActiveTraineeId, Dops, daysAgo: 20);
+            AddDraft(db, ActiveTraineeId, MiniCex, daysAgo: 19, epaId: 2);
+            AddDraft(db, ActiveTraineeId, Dops, daysAgo: 17, declaredOn: new DateOnly(2026, 9, 1));
+        });
+
+        await RunAsync(provider);
+
+        var mail = emailSender.To(ActiveTraineeId);
+        mail.Subject.Should().Be("4 drafts wait for you to submit or cancel them");
+        MailAssert.Preheader(mail.HtmlBody).Should().Be("Unchanged for 14 days or more. They are in My activities.");
+        var items = mail.TextBody.Split('\n').Where(line => line.StartsWith("  - ", StringComparison.Ordinal)).ToList();
+        items.Should().Equal(
+            "  - DOPS: draft for 20 days",
+            "  - Mini-CEX · PAED-002: draft for 19 days",
+            "  - DOPS · 2026-09-01: draft for 17 days",
+            "  - Mini-CEX · PAED-002 · 2026-09-09: draft for 15 days");
+        mail.TextBody.Should().Contain("These drafts have not changed for 14 days or more:")
+            .And.Contain("Submit each, or cancel it if you no longer need it.")
+            .And.MatchRegex(@"  - DOPS: draft for 20 days\n    /activities/\d+\n");
+    }
+
+    /// <summary>T274's mail half (K21): one trainee's failed send is logged by id and counted; the next is still reminded.</summary>
+    [Fact]
+    public async Task AFailedSend_IsLoggedAndCounted_AndTheNextTraineeIsStillReminded()
+    {
+        var failing = new FailingForEmailSender(EmailOf("trainee-failing"));
+        var (provider, _) = BuildServices(failing);
+        await SeedAsync(provider, db =>
+        {
+            AddTrainee(db, "trainee-failing");
+            AddTrainee(db, ActiveTraineeId);
+            AddDraft(db, "trainee-failing", MiniCex, daysAgo: 30);
+            AddDraft(db, ActiveTraineeId, MiniCex, daysAgo: 20);
+        });
+
+        var logger = await RunAsync(provider);
+
+        failing.Attempts.Should().Be(2);
+        failing.Recipients.Should().Equal(EmailOf(ActiveTraineeId));
+        var error = logger.Entries.Should().ContainSingle(entry => entry.Level == LogLevel.Error).Which;
+        error.Values["UserId"].Should().Be("trainee-failing");
+        var line = logger.Entries.Single(entry => entry.Values.ContainsKey("RemindedCount"));
+        line.Count("RemindedCount").Should().Be(1);
+        line.Count("FailedCount").Should().Be(1);
+    }
+
+    /// <summary>T403, K10: the cutoff is the one shared constant the words read.</summary>
+    [Fact]
+    public void TheCutoff_IsTheSharedDraftCadence()
+        => ReminderCadence.DraftUntouchedDays.Should().Be(14);
 
     // ---- T240: the shared reminder policy -------------------------------------------------------------------
 
@@ -269,7 +365,7 @@ public sealed class ActivityDraftNudgeJobTests
     private const int MiniCex = 1;
     private const int Dops = 2;
 
-    private static (ServiceProvider Provider, RecordingEmailSender EmailSender) BuildServices()
+    private static (ServiceProvider Provider, RecordingEmailSender EmailSender) BuildServices(IEmailSender? sender = null)
     {
         var emailSender = new RecordingEmailSender();
         var dbName = Guid.NewGuid().ToString();
@@ -277,7 +373,7 @@ public sealed class ActivityDraftNudgeJobTests
         var services = new ServiceCollection();
         services.AddDbContext<ApplicationDbContext>(options => options.UseInMemoryDatabase(dbName));
         services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
-        services.AddScoped<IEmailSender>(_ => emailSender);
+        services.AddScoped<IEmailSender>(_ => sender ?? emailSender);
         services.AddSingleton<ScheduledJobMailTally>();
 
         return (services.BuildServiceProvider(), emailSender);
@@ -308,7 +404,9 @@ public sealed class ActivityDraftNudgeJobTests
     private static WombatIdentityUser AddTrainee(ApplicationDbContext db, string userId)
         => NomineeSeed.AddUser(db, userId, InstitutionId, WombatRoles.Trainee);
 
-    private static void AddDraft(ApplicationDbContext db, string subjectUserId, int activityTypeId, int daysAgo)
+    /// <summary>A draft; with no <paramref name="declaredOn" />, its date is its create's (not declared, M2).</summary>
+    private static void AddDraft(
+        ApplicationDbContext db, string subjectUserId, int activityTypeId, int daysAgo, int? epaId = null, DateOnly? declaredOn = null)
     {
         var updatedOn = Now.AddDays(-daysAgo);
         db.Activities.Add(new Activity
@@ -320,7 +418,10 @@ public sealed class ActivityDraftNudgeJobTests
             CurrentState = "draft",
             DataJson = "{}",
             CreatedOn = updatedOn,
-            UpdatedOn = updatedOn
+            UpdatedOn = updatedOn,
+            EpaId = epaId,
+            ObservedOn = declaredOn ?? DateOnly.FromDateTime(updatedOn),
+            ObservedOnSource = declaredOn is null ? ObservationDateSource.CreatedOn : ObservationDateSource.Declared
         });
     }
 

@@ -156,7 +156,7 @@
                     <b>@WaitingWords.WaitedCell(item)</b><span>@WaitingWords.Since(item)</span>
                     @if (page.MayRemind && _role is not null)
                     {
-                      <ReminderAction Item="item" ActingRole="@_role" LinkName="@NameOf(item)" OnResult="ShowResultAsync" OnFailed="ShowFailureAsync" />
+                      <ReminderAction Item="item" ActingRole="@_role" SenderName="@(page.SenderName)" LinkName="@NameOf(item)" OnResult="ShowResultAsync" OnFailed="ShowFailureAsync" />
                     }
                   </td>
                 </tr>

@@ -761,9 +761,10 @@ Expect: The queue holds only KGK's requests (T112): the subtitle "Requests from 
     a new Decision section and takes the focus, its first sentence bold (R3-D03). The request reads Completed at once,
     because an export is built when it is downloaded. Decision reads Approved; Decided by "Pieter Smit" over the
     decider's id (43ad0cb7-5ce6-46d7-8595-7117d130c7dc); Decided on and Completed on in SAST; the note. Decide is gone.
-  - A stub mail is logged after the approval (T319, Q5): subject "Your data rights request has been decided", "Your
-    Export request was approved on `D`." and "Read the answer, and download your data, on My data rights.", with the
-    link to My data rights. It names neither the note nor the decider.
+  - **The mail** (R3-R01), after the approval (T319, Q5): dlamini@kgk.wombat.local is emailed "Your Export request was
+    approved", headed the same: "Your Export request was approved on `D`." and "Read the answer, and download your
+    data, on My data rights.", with Open My data rights (`/account/data-rights`). It names neither the note nor the
+    decider (T403, T18).
 
 Step A.1.4 — Mr Smit cannot download what he approved (appendix-cross-cutting.md)
 Role: Coordinator — Mr Pieter Smit
@@ -790,8 +791,8 @@ Step A.1.6 — Dr du Plessis asks for access, then withdraws the request (append
 Role: Former trainee (no role; a trainee record) — Dr Pieter du Plessis
 Route: /account/data-rights
 Do: Submit an Access request with the reason "Everything held about me." Then withdraw it from "Your requests".
-Expect: Dr du Plessis signs in to Home with no role: the menu reads Home, My progress, Export portfolio and My data
-  rights, and Home is the former trainee's card as at Step 5.28, "Your programme ended on `D−2`." with the record's four
+Expect: Dr du Plessis signs in to Home with no role: the menu reads Home, My progress, My committee reviews, Export
+  portfolio and My data rights (T403, B1), and Home is the former trainee's card as at Step 5.28, "Your programme ended on `D−2`." with the record's four
   rows, STARs plain text (T379, R3-H02). Submitted: "Request submitted. You will be notified when it is reviewed." heads
   Your requests and takes the focus; the row reads its time in SAST, Access, Submitted, "Waiting for a decision.", with
   Withdraw named "Withdraw the Access request made ‹its time›" (T387, R3-M05). Withdraw acts at once, with no dialog
@@ -825,8 +826,9 @@ Expect: "Requests (3)" takes the focus, with no Clear filters (no filter is appl
     emailed, and reads your note on My data rights." heads a new Decision section and takes the focus (R3-D05); the
     badge Rejected (red); Decision reads Rejected, Decided by Pieter Smit over the decider's id, Decided on in SAST, and
     the note. No Correction section and no Decide.
-  - A stub mail is logged after the rejection: "Your data rights request has been decided", "Your Rectification request
-    was rejected on `D`." and "Read the answer on My data rights.", with the link; no note.
+  - **The mail** (R3-R02), after the rejection: mahlangu@kgk.wombat.local is emailed "Your Rectification request was
+    rejected": "Your Rectification request was rejected on `D`." and "Read the answer on My data rights.", with Open My
+    data rights; no note, no decider.
 
 Step A.1.8a — Dr Mahlangu has a misspelt last name corrected through a Rectification (appendix-cross-cutting.md)
 Role: Trainee and Coordinator — Dr Nomsa Mahlangu and Mr Pieter Smit
@@ -849,9 +851,9 @@ Expect: The misspelling is saved: "Name saved." takes the focus and the top bar 
     their Review names (N4).
   - The request's h1 and tab read "Rectification request from Nomsa Mahlngu". Approved: "Request approved. Nomsa
     Mahlngu is emailed. Record each correction below, then complete the request." heads Decision and takes the focus;
-    the badge Approved (amber); Decision names Pieter Smit (R3-C01). A stub mail: "Your data rights request has been
-    decided", "Your Rectification request was approved on `D`." and "It is being corrected. You will be emailed again
-    when it is complete; read the answer on My data rights."
+    the badge Approved (amber); Decision names Pieter Smit (R3-C01). mahlangu@kgk.wombat.local is emailed "Your
+    Rectification request was approved" (R3-R03): "Your Rectification request was approved on `D`." and "It is being
+    corrected. You will be emailed again when it is complete; read the answer on My data rights."
   - The Correction section (R3-C02): "Record each change as it is made on the page that holds the data." and "No
     correction is recorded yet." Record (required) offers four described radios: Account › First name and Account ›
     Last name, each "Changed by Nomsa Mahlngu on My account. No staff page changes a name."; Trainee profile ›
@@ -870,8 +872,9 @@ Expect: The misspelling is saved: "Name saved." takes the focus and the top bar 
     form is cleared (R3-C05).
   - Completed: "Request completed. Nomsa Mahlangu is emailed, and reads it as Completed on My data rights." heads
     Correction and takes the focus; the badge Completed (green); Decision adds Completed on in SAST; the form and
-    Complete request are gone, the table stays (R3-C06). A stub mail: "Your data rights request is complete", "Your
-    Rectification request was completed on `D`." and "Read what was corrected on My data rights."
+    Complete request are gone, the table stays (R3-C06). mahlangu@kgk.wombat.local is emailed "Your Rectification
+    request is complete" (R3-R04): "Your Rectification request was completed on `D`." and "Read what was corrected on My
+    data rights."
   - Dr Mahlangu's row reads Completed (green), "Completed on `D`. Corrected: Account › Last name." (R3-M09).
 
 Step A.1.9 — Dr Mahlangu reads the decision (appendix-cross-cutting.md)
@@ -936,12 +939,14 @@ Expect: The Administrator's queue holds every institution's requests: the subtit
   - The page now reads "Erasure request from deleted_user_0ae1d64b", with the standing notice "This person's personal
     data was erased on `D`, at this request. The request is kept as the record of it, under the pseudonym."; Requester
     deleted_user_0ae1d64b over "Erased `D`", no Email; the badge Completed; the Reason "Erased with the person's data on
-    `D`." in place of the one he typed (review S1, the operator's decision of 2026-10-30), the decision note kept; Decided
+    `D`." in place of the one Dr Ndlovu typed (review S1, the operator's decision of 2026-10-30), the decision note kept; Decided
     by Demo Administrator over the decider's id; Decided on and Completed on in SAST (F3, Q11).
-  - One stub mail is logged after the approval, the erasure's confirmation with no link: "Your personal data has been
-    erased from Wombat", "Your Erasure request was approved on `D`, and your personal data has been erased from
+  - **The mail** (R3-R05), after the approval, the erasure's confirmation with no link, to the address the account held
+    before the erasure, ndlovu@kgk.wombat.local: "Your personal data has been erased from Wombat", headed "Your personal
+    data has been erased": "Your Erasure request was approved on `D`, and your personal data has been erased from
     Wombat." and "Your account is closed, and you can no longer sign in. Your training records are kept under a name
-    that identifies nobody." (F4).
+    that identifies nobody.", then "You got this email because your Erasure request was carried out. Wombat sends
+    nothing more about this account." (F4; T403, K16).
   - The queue's row reads deleted_user_0ae1d64b over "Erased `D`", Completed, with Review named "Review the Erasure
     request from deleted_user_0ae1d64b, ‹its time›" (N5, R3-Q07). The filter is not kept across pages, so all five rows
     show.
@@ -979,7 +984,12 @@ Step A.2.3 — Mr Smit opts out of digest emails (appendix-cross-cutting.md)
 Role: Coordinator — Mr Pieter Smit
 Route: /account/data-rights
 Do: Open My data rights from the menu. Under Reminder emails, tick "Stop the regular reminder emails" and press Save.
-Expect: The box is clear as the page opens. Saved: "Reminder emails stopped." heads Reminder emails and takes the focus,
+Expect: The box is clear as the page opens. Its help names only mail that is sent (T403, P1; T320 item 4): "Stops
+  three regular reminders: the weekly coordinator digest, the reminder of drafts left untouched for 14 days, and the
+  reminder of requests that have waited more than 5 days for you to assess. Email about one particular thing is still
+  sent: an invitation, an admission, a request that names you, a move on an activity of yours, a coordinator's
+  reminder, a committee's ratification or an appeal, a STAR revoked, about to expire or expired, a feedback request or report, a
+  data rights decision, and the end of your programme." Saved: "Reminder emails stopped." heads Reminder emails and takes the focus,
   and the box stays ticked (T387, Q24; R3-M11). Saving it again unchanged would say "Nothing changed: reminder emails
   are still stopped." (N3).
 

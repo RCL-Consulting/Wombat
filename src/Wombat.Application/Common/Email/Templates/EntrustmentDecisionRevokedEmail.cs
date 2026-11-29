@@ -1,7 +1,8 @@
 namespace Wombat.Application.Common.Email.Templates;
 
 /// <summary>
-/// Tells a trainee that a STAR of theirs was revoked: what, when and by whom, and where to read it. (T367, T319)
+/// Tells a trainee that a STAR of theirs was revoked: which, when and by whom, and where to read it. (T367, T319; T403,
+/// flow 19, R3-S02)
 /// </summary>
 /// <remarks>
 /// It carries no reason. Mail is outside Wombat's access control, and the reason is the most damaging thing written about
@@ -9,7 +10,12 @@ namespace Wombat.Application.Common.Email.Templates;
 /// </remarks>
 public static class EntrustmentDecisionRevokedEmail
 {
-    /// <param name="revokedBy">The reviser's name; null when the account has no name on record, and the mail then names nobody.</param>
+    public const string Heading = "A STAR was revoked";
+
+    /// <param name="revokedBy">
+    /// The reviser's name; null when the account has no name on record, and the mail then names nobody: "One of your STARs
+    /// was revoked on …" (Spec § 18).
+    /// </param>
     public static EmailMessage Build(
         string toEmail,
         string epaCode,
@@ -19,30 +25,42 @@ public static class EntrustmentDecisionRevokedEmail
         string? revokedBy,
         string authorisationsUrl)
     {
-        var subject = $"Entrustment decision revoked: {epaCode}";
-        var by = string.IsNullOrWhiteSpace(revokedBy) ? string.Empty : $" by {revokedBy}";
+        var subject = $"Your {epaCode} STAR was revoked";
+        var day = EmailWords.Day(revokedOn);
+        var by = string.IsNullOrWhiteSpace(revokedBy) ? null : revokedBy.Trim();
 
-        var html = EmailTemplateBase.WrapHtml(subject, $"""
-            <p>Your entrustment decision (STAR) for <strong>{Encode(epaCode)} — {Encode(epaTitle)}</strong> at level {Encode(levelLabel)} was revoked on <strong>{revokedOn:yyyy-MM-dd}</strong>{Encode(by)}.</p>
-            <p>It is no longer in force. My authorisations lists it under No longer in force, with the reason, and its certificate states it.</p>
-            <p><a class="btn" href="{Encode(authorisationsUrl)}">Open My authorisations</a></p>
-            """);
+        var preheader = by is null
+            ? $"It was revoked on {day}. It is no longer in force."
+            : $"{by} revoked it on {day}. It is no longer in force.";
+        var revoked = by is null
+            ? $"One of your STARs was revoked on {day}. It is no longer in force."
+            : $"{by} revoked one of your STARs on {day}. It is no longer in force.";
 
-        var text = $"""
-            Your entrustment decision (STAR) for {epaCode} — {epaTitle} at level {levelLabel} was revoked on {revokedOn:yyyy-MM-dd}{by}.
+        var facts = new List<EmailFact> { new("EPA", EmailWords.Epa(epaCode, epaTitle)) };
+        if (!string.IsNullOrWhiteSpace(levelLabel))
+        {
+            facts.Add(new EmailFact("Level", levelLabel));
+        }
 
-            It is no longer in force. My authorisations lists it under No longer in force, with the reason, and its certificate states it.
-
-            {authorisationsUrl}
-            """;
+        var bodies = EmailTemplateBase.Render(new EmailDocument(
+            subject,
+            preheader,
+            Heading,
+            null,
+            [
+                EmailParagraph.Of(revoked),
+                EmailParagraph.Of("My authorisations lists it under No longer in force, with the reason, and its certificate states it."),
+                new EmailFacts(facts)
+            ],
+            new EmailAction("Open My authorisations", authorisationsUrl, OneTime: false),
+            [],
+            new EmailFooter(EmailParagraph.Of("You got this email because a STAR issued to you was revoked."), null, null)));
 
         return new EmailMessage(
             To: toEmail,
             Subject: subject,
-            HtmlBody: html,
-            TextBody: text,
+            HtmlBody: bodies.Html,
+            TextBody: bodies.Text,
             Tags: ["entrustment", "revoked"]);
     }
-
-    private static string Encode(string value) => System.Net.WebUtility.HtmlEncode(value);
 }

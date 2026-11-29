@@ -289,7 +289,7 @@ public sealed class EmailLogLineTests
     // ─── Helpers ─────────────────────────────────────────────────────────────
 
     private static EmailMessage Mail(string to, string? cc = null)
-        => new(to, "Feedback request: Dr Test Trainee", "<p/>", "Give feedback: https://wombat.test/msf/respond/abc",
+        => new(to, "Feedback request: Test Trainee (Annual MSF, 2026-11-12 to 2026-11-26)", "<p/>", "Give feedback: https://wombat.test/msf/respond/abc",
             Cc: cc, Tags: ["msf-invite", "campaign:1"]);
 
     /// <summary>Every part of every line a sink could write, none of which may hold any form of the addresses.</summary>

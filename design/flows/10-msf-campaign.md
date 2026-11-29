@@ -743,8 +743,12 @@ Expect: The page reads "Campaign opened; links are being sent.", focused. The st
   that day has passed, and that Close campaign on its report closes it sooner. Under "Invitees by respondent group" the
   invitees are now counted only, with a Responded column reading 0, and no address is listed (T217, T247). Beside it,
   the Links part reads "9 links are still being sent. Reload this page to see whether they were delivered." The
-  actions are View report and Withdraw campaign…. The application log holds nine "Feedback request: Lerato Molefe
-  (Default MSF, …)" emails, each with a `/msf/respond` link.
+  actions are View report and Withdraw campaign…. Each of the nine respondents is emailed "Feedback request: Lerato
+  Molefe (Default MSF, `D` to `D+14`)" (R3-M01), headed "Give feedback on Lerato Molefe": "Pieter Smit at Kgosi Kgari
+  Teaching Hospital asks for your multi-source feedback on Lerato Molefe, a trainee you have worked with.", "The link
+  below is yours alone and takes one response. The last day to respond is `D+14`.", Questionnaire Default MSF, Feedback
+  window `D` to `D+14`, Give feedback with its own `/msf/respond` link, and "Questions about this request: ask Pieter
+  Smit at Kgosi Kgari Teaching Hospital." (T403, K15).
 
 Step 3.38 — Mr Smit withdraws a campaign started in error
 Role: Coordinator — Mr Pieter Smit
@@ -765,7 +769,8 @@ Expect: The list, "Campaigns (2)", is captioned "MSF campaigns, newest first. Co
 Step 3.39 — Three respondents answer from their links
 Role: Anonymous — Sister Grace Mokwena, Sister Palesa Tau and Dr Kagiso Motsepe (MSF respondents)
 Route: /msf/respond
-Do: Each respondent opens their own link from the log, in a browser signed in to nothing, and answers:
+Do: Each respondent opens their own link from their mail in the SMTP sink, in a browser signed in to nothing, and
+  answers:
   - Sister Mokwena: Above expectations, "Calm and kind with parents at night; hands over clearly".
   - Sister Tau: Well above expectations, "Leads neonatal resuscitations and explains her decisions to the nurses".
   - Dr Motsepe: Meets expectations, "A supportive senior; could delegate more".
@@ -817,8 +822,10 @@ Expect: The status card reads "8 of 9 invitees have responded." The counts read 
   part, a warning reads "1 link was not delivered. Resend sends each of these respondents a new link; this page never
   says who they are.", with the "Resend 1 link" button inside it, and "A link nothing was heard of for an hour counts as
   not delivered." under it. After the resend, the Links part reads "1 new link is being sent.", focused, and "1 link is
-  still being sent. Reload this page to see whether it was delivered.", and the warning is gone. The log holds one more
-  "Feedback request: Lerato Molefe …" stub email. It names no address; it is Dr Khoza's, the only link not answered.
+  still being sent. Reload this page to see whether it was delivered.", and the warning is gone.
+  lindiwe.khoza@kgk.wombat.local, the only link not answered, is emailed "New feedback link: Lerato Molefe (Default
+  MSF), due by `D+14`" (R3-M03), with "This is a new link to the same request. Use this one: an earlier link may no
+  longer work." and the new `/msf/respond` link.
 
 Step 3.44 — Mr Smit closes the campaign
 Role: Coordinator — Mr Pieter Smit
@@ -873,9 +880,10 @@ Expect:
     reporting, with 2 needed" (T325). "Evidence for" lists PAED-010 and PAED-012, "Recorded on the portfolio: `D` hh:mm
     SAST". The groups read "As Lerato Molefe reads it.", the Consultant card first, and the suppressed line without its
     last sentence. "As released" shows the narrative and Supervision level "Not stated" as stored, with no form (T246).
-  - **The mail:** the log holds one more stub email, "MSF report released: Default MSF": "Your multi-source feedback
-    report, Default MSF, was released to you on `D` by Pieter Smit.", that it holds none of the feedback, and the link
-    to `/msf/my-reports` (T369, Q8). The stub line prints no recipient (T282); it is Dr Molefe's.
+  - **The mail** (R3-M05): molefe@kgk.wombat.local is emailed "Your MSF report is released: Default MSF", headed "Your
+    MSF report is released": "Your multi-source feedback report, Default MSF, was released to you on `D` by Pieter
+    Smit." and "Read it on MSF reports. This email holds none of the feedback.", with Read your MSF report, linking
+    `/msf/my-reports/1`, the report itself (T369, Q8; T403, T13).
   - **The list:** the row reads Released, Invitations 9, Responses 8, with "View campaign" and "View report" and no
     Withdraw.
 

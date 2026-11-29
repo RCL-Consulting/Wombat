@@ -46,13 +46,14 @@ public sealed class MsfInvitationEmailTests
         message.To.Should().Be("nurse-1@example.test");
         message.Subject.Should().Be("Feedback request: Thandi Nkosi (Annual MSF, 2029-03-01 to 2029-03-21)");
 
-        message.TextBody.Should().Contain("give multi-source feedback on Thandi Nkosi, a trainee you have worked with.");
-        message.TextBody.Should().Contain("Questionnaire: Annual MSF");
-        message.TextBody.Should().Contain("Feedback window: 2029-03-01 to 2029-03-21");
+        message.TextBody.Should().Contain("asks for your multi-source feedback on Thandi Nkosi, a trainee you have worked with.");
+        message.TextBody.Should().Contain("Questionnaire: Annual MSF\nFeedback window: 2029-03-01 to 2029-03-21\n");
         message.TextBody.Should().Contain("never shown to Thandi Nkosi");
-        message.HtmlBody.Should().Contain("<strong>Thandi Nkosi</strong>");
-        message.HtmlBody.Should().Contain("<strong>Annual MSF</strong>");
-        message.HtmlBody.Should().Contain("2029-03-01 to 2029-03-21");
+        message.HtmlBody.Should().Contain("Give feedback on Thandi Nkosi</h1>");
+        message.HtmlBody.Should().Contain("Questionnaire:</span> Annual MSF</p>");
+        message.DeliveryKey.Should().NotBeNullOrEmpty("the key is kept (T251, K22)");
+        MailAssert.Shell(message);
+        MailAssert.TwinsAgree(message);
 
         // The link is still the respondent's own, on a line of its own, and it still works.
         var stored = await ReadInvitationAsync(campaignId);
@@ -156,7 +157,7 @@ public sealed class MsfInvitationEmailTests
 
         var message = sender.Messages.Should().ContainSingle().Subject;
         message.TextBody.Should().Contain("The last day to respond is 2029-03-21.");
-        message.HtmlBody.Should().Contain("The last day to respond is <strong>2029-03-21</strong>.");
+        message.HtmlBody.Should().Contain("The last day to respond is <span style=\"white-space:nowrap\">2029-03-21</span>.");
         DatesIn(message.Subject, message.TextBody, message.HtmlBody)
             .Should().NotBeEmpty().And.OnlyContain(date => date <= ClosesOn);
     }
@@ -172,11 +173,11 @@ public sealed class MsfInvitationEmailTests
             7, "learner-1@example.test", "Thandi Nkosi", "Learner feedback (interim questionnaire)", OpensOn, ClosesOn, ClosesOn,
             RespondUrl + "?token=t", MsfTemplateKind.LearnerFeedback));
 
-        message.TextBody.Should().Contain("give feedback on the teaching of Thandi Nkosi, a trainee who has taught you.")
-            .And.Contain("together with the other learners' feedback")
+        message.TextBody.Should().Contain("asks for your feedback on the teaching of Thandi Nkosi, a trainee who has taught you.")
+            .And.Contain("together with the other learners’ feedback")
             .And.NotContain("multi-source");
-        message.HtmlBody.Should().Contain("Learner feedback request")
-            .And.Contain("the teaching of <strong>Thandi Nkosi</strong>")
+        message.HtmlBody.Should().Contain("Give feedback on Thandi Nkosi</h1>")
+            .And.Contain("the teaching of Thandi Nkosi")
             .And.NotContain("multi-source");
     }
 
@@ -197,18 +198,18 @@ public sealed class MsfInvitationEmailTests
 
         learner.Subject.Should().Be(
             $"Reminder: feedback on Thandi Nkosi ({learnerTemplate}) is due by 2029-03-21", "a learner was never asked for MSF");
-        learner.TextBody.Should().Contain("give feedback on the teaching of Thandi Nkosi, a trainee who has taught you")
-            .And.Contain("together with the other learners' feedback")
+        // T403 (R3-M04): the reminder asks for "your feedback" of either kind; the anonymity sentence says which it is.
+        learner.TextBody.Should().Contain("asked for your feedback on Thandi Nkosi, and your response has not been received yet.")
+            .And.Contain("together with the other learners’ feedback")
             .And.NotContain("multi-source")
             .And.NotContain("respondent role");
-        learner.HtmlBody.Should().Contain("Learner feedback reminder")
-            .And.Contain("feedback on the teaching of <strong>Thandi Nkosi</strong>, a trainee who has taught you")
+        learner.HtmlBody.Should().Contain("Your feedback on Thandi Nkosi is due</h1>")
             .And.NotContain("multi-source")
             .And.NotContain("MSF");
         colleague.Subject.Should().Be($"Reminder: feedback on Thandi Nkosi ({TemplateName}) is due by 2029-03-21");
-        colleague.TextBody.Should().Contain("multi-source feedback on Thandi Nkosi, a trainee you have worked with")
+        colleague.TextBody.Should().Contain("asked for your feedback on Thandi Nkosi")
             .And.Contain("grouped by respondent role");
-        colleague.HtmlBody.Should().Contain("Multi-source feedback reminder");
+        colleague.HtmlBody.Should().Contain("Your feedback on Thandi Nkosi is due</h1>");
     }
 
     /// <summary>An invitation whose own expiry comes first names that expiry as its deadline. (T202 review)</summary>
@@ -219,7 +220,83 @@ public sealed class MsfInvitationEmailTests
             7, "nurse-1@example.test", "Thandi Nkosi", TemplateName, OpensOn, ClosesOn, ClosesOn.AddDays(-3), RespondUrl + "?token=t"));
 
         message.TextBody.Should().Contain("The last day to respond is 2029-03-18.");
-        message.HtmlBody.Should().Contain("The last day to respond is <strong>2029-03-18</strong>.");
+        message.HtmlBody.Should().Contain("The last day to respond is <span style=\"white-space:nowrap\">2029-03-18</span>.");
+    }
+
+    // ─── K15: who asks is the campaign's creator (T403) ──────────────────────
+
+    /// <summary>
+    /// T403, K15: the open names the campaign's creator with their institution, not whoever pressed Open (here an
+    /// Administrator), in the body, the preheader and the ask line.
+    /// </summary>
+    [Fact]
+    public async Task TheOpensMail_NamesTheCampaignsCreator_WithTheirInstitution()
+    {
+        var campaignId = await SeedDraftAsync("trainee-1", OpensOn, ClosesOn);
+        await SeedInstitutionAsync();
+        var sender = new CapturingEmailSender();
+
+        await OpenAsync(campaignId, sender, Directory().With(Creator()));
+
+        var message = sender.Messages.Should().ContainSingle().Subject;
+        message.TextBody.Should().Contain(
+                "Pieter Smit at Kgosi Kgari Teaching Hospital asks for your multi-source feedback on Thandi Nkosi, a trainee you have worked with.")
+            .And.Contain("You got this email because Pieter Smit added this address to a feedback request about Thandi Nkosi. " +
+                         "If you did not expect it, ignore it: no answer is recorded unless you respond.")
+            .And.Contain("Questions about this request: ask Pieter Smit at Kgosi Kgari Teaching Hospital.");
+        MailAssert.Preheader(message.HtmlBody).Should().Be("Pieter Smit asks for your feedback on Thandi Nkosi by 2029-03-21.");
+    }
+
+    /// <summary>T403, K15's fallbacks: a creator with no institution has no "at …"; a deactivated or missing one is "a coordinator".</summary>
+    [Theory]
+    [InlineData("no institution", "Pieter Smit asks for your multi-source feedback", "Questions about this request: ask Pieter Smit.")]
+    [InlineData("deactivated", "A coordinator asks for your multi-source feedback", null)]
+    [InlineData("missing", "A coordinator asks for your multi-source feedback", null)]
+    [InlineData("no name", "A coordinator asks for your multi-source feedback", null)]
+    public async Task ACreatorWhoCannotBeNamedInFull_FallsBack(string creator, string asks, string? askLine)
+    {
+        var campaignId = await SeedDraftAsync("trainee-1", OpensOn, ClosesOn);
+        await SeedInstitutionAsync();
+        var directory = creator switch
+        {
+            "no institution" => Directory().With(Creator() with { InstitutionId = null }),
+            "deactivated" => Directory().With(Creator() with { IsDeactivated = true }),
+            "no name" => Directory().With(Creator() with { FirstName = " ", LastName = "" }),
+            _ => Directory()
+        };
+        var sender = new CapturingEmailSender();
+
+        await OpenAsync(campaignId, sender, directory);
+
+        var text = sender.Messages.Should().ContainSingle().Subject.TextBody;
+        text.Should().Contain(asks);
+        if (askLine is null)
+        {
+            text.Should().Contain("You got this email because a coordinator added this address").And.NotContain("Questions about");
+        }
+        else
+        {
+            text.Should().Contain(askLine).And.NotContain(" at Kgosi");
+        }
+    }
+
+    private static FakeUserDirectory Directory() => new FakeUserDirectory(("trainee-1", "Thandi Nkosi")).WithTrainees("trainee-1");
+
+    /// <summary>The campaign's creator, <c>coordinator-user</c> (SeedDraftAsync), as the directory holds them.</summary>
+    internal static Wombat.Application.Common.Interfaces.UserIdentityDetails Creator()
+        => new("coordinator-user", "smit@kgk.wombat.local", "Pieter", "Smit", 1, [], [], [Wombat.Domain.Identity.WombatRoles.Coordinator]);
+
+    private async Task SeedInstitutionAsync()
+    {
+        await using var db = CreateDb();
+        if (!await db.Institutions.AnyAsync(institution => institution.Id == 1))
+        {
+            db.Institutions.Add(new Wombat.Domain.Institutions.Institution
+            {
+                Id = 1, Name = "Kgosi Kgari Teaching Hospital", ShortCode = "KGK", IsActive = true, CreatedOn = DateTime.UtcNow
+            });
+            await db.SaveChangesAsync();
+        }
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────

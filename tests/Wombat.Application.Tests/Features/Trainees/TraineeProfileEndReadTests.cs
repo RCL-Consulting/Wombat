@@ -248,8 +248,9 @@ public sealed class TraineeProfileEndReadTests
             body.Should().Contain("https://wombat.example/portfolio/progress");
         }
 
-        message.HtmlBody.Should().Contain("<a class=\"btn\" href=\"https://wombat.example/portfolio/progress\">Open My progress</a>");
-        message.TextBody.Should().Contain("Open My progress: https://wombat.example/portfolio/progress");
+        // T403 (R3-S01): the shell's button, and the action written out as "Label:" with its link on its own line.
+        message.HtmlBody.Should().Contain("href=\"https://wombat.example/portfolio/progress\"").And.Contain(">Open My progress</a>");
+        message.TextBody.Should().Contain("Open My progress:\nhttps://wombat.example/portfolio/progress\n");
         message.Tags.Should().Contain("graduation");
     }
 

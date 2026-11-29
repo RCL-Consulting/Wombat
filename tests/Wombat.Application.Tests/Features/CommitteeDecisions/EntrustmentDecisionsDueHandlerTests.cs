@@ -1032,7 +1032,7 @@ public sealed class EntrustmentDecisionsDueHandlerTests
 
     private static async Task RatifyAsync(ApplicationDbContext db, int reviewId)
     {
-        await new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
+        await new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db), TestNotices.None(FakeUserDirectory.PanelMembersOf(db))).Handle(
             new RatifyCommitteeDecisionCommand(reviewId, Chair()), CancellationToken.None);
         db.ChangeTracker.Clear();
     }

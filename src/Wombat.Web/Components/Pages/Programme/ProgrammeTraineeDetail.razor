@@ -620,7 +620,7 @@
         {
           <WaitingList Items="waiting.Items" Names="names" WithNominee="true">
             <RowAction Context="item">
-              <ReminderAction Item="item" ActingRole="@_role" LinkName="@NameOf(names, item)"
+              <ReminderAction Item="item" ActingRole="@_role" SenderName="@waiting.SenderName" LinkName="@NameOf(names, item)"
                               OnResult="ReminderAnsweredAsync" OnFailed="ReminderFailedAsync" />
             </RowAction>
           </WaitingList>

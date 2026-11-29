@@ -1,8 +1,11 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Moq;
 using Wombat.Application.Common.Email;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Options;
 using Wombat.Application.Features.Trainees;
 using Wombat.Application.Tests.TestHelpers;
 using Wombat.Domain.Curricula;
@@ -45,6 +48,79 @@ public sealed class CompleteTraineeProfileCommandHandlerTests
         profile.IsActive.Should().BeFalse();
         users.Verify(s => s.RemoveRoleAsync("trainee-1", WombatRoles.Trainee, It.IsAny<CancellationToken>()), Times.Once);
         email.Verify(s => s.SendAsync(It.Is<EmailMessage>(m => m.To == "molefe@kgk" && m.Tags != null && m.Tags.Contains("graduation")), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    /// <summary>
+    /// T403 (Q13): the graduation mail goes through <c>AccountNotices</c>: after the end is saved, in R3-S01's words, with
+    /// its link to My progress on the base URL.
+    /// </summary>
+    [Fact]
+    public async Task TheGraduationMail_IsSentAfterTheSave_InTheBoardsWords()
+    {
+        await using var db = SeededDb();
+        var users = Graduate(deactivated: false);
+        var email = new Mock<IEmailSender>();
+        EmailMessage? sent = null;
+        var savedWhenSent = false;
+        email.Setup(s => s.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
+            .Callback<EmailMessage, CancellationToken>((message, _) =>
+            {
+                sent = message;
+                savedWhenSent = db.Set<TraineeProfile>().AsNoTracking().Single(p => p.Id == 1).CompletedOn is not null;
+            })
+            .Returns(Task.CompletedTask);
+
+        await Handler(db, users, email).Handle(
+            new CompleteTraineeProfileCommand(1, new DateOnly(2029, 12, 15), TestPrincipals.Administrator()), CancellationToken.None);
+
+        savedWhenSent.Should().BeTrue("the mail goes once the end is saved (T201)");
+        sent!.Subject.Should().Be("Congratulations on completing FCPaed(SA) Part 1");
+        sent.TextBody.Should().StartWith("Your programme is complete\n\nDear Lerato Molefe,\n\n")
+            .And.Contain("as of 2029-12-15.")
+            .And.Contain("Open My progress:\nhttps://wombat.test/portfolio/progress\n");
+        Wombat.Tests.Shared.MailAssert.Shell(sent);
+    }
+
+    /// <summary>T403 (Q13): a deactivated graduate is skipped, and the completion stands.</summary>
+    [Fact]
+    public async Task ADeactivatedGraduate_IsNotMailed_AndTheCompletionStands()
+    {
+        await using var db = SeededDb();
+        var users = Graduate(deactivated: true);
+        var email = new Mock<IEmailSender>();
+
+        await Handler(db, users, email).Handle(
+            new CompleteTraineeProfileCommand(1, new DateOnly(2029, 12, 15), TestPrincipals.Administrator()), CancellationToken.None);
+
+        email.Verify(s => s.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()), Times.Never);
+        (await db.Set<TraineeProfile>().AsNoTracking().SingleAsync(p => p.Id == 1)).CompletedOn.Should().Be(new DateOnly(2029, 12, 15));
+    }
+
+    /// <summary>T403 (Q13): a send that throws is logged and never surfaces as a failed completion.</summary>
+    [Fact]
+    public async Task ASendThatThrows_DoesNotFailTheCompletion()
+    {
+        await using var db = SeededDb();
+        var users = Graduate(deactivated: false);
+        var email = new Mock<IEmailSender>();
+        email.Setup(s => s.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("The mail queue is closed."));
+
+        var result = await Handler(db, users, email).Handle(
+            new CompleteTraineeProfileCommand(1, new DateOnly(2029, 12, 15), TestPrincipals.Administrator()), CancellationToken.None);
+
+        result.Should().NotBeNull();
+        (await db.Set<TraineeProfile>().AsNoTracking().SingleAsync(p => p.Id == 1)).IsActive.Should().BeFalse();
+        users.Verify(s => s.RemoveRoleAsync("trainee-1", WombatRoles.Trainee, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private static Mock<IUserAdministrationService> Graduate(bool deactivated)
+    {
+        var users = new Mock<IUserAdministrationService>();
+        users.Setup(s => s.GetByIdAsync("trainee-1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserIdentityDetails(
+                "trainee-1", "molefe@kgk", "Lerato", "Molefe", InstitutionA, [], [], [WombatRoles.Trainee], IsDeactivated: deactivated));
+        return users;
     }
 
     [Fact]
@@ -137,7 +213,11 @@ public sealed class CompleteTraineeProfileCommandHandlerTests
 
     private static CompleteTraineeProfileCommandHandler Handler(
         ApplicationDbContext db, Mock<IUserAdministrationService> users, Mock<IEmailSender> email)
-        => new(db, users.Object, email.Object, new CreditApplier(db), new TraineeCreditLock(db), new FixedClock(Now));
+        => new(db, users.Object, Notices(users.Object, email.Object), new CreditApplier(db), new TraineeCreditLock(db), new FixedClock(Now));
+
+    /// <summary>The graduation mail's sender (T403, Q13): <c>AccountNotices</c> over the test's mail sender.</summary>
+    internal static AccountNotices Notices(IUserAdministrationService users, IEmailSender email)
+        => new(users, email, Options.Create(new WombatOptions { BaseUrl = "https://wombat.test" }), NullLogger<AccountNotices>.Instance);
 
     private sealed class FixedClock(DateTimeOffset now) : TimeProvider
     {

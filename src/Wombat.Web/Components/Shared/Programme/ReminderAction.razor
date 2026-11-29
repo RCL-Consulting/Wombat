@@ -17,6 +17,10 @@
   (ConfirmDialog's own in-flight rule). The result is not drawn here: the dialog is closed first, so nothing outside it is
   inert, and then the host is handed the answer (OnResult) to show in its own ActionResult, which takes the focus. A send
   that fails is logged and handed to the host as OnFailed, worded ReminderWords.Failed, never the exception's text (T329).
+
+  The dialog quotes the mail's subject, which names its sender: SenderName, the host's query's reading of the signed-in
+  person's name by the mail's own rule (ReminderSenderName: the directory's, "Someone" with none), so the dialog and the
+  mail cannot name the sender differently (T403, K9, Steps 3.31; build review S3).
 *@
 @if (Item.LastReminder is { } last)
 {
@@ -32,7 +36,7 @@ else if (!Item.RemindedToday)
           aria-label="@ReminderWords.ButtonName(Item, LinkName)" @onclick="OpenAsync">@ReminderWords.Button</button>
   <ConfirmDialog @ref="_dialog"
                  Title="@ReminderWords.DialogTitle(Item)"
-                 Body="@ReminderWords.DialogBody(Item)"
+                 Body="@ReminderWords.DialogBody(Item, SenderName)"
                  CancelLabel="@ReminderWords.Cancel"
                  ConfirmLabel="@(_sending ? ReminderWords.Sending : ReminderWords.Confirm)"
                  OnConfirm="SendAsync" />
@@ -46,6 +50,11 @@ else if (!Item.RemindedToday)
 
   /// <summary>The waiting row: its nominee, its last reminder, whether one went today, and whether it may be sent.</summary>
   [Parameter, EditorRequired] public ActivitySummaryDto Item { get; set; } = default!;
+
+  /// <summary>
+  /// Who the mail will name as its sender (T403, K9; build review S3): the host's <c>WaitingForAssessorsDto.SenderName</c>.
+  /// </summary>
+  [Parameter, EditorRequired] public string SenderName { get; set; } = string.Empty;
 
   /// <summary>The role the page reads as (<c>ProgrammeReadAs.RoleFor</c>), which the command is sent as (E4).</summary>
   [Parameter, EditorRequired] public string ActingRole { get; set; } = string.Empty;

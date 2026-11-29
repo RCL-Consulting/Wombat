@@ -248,7 +248,7 @@ public sealed class ProgrammeTraineeDetailTests : WombatTestContext
         var alert = waiting.QuerySelector(".action-result .alert.alert-success")!;
         alert.GetAttribute("role").Should().Be("status");
         Text(alert).Should().Be(
-            "Reminder sent to Thandi Zulu. It lists Mini-CEX (Paediatrics) · PAED-004 · 2026-10-01, from Nomsa Mahlangu, " +
+            "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · 2026-10-01, from Nomsa Mahlangu, " +
             "waiting 8 days. The request is still Requested; its wait is unchanged.");
         reads.Should().Be(2, "the rows are read again after the answer");
         waiting.QuerySelector("button.reminder-action").Should().BeNull("the button gives way to the Reminded line");
@@ -651,11 +651,11 @@ public sealed class ProgrammeTraineeDetailTests : WombatTestContext
         => Regex.Replace(string.Join(" ", cut.Nodes.Select(node => node.TextContent)), @"\s+", " ").Trim();
 
     /// <summary>
-    /// The page's words as staff read them about the registrar: the dialog quotes the mail's own subject, "Activities
-    /// awaiting your assessment", which is the assessor's mail speaking to the assessor (lane A1), so it is set aside.
+    /// The page's words as staff read them about the registrar: the dialog quotes the mail's own subject, “Pieter Smit sent
+    /// you a reminder: …” (T403, K9), which is the assessor's mail speaking to the assessor (lane A1), so it is set aside.
     /// </summary>
     private static string WordsAboutThePeople(IRenderedFragment cut)
-        => PageText(cut).Replace("\"Activities awaiting your assessment\"", "\"…\"", StringComparison.Ordinal);
+        => Regex.Replace(PageText(cut), "“[^”]*”", "“…”");
 
     private sealed class FixedClock(DateTimeOffset now) : TimeProvider
     {

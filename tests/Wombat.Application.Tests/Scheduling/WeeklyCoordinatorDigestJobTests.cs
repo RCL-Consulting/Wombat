@@ -59,9 +59,10 @@ public sealed class WeeklyCoordinatorDigestJobTests
     private const string CoordinatorA = "coord-a";
     private const string CoordinatorB = "coord-b";
 
-    private const string TraineesAtRisk = "Trainees at risk:";
-    private const string MsfCampaigns = "MSF campaigns needing review:";
-    private const string ReviewsThisWeek = "Committee reviews this week:";
+    // The three lists' headings, each followed by its count (T403, R3-G02).
+    private const string TraineesAtRisk = "Nothing filed in 30 days (";
+    private const string MsfCampaigns = "MSF reports to review and release (";
+    private const string ReviewsThisWeek = "Committee reviews from ";
 
     [Fact]
     public async Task EachCoordinator_IsSentOnlyTheirOwnInstitutionsTrainees_CampaignsAndReviews()
@@ -91,14 +92,14 @@ public sealed class WeeklyCoordinatorDigestJobTests
         emailSender.Recipients.Should().BeEquivalentTo([EmailOf(CoordinatorA), EmailOf(CoordinatorB)]);
 
         var toA = emailSender.To(CoordinatorA);
-        Section(toA, TraineesAtRisk).Should().Equal("Aisha Idle");
-        Section(toA, MsfCampaigns).Should().Equal("Annual MSF (campaign #101)");
-        Section(toA, ReviewsThisWeek).Should().Equal($"Aisha Idle on {Today.AddDays(2):yyyy-MM-dd}");
+        Names(toA, TraineesAtRisk).Should().Equal("Aisha Idle");
+        Names(toA, MsfCampaigns).Should().Equal("Andile Busy’s Annual MSF");
+        Section(toA, ReviewsThisWeek).Should().Equal(Reviewed("Aisha Idle", Today.AddDays(2)));
 
         var toB = emailSender.To(CoordinatorB);
-        Section(toB, TraineesAtRisk).Should().Equal("Bongani Idle");
-        Section(toB, MsfCampaigns).Should().Equal("Annual MSF (campaign #201)");
-        Section(toB, ReviewsThisWeek).Should().Equal($"Bongani Idle on {Today.AddDays(3):yyyy-MM-dd}");
+        Names(toB, TraineesAtRisk).Should().Equal("Bongani Idle");
+        Names(toB, MsfCampaigns).Should().Equal("Busisiwe Busy’s Annual MSF");
+        Section(toB, ReviewsThisWeek).Should().Equal(Reviewed("Bongani Idle", Today.AddDays(3)));
 
         // Nothing of the other institution's anywhere in either body, the HTML included.
         NamesNoneOf(toA, "Bongani", "Busisiwe", "#201");
@@ -123,8 +124,8 @@ public sealed class WeeklyCoordinatorDigestJobTests
 
         await RunAsync(provider);
 
-        Section(emailSender.To(CoordinatorA), TraineesAtRisk).Should().Equal("Aisha Idle");
-        Section(emailSender.To(CoordinatorB), TraineesAtRisk).Should().Equal("Bongani Idle", "Thabo Moved");
+        Names(emailSender.To(CoordinatorA), TraineesAtRisk).Should().Equal("Aisha Idle");
+        Names(emailSender.To(CoordinatorB), TraineesAtRisk).Should().Equal("Bongani Idle", "Thabo Moved");
     }
 
     [Fact]
@@ -145,8 +146,8 @@ public sealed class WeeklyCoordinatorDigestJobTests
 
         await RunAsync(provider);
 
-        Section(emailSender.To(CoordinatorA), TraineesAtRisk).Should().Equal("Aisha Idle");
-        Section(emailSender.To(CoordinatorB), TraineesAtRisk).Should().Equal("Bongani Idle");
+        Names(emailSender.To(CoordinatorA), TraineesAtRisk).Should().Equal("Aisha Idle");
+        Names(emailSender.To(CoordinatorB), TraineesAtRisk).Should().Equal("Bongani Idle");
     }
 
     [Fact]
@@ -168,8 +169,8 @@ public sealed class WeeklyCoordinatorDigestJobTests
 
         await RunAsync(provider);
 
-        Section(emailSender.To(CoordinatorA), ReviewsThisWeek).Should().Equal($"Aisha Idle on {Today.AddDays(1):yyyy-MM-dd}");
-        Section(emailSender.To(CoordinatorB), ReviewsThisWeek).Should().Equal($"Aisha Idle on {Today.AddDays(4):yyyy-MM-dd}");
+        Section(emailSender.To(CoordinatorA), ReviewsThisWeek).Should().Equal(Reviewed("Aisha Idle", Today.AddDays(1)));
+        Section(emailSender.To(CoordinatorB), ReviewsThisWeek).Should().Equal(Reviewed("Aisha Idle", Today.AddDays(4)));
     }
 
     [Fact]
@@ -250,12 +251,12 @@ public sealed class WeeklyCoordinatorDigestJobTests
         await RunAsync(provider);
 
         var toA = emailSender.To(CoordinatorA);
-        Section(toA, TraineesAtRisk).Should().Equal("Amara Lapsed");
-        Section(toA, MsfCampaigns).Should().Equal("Annual MSF (campaign #101)");
+        Names(toA, TraineesAtRisk).Should().Equal("Amara Lapsed");
+        Names(toA, MsfCampaigns).Should().Equal("Ayanda Edge’s Annual MSF");
         Section(toA, ReviewsThisWeek).Should().Equal(
-            $"Amara Lapsed on {Today:yyyy-MM-dd}",
-            $"Amara Lapsed on {Today.AddDays(7):yyyy-MM-dd}");
-        NamesNoneOf(toA, "Ayanda");
+            Reviewed("Amara Lapsed", Today),
+            Reviewed("Amara Lapsed", Today.AddDays(7)));
+        NamesNoneOf(toA, "Ayanda Edge’s annual", "/msf/reports/102", "/msf/reports/103");
     }
 
     [Fact]
@@ -274,7 +275,7 @@ public sealed class WeeklyCoordinatorDigestJobTests
         var logger = await RunAsync(provider);
 
         emailSender.Recipients.Should().BeEquivalentTo([EmailOf(CoordinatorA), EmailOf(CoordinatorB)]);
-        Section(emailSender.To(CoordinatorA), TraineesAtRisk).Should().Equal("Aisha Idle", "Rethabile Registrar");
+        Names(emailSender.To(CoordinatorA), TraineesAtRisk).Should().Equal("Aisha Idle", "Rethabile Registrar");
         Summary(logger).Should().Be(new DigestSummary(Sent: 2, HoldsTrainee: 1));
     }
 
@@ -301,10 +302,10 @@ public sealed class WeeklyCoordinatorDigestJobTests
         await RunAsync(provider);
 
         var toAdmin = emailSender.To("admin-a");
-        Section(toAdmin, TraineesAtRisk).Should().Equal("Aisha Idle");
-        Section(toAdmin, MsfCampaigns).Should().Equal("Annual MSF (campaign #101)");
-        Section(toAdmin, ReviewsThisWeek).Should().Equal($"Aisha Idle on {Today.AddDays(2):yyyy-MM-dd}");
-        NamesNoneOf(toAdmin, "Bongani", "#201");
+        Names(toAdmin, TraineesAtRisk).Should().Equal("Aisha Idle");
+        Names(toAdmin, MsfCampaigns).Should().Equal("Aisha Idle’s Annual MSF");
+        Section(toAdmin, ReviewsThisWeek).Should().Equal(Reviewed("Aisha Idle", Today.AddDays(2)));
+        NamesNoneOf(toAdmin, "Bongani", "/msf/reports/201");
     }
 
     [Fact]
@@ -326,7 +327,7 @@ public sealed class WeeklyCoordinatorDigestJobTests
 
         await RunAsync(provider);
 
-        Section(emailSender.To(CoordinatorA), TraineesAtRisk).Should().Equal("Aisha Paeds", "Amahle Surgery");
+        Names(emailSender.To(CoordinatorA), TraineesAtRisk).Should().Equal("Aisha Paeds", "Amahle Surgery");
     }
 
     [Fact]
@@ -348,7 +349,7 @@ public sealed class WeeklyCoordinatorDigestJobTests
 
         await RunAsync(provider);
 
-        Section(emailSender.To(CoordinatorA), MsfCampaigns).Should().Equal("Annual MSF (campaign #101)");
+        Names(emailSender.To(CoordinatorA), MsfCampaigns).Should().Equal("Aisha Idle’s Annual MSF");
     }
 
     // ---- T284: only a current trainee is inactive -------------------------------------------------------------
@@ -382,9 +383,9 @@ public sealed class WeeklyCoordinatorDigestJobTests
         await RunAsync(provider);
 
         var toA = emailSender.To(CoordinatorA);
-        Section(toA, TraineesAtRisk).Should().Equal("Aisha Idle", "Mpho Mistyped");
-        Section(toA, MsfCampaigns).Should().Equal("Annual MSF (campaign #101)");
-        Section(toA, ReviewsThisWeek).Should().Equal($"Wandile Withdrew on {Today.AddDays(2):yyyy-MM-dd}");
+        Names(toA, TraineesAtRisk).Should().Equal("Aisha Idle", "Mpho Mistyped");
+        Names(toA, MsfCampaigns).Should().Equal("Lerato Locked’s Annual MSF");
+        Section(toA, ReviewsThisWeek).Should().Equal(Reviewed("Wandile Withdrew", Today.AddDays(2)));
     }
 
     // ---- T240: the shared reminder policy -------------------------------------------------------------------
@@ -425,7 +426,7 @@ public sealed class WeeklyCoordinatorDigestJobTests
 
         emailSender.Recipients.Should().BeEquivalentTo(
             [EmailOf(CoordinatorA), EmailOf(CoordinatorB), EmailOf("coord-locked-out")]);
-        Section(emailSender.To("coord-locked-out"), TraineesAtRisk).Should().Equal("Aisha Idle");
+        Names(emailSender.To("coord-locked-out"), TraineesAtRisk).Should().Equal("Aisha Idle");
         Summary(logger).Should().Be(new DigestSummary(Sent: 3));
     }
 
@@ -510,11 +511,239 @@ public sealed class WeeklyCoordinatorDigestJobTests
 
     // ---- helpers ----------------------------------------------------------------------------------------------
 
+    // ---- T403 (flow 19, R3-G01 to G03): the mail ------------------------------------------------------------
+
+    /// <summary>T403, T16 (R3-G01): with nothing to list the digest is still sent, saying what was read.</summary>
+    [Fact]
+    public async Task AnEmptyDigest_IsStillSent_AndSaysWhatWasRead()
+    {
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, AddCoordinators);
+
+        await RunAsync(provider);
+
+        var mail = emailSender.To(CoordinatorA);
+        mail.Subject.Should().Be($"Weekly digest: Hospital A, {Today:yyyy-MM-dd}");
+        MailAssert.Preheader(mail.HtmlBody).Should().Be("Nothing needs a Coordinator this week.");
+        mail.TextBody.Should().StartWith("Your week at Hospital A\n\nHi ")
+            .And.Contain(
+                $"As read on {Today:yyyy-MM-dd} at 10:00 SAST, nothing needs a Coordinator at Hospital A: no registrar has gone " +
+                $"30 days without filing, no MSF report waits to be released, and no committee review is scheduled from " +
+                $"{Today:yyyy-MM-dd} to {Today.AddDays(7):yyyy-MM-dd}.")
+            .And.Contain("You get this digest on Mondays at 10:00 SAST because you are a Coordinator at Hospital A.");
+        mail.Tags.Should().Equal("digest", "coordinator-weekly");
+        MailAssert.Shell(mail);
+        MailAssert.TwinsAgree(mail);
+    }
+
+    /// <summary>
+    /// T403, K12 (a) and round 3 check C9: the lead counts the lists in words, and the preheader joins the non-empty lists'
+    /// parts, each with its singular, an empty list's left out.
+    /// </summary>
+    [Fact]
+    public async Task TheLeadAndPreheader_CountOnlyTheListsThatAreThere()
+    {
+        // One list: one registrar, nothing else.
+        var (one, toOne) = BuildServices();
+        await SeedAsync(one, db =>
+        {
+            AddCoordinators(db);
+            AddTrainee(db, "a-idle", "Aisha", "Idle", InstitutionA);
+        });
+        await RunAsync(one);
+        var single = toOne.To(CoordinatorA);
+        single.TextBody.Should().Contain($"As read on {Today:yyyy-MM-dd} at 10:00 SAST, one list needs a Coordinator at Hospital A.");
+        MailAssert.Preheader(single.HtmlBody).Should().Be("1 registrar with nothing filed in 30 days");
+        Section(single, MsfCampaigns).Should().BeEmpty();
+        single.TextBody.Should().NotContain("MSF reports").And.NotContain("Committee reviews from");
+
+        // Two lists: two registrars and a review, no campaign.
+        var (two, toTwo) = BuildServices();
+        await SeedAsync(two, db =>
+        {
+            AddCoordinators(db);
+            AddTrainee(db, "a-idle", "Aisha", "Idle", InstitutionA);
+            AddTrainee(db, "a-quiet", "Anele", "Quiet", InstitutionA);
+            AddPanels(db);
+            AddReview(db, 11, PanelA, "a-idle", inDays: 2);
+        });
+        await RunAsync(two);
+        var pair = toTwo.To(CoordinatorA);
+        pair.TextBody.Should().Contain("two lists need a Coordinator at Hospital A.");
+        MailAssert.Preheader(pair.HtmlBody).Should().Be(
+            $"2 registrars with nothing filed in 30 days · 1 committee review from {Today:yyyy-MM-dd}");
+
+        // Three lists.
+        var (three, toThree) = BuildServices();
+        await SeedAsync(three, db =>
+        {
+            AddCoordinators(db);
+            AddTrainee(db, "a-idle", "Aisha", "Idle", InstitutionA);
+            AddCampaign(db, 101, "a-idle");
+            AddCampaign(db, 102, "a-idle");
+            AddPanels(db);
+            AddReview(db, 11, PanelA, "a-idle", inDays: 2);
+            AddReview(db, 12, PanelA, "a-idle", inDays: 3);
+        });
+        await RunAsync(three);
+        var all = toThree.To(CoordinatorA);
+        all.TextBody.Should().Contain("three lists need a Coordinator at Hospital A.")
+            .And.Contain($"Committee reviews from {Today:yyyy-MM-dd} to {Today.AddDays(7):yyyy-MM-dd} (2)\nReviews still to sit at Hospital A in these eight days.")
+            .And.Contain("MSF reports to review and release (2)\nCampaigns at Hospital A that have closed and wait for their report to be released.")
+            .And.Contain($"  - Aisha Idle’s Annual MSF: {Today.AddDays(-40):yyyy-MM-dd} to {Today.AddDays(-5):yyyy-MM-dd}\n    /msf/reports/101\n")
+            .And.Contain("Open MSF campaigns:\n/msf/campaigns")
+            .And.Contain("Open Committee reviews:\n/committee/reviews")
+            .And.Contain("Open Programme trainees:\n/programme/trainees?filed=true")
+            .And.NotContain("Under review");
+        MailAssert.Preheader(all.HtmlBody).Should().Be(
+            $"1 registrar with nothing filed in 30 days · 2 MSF reports to release · 2 committee reviews from {Today:yyyy-MM-dd}");
+        MailAssert.Shell(all);
+        MailAssert.TwinsAgree(all);
+    }
+
+    /// <summary>
+    /// T403, K12 (b): Nothing filed is ordered as Programme trainees orders it, never filed first, then the oldest last
+    /// filing, a tie by surname; each linked to the registrar's profile, with its last filing's day.
+    /// </summary>
+    [Fact]
+    public async Task NothingFiled_IsOrderedAsProgrammeTraineesOrdersIt()
+    {
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, db =>
+        {
+            AddCoordinators(db);
+            AddTrainee(db, "a-zulu", "Zanele", "Zulu", InstitutionA);
+            AddActivity(db, "a-zulu", daysAgo: 40);
+            AddTrainee(db, "a-mahlangu", "Nomsa", "Mahlangu", InstitutionA);
+            AddActivity(db, "a-mahlangu", daysAgo: 32);
+            AddTrainee(db, "a-dlamini", "Anele", "Dlamini", InstitutionA);
+            AddActivity(db, "a-dlamini", daysAgo: 32);
+            AddTrainee(db, "a-never", "Thabo", "Never", InstitutionA);
+        });
+
+        await RunAsync(provider);
+
+        var mail = emailSender.To(CoordinatorA);
+        Section(mail, TraineesAtRisk).Should().Equal(
+            "Thabo Never: Nothing filed since admission",
+            $"Zanele Zulu: Last filed {Today.AddDays(-40):yyyy-MM-dd}",
+            $"Anele Dlamini: Last filed {Today.AddDays(-32):yyyy-MM-dd}",
+            $"Nomsa Mahlangu: Last filed {Today.AddDays(-32):yyyy-MM-dd}");
+        mail.TextBody.Should().Contain($"Current registrars with nothing filed since {Today.AddDays(-30):yyyy-MM-dd}.")
+            .And.MatchRegex(@"  - Thabo Never: Nothing filed since admission\n    /programme/trainees/\d+\n");
+    }
+
+    /// <summary>T403 (R3-G03): the first list shows ten, then "and ‹n› more on Programme trainees." linked to the filter.</summary>
+    [Fact]
+    public async Task MoreThanTenRegistrars_ShowTen_ThenSayHowManyMore()
+    {
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, db =>
+        {
+            AddCoordinators(db);
+            for (var index = 0; index < 12; index++)
+            {
+                AddTrainee(db, $"a-idle-{index:00}", "Aisha", $"Idle{index:00}", InstitutionA);
+            }
+        });
+
+        await RunAsync(provider);
+
+        var mail = emailSender.To(CoordinatorA);
+        Section(mail, TraineesAtRisk).Should().HaveCount(10);
+        mail.TextBody.Should().Contain("Nothing filed in 30 days (12)")
+            .And.Contain("\n\nand 2 more on Programme trainees.\n/programme/trainees?filed=true\n")
+            .And.NotContain("Open Programme trainees");
+    }
+
+    /// <summary>T403, C3: a formative review reads "formative check-in", whatever its type.</summary>
+    [Fact]
+    public async Task AFormativeReview_IsAFormativeCheckIn()
+    {
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, db =>
+        {
+            AddCoordinators(db);
+            AddTrainee(db, "a-idle", "Anele", "Dlamini", InstitutionA);
+            AddPanels(db);
+            AddReview(db, 11, PanelA, "a-idle", inDays: 3).IsFormative = true;
+        });
+
+        await RunAsync(provider);
+
+        Section(emailSender.To(CoordinatorA), ReviewsThisWeek).Should().Equal(
+            $"Anele Dlamini’s formative check-in: {Today.AddDays(3):yyyy-MM-dd}");
+    }
+
+    /// <summary>
+    /// T325, T403: the week is the South African one. 23:30 UTC on a Sunday is 01:30 SAST on Monday, so the run reads
+    /// Monday's eight days, and a review on the Sunday is not in them.
+    /// </summary>
+    [Fact]
+    public async Task ARunLateOnSundayUtc_ReadsMondaysWeek()
+    {
+        var sundayNight = new DateTime(2026, 9, 27, 23, 30, 0, DateTimeKind.Utc);
+        var monday = new DateOnly(2026, 9, 28);
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, db =>
+        {
+            AddCoordinators(db);
+            AddTrainee(db, "a-idle", "Aisha", "Idle", InstitutionA);
+            AddPanels(db);
+            AddReview(db, 11, PanelA, "a-idle", inDays: -1);
+            AddReview(db, 12, PanelA, "a-idle", inDays: 7);
+        });
+
+        await RunAsync(provider, sundayNight);
+
+        var mail = emailSender.To(CoordinatorA);
+        mail.Subject.Should().Be("Weekly digest: Hospital A, 2026-09-28");
+        mail.TextBody.Should().Contain("As read on 2026-09-28 at 01:30 SAST,");
+        Section(mail, ReviewsThisWeek).Should().Equal(Reviewed("Aisha Idle", monday.AddDays(7)));
+        mail.TextBody.Should().Contain("Committee reviews from 2026-09-28 to 2026-10-05 (1)");
+    }
+
+    /// <summary>T274's mail half (K21): one coordinator's failed send is logged by id and counted; the next is still sent.</summary>
+    [Fact]
+    public async Task AFailedSend_IsLoggedAndCounted_AndTheNextCoordinatorIsStillSent()
+    {
+        var failing = new FailingForEmailSender(EmailOf(CoordinatorA));
+        var (provider, _) = BuildServices(failing);
+        await SeedAsync(provider, AddCoordinators);
+
+        var logger = await RunAsync(provider);
+
+        failing.Attempts.Should().Be(2);
+        failing.Recipients.Should().Equal(EmailOf(CoordinatorB));
+        var error = logger.Entries.Should().ContainSingle(entry => entry.Level == LogLevel.Error).Which;
+        error.Values["UserId"].Should().Be(CoordinatorA);
+        var line = logger.Entries.Single(entry => entry.Values.ContainsKey("SentCount") && !entry.Values.ContainsKey("NotDeliveredCount"));
+        line.Count("SentCount").Should().Be(1);
+        line.Count("FailedCount").Should().Be(1);
+    }
+
+    /// <summary>A coordinator whose institution claim names no institution oversees nobody: skipped as having none.</summary>
+    [Fact]
+    public async Task ACoordinatorWhoseInstitutionIsGone_IsSkippedAsHavingNone()
+    {
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, db =>
+        {
+            AddCoordinators(db);
+            NomineeSeed.AddUser(db, "coord-nowhere", 99, WombatRoles.Coordinator);
+        });
+
+        var logger = await RunAsync(provider);
+
+        emailSender.Recipients.Should().BeEquivalentTo([EmailOf(CoordinatorA), EmailOf(CoordinatorB)]);
+        Summary(logger).Should().Be(new DigestSummary(Sent: 2, NoInstitution: 1));
+    }
+
     /// <summary>
     /// The job's dependencies, with Identity wired as the Web host wires it (DependencyInjection.AddInfrastructure):
     /// EF stores and <see cref="WombatUserClaimsPrincipalFactory" />, over an in-memory database.
     /// </summary>
-    private static (ServiceProvider Provider, RecordingEmailSender EmailSender) BuildServices()
+    private static (ServiceProvider Provider, RecordingEmailSender EmailSender) BuildServices(IEmailSender? sender = null)
     {
         var emailSender = new RecordingEmailSender();
         var dbName = Guid.NewGuid().ToString();
@@ -523,7 +752,7 @@ public sealed class WeeklyCoordinatorDigestJobTests
         services.AddLogging();
         services.AddDbContext<ApplicationDbContext>(options => options.UseInMemoryDatabase(dbName));
         services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
-        services.AddScoped<IEmailSender>(_ => emailSender);
+        services.AddScoped<IEmailSender>(_ => sender ?? emailSender);
         services.AddSingleton<ScheduledJobMailTally>();
         services.AddIdentityCore<WombatIdentityUser>()
             .AddRoles<IdentityRole>()
@@ -559,7 +788,7 @@ public sealed class WeeklyCoordinatorDigestJobTests
 
         await RunAsync(provider);
 
-        Section(emailSender.To(CoordinatorA), TraineesAtRisk).Should().Equal("Amahle Drafter");
+        Names(emailSender.To(CoordinatorA), TraineesAtRisk).Should().Equal("Amahle Drafter");
     }
 
     /// <summary>
@@ -587,14 +816,14 @@ public sealed class WeeklyCoordinatorDigestJobTests
 
         await RunAsync(provider);
 
-        Section(emailSender.To(CoordinatorA), TraineesAtRisk).Should().Equal("Asanda Settled");
+        Names(emailSender.To(CoordinatorA), TraineesAtRisk).Should().Equal("Asanda Settled");
     }
 
-    private static async Task<CapturingLogger> RunAsync(ServiceProvider provider)
+    private static async Task<CapturingLogger> RunAsync(ServiceProvider provider, DateTime? at = null)
     {
         var logger = new CapturingLogger();
         await new WeeklyCoordinatorDigestJob(provider.GetRequiredService<IServiceScopeFactory>())
-            .ExecuteAsync(new ScheduledJobContext(Now, logger), CancellationToken.None);
+            .ExecuteAsync(new ScheduledJobContext(at ?? Now, logger), CancellationToken.None);
         return logger;
     }
 
@@ -614,6 +843,9 @@ public sealed class WeeklyCoordinatorDigestJobTests
             new Curriculum { Id = SurgeryCurriculum, SubSpecialityId = SurgerySubSpeciality, Name = "Surgery", Version = "1", EffectiveFrom = new DateOnly(2025, 1, 1) },
             new Curriculum { Id = PaediatricsCurriculum, SubSpecialityId = PaediatricsSubSpeciality, Name = "Paediatrics", Version = "11.1", EffectiveFrom = new DateOnly(2025, 1, 1) });
         db.MsfTemplates.Add(new MsfTemplate { Id = 1, Name = "Annual MSF" });
+        db.Institutions.AddRange(
+            new Institution { Id = InstitutionA, Name = "Hospital A", ShortCode = "A" },
+            new Institution { Id = InstitutionB, Name = "Hospital B", ShortCode = "B" });
         AddActivityType(db, LoggedType, LoggedWorkflow);
         AddActivityType(db, DraftType, DraftWorkflow);
 
@@ -767,22 +999,34 @@ public sealed class WeeklyCoordinatorDigestJobTests
 
     private static string EmailOf(string userId) => RecordingEmailSender.EmailOf(userId);
 
-    /// <summary>The items listed under one heading of a digest's text body, in order; empty when the heading is absent.</summary>
+    /// <summary>
+    /// The items listed under the heading that starts with <paramref name="heading" /> in a digest's text body, in order,
+    /// each "‹name›: ‹detail›"; empty when the list is left out (T403: an empty list is not drawn).
+    /// </summary>
     private static IReadOnlyList<string> Section(EmailMessage message, string heading)
     {
         var lines = message.TextBody.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
-        var start = Array.FindIndex(lines, line => line.Trim() == heading);
+        var start = Array.FindIndex(lines, line => line.StartsWith(heading, StringComparison.Ordinal));
         if (start < 0)
         {
             return [];
         }
 
+        // The heading, then its rule, then the items, each followed by its link indented four spaces.
         return lines
-            .Skip(start + 1)
-            .TakeWhile(line => line.StartsWith("  - ", StringComparison.Ordinal))
+            .Skip(start + 2)
+            .TakeWhile(line => line.StartsWith("  ", StringComparison.Ordinal))
+            .Where(line => line.StartsWith("  - ", StringComparison.Ordinal))
             .Select(line => line[4..])
             .ToList();
     }
+
+    /// <summary>The names of a list's items: each item's words before its detail.</summary>
+    private static IReadOnlyList<string> Names(EmailMessage message, string heading)
+        => Section(message, heading).Select(item => item[..item.LastIndexOf(": ", StringComparison.Ordinal)]).ToList();
+
+    /// <summary>A review's item as the digest lists it: "‹registrar›’s annual progression review: ‹day›".</summary>
+    private static string Reviewed(string registrar, DateOnly on) => $"{registrar}’s annual progression review: {on:yyyy-MM-dd}";
 
     private static void NamesNoneOf(EmailMessage message, params string[] fragments)
     {
@@ -803,7 +1047,8 @@ public sealed class WeeklyCoordinatorDigestJobTests
             OptedOut: entry.Count("OptedOutCount"),
             NoEmail: entry.Count("NoEmailCount"),
             HoldsTrainee: entry.Count("HoldsTraineeCount"),
-            NoInstitution: entry.Count("NoInstitutionCount"));
+            NoInstitution: entry.Count("NoInstitutionCount"),
+            Failed: entry.Count("FailedCount"));
     }
 
     private sealed record DigestSummary(
@@ -812,5 +1057,6 @@ public sealed class WeeklyCoordinatorDigestJobTests
         int OptedOut = 0,
         int NoEmail = 0,
         int HoldsTrainee = 0,
-        int NoInstitution = 0);
+        int NoInstitution = 0,
+        int Failed = 0);
 }

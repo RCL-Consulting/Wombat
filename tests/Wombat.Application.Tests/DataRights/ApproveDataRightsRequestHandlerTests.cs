@@ -200,8 +200,9 @@ public sealed class ApproveDataRightsRequestHandlerTests
 
         var mail = harness.Notices.Sender.Sent.Should().ContainSingle().Which;
         mail.To.Should().Be(RequesterEmail);
-        mail.Subject.Should().Be(DataRightsDecisionEmail.DecidedSubject);
+        mail.Subject.Should().Be("Your Export request was approved", "the subject says the type and the outcome (T403, T18)");
         mail.TextBody.Should().Contain("Your Export request was approved on")
+            .And.Contain("Read the answer, and download your data, on My data rights.")
             .And.Contain("https://wombat.test/account/data-rights")
             .And.NotContain("admin", "the notice names no decider (Q5)")
             .And.NotContain(Note);

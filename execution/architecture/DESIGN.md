@@ -99,6 +99,10 @@
 >   history the 1024px one; an error's column asks for a share), § Button system (Run now on a disabled job unavailable;
 >   `ConfirmDialog`'s action mode), § Pager (Run history and the audit log), the null-read words (Institution
 >   unavailable), and § app.css section order (three Flow 18 sections)).
+>   Flow 19, the emails (2026-11-29, T403 with T320: § Email (one shell, `EmailTemplateBase.Render`, an HTML body and its
+>   text twin; the palette from app.css's tokens; the move, committee, reminder, digest, expiry and one-off mails; what the
+>   build settled beyond the boards), the NavMenu table (My committee reviews for a former trainee), and § Page-level
+>   patterns (the reminder dialog's sender and item line as the mail's; Lodge appeal for the Trainee role only)).
 
 This file is the visual contract for the Wombat rewrite. It exists because the first pass at T010 said "copy ClinicAssist" without enumerating what that actually means, and the current `Wombat.Web/wwwroot/app.css` is still the 37-line Blazor default — raw `<h1>` + `<table class="table">` — which is nowhere near the reference.
 
@@ -635,6 +639,7 @@ acting role (D8):
 | Personal link | Offered to |
 |---|---|
 | My progress | a holder of the Trainee role or of a trainee record (the `trainee_record` claim, current or ended, T252): exactly whom its page's policy, `TraineeOrFormerTrainee`, admits. A graduate acting as Assessor sees it. |
+| My committee reviews | a holder of a trainee record who does not hold the Trainee role (T403, flow 19, B1), beside My progress: a graduate or a withdrawn registrar, whatever role they act as now, opens the list and the review the ratification mail links to (Q18) from the menu. A holder of Trainee has it among the Trainee's own links, so acting as another role they are offered it under neither, and the list and the review are under My progress for them. It lights itself, and a review of theirs is under it: Home › My committee reviews › the review. |
 | Export portfolio | a holder of a trainee record who does not hold the Trainee role (T379, flow 13, Q2): a former trainee, whatever role they act as now (R3-H01, R3-H03). A holder of Trainee has it among the Trainee's own links, so acting as another role they are offered My progress and My data rights only (N3). It lights itself and draws no trail (F4). My authorisations and My activities are pages under My progress, reached from Home and from My progress's "Your record:" line. |
 | My data rights | everyone signed in |
 
@@ -706,7 +711,8 @@ there, and its trail is Home › the page (§ Page-level patterns).
 | The job run history | Administrator: Scheduled jobs |
 | My authorisations | every acting role, and none: My progress, a personal link (`UnderAPersonalLink`), lit where the menu offers it, so for a Trainee and a former trainee; its trail Home › My progress › My authorisations (T379, flow 13, Q3; R3-R08). Until T379 the Trainee's alone, as its policy was |
 | My activities (`/activities/mine`) | every acting role, and none: My progress (`UnderAPersonalLink`), for a former trainee, whose menu has no My activities; its trail Home › My progress › My activities (T379, flow 13, S18; R3-R07). A Trainee's menu offers it, so for her it lights itself |
-| A trainee's review (`/committee/my-reviews/{id}`) | Trainee: My committee reviews; its trail Home › My committee reviews › the review ("2026 S2 annual progression review"). The page admits an Administrator too, as the list does, but reads them nothing that is not their own (T366, flow 09, F8) |
+| A trainee's review (`/committee/my-reviews/{id}`) | My committee reviews wherever the menu offers it: the Trainee's own link, and a former trainee's personal link (T403, flow 19, B1); its trail Home › My committee reviews › the review ("2026 S2 annual progression review") (T366, flow 09, F8) · else My progress (`UnderAPersonalLink`), for a Trainee acting as another role; its trail Home › My progress › the review. Both owners name no role, and the shell lights the first the menu offers (`NavOwners.Lit`). The page and its list admit Trainee or former trainee (`TraineeOrFormerTrainee`, T403, flow 19, Q18), as My progress does, so a graduate opens the review the ratification mail links to; until T403 they admitted Trainee or Administrator, and the Administrator, who read nothing of their own there, reads the staff's Committee reviews |
+| My committee reviews (`/committee/my-reviews`) | a Trainee's menu offers it, and a former trainee's personal links (T403, flow 19, B1), so for both it lights itself · a Trainee acting as another role: My progress (`UnderAPersonalLink`); its trail Home › My progress › My committee reviews (T403, flow 19, Q18) |
 | Her MSF report (`/msf/my-reports/{id}`) | Trainee: MSF reports; its trail Home › MSF reports › the report ("Default MSF, released 2026-10-14"). The page admits a Coordinator and an Administrator too, as the list does (T269), but reads them nothing that is not their own (T369, flow 10, S6) |
 
 Entrustment decisions is not in the table: for both speciality admins it is a list the menu offers, which lights itself
@@ -3058,7 +3064,10 @@ Evidence window, Type, State as a badge), then **Decisions**, **Appeal**, **Agen
   review again (S5): "Appeal lodged." heads the section in an `ActionResult` with the focus, the state Under appeal, her
   open entry, no form; a refusal in Wombat's words ("Only ratified reviews can be appealed.", a second tab, M3) in the
   same place. An unexpected failure is a fixed sentence, logged. Closed: "This review is closed and cannot be appealed
-  again." under her entry.
+  again." under her entry. The lodge block and its dialog are drawn only for a holder of the Trainee role, as the lodge's
+  handler demands (T403, flow 19, B2): a former trainee, whom the page admits since Q18, reads a Ratified review's
+  Appeal section with "Only a registrar in training can lodge an appeal." (`p.muted.appeal-closed`,
+  `#appeal-trainees-only`) in the block's place, and no form to be refused.
 - **Agenda** is read-only: a `.clinic-table.agenda-table` captioned with the period ("The EPAs this review was there to
   decide for 2026 S2, and what the committee did with each."), three columns, EPA (the row header, code over title),
   Window and Outcome: the agenda's badge and under it "STAR #n." on a decided line (no download, Q6), or the decision's
@@ -5514,6 +5523,167 @@ throws draws the page signed out (below; the review of the t335 branch, 2026-09-
 .reference-block               /* dl: label | value, --header-bg, the id in --font-mono; below 641px one column, label
                                   over value, padded 0.75rem, in a panel padded 16px (R2-Error-Narrow) */
 ```
+
+## Email (flow 19, T403)
+
+Every mail Wombat sends is rendered by one shell, `EmailTemplateBase.Render` (`src/Wombat.Application/Common/Email/
+Templates/EmailTemplateBase.cs`), from an `EmailDocument` (`Common/Email/EmailDocument.cs`) a template builds out of
+plain text. A template writes no markup and no colour: the shell encodes every value and owns every literal. The design
+is flow 19's (`design/flows/19-emails/round-3/`, Spec § 8–12), the markup each base board draws is
+`design/flows/19-emails/round-3/mail-markup/R3-‹id›.html`, and `EmailShellTests` holds the shell to four of them
+exactly (R3-N02, I01, A01, G02, whitespace between tags aside) and to their text twins. A mail is not a page: none of
+this file's classes, tokens or components reach it, and `app.css` is never edited for a mail.
+
+### The document
+
+| Part | What it is |
+|---|---|
+| `Subject` | The subject; also the HTML's `<title>`. |
+| `Preheader` | The inbox's preview line: first in the body, hidden, never in the text twin. |
+| `Heading` | The one h1; never the subject repeated (T5). |
+| `Greeting` | "Hi Thandi," only where a template took a first name before flow 19 (T15), and the graduation's "Dear Lerato Molefe,"; else null. Always through `EmailWords.Greeting`, which gives null for a blank name, never "Dear ," (T403 fix pass). |
+| `Body`, `AfterAction` | Blocks above and below the action: `EmailParagraph` (runs: `EmailText`, `EmailNoWrap`, `EmailLink`, `EmailAddress`; a string is a text run), `EmailFacts` (`EmailFact(Label, Value)`, the shell writes the colon), `EmailList` (an optional h2, its muted rule, `EmailListItem(Name, Url, Detail)`, and what closes it), `EmailClosingLink`. |
+| `Action` | At most one `EmailAction(Label, Url, OneTime)`; null on the digest and the erasure. |
+| `Footer` | `EmailFooter(Why, Ask, OptOutUrl)`. |
+
+### The shell's parts, in order (Spec § 8)
+
+- **Document:** `<!doctype html>`, `<html lang="en" dir="ltr">`, meta charset utf-8, viewport, `<title>` = the subject,
+  `color-scheme` and `supported-color-schemes` light (T14), `format-detection` off for telephone, date, address and email
+  (dsN3). One `<style>`: `body{margin:0;background-color:#FFFFFF}`, `a{color:#0B5CAB}`, the 480 px query (`.w-pad` 16 px
+  sides, the button full width), and Outlook.com's seven overrides (below). No `a:hover` (dsN1). `body` margin 0,
+  #FFFFFF, inline as well.
+- **Preheader:** first in the body, a `div` with `display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;
+  color:#FFFFFF;opacity:0`, its sentence then `&zwnj;&nbsp;` × 60 (N1).
+- **Frame:** the outer table (`role="presentation"`, `lang`, `dir`, `width="100%"`, `bgcolor="#FFFFFF"`, class `w-bg`),
+  the Outlook ghost table of 600 in a conditional comment, the frame `width="600"` styled `width:100%;max-width:600px`
+  (S1). Side padding 24 px (16 under 480 px).
+- **Header:** "Wombat" as text, never a link or an image: Fraunces, Georgia, "Times New Roman", serif, 24 px, 600,
+  #2C3E50, line-height 1, class `w-wm`. Then the hairline, 16 px above and 24 px below. A hairline is a bordered cell,
+  `border-top:1px solid #DEE2E6;height:1px;line-height:1px;font-size:1px;mso-line-height-rule:exactly`; a spacer is a cell
+  `height:Hpx;line-height:Hpx;font-size:Hpx;mso-line-height-rule:exactly` for H = 8, 16 or 24 (dsS2).
+- **Content:** the h1 (24 px, 600, 1.25, #333333, margin 0) and a 16 px spacer; the greeting; paragraphs 16 px / 1.5
+  #333333, `word-break:break-word`, 16 px apart; facts lines 4 px apart, the label #686F77 with its colon, the value
+  #333333, a 16 px spacer after the last; a list's h2 18 px 600 / 1.3, its rule 14 px #686F77, `ul` indented 24 px, each
+  `li` 16 px 8 px apart, the name the link and its detail after a `<br>` (Spec § 6), or "‹name›: ‹detail›" when the item
+  has no link; a list's closing link 16 px alone in a cell padded `12px 0` (a 44 px target, dsS4), then an 8 px spacer.
+- **The action:** a 44 px button cell (#2D6CDF, radius 6, padding `12px 24px`) whose whole area is the link (16 px 600
+  #FFFFFF, `display:block`, `margin:-12px -24px`); no VML. Then, for an ordinary link, the link written out, 14 px #686F77:
+  "If the button does not open, copy this link into your browser: ‹url›" (the URL `break-all`). For a link that works
+  once (an invitation, an MSF request, the reset: `OneTime`), the copy box instead: "Or copy your link into your browser:"
+  (14 px #333333), then the URL in a box with a 1 px #7B848D edge, radius 6, padded `10px 12px`, in Consolas, "Courier
+  New", monospace, 14 px, `break-all`, and a 16 px spacer.
+- **Footer:** a cell padded `8px 24px 32px 24px` (24 px above the hairline with the content's last margin), the hairline,
+  a 16 px spacer, then 14 px #686F77 paragraphs 8 px apart: the why sentence (one, always); the ask line, in words
+  ("Questions about this invitation: ask Nolwazi Mbatha."), only where someone can be named; on a periodic mail the
+  opt-out, "On [My data rights], under Reminder emails, tick “Stop the regular reminder emails” and press Save. That also
+  stops the other regular reminder emails." (curly quotes); and last on every mail "Replies to this address are not
+  read." No unsubscribe link and no `List-Unsubscribe` header (Q11, later); no Reply-To (Q3).
+
+### Colours (Spec § 9)
+
+Eight literals, each a token's value, in `EmailPalette`; `EmailPaletteTokensTests` holds each equal to `app.css`'s
+`:root` and the pairs at their ratios. **Every colour is inline on its element, and its class repeats it** in the
+overrides, so a client that strips `<style>` loses nothing (R3-X03, X04).
+
+| Literal | Token | Where | On #FFFFFF |
+|---|---|---|---|
+| #333333 | `--text-color` | body, h1, h2, values, the copy box's lead | 12.63:1 |
+| #686F77 | `--muted-text` | footer, fact labels, a list's rule, the written-out link's lead | 5.09:1 |
+| #0B5CAB | `--link-color` | every link | 6.70:1 |
+| #FFFFFF | `--on-fill`, `--surface-color` | the ground, the copy box, the preheader; the button's label (4.86:1 on #2D6CDF) | — |
+| #2D6CDF | `--secondary-color` | the button cell | 4.86:1 |
+| #2C3E50 | `--primary-color` | the wordmark | 10.98:1 |
+| #7B848D | `--input-border` | the copy box's edge, never text | 3.80:1 |
+| #DEE2E6 | `--border-color` | hairlines only | 1.30:1 |
+
+**Dark mode** (dsS3, kept by the operator): the metas say light, and the `<style>` carries Outlook.com's overrides, each
+repeating an inline value: `[data-ogsb] .w-bg`, `[data-ogsc] .w-t`, `.w-m`, `.w-a`, `.w-wm`, `[data-ogsb] .w-btn`,
+`[data-ogsc] .w-btn-a`. A client that inverts the whole mail keeps every pair legible (Spec § 9 "Inverted": 13.08:1 body,
+6.68:1 footer, 10.07:1 links, 7.74:1 the button). A client that recolours only part of it is the known risk, inferred:
+a dark label on the kept #2D6CDF reads at 3.31:1, #333333 on #121212 at 1.48:1, links at 2.80:1. No board or test can
+settle what a given client does; the overrides are why the risk is a partial recolour and not the default.
+
+### Type (Spec § 10)
+
+- Body: `'Source Sans 3','Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif` on every text element
+  (Q4); the word Wombat alone in Fraunces, Georgia, "Times New Roman", serif; the copy box in Consolas, "Courier New",
+  monospace. **None is loaded**: no `@font-face`, no `<link>`.
+- Sizes: 24 px the wordmark and the h1; 18 px the h2; 16 px the body, lists, facts, the button and the closing links;
+  14 px the footer, a list's rule, the written-out link and its lead, the copy box and its lead; 1 px the preheader and
+  the hairline cell.
+
+### Words (Q5, K19, T101)
+
+- **A day ISO, a time HH:mm SAST, both unbreakable.** `EmailWords.Day` "2026-11-12", `Time` "05:05 SAST" (UTC+2, no
+  daylight saving), `DayAtTime` "2026-11-12 at 05:05 SAST", the day by `ProgrammeCalendar.DateOf` (22:30 UTC is
+  "2026-11-13 at 00:30 SAST"); `EmailTimeAgreesTests` holds them to the pages' `SastTime`. The shell keeps every
+  "YYYY-MM-DD", "YYYY-MM-DD at HH:mm SAST" and "HH:mm SAST" it finds, in any value (the preheader, a heading, a list item,
+  a fact), in one `white-space:nowrap` span; `EmailNoWrap` does it for any other words. Never `DateTime.Now`,
+  `ToLocalTime()` or a hand-written offset.
+- Counts by `EmailWords.Count` and `Days` ("1 day", never "1 days"); a list of moves by `OrList` ("Complete or Decline");
+  an EPA by `Epa` ("PAED-001 — title"); a person by `Name` ("First Last"), no title, no pronoun.
+- An address in running text is `EmailAddress`, which may break anywhere (X01); a long name breaks at a word.
+- **No free text written about a person** in the subject, the preheader, either body or a log line (T101, D58): no note,
+  reason, rationale, condition, decision note or form answer. A mail says what happened, when and by whom, and links to
+  where it can be read. `MailAssert.HoldsNone` asserts it.
+- **Links** are absolute on `Wombat:BaseUrl` through `MailRoutes.Absolute` (`AccountNotices.LinkTo` calls it), each a
+  page's `@page` (`MailRoutesTests`). A one-time link only in its own recipient's mail.
+
+### The text twin (Spec § 8 "Text twin", S11, N5)
+
+The h1; then each block, one blank line between blocks: the greeting; each paragraph, an inline link's URL on its own
+line after it; a list's h2, its rule and its items with no blank line between them, each item "  - ‹name›: ‹detail›" and
+its URL on the next line indented four spaces; facts lines with no blank line between them; the action as "‹Label›:"
+with its URL on its own line; a closing link the same way; the after-action paragraphs. Then `--` (no trailing space) and
+each footer sentence a paragraph, the opt-out's URL on its own line. No "Wombat" line, no preheader, no hand wrapping,
+`\n` line ends. `MailAssert.TwinsAgree` holds the twin to the HTML's every sentence and link, in order.
+
+### What the build settled beyond the boards (T403's lanes and fix pass)
+
+The boards draw each mail with a cast member's values; the build words the cases no board draws. Each sentence is a row
+of `design/flows/19-emails/build-contracts.md` § 6.
+- **Nobody to name.** A person the directory has no name for is never their user id. A mover or a reminder's sender is
+  "Someone" (`EmailWords.Unnamed`; `ReminderSenderName`), and that mail then has no "Questions about it: ask …" line. A
+  chair, a trainee, a resolver, a reviser or a campaign's coordinator with no name is "The chair", "A trainee", "The
+  appeal body", no reviser clause, "A coordinator" (K15). A greeting with no name is no greeting (`EmailWords.Greeting`).
+- **Counts and parts.** One STAR is "1 STAR" and its singular forms; one move "Your move on it: ‹X›."; an activity with
+  no EPA drops " · ‹EPA›" from its subject and its facts; no declared date drops the date (M2); a STAR with no level label
+  drops "at level ‹n›" and the Level line; under a day is "less than a day"; a nudge setting below a day "some time".
+- **"a" or "an"** before a type's name by its sound: an initialism by its first letter's name ("an MRI review", "a
+  DOPS"), a word by its first letter (`ActivityMovedEmail.Article`).
+- **Apostrophes are curly in a mail** ("review’s", "learners’"), as the boards draw them; a page's shared words keep
+  their straight ones (`CommitteeDecisionWording.Replaces`).
+- **A closing link with words around it** ("and 30 more on Programme trainees.") keeps the 44 px cell: the link is the
+  label alone, and `EmailClosingLink`'s `Lead` and `Tail` stand beside it in the cell (R3-G03).
+- **Numbers from their rule, never a literal.** The digest's 30 days is `FilingMoments.WindowDays`; the expiry notice's
+  30 and 7 are `ExpiryNotices`; the draft reminder's 14 `ReminderCadence.DraftUntouchedDays`; the assessor nudge's days
+  its setting. So a mail cannot name a day its job does not use.
+- **Every sender's link is a `MailRoutes` member** (Login, DataRights, MyAuthorisations, …), never a route literal.
+- **What a page quotes of a mail is the mail's own.** Send a reminder's dialog quotes the reminder's subject with the
+  sender named by the page's query (`WaitingForAssessorsDto.SenderName`, the mail's rule) and the item by the mail's
+  `AssessorPendingNudgeEmail.ItemName`, as the Sent result does; My data rights' Reminder emails help names every kind of
+  one-off mail, a STAR revoked, about to expire or expired among them (P1).
+- **Where a link lands.** A ratification's link opens the review for a former trainee too (`TraineeOrFormerTrainee`,
+  Q18; their menu offers My committee reviews, B1); a Ratified review offers the lodge block only to a holder of the
+  Trainee role, and reads "Only a registrar in training can lodge an appeal." to anyone else (B2), since the lodge's
+  handler demands Trainee.
+- **Logs.** A mail that cannot be sent is an Error line naming the recipient's user id and the job or the review, never
+  an address, a reason or a note; a job's run line ends " Sends failed ‹n›." A lodged appeal nobody may hear is one
+  Information line by the review's id.
+
+### Never in a mail (S3, S4)
+
+No `<img>` (Q2: no image, so images off changes nothing), no loaded font, no `<link>`, no `<script>`, no tracking, no
+`href="#"`, no margin on a table, no colour but the eight, no colour only in `<style>`. `MailAssert.Shell` checks each.
+
+### Tests
+
+`Application.Tests/Email/EmailShellTests` (the four boards' markup and twins, the preheader's pairs, the wrap rules,
+the encoding, the unbreakable days), `EmailWordsTests`; `Web.Tests/Email/EmailPaletteTokensTests`, `MailRoutesTests`,
+`EmailTimeAgreesTests`. `tests/Shared/MailAssert.cs` (`Shell`, `TwinsAgree`, `LinksAbsolute`, `HoldsNone`,
+`WithoutStyle`, `Preheader`) is linked into the Application, Infrastructure, Integration and Web suites, and every
+template's test calls it.
 
 ## app.css section order
 

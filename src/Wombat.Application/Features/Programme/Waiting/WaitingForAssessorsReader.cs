@@ -6,6 +6,7 @@ using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Queries;
 using Wombat.Application.Features.Activities.Services;
 using Wombat.Application.Features.Curricula.Quota;
+using Wombat.Application.Features.Programme.Commands.SendActivityReminder;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Epas;
 
@@ -150,7 +151,8 @@ public static class WaitingForAssessorsReader
             users,
             cancellationToken,
             alsoNamed: waiting.Select(row => row.Activity.SubjectUserId)
-                .Concat(lastReminders.Values.Where(reminder => reminder is not null).Select(reminder => reminder!.SentByUserId)));
+                .Concat(lastReminders.Values.Where(reminder => reminder is not null).Select(reminder => reminder!.SentByUserId))
+                .Append(callerUserId));
 
         var holderIds = waiting.Select(row => row.Holder.UserId!).Distinct(StringComparer.Ordinal).ToList();
         var accounts = await recipients.LoadAsync(holderIds, cancellationToken);
@@ -242,7 +244,8 @@ public static class WaitingForAssessorsReader
             pageSize,
             mayRemind)
         {
-            Filter = filter
+            Filter = filter,
+            SenderName = ReminderSenderName.Of(names, callerUserId)
         };
     }
 }

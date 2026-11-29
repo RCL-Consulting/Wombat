@@ -252,6 +252,49 @@ public sealed class MsfInvitationDeliveryTests
         Assert.Equal("reminder-hash", invitation.PreviousTokenHash);
     }
 
+    /// <summary>
+    /// T403 (build review S1): the expiry reminder's "the earlier email's link still works" is read before the store from
+    /// <see cref="MsfInvitation.WillKeepAnEarlierLinkOnReplace" />, which is <see cref="MsfInvitation.ReplaceLink" />'s
+    /// own rule: in every state, it says beforehand exactly whether the replace leaves a previous link.
+    /// </summary>
+    [Theory]
+    [InlineData("first link, nothing heard", true)]
+    [InlineData("first link sent", true)]
+    [InlineData("first link dropped", false)]
+    [InlineData("reminded, nothing heard", true)]
+    [InlineData("reminder dropped", true)]
+    [InlineData("reminder sent", true)]
+    [InlineData("opening reported sent over an unreported reminder", true)]
+    [InlineData("no selector (before T163)", false)]
+    public void WhetherAReplaceKeepsAnEarlierLink_IsSaidBeforehand_ByReplaceLinksOwnRule(string state, bool kept)
+    {
+        var invitation = state switch
+        {
+            "first link, nothing heard" => Opened(outcome: null),
+            "first link sent" => Opened(outcome: Sent("opening-selector")),
+            "first link dropped" => Opened(outcome: Dropped("opening-selector")),
+            "no selector (before T163)" => Unselected(),
+            _ => Opened(outcome: null),
+        };
+        if (state.StartsWith("reminde", StringComparison.Ordinal) || state.StartsWith("opening reported", StringComparison.Ordinal))
+        {
+            invitation.ReplaceLink("reminder-selector", "reminder-hash", Soon);
+        }
+
+        switch (state)
+        {
+            case "reminder dropped": Record(invitation, Dropped("reminder-selector")); break;
+            case "reminder sent": Record(invitation, Sent("reminder-selector")); break;
+            case "opening reported sent over an unreported reminder": Record(invitation, Sent("opening-selector")); break;
+        }
+
+        var said = invitation.WillKeepAnEarlierLinkOnReplace();
+        invitation.ReplaceLink("expiry-reminder-selector", "expiry-reminder-hash", Late);
+
+        Assert.Equal(kept, said);
+        Assert.Equal(said, invitation.PreviousTokenSelector is not null);
+    }
+
     [Fact]
     public void ANewLinkIsBeingSent_UntilItsOwnMailIsReported()
     {
@@ -331,6 +374,17 @@ public sealed class MsfInvitationDeliveryTests
         invitation.SentOn = outcome.Sent ? OpenedAt.AddMinutes(1) : null;
         invitation.DeliveryFailedOn = outcome.Sent ? null : OpenedAt.AddMinutes(1);
     }
+
+    private static MsfInvitation Unselected()
+        => new()
+        {
+            Id = 8,
+            RespondentEmail = "nurse-2@example.test",
+            RespondentCategory = MsfRespondentCategory.Nurse,
+            TokenHash = "added-hash",
+            IssuedOn = OpenedAt.AddDays(-3),
+            ExpiresOn = ClosesOn.AddDays(7)
+        };
 
     private static MsfInvitation Opened(Outcome? outcome)
     {

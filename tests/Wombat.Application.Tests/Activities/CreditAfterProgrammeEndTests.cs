@@ -346,7 +346,7 @@ public sealed class CreditAfterProgrammeEndTests
 
         await using (var db = new ApplicationDbContext(options))
         {
-            var result = await new CompleteTraineeProfileCommandHandler(db, users.Object, email.Object, new CreditApplier(db), new TraineeCreditLock(db), new FixedClock(Now))
+            var result = await new CompleteTraineeProfileCommandHandler(db, users.Object, Wombat.Application.Tests.Features.Trainees.CompleteTraineeProfileCommandHandlerTests.Notices(users.Object, email.Object), new CreditApplier(db), new TraineeCreditLock(db), new FixedClock(Now))
                 .Handle(new CompleteTraineeProfileCommand(ProfileId, LastDay, TestPrincipals.Administrator()), CancellationToken.None);
 
             // T379 (flow 13, F2, M2): a completion recorded late takes credit back too, and says so as a withdrawal does.
@@ -450,7 +450,7 @@ public sealed class CreditAfterProgrammeEndTests
                 users.Setup(service => service.RemoveRoleAsync(TraineeId, WombatRoles.Trainee, It.IsAny<CancellationToken>()))
                     .Callback(() => events.Add("remove role"))
                     .Returns(Task.CompletedTask);
-                await new CompleteTraineeProfileCommandHandler(db, users.Object, Mock.Of<IEmailSender>(), new CreditApplier(db), hold, new FixedClock(Now))
+                await new CompleteTraineeProfileCommandHandler(db, users.Object, TestNotices.None(users.Object), new CreditApplier(db), hold, new FixedClock(Now))
                     .Handle(new CompleteTraineeProfileCommand(ProfileId, LastDay, TestPrincipals.Administrator()), CancellationToken.None);
             }
             else

@@ -335,7 +335,7 @@ public sealed class WaitingForAssessorsPageTests : WombatTestContext
         held.SetResult(Sent());
 
         cut.WaitForAssertion(() => cut.Find(".action-result .alert-success").TextContent.Should().Be(
-            "Reminder sent to Thandi Zulu. It lists Mini-CEX (Paediatrics) · PAED-004 · 2026-10-01, from Nomsa Mahlangu, " +
+            "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · 2026-10-01, from Nomsa Mahlangu, " +
             "waiting 8 days. The request is still Requested; its wait is unchanged."), AsyncWorkTimeout);
         cut.Find(".action-result .alert-success strong").TextContent.Should().Be("Reminder sent to Thandi Zulu.");
         cut.Find(".action-result .alert-success").GetAttribute("role").Should().Be("status");

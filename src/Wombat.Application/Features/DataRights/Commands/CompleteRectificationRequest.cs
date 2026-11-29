@@ -92,7 +92,7 @@ public sealed class CompleteRectificationRequestCommandHandler : IRequestHandler
                 entity.Type,
                 DataRightsNoticeOutcome.Completed,
                 completedOn,
-                _notices.LinkTo("/account/data-rights"))));
+                _notices.LinkTo(MailRoutes.DataRights))));
 
         return new DataRightsRequestDto(
             entity.Id,

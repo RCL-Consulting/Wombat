@@ -50,14 +50,19 @@ public sealed class DataRightsDigestOptOutTests : TestContext
         var checkbox = cut.Find($"#{DataRights.RemindersId}");
         checkbox.GetAttribute("aria-describedby").Should().Be(DataRights.RemindersHelpId);
 
+        // T403, P1 (the operator's, 2026-11-28): every kind of one-off mail Wombat sends, and nothing it does not.
         Text(cut.Find($"#{DataRights.RemindersHelpId}")).Should().Be(
             "Stops three regular reminders: the weekly coordinator digest, the reminder of drafts left untouched for 14 " +
-            "days, and the reminder of activities that have waited more than 5 days for you to assess. Email about one " +
-            "particular thing is still sent, such as an invitation to give feedback, a coordinator's reminder about one " +
-            "activity, or a notice that an entrustment decision is about to expire or has expired.");
+            "days, and the reminder of requests that have waited more than 5 days for you to assess. Email about one " +
+            "particular thing is still sent: an invitation, an admission, a request that names you, a move on an activity " +
+            "of yours, a coordinator's reminder, a committee's ratification or an appeal, a STAR revoked, about to " +
+            "expire or expired, a feedback request or report, a data rights decision, and the end of your programme.");
     }
 
-    /// <summary>Q27: only mail Wombat sends today is named (T320's mails change it again when they land).</summary>
+    /// <summary>
+    /// Q27, T320 item 4: only mail Wombat sends is named. The reset mail is not: nothing sends it until T340. The old
+    /// examples' words ("an entrustment decision", "has expired" as a separate notice) are gone with T403's wording.
+    /// </summary>
     [Fact]
     public void TheHelp_NamesNoMailWombatDoesNotSend()
     {
@@ -66,7 +71,18 @@ public sealed class DataRightsDigestOptOutTests : TestContext
         var help = Text(cut.Find($"#{DataRights.RemindersHelpId}"));
         help.Should().NotContain("a request to assess")
             .And.NotContain("a committee or entrustment decision")
-            .And.NotContain("password reset");
+            .And.NotContain("password")
+            .And.NotContain("entrustment decision");
+    }
+
+    /// <summary>T403 (K10): the drafts' days are the one constant the draft reminder reads.</summary>
+    [Fact]
+    public void TheDraftsDays_AreTheDraftRemindersConstant()
+    {
+        var cut = RenderComponent<DataRights>();
+
+        Text(cut.Find($"#{DataRights.RemindersHelpId}"))
+            .Should().Contain($"drafts left untouched for {Wombat.Application.Common.Email.ReminderCadence.DraftUntouchedDays} days");
     }
 
     /// <summary>
@@ -81,7 +97,7 @@ public sealed class DataRightsDigestOptOutTests : TestContext
         var cut = RenderComponent<DataRights>();
 
         Text(cut.Find($"#{DataRights.RemindersHelpId}"))
-            .Should().Contain("the reminder of activities that have waited more than 3 days for you to assess");
+            .Should().Contain("the reminder of requests that have waited more than 3 days for you to assess");
     }
 
     /// <summary>T318, Q6: the reminder box is the one checkbox on the page, labelled, in Reminder emails.</summary>

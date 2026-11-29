@@ -397,7 +397,7 @@ public sealed class StarCurriculumTests
             CancellationToken.None);
 
     private static Task RatifyOnlyAsync(ApplicationDbContext db)
-        => new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
+        => new RatifyCommitteeDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db), TestNotices.None(FakeUserDirectory.PanelMembersOf(db))).Handle(
             new RatifyCommitteeDecisionCommand(ReviewId, Chair()),
             CancellationToken.None);
 

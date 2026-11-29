@@ -2,8 +2,11 @@ using System.Security.Claims;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Wombat.Application.Common.Email;
+using Wombat.Application.Common.Email.Templates;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Domain.CommitteeDecisions;
+using Wombat.Domain.Curricula;
 using Wombat.Application.Audit;
 
 namespace Wombat.Application.Features.CommitteeDecisions;
@@ -70,11 +73,16 @@ public sealed class ResolveAppealCommandHandler : IRequestHandler<ResolveAppealC
 {
     private readonly IApplicationDbContext _dbContext;
     private readonly IUserAdministrationService _users;
+    private readonly AccountNotices _notices;
 
-    public ResolveAppealCommandHandler(IApplicationDbContext dbContext, IUserAdministrationService users)
+    public ResolveAppealCommandHandler(
+        IApplicationDbContext dbContext,
+        IUserAdministrationService users,
+        AccountNotices notices)
     {
         _dbContext = dbContext;
         _users = users;
+        _notices = notices;
     }
 
     public async Task<CommitteeReviewDetailDto> Handle(ResolveAppealCommand request, CancellationToken cancellationToken)
@@ -111,6 +119,10 @@ public sealed class ResolveAppealCommandHandler : IRequestHandler<ResolveAppealC
         // the domain before ResolveAppeal changes anything: the audit pipeline saves the request's context from its catch.
         // T366, R1: the rules below, the seat's and the review's own, are refusals in Wombat's words, raised as the
         // committee's refusal so the page shows them, and any other failure as a fixed sentence. Both read memory only.
+        // What was appealed, read from memory before the resolve adds a remit's replacement; and one instant for the stamp
+        // and the mail's day (T403, Settled here 8).
+        var appealedCategory = review.GetCurrentDecision()?.Category;
+        var utcNow = DateTime.UtcNow;
         try
         {
             var present = request.Outcome == CommitteeAppealOutcome.Remitted
@@ -120,7 +132,7 @@ public sealed class ResolveAppealCommandHandler : IRequestHandler<ResolveAppealC
             review.ResolveAppeal(
                 request.Outcome,
                 resolverUserId,
-                DateTime.UtcNow,
+                utcNow,
                 request.RemittedCategory,
                 request.RemittedRationale,
                 request.RemittedConditions,
@@ -132,6 +144,29 @@ public sealed class ResolveAppealCommandHandler : IRequestHandler<ResolveAppealC
         }
 
         await _dbContext.SaveChangesAsync(cancellationToken);
-        return review.ToDetailDto();
+        var detail = review.ToDetailDto();
+
+        // T320, D58: the trainee is told, after the save, so a refused resolve (4.46's quorum) mails nobody; a failure is
+        // logged and the resolution stands (AccountNotices). No rationale, condition or attendance (T101).
+        var replacementCategory = request.Outcome == CommitteeAppealOutcome.Remitted
+            ? review.GetCurrentDecision()?.Category
+            : null;
+        await _notices.SendAsync(review.TraineeUserId, "appeal resolved", async trainee =>
+        {
+            var names = await _users.GetDisplayNamesAsync([resolverUserId], CancellationToken.None);
+            return AppealResolvedEmail.Build(
+                trainee.Email,
+                names.GetValueOrDefault(resolverUserId),
+                ProgrammeCalendar.DateOf(utcNow),
+                request.Outcome,
+                detail.PeriodLabel,
+                review.ReviewType,
+                review.IsFormative,
+                appealedCategory,
+                replacementCategory,
+                _notices.LinkTo(MailRoutes.MyReview(review.Id)));
+        });
+
+        return detail;
     }
 }

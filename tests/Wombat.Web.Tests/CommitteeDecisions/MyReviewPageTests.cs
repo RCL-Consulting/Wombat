@@ -33,11 +33,13 @@ public sealed partial class MyReviewPageTests : TestContext
         "was rated. I ask for reconsideration.";
 
     private readonly RecordingSender _sender = new();
+    private readonly TestAuthorizationContext _auth;
 
     public MyReviewPageTests()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         var auth = this.AddTestAuthorization();
+        _auth = auth;
         auth.SetAuthorized("mahlangu@test");
         auth.SetRoles(WombatRoles.Trainee);
         auth.SetClaims(new Claim(ClaimTypes.NameIdentifier, TraineeId));
@@ -407,6 +409,42 @@ public sealed partial class MyReviewPageTests : TestContext
     // ─── Not found, loading, failure (F8, S12, T329) ─────────────────────────
 
     [Fact]
+    public async Task AGraduate_IsLetIn_AsATraineeIs_AndTheAdministratorAndAnAssessorWithNoRecordAreNot()
+    {
+        // T403 (flow 19, Q18): TraineeOrFormerTrainee, as My progress, so the ratification mail's link still opens after
+        // graduation (R3-C06). What she reads is still her own (AReviewThatIsNotHers_IsFlow01sPageNotFound_WordForWord).
+        var page = typeof(MyReview);
+
+        (await Navigation.PageAccess.RefusalOf(page, Graduate())).Should().BeNull("Q18: a former trainee's record admits her");
+        (await Navigation.PageAccess.RefusalOf(page, WombatRoles.Trainee)).Should().BeNull();
+        (await Navigation.PageAccess.RefusalOf(page, WombatRoles.Administrator)).Should().NotBeNull(
+            "an Administrator who holds no record reads the staff's Committee reviews");
+        (await Navigation.PageAccess.RefusalOf(page, WombatRoles.Assessor)).Should().NotBeNull("an Assessor with no record");
+    }
+
+    [Fact]
+    public void AFormerTrainee_ReadsARatifiedReview_ButIsOfferedNoLodgeAppeal()
+    {
+        // T403 (flow 19, B2 = build review M1): the record's claim lets a graduate or a withdrawn registrar in (Q18), but
+        // only the Trainee role lodges (DemandLodgesAppeals, unchanged), so the page offers no form to be refused.
+        _auth.SetRoles();
+        _auth.SetClaims(
+            new Claim(ClaimTypes.NameIdentifier, TraineeId),
+            new Claim(Wombat.Application.Common.Security.WombatClaimTypes.TraineeRecord, "true"));
+
+        var cut = Open(Review(CommitteeReviewState.Ratified));
+
+        cut.FindAll(".review-page h2").Select(heading => heading.TextContent.Trim()).Should().Equal("Decisions", "Appeal", "Agenda");
+        cut.FindAll(".lodge-block").Should().BeEmpty();
+        cut.FindAll("#lodge-appeal").Should().BeEmpty();
+        cut.FindAll("textarea#appeal-reason").Should().BeEmpty();
+        cut.Markup.Should().NotContain("Lodge appeal");
+        Text(cut.Find("#appeal-trainees-only")).Should().Be("Only a registrar in training can lodge an appeal.");
+        JSInterop.Invocations.Should().NotContain(invocation => invocation.Identifier == "import",
+            "no reason box, so no counter script");
+    }
+
+    [Fact]
     public void AReviewThatIsNotHers_IsFlow01sPageNotFound_WordForWord()
     {
         _sender.On<GetMyCommitteeReviewQuery>(_ => null);
@@ -612,4 +650,9 @@ public sealed partial class MyReviewPageTests : TestContext
         public Task Send(IRequest request, CancellationToken cancellationToken = default)
             => throw new NotSupportedException();
     }
+
+    private static ClaimsPrincipal Graduate()
+        => new(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, "lerato"), new Claim(Wombat.Application.Common.Security.WombatClaimTypes.TraineeRecord, "true")],
+            "Test"));
 }

@@ -1486,6 +1486,9 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly?>("ExpiresOn")
                         .HasColumnType("date");
 
+                    b.Property<int>("ExpiryNoticeSent")
+                        .HasColumnType("integer");
+
                     b.Property<string>("IssuedByChairUserId")
                         .IsRequired()
                         .HasMaxLength(450)
@@ -1495,9 +1498,6 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateOnly>("IssuedOn")
-                        .HasColumnType("date");
-
-                    b.Property<DateOnly?>("LastExpiryReminderSentOn")
                         .HasColumnType("date");
 
                     b.Property<string>("Rationale")

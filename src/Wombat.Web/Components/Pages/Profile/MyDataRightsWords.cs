@@ -1,4 +1,5 @@
 using System.Globalization;
+using Wombat.Application.Common.Email;
 using Wombat.Application.Features.DataRights;
 using Wombat.Domain.DataRights;
 using Wombat.Web.Components.Shared;
@@ -122,20 +123,24 @@ public static class MyDataRightsWords
     public const string SaveLabel = "Save";
 
     /// <summary>
-    /// What the opt-out stops, and what it does not (T240; Q27, F7). The three jobs are the ones that ask
-    /// <c>ReminderRecipientPolicy</c>; the nudge's days are its setting (<c>DashboardThresholds.AssessorNudgeDays</c>, T358).
-    /// The examples of mail still sent were checked against <c>IEmailSender</c>'s and <c>AccountNotices</c>' callers on
-    /// 2026-10-30: an MSF invitation (OpenMsfCampaign, ResendMsfLinks), a coordinator's reminder about one activity
-    /// (SendActivityReminder), and the entrustment decision expiry notices (EntrustmentDecisionExpiryJob, which the
-    /// opt-out does not reach: F7, T389). "A request to assess" and "a committee or entrustment decision", which no code
-    /// mails, are gone (T320).
+    /// What the opt-out stops, and what it does not (T240; Q27, F7; T403 P1, T320 item 4). The three jobs are the ones that
+    /// ask <c>ReminderRecipientPolicy</c>; the drafts' days are <c>ReminderCadence.DraftUntouchedDays</c> and the nudge's its
+    /// setting (<c>DashboardThresholds.AssessorNudgeDays</c>, T358). The mail still sent is every one-off kind there is,
+    /// checked against <c>IEmailSender</c>'s and <c>AccountNotices</c>' callers at T403: the invitation (IssueInvitation,
+    /// ResendInvitation), the admission (AdmitTrainee), a request that names you and a move on an activity of yours
+    /// (ActivityService, D58), a coordinator's reminder (SendActivityReminder), a committee's ratification and an appeal
+    /// (RatifyCommitteeDecision, LodgeAppeal, ResolveAppeal), a STAR revoked, about to expire or expired (RevokeEntrustmentDecision,
+    /// EntrustmentDecisionExpiryJob's notices and its expired mail (build review pages N2), which the opt-out does not reach: F7, T389), a feedback request or report (the MSF
+    /// mails), a data rights decision, and the end of the programme (CompleteTraineeProfile). The reset mail is not named:
+    /// nothing sends it until T340.
     /// </summary>
     public static string RemindersHelp(int assessorNudgeDays)
-        => "Stops three regular reminders: the weekly coordinator digest, the reminder of drafts left untouched for 14 " +
-           "days, and the reminder of activities that have waited more than " +
-           $"{assessorNudgeDays.ToString(CultureInfo.InvariantCulture)} days for you to assess. Email about one " +
-           "particular thing is still sent, such as an invitation to give feedback, a coordinator's reminder about one " +
-           "activity, or a notice that an entrustment decision is about to expire or has expired.";
+        => "Stops three regular reminders: the weekly coordinator digest, the reminder of drafts left untouched for " +
+           $"{ReminderCadence.DraftUntouchedDays.ToString(CultureInfo.InvariantCulture)} days, and the reminder of " +
+           $"requests that have waited more than {assessorNudgeDays.ToString(CultureInfo.InvariantCulture)} days for you " +
+           "to assess. Email about one particular thing is still sent: an invitation, an admission, a request that names " +
+           "you, a move on an activity of yours, a coordinator's reminder, a committee's ratification or an appeal, a STAR " +
+           "revoked, about to expire or expired, a feedback request or report, a data rights decision, and the end of your programme.";
 
     /// <summary>What the save did (Q24), or that it changed nothing (N3), read from the state before (ReminderEmailsSaved).</summary>
     public static string Saved(bool optedOut, bool changed) => (optedOut, changed) switch
