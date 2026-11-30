@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>R2-V02 · Verify, a certificate no longer in force · PROPOSED</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ds/wombat/tokens.css">
+<link rel="stylesheet" href="./ds/wombat/components/bundle.css">
+<link rel="stylesheet" href="./f20r2.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0B5CAB}a:hover{color:#084A8A}
+</style>
+</helmet>
+<div class="cv-vboard" style="height: 980px"><div class="cv-vscreen" style="height: 980px"><div class="signed-out-bar"><a class="brand" href="#"><img class="brand-mark" src="/_blob/f29388da8410255fcfce6e7446d7e799" alt=""><span class="brand-word">Wombat</span></a><a class="sign-in" href="#"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>Sign in</a></div>
+<div style="padding: 24px 24px 40px 32px">
+<div class="header-container"><div><h1>Verify portfolio export</h1><p class="page-subtitle">Check whether a portfolio, a certificate or a data-export summary was produced by Wombat, without signing in.</p></div></div>
+<div class="verify-page">
+<div class="action-result"><div class="alert alert-success" role="status"><p><b>Certificate verified.</b> Wombat generated this PDF: its content is byte for byte a certificate Wombat recorded.</p><p>STAR #2 is no longer in force: superseded by STAR #18, issued 2026-11-29.</p><dl class="detail-list"><dt>STAR</dt><dd>#2</dd><dt>Trainee</dt><dd class="hash-value">fcbd1bec-879a-4107-88f1-5c2f640022fc</dd><dt>First downloaded</dt><dd>‹date› ‹HH:mm› SAST</dd><dt>Downloaded</dt><dd>‹n› times, the last on ‹…›</dd><dt>File</dt><dd>star-certificate-PAED-010-2-‹8 hex›.pdf</dd></dl><p class="verify-ids-note">People are shown by their Wombat user ids, never by name. The institution that issued the portfolio can say whose they are.</p></div></div>
+<form class="form-container"><div class="form-group"><label for="h">Content hash (SHA-256) <span class="required-mark">*</span></label>
+<input id="h" class="form-control hash-value" value="‹the certificate’s SHA-256›" readonly>
+<p class="field-help">The file’s SHA-256: 64 hexadecimal digits, computed on your computer from the PDF you were sent. Upper or lower case, and spaces or line breaks in it, are accepted.</p>
+<ul class="cmd-list"><li>Windows: <code>certutil -hashfile &lt;file&gt; SHA256</code>, or in PowerShell <code>Get-FileHash &lt;file&gt;</code></li><li>macOS: <code>shasum -a 256 &lt;file&gt;</code></li><li>Linux: <code>sha256sum &lt;file&gt;</code></li></ul></div>
+<div class="form-actions"><button class="btn btn-primary" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Verify</button></div></form>
+</div></div></div><div class="cv-vnotes"><p class="cv-notes-h">R2-V02</p><p class="cv-notes-sub">Flow 13’s page as built, signed out, at 1280. Only the subtitle and the answer block change.</p><div class="cv-note"><span class="cv-note-n">1</span><p><span class="cv-chip cv-chip--new">NEW</span><span class="cv-chip cv-chip--prop">PROPOSED · Q12</span>The subtitle: “Check whether a portfolio, a certificate or a data-export summary was produced by Wombat, without signing in.” The title and the route stay.</p></div><div class="cv-note"><span class="cv-note-n">2</span><p><span class="cv-chip cv-chip--step">new step after 5.14</span>The verifier checks the PAED-010 certificate Prof Mbatha downloaded at 4.35 (R2-C02): genuine, and no longer in force.</p></div><div class="cv-note"><span class="cv-note-n">3</span><p><span class="cv-chip cv-chip--new">NEW</span><span class="cv-chip cv-chip--prop">PROPOSED · Q11</span>“STAR #2 is no longer in force: superseded by STAR #18, issued 2026-11-29.” The alert stays a success: the file is genuine. The status is its own sentence.</p></div><div class="cv-note"><span class="cv-note-n">4</span><p><span class="cv-chip cv-chip--new">NEW</span><span class="cv-chip cv-chip--prop">PROPOSED · Q11</span>The other forms: “STAR #5 is no longer in force: revoked on 2026-11-29 at 07:39 SAST.” and “STAR #2 is no longer in force: its expiry date, 2026-12-19, passed.” Never the reason, never a name.</p></div></div></div></x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

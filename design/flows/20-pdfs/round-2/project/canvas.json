@@ -1,0 +1,826 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-30T15:12:42Z"
+ },
+ "title": "Wombat 20",
+ "launch": {
+  "view": "canvas",
+  "page": "round-2"
+ },
+ "pages": [
+  {
+   "id": "round-1",
+   "name": "Round 1"
+  },
+  {
+   "id": "round-2",
+   "name": "Round 2"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1360,
+   "h": 4295,
+   "title": "Spec board · round 1",
+   "page": "round-1"
+  },
+  "A1-portfolio-first.dc.html": {
+   "x": 1480,
+   "y": 300,
+   "w": 874,
+   "h": 1203,
+   "title": "A1 · Portfolio · first page",
+   "page": "round-1"
+  },
+  "A2-portfolio-inner.dc.html": {
+   "x": 2434,
+   "y": 300,
+   "w": 874,
+   "h": 1203,
+   "title": "A2 · Portfolio · inner page (p2)",
+   "page": "round-1"
+  },
+  "A3-portfolio-last.dc.html": {
+   "x": 3388,
+   "y": 300,
+   "w": 874,
+   "h": 1203,
+   "title": "A3 · Portfolio · last page",
+   "page": "round-1"
+  },
+  "A4-cert-active.dc.html": {
+   "x": 4342,
+   "y": 300,
+   "w": 874,
+   "h": 1203,
+   "title": "A4 · Certificate · Active (PAED-001)",
+   "page": "round-1"
+  },
+  "A5-cert-superseded.dc.html": {
+   "x": 5296,
+   "y": 300,
+   "w": 874,
+   "h": 1203,
+   "title": "A5 · Certificate · Superseded (PAED-010)",
+   "page": "round-1"
+  },
+  "A6-cert-revoked.dc.html": {
+   "x": 6250,
+   "y": 300,
+   "w": 874,
+   "h": 1203,
+   "title": "A6 · Certificate · Revoked (PAED-002)",
+   "page": "round-1"
+  },
+  "B1-portfolio-first.dc.html": {
+   "x": 1480,
+   "y": 1846,
+   "w": 874,
+   "h": 1203,
+   "title": "B1 · Portfolio · first page",
+   "page": "round-1"
+  },
+  "B2-portfolio-inner.dc.html": {
+   "x": 2434,
+   "y": 1846,
+   "w": 874,
+   "h": 1203,
+   "title": "B2 · Portfolio · inner page (p2)",
+   "page": "round-1"
+  },
+  "B3-portfolio-last.dc.html": {
+   "x": 3388,
+   "y": 1846,
+   "w": 874,
+   "h": 1203,
+   "title": "B3 · Portfolio · last page",
+   "page": "round-1"
+  },
+  "B4-cert-active.dc.html": {
+   "x": 4342,
+   "y": 1846,
+   "w": 874,
+   "h": 1203,
+   "title": "B4 · Certificate · Active (PAED-001)",
+   "page": "round-1"
+  },
+  "B5-cert-superseded.dc.html": {
+   "x": 5296,
+   "y": 1846,
+   "w": 874,
+   "h": 1203,
+   "title": "B5 · Certificate · Superseded (PAED-010)",
+   "page": "round-1"
+  },
+  "B6-cert-revoked.dc.html": {
+   "x": 6250,
+   "y": 1846,
+   "w": 874,
+   "h": 1203,
+   "title": "B6 · Certificate · Revoked (PAED-002)",
+   "page": "round-1"
+  },
+  "C1-portfolio-first.dc.html": {
+   "x": 1480,
+   "y": 3392,
+   "w": 874,
+   "h": 1203,
+   "title": "C1 · Portfolio · first page",
+   "page": "round-1"
+  },
+  "C2-portfolio-inner.dc.html": {
+   "x": 2434,
+   "y": 3392,
+   "w": 874,
+   "h": 1203,
+   "title": "C2 · Portfolio · inner page (p2)",
+   "page": "round-1"
+  },
+  "C3-portfolio-last.dc.html": {
+   "x": 3388,
+   "y": 3392,
+   "w": 874,
+   "h": 1203,
+   "title": "C3 · Portfolio · last page",
+   "page": "round-1"
+  },
+  "C4-cert-active.dc.html": {
+   "x": 4342,
+   "y": 3392,
+   "w": 874,
+   "h": 1203,
+   "title": "C4 · Certificate · Active (PAED-001)",
+   "page": "round-1"
+  },
+  "C5-cert-superseded.dc.html": {
+   "x": 5296,
+   "y": 3392,
+   "w": 874,
+   "h": 1203,
+   "title": "C5 · Certificate · Superseded (PAED-010)",
+   "page": "round-1"
+  },
+  "C6-cert-revoked.dc.html": {
+   "x": 6250,
+   "y": 3392,
+   "w": 874,
+   "h": 1203,
+   "title": "C6 · Certificate · Revoked (PAED-002)",
+   "page": "round-1"
+  },
+  "R2-0-spec.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1360,
+   "h": 5200,
+   "title": "R2-0-spec · Spec 1: sources, decisions, corrections",
+   "page": "round-2"
+  },
+  "R2-0-spec-2.dc.html": {
+   "x": 1440,
+   "y": 300,
+   "w": 1360,
+   "h": 4600,
+   "title": "R2-0-spec-2 · Spec 2: frame, type, colour",
+   "page": "round-2"
+  },
+  "R2-0-spec-3.dc.html": {
+   "x": 2880,
+   "y": 300,
+   "w": 1360,
+   "h": 6400,
+   "title": "R2-0-spec-3 · Spec 3: words, PROPOSED, DATA, code",
+   "page": "round-2"
+  },
+  "R2-0-steps.dc.html": {
+   "x": 4320,
+   "y": 300,
+   "w": 1360,
+   "h": 3400,
+   "title": "R2-0-steps · Steps: what each Expect becomes",
+   "page": "round-2"
+  },
+  "R2-P01.dc.html": {
+   "x": 0,
+   "y": 7043,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-P01 · Portfolio p1, title page (completed)",
+   "page": "round-2"
+  },
+  "R2-P02.dc.html": {
+   "x": 1234,
+   "y": 7043,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-P02 · Portfolio p2, section 1: STARs",
+   "page": "round-2"
+  },
+  "R2-P03.dc.html": {
+   "x": 2468,
+   "y": 7043,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-P03 · Portfolio p3, section 2 and section 3 begins",
+   "page": "round-2"
+  },
+  "R2-P04.dc.html": {
+   "x": 3702,
+   "y": 7043,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-P04 · Portfolio p4, section 3 continued",
+   "page": "round-2"
+  },
+  "R2-P05.dc.html": {
+   "x": 4936,
+   "y": 7043,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-P05 · Portfolio p5, section 3 continued",
+   "page": "round-2"
+  },
+  "R2-P06.dc.html": {
+   "x": 6170,
+   "y": 7043,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-P06 · Portfolio p6, section 3 ends, section 4 begins",
+   "page": "round-2"
+  },
+  "R2-P07.dc.html": {
+   "x": 7404,
+   "y": 7043,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-P07 · Portfolio p7, section 4 continued",
+   "page": "round-2"
+  },
+  "R2-P08.dc.html": {
+   "x": 8638,
+   "y": 7043,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-P08 · Portfolio p8, section 4 continued",
+   "page": "round-2"
+  },
+  "R2-P09.dc.html": {
+   "x": 9872,
+   "y": 7043,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-P09 · Portfolio p9, section 4 ends, section 5 begins",
+   "page": "round-2"
+  },
+  "R2-P10.dc.html": {
+   "x": 11106,
+   "y": 7043,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-P10 · Portfolio p10, section 5 ends, section 6 begins",
+   "page": "round-2"
+  },
+  "R2-P11.dc.html": {
+   "x": 12340,
+   "y": 7043,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-P11 · Portfolio p11, the last page",
+   "page": "round-2"
+  },
+  "R2-D01.dc.html": {
+   "x": 0,
+   "y": 8589,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-D01 · Data-export summary p1, title page (running)",
+   "page": "round-2"
+  },
+  "R2-D02.dc.html": {
+   "x": 1234,
+   "y": 8589,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-D02 · Data-export summary p2, sections 1 to 3",
+   "page": "round-2"
+  },
+  "R2-D03.dc.html": {
+   "x": 2468,
+   "y": 8589,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-D03 · Data-export summary p3, progress (running programme)",
+   "page": "round-2"
+  },
+  "R2-D04.dc.html": {
+   "x": 3702,
+   "y": 8589,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-D04 · Data-export summary p6, activities",
+   "page": "round-2"
+  },
+  "R2-D05.dc.html": {
+   "x": 4936,
+   "y": 8589,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-D05 · Data-export summary p8, section 4 ends, sections 5 and 6",
+   "page": "round-2"
+  },
+  "R2-U01.dc.html": {
+   "x": 0,
+   "y": 10135,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-U01 · Portfolio p1, withdrawn programme",
+   "page": "round-2"
+  },
+  "R2-U02.dc.html": {
+   "x": 1234,
+   "y": 10135,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-U02 · Portfolio p2, empty section 1, review #3, progress",
+   "page": "round-2"
+  },
+  "R2-U03.dc.html": {
+   "x": 2468,
+   "y": 10135,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-U03 · Portfolio p4, section 3 ends, CBD #9 Requested",
+   "page": "round-2"
+  },
+  "R2-U04.dc.html": {
+   "x": 3702,
+   "y": 10135,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-U04 · Portfolio p5, the last page (withdrawn)",
+   "page": "round-2"
+  },
+  "R2-M01.dc.html": {
+   "x": 0,
+   "y": 11681,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-M01 · Section 2, review #4 remitted and closed · Illustration",
+   "page": "round-2"
+  },
+  "R2-M02.dc.html": {
+   "x": 1234,
+   "y": 11681,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-M02 · Section 2, review #4 under appeal · Illustration",
+   "page": "round-2"
+  },
+  "R2-X01.dc.html": {
+   "x": 0,
+   "y": 13227,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-X01 · Title page, a filtered period · Illustration",
+   "page": "round-2"
+  },
+  "R2-X02.dc.html": {
+   "x": 1234,
+   "y": 13227,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-X02 · Title page, no programme · Illustration",
+   "page": "round-2"
+  },
+  "R2-X03.dc.html": {
+   "x": 2468,
+   "y": 13227,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-X03 · Title page, 200 activities · Illustration",
+   "page": "round-2"
+  },
+  "R2-X04.dc.html": {
+   "x": 3702,
+   "y": 13227,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-X04 · Audit trail mid-document, 200 activities · Illustration",
+   "page": "round-2"
+  },
+  "R2-X05.dc.html": {
+   "x": 4936,
+   "y": 13227,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-X05 · Every STAR status and eight reviews · Illustration",
+   "page": "round-2"
+  },
+  "R2-X06.dc.html": {
+   "x": 6170,
+   "y": 13227,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-X06 · MSF with every group withheld · Illustration",
+   "page": "round-2"
+  },
+  "R2-X07a.dc.html": {
+   "x": 7404,
+   "y": 13227,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-X07a · A 100 + 100-character name, title page · Illustration",
+   "page": "round-2"
+  },
+  "R2-X07b.dc.html": {
+   "x": 8638,
+   "y": 13227,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-X07b · A long name in the running header; PAED-015 wrapping · Illustration",
+   "page": "round-2"
+  },
+  "R2-X08.dc.html": {
+   "x": 9872,
+   "y": 13227,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-X08 · A card kept whole: the foot of page 6",
+   "page": "round-2"
+  },
+  "R2-X09.dc.html": {
+   "x": 11106,
+   "y": 13227,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-X09 · A card kept whole: the head of page 7",
+   "page": "round-2"
+  },
+  "R2-X07c.dc.html": {
+   "x": 12340,
+   "y": 13227,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-X07c · A long name in the certificate’s Trainee field · Illustration",
+   "page": "round-2"
+  },
+  "R2-C01.dc.html": {
+   "x": 0,
+   "y": 14773,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-C01 · Certificate, Active, no expiry (STAR #1)",
+   "page": "round-2"
+  },
+  "R2-C02.dc.html": {
+   "x": 1234,
+   "y": 14773,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-C02 · Certificate, Active with an expiry (STAR #2)",
+   "page": "round-2"
+  },
+  "R2-C03.dc.html": {
+   "x": 2468,
+   "y": 14773,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-C03 · Certificate, Superseded (STAR #2)",
+   "page": "round-2"
+  },
+  "R2-C04.dc.html": {
+   "x": 3702,
+   "y": 14773,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-C04 · Certificate, Revoked (STAR #5)",
+   "page": "round-2"
+  },
+  "R2-C05.dc.html": {
+   "x": 4936,
+   "y": 14773,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-C05 · Certificate, Expired (STAR #2) · Illustration",
+   "page": "round-2"
+  },
+  "R2-C06.dc.html": {
+   "x": 6170,
+   "y": 14773,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-C06 · Certificate, Active, the replacement (STAR #18)",
+   "page": "round-2"
+  },
+  "R2-C07.dc.html": {
+   "x": 7404,
+   "y": 14773,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-C07 · Certificate, the longest title (STAR #17)",
+   "page": "round-2"
+  },
+  "R2-V01.dc.html": {
+   "x": 0,
+   "y": 16319,
+   "w": 1600,
+   "h": 980,
+   "title": "R2-V01 · Verify, a certificate in force · PROPOSED",
+   "page": "round-2"
+  },
+  "R2-V02.dc.html": {
+   "x": 1680,
+   "y": 16319,
+   "w": 1600,
+   "h": 980,
+   "title": "R2-V02 · Verify, a certificate no longer in force · PROPOSED",
+   "page": "round-2"
+  },
+  "R2-V03.dc.html": {
+   "x": 3360,
+   "y": 16319,
+   "w": 1600,
+   "h": 980,
+   "title": "R2-V03 · Verify, a data-export summary · PROPOSED",
+   "page": "round-2"
+  },
+  "R2-V04.dc.html": {
+   "x": 5040,
+   "y": 16319,
+   "w": 1600,
+   "h": 980,
+   "title": "R2-V04 · Verify, a portfolio export (5.13), new subtitle only",
+   "page": "round-2"
+  },
+  "R2-G01.dc.html": {
+   "x": 0,
+   "y": 17642,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-G01 · Greyscale: the title page",
+   "page": "round-2"
+  },
+  "R2-G02.dc.html": {
+   "x": 1234,
+   "y": 17642,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-G02 · Greyscale: a table page with a key",
+   "page": "round-2"
+  },
+  "R2-G03.dc.html": {
+   "x": 2468,
+   "y": 17642,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-G03 · Greyscale: committee cards",
+   "page": "round-2"
+  },
+  "R2-G04.dc.html": {
+   "x": 3702,
+   "y": 17642,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-G04 · Greyscale: an activity page",
+   "page": "round-2"
+  },
+  "R2-G05.dc.html": {
+   "x": 4936,
+   "y": 17642,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-G05 · Greyscale: the audit trail",
+   "page": "round-2"
+  },
+  "R2-G06.dc.html": {
+   "x": 6170,
+   "y": 17642,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-G06 · Greyscale: certificate Active",
+   "page": "round-2"
+  },
+  "R2-G07.dc.html": {
+   "x": 7404,
+   "y": 17642,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-G07 · Greyscale: certificate Active with an expiry",
+   "page": "round-2"
+  },
+  "R2-G08.dc.html": {
+   "x": 8638,
+   "y": 17642,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-G08 · Greyscale: certificate Superseded",
+   "page": "round-2"
+  },
+  "R2-G09.dc.html": {
+   "x": 9872,
+   "y": 17642,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-G09 · Greyscale: certificate Revoked",
+   "page": "round-2"
+  },
+  "R2-G10.dc.html": {
+   "x": 11106,
+   "y": 17642,
+   "w": 1154,
+   "h": 1203,
+   "title": "R2-G10 · Greyscale: certificate Expired · Illustration",
+   "page": "round-2"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "A1-portfolio-first.dc.html",
+  "A2-portfolio-inner.dc.html",
+  "A3-portfolio-last.dc.html",
+  "A4-cert-active.dc.html",
+  "A5-cert-superseded.dc.html",
+  "A6-cert-revoked.dc.html",
+  "B1-portfolio-first.dc.html",
+  "B2-portfolio-inner.dc.html",
+  "B3-portfolio-last.dc.html",
+  "B4-cert-active.dc.html",
+  "B5-cert-superseded.dc.html",
+  "B6-cert-revoked.dc.html",
+  "C1-portfolio-first.dc.html",
+  "C2-portfolio-inner.dc.html",
+  "C3-portfolio-last.dc.html",
+  "C4-cert-active.dc.html",
+  "C5-cert-superseded.dc.html",
+  "C6-cert-revoked.dc.html",
+  "R2-0-spec.dc.html",
+  "R2-0-spec-2.dc.html",
+  "R2-0-spec-3.dc.html",
+  "R2-0-steps.dc.html",
+  "R2-P01.dc.html",
+  "R2-P02.dc.html",
+  "R2-P03.dc.html",
+  "R2-P04.dc.html",
+  "R2-P05.dc.html",
+  "R2-P06.dc.html",
+  "R2-P07.dc.html",
+  "R2-P08.dc.html",
+  "R2-P09.dc.html",
+  "R2-P10.dc.html",
+  "R2-P11.dc.html",
+  "R2-D01.dc.html",
+  "R2-D02.dc.html",
+  "R2-D03.dc.html",
+  "R2-D04.dc.html",
+  "R2-D05.dc.html",
+  "R2-U01.dc.html",
+  "R2-U02.dc.html",
+  "R2-U03.dc.html",
+  "R2-U04.dc.html",
+  "R2-M01.dc.html",
+  "R2-M02.dc.html",
+  "R2-X01.dc.html",
+  "R2-X02.dc.html",
+  "R2-X03.dc.html",
+  "R2-X04.dc.html",
+  "R2-X05.dc.html",
+  "R2-X06.dc.html",
+  "R2-X07a.dc.html",
+  "R2-X07b.dc.html",
+  "R2-X08.dc.html",
+  "R2-X09.dc.html",
+  "R2-X07c.dc.html",
+  "R2-C01.dc.html",
+  "R2-C02.dc.html",
+  "R2-C03.dc.html",
+  "R2-C04.dc.html",
+  "R2-C05.dc.html",
+  "R2-C06.dc.html",
+  "R2-C07.dc.html",
+  "R2-V01.dc.html",
+  "R2-V02.dc.html",
+  "R2-V03.dc.html",
+  "R2-V04.dc.html",
+  "R2-G01.dc.html",
+  "R2-G02.dc.html",
+  "R2-G03.dc.html",
+  "R2-G04.dc.html",
+  "R2-G05.dc.html",
+  "R2-G06.dc.html",
+  "R2-G07.dc.html",
+  "R2-G08.dc.html",
+  "R2-G09.dc.html",
+  "R2-G10.dc.html"
+ ],
+ "notes": {
+  "rowA": {
+   "x": 1480,
+   "y": 40,
+   "text": "A · Title page and a slim running header",
+   "kind": "title1",
+   "maxW": 5644,
+   "page": "round-1"
+  },
+  "rowB": {
+   "x": 1480,
+   "y": 1586,
+   "text": "B · Record sheet: page 1 starts the record",
+   "kind": "title1",
+   "maxW": 5644,
+   "page": "round-1"
+  },
+  "rowC": {
+   "x": 1480,
+   "y": 3132,
+   "text": "C · Margin rail",
+   "kind": "title1",
+   "maxW": 5644,
+   "page": "round-1"
+  },
+  "r2row0": {
+   "x": 0,
+   "y": 40,
+   "text": "R2-0 · Spec and Steps",
+   "kind": "title1",
+   "maxW": 5680,
+   "page": "round-2"
+  },
+  "r2rowP": {
+   "x": 0,
+   "y": 6783,
+   "text": "R2-P · Dr Molefe’s portfolio, completed (11 pages)",
+   "kind": "title1",
+   "maxW": 13494,
+   "page": "round-2"
+  },
+  "r2rowD": {
+   "x": 0,
+   "y": 8329,
+   "text": "R2-D · Dr Dlamini’s data-export summary (running programme, 9 pages)",
+   "kind": "title1",
+   "maxW": 6090,
+   "page": "round-2"
+  },
+  "r2rowU": {
+   "x": 0,
+   "y": 9875,
+   "text": "R2-U · Dr du Plessis’s portfolio, withdrawn (5 pages)",
+   "kind": "title1",
+   "maxW": 4856,
+   "page": "round-2"
+  },
+  "r2rowM": {
+   "x": 0,
+   "y": 11421,
+   "text": "R2-M · Dr Mahlangu’s committee section (Illustration)",
+   "kind": "title1",
+   "maxW": 2388,
+   "page": "round-2"
+  },
+  "r2rowX": {
+   "x": 0,
+   "y": 12967,
+   "text": "R2-X · Edge states",
+   "kind": "title1",
+   "maxW": 13494,
+   "page": "round-2"
+  },
+  "r2rowC": {
+   "x": 0,
+   "y": 14513,
+   "text": "R2-C · Certificates",
+   "kind": "title1",
+   "maxW": 8558,
+   "page": "round-2"
+  },
+  "r2rowV": {
+   "x": 0,
+   "y": 16059,
+   "text": "R2-V · Verify, PROPOSED",
+   "kind": "title1",
+   "maxW": 6640,
+   "page": "round-2"
+  },
+  "r2rowG": {
+   "x": 0,
+   "y": 17382,
+   "text": "R2-G · Greyscale (Q13)",
+   "kind": "title1",
+   "maxW": 12260,
+   "page": "round-2"
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Wombat",
+   "namespace": "wombat",
+   "artifact": "https://claude.ai/artifact/RsbreZ2d94q2NUNQMLch18",
+   "version": "1795951673-927c",
+   "copiedAt": "2026-11-30T15:12:42Z"
+  }
+ ]
+}

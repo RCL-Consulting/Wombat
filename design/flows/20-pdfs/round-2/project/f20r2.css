@@ -1,0 +1,160 @@
+/* f20r2.css: flow 20, round 2 (full fidelity). Linked after ds/wombat/tokens.css and ds/wombat/components/bundle.css.
+   Two kinds of rule, kept apart:
+   K1 .cv-*  the board: its ground, the notes column, chips, markers, the margin line, the greyscale frame, the Spec's
+             and Steps' tables. Never part of a document.
+   K2 .pdf-* the document: page, header, footer, type, tables, boxes, keys. Every size in pt (1 pt = 4/3 px), every colour
+             a var(--token) of the brief's Colours list. These are the numbers QuestPDF is given. */
+
+/* ===================== K1 · the board (.cv-*) ===================== */
+.cv-board { position: relative; width: 1154px; height: 1203px; background: var(--header-bg); font-family: var(--font-body);
+  color: var(--text-color); overflow: hidden; }
+.cv-sheetwrap { position: absolute; left: 40px; top: 40px; width: 794px; height: 1123px;
+  box-shadow: 0 0 0 1px var(--border-color), 0 2px 6px rgb(0 0 0 / 0.08); }
+.cv-grey { filter: grayscale(1); }
+.cv-margin { position: absolute; inset: 43pt; outline: 1px dashed rgb(45 108 223 / 0.55); pointer-events: none; z-index: 3; }
+.cv-margin--cert { inset: 45pt 50pt; }
+.cv-marker { position: absolute; left: 841px; width: 22px; height: 22px; border-radius: 999px; background: var(--primary-color);
+  color: var(--surface-color); font: 700 11px/22px var(--font-body); text-align: center; z-index: 4; }
+.cv-marker::before { content: ""; position: absolute; right: 22px; top: 10px; width: 6px; border-top: 1.5px solid var(--primary-color); }
+.cv-notes { position: absolute; left: 874px; top: 40px; width: 260px; height: 1123px; overflow: hidden; display: flex;
+  flex-direction: column; gap: 8px; font-size: 12.5px; line-height: 1.38; }
+.cv-notes-h { font-size: 14px; font-weight: 700; color: var(--primary-color); margin: 0; }
+.cv-notes-sub { font-size: 12px; color: var(--muted-text); margin: 0; }
+.cv-note { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 6px; align-items: start; }
+.cv-note-n { width: 20px; height: 20px; border-radius: 999px; background: var(--primary-color); color: var(--surface-color);
+  font: 700 10.5px/20px var(--font-body); text-align: center; }
+.cv-note p { margin: 0; }
+.cv-chip { display: inline-block; font: 700 10px/1.2 var(--font-mono); border-radius: 3px; padding: 1px 4px; margin-right: 4px;
+  letter-spacing: 0.02em; white-space: nowrap; }
+.cv-chip--new { color: rgb(11 92 171); border: 1px solid rgb(11 92 171); background: var(--info-bg); }
+.cv-chip--prop { color: rgb(154 84 0); border: 1px solid rgb(154 84 0); background: var(--warning-bg); }
+.cv-chip--data { color: rgb(58 6 71); border: 1px solid rgb(58 6 71); background: var(--surface-color); }
+.cv-chip--ill { color: var(--surface-color); background: rgb(58 6 71); border: 1px solid rgb(58 6 71); }
+.cv-chip--step { color: var(--text-color); border: 1px solid var(--input-border); background: var(--surface-color); }
+.cv-chip--built { color: rgb(26 115 64); border: 1px solid rgb(26 115 64); background: var(--success-bg); }
+.cv-pair { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; column-gap: 6px; font-size: 11.5px; }
+.cv-pair span:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+.cv-pair--h { font-weight: 700; border-bottom: 1px solid var(--text-color); }
+.cv-specimen { background: var(--surface-color); border: 1px solid var(--border-color); padding: 6px; }
+
+/* Verify boards: the screen at 1280, its notes to the right */
+.cv-vboard { position: relative; width: 1600px; background: var(--header-bg); font-family: var(--font-body); overflow: hidden; }
+.cv-vscreen { position: absolute; left: 0; top: 0; width: 1280px; background: var(--background-color);
+  box-shadow: 0 0 0 1px var(--border-color); }
+.cv-vnotes { position: absolute; left: 1300px; top: 24px; width: 280px; display: flex; flex-direction: column; gap: 8px;
+  font-size: 12.5px; line-height: 1.38; }
+
+/* Spec and Steps boards */
+.cv-spec { width: 1360px; box-sizing: border-box; padding: 56px; background: var(--surface-color); font-family: var(--font-body);
+  color: var(--text-color); font-size: 14.5px; line-height: 1.5; overflow: hidden; }
+.cv-spec h1 { font-size: 32px; line-height: 1.2; margin: 0 0 6px; color: var(--primary-color); }
+.cv-spec h2 { font-size: 21px; margin: 30px 0 10px; color: var(--primary-color); border-bottom: 1.5px solid var(--primary-color); padding-bottom: 4px; }
+.cv-spec h3 { font-size: 16.5px; margin: 16px 0 6px; }
+.cv-spec p { margin: 0 0 8px; }
+.cv-spec ul, .cv-spec ol { margin: 0 0 8px; padding-left: 22px; }
+.cv-spec li { margin: 0 0 3px; }
+.cv-spec table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.4; margin: 4px 0 12px; }
+.cv-spec th { text-align: left; background: var(--header-bg); border-bottom: 1px solid var(--text-color); padding: 4px 7px; vertical-align: bottom; }
+.cv-spec td { border-bottom: 1px solid var(--border-color); padding: 4px 7px; vertical-align: top; }
+.cv-spec code { font-family: var(--font-mono); font-size: 12.5px; background: var(--header-bg); padding: 0 3px; }
+.cv-cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
+.cv-cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 30px; }
+.cv-sw { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; border: 1px solid var(--input-border); margin-right: 4px; }
+
+/* ===================== K2 · the document (.pdf-*), sizes in pt ===================== */
+.pdf-sheet { position: relative; width: 794px; height: 1123px; background: var(--surface-color); overflow: hidden;
+  font-family: var(--font-body); color: var(--text-color); font-size: 10pt; line-height: 14pt; font-weight: 400; }
+.pdf-page { position: absolute; inset: 43pt; display: flex; flex-direction: column; }
+.pdf-cert .pdf-page { inset: 45pt 50pt; }
+.pdf-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.pdf-sheet h1, .pdf-sheet h2, .pdf-sheet h3, .pdf-sheet h4, .pdf-sheet p, .pdf-sheet dl, .pdf-sheet dd, .pdf-sheet ul { margin: 0; }
+.pdf-nb { white-space: nowrap; }
+.pdf-wrapall { overflow-wrap: anywhere; word-break: break-word; }
+
+/* Running header, pages 2 to m: one line over a hairline; the left part wraps, the right never does */
+.pdf-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12pt; font-size: 9pt; line-height: 12pt;
+  color: var(--muted-text); border-bottom: 0.75pt solid var(--border-color); padding-bottom: 4.5pt; margin-bottom: 12pt; }
+.pdf-head-l { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pdf-head-l b { color: var(--text-color); font-weight: 600; }
+.pdf-head-r { flex: none; white-space: nowrap; }
+
+/* Footer, every page */
+.pdf-foot { margin-top: 9pt; border-top: 0.75pt solid var(--border-color); padding-top: 4.5pt; display: flex;
+  justify-content: space-between; align-items: center; gap: 12pt; font-size: 8pt; line-height: 10pt; color: var(--muted-text); }
+.pdf-foot-l { white-space: nowrap; }
+.pdf-brand { display: flex; align-items: center; gap: 3pt; flex: none; }
+.pdf-mark { width: 10pt; height: 10pt; display: block; }
+.pdf-wordmark { font-family: var(--font-display); font-variation-settings: "SOFT" 0, "WONK" 1; font-weight: 600; font-size: 9pt;
+  line-height: 10pt; color: var(--primary-color); }
+
+/* Title page */
+.pdf-issuer { font-size: 14pt; line-height: 18pt; font-weight: 600; color: var(--primary-color); }
+.pdf-eyebrow { font-size: 9pt; line-height: 12pt; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-text); }
+.pdf-h1 { font-size: 26pt; line-height: 31pt; font-weight: 700; color: var(--primary-color); }
+.pdf-progline { font-size: 11pt; line-height: 15pt; }
+.pdf-progsent { font-size: 12pt; line-height: 16pt; }
+.pdf-facts { display: grid; grid-template-columns: 132pt minmax(0, 1fr); column-gap: 12pt; row-gap: 3pt; font-size: 10pt; line-height: 14pt; }
+.pdf-facts dt { color: var(--muted-text); }
+.pdf-toc { display: flex; flex-direction: column; gap: 3pt; font-size: 10pt; line-height: 14pt; }
+.pdf-toc-row { display: grid; grid-template-columns: 15pt minmax(0, 1fr) 24pt; column-gap: 6pt; color: var(--text-color); }
+.pdf-toc-row span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.pdf-toc-c { color: var(--muted-text); }
+
+/* Headings and running text */
+.pdf-h2 { font-size: 14pt; line-height: 18pt; font-weight: 700; color: var(--primary-color); margin-bottom: 3pt; }
+.pdf-h3 { font-size: 11pt; line-height: 14pt; font-weight: 700; color: var(--text-color); }
+.pdf-h4 { font-size: 10pt; line-height: 14pt; font-weight: 700; color: var(--text-color); margin-top: 4.5pt; }
+.pdf-lead { font-size: 9pt; line-height: 12pt; color: var(--muted-text); }
+.pdf-p { font-size: 10pt; line-height: 14pt; }
+.pdf-mono { font-family: var(--font-mono); font-size: 8.5pt; line-height: 12pt; }
+.pdf-sec { margin-top: 24pt; }
+.pdf-sec:first-child { margin-top: 0; }
+.pdf-gap6 { margin-top: 6pt; }
+.pdf-gap12 { margin-top: 12pt; }
+.pdf-gap18 { margin-top: 18pt; }
+
+/* Boxes and cards: 1 pt --input-border, radius 4 pt, padded 9 pt 12 pt; a card is kept whole */
+.pdf-box { border: 1pt solid var(--input-border); border-radius: 4pt; padding: 9pt 12pt; }
+.pdf-card { border: 1pt solid var(--input-border); border-radius: 4pt; padding: 9pt 12pt; margin-top: 12pt; }
+.pdf-card-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12pt; }
+.pdf-fields { display: grid; grid-template-columns: 96pt minmax(0, 1fr); column-gap: 9pt; row-gap: 3pt; font-size: 9pt; line-height: 12pt; margin-top: 4.5pt; }
+.pdf-fields dt { color: var(--muted-text); }
+.pdf-flines { display: flex; flex-direction: column; gap: 2pt; font-size: 9pt; line-height: 12pt; margin-top: 1.5pt; }
+.pdf-flines b { font-weight: 600; }
+.pdf-part { margin-top: 9pt; padding-top: 6pt; border-top: 0.75pt solid var(--border-color); }
+
+/* Tables: header row 9 pt SemiBold on --header-bg over a 1 pt --text-color rule; rows apart by a 0.75 pt hairline */
+.pdf-t { width: 100%; border-collapse: collapse; font-size: 9pt; line-height: 12pt; table-layout: fixed; }
+.pdf-t th { text-align: left; font-weight: 600; background: var(--header-bg); padding: 3pt 4.5pt; border-bottom: 1pt solid var(--text-color); vertical-align: bottom; }
+.pdf-t td { padding: 3pt 4.5pt; border-bottom: 0.75pt solid var(--border-color); vertical-align: top; }
+.pdf-t .pdf-code { font-weight: 600; white-space: nowrap; }
+.pdf-t .pdf-r { text-align: right; }
+.pdf-epa-t { font-size: 9pt; line-height: 12pt; color: var(--muted-text); }
+.pdf-lines { display: flex; flex-direction: column; }
+.pdf-lines b { font-weight: 600; }
+
+/* The level key under a table that prints a level */
+.pdf-key { margin-top: 4.5pt; font-size: 9pt; line-height: 12pt; color: var(--muted-text); }
+.pdf-key-row { display: grid; grid-template-columns: 15pt minmax(0, 1fr); column-gap: 4.5pt; }
+.pdf-key-row b { color: var(--text-color); font-weight: 600; }
+
+/* Certificate */
+.pdf-c-issuer { font-size: 14pt; line-height: 18pt; font-weight: 600; color: var(--primary-color); }
+.pdf-c-title { font-size: 20pt; line-height: 24pt; font-weight: 700; color: var(--primary-color); }
+.pdf-c-star { font-size: 10pt; line-height: 14pt; color: var(--muted-text); }
+.pdf-status { border: 1pt solid var(--input-border); border-left-width: 2pt; border-radius: 4pt; padding: 9pt 12pt; }
+.pdf-status--ok { border-left-color: var(--success-color); }
+.pdf-status--warn { border-left-color: var(--warning-color); }
+.pdf-status--bad { border-left-color: var(--danger-color); }
+.pdf-status-w { font-size: 14pt; line-height: 18pt; font-weight: 700; }
+.pdf-status--ok .pdf-status-w { color: var(--success-color); }
+.pdf-status--warn .pdf-status-w { color: var(--warning-color); }
+.pdf-status--bad .pdf-status-w { color: var(--danger-color); }
+.pdf-status-l { font-size: 10pt; line-height: 14pt; margin-top: 3pt; }
+.pdf-stmt { font-size: 11pt; line-height: 15pt; }
+.pdf-cf { width: 100%; border-collapse: collapse; font-size: 10pt; line-height: 14pt; table-layout: fixed; }
+.pdf-cf td { padding: 4.5pt 0; border-bottom: 0.75pt solid var(--border-color); vertical-align: top; }
+.pdf-cf td:first-child { width: 96pt; color: var(--muted-text); padding-right: 9pt; }
+.pdf-cf .pdf-desc { font-size: 9pt; line-height: 12pt; color: var(--muted-text); display: block; margin-top: 1.5pt; }
+.pdf-ev { display: flex; flex-direction: column; gap: 3pt; font-size: 9pt; line-height: 12pt; }
+.pdf-check { font-size: 9pt; line-height: 12pt; color: var(--muted-text); }
