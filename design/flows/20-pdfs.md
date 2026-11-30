@@ -44,7 +44,7 @@ under `design/baseline/` (gitignored).
    **v58**, with `tokens.css` written by hand (§ 11, flow 09), the mark copied in (`/_blob/f29388da8410255fcfce6e7446d7e799`)
    **and the baseline** published under `project/ref/baseline/`, keeping the staged paths, before round 1 (§ 11, flow 19).
    Do not send the ask until the canvas lists the baseline.
-3. **Answer § 6's Q1–Q8 before round 1** where they change the frame (Q5 the type, Q6 whose document, Q7 the footer, Q8
+3. **Answer § 6's Q5–Q8 before round 1**, since they change the frame (Q5 the type, Q6 whose document, Q7 the footer, Q8
    what verifies); the ask carries them as PENDING OPERATOR until answered. Then **send § 1 and § 8 as ONE message**
    (`design/flows/20-pdfs/round-1-ask.txt`). Read `project/canvas.json`'s version before and after: a send can draw
    nothing.
@@ -421,7 +421,7 @@ sentence), `act-5/5.13-1-verifier-genuine-verified.png`, `act-5/5.14-1-verifier-
 `act-5/5.23-2-graduate-file-verified.png`, `act-4/4.37-1-sithole-filter-revoked.png`,
 `act-4/4.42-1-dlamini-authorisations-after-revocation.png` ("No longer in force", its Download),
 `act-5/5.22-8-molefe-authorisations-former-trainee.png`, `act-A/A.1.5-1-dlamini-completed-download.png`,
-`states/my-authorisations--expired.png` (an expired STAR's card, staged).
+`states/my-authorisations--expired.png` (an expired STAR's card, staged in an earlier states pass, its dates 2026-10-12 to -14).
 
 Not captured, so design them from the requirements:
 - **An expired certificate:** no STAR in the story reaches its expiry (PAED-010's was superseded first).
@@ -467,7 +467,7 @@ flow 13).
   `act-5/5.22-8-molefe-authorisations-former-trainee.png`, `act-5/5.23-2-graduate-file-verified.png`,
   `act-A/A.1.5-1-dlamini-completed-download.png`, `states/my-authorisations--expired.png`.
 
-That is 12 key files and 29 more: 41.
+That is 12 key files and 27 more: 39 (`stage_upload.ps1 -Flow 20` staged 39 on 2026-11-30, none to `crop-first/`).
 
 **Do not attach:** `pdf/portfolio-molefe-staff.pdf` (byte for byte `pdf/portfolio-molefe-own.pdf`); the other three
 certificates' and the summary's PDFs (their pages are attached); the 5.11 captures (`act-5/5.11-*`, the same code as
