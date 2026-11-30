@@ -506,6 +506,13 @@ is neither. Code is cited at `edb81722`.
 ## 6. Questions for the operator
 
 **Answered 2026-11-30: Q1–Q9 all taken as recommended ("ok").** The ask states them as settled.
+**The pick and Q10–Q13 (round 1's assessment) taken as recommended, 2026-11-30 ("yes"):** A's portfolio (a title page,
+a one-line running header from page 2) with B's certificate, the institution's sentence moved up under the status box
+(S10); Q10 the level label as stored, with a key of the scale's descriptions under each table; Q11 Verify states a
+certificate's status now; Q12 "Verify portfolio export" kept, only its subtitle changed (PROPOSED); Q13 greyscale once
+per distinct element (about ten boards). The spec board's six answered as the assessment's § 6 does (`Wombat:BaseUrl`;
+untagged with a title and `en-ZA`; Verify's answers drawn as PROPOSED boards; no signature held, "Ratified on … by Thandi
+Zulu (chair)"; the replay's movers by name). Round 2's ask (`20-pdfs/round-2-ask.txt`) states them as settled.
 
 Each with a recommendation. **Q5–Q8 are needed before round 1** (they change what every frame draws; the ask carries
 them as PENDING OPERATOR until answered); Q1–Q4 and Q9 before the build. The canvas answers the rest (§ 1's

@@ -1,0 +1,869 @@
+ROUND 1 PICKED: structure A's PORTFOLIO (a title page, then a one-line running header from page 2) with structure B's
+CERTIFICATE (the status first, then a field table), with one change to B: the institution's sentence, "What this
+statement says", moves up to stand directly under the status box (S10). Nothing else from C: no rail, no headline box.
+This round draws every portfolio section, every certificate state and the data-export summary at FULL FIDELITY in that
+one frame, with Verify's PROPOSED answers, about ten greyscale boards, and the Spec and Steps boards: about 54 boards.
+Draw round 2 on a new page of the canvas, "Round 2", and name every board R2-… (§ STATES TO DRAW). Round 1's 19 boards
+(project/Main.dc.html and the 18 project/A*/B*/C* boards) are on no page today: put them on a page "Round 1",
+untouched (move none of their content, rename none). They stay as reference.
+The brand mark is at /_blob/f29388da8410255fcfce6e7446d7e799 (this canvas's own copy). Use it in every document's
+footer (Q6) and on the boards' frame; never a drawn disc.
+Every person, institution, EPA, level, date, time, id, count and sentence of the record comes from this message
+(§ FIXTURES and § THE DOCUMENTS) and the files under project/ref/baseline/; invent none. Where a value is not given,
+write a bracket ‹…›. Label a document or state the story never produces "Illustration", in its board title and as a
+chip in the board's notes column (never on the sheet), and never draw on one sheet two things that cannot hold at once.
+Words marked NEW are this message's own, in neither today's PDFs nor round 1's boards: draw them as given and list them
+on the Spec as NEW. Words and rules marked PROPOSED (THIS ASK) are choices this message makes that the operator has not
+yet seen: draw them, and list them on the Spec under that heading with their T number. A value the PDF services do not
+print today is marked DATA: draw it, and list it on the Spec's DATA table.
+
+THE QUESTIONS ARE ALL SETTLED. Round 1's message stated Q1–Q9 as settled and no board contradicted one; keep it so.
+  - Q1–Q13, the pick and the spec board's six answers are the operator's (§ DECISIONS): facts, never questions to
+    reopen. A board that argues against one, or draws an alternative to one, is a must-fix in the review.
+  - What this message proposes is marked PROPOSED (THIS ASK), T1–T27 (§ PROPOSED). Draw each as settled; do not draw
+    alternatives. You may better a word: if you do, draw yours, and list it on the Spec beside the one it replaces,
+    marked NEW, so the review can weigh both.
+  - Nothing in this message is a question. Where you find a rule this message leaves open, decide it, draw one answer,
+    and list it on the Spec under "Settled on the canvas", one line each. Do not stop to ask.
+
+THE BOARDS AND THE STYLESHEET:
+  - A DOCUMENT board is 1154 × 1203 px on the board's ground (--header-bg): the A4 sheet, 794 × 1123 px (595 × 842 pt;
+    1 pt = 4/3 px), white, at (40, 40), with its margins drawn as a dashed line; and a NOTES COLUMN, 280 px wide, to the
+    sheet's right (x 874 to 1134). Everything on the sheet is the document and nothing else: the NEW, PROPOSED (T-n),
+    DATA and Illustration chips, the margin line's label and every remark go in the notes column, each chip with a
+    number that a small numbered marker in the ground beside the sheet's edge points to. Round 1 put chips inside the
+    page; at fidelity they would be read as the document.
+  - A VERIFY board (R2-V) is the screen as flow 13 built it, 1280 px wide, with the same 280 px notes column to its
+    right: draw it as the capture act-5/5.13-1-verifier-genuine-verified.png shows the page, changing only what
+    § THE DOCUMENTS (R2-V) gives.
+  - The Spec and Steps boards are 1360 px wide, as round 1's Main.
+  - Write the round's shared stylesheet as a PROJECT FILE, project/f20r2.css (a file of the project, NOT an asset, so the
+    saved round holds it; round 1 did, f20r1.css). Every board links ds/wombat/tokens.css, ds/wombat/components/
+    bundle.css, then f20r2.css. Two kinds of rule, kept apart and listed on the Spec as K rows: .cv-* (the board's
+    frame, the notes column, chips, markers, the margin line, the greyscale frame, the Spec's and Steps' tables) and
+    .pdf-* (the document: page, header, footer, type, tables, boxes, keys). Every .pdf-* size is written in pt (CSS
+    accepts pt), so the Spec's type table and the stylesheet are one set of numbers. No colour in a .pdf-* rule but
+    var(--token) of § CONSTRAINTS "Colours"; no /_blob/ stylesheet.
+  - A GREYSCALE board (R2-G) is a document board whose sheet has .cv-grey { filter: grayscale(1) } on the sheet only;
+    its notes column lists every text/ground pair on that sheet with its contrast in grey (§ COLOUR).
+
+THE REFERENCE FILES ARE THIS CANVAS'S OWN PROJECT FILES, under project/ref/baseline/ (the same 39 files round 1's Spec
+  listed as opened: 28 page images at 110 dpi, the two whole PDFs, nine screens). Read again, before drawing a group:
+    The portfolio (R2-P): pdf/portfolio-molefe-p1.png to -p11.png.
+    The running programme and the summary (R2-D): pdf/data-export-dlamini-portfolio-summary-p1.png to -p8.png,
+      act-A/A.1.5-1-dlamini-completed-download.png.
+    The withdrawn programme (R2-U): pdf/portfolio-duplessis-withdrawn-p1.png to -p5.png.
+    The certificates (R2-C): pdf/star-certificate-molefe-paed001-active-p1.png, -molefe-paed010-active-p1.png,
+      -molefe-paed010-superseded-p1.png, -dlamini-paed002-revoked-p1.png, act-4/4.37-1-sithole-filter-revoked.png,
+      act-4/4.42-1-dlamini-authorisations-after-revocation.png, states/my-authorisations--expired.png (the page's words
+      for an expired STAR).
+    Verify (R2-V): act-5/5.9-1-molefe-exported.png, act-5/5.13-1-verifier-genuine-verified.png,
+      act-5/5.14-1-verifier-tampered-no-match.png, act-5/5.23-2-graduate-file-verified.png.
+  And round 1's boards, project/*.dc.html and project/f20r1.css: read A1–A3 for the portfolio's parts this message keeps
+  and B4–B6 for the certificate's; draw none of them again as they stand.
+  SAY ON THE SPEC BOARD, FIRST, BEFORE DRAWING, which of the 39 files and which of round 1's 19 boards you opened (list
+  them), and which you could not read, said plainly. If any did not open, draw nothing from memory in its place: write
+  a bracket. The pages are today's documents, defects included; they are not the target.
+
+THE RUNBOOK STEPS: the 14 steps (4.35, 4.37, 4.39, 4.42, 5.8, 5.9, 5.10, 5.11, 5.12, 5.13, 5.14, 5.22, 5.23, A.1.5) were
+  pasted verbatim in round 1's message, earlier in this canvas's conversation. This message does not repeat them: read
+  them there. § STEPS BOARD quotes the words of each that change. Where § FIXTURES add to a step (an id, a time), the
+  FIXTURES are the T403 replay's database (wombat_scenario_t403, read-only) and win.
+  ORDER OF THE STORY, which decides what each document says at each step: review #7 is ratified at 5.6 (08:02 SAST);
+  Dr Molefe, Prof Mbatha and Mr Smit export at 5.9, 5.10 and 5.12 (08:05 SAST) while Dr Molefe's programme is STILL
+  RUNNING (training year 4); Prof Mbatha marks it complete at 5.17; Dr Molefe exports again as a graduate at 5.23
+  (08:10 SAST). The baseline's portfolio (pdf/portfolio-molefe-*.png) was rendered after Act A, so it is the
+  COMPLETED record, 5.23's content: the R2-P boards draw that. 5.9–5.12's file differs only in the programme's
+  sentences (R2-P01's notes say which, and R2-D01 draws the running form).
+
+WHY A's PORTFOLIO: the credentialing officer gets every identity and completeness answer on page 1 (whose, issued by,
+  the programme's state, the period, what is the whole record, the contents with counts and pages, how to check); the
+  record then starts at the top of page 2 instead of 38% down every page. QuestPDF draws it with page.Header().SkipOnce()
+  and one row; the contents with Section, SectionLink and BeginPageNumberOfSection.
+WHY B's CERTIFICATE: a certificate is checked field by field. B puts the status first, in the same place and the same
+  box on every state, worded with its day and what happened; A moved it by state (a banner, or a pill halfway down).
+  S10 then puts the certifying sentence where it is read as the certifying act, under the status, not after the evidence.
+
+DECISIONS (all the operator's):
+  Q1 (T310) The certificate names the institution of the panel that issued it (the panel's InstitutionId), never the
+    trainee's first programme. In the story the two agree (KGK), so nothing changes on the sheet; the Spec says so.
+  Q2 Every person by name; the audit trail gains a By column naming who made each move (§ FIXTURES "Movers"); the id
+    only where no name is held, and an erased person by the pseudonym the record holds.
+  Q3 (T325) Dates ISO (2026-11-29) in every label, table, list line and certificate field; a sentence keeps the long
+    date ("completed the programme on 29 November 2026"). Every time "HH:mm SAST", never UTC, never unlabelled. The
+    zip's name on the South African clock.
+  Q4 Untagged (PDF/UA-1 writes a random id per render and breaks same-bytes); the language declared, en-ZA; a title
+    naming the trainee and the document (T21). Draw nothing that depends on tags.
+  Q5 Source Sans 3 for every word, embedded; Fraunces only for the word "Wombat" beside the mark; Lato goes.
+  Q6 The institution issues the document and heads its first page and the certificate; the College is named as whose
+    EPAs and scale these are (DATA); the Wombat mark and word, small, in every footer, as the system that produced the
+    file and checks it; no institution logo.
+  Q7 Every footer reads "Page n of m · Check this file at ‹base URL›/portfolio/verify with its SHA-256"; the first page
+    says what the check proves in a sentence; no export code.
+  Q8 A certificate and the data-export summary verify as the portfolio does (each download records its file's hash and
+    kind), and their footers say so: PROPOSED until built, chipped so on every board that claims it (S7). The summary
+    is the portfolio, marked on its first page as part of the data subject's request. A failed summary is logged.
+  Q9 The build folds in Q1, Q2, Q3, T280's PDF half, T319's portfolio half, Q4's language and title, Q5, Q7, Q8 (with
+    Verify's words, PROPOSED), a fixed order for every list (ties by id), rows and cards kept with their heading.
+  THE PICK: as above.
+  Q10 A level prints as the scale stores its label ("5", "4", "3b"), never a gloss beside it. The certificate prints
+    the label and, under it, the level's full description as stored. Under EACH table that prints a level, a key: one
+    line per level that table uses, the label then its description, drawn from the scale.
+  Q11 Verify states a certificate's status now, by id: "STAR #2 is no longer in force: superseded by STAR #18, issued
+    2026-11-29." (§ THE DOCUMENTS, R2-V).
+  Q12 Verify's title and route stay "Verify portfolio export", /portfolio/verify; only its subtitle changes, PROPOSED:
+    "Check whether a portfolio, a certificate or a data-export summary was produced by Wombat, without signing in."
+  Q13 Greyscale once per distinct element: about ten boards (R2-G). The build adds a test that every text colour passes
+    4.5:1 in luminance.
+  THE SPEC BOARD'S SIX, answered:
+    1. The structure: the pick above.
+    2. ‹base URL› comes from configuration, Wombat:BaseUrl (the value flow 19's mail links join on). In production it is
+       https://wombat.rcl.co.za, so the boards draw "Check this file at https://wombat.rcl.co.za/portfolio/verify with
+       its SHA-256". It is the same in every render, so same-bytes holds; scenario renders pin it. When it is empty the
+       PDF prints "Wombat's Verify portfolio export page (/portfolio/verify)" instead (T22).
+    3. Tagging: Q4 (untagged, en-ZA, a title).
+    4. Verify's words for a certificate and a summary: drawn here as PROPOSED boards (R2-V), by id, never by name; flow 13
+       does not reopen otherwise.
+    5. Wombat holds no signature ("Chair signature on file" is a constant string). Print what is held: "Ratified on
+       2026-11-29 at 07:33 SAST by Thandi Zulu (chair)" (the review's RatifiedOn and RatifiedByUserId; DATA).
+    6. The audit trail's movers by name, from the record (§ FIXTURES "Movers").
+
+CORRECTIONS (round 1's assessment § 7; the review checks each by number, and the boards each fixes):
+  M1 (every board that prints a level): the v11.1 scale's labels are "5", "4", "3b". "Supervises others", "Unsupervised
+    practice" and "Indirect supervision, reviewed on the trainee's initiative" are the first sentences of the College's
+    descriptions, and "Supervises others" and "Unsupervised practice" are LABELS on another College's scale (CNSA), so
+    "5 · Supervises others" reads as a second scale. Print the label alone in every table and list line; the key under
+    the table (Q10) gives the description; the certificate prints "Level 5" over the description, whole.
+  M2 (every certificate, R2-V): a verified certificate must not vouch for a decision no longer in force. The Active
+    certificate's statement is in the present tense only with "as issued on 2026-11-29"; its checking line sends the
+    reader to Verify for its status now: "To check that it is still in force, enter its SHA-256 at
+    https://wombat.rcl.co.za/portfolio/verify." Verify answers with the status now (Q11). Same-bytes forbids printing
+    the day of a download.
+  M3 (R2-P01, R2-P11, every first and last page): "Exporting the same dates again gives this same file, byte for byte,
+    until the record changes" is FALSE, and the scenario shows it: today's render of Dr Molefe's export
+    (portfolio-cf3faf0c6ce3.pdf) differs from the three files the replay recorded at 5.9–5.12
+    (portfolio-38b005f270ff.pdf) though none of Dr Molefe's data changed; the cause is not traced (a Wombat release,
+    the base URL and the order of two tied reviews are the candidates). WHAT THE DOCUMENT MAY HONESTLY CLAIM until
+    the build traces the cause: only what holds of THIS file. "Every copy of this file checks the same way at
+    https://wombat.rcl.co.za/portfolio/verify." and "A later export may be a different file, and checks on its own."
+    Nothing about what a re-export produces; no "until the record changes". Two renders of the same data in the same
+    release giving the same bytes stays a TEST (T078), never a sentence. Flow 13's Export page says the same false
+    thing; T23 carries it to the build.
+  M4 (every certificate's evidence lines): the stored time is the activity's last change when the review was started
+    ("updated …", StartCommitteeReview.cs:341), not the snapshot's moment. Say "last changed 2026-11-29 06:06 SAST",
+    never "as of". The rest of round 1's rewording stays (T26).
+  S1 (R2-P01, R2-D01, R2-U01, R2-X01, R2-X02): draw each variant of the title page's programme sentence and period:
+    completed, running, withdrawn, no programme, a filtered period, and the summary's "Every activity on record".
+  S2 (every first page): a portfolio's issuer is the institution of the programme whose curriculum it prints (the one
+    the progress section reads; TraineeScopeResolver's preferred profile), never the exporter's: it is the same file
+    whoever exports it (5.9–5.12). A trainee with two programmes: the Spec names the rule in one line. DATA.
+  S3 (every list): a fixed order, ties included (T25): reviews newest first by scheduled day, then by ratification
+    moment, then by id, so review #7 (08:02 SAST) precedes review #1 (07:33 SAST) on every render; STARs by EPA code,
+    then issued day, then id; STARs no longer in force by EPA code, then id; activities by instrument label, then
+    encounter date newest first, then id; the audit trail by moment, then the move's id.
+  S4 (R2-P04): "STARs issued 13, decisions #6 to #18" assumed a run and was not marked DATA. List the numbers ("13:
+    STAR #6, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17, #18"), marked DATA.
+  S5 (R2-P03, R2-D02, R2-X05): draw the revoked and expired rows under "No longer in force" too, each status with one
+    sentence form (T7).
+  S6 (R2-M01, R2-M02): draw the appeal states from the record: Dr Mahlangu's review #4, appealed and Remitted (closed);
+    and Under appeal, the state it held from 07:43:26 to 07:43:57 SAST (Illustration: nobody exported then).
+  S7 (R2-P01, every certificate, R2-D01): a certificate's and the summary's verification is PROPOSED wherever it is
+    claimed, footer included, until Q8 is built: chip it.
+  S8 (every certificate): the status's place never moves by state: the same box, first, on all five.
+  S9 (R2-P04, R2-D02, R2-U02, R2-M01): each review's ratification by name: "Ratified 2026-11-29 at 07:33 SAST by Thandi
+    Zulu (chair)". DATA.
+  S10 (every certificate): the statement sentence directly under the status box, then the field table.
+  S11 (Spec): the spike before the build, listed in "The changes the boards need": a document with Section,
+    SectionLink, BeginPageNumberOfSection, Language and the embedded fonts, rendered twice, gives one SHA-256.
+  S12 (Spec): the fonts for the build: Adobe's published static TTFs of Source Sans 3, unchanged (its OFL reserves the
+    name "Source"); a static Fraunces SemiBold instance (SOFT 0, WONK 1) may be cut; each with its OFL text.
+  S13: no part of C's rail in A.
+  S14 (R2-P10, R2-P11, R2-D04, R2-U03): fill By from § FIXTURES "Movers"; the Create row stays, as From "—" To "Draft".
+  N1 (Spec): cite the ask's questions as "ask Q7" and the brief's as "Q7".
+  N2 (every first page and the certificate's "EPAs and scale"): the pair is "Paediatrics / Paediatrics", the product's
+    form (flow 19's invitation), never "Paediatrics, sub-speciality Paediatrics".
+  N3: moot under the pick (B's contents).
+  N4 (R2-P01): the commands match Verify's list, with PowerShell's: "Windows: certutil -hashfile ‹file› SHA256, or in
+    PowerShell Get-FileHash ‹file› · macOS: shasum -a 256 ‹file› · Linux: sha256sum ‹file›".
+  N5: moot (C4).
+  N6 (every certificate, every STAR table): one status word per state, the pages' words: "Active"; "No longer in force",
+    then the detail ("Superseded", "Revoked", "Expired"), as My authorisations and the register.
+  N7: moot; § FIXTURES give the movers.
+  AND THIS ROUND'S OWN (the assessment's re-read of round 1 and the record):
+  S15 (every board): no gendered pronoun in any word this design writes: round 1's end box read "her whole record".
+    Write "the whole record", the name, or "the registrar". A stored text keeps its own words (a rationale's "her final
+    review" is DATA, printed as stored).
+  S16 (R2-M01): a review whose appeal is resolved is "Closed" on every page (CommitteeDecisionWording.StateLabel: Final
+    reads "Closed"), never "Final". The PDF prints the page's word.
+  S17 (R2-P05, R2-D03): every date in a progress line ISO, as My progress prints it (ProgressWords.cs:85): "2 more by
+    2026-11-30", never "2 more by 30 November 2026" (round 1's Spec saw the long date as a fragment inside a list). The
+    paragraph above keeps the long date in its sentences (Q3).
+  S18 (R2-P05, R2-U02): KEEP "so far" on an ended programme's current period. It is deliberate (D40;
+    TraineeQuotaProgress.cs:63: a count stays "so far" until the period ends, ended programme or not, since an
+    encounter observed before the end can still be credited after it). The brief's § 5 row is answered by the
+    paragraph's sentence, not by a new word.
+  S19 (R2-D boards): the baseline's summary (8 pages) was rendered after Act A, so it holds Mini-CEX #28 (filed 09:14
+    SAST, after the A.1.5 download at 08:44 SAST): the file Dr Dlamini downloaded held 5 activities, not 6 (A.1.5's
+    Actual: "5 activities"). The R2-D boards draw the baseline's render, as § FIXTURES give it, and the notes column
+    says so once. Do not mix the two.
+
+LESSONS FROM FLOWS 13–19 AND ROUND 1 (do not repeat them):
+  - A decided question is drawn as decided; an alternative to it is a must-fix. A choice this message makes is drawn with
+    its PROPOSED mark; nothing open is drawn as decided without it.
+  - Read the captures before you draw (flow 19's M2 was a time invented where a capture showed a day). Every value on
+    the boards of round 1 was checked against the database and was right but the level labels: keep that standard.
+  - A count, a list or a name is traced to the step that sets it (flow 16): the programme is RUNNING at 5.9–5.12 and
+    COMPLETED at 5.23 (§ THE RUNBOOK STEPS).
+  - A states row needs a command that can reach it (flow 18): every board says which step produces that document, or is
+    labelled Illustration and says why the story never produces it.
+  - A time is one unit (flow 18): "2026-11-29 07:39 SAST" never breaks between its date and its clock.
+  - A sentence a document prints about itself must be true of every copy of it (this round's M3).
+  - A canvas has a ceiling of about 200 boards (flow 16). This round is about 54: one canvas. If the canvas refuses for
+    size, stop, and say on the Spec which boards were drawn.
+
+THE FRAME (A's portfolio at fidelity; every portfolio and the summary use it; values on the Spec in pt):
+  - The page: A4 portrait, margins 43 pt (15 mm) on every side (round 1's), nothing essential in the outer 28 pt. The
+    body runs from the top margin on page 1 and from under the running header after it.
+  - PAGE 1, THE TITLE PAGE (nothing else on it), in reading order:
+    1. The issuer, "Kgosi Kgari Teaching Hospital" (S2).
+    2. The eyebrow "Portfolio" (the summary: "Portfolio · data export", T20).
+    3. The trainee's name, the h1: "Lerato Molefe".
+    4. The programme line: "Paediatric EPA Curriculum (11.1) · Paediatrics / Paediatrics" (N2).
+    5. The programme sentence (NEW, T3), one of: completed "Lerato Molefe completed the programme on 29 November 2026,
+       in training year 4."; running "Anele Dlamini is in training year 3 of the programme, which started on 15 January
+       2024."; withdrawn "Pieter du Plessis's programme was ended without being completed on 27 November 2026, in
+       training year 2."; no programme "No training programme is on record for ‹name›." (Illustration, T27).
+    6. The facts, in two columns (the label in --muted-text, then the value):
+       Programme dates  2023-01-15 to 2026-11-29 · Completed · training year 4
+       Activities in this file  Encounters from 2023-01-15 to 2026-11-29  (one end: "Encounters from 2026-11-20" or
+         "Encounters up to 2026-11-29"; the summary: "Every activity on record")
+       Whole record, any date  STARs, committee decisions and Multi-Source Feedback
+       EPAs and entrustment scale  College of Paediatricians of South Africa (CPSA) · CPSA Paediatric Entrustment Scale
+         v11.1  (DATA)
+       Issued by  Kgosi Kgari Teaching Hospital  (DATA, S2)
+    7. "Contents" (NEW, T2): one line per section, "1  Statements of Awarded Responsibility · 15 in force, 1 no longer
+       in force" with its page number right-aligned (BeginPageNumberOfSection), each line an internal link drawn as
+       text (--text-color, no underline: it is paper too). The counts come from the queries the sections run (DATA).
+    8. "Checking this file" (NEW, T16), a box: "Anyone holding this file can check that Wombat produced it, without an
+       account: compute the file's SHA-256 on your computer and enter it at https://wombat.rcl.co.za/portfolio/verify.
+       One changed byte changes the whole hash, and no match is found." then the commands (N4) in --font-mono, then
+       "Every copy of this file checks the same way. A later export may be a different file, and checks on its own."
+       (M3) then "The page names people by their Wombat user ids; Kgosi Kgari Teaching Hospital can say whose they
+       are." (Verify's IdsNote, unchanged.)
+  - PAGES 2 TO m, THE RUNNING HEADER (NEW, T4), one line over a hairline: left "Lerato Molefe · Portfolio · Kgosi Kgari
+    Teaching Hospital", the name in --text-color weight 600, the rest --muted-text; right "Activities 2023-01-15 to
+    2026-11-29" (one end, or "Every activity on record"). A name too long for the line wraps the LEFT part to a second
+    line and never pushes the right part off (R2-X07).
+  - EVERY PAGE, THE FOOTER (Q7): over a hairline, left "Page 2 of 11 · Check this file at https://wombat.rcl.co.za/
+    portfolio/verify with its SHA-256" (one line; the address is never broken), right the mark and the word "Wombat"
+    (Fraunces). Number the pages as your layout falls: every "Page n of m" and every contents number of one document
+    agree across its boards, and the Spec says how many pages each document takes.
+  - SECTIONS start where the last one ends, never on a forced new page; a section's heading never stands alone at a
+    page's foot (it moves with its first row or card: EnsureSpace). A section that continues onto a new page repeats
+    its heading as "1 · Statements of Awarded Responsibility (continued)", and a table its header row.
+  - A table ROW is kept whole, its EPA code or activity with it (PAED-007 and PAED-012 split today); a CARD (a review,
+    an activity) is kept whole and moves to the next page when it does not fit, and splits only when it is taller than
+    a page, its heading repeated with "(continued)" (PreventPageBreak).
+  - THE LAST PAGE ends with "End of the portfolio" (NEW, T15), a box after the audit trail: "This is the portfolio of
+    Lerato Molefe, issued by Kgosi Kgari Teaching Hospital: the activities with encounters from 2023-01-15 to
+    2026-11-29, and the whole record of STARs, committee decisions and Multi-Source Feedback. 11 pages." (S15; the page
+    count your layout gives), then the two M3 sentences.
+
+THE CERTIFICATE (B's at fidelity, with S10; one page; margins 45 pt top and bottom, 50 pt at the sides, today's):
+  1. The issuer, "Kgosi Kgari Teaching Hospital" (Q1: the panel's institution; DATA, T310).
+  2. "Statement of Awarded Responsibility", the title, with "STAR #1" (T8) beside or under it.
+  3. THE STATUS BOX (the same place, the same box, on all five states; S8, N6): a 1 pt --input-border box; its word,
+     then one or two lines:
+       Active: "Active" / "In force from 2026-11-29, with no expiry, as issued." (an expiry: "In force from 2026-11-29
+         until 2026-12-19, its last day, as issued.")
+       Superseded: "No longer in force · Superseded" / "Superseded by STAR #18, issued 2026-11-29: PAED-010 at level 5,
+         at committee review #7." / "This statement no longer authorises anything."
+       Revoked: "No longer in force · Revoked" / "Revoked on 2026-11-29 at 07:39 SAST by Refilwe Mokoena." / "Reason:
+         Staged on evidence about PAED-001, not PAED-002; to be decided again." / "This statement no longer authorises
+         anything."
+       Expired: "No longer in force · Expired" / "Its expiry date, 2026-12-19, passed." / "This statement no longer
+         authorises anything."
+     A box not in force carries --danger-color for Revoked and --warning-color for Superseded and Expired on its word
+     and a 2 pt left rule of that colour, on white; Active --success-color. The WORD carries the meaning; the colour
+     only repeats it (greyscale, R2-G).
+  4. "What this statement says" (S10; T17), one sentence:
+       Active: "As issued on 2026-11-29, Kgosi Kgari Teaching Hospital certifies that Lerato Molefe is entrusted with
+         PAED-001, Providing paediatric emergency care to children, at level 5, with no expiry." (an expiry: "…, at
+         level 4, until 2026-12-19.")
+       Not in force: "This statement recorded that Lerato Molefe was entrusted with PAED-010, Leading and operating
+         within a clinical team, at level 4 from 2026-11-29 until 2026-12-19. It was superseded and no longer authorises
+         anything." (Revoked: "… at level 3b from 2026-11-29, with no expiry. It was revoked on 2026-11-29 and no longer
+         authorises anything."; Expired: "… until 2026-12-19. It expired and no longer authorises anything.")
+     Never "is authorised to perform" on any state (T319).
+  5. The field table (label column --muted-text): Trainee · EPA ("PAED-001 · Providing paediatric emergency care to
+     children") · Level ("5", then the full description as stored, on its own line) · EPAs and scale ("College of
+     Paediatricians of South Africa (CPSA) · Paediatric EPA Curriculum (11.1) · CPSA Paediatric Entrustment Scale
+     v11.1", DATA) · Issued ("2026-11-29") · Expires ("No expiry", or "2026-12-19"; a not-in-force one with an expiry
+     "Would have expired 2026-12-19" only when Superseded or Revoked before it) · Issued by ("Kgosi Kgari Teaching
+     Hospital · Paed Annual Review Panel · committee review #1", DATA T310) · Ratified ("2026-11-29 at 07:33 SAST by
+     Thandi Zulu (chair)", DATA; replaces "Chair signature on file") · Rationale (as stored) · Evidence (T26, one line
+     each).
+  6. The checking line (T18; PROPOSED until Q8 is built, S7): Active "To check that it is still in force, enter its
+     SHA-256 at https://wombat.rcl.co.za/portfolio/verify, without an account." Not in force "To check that Wombat
+     produced this certificate, enter its SHA-256 at https://wombat.rcl.co.za/portfolio/verify, without an account."
+  7. The footer: "Page 1 of 1 · Check this file at https://wombat.rcl.co.za/portfolio/verify with its SHA-256", the
+     mark and "Wombat" (PROPOSED, S7).
+
+TYPE, SPACING AND COLOUR (fidelity: Wombat tokens only, sizes in pt, contrast checked for print):
+  Draw a TYPE AND SPACING TABLE on the Spec, in pt, every size the documents use and nothing else; f20r2.css writes the
+  same numbers. A starting ladder (PROPOSED (THIS ASK), T24); change a value only with its reason on the Spec:
+    Body 10 pt / 14 pt leading, --text-color, Source Sans 3 Regular.
+    Table text 9 pt / 12 pt; a table's header row 9 pt SemiBold on --header-bg over a 1 pt --text-color rule; rows
+      apart by a 0.75 pt --border-color hairline.
+    A level key and a section's lead sentence 9 pt / 12 pt --muted-text.
+    Running header 9 pt; footer 8 pt / 10 pt --muted-text (5.09:1). Nothing below 8 pt anywhere.
+    Title page: issuer 14 pt SemiBold --primary-color; eyebrow 9 pt SemiBold, letter-spaced, upper case, --muted-text;
+      h1 (the name) 26 pt Bold --primary-color; programme line 11 pt; programme sentence 12 pt; facts 10 pt.
+    Section heading (h2) 14 pt Bold --primary-color; a card's or sub-section's heading (h3) 11 pt Bold --text-color.
+    Certificate: issuer 14 pt SemiBold; title 20 pt Bold --primary-color; status word 14 pt Bold; status lines 10 pt;
+      the statement 11 pt / 15 pt; fields 10 pt.
+    The word "Wombat" in the footer: Fraunces SemiBold 9 pt (SOFT 0, WONK 1), --primary-color, beside the mark at
+      10 × 10 pt.
+    Monospace (the commands only): --font-mono 8.5 pt.
+    Weights: Regular 400, SemiBold 600, Bold 700, Italic 400 (the four static TTFs, S12).
+    Spacing: the tokens' --space-xs … --space-2xl (0.25 to 3 rem) read at 1 rem = 12 pt in print: 3, 6, 12, 18, 24,
+      36 pt. Paragraphs 6 pt apart; a card's fields 3 pt; cards 12 pt; sections 24 pt; boxes padded 9 pt 12 pt.
+    Boxes: 1 pt --input-border (#7B848D, 3.80:1, which survives greyscale; --border-color #DEE2E6 at 1.30:1 vanishes on
+      paper, so it is for table hairlines only), radius 4 pt (--radius-sm).
+  COLOUR, every pair the documents use, its contrast (WCAG luminance) and in grey (luma 0.299/0.587/0.114, as a
+  printer converts). Draw this table on the Spec with these numbers, and add any pair you use:
+    #333333 --text-color on #FFFFFF 12.63 (grey 12.63); on #F1F3F5 --header-bg 11.36 (11.39)
+    #686F77 --muted-text on #FFFFFF 5.09 (5.10); on #F1F3F5 4.57 (4.60); on #F8F9FA 4.83 (4.84); on #F3F8FF 4.77 (4.76)
+    #2C3E50 --primary-color on #FFFFFF 10.98 (11.20); on #F1F3F5 9.87 (10.10)
+    #0B5CAB --link-color on #FFFFFF 6.70 (8.45): Verify boards only; a PDF prints no blue link (paper)
+    #1A7340 --success-color on #FFFFFF 5.88 (7.69); on #E8F5E9 --success-bg 5.23 (6.75)
+    #9A5400 --warning-color on #FFFFFF 5.77 (6.39); on #FFF8E1 --warning-bg 5.43 (5.96)
+    #B8322A --danger-color on #FFFFFF 5.95 (7.00); on #FFF5F5 --danger-bg 5.56 (6.60)
+    #7B848D --input-border against #FFFFFF 3.80 (3.84): box edges only, never text
+    #DEE2E6 --border-color against #FFFFFF 1.30 (1.31): hairlines only
+  No --secondary-color, no gradient and no --link-color on a sheet. A new colour is a NEW token with its value.
+
+FIXTURES (the T403 replay, wombat_scenario_t403 read-only, and the baseline PDFs' text; D = 2026-11-29; every time SAST
+  = the stored UTC + 2 h):
+  Places: Kgosi Kgari Teaching Hospital (KGK; institution 2); the College of Paediatricians of South Africa (CPSA); the
+    Paediatric EPA Curriculum (11.1); Paediatrics / Paediatrics; the panel "Paed Annual Review Panel" (institution KGK).
+  The scale, "CPSA Paediatric Entrustment Scale v11.1", label then description, exactly as stored (curly apostrophes):
+    5: "Supervises others. The trainee carries the responsibility and can supervise juniors in the activity."
+    4: "Unsupervised practice. The trainee carries the responsibility for the activity."
+    3b: "Indirect supervision, reviewed on the trainee’s initiative. Supervisor available on request; the trainee
+      decides what needs discussion and shows reliable help-seeking. Full management of the activity, supervisor
+      informed rather than consulted."
+    3a: "Indirect supervision, decisions checked. Supervisor on site or immediately available and reviews findings,
+      working diagnosis and plan before they are enacted. Trainee may act alone on routine assessment, investigation and
+      supportive care within protocol."
+    2: "Direct supervision. Supervisor present throughout, sharing the task or watching silently, ready to step in. The
+      plan may be entirely the trainee’s, but nothing is acted on without sign-off."
+    1: "Not entrusted to act. The supervisor performs the activity and thinks aloud; the trainee prepares, observes
+      actively, and may not enact or document decisions."
+  EPAs (code, title): PAED-001 Providing paediatric emergency care to children; PAED-002 Managing common paediatric
+    presentations; PAED-003 Providing intensive care to children; PAED-004 Managing common neonatal conditions; PAED-005
+    Providing neonatal care in intensive and high-care settings; PAED-006 Managing long-term health conditions (LTHCs)
+    in children; PAED-007 Maintaining and promoting the health and well-being of children; PAED-008 Evaluating and
+    managing neurodevelopmental and behavioural presentations in children; PAED-009 Providing care for an adolescent
+    patient; PAED-010 Leading and operating within a clinical team; PAED-011 Managing population health challenges;
+    PAED-012 Communicating with and counselling patients, caregivers and healthcare teams; PAED-013 Managing child
+    protection, legal and ethical aspects of children at risk; PAED-014 Providing palliative and end-of-life care;
+    PAED-015 Teaching and applying evidence-based care responsibly and ethically in clinical decision-making and
+    research (the longest); KGK-001 Running a paediatric outreach clinic at a district hospital (KGK's own).
+  People (names as stored, no titles on a document): Lerato Molefe, Anele Dlamini, Pieter du Plessis, Nomsa Mahlangu
+    (registrars); Thandi Zulu (chair of the panel and of its appeal body), Sarah Botha, David Naidoo, John van Rensburg
+    (external): committee members; Zulu, Botha, Naidoo, Mohammed Patel and Fatima Khumalo assess; Pieter Smit
+    (Coordinator; runs the MSF); Refilwe Mokoena (Speciality admin; revokes STAR #5); Nolwazi Mbatha (Institutional
+    admin; exports at 5.10).
+  Programmes: Molefe 2023-01-15, completed 2026-11-29 (at 5.17; RUNNING at 5.9–5.12), training year 4; Dlamini
+    2024-01-15, running, training year 3; du Plessis 2025-01-15, ended without completion 2026-11-27, training year 2;
+    Mahlangu 2026-01-15, running.
+  STARs (STAR # = the decision's id; issued 2026-11-29 unless said):
+    Molefe, 15 in force: #1 PAED-001 5, #6 PAED-002 5, #7 PAED-003 5, #8 PAED-004 5, #9 PAED-005 5, #10 PAED-006 5, #11
+      PAED-007 5, #12 PAED-008 4, #13 PAED-009 4, #18 PAED-010 5, #14 PAED-011 4, #3 PAED-012 5, #15 PAED-013 4, #16
+      PAED-014 4, #17 PAED-015 4; no expiry. #1 and #3 at review #1; the rest at review #7. 1 no longer in force: #2
+      PAED-010 4, issued at review #1, expiry 2026-12-19, Superseded, replaced by #18 (no supersession date is stored;
+      #18's issue day is the one printed).
+    Dlamini: #4 PAED-001 4, in force, no expiry, review #2; #5 PAED-002 3b, review #2, Revoked 2026-11-29 07:39 SAST by
+      Refilwe Mokoena, reason "Staged on evidence about PAED-001, not PAED-002; to be decided again."
+    du Plessis and Mahlangu: none.
+  Rationales (as stored): #1 "Leads resuscitation and emergency care without prompting; ready for unsupervised
+    practice."; #2 "Leads the ward round safely; one observation so far, to be confirmed at her final review."; #3
+    "Breaks difficult news clearly and kindly; consistent across settings."; #4 "Manages the acutely ill child with the
+    senior available on request."; #5 "Manages common presentations with decisions checked by the senior on call.";
+    #6–#18 "Entrusted at the exit level on the programme evidence; ready for unsupervised practice."
+  Evidence lines (source label as stored; SourceRecordedOn on the SAST clock; reworded per T26):
+    #1: Mini-CEX (Paediatrics) #12 · Completed · EPA PAED-001 · rated 5 · encounter 2026-11-17 · last changed
+      2026-11-29 06:06 SAST; Case-Based Discussion (Paediatrics) #13 · Completed · EPA PAED-001 · rated 5 · encounter
+      2026-11-18 · last changed 2026-11-29 06:06 SAST.
+    #2 and #18: Direct Observation (Paediatrics) #17 · Completed · EPA PAED-010 · rated 5 · encounter 2026-11-25 · last
+      changed 2026-11-29 06:06 SAST; Multi-Source Feedback (Paediatrics) #22 · Recorded · EPA PAED-010 · no rating
+      recorded · encounter 2026-11-29 · last changed 2026-11-29 07:17 SAST.
+    #4 and #5 (the same two, about PAED-001: the story's mis-staging, which is why #5 was revoked): Mini-CEX
+      (Paediatrics) #1 · Completed · EPA PAED-001 · rated 4 · encounter 2026-11-19 · last changed 2026-11-29 05:54 SAST;
+      Clinical Case Analysis (Paediatrics) #19 · Completed · EPA PAED-001 · rated 4 · encounter 2026-11-23 · last
+      changed 2026-11-29 06:07 SAST.
+    #17 (a campaign, not an activity; stored "Multi-source feedback. State: Released; responses 8; closed 2026-11-29.
+      Evidence recorded for PAED-010, PAED-012, one activity each."): Default MSF #1 · Released · 8 responses · closed
+      2026-11-29 · evidence recorded for PAED-010 and PAED-012, one activity each. (It names PAED-010 and PAED-012 on a
+      PAED-015 STAR: the story's staging; print it as the record holds it, and say so in the notes.)
+  Reviews (all scheduled 2026-11-29, panel Paed Annual Review Panel; ratified by Thandi Zulu):
+    #1 Molefe, Annual progression review, period 2026-01-01 to 2026-12-31, Ratified 07:33 SAST; Satisfactory Progress,
+      "On track for completion; three EPAs entrusted, the rest to be decided at her final review."; present Thandi Zulu
+      (chair), Sarah Botha, David Naidoo, John van Rensburg (external); STARs issued 3: #1, #2, #3.
+    #7 Molefe, Pre-graduation review, period 2023-01-15 to 2026-12-31, Ratified 08:02 SAST; Graduate (programme
+      complete), "Every EPA is entrusted at its exit level, and the panel recommends completion."; present as #1; STARs
+      issued 13: #6 to #18.
+    #2 Dlamini, Annual progression review, 2026-01-01 to 2026-12-31, Ratified 07:35 SAST; Satisfactory Progress, "Steady
+      progress across the year; two EPAs entrusted at this sitting."; present Thandi Zulu (chair), Sarah Botha, David
+      Naidoo; STARs issued 2: #4, #5.
+    #3 du Plessis, Annual progression review, 2026-01-01 to 2026-12-31, Ratified 07:35 SAST; Satisfactory with
+      Observations, "Teaching logs are sound; no observed clinical assessment completed yet."; conditions "At least two
+      Mini-CEX before the next sitting."; present Thandi Zulu (chair), David Naidoo; no STAR issued.
+    #4 Mahlangu, Annual progression review, 2026-01-01 to 2026-12-31, Ratified 07:36 SAST; decision #4 Inadequate
+      Progress — Additional Training, "One DOPS in the year and a Mini-CEX that stalled; a supervised support plan and
+      re-review in six months."; present Thandi Zulu (chair), Sarah Botha, John van Rensburg (external); no STAR. Appeal
+      lodged 2026-11-29 07:43 SAST by Nomsa Mahlangu, reason "The single DOPS reflects the start of the year, and the
+      Mini-CEX waited eight days on the assessor's side before it was rated. I ask for reconsideration."; Remitted
+      07:43 SAST (resolved by Thandi Zulu): "Satisfactory with Observations replaces Inadequate Progress — Additional
+      Training" (the page's words, CommitteeDecisionWording.Replaces); decision #6 Satisfactory with Observations, "The
+      stalled Mini-CEX was the assessor's delay; progress is adequate, with observed assessments to follow.", conditions
+      "Two observed Mini-CEX and one DOPS before the next review.", present Thandi Zulu (chair), Sarah Botha. The review
+      is Closed (07:43 SAST). Under appeal from 07:43:26 to 07:43:57 SAST.
+  Activities (each field by its label, values as the baseline prints them; feedback is the three lines "What was done
+    well: …", "Areas for development: …", "Agreed plan: …"; read every card from the baseline pages):
+    Molefe: CBD #16 (encounter 2026-11-24, PAED-012, Fatima Khumalo, "A transfusion refused on religious grounds",
+      "Ethics and consent", 5) and #13 (2026-11-18, PAED-001, David Naidoo, "A febrile neutropenic child", "Escalation
+      and safety", 5); Direct Observation #17 (2026-11-25, PAED-010, Thandi Zulu, "Ward round", "Leading the Monday ward
+      round", 5); DOPS #14 (2026-11-20, PAED-001, Mohammed Patel, "Intraosseous access in a shocked infant", "Emergency
+      unit", "High", 4); Mini-CEX #15 (2026-11-22, PAED-012, Sarah Botha, "Ward", "Telling parents of a new diagnosis of
+      type 1 diabetes", "Moderate", 5) and #12 (2026-11-17, PAED-001, Thandi Zulu, "Emergency unit", "Status
+      epilepticus in a five-year-old", "High", 5); Multi-Source Feedback #22 (PAED-010) and #23 (PAED-012), Recorded,
+      encounter 2026-11-29. Every one Completed but the MSF's Recorded.
+    Dlamini: CBD #18; Clinical Case Analysis #19 (its fields: "Date of the review", "Case", "Documentation reviewed",
+      "Setting", "Reasoning and management plan discussed"); Mini-CEX #25, #20, #1, #28 (§ S19).
+    du Plessis: CBD #9, Requested (encounter 2026-11-24, PAED-002, Fatima Khumalo; its Entrustment and Feedback sections
+      empty); KGK Teaching Session Log #5 (2026-11-23, PAED-015, Logged) and #6 (2026-11-16, PAED-004, Logged).
+  The MSF (Molefe's only campaign): Default MSF, campaign #1, window 2026-11-29 to 2026-12-13, closed 2026-11-29 07:16
+    SAST, released 2026-11-29 07:17 SAST by Pieter Smit (DATA); 8 responses; evidence for PAED-010 and PAED-012; the
+    coordinator's narrative "Consistently strong feedback from nursing and consultant colleagues; keep documenting
+    escalation decisions"; Consultant 3 responses, "Rates the trainee's overall professional performance." Avg 4.0 (3
+    ratings) and three comments; Nurse 3 responses, Avg 4.3 (3 ratings) and three comments (the comments as
+    pdf/portfolio-molefe-p10.png prints them); two groups under 3 withheld, with today's line "Respondent groups with
+    fewer than 3 responses are not shown, to protect the respondents' anonymity." (never which groups or how many).
+  Movers (ActivityTransitions.ActorUserId; SAST):
+    Molefe (22 moves): Create and Submit on #12–#17, 06:05–06:06, Lerato Molefe; Complete #12 and #17 Thandi Zulu, #13
+      David Naidoo, #14 Mohammed Patel, #15 Sarah Botha, #16 Fatima Khumalo, all 06:06; Create and Record on #22 and
+      #23, 07:17, Pieter Smit (order: #22 Create, #23 Create, #22 Record, #23 Record: time, then move id).
+    Dlamini (18): Create and Submit by Anele Dlamini on #1 (05:53), #18, #19, #20 (06:07), #25 (08:24), #28 (Create
+      09:14, Submit 09:17); Complete #1 David Naidoo 05:54, #18 Thandi Zulu, #19 Sarah Botha, #20 Fatima Khumalo (06:07),
+      #25 Mohammed Patel 08:25, #28 Mohammed Patel 09:18.
+    du Plessis (6): Create and Log on #5 and #6, Create and Submit on #9, all 06:03, Pieter du Plessis.
+  Exports and downloads (for R2-V and the Steps board): PortfolioExports 1–3, portfolio-38b005f270ff.pdf, 2026-11-29
+    08:05 SAST (5.9, 5.10, 5.12), trainee fcbd1bec-879a-4107-88f1-5c2f640022fc (Dr Molefe's user id), filter
+    2023-01-15 to 2026-11-29; export 4, portfolio-b4e542f13e60.pdf, 08:10 SAST (5.23). Dr Dlamini's Export request
+    01a2260b-d271-7f6c-bf65-c3fac7e704e8, made 2026-11-29 08:43 SAST, completed 08:44 SAST; Dr Dlamini's user id
+    7a1e4089-f5ab-4bf4-aef7-081ac53396a2; the zip was data-export-20261129-064446.zip (UTC; 08:44:46 SAST). No
+    certificate download is recorded today (Q8 adds it), so its counts and times are brackets.
+
+THE DOCUMENTS (every section and state; boards by id; the step that produces each, or "Illustration" and why). Words in
+  quotes are to be drawn as given. Headings and fixed sentences are NEW unless marked "built" (today's PDF words, kept).
+
+  DR MOLEFE'S PORTFOLIO, completed (5.23's content; the baseline's render). About 11 pages; each board one page:
+  R2-P01 Page 1, the title page (§ THE FRAME), completed. Contents:
+      1  Statements of Awarded Responsibility · 15 in force, 1 no longer in force
+      2  Committee decisions · 2 reviews
+      3  Progress per EPA · 15 EPAs, as on 2026-11-29
+      4  Activities · 8, in 5 instruments
+      5  Multi-Source Feedback · 1 campaign, 8 responses
+      6  Audit trail · 22 moves on the 8 activities, and who made each
+    The notes say which words 5.9–5.12's file prints instead: "Lerato Molefe is in training year 4 of the programme,
+    which started on 15 January 2023." and "Programme dates  From 2023-01-15 · Running · training year 4".
+  R2-P02 Section 1, "Statements of Awarded Responsibility" (T1, T6, T7). Its lead: "STARs are the committee's decisions
+    about what the registrar is entrusted with. Each has its own certificate." Then "In force (15)", a table: EPA ·
+    Title · Level · Issued · Expires · Decided at ("review #7", DATA); "No expiry" where none. The level key under it:
+    "Levels (CPSA Paediatric Entrustment Scale v11.1)" then "5  Supervises others. The trainee carries …" and "4
+    Unsupervised practice. …" (the levels the table uses, highest first).
+  R2-P03 Section 1 continued: the in-force table's end (header row repeated, "(continued)"), its key; then "No longer in
+    force (1)" (T7): "STARs that were superseded, revoked or passed their expiry stay on the record. None of them
+    authorises anything." and a table EPA · Level · Status · Since · What happened: "PAED-010 · 4 · Superseded ·
+    2026-11-29 · Superseded by STAR #18, issued 2026-11-29, at level 5. Issued 2026-11-29 at review #1; it would have
+    expired on 2026-12-19." (DATA) with its own key ("4 …"). Then section 2 starts if it fits.
+  R2-P04 Section 2, "Committee decisions" (T9): "Each review of this record that was ratified, is under appeal, or was
+    closed after an appeal, newest first." Two cards, kept whole, in S3's order: review #7 then review #1. Each card:
+    the heading "Pre-graduation review · review #7"; Status "Ratified"; Decision "Graduate (programme complete)" (built);
+    Rationale (built); Panel; Review period; Scheduled; Present (built); Ratified "2026-11-29 at 08:02 SAST by Thandi
+    Zulu (chair)" (S9, DATA); STARs issued "13: STAR #6, #7, …, #18" (S4, DATA).
+  R2-P05 Section 3, "Progress per EPA" (built in substance; T11): the paragraph as built (pdf/portfolio-molefe-p2.png,
+    "The trainee completed the programme on 29 November 2026. Targets as on 29 November 2026 (training year 4). …"),
+    then the table EPA · Targets and evidence, each row kept whole: PAED-001 to PAED-006, their eight periods each
+    ("Semester 2, 2026: 3 of 3 so far, met; 2 at the minimum level when observed" … "Semester 1, 2023: 0 of 3, 3 short"),
+    each row's "Rated observations: …" line; ISO dates in the lines (S17); "so far" kept (S18).
+  R2-P06 Section 3 continued: PAED-007 (moved whole to this page: today it splits from its code) to PAED-015, academic
+    years for 008, 009, 011, 013, 014; the key under the table ("5 …", "4 …": the minimums it prints). One line in the
+    notes on "(no longer in use)" (T312, built): no EPA of Dr Molefe's ended list was paused since, so it does not
+    print here; R2-X06's notes draw its place.
+  R2-P07 Section 4, "Activities" (T12): its lead "Every activity with an encounter from 2023-01-15 to 2026-11-29, by
+    instrument." Then "Case-Based Discussion (Paediatrics) · 2", cards #16 and #13, and "Direct Observation (Paediatrics)
+    · 1", card #17. Each card kept whole: its heading "#16 · Completed · encounter 2026-11-24"; then each schema section
+    by its label (Request, Entrustment, Feedback) and each field "Label: value", people by name, the EPA as "PAED-012 ·
+    Communicating with …", a level by its label (5).
+  R2-P08 Section 4 continued: "DOPS (Paediatrics) · 1" (#14), "Mini-CEX (Paediatrics) · 2" (#15, #12), then
+    "Multi-Source Feedback (Paediatrics) · 2" as ONE LINE EACH (ask Q7, T12): "#22 · Recorded · encounter 2026-11-29 ·
+    evidence for PAED-010 · the campaign's report is in section 5, page ‹p›" and #23 for PAED-012.
+  R2-P09 Section 5, "Multi-Source Feedback" (T13), printed once: "This section holds aggregate reports only. No
+    respondent is named, and no single response is shown." (replaces the built "Individual respondent data is never
+    included to protect anonymity."); the campaign "Default MSF · campaign #1"; the facts (window, closed, released by,
+    responses, evidence for); "Coordinator's narrative" and its text; each shown group (Consultant, Nurse) with its
+    prompt, average and comments; the withheld line (built).
+  R2-P10 Section 6, "Audit trail" (T14), first page: "Every move on the activities in this file, in the order made, and
+    who made it." Table Activity · # · From · To · Action · By · When; states and moves by their labels; Create as From
+    "—" To "Draft"; When "2026-11-29 06:05 SAST" in one unbreakable unit.
+  R2-P11 The last page: the trail's end (the four MSF rows by Pieter Smit), then "End of the portfolio" (§ THE FRAME).
+
+  DR DLAMINI'S DATA-EXPORT SUMMARY (A.1.5; portfolio-summary.pdf in the zip; the baseline's render, S19):
+  R2-D01 Page 1: the title page in its data-export form (T20; Q8): the eyebrow "Portfolio · data export"; above the
+    facts, a box "Part of Anele Dlamini's data export: the Export request made 2026-11-29 08:43 SAST. It is the
+    portfolio of the whole record, with no period, beside data-export.json in the same download." (DATA: the request
+    reaches the builder); the running sentence (§ THE FRAME, 5); "Activities in this file  Every activity on record";
+    contents: 1 STARs · 1 in force, 1 no longer in force; 2 Committee decisions · 1 review; 3 Progress per EPA · 16
+    EPAs, as on 2026-11-29; 4 Activities · 6, in 3 instruments; 5 Multi-Source Feedback · none released; 6 Audit trail ·
+    18 moves on the 6 activities, and who made each. The checking box as the portfolio's, saying "data-export
+    summary" where it says "file" once ("check that Wombat produced this data-export summary"), PROPOSED (S7).
+  R2-D02 Page 2: section 1, "In force (1)" (PAED-001 · 4, STAR #4, review #2) with its key (4); "No longer in force (1)"
+    (PAED-002 · 3b · Revoked · 2026-11-29 · "Revoked by Refilwe Mokoena: Staged on evidence about PAED-001, not
+    PAED-002; to be decided again."; T319 makes it findable here) with its key (3b, the long description); section 2,
+    review #2's card (Ratified 07:35 SAST by Thandi Zulu (chair); STARs issued "2: STAR #4, #5").
+  R2-D03 Progress per EPA, a RUNNING programme: the built paragraph "Targets as on the trainee's progress page on 29
+    November 2026 (training year 3). …"; KGK-001 first ("2026 academic year: 0 of 1 so far; 1 more by 2026-11-30", S17),
+    then PAED-001 ("Semester 2, 2026: 3 of 3 so far, met; 2 at the minimum level when observed"), PAED-002 ("1 of 3 so
+    far; 2 more by 2026-11-30; 0 at the minimum level when observed"; "Rated observations: 1 from 1 assessor; latest 3b,
+    encounter 2026-11-09"), PAED-003, PAED-004, as pdf/data-export-dlamini-portfolio-summary-p1.png to -p2.png print
+    them; the key (4, 3b, 3a: the minimums and ratings it prints).
+  R2-D04 Activities and the audit trail's start: the Clinical Case Analysis (Paediatrics) card #19 (an instrument
+    Molefe's portfolio lacks), then section 5's empty line (T19) "No Multi-Source Feedback report has been released
+    about Anele Dlamini.", then section 6 beginning (Mini-CEX #1's three moves: Anele Dlamini, Anele Dlamini, David
+    Naidoo).
+
+  DR DU PLESSIS'S PORTFOLIO, withdrawn (staff export by Prof Mbatha, 2025-01-15 to 2026-11-27; the baseline's
+  render; 5.28 offers it):
+  R2-U01 Page 1: the withdrawn sentence (§ THE FRAME, 5); "Programme dates  2025-01-15 to 2026-11-27 · Ended without
+    completion · training year 2"; contents: 1 STARs · none issued; 2 Committee decisions · 1 review; 3 Progress per EPA
+    · 15 EPAs, as on 2026-11-27; 4 Activities · 3, in 2 instruments; 5 Multi-Source Feedback · none released; 6 Audit
+    trail · 6 moves on the 3 activities, and who made each.
+  R2-U02 Section 1's empty line (T19): "No Statement of Awarded Responsibility has been issued to Pieter du Plessis."
+    (today the section is missing); section 2, review #3's card with its Conditions; section 3's paragraph (built:
+    "The trainee's programme was ended without being completed, on 27 November 2026. …") and its first rows.
+  R2-U03 Activities: CBD #9, Requested, whose empty sections say so (T12): under "Entrustment" and "Feedback",
+    "Nothing recorded yet: the activity is Requested." (today the headings stand alone); KGK Teaching Session Log #5 and
+    #6; then the audit trail (6 rows, Pieter du Plessis) and "End of the portfolio".
+
+  DR MAHLANGU'S COMMITTEE SECTION (the portfolio's section 2; Illustration of the document: no step exports
+  Dr Mahlangu's portfolio; the record is real):
+  R2-M01 Remitted and closed (T9, T10; S6, S16): review #4's card: heading "Annual progression review · review #4";
+    Status "Closed"; then three parts kept together, each under its own label and none struck through (a record is
+    never struck). "The committee's decision": "Inadequate Progress — Additional Training", its rationale, present,
+    "Ratified 2026-11-29 at 07:36 SAST by Thandi Zulu (chair)". "The appeal": "Lodged 2026-11-29 at 07:43 SAST by
+    Nomsa Mahlangu.", its reason (T10),
+    "Remitted 2026-11-29 at 07:43 SAST: the appeal body replaces the decision." (built, AppealOutcomeLabel) and
+    "Satisfactory with Observations replaces Inadequate Progress — Additional Training." "The appeal body's decision":
+    "Satisfactory with Observations", its rationale, its conditions, "Present: Thandi Zulu (chair), Sarah Botha".
+  R2-M02 Under appeal (Illustration: the state review #4 held for 31 seconds; T280's PDF half): Status "Under appeal";
+    the committee's decision as R2-M01; "The appeal": "Lodged 2026-11-29 at 07:43 SAST by Nomsa Mahlangu.", its
+    reason, and "The appeal body has not decided it. Until it does, the committee's decision stands." (NEW, T9).
+
+  EDGE STATES (Illustrations unless said):
+  R2-X01 A filtered period: Dr Molefe's export for 2026-11-20 to 2026-11-29 (the export page allows it; no step does it),
+    page 1: "Activities in this file  Encounters from 2026-11-20 to 2026-11-29"; contents "4 Activities · 6, in 5
+    instruments" (#14, #15, #16, #17, #22, #23; #12 and #13 fall before) and "6 Audit trail · ‹n› moves on the 6
+    activities"; sections 1, 2, 5 unchanged (the whole record); the running header's right "Activities 2026-11-20 to
+    2026-11-29". The notes say which counts are computed from the record and not rendered.
+  R2-X02 A trainee with no programme (T27), page 1: "No training programme is on record for ‹a registrar's name›.";
+    no issuer line (today "Unknown Institution" and "Unknown Programme"); facts "Programme  None on record"; Progress per
+    EPA's built line "The trainee has no training programme, so no targets apply." in the contents' place of counts.
+  R2-X03 200 activities, page 1: contents "4 Activities · 200, in ‹n› instruments" and "6 Audit trail · ‹n› moves",
+    page numbers as 200 activities fall (‹…›); the contents still on page 1.
+  R2-X04 200 activities, an audit trail page in the middle: the header row repeated, "6 · Audit trail (continued)",
+    full of rows (‹…› values), the footer "Page ‹n› of ‹m›".
+  R2-X05 Eight reviews and a STAR of every status: section 2 with review #7, review #1 and six ‹…› cards, one Under
+    appeal, one Closed after a Dismissed appeal ("Dismissed: the decision stands", built); section 1's "No longer in
+    force" with one row each Superseded (#2), Revoked (‹…›) and Expired ("Its expiry date, ‹date›, passed.").
+  R2-X06 An MSF with every group withheld: section 5 with the campaign's facts, no group, and the built withheld line;
+    and in the notes, Progress per EPA's "(no longer in use)" after a paused EPA's title (T312, built), drawn on one
+    row.
+  R2-X07 A long name and a long title: the registrar "‹100-character first name, one unbroken word› ‹100-character last
+    name, one unbroken word›" (a name holds 100 + 100 characters) in the h1, the running header (it wraps its left part,
+    never the period) and the certificate's Trainee field; PAED-015's title wrapping in the STAR table and in a progress
+    row.
+  R2-X08, R2-X09 A row and a card kept whole across a break (real, Dr Molefe's): X08 the foot of a page whose space
+    ran out before review #1's card, with the space left empty; X09 the head of the next page, "2 · Committee decisions
+    (continued)" and review #1's card whole. The notes name PreventPageBreak and what happens to a card taller than a
+    page.
+
+  THE CERTIFICATES (one page each; § THE CERTIFICATE):
+  R2-C01 Active, no expiry: STAR #1, Lerato Molefe, PAED-001 at 5, review #1, ratified 07:33 SAST (4.39, 5.8, 5.22).
+  R2-C02 Active with an expiry: STAR #2, PAED-010 at 4, until 2026-12-19 (as Prof Mbatha downloaded it at 4.35, before
+    5.6 superseded it). Its checking line sends the reader to Verify for its status now (M2).
+  R2-C03 Superseded: STAR #2, as it downloads after 5.6.
+  R2-C04 Revoked: STAR #5, Anele Dlamini, PAED-002 at 3b (the long description), review #2, ratified 07:35 SAST (4.37,
+    4.42).
+  R2-C05 Expired (Illustration, from the rule: STAR #2 had nothing superseded it and 2026-12-19 passed).
+  R2-C06 Active, the replacement: STAR #18, PAED-010 at 5, review #7, ratified 08:02 SAST.
+  R2-C07 The longest title: STAR #17, PAED-015 at 4, review #7, its evidence the campaign line (§ FIXTURES).
+  No certificate has an appeal state (§ PROPOSED, the NOTE after T27): draw none, and say why on the Spec.
+
+  VERIFY, PROPOSED (flow 13's page as built, signed out; only the answer block and the subtitle change; ids, never
+  names):
+  R2-V01 A certificate, in force: the subtitle (Q12); "Certificate verified. Wombat generated this PDF: its content is
+    byte for byte a certificate Wombat recorded." then "STAR #1 is in force today." then the list: STAR "#1"; Trainee
+    "fcbd1bec-879a-4107-88f1-5c2f640022fc"; First downloaded "‹date› ‹HH:mm› SAST"; Downloaded "‹n› times, the last on
+    ‹…›" (4.39, 5.8 and 5.22 each download it); File "star-certificate-PAED-001-1-‹8 hex›.pdf"; then the IdsNote (built).
+  R2-V02 A certificate no longer in force (Q11, M2): as V01 for 4.35's file, then "STAR #2 is no longer in force:
+    superseded by STAR #18, issued 2026-11-29." (and in the notes the revoked and expired forms: "STAR #5 is no longer in
+    force: revoked on 2026-11-29 at 07:39 SAST."; "… : its expiry date, 2026-12-19, passed."; never the reason, never a
+    name).
+  R2-V03 A data-export summary: "Data-export summary verified. Wombat generated this PDF: its content is byte for byte a
+    data-export summary Wombat recorded." then Request "01a2260b-d271-7f6c-bf65-c3fac7e704e8"; Data subject
+    "7a1e4089-f5ab-4bf4-aef7-081ac53396a2"; Downloaded "2026-11-29 08:44 SAST"; File "portfolio-summary.pdf, in
+    data-export-20261129-084446.zip"; the IdsNote.
+  R2-V04 A portfolio export as 5.13 replays it, with only the new subtitle: "Export verified." and the built list
+    (First generated 2026-11-29 08:05 SAST; Exported "3 times, the last on 2026-11-29 08:05 SAST"; Trainee and First
+    exported by fcbd1bec-879a-4107-88f1-5c2f640022fc; Filter 2023-01-15 to 2026-11-29; File portfolio-38b005f270ff.pdf).
+
+PROPOSED (THIS ASK: choices this message makes, for the operator and the review to weigh; list them on the Spec):
+  T1 The section order: STARs, Committee decisions, Progress per EPA, Activities, Multi-Source Feedback, Audit trail
+    (round 1's, the answer before the evidence); today's Summary becomes the title page's contents counts.
+  T2 The contents on page 1, with counts and page numbers, each line an internal link drawn as plain text.
+  T3 The title page's programme sentence in four forms (completed, running, withdrawn, no programme) and its facts.
+  T4 The running header from page 2: name · Portfolio · institution, and the period at the right.
+  T5 A portfolio's issuer is the institution of the programme it prints (S2).
+  T6 The level key under each table that prints a level: "Levels (‹scale's name›)", one line per level used, highest
+    first, the label then its description as stored.
+  T7 STARs no longer in force in the portfolio, a table with one sentence form per status, in the pages' words: Superseded
+    "Superseded by STAR #18, issued 2026-11-29, at level 5." (Since = the successor's issue day); Revoked "Revoked by
+    ‹name›: ‹reason›" (Since = the South African day of the revocation); Expired "Its expiry date, ‹date›, passed."
+    (Since = the day after the expiry, as My authorisations).
+  T8 "STAR #n" for a decision on every document (the register's and My authorisations' word), never "Decision #n" or
+    "Entrustment decision #n".
+  T9 The committee card's fields and order, the ratification by name, the STARs issued listed, and the appeal's parts:
+    "The committee's decision", "The appeal", "The appeal body's decision", and Under appeal's "The appeal body has not
+    decided it. Until it does, the committee's decision stands."
+  T10 The appeal's reason is printed, as the registrar wrote it: it is part of the record of the decision, as the
+    revocation's reason is. (Rejected: leaving it out, which leaves a remit unexplained to a later reader.)
+  T11 Progress per EPA kept as built, with ISO dates in its lines (S17) and "so far" kept (S18).
+  T12 Activities: the card heading "#16 · Completed · encounter 2026-11-24"; an empty schema section says "Nothing
+    recorded yet: the activity is ‹state›."; each MSF activity one line pointing to section 5.
+  T13 The MSF section's lead, the campaign's facts (window, closed, released by name), printed once.
+  T14 The audit trail's columns, labels, Create row, order and By (Q2).
+  T15 "End of the portfolio" and its words.
+  T16 "Checking this file" and its words, with M3's two sentences.
+  T17 The certificate's status box words and statement per state (§ THE CERTIFICATE 3–4).
+  T18 The certificate's checking line, Active and not in force (M2).
+  T19 The empty-section lines: "No Statement of Awarded Responsibility has been issued to ‹name›.", "No committee review
+    of this record has been ratified.", "No activity has an encounter from ‹from› to ‹to›.", "No Multi-Source Feedback
+    report has been released about ‹name›."; a section never vanishes.
+  T20 The data-export summary's eyebrow, its box, its contents' "none released", its running header "Anele Dlamini ·
+    Portfolio · data export · Kgosi Kgari Teaching Hospital" with "Every activity on record".
+  T21 The documents' titles (metadata, en-ZA): "Lerato Molefe · Portfolio · Kgosi Kgari Teaching Hospital"; "Lerato
+    Molefe · STAR #1 · PAED-001 at level 5 · Active"; "Anele Dlamini · Portfolio · data export · Kgosi Kgari Teaching
+    Hospital". Author "Wombat"; dates fixed (T078).
+  T22 An empty Wombat:BaseUrl prints "Wombat's Verify portfolio export page (/portfolio/verify)"; drift-check judges an
+    empty value in production as a fault.
+  T23 Flow 13's Export page sentence, "Exporting the same dates again gives the same file, until the record changes."
+    (5.9, 5.10), is M3's claim: the build traces the cause of cf3faf0c ≠ 38b005f2 first; if it is a change to the record
+    or to Wombat, the page reads "… until the record or Wombat changes."; else the sentence goes. Decided at the build.
+  T24 The type, spacing and colour ladder in pt (§ TYPE).
+  T25 The order of every list, ties included (S3).
+  T26 The evidence line's wording: "‹source label› · ‹state› · EPA ‹code› · rated ‹label› · encounter ‹date› · last
+    changed ‹date› ‹HH:mm› SAST" (M4), rewritten where StartCommitteeReview writes it, the scenario regenerated; a
+    campaign's line as § FIXTURES give #17's.
+  T27 The no-programme title page: no issuer line, "No training programme is on record for ‹name›.".
+  NOTE (not a rule; the operator confirms): no certificate has an appeal state. An appeal is against the review's
+    progression decision; resolving one changes no STAR (ResolveAppeal.cs touches none; inferred from the code, not
+    run), and the one appealed review, #4, issued no STAR. So a certificate prints nothing about an appeal, and no board
+    draws one.
+
+DATA (values the PDF services do not print or load today; the Spec's DATA table, grouped by document, each with the
+  read that holds it):
+  Every document: Wombat:BaseUrl (IOptions<WombatOptions>, T22); the College's name and the scale's name (through the
+    curriculum); the document's title and language.
+  The portfolio: the issuer by S2's rule; each section's count for the contents; each STAR's issuing review number;
+    STARs no longer in force (status, since, the successor's number, level and issue day, the revoker's name, the
+    reason, the expiry); each review's RatifiedOn and ratifier's name, the STARs it issued, its appeal (lodged on, by,
+    reason, outcome, resolved on) and the appeal body's decision with its attendees; each audit move's actor by name; the
+    MSF campaign's window, closed and released moments and releaser's name; each level's description for the keys.
+  The certificate: the panel's institution (T310); the successor's number, level, issue day and review (supersession);
+    the revocation's time; the review's RatifiedOn and ratifier; the scale's and curriculum's names; the evidence line's
+    rewording (T26).
+  The data-export summary: the Export request's moment (it reaches AccessReportBuilder); the record of each download's
+    hash with its kind (Q8); a failed summary logged.
+  Verify (PROPOSED, R2-V): a record kind (portfolio, certificate, data-export summary); a certificate's decision id and
+    status now, with the successor's id and issue day, the revocation's moment, the expiry; a summary's request id.
+
+STATES TO DRAW (about 54 boards):
+  R2-0-spec, R2-0-spec-2, R2-0-spec-3, R2-0-steps (4).
+  R2-P Dr Molefe's portfolio: P01–P11 (11).
+  R2-D Dr Dlamini's data-export summary: D01–D04 (4).
+  R2-U Dr du Plessis's portfolio, withdrawn: U01–U03 (3).
+  R2-M Dr Mahlangu's committee section: M01, M02 (2).
+  R2-X edge states: X01–X09 (9).
+  R2-C certificates: C01–C07 (7).
+  R2-V Verify, PROPOSED: V01–V04 (4).
+  R2-G greyscale (Q13), one per distinct element, each a copy of its colour board with .cv-grey on the sheet: G01 the
+    title page (P01), G02 a table page with a key (P02), G03 a card page (P04), G04 an activity page (P07), G05 the audit
+    trail (P10), G06 C01 Active, G07 C02 Active with an expiry, G08 C03 Superseded, G09 C04 Revoked, G10 C05 Expired
+    (10).
+  Lay them out in rows by letter, the Spec and Steps first, each row with a title note ("R2-P · Dr Molefe's portfolio,
+  completed"), on the page "Round 2".
+
+SPEC BOARD, "R2-0-spec" (and -2, -3):
+  - FIRST: which of the 39 reference files and of round 1's 19 boards you opened (list them), and which you could not
+    read, said plainly.
+  - The decisions (Q1–Q13, the pick, the six), each with the boards that draw it; then M1–M4, S1–S19, N1–N7 and T1–T27,
+    each with its boards; which boards are Illustrations and why; "Settled on the canvas" (anything this message left
+    open, decided by you).
+  - The frame's parts in order with their values in pt (§ THE FRAME), the certificate's (§ THE CERTIFICATE), and each
+    document's page count as drawn.
+  - The type and spacing table in pt (T24): every size, leading, weight, colour token and space the documents use.
+  - The colour table (§ COLOUR): every pair on a sheet, its token, its contrast in colour and in grey; then which pairs
+    each R2-G board shows.
+  - Every heading and fixed sentence, by document, in reading order, each marked built, NEW or PROPOSED (with T), and
+    where NEW the built words it replaces.
+  - The PROPOSED table (T1–T27) and the DATA table (§ DATA).
+  - The changes the boards need, written as code changes, each PROPOSED (decided ones say their Q):
+    QuestPdfRenderer: the fonts registered once (S12); Language en-ZA; titles (T21).
+    PortfolioPdfService and its components: the title page and contents (Section, SectionLink,
+      BeginPageNumberOfSection); page.Header().SkipOnce(); CoverPageComponent gone; SummaryPageComponent folded into the
+      contents; EntrustmentSummaryComponent with both tables and keys (T6, T7); CommitteeSectionComponent with the card,
+      ratification and appeal (T9, T10; reviews UnderAppeal and Final loaded); EpaProgressSectionComponent's ISO lines
+      (S17); ActivitiesSectionComponent's cards kept whole and its MSF lines (T12); MsfSectionComponent (T13);
+      AuditAppendixComponent with By and SAST (Q2, Q3); IntegrityFooterComponent with the verify line and the mark (Q7);
+      every list's order (T25); IOptions<WombatOptions> (T22).
+    EntrustmentCertificatePdfService: the panel's institution (Q1, T310, its two-profile test); the successor, the
+      revocation's time, the ratification; the status box, statement, field table and checking line (T17, T18).
+    StartCommitteeReview: the evidence line's wording (T26).
+    AccessReportBuilder: the request's moment into the summary (T20); each download's hash recorded (Q8); the catch
+      logs (Q8); the zip's name on the South African clock (Q3).
+    PortfolioExport (or a sibling record): a kind, and the decision or request id (Q8); the certificate download
+      records its hash.
+    VerifyExport and VerifyExportWords: the answers per kind and the status now (Q11, R2-V); the subtitle (Q12).
+    The spike (S11) before the build.
+  - LATER, NOT BUILT (a line each, never drawn as built): PDF/UA-1 with a content-derived document id (Q4's task); an
+    institution's logo (Q6); flow 13's sentence until T23 is decided.
+  - Edge cases, one line each with its board: a filtered period (X01); no programme (X02); 200 activities (X03, X04);
+    8 reviews and every status (X05); every MSF group withheld (X06); "(no longer in use)" (X06's notes); a long name
+    and title (X07); a row and a card kept whole (X08, X09); a card taller than a page (the notes of X09); an empty
+    section (U02, U03, D04); an erased mover (the pseudonym; a line); a base URL left empty (T22; a line).
+
+STEPS BOARD, "R2-0-steps": each step a row: the step, its board, today's words that change (quoted) and what its
+  Expect will say once built ("unchanged" where so), values person by person.
+  4.35: "The certificate PDF names: Kgosi Kgari Teaching Hospital, "Statement of Awarded Responsibility", Lerato Molefe,
+    PAED-010 and level `4`; Issued on `D` and Expires on `D+20`, Status Active; the rationale, and the evidence summary
+    of the two snapshot lines; Panel Paed Annual Review Panel, the review number, and Chair Thandi Zulu." becomes: "The
+    certificate PDF reads Kgosi Kgari Teaching Hospital, "Statement of Awarded Responsibility" and STAR #2; its status
+    first, "Active", "In force from `D` until `D+20`, its last day, as issued."; then "As issued on `D`, Kgosi Kgari
+    Teaching Hospital certifies that Lerato Molefe is entrusted with PAED-010, …, at level 4, until `D+20`."; the
+    fields Level 4 with its description, Issued `D`, Expires `D+20`, Issued by "Kgosi Kgari Teaching Hospital · Paed
+    Annual Review Panel · committee review #1", Ratified "`D` at 07:33 SAST by Thandi Zulu (chair)", the rationale, the
+    two evidence lines "… last changed `D` hh:mm SAST"; the checking line and the footer "Page 1 of 1 · Check this file
+    at ‹base URL›/portfolio/verify with its SHA-256". No "This certifies", no "Chair signature on file"." (R2-C02)
+  4.37: "The revoked certificate reads Status Revoked, with "REVOKED", "Revoked on `D` by Refilwe Mokoena" (…) and the
+    reason." becomes "The revoked certificate reads first "No longer in force · Revoked", "Revoked on `D` at hh:mm SAST
+    by Refilwe Mokoena." and "Reason: …"; its statement "This statement recorded that Anele Dlamini was entrusted with
+    PAED-002 … It was revoked on `D` and no longer authorises anything."; never "authorised to perform"." (R2-C04)
+  4.39: "The PAED-001 certificate downloads with Status Active and its evidence summary." becomes "… with its status
+    "Active", "In force from `D`, with no expiry, as issued.", and its two evidence lines on the South African clock."
+    (R2-C01)
+  4.42: unchanged (it quotes the page; its Download gives R2-C04's certificate).
+  5.8: unchanged (the file name's rule is unchanged).
+  5.9: "Exporting the same dates again gives the same file, until the record changes." waits on T23 (flow 13's page);
+    otherwise unchanged. The file's page 1 reads the RUNNING sentence (R2-P01's notes).
+  5.10, 5.12: unchanged (the same file, byte for byte, by the same release within seconds: observed).
+  5.11: "Every page carries the same header and footer: header: Kgosi Kgari Teaching Hospital, "Portfolio Export",
+    Lerato Molefe, …, "Period: `J−3y` to `D`"; footer: "Page n of m | Generated by Wombat", with no generation time."
+    and the sections list become: "Page 1 is the title page: Kgosi Kgari Teaching Hospital, "Portfolio", Lerato Molefe,
+    "Paediatric EPA Curriculum (11.1) · Paediatrics / Paediatrics", "Lerato Molefe is in training year 4 of the
+    programme, which started on 15 January 2023.", the facts, the contents with six sections and their pages, and
+    "Checking this file". Pages 2 to m carry one line, "Lerato Molefe · Portfolio · Kgosi Kgari Teaching Hospital" and
+    "Activities `J−3y` to `D`". Every footer reads "Page n of m · Check this file at ‹base URL›/portfolio/verify with
+    its SHA-256", with the Wombat mark, and no generation time. The sections: "Statements of Awarded Responsibility":
+    In force (15), each level by its label with a key, and No longer in force (1), PAED-010 at 4, "Superseded by STAR
+    #18, issued `D`, at level 5."; "Committee decisions", newest first: the pre-graduation review, Ratified, "Graduate
+    (programme complete)", its rationale, the four present by name, "Ratified `D` at hh:mm SAST by Thandi Zulu
+    (chair)", then the annual progression review; "Progress per EPA", read on `D` in training year 4; "Activities", by
+    instrument, people by name, the two MSF activities as one line each pointing to section 5; "Multi-Source Feedback",
+    once; "Audit trail", with By; "End of the portfolio"." (R2-P01–P11)
+  5.13: "It reads "Check whether a PDF was produced by Wombat, without signing in."" becomes "It reads "Check whether a
+    portfolio, a certificate or a data-export summary was produced by Wombat, without signing in."" (Q12, PROPOSED);
+    the answer unchanged (R2-V04). A NEW STEP after 5.14 (PROPOSED, Q8, Q11; numbered at the build): the verifier
+    checks the PAED-010 certificate of 4.35: "Certificate verified." and "STAR #2 is no longer in force: superseded by
+    STAR #18, issued `D`." (R2-V02).
+  5.14: unchanged (the words are the same for every kind).
+  5.22: unchanged ("PAED-001's certificate downloads as it did there": the same file as 5.8's).
+  5.23: "Its "Progress per EPA" now says "The trainee completed the programme on <`D`>"" gains "and its first page
+    "Lerato Molefe completed the programme on 29 November 2026, in training year 4.", with "Completed" in its facts".
+    The rest unchanged. (R2-P01)
+  A.1.5: "The browser saves `data-export-<date>-<time>.zip`." becomes "… on the South African clock"; "It also holds
+    `portfolio-summary.pdf`." becomes "It also holds `portfolio-summary.pdf`, whose first page reads "Part of Anele
+    Dlamini's data export: the Export request made `D` hh:mm SAST." and which Verify portfolio export answers "Data-export
+    summary verified."" (Q8, PROPOSED; R2-D01, R2-V03).
+  Not pasted: 5.28 (Dr du Plessis's Export portfolio, offered and not pressed): unchanged; its file is R2-U01–U03.
+    A.7.12 (verify at 390): the subtitle (Q12).
+  Count: of the 14, 7 change (4.35, 4.37, 4.39, 5.11, 5.13, 5.23, A.1.5), 1 waits on T23 (5.9), 6 do not (4.42, 5.8,
+    5.10, 5.12, 5.14, 5.22); plus one new step (the certificate verified after 5.14) and A.7.12's subtitle. The Actual
+    lines that quote today's PDFs ("This certifies that Lerato Molefe" at 5.8 and 5.22; 4.35's and 4.37's certificate
+    lines; 5.11's header and footer) are re-recorded by the replay, not rewritten here.
+  Search the runbook for the words that change (BRIEF § 9 item 7) and list each hit's step: "Portfolio Export",
+  "Generated by Wombat", "This certifies", "Decision #", "Page n of", "active entrustment decisions on record",
+  "Committee Decisions", "Appendix — Audit Trail", "Chair signature", "REVOKED", "until the record changes",
+  "portfolio-summary.pdf", "data-export-<". (Found by this message: act-4-annual-review.md:1056–1057, 1070, 1136, 1145,
+  1202–1203; act-5-graduation.md:343, 359, 369, 411–423, 427–434, 767; appendix-cross-cutting.md:197, 201, 209.)
+
+CONSTRAINTS:
+WOMBAT CONSTRAINTS FOR PDF (this flow's own; design/BRIEF.md § 5.1 governs the screens, and only its Content and
+  Accessibility lines carry over)
+Built by: QuestPDF 2026.2.4 (Community licence) in C#. A fluent layout of pages, each with a header, content and a
+  footer; the header can skip the first page (SkipOnce). Inside: columns, rows, tables (a header row repeats on each
+  page; a row is kept whole), text spans, borders, padding, backgrounds, lines, images (an embedded SVG or PNG, never
+  fetched), internal links and page numbers of sections. No HTML or CSS: the design comes back as pictures and a spec
+  that Claude Code rebuilds as QuestPDF code. Every render goes through one gate (T200).
+Page: A4 portrait. Margins: 43 pt every side (portfolio and summary); 45 pt top and bottom, 50 pt at the sides
+  (certificate). Nothing essential in the outer 28 pt.
+Determinism: the same data gives the same bytes (T078). No "printed at" time, no random id, no generation count, no
+  download count or day; metadata dates fixed. A value that changes per download cannot be printed. A sentence about
+  re-exporting cannot be printed (M3).
+Verification: /portfolio/verify takes the file's SHA-256 and answers with ids, never names. A PDF cannot print its own
+  hash.
+Colours: literal values from app.css :root, each named by its token: --primary-color #2C3E50, --text-color #333333,
+  --muted-text #686F77, --border-color #DEE2E6 (table hairlines only), --input-border #7B848D (a box's edge only, never
+  text; tightened), --background-color #F8F9FA, --surface-color #FFFFFF, --header-bg #F1F3F5, --success-color #1A7340
+  / --success-bg #E8F5E9, --warning-color #9A5400 / --warning-bg #FFF8E1, --danger-color #B8322A / --danger-bg
+  #FFF5F5, --info-bg #F3F8FF; --link-color #0B5CAB and --secondary-color #2D6CDF on Verify's boards only (tightened).
+  A new colour is a NEW token with its value. Every text colour 4.5:1 on its background in colour and in grey (§ COLOUR);
+  a status is a word, its colour only repeating it; nothing depends on a tint surviving the printer.
+Type: Source Sans 3 for every word and Fraunces for the word "Wombat" only, embedded as static TTFs (Q5, S12); sizes in
+  pt, nothing under 8 pt; --font-mono for the hash commands only. No remote resources.
+Content: people by name as stored, never by user id (Verify's ids are its own rule); states, levels, outcomes,
+  instruments and moves by their labels; dates ISO in labels and lists, the long date in sentences (Q3); every time
+  "HH:mm SAST"; an ended record as it ended; no MSF respondent named; no gendered pronoun in words the design writes
+  (S15). Sentence case.
+Accessibility: a reading order that follows the visual order; real text, never text as images; the document's title
+  names the trainee and the document (T21); the language declared, en-ZA; headings in order; tables with header rows;
+  untagged (Q4): draw nothing that depends on tags.
+
+CHECK BEFORE YOU STOP: nothing on a sheet that is not the document (every chip and remark in the notes column); every
+  level a stored label ("5", "4", "3b"), never "5 · Supervises others", with a key under each table that prints one;
+  no "until the record changes" and no sentence about what a re-export gives (M3); "last changed", never "as of" (M4);
+  the Active certificate's statement with "As issued on" and its checking line pointing to Verify for its status now
+  (M2); every certificate's status box first, in the same place, its word carrying the meaning; no "authorised to
+  perform" and no "This certifies"; no "Chair signature on file"; "STAR #n", never "Decision #n"; review #7 before
+  review #1; the STARs issued listed, never "#6 to #18" as a run; "Closed", never "Final"; "Paediatrics /
+  Paediatrics"; every progress line's date ISO and "so far" kept; every time "HH:mm SAST" in one unbreakable unit and
+  no UTC anywhere; every footer "Page n of m · Check this file at https://wombat.rcl.co.za/portfolio/verify with its
+  SHA-256" with the mark and the word, and every page number and contents number of one document agreeing; every
+  certificate's and the summary's verification chipped PROPOSED (S7); the By column filled from § FIXTURES; no gendered
+  pronoun in the design's words; no empty section without its line; every size in pt and on the Spec's table, nothing
+  under 8 pt; every colour a token of § CONSTRAINTS and every pair on the colour table; every greyscale board's pairs
+  listed; every Illustration chipped and its reason said; every bracket ‹…› still a bracket, never filled from memory;
+  f20r2.css saved as a project file; round 1's boards on a "Round 1" page, untouched; the Spec says first which
+  reference files opened.
