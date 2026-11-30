@@ -1,0 +1,99 @@
+/* f20r1.css: flow 20, round 1 (wireframes). Linked after ds/wombat/tokens.css and ds/wombat/components/bundle.css.
+   Every class is prefixed f20- so nothing in bundle.css is overridden by accident.
+   Wireframe palette: the tokens' greys and --primary-color only. Annotation marks (NEW, PROPOSED, DATA, the dashed
+   margin line) are drawn in colour and are NOT part of the document. Sizes: 1 pt = 4/3 px (A4 = 595 x 842 pt = 794 x 1123 px). */
+
+/* The board: an A4 sheet on the board's ground */
+.f20-board { width: 874px; height: 1203px; box-sizing: border-box; padding: 40px; background: var(--header-bg);
+  font-family: var(--font-body); color: var(--text-color); }
+.f20-sheet { position: relative; width: 794px; height: 1123px; background: var(--surface-color); overflow: hidden;
+  box-shadow: 0 0 0 1px var(--border-color), 0 2px 6px rgb(0 0 0 / 0.08); font-size: 13.33px; line-height: 1.4; }
+/* Margins drawn: portfolio 43 pt (57 px, 15 mm) all round; certificate 50 x 45 pt (67 x 60 px), today's */
+.f20-margin { position: absolute; inset: 57px; outline: 1px dashed rgb(45 108 223 / 0.5); pointer-events: none; z-index: 2; }
+.f20-cert .f20-margin { inset: 60px 67px; }
+.f20-page { position: absolute; inset: 57px; display: flex; flex-direction: column; }
+.f20-cert .f20-page { inset: 60px 67px; }
+.f20-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+
+/* Annotation marks (not printed) */
+.f20-new, .f20-prop, .f20-data { display: inline-block; font: 600 10px/1 var(--font-mono); border-radius: 3px;
+  padding: 2px 4px; margin-left: 6px; vertical-align: 2px; letter-spacing: 0.03em; white-space: nowrap; }
+.f20-new { color: rgb(45 108 223); border: 1px dashed rgb(45 108 223); }
+.f20-prop { color: rgb(154 84 0); border: 1px dashed rgb(154 84 0); }
+.f20-data { color: rgb(58 6 71); border: 1px dashed rgb(58 6 71); }
+.f20-note { font: 11px/1.35 var(--font-mono); color: rgb(45 108 223); }
+
+/* Running header (pages after the first) and footer (every page) */
+.f20-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 12px;
+  color: var(--muted-text); border-bottom: 1px solid var(--border-color); padding-bottom: 5px; margin-bottom: 14px; }
+.f20-head b { color: var(--text-color); font-weight: 600; }
+.f20-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 12px;
+  color: var(--muted-text); border-top: 1px solid var(--border-color); padding-top: 6px; margin-top: 10px; }
+.f20-brand { display: flex; align-items: center; gap: 5px; color: var(--text-color); white-space: nowrap; }
+.f20-mark { width: 15px; height: 15px; display: block; }
+.f20-wordmark { font-family: var(--font-display); font-variation-settings: "SOFT" 0, "WONK" 1; font-size: 13px; font-weight: 600; }
+
+/* Type ladder (wireframe values; the fidelity round fixes them in a table) */
+.f20-issuer { font-size: 18.67px; font-weight: 700; color: var(--primary-color); margin: 0; }
+.f20-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-text); margin: 0; }
+.f20-h1 { font-size: 34.67px; line-height: 1.15; font-weight: 700; color: var(--primary-color); margin: 0; }
+.f20-h2 { font-size: 18.67px; line-height: 1.25; font-weight: 700; color: var(--primary-color); margin: 0 0 6px; }
+.f20-h3 { font-size: 14.67px; line-height: 1.3; font-weight: 700; color: var(--text-color); margin: 0 0 4px; }
+.f20-lede { font-size: 16px; color: var(--text-color); margin: 0; }
+.f20-small { font-size: 12px; }
+.f20-muted { color: var(--muted-text); }
+.f20-p { margin: 0 0 6px; }
+.f20-strong { font-weight: 700; }
+.f20-mono { font-family: var(--font-mono); font-size: 12px; }
+.f20-rule { border: 0; border-top: 1px solid var(--border-color); margin: 12px 0; }
+.f20-rule-dark { border: 0; border-top: 1.5px solid var(--text-color); margin: 12px 0; }
+
+/* Key/value lists */
+.f20-kv { display: grid; grid-template-columns: 172px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; margin: 0; }
+.f20-kv dt { color: var(--muted-text); margin: 0; }
+.f20-kv dd { margin: 0; }
+
+/* Tables: header row on --header-bg, hairline rows; a row is kept whole */
+.f20-t { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.35; }
+.f20-t th { text-align: left; font-weight: 700; background: var(--header-bg); padding: 4px 6px;
+  border-bottom: 1px solid var(--text-color); vertical-align: bottom; }
+.f20-t td { padding: 4px 6px; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+.f20-t .f20-code { font-weight: 700; white-space: nowrap; }
+.f20-t .f20-num { text-align: right; white-space: nowrap; }
+.f20-repeat th { position: relative; }
+
+/* Boxes: a card is kept whole; a status box is bordered and worded, never colour alone */
+.f20-box { border: 1px solid var(--border-color); padding: 10px 12px; }
+.f20-box-dark { border: 1.5px solid var(--text-color); padding: 10px 12px; }
+.f20-status { display: inline-block; border: 1.5px solid var(--text-color); border-radius: 999px; padding: 1px 10px;
+  font-weight: 700; font-size: 12px; white-space: nowrap; }
+.f20-banner { border: 3px solid var(--text-color); padding: 12px 14px; }
+.f20-banner-word { font-size: 18.67px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 4px; }
+
+/* Contents list */
+.f20-toc { display: flex; flex-direction: column; gap: 5px; }
+.f20-toc-row { display: flex; align-items: baseline; gap: 8px; }
+.f20-toc-row .f20-lead { flex: 1 1 auto; border-bottom: 1px dotted var(--muted-text); transform: translateY(-3px); }
+.f20-toc-n { width: 18px; color: var(--muted-text); }
+
+/* Structure C: the margin rail */
+.f20-railrow { display: grid; grid-template-columns: 132px minmax(0, 1fr); column-gap: 16px; }
+.f20-rail { font-size: 12px; color: var(--muted-text); }
+.f20-rail b { color: var(--text-color); }
+.f20-railline { border-right: 1px solid var(--border-color); }
+
+/* Spec board */
+.f20-spec { width: 1360px; box-sizing: border-box; padding: 56px; background: var(--surface-color); font-family: var(--font-body);
+  color: var(--text-color); font-size: 15px; line-height: 1.5; }
+.f20-spec h1 { font-size: 34px; line-height: 1.2; margin: 0 0 6px; color: var(--primary-color); }
+.f20-spec h2 { font-size: 22px; margin: 36px 0 10px; color: var(--primary-color); border-bottom: 1.5px solid var(--primary-color); padding-bottom: 4px; }
+.f20-spec h3 { font-size: 17px; margin: 18px 0 6px; }
+.f20-spec p { margin: 0 0 8px; }
+.f20-spec ul, .f20-spec ol { margin: 0 0 8px; padding-left: 22px; }
+.f20-spec li { margin: 0 0 3px; }
+.f20-spec table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 4px 0 10px; }
+.f20-spec th { text-align: left; background: var(--header-bg); border-bottom: 1px solid var(--text-color); padding: 5px 8px; vertical-align: bottom; }
+.f20-spec td { border-bottom: 1px solid var(--border-color); padding: 5px 8px; vertical-align: top; }
+.f20-spec code { font-family: var(--font-mono); font-size: 13px; background: var(--header-bg); padding: 0 3px; }
+.f20-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 36px; }
+.f20-cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }

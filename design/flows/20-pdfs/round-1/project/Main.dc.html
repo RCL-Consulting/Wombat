@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flow 20 · Spec board, round 1</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ds/wombat/tokens.css">
+<link rel="stylesheet" href="./ds/wombat/components/bundle.css">
+<link rel="stylesheet" href="./f20r1.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0B5CAB}a:hover{color:#084A8A}
+</style>
+</helmet>
+<div class="f20-spec" style="height: 4295px; overflow: hidden">
+<h1>Flow 20 · Wombat's PDFs · Spec board, round 1</h1>
+<p class="f20-muted">Three structures as wireframes: the portfolio's first page, an inner page and the last page, and the certificate as Active, Superseded and Revoked. Each sheet is A4, 794 × 1123 px (595 × 842 pt), with its margins drawn as a dashed line. Marks: <span class="f20-new">NEW</span> new to Wombat · <span class="f20-prop">PROPOSED</span> a rule change · <span class="f20-data">DATA</span> a value printed that is not printed today. The marks and the dashed line are not part of any document. Round 1 stops here for your pick.</p>
+
+<h2>1 · Files opened</h2>
+<div class="f20-cols2">
+<div>
+<p><b>All 39 files under project/ref/baseline/ opened and read.</b> None failed to open.</p>
+<p><b>Portfolio pages, as .png (110 dpi):</b> pdf/portfolio-molefe-p1 to -p11 (11); pdf/portfolio-duplessis-withdrawn-p1 to -p5 (5); pdf/data-export-dlamini-portfolio-summary-p1 to -p8 (8).</p>
+<p><b>Certificates, as .png:</b> pdf/star-certificate-molefe-paed001-active-p1, -molefe-paed010-active-p1, -molefe-paed010-superseded-p1, -dlamini-paed002-revoked-p1 (4).</p>
+<p><b>Screens around them:</b> act-4/4.37-1-sithole-filter-revoked, act-4/4.42-1-dlamini-authorisations-after-revocation, act-5/5.9-1-molefe-exported, act-5/5.13-1-verifier-genuine-verified, act-5/5.14-1-verifier-tampered-no-match, act-5/5.22-8-molefe-authorisations-former-trainee, act-5/5.23-2-graduate-file-verified, act-A/A.1.5-1-dlamini-completed-download, states/my-authorisations--expired (9).</p>
+</div>
+<div>
+<p><b>Two whole PDFs (pdf/portfolio-molefe-own.pdf, pdf/star-certificate-dlamini-paed002-revoked.pdf).</b> I could not view these as pages: I read their pages from the .png files above. I read the files themselves with pdfinfo and pdffonts, and that confirms what the brief says:</p>
+<ul>
+<li>Titles: "Portfolio Export" (subject "Trainee portfolio") and "Statement of Awarded Responsibility". Neither names anyone.</li>
+<li>Not tagged, and no /Lang. Fonts: Lato Regular, Bold and Italic, embedded and subset. Creation and modification dates: 2000-01-01.</li>
+<li>The portfolio's SHA-256 begins cf3faf0c6ce3, which matches its name portfolio-cf3faf0c6ce3.pdf. The 5.9 and 5.13 captures show portfolio-38b005f270ff.pdf instead, the replay's own run, so it is another render.</li>
+</ul>
+</div>
+</div>
+
+<h3>What the pages show besides the brief's list (each one is today's defect, not a target)</h3>
+<ul>
+<li>Committee review #1 splits across p5/p6: its decision and "Present" land on the next page without the review's heading. Activity #16 splits across p6/p7 the same way, and so does #12 across p8/p9.</li>
+<li>Dr du Plessis's export (p1) has no STARs section at all, so a section with nothing in it vanishes without saying so. His CBD #9 (Requested) prints the headings "Entrustment" and "Feedback" with nothing under them (p4).</li>
+<li>Dr Dlamini's summary (p1) prints no period line and says nothing to mark it as part of a data-subject access request.</li>
+<li>Progress per EPA prints the long date in labels such as "1 more by 30 November 2026". That is a sentence fragment inside a list.</li>
+<li>Each MSF activity's card prints "Default MSF (Campaign #1)" and the reviewer's summary, which the MSF section prints again (p9, p10).</li>
+</ul>
+
+<h2>2 · Shared by all three structures</h2>
+<div class="f20-cols">
+<div>
+<h3>Footer, every page (Q7, settled)</h3>
+<p>"Page n of m · Check this file at ‹base URL›/portfolio/verify with its SHA-256". The Wombat mark and the word "Wombat" sit on the right, small, as the system that produced the file and checks it (Q6). The text is 9 pt, --muted-text on white. Nothing on any page claims to print the file's own hash (T313, T287).</p>
+<h3>First page: the checking sentence <span class="f20-new">NEW</span></h3>
+<p>"Anyone holding this file can check that Wombat produced it, without an account: compute the file's SHA-256 on your computer and enter it at ‹base URL›/portfolio/verify. If one byte has changed, no match is found. The answer names people by their Wombat user ids; Kgosi Kgari Teaching Hospital can say whose they are." These are only things /portfolio/verify does today (5.13, 5.14).</p>
+<h3>Whose document (Q6, settled)</h3>
+<p>The institution heads the first page and the certificate. The College is named as whose EPAs and scale these are: "EPAs and entrustment scale: College of Paediatricians of South Africa (CPSA)" <span class="f20-data">DATA</span>. There is no institution logo.</p>
+</div>
+<div>
+<h3>Type and dates</h3>
+<p>Source Sans 3 for every word, embedded. Fraunces only for "Wombat" beside the mark (Q9). Dates are ISO in every label, table and certificate field; a sentence keeps the long date, as in "completed the programme on 29 November 2026" (Q10). Every time carries its zone: 04:06 UTC prints as 06:06 SAST (T325).</p>
+<h3>Section order <span class="f20-prop">PROPOSED</span> (Q2)</h3>
+<ol>
+<li>Statements of Awarded Responsibility: in force, then no longer in force <span class="f20-new">NEW</span> (T319)</li>
+<li>Committee decisions, with a review under appeal and its state <span class="f20-new">NEW</span> (T280)</li>
+<li>Progress per EPA</li>
+<li>Activities, by type</li>
+<li>Multi-Source Feedback, printed once</li>
+<li>Audit trail</li>
+</ol>
+<p>The reason for the order: a credentialing officer asks first what she is entrusted with, then what the committee decided, then the evidence. Today's "Summary" section becomes the first page's counts.</p>
+</div>
+<div>
+<h3>MSF printed once <span class="f20-prop">PROPOSED</span> (Q7)</h3>
+<p>Each MSF activity becomes one line under Activities: "Multi-Source Feedback #22 · Recorded · evidence for PAED-010 · see Multi-Source Feedback, page ‹p›". The campaign, its counts, the narrative and the groups print only in the MSF section, so "Default MSF (campaign #1)" is named once.</p>
+<h3>Audit trail (Q11, settled)</h3>
+<p>The columns are Activity · # · From · To · Action · By · When. I keep the Create row but print it as From "—", To "Draft": it records who opened the record and when. That is the one fact a "Draft → Draft" row carries.</p>
+<h3>Statement per status (Q6)</h3>
+<p><b>Active:</b> "‹Institution› certifies that ‹trainee› is entrusted with the EPA below at level ‹n›, from ‹issued›, ‹until ‹expiry› | with no expiry›."<br><b>Superseded, Revoked, Expired:</b> the status comes first, as a word in a bordered box: "Not in force". Then "This statement no longer authorises anything." and what happened and when, plus what replaced it or who revoked it and why. The statement is in the past tense: "This statement recorded that ‹trainee› was entrusted …". No certificate that is not in force reads "is authorised to perform" (T319).</p>
+</div>
+</div>
+
+<h2>3 · The three structures, each in reading order</h2>
+<div class="f20-cols">
+<div>
+<h3>A · Title page and a slim running header</h3>
+<p><b>Portfolio.</b> Page 1 is a title page and nothing else:</p>
+<ol>
+<li>The issuer, Kgosi Kgari Teaching Hospital.</li>
+<li>"Portfolio" and the trainee's name as h1.</li>
+<li>The curriculum and speciality.</li>
+<li>A sentence on the programme's state.</li>
+<li>A fact list: programme, period of activities, what is the whole record, the College, the issuer.</li>
+<li>Contents with counts and page numbers <span class="f20-new">NEW</span>.</li>
+<li>"Checking this file" <span class="f20-new">NEW</span>.</li>
+</ol>
+<p>Pages 2 to m carry a one-line header <span class="f20-new">NEW</span>: name · Portfolio · issuer on the left, the activity period on the right. The last page ends with "End of the portfolio …" <span class="f20-new">NEW</span>.</p>
+<p><b>Certificate.</b> When the statement is not in force, a banner stands above everything. Then the issuer, the title, the decision number, the statement sentence, the EPA and level box, three facts, the rationale, the evidence, "Issued by" and the checking line.</p>
+<p><b>Why.</b> A stranger gets every identity and completeness answer on one page before any data. The body starts at the top of page 2, not 38% down every page. It costs a page.</p>
+</div>
+<div>
+<h3>B · Record sheet: page 1 starts the record</h3>
+<p><b>Portfolio.</b> Page 1 opens with a compact identity block in the top 40%:</p>
+<ol>
+<li>The issuer and "Portfolio", then the name.</li>
+<li>A programme-state box on the right.</li>
+<li>A fact grid.</li>
+<li>"This portfolio holds", a table of sections with counts and pages that doubles as the contents <span class="f20-new">NEW</span>.</li>
+<li>The checking sentence.</li>
+</ol>
+<p>Section 1 then starts on page 1. Later pages have a ruled header: name and issuer on the left, "Portfolio · activities ‹period›" on the right.</p>
+<p><b>Certificate.</b> A form for scanning:</p>
+<ol>
+<li>The title and decision number.</li>
+<li>Status as the first field, full width, worded with its date and what replaced it or who revoked it.</li>
+<li>A labelled field table: trainee, issuer, EPA, level, issued, expires, decided at, rationale, evidence.</li>
+<li>The statement sentence last, under "What this statement says".</li>
+</ol>
+<p><b>Why.</b> It suits a credentialing officer who checks fields against a form, and it saves the title page. The identity is denser, so the summary competes with the start of section 1.</p>
+</div>
+<div>
+<h3>C · Margin rail</h3>
+<p><b>Portfolio.</b> Every page has a 132 px left rail <span class="f20-new">NEW</span>.</p>
+<ul>
+<li>On page 1 the rail holds the contents. The main column holds the identity, facts and checking box.</li>
+<li>On later pages the rail's head carries the running identity, so there is no header band. Each section's name sits in the rail beside its start.</li>
+<li>In tables the EPA code (or activity and #) sits in the rail on the same row as its data. A row and its code are one unit and cannot part (PAED-007, PAED-012 today). The audit trail is grouped by activity.</li>
+</ul>
+<p><b>Certificate.</b> The status sentence is the first and largest line: "In force: …" or "Not in force: superseded on 2026-11-29". The rail holds the decision's facts (decision #, status, issued, expires, panel, review, chair). The main column holds the statement, the EPA, the rationale and the evidence.</p>
+<p><b>Why.</b> A code can never be stranded, and you can scan the codes down the rail. The main column is narrower, so long titles wrap more and the page count grows.</p>
+</div>
+</div>
+
+<h2>4 · PROPOSED (rule changes) and DATA (values newly printed)</h2>
+<div class="f20-cols2">
+<table>
+<thead><tr><th>PROPOSED</th><th>What changes</th></tr></thead>
+<tbody>
+<tr><td>Each certificate download is recorded and verifies (Q8, settled)</td><td>A record per download, so /portfolio/verify can match a certificate's SHA-256. The certificate's footer then reads as the portfolio's.</td></tr>
+<tr><td>Each data-export summary is recorded and verifies (Q8)</td><td>Today verify answers "No matching export found" for it. Drawn in round 2.</td></tr>
+<tr><td>STARs no longer in force print in the portfolio (T319)</td><td>Today only Active STARs print.</td></tr>
+<tr><td>A review under appeal prints, with its state (T280)</td><td>Today only Ratified and Final print.</td></tr>
+<tr><td>The section order above (Q2)</td><td>Step 5.11's order changes.</td></tr>
+<tr><td>MSF printed once (Q7)</td><td>MSF activities point to the section.</td></tr>
+<tr><td>First page and running header replace the repeated block (Q1)</td><td>Step 5.11's "every page carries the same header" changes.</td></tr>
+<tr><td>Document title and language</td><td>Title "Lerato Molefe · Portfolio · Kgosi Kgari Teaching Hospital" (certificate: "Lerato Molefe · STAR PAED-001, level 5 · Active"); language en-ZA.</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>DATA</th><th>Where it comes from</th></tr></thead>
+<tbody>
+<tr><td>The College's name, as whose EPAs and scale</td><td>The curriculum's owner (CPSA)</td></tr>
+<tr><td>Who made each audit move ("By")</td><td>Held today, not printed (T324); drawn as ‹name›, since no names are given</td></tr>
+<tr><td>A superseded STAR's replacement: decision #, level, review, and "superseded on"</td><td>The later decision on the same EPA (#18, issued 2026-11-29)</td></tr>
+<tr><td>A revoked STAR's revoker, time and reason</td><td>On the screens today (4.37, 4.42). The time, 07:39 SAST, is from capture 4.37-1</td></tr>
+<tr><td>The issuing panel's institution on the certificate</td><td>The panel, not the trainee's first programme (T310)</td></tr>
+<tr><td>Counts per section on page 1</td><td>The same queries the sections run</td></tr>
+<tr><td>The level's label beside its number in tables</td><td>The scale (as the certificate prints it today)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>5 · Step Expects that change with the words</h2>
+<table>
+<thead><tr><th style="width: 90px">Step</th><th>Today's Expect</th><th>Becomes (once you pick)</th></tr></thead>
+<tbody>
+<tr><td>5.11</td><td>Every page carries the same header ("Portfolio Export" …) and the footer "Page n of m | Generated by Wombat"; the sections "Summary", "Statements of Awarded Responsibility (STARs)" reading "15 active entrustment decisions on record.", …, "Committee Decisions", "Appendix — Audit Trail".</td><td>Page 1 holds the institution, name, programme state, period, contents and checking sentence. Later pages carry the structure's running header (A, B) or rail (C). Every footer reads "Page n of m · Check this file at ‹base URL›/portfolio/verify with its SHA-256". Sections run in the order above: "In force: 15", "No longer in force: 1" (PAED-010 at 4, superseded), "Committee decisions", … "Audit trail", with a By column.</td></tr>
+<tr><td>4.35</td><td>The certificate PDF names "Statement of Awarded Responsibility", Issued on, Expires on, Status Active, "Panel …, the review number, and Chair Thandi Zulu".</td><td>The same facts under the new labels: "In force from" (or Issued) `D`, Expires `D+20`, status Active as a word in a box, "Issued by Kgosi Kgari Teaching Hospital · Paed Annual Review Panel · committee review #1 · chair Thandi Zulu", and the checking footer.</td></tr>
+<tr><td>4.37</td><td>The revoked certificate reads Status Revoked, "REVOKED", "Revoked on `D` by Refilwe Mokoena" and the reason.</td><td>The banner (A), status field (B) or headline (C) reads "Not in force" and "Revoked on `D` at hh:mm SAST by Refilwe Mokoena", then "Reason: …". The statement is in the past tense, never "is authorised to perform".</td></tr>
+<tr><td>4.39, 5.8, 5.22</td><td>The PAED-001 certificate downloads with Status Active and its evidence summary.</td><td>Unchanged in substance. Its evidence lines read "as of 2026-11-29 06:06 SAST", never UTC.</td></tr>
+<tr><td>5.23</td><td>Progress per EPA says "The trainee completed the programme on <`D`>".</td><td>The first page says it too: "Lerato Molefe completed the programme on 29 November 2026." Progress keeps its sentence.</td></tr>
+<tr><td>A.1.5</td><td>The zip holds portfolio-summary.pdf.</td><td>That PDF is marked as part of a data-subject access request, and it verifies (round 2). The zip's name is on the South African clock.</td></tr>
+<tr><td>5.13, 5.14</td><td>Verify's answers.</td><td>Unchanged: nothing on the PDFs changes what verify reveals.</td></tr>
+</tbody>
+</table>
+
+<h2>6 · Before round 2, I need your answers</h2>
+<ol>
+<li><b>Which structure,</b> A, B or C, or a mix (for example A's portfolio with B's certificate)?</li>
+<li><b>‹base URL›:</b> what the footer prints, such as the production host. It must be the same in every render (T078), so it cannot be the host a request came in on. Should it come from configuration?</li>
+<li><b>Q4, tagging:</b> tagged PDF/UA-1 writes a random document id per render and breaks determinism. Nothing drawn here depends on tags. Do we stay untagged, with the title and language set?</li>
+<li><b>Verify's words for a certificate (Q8):</b> the verify page answers "Export verified. Wombat generated this PDF: its content is byte for byte an export Wombat recorded." That page belongs to flow 13, which this flow may not change. Does "export" stand for a certificate download too, or does flow 13 reopen?</li>
+<li><b>"Chair signature on file":</b> today's certificate prints this line. Does Wombat hold a signature? I left the line out until you say.</li>
+<li><b>The audit trail's names:</b> no mover is named in the brief or the steps, so the By column reads ‹name›. Round 2 needs the replay's movers, or leave the brackets.</li>
+</ol>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":4295}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

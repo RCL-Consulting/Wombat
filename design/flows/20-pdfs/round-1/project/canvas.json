@@ -1,0 +1,200 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-30T15:12:42Z"
+ },
+ "title": "Wombat 20",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1360,
+   "h": 4295,
+   "title": "Spec board · round 1"
+  },
+  "A1-portfolio-first.dc.html": {
+   "x": 1480,
+   "y": 300,
+   "w": 874,
+   "h": 1203,
+   "title": "A1 · Portfolio · first page"
+  },
+  "A2-portfolio-inner.dc.html": {
+   "x": 2434,
+   "y": 300,
+   "w": 874,
+   "h": 1203,
+   "title": "A2 · Portfolio · inner page (p2)"
+  },
+  "A3-portfolio-last.dc.html": {
+   "x": 3388,
+   "y": 300,
+   "w": 874,
+   "h": 1203,
+   "title": "A3 · Portfolio · last page"
+  },
+  "A4-cert-active.dc.html": {
+   "x": 4342,
+   "y": 300,
+   "w": 874,
+   "h": 1203,
+   "title": "A4 · Certificate · Active (PAED-001)"
+  },
+  "A5-cert-superseded.dc.html": {
+   "x": 5296,
+   "y": 300,
+   "w": 874,
+   "h": 1203,
+   "title": "A5 · Certificate · Superseded (PAED-010)"
+  },
+  "A6-cert-revoked.dc.html": {
+   "x": 6250,
+   "y": 300,
+   "w": 874,
+   "h": 1203,
+   "title": "A6 · Certificate · Revoked (PAED-002)"
+  },
+  "B1-portfolio-first.dc.html": {
+   "x": 1480,
+   "y": 1846,
+   "w": 874,
+   "h": 1203,
+   "title": "B1 · Portfolio · first page"
+  },
+  "B2-portfolio-inner.dc.html": {
+   "x": 2434,
+   "y": 1846,
+   "w": 874,
+   "h": 1203,
+   "title": "B2 · Portfolio · inner page (p2)"
+  },
+  "B3-portfolio-last.dc.html": {
+   "x": 3388,
+   "y": 1846,
+   "w": 874,
+   "h": 1203,
+   "title": "B3 · Portfolio · last page"
+  },
+  "B4-cert-active.dc.html": {
+   "x": 4342,
+   "y": 1846,
+   "w": 874,
+   "h": 1203,
+   "title": "B4 · Certificate · Active (PAED-001)"
+  },
+  "B5-cert-superseded.dc.html": {
+   "x": 5296,
+   "y": 1846,
+   "w": 874,
+   "h": 1203,
+   "title": "B5 · Certificate · Superseded (PAED-010)"
+  },
+  "B6-cert-revoked.dc.html": {
+   "x": 6250,
+   "y": 1846,
+   "w": 874,
+   "h": 1203,
+   "title": "B6 · Certificate · Revoked (PAED-002)"
+  },
+  "C1-portfolio-first.dc.html": {
+   "x": 1480,
+   "y": 3392,
+   "w": 874,
+   "h": 1203,
+   "title": "C1 · Portfolio · first page"
+  },
+  "C2-portfolio-inner.dc.html": {
+   "x": 2434,
+   "y": 3392,
+   "w": 874,
+   "h": 1203,
+   "title": "C2 · Portfolio · inner page (p2)"
+  },
+  "C3-portfolio-last.dc.html": {
+   "x": 3388,
+   "y": 3392,
+   "w": 874,
+   "h": 1203,
+   "title": "C3 · Portfolio · last page"
+  },
+  "C4-cert-active.dc.html": {
+   "x": 4342,
+   "y": 3392,
+   "w": 874,
+   "h": 1203,
+   "title": "C4 · Certificate · Active (PAED-001)"
+  },
+  "C5-cert-superseded.dc.html": {
+   "x": 5296,
+   "y": 3392,
+   "w": 874,
+   "h": 1203,
+   "title": "C5 · Certificate · Superseded (PAED-010)"
+  },
+  "C6-cert-revoked.dc.html": {
+   "x": 6250,
+   "y": 3392,
+   "w": 874,
+   "h": 1203,
+   "title": "C6 · Certificate · Revoked (PAED-002)"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "A1-portfolio-first.dc.html",
+  "A2-portfolio-inner.dc.html",
+  "A3-portfolio-last.dc.html",
+  "A4-cert-active.dc.html",
+  "A5-cert-superseded.dc.html",
+  "A6-cert-revoked.dc.html",
+  "B1-portfolio-first.dc.html",
+  "B2-portfolio-inner.dc.html",
+  "B3-portfolio-last.dc.html",
+  "B4-cert-active.dc.html",
+  "B5-cert-superseded.dc.html",
+  "B6-cert-revoked.dc.html",
+  "C1-portfolio-first.dc.html",
+  "C2-portfolio-inner.dc.html",
+  "C3-portfolio-last.dc.html",
+  "C4-cert-active.dc.html",
+  "C5-cert-superseded.dc.html",
+  "C6-cert-revoked.dc.html"
+ ],
+ "notes": {
+  "rowA": {
+   "x": 1480,
+   "y": 40,
+   "text": "A · Title page and a slim running header",
+   "kind": "title1",
+   "maxW": 5644
+  },
+  "rowB": {
+   "x": 1480,
+   "y": 1586,
+   "text": "B · Record sheet: page 1 starts the record",
+   "kind": "title1",
+   "maxW": 5644
+  },
+  "rowC": {
+   "x": 1480,
+   "y": 3132,
+   "text": "C · Margin rail",
+   "kind": "title1",
+   "maxW": 5644
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Wombat",
+   "namespace": "wombat",
+   "artifact": "https://claude.ai/artifact/RsbreZ2d94q2NUNQMLch18",
+   "version": "1795951673-927c",
+   "copiedAt": "2026-11-30T15:12:42Z"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+/* Wombat tokens for the flow 20 canvas: app.css :root (design system v58), fonts from ds/wombat/fonts/. Written by hand 2026-11-30. */
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("fonts/SourceSans3VF-Upright.ttf.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("fonts/SourceSans3VF-Italic.ttf.woff2") format("woff2");
+}
+
+/* Brand display face: the Wombat wordmark and lockup only, never body copy. Fraunces reserves no font name. */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/fraunces-var.woff2") format("woff2");
+}
+:root {
+  color-scheme: light; /* dark mode is later (W-011): the browser's own controls and scrollbars are the light ones */
+
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: Consolas, "Courier New", monospace;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  /* WONK on, SOFT off; optical size tracks font-size via font-optical-sizing: auto */
+  --font-display-settings: "SOFT" 0, "WONK" 1;
+
+  /* Page */
+  --primary-color: rgb(44 62 80);
+  --secondary-color: rgb(45 108 223); /* the one action colour: 4.86:1 under --on-fill */
+  --on-fill: rgb(255 255 255); /* #FFFFFF, text and icons on a filled button */
+  --background-color: rgb(248 249 250);
+  --surface-color: rgb(255 255 255);
+  --text-color: rgb(51 51 51); /* body, and the words on every tint */
+  --muted-text: rgb(104 111 119); /* darkened from 108 117 125 for 4.5:1 on --background-color (was 4.45), T086 */
+  --link-color: rgb(11 92 171);
+  --link-hover: rgb(8 74 138); /* #084A8A */
+  --border-color: rgb(222 226 230); /* hairlines only: 1.30:1, never a control's edge */
+  --input-border: rgb(123 132 141); /* #7B848D, a control's edge: 3.80:1 on white (was #CED4DA, 1.49), T322 */
+  --focus-ring: rgb(45 108 223); /* #2D6CDF, the ring on a light ground: 4.61:1 on the page (was #3498DB, 2.99), T322 */
+  --header-bg: rgb(241 243 245);
+  --hover-bg: rgb(248 249 250);
+
+  /* Semantic: the colour is an edge, an icon, a dot or a fill, never words on its own tint (T322) */
+  --success-color: rgb(26 115 64); /* #1A7340 (was #27AE60) */
+  --success-bg: rgb(232 245 233);
+  --warning-color: rgb(154 84 0); /* #9A5400 (was #FD7E14) */
+  --warning-bg: rgb(255 248 225);
+  --danger-color: rgb(184 50 42); /* #B8322A (was #E74C3C); also validation text, 5.95:1 on white */
+  --danger-bg: rgb(255 245 245);
+  --info-bg: rgb(243 248 255); /* its edge is --secondary-color */
+
+  /* Overlay and shadows */
+  --scrim: rgb(0 0 0 / 0.35); /* a dialog's backdrop */
+  --shadow-color: rgb(0 0 0 / 0.1);
+  --shadow-raised: 0 1px 3px rgb(0 0 0 / 0.1); /* cards, tables, signed-out cards */
+  --shadow-dialog: 0 10px 25px rgb(0 0 0 / 0.25); /* the reconnect and confirm dialogs */
+  --shadow-bar: 0 -1px 2px rgb(0 0 0 / 0.2); /* the error bar */
+
+  /* Dark chrome: the sidebar, the phone bar, the signed-out bar. A translucent token is valid only over the gradient. */
+  --sidebar-gradient-start: rgb(5 39 103); /* #052767 */
+  --sidebar-gradient-end: rgb(58 6 71); /* #3A0647 */
+  --nav-text: rgb(215 215 215); /* #D7D7D7, an item at rest */
+  --nav-text-strong: rgb(255 255 255); /* the current and hovered item, the role's name, the brand, the bar's controls */
+  --nav-group-label: rgb(185 195 224); /* #B9C3E0, group headings, "Acting as", the switch's and toggle's edges */
+  --nav-active-bg: rgb(255 255 255 / 0.32); /* the current item; #556C98 at the gradient's start. Never under --nav-text */
+  --nav-hover-bg: rgb(255 255 255 / 0.1);
+  --nav-brand-bg: rgb(0 0 0 / 0.4); /* the brand cell at the head of the sidebar */
+  --nav-divider: rgb(255 255 255 / 0.18);
+  --nav-focus-ring: rgb(255 255 255); /* every focusable control on dark chrome; --focus-ring is 2.90:1 there */
+  --sidebar-width: 250px; /* the shell's sidebar, and where the error bar starts beside it (MainLayout.razor.css) */
+  --sitting-bar-h: 0px; /* the chair's stuck sitting bar's height, measured by js/sticky-offset.js from 641px (T361) */
+
+  /* Shape and motion */
+  --radius-sm: 4px; /* nav rows, skeleton, a field's warning */
+  --radius-md: 6px; /* controls, buttons, alerts */
+  --radius-lg: 8px; /* cards */
+  --radius-xl: 12px; /* tables, forms, dialogs */
+  --radius-pill: 999px; /* badges */
+  --motion-fast: 150ms; /* a button's dim, a card's lift, a nav item's hover */
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+}
