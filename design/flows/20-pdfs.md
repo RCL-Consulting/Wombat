@@ -1,395 +1,594 @@
-# F20 The PDFs Wombat prints: the portfolio, the STAR certificate and the data-export summary
+# F20 Wombat's PDFs: the portfolio, the STAR certificate and the data-export summary
 
-Three documents leave Wombat as PDFs. A registrar's portfolio goes to her next employer. A STAR certificate is the one
-document per EPA that records what she is entrusted with. A data-export summary answers a data-subject access request.
-They are the record that leaves the product: a stranger reads them with no account, in print or on screen. This flow
-designs all three, and the frame they share.
+**Who and why:** the three documents that leave Wombat. A registrar's portfolio goes to her next employer or to a
+committee (5.9–5.12, 5.23), and a credentialing officer with no account checks it on `/portfolio/verify` (5.13, 5.14). A
+STAR certificate is the one document per EPA that records what she is entrusted with; the register, My authorisations
+and a graduate's My authorisations hand it out (4.35, 4.37, 4.39, 4.42, 5.8, 5.22). A data-export summary
+(`portfolio-summary.pdf`) answers a data-subject access request, beside `data-export.json` in the zip (A.1.5). A stranger
+reads them, on paper or on screen, with nothing but the file. All three predate the design system: QuestPDF's Material
+palette and its bundled Lato, a cover block repeated on every page, a footer a verifier cannot use, untagged files.
 
-Part of the GUI redesign briefed in `design/BRIEF.md` (W-008, T336). Written 2026-09-27.
+Restated 2026-11-30 for T405 (the brief of 2026-09-27 predates flows 01–19). What has changed in and around the PDFs since:
+**T312** (`c9d6fe13`) keeps an ended programme's list, so the KGK-001 card on Dr Molefe's record is gone (observed,
+`pdf/portfolio-molefe-p2.png` to `-p5.png`); **T366** (`49e7cf5e`) names the revoker on the certificate ("Revoked on
+2026-11-29 by Refilwe Mokoena", the South African day, ISO), so T324's PDF line is done; **T369** (`68327c9d`) dropped the
+".:" after an MSF prompt (T270's PDF line); **T379** (flow 13, `5cc10c66`) rebuilt Export portfolio and Verify around the
+files (the result's "Anyone holding the file can check it on Verify portfolio export.", the verify field's help in
+place of T287's placeholder, T313's upper case and every identical export found), and T311 gave a graduate her
+certificates and her export; **T319**, **T367** and **T387** (flow 14) made a revoked STAR findable on My authorisations
+("No longer in force", 4.42) and rebuilt My data rights around the download. The PDF code itself is unchanged since
+T312 (`git log -- src/Wombat.Infrastructure/Reporting`). The scenario's values are the T403 replay's (D = 2026-11-29), and
+the baseline is re-rendered from it (§ 2). Code is cited at `edb81722`; `A/` is `src/Wombat.Application/`, `I/` is
+`src/Wombat.Infrastructure/`, `R/` is `I/Reporting/`, `W/` is `src/Wombat.Web/Components/Pages/`. Paths to captures are
+under `design/baseline/` (gitignored).
 
 | | |
 |---|---|
-| **People** | **Readers:** a credentialing officer at Dr Molefe's next hospital (anonymous, no account); Prof Nolwazi Mbatha, who reads the portfolio (Step 5.11); Dr Molefe, who keeps her own copies; Dr Anele Dlamini, who holds a revoked certificate and her data export; Dr Kabelo Sithole, who downloads the revoked certificate (Step 4.37). **Producers:** Dr Molefe (her own export), Prof Mbatha and Mr Pieter Smit (staff exports), the certificate's Download on two pages, and the data-rights download |
-| **Frequency and stakes** | Once or a few times per registrar, and very high stakes. The portfolio and the certificates are the record that leaves Wombat (T310, citing DOMAIN.md:78), and the portfolio is checked by its hash on `/portfolio/verify` |
-| **Mode** | **Wireframe first** for the portfolio's frame (the first page, the running header, the footer, the section order) and for the certificate. Then **fidelity** for each section, and for each certificate state |
-| **Code** | **The portfolio:** `src/Wombat.Infrastructure/Reporting/PortfolioPdfService.cs` (`ComposeDocument`, `:84`) and its section components in the same folder. **The certificate:** `EntrustmentCertificatePdfService.cs`. **The data-export summary:** the portfolio again, built by `Infrastructure/DataRights/AccessReportBuilder.cs:163-201` |
-| **Baseline** | `design/baseline/pdf/`, which is gitignored. It holds each PDF and `<pdf-name>-p<N>.png` for each page at 110 dpi. Captured 2026-09-27 (T336) from a copy of `scenario-post-actA` (§ The inventory) |
-| **Held screenshots** | None. T310, T312, T313 and T324 will change what the PDFs print (§ Known problems); design the fixed document |
-| **Depends on** | F01's tokens and type. F13 designs the pages that export and verify these documents; this flow designs the documents themselves |
+| Decision | **Restructure, with UX in scope** (W-008; BRIEF.md § 4), marked **W** in BRIEF § 8. A PDF is not a page: the frame (first page, running header, footer, section order, how to verify) is the structural question, then each section and each certificate state in it. |
+| Frequency and stakes | **Once or a few times per registrar, and very high stakes.** The portfolio and the certificates are the record that leaves Wombat (T310, citing `execution/knowledge/DOMAIN.md:78`: entrustment decisions carry "regulatory and medico-legal weight"). A certificate that reads as an authorisation after it was revoked, or a portfolio a verifier cannot check, fails outside the product, where nobody can ask. |
+| Mode | **Wireframe first** for the portfolio's frame (its first page, an inner page with the running header, the last page, the footer, the section order) and for the certificate (Active, Superseded, Revoked), 2–3 variations (BRIEF § 2.3 step 4). Then the pick; then **fidelity for every section and every certificate state**, and the data-export summary; one review round from the boards' text; the operator's decisions; one correction round. |
+| Format | A4 portrait (595 × 842 pt), printed (black and white too) or read on a screen. A board draws a page at 794 × 1123 px (1 pt = 1.333 px). |
+| Variations | 2–3 frames and certificates (wireframes); then every section and state at fidelity in the picked one |
+| People | **Readers:** a credentialing officer at Dr Lerato Molefe's next hospital (anonymous, no account); Prof Nolwazi Mbatha (InstitutionalAdmin, Kgosi Kgari Teaching Hospital, KGK), who reads the portfolio through (5.11); Dr Molefe, who keeps her copies; Dr Anele Dlamini, who holds a revoked certificate and her data export; Dr Kabelo Sithole (SubSpecialityAdmin), who downloads the revoked certificate (4.37); Dr Pieter du Plessis, whose programme was withdrawn. **Producers:** Dr Molefe (her own export, as a registrar and as a graduate), Prof Mbatha and Mr Pieter Smit (Coordinator; staff exports), the certificate's Download on the register and on My authorisations, and the data-rights download. `D` is the replay day: 2026-11-29 in the T403 replay. |
+| Runbook steps | 14, pasted verbatim in § 8: 4.35, 4.37, 4.39, 4.42 (`act-4-annual-review.md`); 5.8, 5.9, 5.10, 5.11, 5.12, 5.13, 5.14, 5.22, 5.23 (`act-5-graduation.md`); A.1.5 (`appendix-cross-cutting.md`). Added since the old brief: 4.42 (the trainee's revoked certificate), 5.14 (a tampered copy), 5.22 (a graduate's certificate). Not pasted, but PDF moments too: 5.28 (Dr du Plessis's Export portfolio, offered and not pressed), A.7.12 (verify at 390, flow 13's) |
+| Documents | **The portfolio:** `R/PortfolioPdfService.cs` (`ComposeDocument`, `:84–98`; the sections `:100–136`; the data `:139–417`) and its section components in `R/`. **The certificate:** `R/EntrustmentCertificatePdfService.cs` (one page, `:37–63`). **The data-export summary:** the portfolio again, with no dates and a principal holding only the subject's id, built by `I/DataRights/AccessReportBuilder.cs:163–184`. Every render goes through one gate, `R/QuestPdfRenderer.cs` (T200). |
+| Pages around them | `/portfolio/export` (+`{TraineeUserId}`), `/portfolio/verify` (flow 13); `/portfolio/authorisations`, `/admin/entrustment-decisions` (flow 09; the graduate's, flow 13); `/account/data-rights` and `GET /account/data-rights/download/{id:guid}` (flow 14). Each is designed by its own flow; this flow designs what the document says, and marks PROPOSED any change it needs on Verify (Q7, Q8). |
+| Held | None. The baseline was re-rendered 2026-11-30 from the current code (§ 2). No PDF holds a one-time link, a password or a user id (searched: no GUID in any page's text, 2026-11-30). |
+| Depends on | Flow 01's tokens and type; flow 05's ISO dates and progress words (the per-EPA section reads what My progress reads); flow 09's STAR words (statuses, "No longer in force"); flow 13's Export and Verify (the result sentence, the verify help, `PortfolioExport` rows); flow 14's data-export download; flow 18's SAST times; flow 19's voice (Q1: the wordmark alone in mail, the institution named in the body). The design system is **version 58**. |
+| Baseline | `design/baseline/pdf/`, gitignored: 8 PDFs and 28 page images (`<name>-p<N>.png`, 110 dpi). **Re-rendered 2026-11-30** from `wombat_scenario_t403` (the T403 replay after Act A, D = 2026-11-29), read-only: a throwaway Infrastructure test (in the session's scratchpad, never committed) called `PortfolioPdfService`, `EntrustmentCertificatePdfService` and `AccessReportBuilder` directly, with "today" pinned to 2026-11-29 10:00 SAST. The services only read; the export command, which records a `PortfolioExport` row, was not called, so no scratch database was needed and no row was written. Pages by PyMuPDF at 110 dpi; every page image opened, scenario names only. Details in § 2. |
 
-**How to run this thread** (BRIEF § 2.3, step 4; source keys are BRIEF § 2.0's):
-1. Run it once the pilot (F01) has settled the tokens and the type. It can run beside F13, which owns Export and
-   Verify.
-2. Stage the upload with `pwsh design/tools/stage_upload.ps1 -Flow 20`. Open each page image before uploading it.
-   They hold scenario names only (BRIEF § 3.3).
-3. Open a new thread. Attach the KEY SCREENSHOTS (§ Attach, first list), then paste **The ask**.
-4. Paste **The runbook steps, verbatim** (the last section) as the next message.
-5. Round 1 is wireframes of the frame and the certificate ("Wireframe first when fidelity doesn't matter" [parrott]).
-   Pick one, then ask for round 2.
-6. Write every decision into the chat as a sentence; the chat travels in the handoff bundle [academy]. Export the chosen
-   artboards to `design/flows/20-pdfs/` before moving on: there is no version history [start].
+**How to run this thread** (BRIEF.md § 2.3 step 4; § 11):
+1. **Stage the upload set:** `pwsh design/tools/stage_upload.ps1 -Flow 20`. No file here holds a one-time link, so
+   nothing goes to `crop-first/`. Open every staged image.
+2. **The canvas** is "Wombat 20" (https://claude.ai/artifact/5ok5a6mEjktv1M683gBrFP) on the Wombat design system
+   **v58**, with `tokens.css` written by hand (§ 11, flow 09), the mark copied in (`/_blob/f29388da8410255fcfce6e7446d7e799`)
+   **and the baseline** published under `project/ref/baseline/`, keeping the staged paths, before round 1 (§ 11, flow 19).
+   Do not send the ask until the canvas lists the baseline.
+3. **Answer § 6's Q1–Q8 before round 1** where they change the frame (Q5 the type, Q6 whose document, Q7 the footer, Q8
+   what verifies); the ask carries them as PENDING OPERATOR until answered. Then **send § 1 and § 8 as ONE message**
+   (`design/flows/20-pdfs/round-1-ask.txt`). Read `project/canvas.json`'s version before and after: a send can draw
+   nothing.
+4. **Pick a frame and a certificate,** and say why in a sentence. Then fidelity: every section in § 1's SCREENS 2, the
+   states in SCREENS 3–5.
+5. **Review the fidelity round from the boards' text** (`Artifact read`): one reviewer on the code (what each section can
+   print from what is loaded, what is DATA), one on the cast, the runbook and the determinism rule, one on the tokens,
+   contrast and greyscale. Put the decisions to the operator, then ask for one correction round.
+6. **Record every round** in `design/flows/20-pdfs/` before moving on.
 
-## The ask
+---
 
-Paste this block as the thread's first message.
+## 1. The ask (paste this first, with § 8 in the same message)
 
 ```text
-FLOW 20 — The PDFs Wombat prints: a registrar's portfolio, her STAR certificates, and the summary in her data export.
+FLOW 20 — Wombat's PDFs: a registrar's portfolio, her STAR certificates, and the summary in her data export
 
-GOAL: A stranger who receives one of these PDFs must be able to tell what it is, whose it is, who issued it, what it
-  says she is entrusted with, how complete it is, and how to check that Wombat produced it, on paper or on screen,
-  without an account. The registrar must be able to read her whole record in it. What is wrong today:
-  - the portfolio's cover block is its page header. Institution, "Portfolio Export", name, curriculum, speciality and
-    period repeat on every one of the 11 pages, and take about 37% of each page's printable height;
-  - the footer says "Generated by Wombat" and nothing else a verifier can use. The verify page's field once claimed
-    the footer prints a hash (T287), and a PDF cannot print its own hash;
-  - the data-export summary says "Generated by Wombat", yet /portfolio/verify answers that its hash "does not
-    correspond to any PDF generated by this system" (observed 2026-09-27);
-  - a revoked certificate still says "This certifies that Anele Dlamini is authorised to perform the following EPA",
-    names the revoker by user id (T324), and ends with "Decision #5" and no page count;
-  - the certificate's institution is taken from whichever of the trainee's profiles the database returns first
-    (T310);
-  - a graduate's portfolio changes when the catalogue changes after she left: a KGK-001 card with "0 of 1, 1 short"
-    for each year appears on it (T312);
-  - times print in UTC or unlabelled: "updated 2026-09-26 10:16 UTC" on the certificate, "2026-09-26 10:28" in the
-    audit trail (T325);
-  - the colours are QuestPDF's Material palette, not Wombat's. The footer (#9E9E9E, 2.7:1), "Superseded"
-    (#F57C00, 2.7:1) and "n complete" (#388E3C, 4.1:1) fail contrast on white. The text is Lato, QuestPDF's default;
-  - the PDFs are untagged and declare no language (observed with PyMuPDF).
+This is flow 20, the last flow of a RESTRUCTURE with UX in scope (design/BRIEF.md § 4). Flows 01–19 designed and built
+  every page and every mail: the export and verify pages (flow 13), My authorisations and the STAR register (flow 09),
+  the data-rights download (flow 14). No flow has designed a PDF. The three documents were written before the design
+  system and print in QuestPDF's defaults: its Material colours and its bundled Lato.
+  This round draws 2–3 STRUCTURES of the portfolio's FRAME and of the CERTIFICATE as WIREFRAMES, each with its
+  reasoning. I pick before fidelity.
+  The runbook steps follow below in this same message. The brand mark is at the URL on the next line: use it, never a
+  drawn disc.
+  {{MARK_URL}}
+  Every person, institution, EPA, date and number comes from this message and the steps below; invent none. Where a
+  value is not given, write a bracket ‹…›. Where a line below reads PENDING OPERATOR, my answer has not come yet: draw
+  the recommendation and label the board with the question's number.
 
-AUDIENCE: A credentialing officer or employer, reading on paper or on screen, who knows medicine and not Wombat.
-  Dr Lerato Molefe, a graduate, keeping her record. Prof Nolwazi Mbatha and Mr Pieter Smit, exporting for a
-  committee or a move. Dr Anele Dlamini, reading her own data. The format is A4 portrait, printed or on a screen.
+THE SCREENSHOTS AND THE STYLESHEET:
+  - The files listed under ATTACHED are this canvas's own PROJECT FILES, under project/ref/baseline/ (the same names as
+    design/upload/baseline/, copies of design/baseline/); read them from there. Each PDF page is there as a .png at 110
+    dpi; two whole PDFs are there too. SAY ON YOUR SPEC BOARD, FIRST, BEFORE DRAWING, which of them you opened (list
+    them) and which you could not read, said plainly. If any did not open, draw nothing from memory in its place: write
+    a bracket. The pages are today's documents, defects included; they are not the target.
+  - Write the round's shared stylesheet as a PROJECT FILE, project/f20r1.css (a file of the project, NOT an asset).
+    Every board links ds/wombat/tokens.css, ds/wombat/components/bundle.css, then f20r1.css. A board shows a PAGE: an
+    A4 sheet, 794 × 1123 px (595 × 842 pt), white, with its margins drawn, on the board's ground.
 
-LAYOUT: Pages built with QuestPDF (see CONSTRAINTS): each page has a header, content and a footer. The portfolio is a
-  long document of sections. The certificate is one page. The data-export summary is the portfolio with no period.
+GOAL:
+  A stranger who receives one of these PDFs can tell, on paper or on screen and without an account: what it is, whose it
+  is, who issued it, what it says she is entrusted with and since when, whether it is still in force, how complete it
+  is, and how to check that Wombat produced this file. The registrar can read her whole record in it.
+  What is wrong today (the attached pages show each):
+  - The portfolio's cover block is its page header: institution, "Portfolio Export", name, curriculum, "Paediatrics —
+    Paediatrics" and the period repeat on every one of the 11 pages, and the body starts about 38% down each page.
+  - The footer reads "Page n of 11 | Generated by Wombat" in 7 pt grey (#9E9E9E, 2.7:1): nothing a verifier can use. A
+    PDF cannot print its own SHA-256, and nothing says how to check it.
+  - The data-export summary says "Generated by Wombat" too, but nothing records it, so /portfolio/verify answers "No
+    matching export found. This hash does not correspond to any PDF generated by this system." for it.
+  - Every certificate reads "This certifies that <name> is authorised to perform the following EPA", Superseded and
+    Revoked alike. A superseded one does not say what replaced it. The status is its enum word in a colour (orange
+    Superseded, 2.7:1). The footer is "Decision #n": no page count, nothing to verify. Its dates are "29 November
+    2026" where every screen and mail prints 2026-11-29.
+  - The certificate's institution comes from whichever of the trainee's programmes the database returns first, not
+    from the panel that issued it (T310).
+  - Times print in UTC, labelled or not: "updated 2026-11-29 04:06 UTC" in the certificate's evidence lines, "2026-11-29
+    05:17" in the audit trail (07:17 SAST) (T325).
+  - The audit trail names no one (who made each move is held and not printed), and opens every activity with a
+    "Draft → Draft, Create" row.
+  - The MSF prints twice: as two Multi-Source Feedback activities (one per EPA it evidences) and as the aggregate section,
+    each naming the campaign "Default MSF (Campaign #1)".
+  - The portfolio lists only Active STARs ("15 active entrustment decisions on record."): Dr Dlamini's revoked PAED-002
+    and Dr Molefe's superseded PAED-010 appear nowhere in it. A review under appeal drops out (only Ratified or Final
+    print).
+  - Long rows split across pages with their EPA code left on the page before (PAED-007, PAED-012); an activity's card
+    splits the same way.
+  - The colours are QuestPDF's Material palette (blue headings, green "2 complete" at 4.1:1), and the type is Lato.
+    The files declare no language and are untagged; their titles are "Portfolio Export" and "Statement of Awarded
+    Responsibility", naming no one.
 
-CONTENT (use these real scenario values):
+AUDIENCE:
+  - A credentialing officer or employer, who knows medicine and not Wombat, reading on paper or a screen.
+  - Dr Lerato Molefe, a graduate, keeping her record. Prof Nolwazi Mbatha and Mr Pieter Smit, exporting for a committee
+    or a move. Dr Anele Dlamini, reading her own data. A committee member reading a registrar's record before a sitting.
+
+THE RULES THE PDFs CARRY TODAY (real rules; the data to draw with):
+  - Determinism (T078): the same data gives the same bytes. No "printed at" time, no random id, metadata dates fixed at
+    2000-01-01. So Dr Molefe's, Prof Mbatha's and Mr Smit's exports of the same dates are one file, byte for byte
+    (5.9, 5.10, 5.12), and verify says "Exported 3 times". A certificate re-downloaded is the same file too.
+  - The file name carries the start of its SHA-256: portfolio-<12 hex>.pdf; star-certificate-<EPA>-<decision id>-<8
+    hex>.pdf. The data export is data-export-<yyyyMMdd-HHmmss>.zip holding data-export.json and portfolio-summary.pdf.
+  - Verification: /portfolio/verify takes a file's SHA-256 (upper or lower case), works signed out, and answers with
+    ids, never names: "Export verified. Wombat generated this PDF: its content is byte for byte an export Wombat
+    recorded." Only a portfolio export is recorded; a certificate and the summary are not.
+  - The portfolio's period cuts activities by encounter date; the STARs, the committee decisions and the MSF are the
+    whole record. The data-export summary has no period and reads the subject's own record only.
+  - "Progress per EPA" reads My progress's targets: for an ended programme, the list it ended with (T312), with
+    "(no longer in use)" after an EPA paused since; for a running one, today's.
+  - People by name (the trainee, assessors, the chair, those present, the revoker). An MSF respondent is never named;
+    a group under 3 responses is withheld, with one line saying so.
+  - Statuses: a STAR is Active, Superseded (a later decision on the same EPA replaced it), Revoked or Expired. A review
+    prints when Ratified or Final.
+
+CONTENT (the T403 replay's values, D = 2026-11-29):
   - Kgosi Kgari Teaching Hospital (KGK); College of Paediatricians of South Africa (CPSA); Paediatric EPA Curriculum
-    11.1; Paediatrics / Paediatrics.
-  - Dr Lerato Molefe: programme 2023-01-15 to completion on 2026-09-26, training year 4. 15 active STARs, PAED-001 to
-    PAED-015 (nine at 5, six at 4), issued 2026-09-26, no expiry. 8 activities (Case-Based Discussion 2, Direct
-    Observation 1, DOPS 1, Mini-CEX 2, Multi-Source Feedback 2). 2 committee reviews: the annual review (Satisfactory
-    Progress) and the pre-graduation review (Graduate, programme complete). Present at both: Thandi Zulu (chair),
-    David Naidoo, Sarah Botha and John van Rensburg (external). 1 MSF campaign, Default MSF, 6 responses.
-  - Export: period 2023-01-15 to 2026-09-26; file portfolio-52fcd7b16f89.pdf; 11 pages. The staff export is byte
-    for byte the same file.
-  - Certificates:
-    - PAED-001 at level 5 (Active, no expiry);
-    - PAED-010 at level 4 (Superseded; it would have expired 2026-10-16);
-    - Dr Dlamini's PAED-002 at level 3b, Revoked on 26 September 2026 by Dr Refilwe Mokoena. The reason was "Staged
-      on evidence about PAED-001, not PAED-002; to be decided again."
-    - Panel: Paed Annual Review Panel; chair Thandi Zulu.
-  - Data export: Dr Dlamini, training year 3, 6 activities, 1 STAR, 8 pages, inside data-export-<stamp>.zip beside
-    data-export.json.
+    (11.1); Paediatrics / Paediatrics. Panel: Paed Annual Review Panel; chair Thandi Zulu.
+  - Dr Lerato Molefe: programme 2023-01-15, completed 2026-11-29, training year 4. 15 active STARs, PAED-001 to PAED-015
+    (nine at 5: 001–007, 010, 012; six at 4: 008, 009, 011, 013, 014, 015), each issued 2026-11-29, no expiry. 8
+    activities: Case-Based Discussion (Paediatrics) 2, Direct Observation (Paediatrics) 1, DOPS (Paediatrics) 1,
+    Mini-CEX (Paediatrics) 2, Multi-Source Feedback (Paediatrics) 2. 2 committee reviews, both ratified 2026-11-29:
+    review #1, Annual progression review, Satisfactory Progress; review #7, Pre-graduation review, Graduate (programme
+    complete). Present at both: Thandi Zulu (chair), Sarah Botha, David Naidoo, John van Rensburg (external). One MSF
+    campaign, Default MSF (campaign #1), 8 responses, evidence for PAED-010 and PAED-012; Consultant 3 and Nurse 3
+    shown, the rest withheld.
+  - Her export: 2023-01-15 to 2026-11-29, 11 pages, portfolio-cf3faf0c6ce3.pdf (today's render). The staff export is
+    byte for byte the same file.
+  - Certificates: PAED-001 at 5, Active, no expiry (decision #1, review #1); PAED-010 at 4, Superseded, would have
+    expired 2026-12-19 (decision #2, review #1), replaced by decision #18, PAED-010 at 5 (review #7); Dr Dlamini's
+    PAED-002 at 3b, Revoked 2026-11-29 by Refilwe Mokoena, reason "Staged on evidence about PAED-001, not PAED-002; to
+    be decided again." (decision #5, review #2).
+  - Dr Anele Dlamini's data-export summary: programme 2024-01-15, running, training year 3; 6 activities; 1 active STAR
+    (PAED-001 at 4); 1 committee review; 16 EPAs (PAED-001 to 015 and KGK's own KGK-001); 8 pages.
+  - Dr Pieter du Plessis: programme 2025-01-15, ended without completion 2026-11-27, training year 2; 3 activities; 1
+    review (Satisfactory with Observations, with a condition); no STAR; 5 pages.
+
+WHAT FLOW 20 MAY CHANGE, AND WHAT IT MAY NOT:
+  May not: determinism (same data, same bytes); who may export or download what; what verify reveals (ids, never
+    names); the rules above about whose data a document holds; the pages around the documents (flows 09, 13, 14).
+  May: every page's frame (a first page, a running header, a footer, a contents list), the section order, every
+    heading and sentence, the certificate's statement per status, what a footer says about verification, the colours
+    and type within the tokens, the document's title and language. Mark PROPOSED any rule change (something recorded
+    or verified that is not today, a new value printed: DATA). The runbook's Expects change with the words.
 
 SCREENS (the documents), in order:
-  1. The portfolio's frame: a first page and the running header after it; the footer, with the page count and what
-     a verifier needs; the section order; a contents list (NEW) if the design wants one.
-  2. The portfolio's sections, in today's order (change it if the design argues for it):
-     - Summary;
-     - Statements of Awarded Responsibility, with the active STARs and (NEW, T319) those no longer in force;
-     - Progress per EPA, 15–17 EPAs with up to 8 periods each;
-     - Committee Decisions;
-     - Activities, by type: the fields each instrument's schema draws, like the activity page (F03);
-     - Multi-Source Feedback: aggregate only, with small groups withheld;
-     - Appendix, Audit Trail.
-  3. The portfolio's states: a programme running (Dr Dlamini), completed (Dr Molefe), withdrawn (Dr du Plessis,
-     Step 5.27); a filtered period against the whole record; a trainee with no programme; a section with nothing in
-     it.
-  4. The STAR certificate: Active with no expiry, Active with an expiry, Superseded, Revoked, Expired (no capture).
-     A certificate no longer in force must not read as an authorisation.
-  5. The data-export summary: the same document, marked as part of a data-subject access request (Q6), and
-     verifiable or plainly not.
+  1. THE PORTFOLIO'S FRAME (WIREFRAMES, 2–3 structures): its first page (what it is, whose, who issued it, the period,
+     the programme's state, how to verify, perhaps a contents list: NEW); an inner page with the running header after
+     the first page; the last page; the footer on each (page n of m and what a verifier needs, Q7). The section order.
+     Each drawn with Dr Molefe's export.
+  2. THE CERTIFICATE (WIREFRAMES, the same 2–3 structures' certificate): Active (PAED-001), Superseded (PAED-010, with
+     what replaced it: NEW) and Revoked (Dr Dlamini's PAED-002). A certificate no longer in force must not read as an
+     authorisation.
+  After the pick, at fidelity in the chosen frame:
+  3. Every portfolio section: the summary; Statements of Awarded Responsibility, those in force and (NEW, T319) those
+     no longer in force; Progress per EPA (15–16 EPAs, up to 8 periods each, an ended and a running programme);
+     Committee decisions (with a review under appeal, NEW, T280); Activities, by type (each instrument's fields, as
+     the activity page draws them); Multi-Source Feedback (aggregate only; once, not twice, if the design argues it);
+     the audit trail.
+  4. The portfolio's states: completed (Dr Molefe), running (Dr Dlamini), withdrawn (Dr du Plessis); a filtered period
+     against the whole record; a trainee with no programme; a section with nothing in it.
+  5. The certificate's states: Active with no expiry, Active with an expiry (PAED-010 at 4 before it was superseded,
+     expiring 2026-12-19), Superseded, Revoked, Expired (no capture: draw it from the rule).
+  6. The data-export summary: the same document, marked as part of a data-subject access request (Q8), and verifiable
+     or plainly not.
 
-STEPS: 4.35, 4.37, 4.39, 5.8, 5.9, 5.10, 5.11, 5.12, 5.13, 5.23 and A.1.5 (11 steps), pasted verbatim in my next
-  message (Role / Route / Do / Expect). They are the moments a PDF is produced or read.
+STEPS: 4.35, 4.37, 4.39, 4.42, 5.8, 5.9, 5.10, 5.11, 5.12, 5.13, 5.14, 5.22, 5.23 and A.1.5 (14). Pasted verbatim
+  below (Role / Route / Do / Expect). They are the moments a PDF is produced, read or checked. Where an Expect quotes
+  today's header or footer (5.11) or the revoked certificate's lines (4.37), that is today's document, not a
+  requirement: the design changes them, and the Expect with it. D is the day the story is replayed.
 
-STATES TO SHOW: printed in greyscale; a name, an EPA title and a free-text answer long enough to wrap; a table that
-  breaks across a page (its header row repeats); data volumes: 1 activity and 200; 1 STAR and 17; 1 committee review
-  and 8.
+STATES TO SHOW:
+  Printed in greyscale (every page of round 2 once in grey); a name, an EPA title (PAED-012's, PAED-015's) and a
+  free-text answer long enough to wrap; a table that breaks across a page (its header row repeats; a row is not split
+  from its EPA code); a card that would split; data volumes: 1 activity and 200; 1 STAR and 16; 1 committee review and
+  8; an MSF section with every group withheld.
 
 REQUIREMENTS FROM KNOWN DEFECTS (each is testable):
-  - T310: the certificate names the institution of the panel that issued it.
-  - T324: the revoked certificate names the revoker ("by Refilwe Mokoena"), never a user id. Every person on every
-    PDF is named.
-  - T312: a record that has ended prints what it ended with. An EPA paused later stays, headed "(no longer in use)";
-    an item added later does not appear.
-  - T313 and T287: nothing on a PDF or on /portfolio/verify claims the PDF prints its hash. The footer says how to
-    check the file (the verify address and "SHA-256 of this file"), and the verify page accepts either letter case.
-  - T325: every date is on the South African calendar, and every time carries its zone ("SAST"), in the audit trail
-    and the certificate's evidence lines alike.
-  - T319: a STAR no longer in force (revoked or expired) is findable. The portfolio lists it, and its certificate
-    says what happened and when, not "is authorised to perform".
-  - T280: a review under appeal is shown with its state, not left out.
-  - T270: no ".:" after a question prompt ("Rates the trainee's overall professional performance.: Avg 4.0").
-  - Determinism (T078): the same data gives the same bytes. No generation time, no random id, and fixed metadata
-    dates.
-  - Contrast: every text colour is 4.5:1 on its background; the status is a word, never a colour alone.
+  - T310: the certificate names the institution of the panel that issued it (Q1).
+  - T142, T324: every person on every PDF by name, never a user id; the audit trail names who made each move (Q2).
+  - T312 (done): an ended record prints what it ended with; keep the "(no longer in use)" note.
+  - T313, T287 (done on Verify): nothing on a PDF claims it prints its own hash. The footer says how to check the file
+    (Q7), and only what /portfolio/verify does.
+  - T325: dates on the South African calendar, one format (Q3); every time with its zone ("07:17 SAST"), in the audit
+    trail and the certificate's evidence lines; the zip's name on the South African clock.
+  - T319: a STAR no longer in force (revoked, superseded, expired) is findable in the portfolio, and its certificate
+    says what happened and when, never "is authorised to perform".
+  - T280: a review under appeal prints with its state.
+  - Determinism (T078): two renders of the same data give the same bytes; no time of printing, no random id. The order of
+    every list is fixed by the data, ties included.
+  - Contrast: every text colour 4.5:1 on its background, in colour and in greyscale; a status is a word, never a colour
+    alone.
 
-QUESTIONS THE DESIGN MUST ANSWER:
-  1. The frame: a real first page (the facts, a contents list, how to verify) and a slim running header after it, or
-     today's repeated block? Step 5.11 expects "every page carries the same header and footer"; the design may change
-     that, and the step's Expect changes with it.
-  2. Verification: the footer cannot print the file's own hash. Print the verify address and ask for the SHA-256, or
-     print a short export code that /portfolio/verify also accepts (NEW; the verify page would change with T313)?
-  3. Certificates: should they be verifiable too? Today a certificate's hash is recorded nowhere (BRIEF § 7 B10).
-  4. Whose document is it: KGK's (the institution), the CPSA's (whose EPAs and scale these are), or Wombat's? Does it
-     carry the institution's logo? The data model holds one (InstitutionBrand), which is loaded for the portfolio and
-     never drawn.
-  5. Should the portfolio print the MSF once? It appears twice today: as two Multi-Source Feedback activities, and as
-     the aggregate section.
-  6. The data-export summary: the portfolio relabelled, or a readable rendering of everything held (data-export.json)?
-     Either way, should it be verifiable, and should it say which request it answers?
-  7. Type: keep Lato, or embed the product's faces (the body font is still open, BRIEF § 4.6; the wordmark is Fraunces,
-     OFL)?
-
-CONSTRAINTS:
-WOMBAT CONSTRAINTS FOR PDF (this flow's own; BRIEF.md § 5.1 governs the screens, and only its Content and
-  Accessibility lines carry over)
-Built by: QuestPDF 2026.2.4 (Community licence) in C#. A fluent layout of pages, each with a header, content and a
-  footer. Inside: columns, rows, tables (a header row can repeat on each page), text spans, borders, padding,
-  backgrounds, lines and images. No HTML or CSS: a design comes back as pictures and a spec that Claude Code rebuilds
-  as QuestPDF code. Every render goes through one gate in the process (QuestPdfRenderer, T200).
-Page: A4 portrait. Margins today: 40 × 35 pt for the portfolio, 50 × 45 pt for the certificate.
-Determinism: the same data gives the same bytes (T078). No "printed at" time, no random id; metadata dates fixed at
-  2000-01-01. The file name carries the SHA-256's first 12 (portfolio) or 8 (certificate) hex digits.
-Verification: /portfolio/verify takes the file's SHA-256 and answers with ids, never names. A PDF cannot print its
-  own hash.
-Fonts: embedded. Today Lato, QuestPDF's bundled default. A new face needs a GPLv3-compatible licence that permits
-  embedding (OFL does). No remote resources.
-Colours: from app.css :root (after F01's token sheet), named by token. Every text colour 4.5:1 on its background.
-  Legible printed in greyscale; colour never the only signal.
-Content: people by name, never by user id; states, levels and instruments by label; dates on the South African
-  calendar, one format; times with their zone; an ended record as it ended.
-Accessibility: a reading order that follows the visual order; real text, never text as images; a document title that
-  names the trainee and the document; headings; tables with header rows. Whether QuestPDF 2026.2.4 can tag a PDF
-  (PDF/UA) is to be checked; say what the design needs from it.
-Print: legible in black and white, and nothing essential in the outer 10 mm.
+QUESTIONS THE DESIGN MUST ANSWER (my answers come with this message where they are given; else PENDING OPERATOR):
+  1. The frame: a real first page and a slim running header after it, or today's repeated block? Step 5.11 expects
+     "every page carries the same header"; the design may change that, and the step's Expect changes with it.
+  2. The section order, and whether a contents list earns its place on an 11-page document.
+  3. (Mine, Q7) How a reader verifies: PENDING OPERATOR. Recommendation: every footer reads "Page n of m · Check this
+     file at ‹base URL›/portfolio/verify with its SHA-256", and the first page says it in a sentence; no export code.
+  4. (Mine, Q8) Whether a certificate and the data-export summary verify too: PENDING OPERATOR. Recommendation: yes,
+     both, worded as the portfolio's (PROPOSED: each download is recorded).
+  5. (Mine, Q6) Whose document it is: PENDING OPERATOR. Recommendation: the institution issues it and heads the first
+     page and the certificate; the College is named as whose EPAs and scale these are (DATA); the Wombat mark and
+     word, small, in the footer as the system that produced and checks it; no institution logo.
+  6. The certificate's statement per status: what an Active one says, and what a Superseded, Revoked or Expired one says
+     instead; how a superseded one names what replaced it.
+  7. The MSF: once (the aggregate, with the activities pointing to it) or twice as today.
+  8. (Mine, Q8) The data-export summary: the portfolio marked "Part of a data-subject access request" with its
+     request's day, or a readable rendering of everything in data-export.json. Recommendation: the portfolio, marked.
+  9. (Mine, Q5) Type: PENDING OPERATOR. Recommendation: Source Sans 3 for every word, embedded; Fraunces only for the
+     word "Wombat" by the mark; Lato goes.
+  10. (Mine, Q3) Dates: PENDING OPERATOR. Recommendation: ISO (2026-11-29) in every label, table and on the certificate,
+     as every screen and mail; a sentence keeps the long date My progress's sentence prints ("29 November 2026").
+  11. (Mine, Q2) The audit trail: PENDING OPERATOR. Recommendation: a "By" column naming who made each move; keep or
+     drop the Create row as the design argues.
 
 ASK:
-  - Round 1, WIREFRAME, 2–3 variations of the portfolio's frame (its first page, one inner page and its last page)
-    and of the certificate (Active and Revoked), each with its reasoning. Stop for my pick.
-  - Round 2, FULL FIDELITY in the picked frame: every section in SCREENS 2, the states in SCREENS 3 and 4, and the
-    data-export summary. Include a table of every colour and type size used, with the token each colour came from.
-  - Mark everything NEW. Review each page for contrast in colour and in greyscale, and for reading order.
+  - Round 1: 2–3 STRUCTURES as wireframes, each with its reasoning: the portfolio's first page, one inner page, its last
+    page, and the certificate Active, Superseded and Revoked, each sheet at 794 × 1123. With them, a Spec board
+    (FIRST, which files you opened and which you could not; then each structure's frame in reading order, what each
+    part holds, NEW marked, PROPOSED and DATA listed, the step Expects that change). Stop and wait for my pick.
+  - After the pick: every section and state in SCREENS 3–6 at full fidelity in the chosen frame, and a Spec board: a
+    table of every colour and type size used, with the app.css token each colour came from; every heading and fixed
+    sentence by document; every PROPOSED rule and DATA field.
+  - Mark everything NEW to Wombat. Review each page for contrast, in colour and in greyscale, and for reading order.
   - Ask me before assuming anything the steps leave open.
 
-ATTACHED: pdf/portfolio-molefe-p1.png, pdf/portfolio-molefe-p2.png, pdf/portfolio-molefe-p6.png,
-  pdf/portfolio-molefe-p10.png, pdf/portfolio-molefe-p11.png, pdf/star-certificate-molefe-paed001-active-p1.png,
-  pdf/star-certificate-dlamini-paed002-revoked-p1.png, pdf/star-certificate-molefe-paed010-superseded-p1.png,
-  pdf/data-export-dlamini-portfolio-summary-p1.png, states/verify-export--verified.png.
-  These show today's documents, defects included; they are not the target.
+CONSTRAINTS:
+WOMBAT CONSTRAINTS FOR PDF (this flow's own; design/BRIEF.md § 5.1 governs the screens, and only its Content and
+  Accessibility lines carry over)
+Built by: QuestPDF 2026.2.4 (Community licence) in C#. A fluent layout of pages, each with a header, content and a
+  footer; the header and footer can differ on the first page. Inside: columns, rows, tables (a header row repeats on
+  each page; a row can be kept whole), text spans, borders, padding, backgrounds, lines, images (an embedded SVG or
+  PNG, never fetched) and internal links (a contents list can link its sections). No HTML or CSS: a design comes back
+  as pictures and a spec that Claude Code rebuilds as QuestPDF code. Every render goes through one gate (T200).
+Page: A4 portrait. Margins today: 40 × 35 pt (portfolio), 50 × 45 pt (certificate). Nothing essential in the outer
+  10 mm (28 pt).
+Determinism: the same data gives the same bytes (T078). No "printed at" time, no random id, no generation count;
+  metadata dates fixed. A value that changes per download (who downloaded it, when) cannot be printed.
+Verification: /portfolio/verify takes the file's SHA-256 and answers with ids, never names. A PDF cannot print its own
+  hash.
+Colours: literal values from app.css :root, each named by its token: --primary-color #2C3E50, --secondary-color
+  #2D6CDF, --text-color #333333, --muted-text #686F77, --link-color #0B5CAB, --border-color #DEE2E6 (hairlines only),
+  --background-color #F8F9FA, --surface-color #FFFFFF, --header-bg #F1F3F5, --success-color #1A7340 / --success-bg
+  #E8F5E9, --warning-color #9A5400 / --warning-bg #FFF8E1, --danger-color #B8322A / --danger-bg #FFF5F5, --info-bg
+  #F3F8FF, the dark chrome's gradient #052767 to #3A0647. A new colour is a NEW token with its value. Every text colour
+  4.5:1 on its background; legible printed in greyscale; colour never the only signal.
+Type: Source Sans 3 (body) and Fraunces (the word "Wombat" only), both OFL, as the design system ships them; embedded
+  in the PDF if Q5 says so (else Lato, QuestPDF's default). No remote resources.
+Content: people by name, never by user id; states, levels, outcomes and instruments by their labels; dates on the
+  South African calendar, one format (Q3); times with their zone; an ended record as it ended; no MSF respondent named.
+  Sentence case.
+Accessibility: a reading order that follows the visual order; real text, never text as images; a document title that
+  names the trainee and the document; the language declared; headings; tables with header rows. QuestPDF 2026.2.4 can
+  tag a PDF (PDF/UA-1), but that writes a random document id per render, which breaks determinism (observed): Q4
+  decides; draw nothing that depends on tags.
+
+ATTACHED (as project files under project/ref/baseline/): pdf/portfolio-molefe-p1.png, pdf/portfolio-molefe-p2.png,
+  pdf/portfolio-molefe-p6.png, pdf/portfolio-molefe-p10.png, pdf/portfolio-molefe-p11.png,
+  pdf/star-certificate-molefe-paed001-active-p1.png, pdf/star-certificate-molefe-paed010-superseded-p1.png,
+  pdf/star-certificate-dlamini-paed002-revoked-p1.png, pdf/data-export-dlamini-portfolio-summary-p1.png,
+  pdf/portfolio-duplessis-withdrawn-p1.png, act-5/5.9-1-molefe-exported.png, act-5/5.13-1-verifier-genuine-verified.png
+  (12 key); and the rest of each document's pages (pdf/portfolio-molefe-p3 to -p5, -p7 to -p9;
+  pdf/data-export-dlamini-portfolio-summary-p2 to -p8; pdf/portfolio-duplessis-withdrawn-p2 to -p5;
+  pdf/star-certificate-molefe-paed010-active-p1.png), two whole PDFs (pdf/portfolio-molefe-own.pdf,
+  pdf/star-certificate-dlamini-paed002-revoked.pdf), and the pages around them: act-4/4.37-1-sithole-filter-revoked.png,
+  act-4/4.42-1-dlamini-authorisations-after-revocation.png, act-5/5.14-1-verifier-tampered-no-match.png,
+  act-5/5.22-8-molefe-authorisations-former-trainee.png, act-5/5.23-2-graduate-file-verified.png,
+  act-A/A.1.5-1-dlamini-completed-download.png, states/my-authorisations--expired.png. The PDFs were rendered from the
+  current code on 2026-11-30 from the T403 replay's database (D = 2026-11-29); the screens are from the T403 replay.
 ```
 
-## The inventory
+---
 
-The three documents as built on 2026-09-27, checked against the code. Each is A4 portrait.
+## 2. The journey
 
-| Document | Built by | Asked for from | Who may ask | File name | Recorded for `/portfolio/verify` | Baseline |
+### The inventory
+
+The three documents as built at `edb81722`, checked against the code and the re-rendered baseline. Each is A4 portrait.
+
+| Document | Built by | Asked for from | Who may ask | File name | Recorded for `/portfolio/verify` | Baseline (`pdf/`) |
 |---|---|---|---|---|---|---|
-| **Portfolio** | `PortfolioPdfService.GenerateAsync` (`:65`); `ComposeDocument` (`:84`) | Export PDF on `/portfolio/export` (her own) and `/portfolio/export/{TraineeUserId}` (staff), sent to the browser by `wombatFileDownload` (`ExportPortfolio.razor:97`) | the trainee or former trainee, and staff who oversee her (`TraineeScopeResolver.MayReadAsync`) | `portfolio-<12 hex>.pdf` | Yes: `ExportPortfolio.cs:56` adds a `PortfolioExport` row with the hash, the ids, the filter and the file name | `pdf/portfolio-molefe-own.pdf` and `pdf/portfolio-molefe-staff.pdf` (the same SHA-256), with `pdf/portfolio-molefe-p1.png` to `-p11.png` |
-| **STAR certificate** | `EntrustmentCertificatePdfService.GenerateAsync` | Download certificate on `/portfolio/authorisations` (the trainee) and Download on `/admin/entrustment-decisions` (staff) | the trainee, and staff whose scope holds her | `star-certificate-<EPA>-<decision id>-<8 hex>.pdf` | No (BRIEF § 7 B10) | Active: `pdf/star-certificate-molefe-paed001-active.pdf` (`star-certificate-PAED-001-1-30777bea.pdf`, the same file as Step 5.8's). Superseded: `pdf/star-certificate-molefe-paed010-superseded.pdf`. Revoked: `pdf/star-certificate-dlamini-paed002-revoked.pdf`. One page each |
-| **Data-export summary** | `AccessReportBuilder.BuildAsync`: the portfolio with no dates, for a principal holding only the subject's own id (`:163-184`) | Download on `/account/data-rights`, served by `GET /account/data-rights/download/{id:guid}` as `data-export-<UTC yyyyMMdd-HHmmss>.zip` (`:205`), beside `data-export.json` | the data subject, once her request is Completed | `portfolio-summary.pdf` inside the zip | **No.** Nothing records it, so the verify page calls it not Wombat's (observed) | `pdf/data-export-dlamini-portfolio-summary.pdf`, with `-p1.png` to `-p8.png` |
+| **Portfolio** | `PortfolioPdfService.GenerateAsync` (`R/PortfolioPdfService.cs:65`); `ComposeDocument` (`:84`) | Export PDF on `/portfolio/export` (her own, a graduate's too, T311) and `/portfolio/export/{TraineeUserId}` (staff: the profile's and the review's "Export Lerato Molefe's portfolio", flow 13) | the trainee or former trainee, and staff who oversee her (`TraineeScopeResolver.MayReadAsync`; the command's `MayExport`) | `portfolio-<12 hex>.pdf` (`:74`) | **Yes.** `A/Features/Reporting/ExportPortfolio.cs:58` adds a `PortfolioExport` row (hash, trainee, exporter, filter, file name) per export | `portfolio-molefe-own.pdf` and `portfolio-molefe-staff.pdf` (one SHA-256, `cf3faf0c…`), pages `portfolio-molefe-p1.png` to `-p11.png`; `portfolio-duplessis-withdrawn.pdf` with `-p1.png` to `-p5.png` (NEW) |
+| **STAR certificate** | `EntrustmentCertificatePdfService.GenerateAsync` (`R/EntrustmentCertificatePdfService.cs:37`) | Download on `/admin/entrustment-decisions` (staff, named "Download the certificate of Lerato Molefe's PAED-010 decision, issued `D`"); "Download certificate for PAED-001" on `/portfolio/authorisations`, in force and no longer in force (4.42), a graduate's too (5.22) | the trainee or former trainee, and staff whose scope holds her | `star-certificate-<EPA>-<decision id>-<8 hex>.pdf` (`:60`) | **No** (BRIEF § 7 B10) | `star-certificate-molefe-paed001-active.pdf` (`star-certificate-PAED-001-1-01a483e2.pdf`, the same file 5.22's Actual records), `-molefe-paed010-superseded.pdf`, `-molefe-paed010-active.pdf` (NEW, decision #18), `-dlamini-paed002-revoked.pdf`; one page each, `-p1.png` |
+| **Data-export summary** | `AccessReportBuilder.BuildAsync` (`I/DataRights/AccessReportBuilder.cs:38`): the portfolio with no dates, for a principal holding only the subject's id (`:163–184`) | Download on `/account/data-rights`, served by `GET /account/data-rights/download/{id:guid}` (`src/Wombat.Web/Program.cs:900`) as `data-export-<UTC yyyyMMdd-HHmmss>.zip` (`:206`), beside `data-export.json` | the data subject (or a global Administrator), once her Export request is Completed | `portfolio-summary.pdf` inside the zip | **No.** Nothing records it (the builder adds no row), so verify calls it not Wombat's | `data-export-dlamini-portfolio-summary.pdf`, `-p1.png` to `-p8.png` |
 
-**How they were captured.**
-- **The database.** `scenario-post-actA` was restored into `wombat_scenario_pdf` and served on port 5181 by the
-  published app (`.scenario-app/bin`, 2026-09-26 21:57).
-- **Dr Molefe's portfolio,** 2023-01-15 to 2026-09-26. She exported it herself, as a former trainee. Prof Mbatha
-  exported it again by its address, and the two SHA-256s are equal (`52fcd7b1…`).
-  - This is the end of the appendix, after Act 6, so it shows T312's drift (a KGK-001 card on her record). It is not
-    the file Act 5 produced, which was `portfolio-68a170344cf3.pdf`, captured as `act-5/5.11-1-portfolio-summary-stars.png`.
-- **The certificates** came from Prof Mbatha's `/admin/entrustment-decisions`. My authorisations refuses a graduate
-  (T311).
-- **The data export** was Dr Dlamini's Completed request from Step A.1.3. It was fetched with her session through
-  Playwright's request context, because the browser's download manager answers 204 in the page (as at Step A.1.5).
-- **The page images** were rendered with PyMuPDF at 110 dpi.
+**How the baseline was made** (2026-11-30, T405 steps 1–2):
+- **The database:** `wombat_scenario_t403`, the T403 replay after Act A (D = 2026-11-29), read in place. The three
+  services only read; `ExportPortfolio`, which writes the `PortfolioExport` row, was not called, so no copy of the
+  database was needed and none of its rows changed.
+- **The renderer:** a throwaway xUnit test in `tests/Wombat.Infrastructure.Tests` (kept in the session's scratchpad,
+  never committed), built by `dotnet test` itself, which constructed `ApplicationDbContext` on the replay database and
+  called `PortfolioPdfService.GenerateAsync`, `EntrustmentCertificatePdfService.GenerateAsync` and
+  `AccessReportBuilder.BuildAsync`, with a `TimeProvider` pinned to 2026-11-29 08:00 UTC (10:00 SAST).
+- **Dr Molefe's portfolio,** 2023-01-15 to 2026-11-29, rendered twice: for her own principal (her id only, as a former
+  trainee) and for Prof Mbatha's (InstitutionalAdmin at KGK). The two SHA-256s are equal (`cf3faf0c…`), as 5.9–5.12
+  require. It is **not** the replay's own file: 5.9–5.12 recorded `portfolio-38b005f270ff.pdf` and 5.23
+  `portfolio-b4e542f13e60.pdf`, and none of her activities changed after 5.23 (their `UpdatedOn`, read by SQL). Why
+  today's render differs is not traced (inferred: a later step changed something the PDF prints, or the two reviews'
+  tied order, § 5).
+- **Dr du Plessis's portfolio** (NEW), 2025-01-15 to 2026-11-27, for Prof Mbatha: the withdrawn state, captured for the
+  first time.
+- **The certificates** by decision id: #1 (PAED-001, Active), #2 (PAED-010 at 4, Superseded), #18 (PAED-010 at 5,
+  Active; NEW), #5 (Dr Dlamini's PAED-002, Revoked). #1 is byte for byte the file 5.22's Actual downloaded
+  (`star-certificate-PAED-001-1-01a483e2.pdf`).
+- **The data export:** `BuildAsync` for Dr Dlamini; the zip held `data-export.json` and `portfolio-summary.pdf`, which
+  was kept.
+- **The page images:** PyMuPDF 1.27.2 at 110 dpi. Every page image was opened; each holds scenario names only, and no
+  page's text holds a GUID. The old set's names are kept (`portfolio-molefe-p<N>.png`), so earlier citations still
+  land on the same page of the same document.
+- **Tagging (a spike in the same run):** a one-page document with semantic headings and `Language = "en-ZA"` rendered
+  twice: without `PDFUA_Conformance` it was byte-identical and carried `/Lang`, but no structure tree; with
+  `PDFUA_Conformance.PDFUA_1` it carried a structure tree and `/MarkInfo`, and the two renders differed (a random
+  `xmpMM:DocumentID` and trailer `/ID`). QuestPDF's own documentation of the setting: "this setting makes the document
+  non-reproducable". Q4.
 
-**The portfolio, as printed** (`PortfolioPdfService.cs:84-136`):
+**What every document shares:** no font set, so QuestPDF's bundled Lato (`EntrustmentCertificateTextLayerTests.
+EveryGlyph_IsDrawnFromTheEmbeddedLato`); QuestPDF's `Colors.*` Material palette; fixed metadata (`R/PortfolioPdfService.cs:36–45`,
+`R/EntrustmentCertificatePdfService.cs:19–28`): Title "Portfolio Export" or "Statement of Awarded Responsibility",
+Author "Wombat", dates 2000-01-01; no `Language` (observed with PyMuPDF: no `/Lang`, no structure tree).
+
+**The portfolio, as printed** (`R/PortfolioPdfService.cs:84–136`; observed, `pdf/portfolio-molefe-p*.png`):
 
 | Part | Component | What it prints |
 |---|---|---|
-| Page header, every page | `CoverPageComponent` | Institution; "Portfolio Export"; the trainee; the curriculum; speciality — sub-speciality; "Period: from to" (left out of the data-export summary); a rule |
-| Summary | `SummaryPageComponent` | Total activities; activities by type ("n total, n complete", the complete count in green); committee reviews; MSF reports and learner-feedback reports |
-| STARs | `EntrustmentSummaryComponent` | "n active entrustment decisions on record." A table of EPA, title, authorised level, issued and expires. Active STARs only (`PortfolioPdfService.cs:322`) |
-| Progress per EPA | `EpaProgressSectionComponent` | A paragraph on how the counts read, then per EPA its target, each period ("0 of 3, 3 short", "no target (the programme ended part-way through)") and its rated observations |
-| Committee Decisions | `CommitteeSectionComponent` | For each Ratified or Final review (`:293`): the period, scheduled day, panel, type, status, decision, rationale, conditions, who was present, and the ratified day |
-| Activities | `ActivitiesSectionComponent` | By type: each activity's id, state, encounter date, and every schema field by its label, section by section |
-| Multi-Source Feedback | `MsfSectionComponent` | Per released campaign: responses, the EPAs it evidences, the coordinator's narrative, and each respondent group's averages and comments. Groups below the threshold are withheld, with one line saying so |
-| Appendix — Audit Trail | `AuditAppendixComponent` | Each activity transition: type, id, from, to, action and date (unlabelled UTC). There is no actor column |
-| Footer, every page | `IntegrityFooterComponent` | "Page n of m  \|  Generated by Wombat", 7 pt, #9E9E9E |
+| Page header, every page | `R/CoverPageComponent.cs` | A 60 pt gap (`:13`); the institution (18 pt); "Portfolio Export" (22 pt, blue); the trainee; the curriculum's name (no version); "Paediatrics — Paediatrics"; "Period: 2023-01-15 to 2026-11-29" (left out with no dates); a 40 pt gap and a rule (`:71`). The body starts about 38% down every page |
+| Summary | `R/SummaryPageComponent.cs` | Total activities; activities by type ("2 total, 2 complete", the complete count green when above 0, `:42`); committee reviews; MSF and learner-feedback report counts |
+| STARs | `R/EntrustmentSummaryComponent.cs` | "15 active entrustment decisions on record." (`:23`); EPA, title, authorised level, issued, expires ("—"). Active only (`R/PortfolioPdfService.cs:322`); the header row repeats over a page break (observed p2) |
+| Progress per EPA | `R/EpaProgressSectionComponent.cs` | A paragraph ("The trainee completed the programme on 29 November 2026. Targets as on 29 November 2026 (training year 4). …"; "was ended without being completed, on 27 November 2026" for Dr du Plessis); per EPA its target, each period ("0 of 3, 3 short", "3 of 3 so far, met; 2 at the minimum level when observed"), and its rated observations; "(no longer in use)" after a paused EPA (`:70–74`). A row splits over a page, its code on the page before (observed p3→p4 PAED-007, p4→p5 PAED-012) |
+| Committee Decisions | `R/CommitteeSectionComponent.cs` | Per Ratified or Final review (`R/PortfolioPdfService.cs:293`): Review Period, Scheduled, Panel, Type, Status, Decision, Rationale, Conditions, Present (by name), Ratified. Ordered by the scheduled day alone (`:294`): both of Dr Molefe's are 2026-11-29, and the annual review prints first |
+| Activities | `R/ActivitiesSectionComponent.cs` | By type, with a count: each activity's `#id`, "State: Completed", "Encounter date: …", and every schema field by its label, section by section (people, EPAs and campaigns named, T199). A card splits over a page (observed p6→p7) |
+| Multi-Source Feedback | `R/MsfSectionComponent.cs` | "This section contains aggregate reports only. …"; per released campaign: "Default MSF (Campaign #1)" (`:61`), its kind, total responses, "Evidence for: PAED-010, PAED-012", the coordinator's narrative, each shown group's averages ("Rates the trainee's overall professional performance. Avg 4.0 (3 ratings)") and comments, and the withheld-groups line |
+| Appendix — Audit Trail | `R/AuditAppendixComponent.cs` | Type, ID, From, To, Action, Date (`:35–45`): every recorded move, "Draft → Draft, Create" first for each activity, the time as stored UTC with no zone (`:63`). No actor, though each entry carries one (`R/PortfolioPdfService.cs:375`) |
+| Footer, every page | `R/IntegrityFooterComponent.cs` | "Page n of m  \|  Generated by Wombat" (`:18`), 7 pt, `Colors.Grey.Medium` #9E9E9E (`:13`) |
 
-**The certificate, as printed** (`EntrustmentCertificatePdfService.cs:35-210`):
-- **Header:** the institution, "Statement of Awarded Responsibility", "Entrustment Decision" and a rule.
-- **The statement:** "This certifies that <name> is authorised to perform the following EPA". It reads the same for
+**The certificate, as printed** (`R/EntrustmentCertificatePdfService.cs:65–214`; observed, the four `-p1.png`):
+- **Header:** the institution (`:69`, from the trainee's first profile, `:248–256`, T310), "Statement of Awarded
+  Responsibility" (22 pt blue), "Entrustment Decision", a rule.
+- **The statement:** "This certifies that Anele Dlamini / is authorised to perform the following EPA" (`:87–94`), for
   every status.
-- **A bordered box:** the EPA code and title, "Authorised level: <label>" and the level's description.
-- **Three columns:** Issued on, Expires on ("No expiry"), and Status. The status is its enum name, coloured green, red,
-  orange or grey.
-- **The body:** the rationale; the evidence summary (each linked activity, its state, EPA, rating, encounter date and
-  "updated … UTC"); Issued by (panel, "Committee review: #n", chair); a rule over "Chair signature on file".
-- **Revoked only:** a red box reading "REVOKED", the day, the revoker's user id and the reason.
-- **Footer:** "Decision #n". It has no page count and no verification line.
+- **A bordered box:** "PAED-002  Managing common paediatric presentations", "Authorised level: 3b" and the level's
+  description in italics.
+- **Three columns:** Issued on "29 November 2026", Expires on ("No expiry" or "19 December 2026"), Status: the enum word
+  (`:134`) in green, red, orange or grey (`:136–139`).
+- **The body:** Rationale; Evidence summary: each snapshot line, "Mini-CEX (Paediatrics) #1 — State: Completed; EPA
+  PAED-001; Mini-CEX; rated 4; encounter 2026-11-19; updated 2026-11-29 03:54 UTC." (the text is written when the review
+  is started, `A/Features/CommitteeDecisions/StartCommitteeReview.cs:341`); Issued by: "Panel: Paed Annual Review Panel",
+  "Committee review: #2", "Chair: Thandi Zulu"; a rule over "Chair signature on file".
+- **Revoked only:** a red box, "REVOKED", "Revoked on 2026-11-29 by Refilwe Mokoena" (`:192`, T366), "Reason: …".
+- **Superseded:** nothing says it was replaced, or by what.
+- **Footer:** "Decision #5" (`:202–214`): no page count, no verification line.
 
-## The journey
+### The journey
 
-One line per step, in play order. The full steps are in the last section.
+One line per step, in play order. The full steps are in § 8.
 
 | Step | Document | Who does what | What the document must let its reader see |
 |---|---|---|---|
-| 4.35 | Certificate (PAED-010, Active with an expiry) | Prof Mbatha downloads it from the register | The institution, the trainee, the EPA, the level, issued and expires, the rationale, the evidence, and who issued it |
+| 4.35 | Certificate (PAED-010 at 4, Active, expiring `D+20`) | Prof Mbatha downloads it from the register | The institution, the trainee, the EPA, the level, issued and expires, the rationale, the evidence, who issued it |
 | 4.37 | Certificate (PAED-002, Revoked) | Dr Sithole downloads the revoked one | That it is no longer in force: when, by whom (by name) and why |
-| 4.39 | Certificate (PAED-001, Active) | Dr Molefe downloads her own | The same as 4.35, with no expiry |
-| 5.8 | Certificate | Dr Molefe keeps one before she graduates | A file she can hand on. Its name is `star-certificate-PAED-001-<id>-<8 hex>.pdf` |
-| 5.9, 5.10, 5.12 | Portfolio | Dr Molefe, Prof Mbatha and Mr Smit export the same period | The same file byte for byte, whoever exports it |
-| 5.11 | Portfolio | Prof Mbatha reads it through | The header and footer on every page (today's expectation, Q1); the sections in order |
-| 5.13 | Portfolio | A verifier checks its SHA-256 signed out | How to check it, from the document itself (Q2) |
-| 5.23 | Portfolio | Dr Molefe exports as a graduate | That she completed the programme on 26 September 2026 |
-| A.1.5 | Data-export summary | Dr Dlamini downloads her data export | Her whole record, and what the document is (Q6) |
+| 4.39 | Certificate (PAED-001, Active) | Dr Molefe downloads her own | As 4.35, with no expiry |
+| 4.42 | Certificate (PAED-002, Revoked) | Dr Dlamini reads "No longer in force" and its Download | The same revoked certificate, from the trainee's side |
+| 5.8 | Certificate | Dr Molefe keeps one before she graduates | A file she can hand on: `star-certificate-PAED-001-<id>-<8 hex>.pdf` |
+| 5.9, 5.10, 5.12 | Portfolio | Dr Molefe, Prof Mbatha and Mr Smit export the same dates | The same file byte for byte, whoever exports it |
+| 5.11 | Portfolio | Prof Mbatha reads it through | Today: the same header and footer on every page (Q1 of § 1 changes it); the sections in order |
+| 5.13, 5.14 | Portfolio | A verifier checks the genuine file, its upper-case hash and a tampered copy | How to check the file, from the document itself (Q7) |
+| 5.22 | Certificate | Dr Molefe, a graduate, downloads PAED-001 again | The same file as 5.8's |
+| 5.23 | Portfolio | Dr Molefe exports as a graduate | That she completed the programme on `D`; a new file that verifies |
+| A.1.5 | Data-export summary | Dr Dlamini downloads her data export | Her whole record, and what the document is (Q8) |
 
-## States to design
+## 3. States to design
 
-22 page images and 6 PDFs in `design/baseline/pdf/`, from the documents in § The inventory.
+28 page images and 8 PDFs in `design/baseline/pdf/` (§ 2).
 
 | Capture | What it shows |
 |---|---|
-| `pdf/portfolio-molefe-p1.png` | The header block, the Summary, and the STAR table's start |
-| `pdf/portfolio-molefe-p2.png` | The STAR table's end; Progress per EPA's paragraph; the KGK-001 card that T312 removes |
-| `pdf/portfolio-molefe-p3.png` to `-p5.png` | Progress per EPA, one card per EPA, eight periods each |
-| `pdf/portfolio-molefe-p6.png` | Committee Decisions, with both reviews; the Activities section begins |
-| `pdf/portfolio-molefe-p7.png` to `-p9.png` | Activities by type, each field by its label |
-| `pdf/portfolio-molefe-p10.png` | An MSF activity, then the Multi-Source Feedback section, with its group averages, comments and the withheld-groups line |
-| `pdf/portfolio-molefe-p11.png` | Appendix — Audit Trail: a transitions table with unlabelled UTC times and no actor |
+| `pdf/portfolio-molefe-p1.png` | The repeated header block, the Summary (green "n complete"), the STAR table's start |
+| `pdf/portfolio-molefe-p2.png` | The STAR table's end (its header repeated); Progress per EPA's paragraph, "The trainee completed the programme on 29 November 2026"; PAED-001 and 002 (no KGK-001 card: T312) |
+| `pdf/portfolio-molefe-p3.png` to `-p5.png` | Progress per EPA, eight periods each; rows split over the page; the Committee Decisions section starts at p5's foot |
+| `pdf/portfolio-molefe-p6.png` | The annual review's decision and the pre-graduation review; Activities begins (a card split to p7) |
+| `pdf/portfolio-molefe-p7.png` to `-p9.png` | Activities by type, each field by its label; the two MSF activities (p9) |
+| `pdf/portfolio-molefe-p10.png` | The Multi-Source Feedback section (groups, comments, the withheld line); the audit trail begins |
+| `pdf/portfolio-molefe-p11.png` | The audit trail: unlabelled UTC, no actor, a Create row per activity |
+| `pdf/portfolio-duplessis-withdrawn-p1.png` to `-p5.png` | NEW. A withdrawn programme: "ended without being completed, on 27 November 2026", training year 2, no STAR section, a review with Conditions, a Requested activity with empty sections |
 | `pdf/star-certificate-molefe-paed001-active-p1.png` | Active, level 5, no expiry |
-| `pdf/star-certificate-molefe-paed010-superseded-p1.png` | Superseded, in orange, with no line saying what replaced it; still "is authorised to perform" |
-| `pdf/star-certificate-dlamini-paed002-revoked-p1.png` | Revoked, with the red box and the revoker as a user id |
-| `pdf/data-export-dlamini-portfolio-summary-p1.png` to `-p8.png` | A running programme (training year 3): no period in the header, "Targets as on the trainee's progress page on 27 September 2026", counts "so far" |
-| `act-5/5.11-1-portfolio-summary-stars.png`, `act-5/5.11-2-portfolio-committee-decisions.png` | Act 5's own export, before Act 6's changes |
+| `pdf/star-certificate-molefe-paed010-active-p1.png` | NEW. Active, level 5, the decision that superseded #2 |
+| `pdf/star-certificate-molefe-paed010-superseded-p1.png` | Superseded in orange, "Expires on 19 December 2026", still "is authorised to perform", nothing naming #18 |
+| `pdf/star-certificate-dlamini-paed002-revoked-p1.png` | Revoked: the statement unchanged, the red box, "by Refilwe Mokoena", the reason; its evidence lines are about PAED-001 (the story's mis-staging) |
+| `pdf/data-export-dlamini-portfolio-summary-p1.png` to `-p8.png` | A running programme (training year 3): no period, "Targets as on the trainee's progress page on 29 November 2026", counts "so far; 2 more by 30 November 2026", KGK-001, one active STAR (the revoked PAED-002 absent) |
+| `act-5/5.11-1-portfolio-summary-stars.png`, `-2-portfolio-committee-decisions.png`, `-3-portfolio-pre-graduation.png` | A replay's own export at 5.11 (2026-11-05, the same code) |
 
-These states have no capture. Design them from the requirements:
-- **An expired certificate:** no STAR in the story reaches its expiry.
-- **A withdrawn trainee's portfolio** (Dr du Plessis, Step 5.27). The same document says "The trainee's programme was
-  ended without being completed, on …" (`EpaProgressSectionComponent.cs:94`).
+Where the documents are produced and checked (screens, T403 replay): `act-5/5.9-1-molefe-exported.png` (the result
+sentence), `act-5/5.13-1-verifier-genuine-verified.png`, `act-5/5.14-1-verifier-tampered-no-match.png`,
+`act-5/5.23-2-graduate-file-verified.png`, `act-4/4.37-1-sithole-filter-revoked.png`,
+`act-4/4.42-1-dlamini-authorisations-after-revocation.png` ("No longer in force", its Download),
+`act-5/5.22-8-molefe-authorisations-former-trainee.png`, `act-A/A.1.5-1-dlamini-completed-download.png`,
+`states/my-authorisations--expired.png` (an expired STAR's card, staged).
+
+Not captured, so design them from the requirements:
+- **An expired certificate:** no STAR in the story reaches its expiry (PAED-010's was superseded first).
+- **An Active certificate with an expiry:** PAED-010 at 4 was Active with "Expires on 19 December 2026" from 4.27 to 5.6;
+  the baseline holds it only as Superseded.
 - **A trainee with no programme,** and a period with no activities.
-- **The STARs no longer in force** in the portfolio (T319).
-- **A review under appeal** (T280).
+- **The STARs no longer in force** in the portfolio (T319); **a review under appeal** (T280); the MSF printed once.
+- **Volume:** 200 activities, 8 reviews, every MSF group withheld.
 
-## Attach
+## 4. Attach
 
-Every path is under `design/baseline/` and was checked to exist on 2026-09-27. The page images hold scenario names
-and ids only. No one-time link appears in any PDF.
+Paths are relative to `design/baseline/`. Every file was opened for this brief on 2026-11-30: the PDFs' pages hold
+scenario names only; the screens hold no password, token or one-time link (the verify answers show user ids by design,
+flow 13).
 
-**First, with the ask (the KEY SCREENSHOTS):**
-- `pdf/portfolio-molefe-p1.png`
-- `pdf/portfolio-molefe-p2.png`
-- `pdf/portfolio-molefe-p6.png`
-- `pdf/portfolio-molefe-p10.png`
-- `pdf/portfolio-molefe-p11.png`
-- `pdf/star-certificate-molefe-paed001-active-p1.png`
-- `pdf/star-certificate-dlamini-paed002-revoked-p1.png`
-- `pdf/star-certificate-molefe-paed010-superseded-p1.png`
-- `pdf/data-export-dlamini-portfolio-summary-p1.png`
-- `states/verify-export--verified.png`
+**Key screenshots (attach these first, with § 1):**
+1. `pdf/portfolio-molefe-p1.png`: the repeated header, the summary, the STAR table
+2. `pdf/portfolio-molefe-p2.png`: an inner page: the same header, the STAR table's end, Progress per EPA
+3. `pdf/portfolio-molefe-p6.png`: committee decisions and the first activity
+4. `pdf/portfolio-molefe-p10.png`: the MSF section and the audit trail's start
+5. `pdf/portfolio-molefe-p11.png`: the last page: the audit trail
+6. `pdf/star-certificate-molefe-paed001-active-p1.png`: an Active certificate
+7. `pdf/star-certificate-molefe-paed010-superseded-p1.png`: a Superseded one that still certifies
+8. `pdf/star-certificate-dlamini-paed002-revoked-p1.png`: a Revoked one
+9. `pdf/data-export-dlamini-portfolio-summary-p1.png`: the data-export summary's first page
+10. `pdf/portfolio-duplessis-withdrawn-p1.png`: a withdrawn programme's first page
+11. `act-5/5.9-1-molefe-exported.png`: the export's result, which promises verification
+12. `act-5/5.13-1-verifier-genuine-verified.png`: what Verify answers
 
-**Then, as the chat asks:**
-- The rest of the portfolio: `pdf/portfolio-molefe-p3.png`, `pdf/portfolio-molefe-p4.png`,
-  `pdf/portfolio-molefe-p5.png`, `pdf/portfolio-molefe-p7.png`, `pdf/portfolio-molefe-p8.png`,
-  `pdf/portfolio-molefe-p9.png`.
+**As the chat asks:**
+- The rest of the portfolio: `pdf/portfolio-molefe-p3.png`, `pdf/portfolio-molefe-p4.png`, `pdf/portfolio-molefe-p5.png`,
+  `pdf/portfolio-molefe-p7.png`, `pdf/portfolio-molefe-p8.png`, `pdf/portfolio-molefe-p9.png`.
 - The rest of the data-export summary: `pdf/data-export-dlamini-portfolio-summary-p2.png`,
   `pdf/data-export-dlamini-portfolio-summary-p3.png`, `pdf/data-export-dlamini-portfolio-summary-p4.png`,
   `pdf/data-export-dlamini-portfolio-summary-p5.png`, `pdf/data-export-dlamini-portfolio-summary-p6.png`,
   `pdf/data-export-dlamini-portfolio-summary-p7.png`, `pdf/data-export-dlamini-portfolio-summary-p8.png`.
-- The whole PDFs, if it can read them: `pdf/portfolio-molefe-own.pdf`,
-  `pdf/star-certificate-dlamini-paed002-revoked.pdf`.
-- Act 5's export, before the catalogue changed: `act-5/5.11-1-portfolio-summary-stars.png`,
-  `act-5/5.11-2-portfolio-committee-decisions.png`.
-- The pages around the documents (F13 designs them): `states/export-portfolio--own.png`,
-  `states/export-portfolio--staff.png`, `states/verify-export--blank.png`, `states/verify-export--no-match.png`,
-  `states/my-authorisations--fifteen.png`, `states/entrustment-decisions--revoked.png`,
-  `act-A/A.1.5-1-dlamini-completed-download.png`.
+- The rest of the withdrawn portfolio: `pdf/portfolio-duplessis-withdrawn-p2.png`, `pdf/portfolio-duplessis-withdrawn-p3.png`,
+  `pdf/portfolio-duplessis-withdrawn-p4.png`, `pdf/portfolio-duplessis-withdrawn-p5.png`.
+- The superseding certificate: `pdf/star-certificate-molefe-paed010-active-p1.png`.
+- The whole PDFs, if it can read them: `pdf/portfolio-molefe-own.pdf`, `pdf/star-certificate-dlamini-paed002-revoked.pdf`.
+- The pages around the documents (flows 09, 13, 14 designed them): `act-4/4.37-1-sithole-filter-revoked.png`,
+  `act-4/4.42-1-dlamini-authorisations-after-revocation.png`, `act-5/5.14-1-verifier-tampered-no-match.png`,
+  `act-5/5.22-8-molefe-authorisations-former-trainee.png`, `act-5/5.23-2-graduate-file-verified.png`,
+  `act-A/A.1.5-1-dlamini-completed-download.png`, `states/my-authorisations--expired.png`.
 
-## Known problems this design must solve
+That is 12 key files and 29 more: 41.
 
-| Task | Priority | What it means for the design | Evidence |
-|---|---|---|---|
-| T310 | P3 | The certificate heads with the institution of whichever profile the database returns first (`EntrustmentCertificatePdfService.cs:241`), not the issuing panel's | code read |
-| T324 | P3 | The revoked certificate prints the revoker's user id (F-4.37a; `EntrustmentCertificatePdfService.cs:189`) | `pdf/star-certificate-dlamini-paed002-revoked-p1.png` |
-| T312 | P2 | A graduate's PDF changes with the catalogue after she left: a KGK-001 card with "0 of 1, 1 short" per year | `pdf/portfolio-molefe-p2.png` |
-| T313 | P2 | Verify misses an upper-case hash and picks one of several identical exports by chance. The design's footer must not promise more than verify does | `states/verify-export--verified.png` |
-| T287 | P3 | Verify's placeholder says "Enter the hash from the PDF footer"; the footer prints no hash | `states/verify-export--blank.png` |
-| T325 | P3 | Times in UTC or unlabelled: the certificate's evidence ("updated 2026-09-26 10:16 UTC"), the audit trail ("2026-09-26 10:28"), and the zip's name (`data-export-20260927-034602.zip`, downloaded at 05:46 SAST) | `pdf/star-certificate-dlamini-paed002-revoked-p1.png`, `pdf/portfolio-molefe-p11.png` |
-| T319 | P2 | Revoked and expired STARs appear nowhere on the trainee's side; the portfolio lists active STARs only (`PortfolioPdfService.cs:322`) | `pdf/portfolio-molefe-p1.png` |
-| T280 | P3 | A review under appeal drops out of the portfolio: only Ratified or Final reviews print (`PortfolioPdfService.cs:293`) | code read |
-| T270 | P3 | "Rates the trainee's overall professional performance.: Avg 4.0", a stray colon after the prompt's full stop | `pdf/portfolio-molefe-p10.png` |
-| Not filed | — | **The data-export summary does not verify.** `AccessReportBuilder` records no `PortfolioExport` row, so `/portfolio/verify` answers "No matching export found. This hash does not correspond to any PDF generated by this system." for a PDF whose footer says "Generated by Wombat" (observed on 2026-09-27 against the captured file) | `pdf/data-export-dlamini-portfolio-summary-p1.png` |
-| Not filed | — | **A failed summary is dropped silently.** `AccessReportBuilder.cs:180` catches every exception, and the zip then holds only the JSON | code read |
-| Not filed | — | **The header block repeats on every page** and takes about 37% of each page's printable height (the body starts about 323 pt down an 842 pt page) | every `pdf/portfolio-molefe-p*.png` |
-| Not filed | — | **A certificate no longer in force still certifies.** "This certifies that … is authorised to perform" prints for Superseded and Revoked alike; Superseded has no line saying what replaced it | `pdf/star-certificate-molefe-paed010-superseded-p1.png` |
-| Not filed | — | **Contrast.** The footer's #9E9E9E is 2.7:1, "Superseded" in #F57C00 is 2.7:1, and "n complete" in #388E3C is 4.1:1 at 9 pt, all on white (computed) | `pdf/portfolio-molefe-p1.png` |
-| Not filed | — | **The PDFs are untagged and declare no language,** and their title is "Portfolio Export" or "Statement of Awarded Responsibility", without the trainee (observed with PyMuPDF) | the PDFs |
-| Not filed | — | **The institution's brand is loaded and never drawn** (`PortfolioPdfService.cs:159`, `:403`) | code read |
-| Not filed | — | **The MSF prints twice:** as Multi-Source Feedback activities, and as the aggregate section | `pdf/portfolio-molefe-p10.png` |
-| Not filed | — | **The audit trail names no actor,** and prints a "Draft → Draft, Create" row for every activity | `pdf/portfolio-molefe-p11.png` |
+**Do not attach:** `pdf/portfolio-molefe-staff.pdf` (byte for byte `pdf/portfolio-molefe-own.pdf`); the other three
+certificates' and the summary's PDFs (their pages are attached); the 5.11 captures (`act-5/5.11-*`, the same code as
+the re-rendered pages, from another replay's data).
 
-## Questions the design must answer
+## 5. Known problems this design must solve
 
-1. **The frame.** A real first page and a slim running header, or today's repeated block? Step 5.11 expects "every page
-   carries the same header and footer"; if the design changes it, the step's Expect changes with it (BRIEF § 9, item
-   7).
-2. **How a reader verifies.** A PDF cannot print its own SHA-256. The choices are to print the verify address with
-   "SHA-256 of this file", or to print a short export code that `/portfolio/verify` also accepts. The second is NEW,
-   and the verify page would change with T313 (F13).
-3. **Certificates.** Should a certificate be verifiable too? Its hash is recorded nowhere (BRIEF § 7 B10). If yes, the
-   footer and the verify page need it.
-4. **Whose document it is.** KGK's, the CPSA's or Wombat's? Does it carry the institution's logo, which the data model
-   holds and nothing draws?
-5. **The MSF.** Should the portfolio print it once, not twice?
-6. **The data-export summary.** Is it the portfolio relabelled, or a readable rendering of everything held (the JSON
-   beside it)? Should it be verifiable, and should it say which request it answers?
-7. **Type.** Keep Lato, or embed the product's faces? The body font is still open (BRIEF § 4.6), and the wordmark is
-   Fraunces (OFL).
+"Observed" is seen in a capture or the re-rendered baseline; "code" is read in the source and not rendered; "inferred"
+is neither. Code is cited at `edb81722`.
 
-## Notes
+| Task | What it means for the design | Evidence |
+|---|---|---|
+| **T310** (P3, queued) | Q1. **Still true (code):** the certificate's institution is the trainee's first `TraineeProfile`, unordered, unfiltered (`R/EntrustmentCertificatePdfService.cs:248–256`); the issuing panel's (`DecisionPanel.InstitutionId`, `src/Wombat.Domain/CommitteeDecisions/DecisionPanel.cs:16`) is loaded (`:224–225`) and unused. Right in the scenario only because each trainee has one profile. | code; `pdf/star-certificate-*-p1.png` read KGK |
+| **T324** (P3, queued; the PDF half) | Q2. **Fixed** for the certificate by T366 (`49e7cf5e`): "Revoked on 2026-11-29 by Refilwe Mokoena" (`:241–246`, `:280`). **Still true:** the audit trail names nobody (the actor is loaded, `R/PortfolioPdfService.cs:375`, and printed nowhere, `R/AuditAppendixComponent.cs:35–45`). | `pdf/star-certificate-dlamini-paed002-revoked-p1.png`; `pdf/portfolio-molefe-p11.png` |
+| **T325** (P3, queued; the PDF half) | Q3. **Fixed:** the revocation's day, South African and ISO (T366, `:284–287`). **Still true:** the evidence lines' "updated 2026-11-29 04:06 UTC" (stored text, written at `A/Features/CommitteeDecisions/StartCommitteeReview.cs:341`); the audit trail's unlabelled UTC "2026-11-29 05:17" for 07:17 SAST (`R/AuditAppendixComponent.cs:63`); the zip's name on the UTC clock (`I/DataRights/AccessReportBuilder.cs:206`). The certificate's dates are "29 November 2026" (`:122`, `:127`) where the rest prints ISO. | `pdf/star-certificate-*-p1.png`, `pdf/portfolio-molefe-p11.png` |
+| **T312** (done, `c9d6fe13`) | **Gone:** the KGK-001 card on Dr Molefe's record; an ended programme reads `EndedCurriculumJson`. Keep "(no longer in use)" (`R/EpaProgressSectionComponent.cs:70–74`). | `pdf/portfolio-molefe-p2.png` to `-p5.png` (no KGK-001) |
+| **T313**, **T287** (done on Verify, flow 13 `5cc10c66`) | **Gone:** verify refused an upper-case hash and picked one of several identical exports; its placeholder promised a hash in the footer. The field's help now reads "The file's SHA-256: 64 hexadecimal digits, computed on your computer from the PDF you were sent. …" (`W/Portfolio/VerifyExportWords.cs:19–20`). **Still true:** the PDF's footer says nothing of verification (`R/IntegrityFooterComponent.cs:18`). | `act-5/5.13-1…`, `pdf/portfolio-molefe-p1.png` |
+| **T319** (done for the pages and mail; T367, T387) | **Gone on the page:** My authorisations lists a revoked STAR under "No longer in force" with its certificate (4.42). **Still true in the PDF:** the portfolio lists Active STARs only (`R/PortfolioPdfService.cs:322`): Dr Dlamini's revoked PAED-002 is absent from her own summary, Dr Molefe's superseded PAED-010 from hers; and every certificate still "certifies" (`R/EntrustmentCertificatePdfService.cs:87–94`). | `pdf/data-export-dlamini-portfolio-summary-p1.png`, `pdf/star-certificate-*-superseded-p1.png` |
+| **T280** (P3, queued; the PDF half) | **Still true (code):** a review under appeal drops out: only Ratified or Final print (`R/PortfolioPdfService.cs:293`). | code |
+| **T270** (P3, queued; the PDF half done by T369) | **Gone:** "performance.: Avg" (`R/MsfSectionComponent.cs:155–165`, `Labelled`). | `pdf/portfolio-molefe-p10.png` |
+| **T311** (done, T379) | **Gone:** a graduate could not download her certificates or export. 5.22 downloads PAED-001 as a graduate; 5.23 exports. | `act-5/5.22-8…`, `act-5/5.23-2…` |
+| Not filed (still true; observed) | **The header block repeats on every page** and the body starts about 38% down each (`R/PortfolioPdfService.cs:94`; `R/CoverPageComponent.cs:13–71`). | every `pdf/portfolio-*-p*.png` |
+| Not filed (still true) | **The data-export summary does not verify,** though its footer says "Generated by Wombat": `AccessReportBuilder` records no `PortfolioExport` row, so verify answers "No matching export found." (observed 2026-09-27; the code is unchanged, `I/DataRights/AccessReportBuilder.cs:163–184`). Q8. | `pdf/data-export-dlamini-portfolio-summary-p1.png` |
+| Not filed (still true; code) | **A failed summary is dropped silently:** a bare `catch` (`I/DataRights/AccessReportBuilder.cs:181`) with no log; the zip then holds only the JSON, and the download says nothing (flow 14 left the PDF to this flow). | code |
+| Not filed (still true; observed) | **A certificate no longer in force still certifies,** and a Superseded one does not say what replaced it (decision #18 at 5). | `pdf/star-certificate-molefe-paed010-superseded-p1.png` |
+| Not filed (still true; observed) | **Contrast:** the footer's #9E9E9E is 2.7:1, "Superseded" in #F57C00 2.7:1, "n complete" in #388E3C 4.1:1, on white (computed). | `pdf/portfolio-molefe-p1.png`, `pdf/star-certificate-*-superseded-p1.png` |
+| Not filed (still true; observed) | **Untagged, no language, a title naming no one** (`R/PortfolioPdfService.cs:38`, `R/EntrustmentCertificatePdfService.cs:21`; PyMuPDF: no `/Lang`, no `StructTreeRoot`). Q4. | the PDFs |
+| Not filed (still true; code) | **The institution's brand is loaded and never drawn** (`R/PortfolioPdfService.cs:159–163`, `:403`; no component reads `PortfolioData.Brand`). Q6. | code |
+| Not filed (still true; observed) | **The MSF prints twice:** two Multi-Source Feedback activities (one per EPA) and the aggregate section, both "Default MSF (Campaign #1)". | `pdf/portfolio-molefe-p9.png`, `-p10.png` |
+| Not filed (still true; observed) | **The audit trail names no actor and opens each activity with "Draft → Draft, Create".** | `pdf/portfolio-molefe-p11.png` |
+| New (observed) | **Rows and cards split from their heading:** a Progress per EPA row continues on the next page with its EPA code left behind (PAED-007, p3→p4; PAED-012, p4→p5); an activity's card splits (p6→p7). | `pdf/portfolio-molefe-p3.png` to `-p7.png` |
+| New (code; inferred risk) | **An order with ties:** reviews are ordered by their scheduled day alone (`R/PortfolioPdfService.cs:294`); both of Dr Molefe's are 2026-11-29, so their order is the database's. Two exports of the same data could differ in bytes if a plan changes (inferred, not observed). Today's render of her export differs from both files the replay recorded, with no activity of hers changed since (observed; cause not traced). | `pdf/portfolio-molefe-p5.png`, `-p6.png` |
+| New (observed) | **"So far" on an ended programme:** Dr Molefe's and Dr du Plessis's current semester reads "0 of 3 so far" and "3 of 3 so far, met" though the programme has ended; the paragraph's rule ("A period that has not ended by 29 November 2026 shows its count so far") is the reader's only clue. | `pdf/portfolio-molefe-p2.png`, `pdf/portfolio-duplessis-withdrawn-p1.png` |
+| **Gone since the old brief** | The KGK-001 card (T312); the revoker's user id (T366); "performance.:" (T369); verify's upper case and placeholder (T313, T287 via flow 13); a graduate's certificates and export (T311). | — |
 
-- **A PDF is not a page.** BRIEF § 5.1's Blazor, CSP and component rules do not apply inside the document; only its
-  Content and Accessibility lines do. The pages that produce and check the PDFs (Export, My authorisations, Entrustment
-  decisions, Data rights, Verify) are designed in F13, F09 and F14.
-- **Why the PDFs carry no time.** Identical data must give identical bytes (T078), so three exports of one record
-  verify as one file (Steps 5.9, 5.10 and 5.12). A design that adds "Printed on …" breaks it; one that prints the
-  period, the programme dates and the decision dates does not.
-- **The certificate's statuses** are Active, Superseded, Revoked and Expired (`EntrustmentDecisionStatus`). Superseded
-  means a later decision on the same EPA replaced it: PAED-010's level 4 was replaced by level 5 at the pre-graduation
-  review.
+## 6. Questions for the operator
 
-## Acceptance
+Each with a recommendation. **Q5–Q8 are needed before round 1** (they change what every frame draws; the ask carries
+them as PENDING OPERATOR until answered); Q1–Q4 and Q9 before the build. The canvas answers the rest (§ 1's
+QUESTIONS 1, 2, 6, 7).
 
-After Claude Code builds the chosen design (BRIEF § 9), the flow is done when all of these hold:
-- **The tests pass.** Run `dotnet test` on the Infrastructure, Application, Architecture and Web test projects, never
-  with --no-build (CLAUDE.md § Testing). They include:
-  - `Reporting/PortfolioPdfServiceTests`, `EntrustmentCertificateTextLayerTests`, `PortfolioEpaProgressTests`,
-    `CommitteeSectionDecisionLineTests`, and the `ActivitiesSection*Tests`, which read the text layer;
-  - `ConcurrentPdfRenderingTests`, which checks determinism under concurrency;
-  - `PdfRenderingTests` (Architecture), which allows one render gate;
-  - `ExportPortfolioCommandHandlerTests`, `DownloadEntrustmentCertificateTests` and
-    `DownloadAccessReportQueryHandlerTests`;
-  - `Portfolio/VerifyExportPageTests`.
-- **A text test per document** checks that every person is named, that no user id or GUID prints, that the footer or
-  first page says how to verify, and that two renders of the same data give the same bytes.
-- **The documents replay.** Replay 4.35, 4.37 and 4.39; 5.8 to 5.13 and 5.23; and A.1.5, on a fresh database
-  (`tools/scenario-replay.ps1 create|publish|start wombat_scenario_f20`). Every Expect holds. Expect to rewrite 5.11
-  (the header on every page) and 4.37 (the revoker by name). If Q2 or Q6 changes verification, rewrite 5.13, 5.23 and
-  A.1.5 too.
-- **The baseline is re-captured.** Every page in `design/baseline/pdf/` is rendered again from the same moments, and
-  compared with the chosen artboards, in colour and in greyscale.
+1. **Q1. (T310; fold in?)** *Recommendation:* yes. The certificate names the institution of the panel that issued it
+   (`decision.IssuedByCommitteeReview.Panel.InstitutionId`), the `TraineeProfile` read goes, and the comment is
+   corrected; T310's test (two profiles, either insertion order) comes with it. Nothing changes on the drawing for KGK.
+2. **Q2. (T324's PDF half)** The certificate's revoker is already named (T366). *Recommendation:* close T324's PDF line,
+   and fold in the rest of "every person named": the audit trail gains a "By" column with each move's actor by name
+   (loaded today, never printed), the id only where no name is held. *Rejected:* leaving the actor out (the trail is the
+   record of who did what).
+3. **Q3. (T325's PDF half, and the date format)** *Recommendation:* fold in. Every time on the South African clock with
+   "SAST" (the audit trail; the evidence lines, whose stored text is re-worded where `StartCommitteeReview` writes it,
+   the scenario's rows regenerated by the replay, "nothing is live"); the zip's name on the South African clock. Dates
+   ISO (2026-11-29) in every label, table and on the certificate, as every screen and mail (flow 05; flow 19's Q5),
+   while a sentence keeps the long date My progress's sentence prints ("completed the programme on 29 November 2026",
+   `QuotaText.LongDate`, shared with the page). *Rejected:* "29 November 2026" on the certificate (one document, two
+   formats).
+4. **Q4. (Tagging and language)** QuestPDF 2026.2.4 writes a structure tree only under `PDFUA_Conformance.PDFUA_1`, and
+   that writes a random document id per render: the same data would no longer give the same bytes (observed, § 2), so
+   5.10 and 5.12 ("identical byte for byte") and verify's "Exported 3 times" would break. *Recommendation:* now, declare
+   the language (`Language = "en-ZA"`: reproducible, observed) and a title naming the trainee and the document, keep the
+   reading order and real text, and tag nothing; propose a task to try PDF/UA-1 with the document id set from the content
+   after rendering (untested). *Rejected:* PDF/UA-1 now (it breaks determinism, T078).
+5. **Q5. (Type)** *Recommendation:* embed the design system's faces, both under the SIL Open Font License 1.1
+   (`src/Wombat.Web/wwwroot/fonts/SourceSans3-OFL.txt`, `Fraunces-OFL.txt`), which permits embedding in documents and is
+   GPLv3-compatible to ship: Source Sans 3 for every word, Fraunces for the word "Wombat" only. Vendored as static TTF
+   instances with their OFL texts in Infrastructure, since the site's files are variable WOFF2 and whether QuestPDF
+   2026.2.4 reads those is not checked; `EveryGlyph_IsDrawnFromTheEmbeddedLato` becomes the new faces' test.
+   *Rejected:* keep Lato (a third face the product uses nowhere else).
+6. **Q6. (Whose document)** *Recommendation:* the institution issues it: "Kgosi Kgari Teaching Hospital" heads the
+   portfolio's first page and the certificate; the College is named as whose EPAs and scale these are ("EPAs and
+   entrustment scale of the College of Paediatricians of South Africa", DATA: read through the curriculum); the Wombat
+   mark (embedded, from `wwwroot/brand/wombat-mark.svg`) and the word "Wombat", small, in the footer as the system that
+   produced it and checks it. `InstitutionBrand` stays undrawn, as on every screen and mail (flow 19's Q1). *Rejected:*
+   the Wombat wordmark heading the document (it is the institution's record, not the software's).
+7. **Q7. (How a reader verifies)** *Recommendation:* every footer reads "Page n of m · Check this file at
+   ‹Wombat:BaseUrl›/portfolio/verify with its SHA-256" (DATA: the base URL reaches the PDF services), and the first page
+   says in a sentence what the check proves; no export code. *Rejected:* a short code printed in the PDF (one tied to the
+   export breaks same-bytes; one derived from the content cannot be printed inside it).
+8. **Q8. (What verifies)** *Recommendation:* the certificate and the data-export summary verify as the portfolio does
+   (PROPOSED, DATA: each download records its file's hash with its kind; verify answers "Certificate verified" or
+   "Data-export summary verified", with ids), and their footers say so. The summary is the portfolio, marked on its first
+   page "Part of Anele Dlamini's data export, Export request of ‹day›" (DATA: the request reaches the builder), and a
+   failed summary is logged, not swallowed. *Rejected:* printing "not registered for verification" on the summary (a
+   document Wombat produced that Wombat cannot vouch for).
+9. **Q9. (What the build folds in)** *Recommendation:* Q1 (T310), Q2, Q3 (T325's PDF half), T280's PDF half (a review
+   under appeal prints with its state), T319's portfolio half (the STARs no longer in force listed, each with its
+   status and day), Q4's language and title, Q5's fonts, Q7 and Q8 (with Verify's words, flow 13's page, PROPOSED), a
+   fixed order for every list (ties broken by id), rows kept with their heading. Leave PDF/UA-1 to its own task (Q4) and
+   the institution's logo out (Q6).
 
-## The runbook steps, verbatim
+## 7. Acceptance
 
-Paste this as the second message. It is each step's Role, Route, Do and Expect, copied from
-`execution/knowledge/scenario-paediatrics/`. `D` is the replay day and `J` the latest 15 January on or before it: on
-2026-09-26, `D` is 2026-09-26 and `J−3y` is 2023-01-15.
+A flow is done when BRIEF.md § 9's four checks hold. For this flow:
+
+- **The tests pass** (all six suites, never with `--no-build`). They include `Reporting/PortfolioPdfServiceTests`,
+  `EntrustmentCertificateTextLayerTests`, `PortfolioEpaProgressTests`, `CommitteeSectionDecisionLineTests`,
+  `MsfSectionPromptColonTests`, the `ActivitiesSection*Tests` (the text layer); `ConcurrentPdfRenderingTests`
+  (determinism under concurrency); `PdfRenderingTests` (Architecture: one render gate);
+  `ExportPortfolioCommandHandlerTests`, `DownloadEntrustmentCertificateTests`, `DownloadAccessReportQueryHandlerTests`;
+  `Portfolio/VerifyExportPageTests` (Web). **Added:** a text test per document and per certificate state that every
+  person is named and no GUID prints, that the footer or first page says how to verify, that a certificate no longer in
+  force does not say "authorised", and that two renders of the same data give the same bytes; T310's two-profile test;
+  the colours used equal app.css's tokens (a `ContrastTests`-style check of every pair); the fonts' glyph test.
+- **Replay the PDF steps** on a fresh database (`tools/scenario-replay.ps1 create|publish|start wombat_scenario_t405`):
+  § 8's 14. Every Expect holds. **Rewrite the steps that change:** 5.11 (the header and footer), 4.35, 4.37, 4.39, 5.8
+  (the certificate's words and dates), 5.13, 5.14, 5.23 and A.1.5 if Q7 or Q8 change verification, and A.1.5's zip name
+  (Q3). Search the runbook for the words that change ("Portfolio Export", "Generated by Wombat", "This certifies",
+  "Decision #", "Page n of m").
+- **Checks the design adds:** each document opened at 100% and in greyscale; PyMuPDF reads its `/Lang` and title; two
+  exports of the same dates are one file; every page's text holds no GUID.
+- **Re-capture `design/baseline/pdf/`** by § 2's method, keeping every name in § 3; compare them with the chosen boards,
+  in colour and in greyscale; `check_baseline_paths.py` at missing 0.
+
+## 8. The runbook steps, verbatim (sent with § 1, in the same message)
+
+These are pasted from `execution/knowledge/scenario-paediatrics/` (`act-4-annual-review.md`, `act-5-graduation.md`,
+`appendix-cross-cutting.md`; Role, Route, Do and Expect only), as the T403 replay left them (2026-11-29). `D` is the
+replay day and `J` the latest 15 January on or before it (README § How to play). Where a step quotes today's header,
+footer or certificate lines, that is today's document (§ 1, STEPS).
 
 ```text
-Step 4.35 — Prof Mbatha reads the issued STARs
+Step 4.35 — Prof Mbatha reads the issued STARs (act-4-annual-review.md:1036)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: / → /admin/entrustment-decisions
 Do: Open Entrustment decisions from the menu, under Reviews. Download Dr Molefe's PAED-010 certificate. Filter by
@@ -415,7 +614,7 @@ Expect:
   - **The filter** applies on Show (T366, F9) and leaves Molefe's three rows: the caption "… · 3 shown", a status line
     "3 shown" for a screen reader (S11), and Clear filters beside Show.
 
-Step 4.37 — Dr Sithole reads the list and what must be decided again
+Step 4.37 — Dr Sithole reads the list and what must be decided again (act-4-annual-review.md:1126)
 Role: SubSpecialityAdmin — Dr Kabelo Sithole
 Route: /admin/entrustment-decisions → /committee/decisions-due
 Do: Open Entrustment decisions from the menu. Set Status to Revoked and press Show, then to Active and press Show.
@@ -432,7 +631,7 @@ Expect:
   - **By EPA:** PAED-002 reads Decided 0, Not decided 4 and To schedule 1.
   - **Count, default filter:** "71 of 75 decisions due in `<P>` shown."
 
-Step 4.39 — Dr Molefe reads her STARs and downloads a certificate
+Step 4.39 — Dr Molefe reads her STARs and downloads a certificate (act-4-annual-review.md:1189)
 Role: Trainee — Dr Lerato Molefe
 Route: / → /portfolio/authorisations
 Do: From her Home's My authorisations card, Open My authorisations. Download the PAED-001 certificate.
@@ -448,7 +647,18 @@ Expect: Home's My authorisations card reads "2 at or above · 1 below · 12 with
   (F4). There is no "No longer in force" section. The PAED-001 certificate downloads with Status Active and its
   evidence summary.
 
-Step 5.8 — Dr Molefe reads her final review and keeps a STAR certificate
+Step 4.42 — Dr Dlamini reads what stands after the revocation (act-4-annual-review.md:1279)
+Role: Trainee — Dr Anele Dlamini
+Route: / → /portfolio/authorisations → /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
+Do: From her Home's My authorisations card, Open My authorisations. Then open My committee reviews and view her review.
+Expect: In force holds one card, PAED-001 at `4`, "No expiry". No longer in force, a table, holds the revoked PAED-002
+  (T366, F2; T367): Level `3b`, Status Revoked, Since `D`, Why "Revoked by Refilwe Mokoena: Staged on evidence about
+  PAED-001, not PAED-002; to be decided again.", and Download, named "Download certificate for PAED-002 (revoked)"
+  (F4). Her review's page reads Ratified, and its decision Satisfactory Progress with its rationale and "Present:
+  Thandi Zulu (chair), David Naidoo, Sarah Botha". The agenda still reads Decided with "STAR #4." on PAED-001 and "STAR
+  #5." on PAED-002, because it records what the sitting did.
+
+Step 5.8 — Dr Molefe reads her final review and keeps a STAR certificate (act-5-graduation.md:317)
 Role: Trainee — Dr Lerato Molefe
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → / → /portfolio/authorisations
 Do: Open My committee reviews and view the pre-graduation review. Then open My authorisations from her Home's card (its
@@ -464,7 +674,7 @@ Expect: The pre-graduation review is listed above the Act 4 annual review (T366,
   `D` and "No expiry", and no "No longer in force" section: a superseded STAR is not listed. The certificate downloads
   as `star-certificate-PAED-001-<id>-<8 hex digits>.pdf`.
 
-Step 5.9 — Dr Molefe exports her portfolio
+Step 5.9 — Dr Molefe exports her portfolio (act-5-graduation.md:349)
 Role: Trainee — Dr Lerato Molefe
 Route: /portfolio/export
 Do: Open Export portfolio from the menu. Check that the dates read her programme start, `J−3y`, and `D`, and export
@@ -480,7 +690,7 @@ Expect: Export portfolio is lit in her menu and the page draws no trail (F4). It
   Verify portfolio export.", where Verify portfolio export is a plain link to `/portfolio/verify`. The file downloads
   under that name. Record it: Steps 5.10 and 5.12 must produce the same one.
 
-Step 5.10 — Prof Mbatha exports Dr Molefe's portfolio from her programme
+Step 5.10 — Prof Mbatha exports Dr Molefe's portfolio from her programme (act-5-graduation.md:376)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/edit → /portfolio/export/{TraineeUserId}
 Do: Open Trainees and Dr Molefe's profile from Current trainees (its Edit, named "Edit Lerato Molefe's profile"). Press
@@ -497,7 +707,7 @@ Expect: The profile, "Lerato Molefe's programme", offers "Export Lerato Molefe's
   automatically. Anyone holding the file can check it on Verify portfolio export.", focused. The file has the same name
   as Dr Molefe's and is identical to it byte for byte. Compare the two with `fc /b`, or by their SHA-256.
 
-Step 5.11 — Prof Mbatha reads the portfolio
+Step 5.11 — Prof Mbatha reads the portfolio (act-5-graduation.md:406)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: n/a
 Do: Open the PDF from Step 5.10 and read it through.
@@ -516,7 +726,7 @@ Expect: Every page carries the same header and footer:
   - the MSF campaign;
   - "Appendix — Audit Trail".
 
-Step 5.12 — Mr Smit reproduces the export
+Step 5.12 — Mr Smit reproduces the export (act-5-graduation.md:437)
 Role: Coordinator — Mr Pieter Smit
 Route: /committee/reviews → /committee/reviews/{ReviewId:int} → /portfolio/export/{TraineeUserId}
 Do: Open Committee reviews and Dr Molefe's pre-graduation review ("Lerato Molefe · 2026 S2", Pre-graduation). Press
@@ -528,7 +738,7 @@ Expect: The review page offers "Export Lerato Molefe's portfolio" in its header,
   h1 "Export Lerato Molefe's portfolio", the subtitle and dates as in Step 5.10. The result names the file as there: the
   same name as those from Steps 5.9 and 5.10, identical to both byte for byte.
 
-Step 5.13 — A verifier checks the genuine PDF
+Step 5.13 — A verifier checks the genuine PDF (act-5-graduation.md:460)
 Role: Anonymous — a credentialing officer at Dr Molefe's new hospital
 Route: /portfolio/verify
 Do: In a private window, without signing in, open the verification page. Compute the SHA-256 of the PDF that Dr Molefe
@@ -552,7 +762,38 @@ Expect: The page works signed out, as a static page, under the signed-out bar: t
   Mr Smit's copy has the same SHA-256 and gets the same answer. So does the hash in upper case, kept in the field as
   typed (T313).
 
-Step 5.23 — Dr Molefe exports her portfolio as a graduate
+Step 5.14 — The verifier checks a tampered copy (act-5-graduation.md:502)
+Role: Anonymous — a credentialing officer at Dr Molefe's new hospital
+Route: /portfolio/verify
+Do: Change one byte in a copy of the PDF, compute the copy's SHA-256 and verify it. Then press Verify with only spaces
+  in the field.
+Expect: The tampered copy gets, above the form and focused, "**No matching export found.** This hash does not
+  correspond to any PDF generated by this system. One changed byte changes the whole hash: check that it was computed
+  from the file you were sent." The press with only spaces gets no answer: "Enter the content hash to check." stands
+  under the field, which is marked invalid, names the refusal first and takes the focus (`autofocus`, N4, N15).
+  Neither leads to an error page.
+
+Step 5.22 — What a graduate can no longer open (act-5-graduation.md:740)
+Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
+Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /portfolio/authorisations → /msf/my-reports → /access-denied → /activities/new → /access-denied
+Do: Open My committee reviews from her menu, and View the pre-graduation review. Then type the addresses of My
+  authorisations and MSF reports in turn, and then the address of the new-activity page.
+Expect: My committee reviews opens (T403, Q18: its policy is `TraineeOrFormerTrainee`, as My progress's) from her menu,
+  lit, with no trail (B1), listing Dr Molefe's two reviews newest first: the pre-graduation review, Ratified, Graduate
+  (programme complete), then the annual progression review, Ratified, Satisfactory Progress, each with View. So the
+  link in Step 5.6's mail still opens. The pre-graduation review opens under "Home › My committee reviews", Ratified,
+  and its Appeal section offers no lodge block, no reason box and no Lodge appeal, only "Only a registrar in training
+  can lodge an appeal." (T403, B2: lodging still needs the Trainee role). MSF reports reads "You cannot open this page", "Your account
+  holds no role that opens this page." and "If you need it for your work, ask your institution's Wombat
+  administrator.", with Go to Home: it still requires the Trainee role (DESIGN § The NavMenu; T404).
+  My authorisations opens (T379, Q3: its policy is `TraineeOrFormerTrainee`, as My progress's), under "Home › My
+  progress › My authorisations" with My progress lit: In force holds the 15 cards as in Step 5.8, each with "Download
+  certificate" named for its EPA, and PAED-001's certificate downloads as it did there.
+  Nothing offers Dr Molefe an activity to file: there is no menu link and no dashboard action, and the new-activity
+  page reads the same "You cannot open this page" when its address is typed. Only a registrar whose programme is running
+  files (D55); the create refuses anyone else too.
+
+Step 5.23 — Dr Molefe exports her portfolio as a graduate (act-5-graduation.md:774)
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
 Route: / → /portfolio/export → /portfolio/verify
 Do: Open Export portfolio from her menu (or Home's card), check that the dates read `J−3y` and `D`, and export. Then
@@ -565,7 +806,7 @@ Expect: Export portfolio is in her menu and lit on the page, which draws no trai
   hh:mm SAST, Exported "Once", the same Trainee and First exported by (her user id), Filter `J−3y` to `D`, and its own
   file name. The earlier file still verifies too.
 
-Step A.1.5 — Dr Dlamini downloads her export
+Step A.1.5 — Dr Dlamini downloads her export (appendix-cross-cutting.md:190)
 Role: Trainee — Dr Anele Dlamini
 Route: /account/data-rights → /account/data-rights/download/{id:guid}
 Do: Reload My data rights and download the completed request.
