@@ -88,3 +88,10 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   institution heads, the College owns the EPAs and scale, Wombat small in the footer, no logo; Q7 the footer's verify
   line, no export code; Q8 certificates and the summary verify too, a failed summary logged; Q9 the build's scope as
   § 6 lists it. The ask states them as settled; checks exit 0. Next: the operator sends `round-1-ask.txt` in "Wombat 20".
+- **2026-11-30, round 1** (19 boards: A title page + slim header, B record sheet, C margin rail; "done") saved to
+  `design/flows/20-pdfs/round-1/`, assessed (one Opus agent, `1aba9fd5`, `round-1-assessment.md`): pick A's portfolio
+  with B's certificate (S10); M1 the level labels invented (v11.1's are "5", "4", "3b"), M2 a recorded Active
+  certificate still verifies once superseded or revoked, M3 "same file until the record changes" is false (render
+  `cf3faf0c` vs the replay's `38b005f2`, data unchanged), M4 the evidence's "as of" is the activity's last change;
+  14 shoulds, 7 nits; Q10–Q13; the board's six answered (`Wombat:BaseUrl`; no signature held: "Ratified … by Thandi
+  Zulu (chair)"; the replay's movers). Round 2 ~50 boards. **Waiting:** the pick, Q10–Q13.
