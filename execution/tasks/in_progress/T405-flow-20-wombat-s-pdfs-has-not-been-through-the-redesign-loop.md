@@ -104,3 +104,7 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   C01–C07, Verify V01–V04 PROPOSED, greyscale G01–G10); PROPOSED T1–T27; a note that no certificate has an appeal
   state (an appeal changes no STAR, read from `ResolveAppeal.cs`, not run). Not verified: X01's filtered counts, the pt
   ladder; download counts bracketed. Waiting: the operator sends it in "Wombat 20".
+- **2026-11-30, round 2** (58 boards on the canvas's "Round 2" page; "done"; `f7f3670d`) reviewed by three Sonnet
+  agents (code 1/14/14/3, cast 5/17/12/5, ds 1/6/9/3), merged `076821a4` (`round-2-review.md`): M1–M6, Q14–Q23,
+  T1–T27 verdict (13 accepted, 14 changed). Round 1's M3 traced: Molefe completed at 08:07:29, after 5.9–5.12, so the
+  render differs because the record changed; same-bytes holds. **Waiting:** Q14–Q23 and T1–T27.
