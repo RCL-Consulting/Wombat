@@ -82,3 +82,9 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   from the replay's two recorded Molefe files. QuestPDF 2026.2.4: PDF/UA-1 writes a random id per render (breaks
   same-bytes); `Language` alone is reproducible. The 39 staged files published into the canvas at
   `project/ref/baseline/` (version 3), read first. **Waiting:** Q5–Q8 before round 1; Q1–Q4, Q9 before the build.
+- **2026-11-30, Q1–Q9 taken as recommended** ("ok"): Q1 T310 folded in (the issuing panel's institution); Q2 the
+  audit trail's "By" column; Q3 T325's PDF half (SAST times, ISO dates in labels, the long date in sentences); Q4
+  `en-ZA` and a title, no PDF/UA-1 yet (a task to propose); Q5 Source Sans 3 and Fraunces embedded, Lato goes; Q6 the
+  institution heads, the College owns the EPAs and scale, Wombat small in the footer, no logo; Q7 the footer's verify
+  line, no export code; Q8 certificates and the summary verify too, a failed summary logged; Q9 the build's scope as
+  § 6 lists it. The ask states them as settled; checks exit 0. Next: the operator sends `round-1-ask.txt` in "Wombat 20".

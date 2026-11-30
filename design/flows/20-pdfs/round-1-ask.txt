@@ -10,8 +10,8 @@ This is flow 20, the last flow of a RESTRUCTURE with UX in scope (design/BRIEF.m
   drawn disc.
   /_blob/f29388da8410255fcfce6e7446d7e799
   Every person, institution, EPA, date and number comes from this message and the steps below; invent none. Where a
-  value is not given, write a bracket ‹…›. Where a line below reads PENDING OPERATOR, my answer has not come yet: draw
-  the recommendation and label the board with the question's number.
+  value is not given, write a bracket ‹…›. Every question of mine below is answered (2026-11-30): draw
+  the answer as settled.
 
 THE SCREENSHOTS AND THE STYLESHEET:
   - The files listed under ATTACHED are this canvas's own PROJECT FILES, under project/ref/baseline/ (the same names as
@@ -156,15 +156,15 @@ REQUIREMENTS FROM KNOWN DEFECTS (each is testable):
   - Contrast: every text colour 4.5:1 on its background, in colour and in greyscale; a status is a word, never a colour
     alone.
 
-QUESTIONS THE DESIGN MUST ANSWER (my answers come with this message where they are given; else PENDING OPERATOR):
+QUESTIONS THE DESIGN MUST ANSWER (mine are answered, marked SETTLED):
   1. The frame: a real first page and a slim running header after it, or today's repeated block? Step 5.11 expects
      "every page carries the same header"; the design may change that, and the step's Expect changes with it.
   2. The section order, and whether a contents list earns its place on an 11-page document.
-  3. (Mine, Q7) How a reader verifies: PENDING OPERATOR. Recommendation: every footer reads "Page n of m · Check this
+  3. (Mine, Q7) How a reader verifies: SETTLED (my answer, 2026-11-30): every footer reads "Page n of m · Check this
      file at ‹base URL›/portfolio/verify with its SHA-256", and the first page says it in a sentence; no export code.
-  4. (Mine, Q8) Whether a certificate and the data-export summary verify too: PENDING OPERATOR. Recommendation: yes,
+  4. (Mine, Q8) Whether a certificate and the data-export summary verify too: SETTLED (my answer, 2026-11-30): yes,
      both, worded as the portfolio's (PROPOSED: each download is recorded).
-  5. (Mine, Q6) Whose document it is: PENDING OPERATOR. Recommendation: the institution issues it and heads the first
+  5. (Mine, Q6) Whose document it is: SETTLED (my answer, 2026-11-30): the institution issues it and heads the first
      page and the certificate; the College is named as whose EPAs and scale these are (DATA); the Wombat mark and
      word, small, in the footer as the system that produced and checks it; no institution logo.
   6. The certificate's statement per status: what an Active one says, and what a Superseded, Revoked or Expired one says
@@ -172,11 +172,11 @@ QUESTIONS THE DESIGN MUST ANSWER (my answers come with this message where they a
   7. The MSF: once (the aggregate, with the activities pointing to it) or twice as today.
   8. (Mine, Q8) The data-export summary: the portfolio marked "Part of a data-subject access request" with its
      request's day, or a readable rendering of everything in data-export.json. Recommendation: the portfolio, marked.
-  9. (Mine, Q5) Type: PENDING OPERATOR. Recommendation: Source Sans 3 for every word, embedded; Fraunces only for the
+  9. (Mine, Q5) Type: SETTLED (my answer, 2026-11-30): Source Sans 3 for every word, embedded; Fraunces only for the
      word "Wombat" by the mark; Lato goes.
-  10. (Mine, Q3) Dates: PENDING OPERATOR. Recommendation: ISO (2026-11-29) in every label, table and on the certificate,
+  10. (Mine, Q3) Dates: SETTLED (my answer, 2026-11-30): ISO (2026-11-29) in every label, table and on the certificate,
      as every screen and mail; a sentence keeps the long date My progress's sentence prints ("29 November 2026").
-  11. (Mine, Q2) The audit trail: PENDING OPERATOR. Recommendation: a "By" column naming who made each move; keep or
+  11. (Mine, Q2) The audit trail: SETTLED (my answer, 2026-11-30): a "By" column naming who made each move; keep or
      drop the Create row as the design argues.
 
 ASK:
