@@ -12,7 +12,8 @@ The operator asked "what is next", then "Lets do flow 20".
   re-rendered (8 PDFs, 28 pages), 39 staged and published into the canvas at `project/ref/baseline/` (version 3);
   checks exit 0. **Q1–Q9 taken as recommended** ("ok"); the ask
   states them as settled. Round 1 drawn (19 boards, "done") and
-  assessed (`1aba9fd5`): pick A's portfolio with B's certificate; M1–M4; Q10–Q13. **Pick and Q10–Q13 taken as recommended** ("yes"); round 2's ask being written (one Opus agent).
+  assessed (`1aba9fd5`): pick A's portfolio with B's certificate; M1–M4; Q10–Q13. **Pick and Q10–Q13 taken as recommended** ("yes"); round 2's ask written
+  (`cb07f178`, 870 lines, 54 boards, T1–T27 PROPOSED). **Waiting:** the operator sends it in "Wombat 20".
 
 ## Session 2026-11-28 to 29 (Opus): T403, flow 19 (the emails), with T320, designed, built, replayed and synced; both done
 

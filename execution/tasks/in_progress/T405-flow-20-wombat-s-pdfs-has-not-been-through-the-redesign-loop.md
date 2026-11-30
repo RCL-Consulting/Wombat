@@ -99,3 +99,8 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   level label as stored with a key of the scale's descriptions; Q11 Verify states a certificate's current status;
   Q12 "Verify portfolio export" kept, its subtitle changed (PROPOSED); Q13 greyscale boards once per element. The
   board's six as the assessment answers them. Round 2's ask: one Opus agent.
+- **2026-11-30, round 2's ask** (one Opus agent, `cb07f178`; `round-2-ask.txt`, 870 lines): 54 boards (Spec 3, Steps 1,
+  Molefe P01–P11, Dlamini summary D01–D04, Du Plessis U01–U03, Mahlangu's appeal M01–M02, edges X01–X09, certificates
+  C01–C07, Verify V01–V04 PROPOSED, greyscale G01–G10); PROPOSED T1–T27; a note that no certificate has an appeal
+  state (an appeal changes no STAR, read from `ResolveAppeal.cs`, not run). Not verified: X01's filtered counts, the pt
+  ladder; download counts bracketed. Waiting: the operator sends it in "Wombat 20".
