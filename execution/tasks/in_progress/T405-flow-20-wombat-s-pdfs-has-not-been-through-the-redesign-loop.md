@@ -1,0 +1,84 @@
+---
+id: T405
+title: Flow 20, Wombat's PDFs, has not been through the redesign loop
+status: in_progress
+priority: P2
+owner: agent
+depends_on: []
+created: 2026-11-30
+started: 2026-11-30
+---
+
+# T405 — Flow 20, Wombat's PDFs, has not been through the redesign loop
+
+> **Compatibility is not a constraint** ([W-007]; CLAUDE.md § "Nothing is live"). There are no real users and no real
+> data anywhere: dev and production hold scenario rows only. Do not design around existing rows, stored versions, pinned
+> activities or old behaviour. Prefer the correct end state: re-author seeds, write destructive migrations, empty and
+> re-seed a database. The scenario corpus is still the test corpus, so show the change working end to end.
+
+**Severity:** Medium. Flow 20 is the twentieth and last flow of the restructure (W-008, BRIEF § 8): the three
+documents that leave Wombat, read by a stranger with no account. A portfolio or certificate that misstates what a
+registrar is entrusted with, or that a verifier cannot check, is the product's record failing outside the product.
+**Surfaced:** 2026-11-30, after T403 (flow 19) closed; the operator said "Lets do flow 20".
+**Model:** Opus. Design rounds, a review, a build and an acceptance replay, as T335–T403 needed.
+
+## Symptom
+
+The portfolio (`Infrastructure/Reporting/PortfolioPdfService.cs` and its section components), the STAR certificate
+(`EntrustmentCertificatePdfService.cs`) and the data-export summary (`DataRights/AccessReportBuilder.cs`) predate the
+design system: QuestPDF's Material palette and Lato, a cover block repeated on every page, a footer a verifier cannot
+use, untagged PDFs. Brief: `design/flows/20-pdfs.md`, written 2026-09-27 before flows 01–19, so it must be restated
+against what is there now (T312 and T313 are done; T310, T324 and T325 are queued and touch what the PDFs print).
+
+## Root cause
+
+Not a defect with one cause: the documents predate the design system and the brief's requirements.
+
+## What to build
+
+Run the loop as flow 19 ran it (T403; `design/flows/19-emails/`; BRIEF § 11):
+1. **Restate the brief** in flow 19's layout, from read-only audits of the code and the baseline, including what
+   T312, T313, T387 (flow 14), T379 (flow 13) and flows 01–19 already changed; put T310 and the PDF halves of T324 and
+   T325 to the operator as questions (fold in or not); run `check_flow_completeness.py` and `check_verbatim_steps.py`.
+   Re-capture `design/baseline/pdf/` where it is stale.
+2. **Stage** (`stage_upload.ps1 -Flow 20`); one paste file for the ask.
+3. **A new canvas** ("Wombat 20") on the Wombat design system (version 58), with `tokens.css` written by hand, the
+   mark **and the baseline** copied in before round 1 (flow 19's lesson).
+4. **Rounds:** wireframes of the portfolio's frame and the certificate first (the brief's Mode), then fidelity per
+   section and per certificate state; pick; a review; the operator's decisions; one correction round; check it item
+   by item.
+5. **Build** in the QuestPDF components, review sized to the change, one fix pass, squash.
+6. **Replay** the runbook's PDF steps (at least the brief's § Acceptance), re-capture `design/baseline/pdf/`.
+7. **Re-sync the design system** (a PDF family) and republish.
+8. **Lessons** into BRIEF § 11, only what is new.
+
+## Verification
+
+- [ ] The brief is restated, and `check_flow_completeness.py` exits 0 — its commit.
+- [ ] The canvas is created, with `tokens.css`, the mark and the baseline copied in before round 1 — its link.
+- [ ] A chosen design with its states, reviewed, and the decisions recorded — `design/flows/20-pdfs/`.
+- [ ] Built, all six suites green — the squash commit and counts.
+- [ ] The PDF steps replay with no regression, and `design/baseline/pdf/` is re-captured — the Actual lines.
+- [ ] The design system is re-synced and republished — its version number.
+
+## Related
+
+T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T287; BRIEF § 4, § 6–8, § 11.
+
+## Notes
+
+- **2026-11-30.** Filed and started on the operator's word ("Lets do flow 20"). Master level with origin.
+- **2026-11-30, steps 3–4 (ahead of step 1, as T400 and T403).** Canvas "Wombat 20":
+  https://claude.ai/artifact/5ok5a6mEjktv1M683gBrFP, from the Design type, empty boards; design system v58
+  (1795951673-927c) installed: `tokens.json`, `components/bundle.css` and the three fonts copied from the system,
+  `tokens.css` by hand (app.css's `:root`, 54 properties, unchanged since v55; `--shadow-raised` resolved). The mark
+  copied in as `/_blob/f29388da8410255fcfce6e7446d7e799`. Canvas scratch: this session's scratchpad `c20`. The
+  baseline goes in at `project/ref/baseline/` once step 1 has re-captured it, before the ask is sent (flow 19's
+  lesson). Steps 1–2 with one Opus agent.
+- **2026-11-30, steps 1–2** (one Opus agent, `daccbff5`, `ef796173`): brief restated in flow 19's layout (14 steps;
+  code at `edb81722`; values from the T403 replay); `round-1-ask.txt` 467 lines, 8 PENDING OPERATOR; completeness,
+  verbatim (445/0) and baseline paths exit 0; 39 staged. Baseline re-rendered from `wombat_scenario_t403`, read-only,
+  by a throwaway test (8 PDFs, 28 pages; new: Du Plessis withdrawn, PAED-010 active). Not traced: the render differs
+  from the replay's two recorded Molefe files. QuestPDF 2026.2.4: PDF/UA-1 writes a random id per render (breaks
+  same-bytes); `Language` alone is reproducible. The 39 staged files published into the canvas at
+  `project/ref/baseline/` (version 3), read first. **Waiting:** Q5–Q8 before round 1; Q1–Q4, Q9 before the build.

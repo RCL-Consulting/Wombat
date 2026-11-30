@@ -2,6 +2,16 @@
 
 Cap: 80 lines. The most recent session only; `harness.py trim` archives the rest into `log/`.
 
+## Session 2026-11-30 (Opus): T405, flow 20 (the PDFs), started
+
+The operator asked "what is next", then "Lets do flow 20".
+- **Filed and started T405** (flow 20, the PDFs). Master level with origin.
+- **Steps 3–4 done:** canvas "Wombat 20" https://claude.ai/artifact/5ok5a6mEjktv1M683gBrFP, design system v58, `tokens.css`
+  by hand (scratchpad `c20`), the mark `/_blob/f29388da8410255fcfce6e7446d7e799`. The baseline goes in after step 1.
+- **Steps 1–2 done** (one Opus agent, `daccbff5`, `ef796173`; not pushed): brief restated (§ 6 Q1–Q9), baseline
+  re-rendered (8 PDFs, 28 pages), 39 staged and published into the canvas at `project/ref/baseline/` (version 3);
+  checks exit 0. **Waiting:** the operator's Q5–Q8 (before round 1), then they send `round-1-ask.txt` in "Wombat 20".
+
 ## Session 2026-11-28 to 29 (Opus): T403, flow 19 (the emails), with T320, designed, built, replayed and synced; both done
 
 The operator asked "what is next?", then "do T320 together with flow 19".
@@ -59,9 +69,3 @@ The operator asked "what is next?", then "do T320 together with flow 19".
 - **Environment:** flow 19's scratch DBs (`wombat_scenario_t403_{st1,st2,st3,s515,sweep}`) dropped 11-29 on the operator's
   word; `wombat_scenario_t403` and the dumps `recovery/scenario-t403-post-act*` kept.
 - **Next:** flow 20 (the PDFs) on the operator's word, or a P2. **Pushed** to `119a78b6` ("push", 11-29).
-
-## Session 2026-11-11 to 12 (Opus): T400, flow 18, designed, built, replayed and synced; T400 done
-
-- Squash `34b5077e`; replay faults fixed `4454e915`, `565b978a`, `a7d14b19`; design system v55; BRIEF § 11 `782c145f`.
-- **For review (still open):** T402; the system README's flow 18 known gaps. Scratch DBs `wombat_scenario_t400_*` kept.
-  The full entry: T400's task file and this file at `9cf09770`.
