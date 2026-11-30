@@ -95,3 +95,7 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   `cf3faf0c` vs the replay's `38b005f2`, data unchanged), M4 the evidence's "as of" is the activity's last change;
   14 shoulds, 7 nits; Q10–Q13; the board's six answered (`Wombat:BaseUrl`; no signature held: "Ratified … by Thandi
   Zulu (chair)"; the replay's movers). Round 2 ~50 boards. **Waiting:** the pick, Q10–Q13.
+- **2026-11-30, the pick and Q10–Q13 taken as recommended** ("yes"): A's portfolio with B's certificate (S10); Q10 the
+  level label as stored with a key of the scale's descriptions; Q11 Verify states a certificate's current status;
+  Q12 "Verify portfolio export" kept, its subtitle changed (PROPOSED); Q13 greyscale boards once per element. The
+  board's six as the assessment answers them. Round 2's ask: one Opus agent.
