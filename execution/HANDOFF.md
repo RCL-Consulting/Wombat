@@ -42,7 +42,9 @@ implementer, one review each), then `git push`.
     q4 squashed `b8785b63` (T337, T353, T242 done; T275 blocked on the operator: dev to PG 18; T408, T409 proposed;
     q4's agent printed scenario-only cast passwords into its own tool output, nothing committed). q1 `8f2ad07d`, q2 `72f78172`, q3 `c044412f` squashed and closed
     (merged tree 947/4942/1253/57/5108/562; for review: T347's kept words, T352's heading inside summary);
-    then one at a time: q5 T286 T287 T115 T291; q6 T179 T271 T272 T343 T344; q7 T114 T274 T277 T276; q8 T340.
+    q9 `af894d17` (T306, T308 as D60, T301) and q5 `9a91b69f` (T286, T287, T115, T291; migration
+    T286_UniqueNormalizedEmail; __Host- sign-in cookie, a deploy signs everyone out once) squashed and closed; T410
+    proposed. **Running:** q6 (migrations) and q8 (T340, no migration). Left: q7. Original plan, one at a time: q5 T286 T287 T115 T291; q6 T179 T271 T272 T343 T344; q7 T114 T274 T277 T276; q8 T340.
 
 ## Session 2026-11-28 to 29 (Opus): T403, flow 19 (the emails), with T320: both done
 
