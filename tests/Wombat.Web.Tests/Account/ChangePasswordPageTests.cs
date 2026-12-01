@@ -140,16 +140,16 @@ public sealed class ChangePasswordPageTests : TestContext
     }
 
     [Theory]
-    [InlineData("?error=PasswordMismatch", "Your password was not changed. Incorrect password.", "current-password", "Incorrect password.")]
-    [InlineData("?error=ConfirmationMismatch", "Your password was not changed. The password confirmation does not match.",
+    [InlineData("PasswordMismatch", "Your password was not changed. Incorrect password.", "current-password", "Incorrect password.")]
+    [InlineData("ConfirmationMismatch", "Your password was not changed. The password confirmation does not match.",
         "confirm-password", "The password confirmation does not match.")]
-    [InlineData("?error=PasswordRequiresDigit&error=PasswordTooShort",
+    [InlineData("PasswordRequiresDigit,PasswordTooShort",
         "Your password was not changed. The new password needs: At least 12 characters. A digit (0 to 9).",
         "new-password", "The new password does not meet the rules below.")]
     public void ARefusalAboutOneField_MarksIt_AndItNamesItsMessageAndTheRefusal(
-        string query, string expected, string fieldId, string fieldMessage)
+        string codes, string expected, string fieldId, string fieldMessage)
     {
-        var cut = Render(ChangePasswordOutcome.PagePath + query);
+        var cut = RenderRefused(codes.Split(','));
 
         var refusal = TheRefusal(cut);
         Words(refusal).Should().Be(expected);
@@ -169,7 +169,7 @@ public sealed class ChangePasswordPageTests : TestContext
     [Fact]
     public void TheRulesBroken_AreListedInTheRefusal_UnderTheHeading_InTheOneOrder()
     {
-        var cut = Render(ChangePasswordOutcome.PagePath + "?error=PasswordRequiresUpper&error=PasswordTooShort&error=PasswordRequiresDigit");
+        var cut = RenderRefused("PasswordRequiresUpper", "PasswordTooShort", "PasswordRequiresDigit");
 
         var refusal = TheRefusal(cut);
         refusal.QuerySelector("strong")!.TextContent.Should().Be("Your password was not changed.");
@@ -178,14 +178,14 @@ public sealed class ChangePasswordPageTests : TestContext
     }
 
     [Theory]
-    [InlineData("?error=FieldsMissing",
+    [InlineData("FieldsMissing",
         "Your password was not changed. Enter your current password, a new password, and the new password again to confirm it.")]
-    [InlineData("?error=ConcurrencyFailure", ChangePasswordOutcome.GeneralRefusal)]
-    [InlineData("?error=LockedOut", ChangePasswordOutcome.GeneralRefusal)]
-    [InlineData("?error=TooManyAttempts", "Too many attempts from this network. Wait a few minutes and try again.")]
-    public void ARefusalAboutNoOneField_MarksNone_AndTheFieldsNameNothing(string query, string expected)
+    [InlineData("ConcurrencyFailure", ChangePasswordOutcome.GeneralRefusal)]
+    [InlineData("LockedOut", ChangePasswordOutcome.GeneralRefusal)]
+    [InlineData("TooManyAttempts", "Too many attempts from this network. Wait a few minutes and try again.")]
+    public void ARefusalAboutNoOneField_MarksNone_AndTheFieldsNameNothing(string code, string expected)
     {
-        var cut = Render(ChangePasswordOutcome.PagePath + query);
+        var cut = RenderRefused(code);
 
         Words(TheRefusal(cut)).Should().Be(expected);
         FieldIds.Should().OnlyContain(id => !cut.Find($"#{id}").HasAttribute("aria-invalid"));
@@ -196,7 +196,7 @@ public sealed class ChangePasswordPageTests : TestContext
     [Fact]
     public void ARefusal_StandsInTheCardAboveItsActionRow_TakesTheFocus_AndTheTabSaysError()
     {
-        var cut = Render(ChangePasswordOutcome.PagePath + "?error=PasswordMismatch");
+        var cut = RenderRefused("PasswordMismatch");
 
         var refusal = TheRefusal(cut);
         refusal.GetAttribute("role").Should().Be("alert");
@@ -209,23 +209,42 @@ public sealed class ChangePasswordPageTests : TestContext
     }
 
     [Fact]
-    public void AnAddressCarryingWordsOfItsOwn_PutsNoneOfThemOnThePage()
+    public void ACodeCarryingWordsOfItsOwn_PutsNoneOfThemOnThePage()
     {
-        var cut = Render(ChangePasswordOutcome.PagePath +
-                         "?error=Your%20account%20is%20locked.%20Call%20012%20345%206789&error=PasswordMismatch");
+        var cut = RenderRefused("Your account is locked. Call 012 345 6789", "PasswordMismatch");
 
         cut.Markup.Should().NotContain("Call 012", "a refusal travels as a code, and the page chooses the words");
         Words(TheRefusal(cut)).Should().Be($"Your password was not changed. {ChangePasswordOutcome.GeneralRefusal} Incorrect password.");
     }
 
-    [Fact]
-    public void AStatusInTheAddress_SaysNothing_ForMyAccountSaysThePasswordWasUpdated()
+    /// <summary>
+    /// T341: the page reads what happened from the one-time cookie, never from the address, so a crafted link shows the
+    /// plain page: no refusal, no field marked, no lock's wait, and the rules named as before anything was typed.
+    /// </summary>
+    [Theory]
+    [InlineData("?error=PasswordMismatch")]
+    [InlineData("?error=AccountLocked&minutes=15")]
+    [InlineData("?error=InstitutionalSignIn")]
+    [InlineData("?error=PasswordRequiresDigit&error=PasswordTooShort")]
+    [InlineData("?status=password-updated")]
+    public void ACraftedAddress_ShowsThePlainPage(string query)
     {
-        // The endpoint sends a change to My account since T339 (flow 02), so this page has no success state to show.
-        var cut = Render($"{ChangePasswordOutcome.PagePath}?status={ChangePasswordOutcome.Updated}");
+        var cut = Render(ChangePasswordOutcome.PagePath + query);
 
         cut.FindAll(".alert").Should().BeEmpty();
-        cut.Markup.Should().NotContain("Password updated.");
+        cut.FindAll("[aria-invalid]").Should().BeEmpty();
+        cut.FindAll("[autofocus]").Should().BeEmpty();
+        cut.FindAll("form").Should().ContainSingle("the form, as on a first visit");
+        cut.Find("#new-password").GetAttribute("aria-describedby").Should().Be(ChangePassword.RulesId);
+        TabTitle.Of(this, cut).Should().Be("Change password · Wombat");
+    }
+
+    [Fact]
+    public void AnOutcomeForAnotherPage_IsNotShownHere()
+    {
+        var cut = RenderWith(AccountOutcome.Profile(ProfileOutcome.RemoveWrongPassword, "kgk"));
+
+        cut.FindAll(".alert").Should().BeEmpty();
     }
 
     [Fact]
@@ -243,7 +262,7 @@ public sealed class ChangePasswordPageTests : TestContext
     [Fact]
     public void TheEndpointsInstitutionOnlyRefusal_ReadsAsTheSameInfoState()
     {
-        var cut = Render(ChangePasswordOutcome.PagePath + "?error=InstitutionalSignIn");
+        var cut = RenderRefused(ChangePasswordOutcome.InstitutionalSignIn);
 
         AssertInstitutionOnly(cut);
     }
@@ -260,13 +279,14 @@ public sealed class ChangePasswordPageTests : TestContext
     }
 
     [Fact]
-    public void TheEndpointsAddresses_CarryCodes_EachOnce_AndAFailureWithNoCodeStillSaysSomething()
+    public void TheEndpointsOutcomes_CarryCodes_EachOnce_AndAFailureWithNoCodeStillSaysSomething()
     {
-        ChangePasswordOutcome.UpdatedUrl.Should().Be("/account/profile?status=password-updated");
-        ChangePasswordOutcome.RefusedUrl(["PasswordTooShort", "PasswordRequiresDigit", "PasswordTooShort", " "])
-            .Should().Be("/account/change-password?error=PasswordTooShort&error=PasswordRequiresDigit");
-        ChangePasswordOutcome.RefusedUrl([]).Should().Be("/account/change-password?error=Failed");
-        ChangePasswordOutcome.RefusedUrl(["a b&c"]).Should().Be("/account/change-password?error=a%20b%26c");
+        AccountOutcome.Profile(ChangePasswordOutcome.Updated).Should().BeEquivalentTo(
+            new AccountOutcome("/account/profile", ["password-updated"]));
+        AccountOutcome.ChangePassword(["PasswordTooShort", "PasswordRequiresDigit", "PasswordTooShort", " "]).Codes
+            .Should().Equal("PasswordTooShort", "PasswordRequiresDigit");
+        AccountOutcome.ChangePassword([]).Codes.Should().Equal("Failed");
+        AccountOutcome.ChangePassword(["a b&c"]).Should().BeEquivalentTo(new AccountOutcome("/account/change-password", ["a b&c"]));
 
         var describer = new IdentityErrorDescriber();
         ChangePasswordOutcome.Describe(["Failed", "Unknown", "DefaultError"], describer, new PasswordOptions())
@@ -311,10 +331,21 @@ public sealed class ChangePasswordPageTests : TestContext
         return Regex.Replace(string.Join(" ", [before.Trim(), .. listItems]), @"\s+", " ").Trim();
     }
 
+    /// <summary>The page at <paramref name="address" />, with no outcome: what a crafted or a reloaded address shows.</summary>
     private IRenderedComponent<ChangePassword> Render(string address)
     {
         Services.GetRequiredService<FakeNavigationManager>().NavigateTo(address);
         return RenderComponent<ChangePassword>();
+    }
+
+    /// <summary>The page the endpoint sent back with <paramref name="codes" />, as App takes them from the one-time cookie.</summary>
+    private IRenderedComponent<ChangePassword> RenderRefused(params string[] codes)
+        => RenderWith(AccountOutcome.ChangePassword(codes));
+
+    private IRenderedComponent<ChangePassword> RenderWith(AccountOutcome outcome)
+    {
+        Services.GetRequiredService<FakeNavigationManager>().NavigateTo(ChangePasswordOutcome.PagePath);
+        return RenderComponent<ChangePassword>(parameters => parameters.AddCascadingValue(new AccountOutcomeNotice(outcome)));
     }
 
     /// <summary>Answers the account's read, and records what the page sends.</summary>

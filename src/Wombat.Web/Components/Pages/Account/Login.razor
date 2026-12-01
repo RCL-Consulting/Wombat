@@ -13,7 +13,8 @@
   The lockup and the line under it, the page's one heading, one message slot, the institutions' buttons above the form
   (Q1) with the divider that says what the form is for, the form, and "Forgotten your password?".
 
-  The slot holds what sent the browser here, as a code in the address, in the page's own words (SignInOutcome, T285): a
+  The slot holds what sent the browser here, in the page's own words (SignInOutcome, T285), from a code the endpoint left in
+  the one-time cookie (AccountOutcomes, T341), never from the address: a crafted link shows the plain page. A
   refusal, danger and role="alert", or a notice (the session ended, the password changed, signed out, signed out by a
   lock), info and role="status". An alert already on the page as it loads is not reliably announced, so the focus rule
   (C6) decides who reads it:
@@ -96,9 +97,12 @@
   [SupplyParameterFromQuery(Name = "returnUrl")]
   public string? ReturnUrl { get; set; }
 
+  /// <summary>What sent the browser here, from the one-time cookie (<see cref="AccountOutcomes" />), once.</summary>
+  [CascadingParameter]
+  private AccountOutcomeNotice? Outcome { get; set; }
+
   /// <summary>The code of the refusal or notice that sent the browser here (<see cref="SignInOutcome" />), never its words.</summary>
-  [SupplyParameterFromQuery(Name = "error")]
-  public string? Error { get; set; }
+  private string? Error { get; set; }
 
   [CascadingParameter]
   private Task<AuthenticationState>? AuthenticationState { get; set; }
@@ -128,6 +132,8 @@
 
   protected override async Task OnInitializedAsync()
   {
+    Error = Outcome?.Take(SignInOutcome.PagePath)?.Code;
+
     // E4: a signed-in visitor has nothing to do here. Home, whatever the address carries.
     if (AuthenticationState is not null
         && (await AuthenticationState).User.Identities.Any(identity => identity.IsAuthenticated))

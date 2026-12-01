@@ -78,7 +78,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             using var submit = await PostTheFormAsync(browser, MsfRespondPageFlowTests.WebHost.SignInPassword, NewPassword, NewPassword);
 
             submit.StatusCode.Should().Be(HttpStatusCode.Redirect);
-            submit.Headers.Location!.ToString().Should().Be("/account/profile?status=password-updated",
+            Answer(submit).Should().Be("/account/profile | password-updated",
                 "a change goes to My account, which says so (T339, flow 02)");
             submit.Headers.GetValues("Set-Cookie").Should().Contain(
                 cookie => cookie.StartsWith($"{SignInCookie}=", StringComparison.Ordinal),
@@ -108,7 +108,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
         using (fresh)
         {
             (await SignInAsync(fresh, email, MsfRespondPageFlowTests.WebHost.SignInPassword, expectSuccess: false))
-                .Should().Contain("/account/login?error=", "the old password is refused");
+                .Should().StartWith("/account/login | ", "the old password is refused");
             await SignInAsync(fresh, email, NewPassword);
         }
     }
@@ -140,7 +140,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             using var submit = await PostTheFormAsync(browser, current, replacement, confirmation);
 
             submit.StatusCode.Should().Be(HttpStatusCode.Redirect);
-            submit.Headers.Location!.ToString().Should().Be($"{PagePath}?error={code}");
+            Answer(submit).Should().Be($"{PagePath} | {code}");
             (await StampAsync(email)).Should().Be(stamp, "a refused change changes nothing");
 
             using var answer = await browser.GetAsync(submit.Headers.Location);
@@ -153,6 +153,43 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
         using (fresh)
         {
             await SignInAsync(fresh, email, MsfRespondPageFlowTests.WebHost.SignInPassword);
+        }
+    }
+
+    /// <summary>
+    /// T341: the page reads its refusal from the one-time cookie, never the address. A typed refusal shows the plain form;
+    /// a real one shows once, and the reload at the same address is the plain form.
+    /// </summary>
+    [Fact]
+    public async Task ACraftedAddressIsThePlainPage_AndARealRefusalShowsOnce()
+    {
+        var email = NewEmail();
+        await _host.CreateAssessorAsync(email);
+        var (browser, _) = NewBrowser(_host.Factory);
+        using (browser)
+        {
+            await SignInAsync(browser, email, MsfRespondPageFlowTests.WebHost.SignInPassword);
+
+            foreach (var query in new[] { "?error=PasswordMismatch", "?error=AccountLocked&minutes=15", "?error=InstitutionalSignIn" })
+            {
+                using var crafted = await browser.GetAsync(PagePath + query);
+                crafted.StatusCode.Should().Be(HttpStatusCode.OK);
+                var page = Parse(await crafted.Content.ReadAsStringAsync());
+                page.QuerySelectorAll(".alert").Should().BeEmpty(query);
+                page.QuerySelectorAll("[aria-invalid]").Should().BeEmpty(query);
+                page.QuerySelector($"form[action='{SubmitPath}']").Should().NotBeNull(query);
+            }
+
+            using var submit = await PostTheFormAsync(browser, "Not-the-Pa55word!", NewPassword, NewPassword);
+            Answer(submit).Should().Be($"{PagePath} | PasswordMismatch");
+
+            using (var shown = await browser.GetAsync(submit.Headers.Location!))
+            {
+                RefusalWords(Parse(await shown.Content.ReadAsStringAsync())).Should().Be("Your password was not changed. Incorrect password.");
+            }
+
+            using var reloaded = await browser.GetAsync(submit.Headers.Location!);
+            Parse(await reloaded.Content.ReadAsStringAsync()).QuerySelectorAll(".alert").Should().BeEmpty("a reload shows the plain page");
         }
     }
 
@@ -207,7 +244,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             afterSignIn.Should().Be(SubmitPath);
             using var get = await browser.GetAsync(afterSignIn);
             get.StatusCode.Should().Be(HttpStatusCode.Redirect);
-            get.Headers.Location!.ToString().Should().Be(PagePath);
+            Answer(get).Should().Be(PagePath);
             using var page = await browser.GetAsync(get.Headers.Location);
             page.StatusCode.Should().Be(HttpStatusCode.OK);
         }
@@ -251,8 +288,8 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             (await SignedInAsync(app, cookieBefore)).Should().BeFalse();
 
             submit.StatusCode.Should().Be(HttpStatusCode.Redirect);
-            submit.Headers.Location!.ToString().Should().Be(
-                "/account/login?error=SessionEnded&returnUrl=" + Uri.EscapeDataString(PagePath),
+            Answer(submit).Should().Be(
+                "/account/login?returnUrl=" + Uri.EscapeDataString(PagePath) + " | SessionEnded",
                 "a code, never the words (T285)");
             (await SignInPageMessageAsync(browser, submit)).Should().Be("Your session has ended. Sign in again.");
             IssuedSignInCookies(submit).Should().BeEmpty("no cookie is issued to a session that has ended");
@@ -277,7 +314,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             // The first browser's change ends every other session: their cookies carry the old stamp.
             using (var changed = await PostTheFormAsync(first, MsfRespondPageFlowTests.WebHost.SignInPassword, NewPassword, NewPassword))
             {
-                changed.Headers.Location!.ToString().Should().Be(ChangePasswordOutcome.UpdatedUrl, "guard: the first change went through");
+                Answer(changed).Should().Be("/account/profile | password-updated", "guard: the first change went through");
             }
 
             var stamp = await StampAsync(email);
@@ -329,7 +366,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
                 }
 
                 var wrong = await PostTheLoadedFormAsync(browser, load, $"Guess-{attempt}-Pa55word!", NewPassword, NewPassword);
-                codes.Add(wrong.Headers.Location!.ToString());
+                codes.Add(Answer(wrong));
                 if (attempt == 5)
                 {
                     fifth = wrong;
@@ -344,11 +381,11 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             {
                 // Identity's lockout, as the sign-in and link pages apply it: the fifth failure locks the account.
                 codes.Should().Equal(
-                    $"{PagePath}?error=PasswordMismatch",
-                    $"{PagePath}?error=PasswordMismatch",
-                    $"{PagePath}?error=PasswordMismatch",
-                    $"{PagePath}?error=PasswordMismatch",
-                    "/account/login?error=LockedSignedOut");
+                    $"{PagePath} | PasswordMismatch",
+                    $"{PagePath} | PasswordMismatch",
+                    $"{PagePath} | PasswordMismatch",
+                    $"{PagePath} | PasswordMismatch",
+                    "/account/login | LockedSignedOut");
                 IssuedSignInCookies(fifth!).Should().BeEmpty("the session is signed out, not issued a cookie");
                 SetCookies(fifth!).Should().Contain(cookie => cookie.StartsWith(ActingRoleSwitchResults.CookieName + "=;", StringComparison.Ordinal),
                     "the acting role's word goes with the sign-out");
@@ -365,7 +402,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
 
             // Signing in during the lock is refused as a wrong password is (T287).
             (await SignInAsync(browser, email, MsfRespondPageFlowTests.WebHost.SignInPassword, expectSuccess: false))
-                .Should().Be("/account/login?error=Refused");
+                .Should().Be("/account/login | Refused");
 
             // Recorded, as the sign-in page's lockout is: stamped with the account's institution, never the password (the
             // review of the t339 branch).
@@ -398,13 +435,13 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             for (var guess = 1; guess <= 5; guess++)
             {
                 (await SignInAsync(stranger, email, $"Stranger-{guess}-Pa55word!", expectSuccess: false))
-                    .Should().Be("/account/login?error=Refused", "guard: a stranger's guess");
+                    .Should().Be("/account/login | Refused", "guard: a stranger's guess");
             }
 
             var stampBefore = await StampAsync(email);
             using var post = await PostTheFormAsync(browser, MsfRespondPageFlowTests.WebHost.SignInPassword, NewPassword, NewPassword);
 
-            post.Headers.Location!.ToString().Should().Be($"{PagePath}?error=AccountLocked&minutes=15");
+            Answer(post).Should().Be($"{PagePath} | AccountLocked 15min");
             SetCookies(post).Should().NotContain(cookie => cookie.StartsWith(SignInCookie, StringComparison.Ordinal),
                 "the session is neither signed out nor issued a cookie");
 
@@ -455,8 +492,8 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
 
             using (fifth)
             {
-                fifth!.Headers.Location!.ToString().Should().Be("/account/login?error=LockedSignedOut");
-                SetCookies(fifth).Should().Contain(cookie => cookie.StartsWith(SignInCookie + "=;", StringComparison.Ordinal),
+                Answer(fifth!).Should().Be("/account/login | LockedSignedOut");
+                SetCookies(fifth!).Should().Contain(cookie => cookie.StartsWith(SignInCookie + "=;", StringComparison.Ordinal),
                     "this browser is signed out whatever came of the stamp");
             }
 
@@ -479,7 +516,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             await SignInAsync(browser, email, MsfRespondPageFlowTests.WebHost.SignInPassword);
             using (var changed = await PostTheFormAsync(browser, MsfRespondPageFlowTests.WebHost.SignInPassword, NewPassword, NewPassword))
             {
-                changed.Headers.Location!.ToString().Should().Be(ChangePasswordOutcome.UpdatedUrl, "guard: a change that succeeds");
+                Answer(changed).Should().Be("/account/profile | password-updated", "guard: a change that succeeds");
             }
 
             // Six failed sign-ins from this address, to addresses no account has, then four wrong current passwords here:
@@ -493,7 +530,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             for (var attempt = 1; attempt <= 6; attempt++)
             {
                 (await SignInAsync(signedOut, NewEmail(), NewPassword, expectSuccess: false))
-                    .Should().Be("/account/login?error=Refused", "guard: a failed check the throttle counts");
+                    .Should().Be("/account/login | Refused", "guard: a failed check the throttle counts");
             }
 
             var codes = new List<string>();
@@ -501,24 +538,24 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             for (var attempt = 1; attempt <= 5; attempt++)
             {
                 using var guess = await PostTheFormAsync(browser, $"Guess-{attempt}-Pa55word!", NewPassword, NewPassword);
-                codes.Add(guess.Headers.Location!.ToString());
+                codes.Add(Answer(guess));
                 retryAfter = guess.Headers.RetryAfter?.ToString();
             }
 
-            codes.Take(4).Should().OnlyContain(code => code == $"{PagePath}?error=PasswordMismatch", "guard: four are checked");
-            codes[4].Should().Be($"{PagePath}?error={ChangePasswordOutcome.TooManyAttempts}",
+            codes.Take(4).Should().OnlyContain(code => code == $"{PagePath} | PasswordMismatch", "guard: four are checked");
+            codes[4].Should().Be($"{PagePath} | {ChangePasswordOutcome.TooManyAttempts}",
                 "a signed-in user is sent back to the page they were on, not to the sign-in page");
             int.Parse(retryAfter!).Should().BeInRange(1, 300, "the seconds left of the address's five minutes");
 
-            using var answer = await browser.GetAsync(codes[4]);
+            using var answer = await browser.GetAsync(codes[4].Split(" | ")[0]);
             answer.StatusCode.Should().Be(HttpStatusCode.OK);
             RefusalWords(Parse(await answer.Content.ReadAsStringAsync()))
                 .Should().Be(ChangePasswordOutcome.TooManyAttemptsMessage);
 
             // Shared with the sign-in page: the same address is refused there too, before any password is checked.
             var signInRefused = await SignInAsync(signedOut, email, MsfRespondPageFlowTests.WebHost.SignInPassword, expectSuccess: false);
-            signInRefused.Should().Be(SignInOutcome.Url(SignInOutcome.TooManyAttempts)).And.Be("/account/login?error=TooManyAttempts");
-            using var signInPage = await signedOut.GetAsync(signInRefused);
+            signInRefused.Should().Be("/account/login | TooManyAttempts");
+            using var signInPage = await signedOut.GetAsync(signInRefused.Split(" | ")[0]);
             Parse(await signInPage.Content.ReadAsStringAsync()).QuerySelector(".alert-danger")!.TextContent.Trim()
                 .Should().Be("Too many failed sign-in attempts from this network. Wait a few minutes and try again.");
         }
@@ -558,7 +595,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             using var submit = await PostTheLoadedFormAsync(
                 browser, loadedBefore, MsfRespondPageFlowTests.WebHost.SignInPassword, NewPassword, NewPassword);
 
-            submit.Headers.Location!.ToString().Should().Be($"{PagePath}?error={ChangePasswordOutcome.InstitutionalSignIn}");
+            Answer(submit).Should().Be($"{PagePath} | {ChangePasswordOutcome.InstitutionalSignIn}");
             (await StampAsync(email)).Should().Be(stamp);
             (await PasswordIsAsync(email, MsfRespondPageFlowTests.WebHost.SignInPassword)).Should().BeTrue();
         }
@@ -589,7 +626,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             fault.On = false;
 
             submit.StatusCode.Should().Be(HttpStatusCode.Redirect, "not the error page");
-            submit.Headers.Location!.ToString().Should().Be($"{PagePath}?error={ChangePasswordOutcome.Failed}");
+            Answer(submit).Should().Be($"{PagePath} | {ChangePasswordOutcome.Failed}");
             (await StampAsync(email)).Should().Be(stamp);
 
             using var answer = await browser.GetAsync(submit.Headers.Location);
@@ -626,7 +663,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             fault.On = false;
 
             submit.StatusCode.Should().Be(HttpStatusCode.Redirect, "not the error page");
-            submit.Headers.Location!.ToString().Should().Be("/account/login?error=PasswordChanged", "a code, never the words (T285)");
+            Answer(submit).Should().Be("/account/login | PasswordChanged", "a code, never the words (T285)");
             (await SignInPageMessageAsync(browser, submit))
                 .Should().Be("Your password was changed. Sign in with your new password.");
             IssuedSignInCookies(submit).Should().BeEmpty();
@@ -672,7 +709,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
     }
 
     /// <summary>Signs a browser in through the sign-in page's own form, and returns where it was sent.</summary>
-    private static async Task<string> SignInAsync(
+    private async Task<string> SignInAsync(
         HttpClient browser,
         string email,
         string password,
@@ -692,7 +729,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
         ]));
 
         signIn.StatusCode.Should().Be(HttpStatusCode.Redirect);
-        var location = signIn.Headers.Location!.ToString();
+        var location = Answer(signIn);
         if (expectSuccess)
         {
             location.Should().NotContain("/account/login", "guard: the sign-in succeeded");
@@ -700,6 +737,9 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
 
         return location;
     }
+
+    /// <summary>Where an account endpoint sent the browser, and the outcome it left in the one-time cookie (T341).</summary>
+    private string Answer(HttpResponseMessage response) => AccountAnswers.Of(_host.Factory.Services, response);
 
     /// <summary>
     /// Follows a redirect to the sign-in page and returns what its one message says, refusal or notice: the words the page

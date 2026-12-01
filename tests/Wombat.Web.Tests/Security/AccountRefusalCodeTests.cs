@@ -8,8 +8,9 @@ using Wombat.Web.Security;
 namespace Wombat.Web.Tests.Security;
 
 /// <summary>
-/// T285: the addresses the sign-in, link and register endpoints redirect to carry codes, and only codes; each code the
-/// pages know has its one sentence, and nothing an exception says reaches an address.
+/// T285: the sign-in, link and register endpoints send codes, and only codes; each code the pages know has its one
+/// sentence, and nothing an exception says reaches an address. Since T341 the codes travel in a one-time cookie, and the
+/// addresses carry only where to go next.
 /// </summary>
 public sealed class AccountRefusalCodeTests
 {
@@ -17,12 +18,12 @@ public sealed class AccountRefusalCodeTests
     private static readonly TimeSpan Lockout = TimeSpan.FromMinutes(15);
 
     [Fact]
-    public void TheSignInPagesAddress_CarriesTheCode_AndTheReturnAddress()
+    public void TheSignInPagesAddress_CarriesOnlyTheReturnAddress()
     {
-        SignInOutcome.Url(SignInOutcome.Refused).Should().Be("/account/login?error=Refused");
-        SignInOutcome.Url(SignInOutcome.SessionEnded, "/account/change-password")
-            .Should().Be("/account/login?error=SessionEnded&returnUrl=%2Faccount%2Fchange-password");
-        SignInOutcome.Url(ExternalLoginRefusal.EmailInUse, " ").Should().Be("/account/login?error=SsoEmailInUse");
+        SignInOutcome.PageUrl().Should().Be("/account/login");
+        SignInOutcome.PageUrl("/account/change-password").Should().Be("/account/login?returnUrl=%2Faccount%2Fchange-password");
+        SignInOutcome.PageUrl(" ").Should().Be("/account/login");
+        AccountOutcomes.Address(SignInOutcome.PagePath, "/progress").Should().Be("/account/login?returnUrl=%2Fprogress");
     }
 
     [Fact]
@@ -75,13 +76,12 @@ public sealed class AccountRefusalCodeTests
     }
 
     [Fact]
-    public void TheLinkPagesAddress_CarriesTheReturnAddress_AndACodeWhenThereIsOne()
+    public void TheLinkPagesAddress_CarriesOnlyTheReturnAddress()
     {
-        LinkExternalOutcome.Url(null, null).Should().Be("/account/link-external?returnUrl=%2F");
-        LinkExternalOutcome.Url("/progress", LinkExternalOutcome.PasswordRequired)
-            .Should().Be("/account/link-external?returnUrl=%2Fprogress&error=PasswordRequired");
-        LinkExternalOutcome.Url("/", ExternalLoginRefusal.LinkRefused)
-            .Should().Be("/account/link-external?returnUrl=%2F&error=SsoLinkRefused");
+        LinkExternalOutcome.PageUrl(null).Should().Be("/account/link-external?returnUrl=%2F");
+        LinkExternalOutcome.PageUrl("/progress").Should().Be("/account/link-external?returnUrl=%2Fprogress");
+        AccountOutcomes.Address(LinkExternalOutcome.PagePath, null).Should().Be("/account/link-external?returnUrl=%2F");
+        AccountOutcomes.Address(ProfileOutcome.PagePath, "/ignored").Should().Be("/account/profile", "My account takes no return address");
     }
 
     [Theory]

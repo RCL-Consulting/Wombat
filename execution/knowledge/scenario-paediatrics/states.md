@@ -70,12 +70,14 @@ END $$;
 
 ### Typed codes on the account pages
 
-The sign-in, change-password and My account pages choose their words from a code in the address (`?error=`, and
-`?status=` on My account), never from text in it (T265, T285). Register's codes travel in the register cookie since T373
-(flow 11, S1), so none of its states is typed: each row below plays it. Typing a code shows exactly the page a real refusal
-shows, with nothing sent. Where the story plays the real refusal, the row uses the story; the rest are typed.
+The sign-in, change-password, My account and link pages choose their words from a code, never from text (T265, T285).
+Since T341 the code travels in the one-time cookie the endpoint writes (`AccountOutcomes`), never in the address: the
+address after an outcome is the bare page (only `returnUrl` stays, on sign-in and link), and a typed `?error=` or
+`?status=` address shows the plain page, with nothing sent. Register's codes travel in the register cookie since T373
+(flow 11, S1). So no state below is typed: the codes are listed for what each page shows, each row plays its state, from
+the story or a scratch, and one that only an untyped code could reach is under States no local replay reaches.
 
-- **Sign-in** (`/account/login?error=<code>`): `FieldsMissing`, `Refused`, `TooManyAttempts`, `SessionEnded`,
+- **Sign-in** (`/account/login`): `FieldsMissing`, `Refused`, `TooManyAttempts`, `SessionEnded`,
   `PasswordChanged`, `SignedOut`, `LockedSignedOut`, `ExternalLoginUnavailable`, `ExternalSessionExpired`, `SsoFailed`,
   the twelve institutional sign-in codes (`SsoUnknownProvider`, `SsoNoEmail`, `SsoEmailNotVerified`,
   `SsoAccountLocked`, `SsoAdministrator`, `SsoWrongInstitution`, `SsoEmailInUse`, `SsoAccountNotCreated`,
@@ -83,18 +85,17 @@ shows, with nothing sent. Where the story plays the real refusal, the row uses t
   general refusal. `LockedOut` reads as `Refused` does (T287): no endpoint sends it since T339. `SessionEnded`,
   `PasswordChanged`, `SignedOut` and `LockedSignedOut` are notices (info, the focus on Email on dev); every other code is
   a refusal (danger, focused, the tab's title starting "Error:").
-- **Change password** (`/account/change-password?error=<code>`, repeatable): `FieldsMissing`, `ConfirmationMismatch`,
-  `Failed`, `TooManyAttempts`, `InstitutionalSignIn`, `AccountLocked` (with `&minutes=N`: "Your account is locked. Wait N
+- **Change password** (`/account/change-password`, several codes at once): `FieldsMissing`, `ConfirmationMismatch`,
+  `Failed`, `TooManyAttempts`, `InstitutionalSignIn`, `AccountLocked` (with the lock's minutes N: "Your account is locked. Wait N
   minutes, then try again.", for an account already locked by someone else; no sign-out), and Identity's `PasswordMismatch`, `PasswordTooShort`,
   `PasswordRequiresUniqueChars`, `PasswordRequiresDigit`, `PasswordRequiresUpper`, `PasswordRequiresLower`,
   `PasswordRequiresNonAlphanumeric`; any other code (`LockedOut` included) gets "The password could not be changed.
-  Try again." A change lands on My account (`/account/profile?status=password-updated`).
-- **My account** (`/account/profile?error=<code>` or `?status=<code>`): `?error=FirstNameMissing`, `LastNameMissing`,
-  `NameMissing`, `NameTooLong`, `Failed`; `?status=saved` and `?status=password-updated`. The How you sign in card's
-  results take `&provider=<key>` as well: `?status=sign-in-removed`, and `?error=RemoveWrongPassword`,
-  `RemoveTooManyAttempts`, `RemoveAccountLocked` (with `&minutes=N`), `RemoveLastSignIn`, `RemoveFailed`. With no institutional sign-in linked (every cast account
-  on dev) each shows in the card, naming no institution; the dialog reopened with its refusal needs a linked sign-in
-  (States no local replay reaches).
+  Try again." A change lands on My account (`/account/profile`, with `password-updated`).
+- **My account** (`/account/profile`): the refusals `FirstNameMissing`, `LastNameMissing`, `NameMissing`, `NameTooLong`,
+  `Failed`; the statuses `saved` and `password-updated`. The How you sign in card's results carry the provider's key as
+  well: `sign-in-removed`, and `RemoveWrongPassword`, `RemoveTooManyAttempts`, `RemoveAccountLocked` (with the lock's
+  minutes), `RemoveLastSignIn`, `RemoveFailed`. Each comes only from a Remove, which needs a linked sign-in (States no
+  local replay reaches).
 - **Register**: none since T373. The page reads what it shows from the register cookie (`RegisterCookie`), which
   `/account/register/start` writes from the link, never from the address (S1, S2; T315, T341).
 
@@ -231,18 +232,18 @@ sign-out page (`/account/logout` and `/account/logout-confirm`) sends a visitor 
 | `/account/login` | Password shown | `states/login--password-shown.png` | Anonymous | At Step 1.1, type a password and press Show: the toggle filled (pressed), its eye-off icon, the password as text. No change. |
 | `/account/login` | Scripts blocked | `states/login--no-script.png` | Anonymous | DevTools, Disable JavaScript, then open the page: no Show toggle, only the password field; the form still signs in, as it posts without script. No change. |
 | `/account/login` | Wrong password | `states/login--refused.png` | Anonymous | At Step A.3.2: "Invalid email or password.", focused; the tab's title starts "Error:". |
-| `/account/login` | Signed out | `states/login--signed-out.png` | Mr Smit | At Step 2.8, after Sign out: "You have signed out.", an information notice. Also typed: `?error=SignedOut`. |
-| `/account/login` | Session ended | `states/login--session-ended.png` | Dr Mahlangu | At Step 2.31: "Your session has ended. Sign in again.", an information notice, the focus on Email. Also typed: `?error=SessionEnded`. |
+| `/account/login` | Signed out | `states/login--signed-out.png` | Mr Smit | At Step 2.8, after Sign out: "You have signed out.", an information notice; the address is the bare `/account/login` (T341). |
+| `/account/login` | Session ended | `states/login--session-ended.png` | Dr Mahlangu | At Step 2.31: "Your session has ended. Sign in again.", an information notice, the focus on Email; the address carries only `returnUrl` (T341). |
 | `/account/login` | Locked account | `states/login--locked-out.png` | Dr Patel | At Step A.6.5: "Invalid email or password.", the same page as a wrong password (T287). |
-| `/account/login` | Locked by wrong current passwords | `states/login--locked-signed-out.png` | Dr Khumalo (a copy) | Scratch (post-act2): Dr Khumalo signs in and opens Change password from My account, and enters a wrong current password five times. The first four read "Incorrect password."; the fifth locks the account, ends her session and lands here: "Your current password was entered incorrectly too many times, so your account is locked for 15 minutes and you have been signed out. Wait 15 minutes, then sign in again.", an information notice. Also typed, with no change: `?error=LockedSignedOut`. |
+| `/account/login` | Locked by wrong current passwords | `states/login--locked-signed-out.png` | Dr Khumalo (a copy) | Scratch (post-act2): Dr Khumalo signs in and opens Change password from My account, and enters a wrong current password five times. The first four read "Incorrect password."; the fifth locks the account, ends her session and lands here: "Your current password was entered incorrectly too many times, so your account is locked for 15 minutes and you have been signed out. Wait 15 minutes, then sign in again.", an information notice; the address is the bare `/account/login`, and a typed `?error=LockedSignedOut` shows the plain page (T341). |
 | `/account/login` | Unknown SSO provider | `states/login--sso-unknown-provider.png` | Anonymous | At Step A.3.2, after the challenge for `kgk`: "That institution's sign-in is not set up in Wombat. Sign in with your email and password." |
-| `/account/login` | No external sign-in | `states/login--external-unavailable.png` | Anonymous | At Step A.3.3: "Your institution's sign-in did not complete. Sign in with your email and password." |
-| `/account/login` | Throttled | `states/login--too-many-attempts.png` | Anonymous | Typed: `?error=TooManyAttempts`: "Too many failed sign-in attempts from this network. Wait a few minutes and try again." No change. |
-| `/account/login` | Fields missing | `states/login--fields-missing.png` | Anonymous | Typed: `?error=FieldsMissing`. No change. |
-| `/account/login` | Password changed elsewhere | `states/login--password-changed.png` | Anonymous | Typed: `?error=PasswordChanged`. No change. |
-| `/account/login` | External sign-in expired | `states/login--external-expired.png` | Anonymous | Typed: `?error=ExternalSessionExpired`. No change. |
-| `/account/login` | Each institutional sign-in refusal | `states/login--sso-<code>.png` | Anonymous | Typed, one capture per code of § Typed codes, `SsoNoEmail` to `SsoLinkFailed`, and `SsoFailed`. No change. |
-| `/account/login` | Unknown code | `states/login--general-refusal.png` | Anonymous | Typed: `?error=Call012`: "Sign-in could not be completed. Try again." No change. |
+| `/account/login` | No external sign-in | `states/login--external-unavailable.png` | Anonymous | Not on dev since T341: "Your institution's sign-in did not complete. Sign in with your email and password." follows only a callback that carries the external cookie or correlation state an institution's round trip left, which needs a provider (States no local replay reaches). At Step A.3.3 the bare callback lands on the plain sign-in page. |
+| `/account/login` | Throttled | `states/login--too-many-attempts.png` | Anonymous | Scratch (post-act2): sign in ten times within five minutes, from one machine, with an address no account has (each "Invalid email or password."); the eleventh: "Too many failed sign-in attempts from this network. Wait a few minutes and try again." |
+| `/account/login` | Fields missing | `states/login--fields-missing.png` | Anonymous | In DevTools, remove `required` from Email and Password, then press Sign in with both empty: "Enter your email and your password." The endpoint refuses it before reading any account. No change. |
+| `/account/login` | Password changed elsewhere | `states/login--password-changed.png` | Anonymous | Not reached since T341 (States no local replay reaches): only a password change whose cookie could not be issued again sends it. |
+| `/account/login` | External sign-in expired | `states/login--external-expired.png` | Anonymous | Not reached since T341 (States no local replay reaches): only the link page's submit sends it, and the link page draws its form only with a provider. |
+| `/account/login` | Each institutional sign-in refusal | `states/login--sso-<code>.png` | Anonymous | Not reached since T341 (States no local replay reaches): `SsoNoEmail` to `SsoLinkFailed`, and `SsoFailed`, come only from a provider's callback. |
+| `/account/login` | Unknown code | `states/login--general-refusal.png` | Anonymous | Not reached since T341 (States no local replay reaches): no endpoint sends a code the page does not know, and a typed `?error=Call012` shows the plain page. |
 | `/account/login` | Narrow | `states/login--narrow.png` | Anonymous | At Step A.7.12. |
 | `/account/register` | Link incomplete | `states/register--token-missing.png` | Anonymous | Typed, in a fresh session: `/account/register`, or `/account/register/start` with no token: "Invitation link incomplete", "The invitation token is missing." and "Open the link from the invitation email again. …" (G13). No change. |
 | `/account/register` | The form | `states/register--form.png` | Anonymous | At Step 1.8, before Register: "Complete registration", "This invitation is for kruger@cmsa.wombat.local, as College admin at College of Paediatricians of South Africa.", the read-only Email and its help, the six password rules under Password, and "Not expecting this invitation? Ignore it: its link works until `D+14`." (G02); the address bar reads `/account/register`. |
@@ -270,9 +271,9 @@ sign-out page (`/account/logout` and `/account/logout-confirm`) sends a visitor 
 | `/account/profile` | Before admission | `states/profile--pending-trainee.png` | Dr Mahlangu | At Step 2.19: Roles reads "Pending trainee", Institution Kgosi Kgari Teaching Hospital. |
 | `/account/profile` | Two roles | `states/profile--loaded.png` | Dr Zulu | At Step 2.41: the Account card, the roles one per line, Your name, and How you sign in with Password and Change password. |
 | `/account/profile` | Saved | `states/profile--saved.png` | Dr Khumalo | At Step 2.41: "Name saved." in the Your name card. |
-| `/account/profile` | Required field empty | `states/profile--invalid.png` | Dr Botha | At Step A.4.1, the last name of a single space: "Your name was not saved. Enter your last name." in the card, which takes the focus; Last name marked and empty, "Enter your last name." under it. The cleared last name before it is stopped by the browser's own required-field check, and nothing is sent. Typed with no change: `?error=FirstNameMissing`, `?error=NameMissing`. |
-| `/account/profile` | Password updated | `states/profile--password-updated.png` | Dr Khumalo | At Step A.4.2 (d): "Password updated." under the header, focused. Also typed: `?status=password-updated`. |
-| `/account/profile` | A removal's result, typed | `states/profile--remove-result.png` | Dr Botha | Typed, one capture each: `?status=sign-in-removed&provider=kgk` ("Institutional sign-in removed."), `?error=RemoveLastSignIn&provider=kgk` ("Your institutional sign-in was not removed. It is the only way you sign in to Wombat."), `?error=RemoveWrongPassword&provider=kgk` ("Your sign-in was not removed. Incorrect password."), each in the How you sign in card. No change. |
+| `/account/profile` | Required field empty | `states/profile--invalid.png` | Dr Botha | At Step A.4.1, the last name of a single space: "Your name was not saved. Enter your last name." in the card, which takes the focus; Last name marked and empty, "Enter your last name." under it. The cleared last name before it is stopped by the browser's own required-field check, and nothing is sent. A first name of a single space gives `FirstNameMissing`'s words, and both of a space `NameMissing`'s, each refused before anything is saved; a typed `?error=` shows the plain page (T341). |
+| `/account/profile` | Password updated | `states/profile--password-updated.png` | Dr Khumalo | At Step A.4.2 (d): "Password updated." under the header, focused; the address is the bare `/account/profile`, and the reload is the plain page (T341). |
+| `/account/profile` | A removal's result | `states/profile--remove-result.png` | Dr Botha | Not reached since T341 (States no local replay reaches): a removal's result comes only from a Remove, which needs a linked sign-in. A typed `?status=sign-in-removed&provider=kgk` or `?error=RemoveWrongPassword&provider=kgk` shows the plain page, and opens no dialog. |
 | `/account/profile` | Loading | `states/profile--loading.png` | Dr Botha | Hold a read, then My account from the name in the top bar. No change. |
 | `/account/profile` | Load error | `states/profile--load-error.png` | Dr Botha | The same, held 35 s. No change. |
 | `/account/profile` | Narrow | `states/profile--narrow.png` | Dr Khumalo | At Step 2.41, at 390 px. No change. |
@@ -281,9 +282,9 @@ sign-out page (`/account/logout` and `/account/logout-confirm`) sends a visitor 
 | `/account/change-password` | Wrong current password | `states/change-password--incorrect.png` | Dr Khumalo | At Step A.4.2 (a): "Your password was not changed." and "Incorrect password." in the card, Current password marked; the tab title starts "Error:". |
 | `/account/change-password` | Confirmation differs | `states/change-password--confirmation.png` | Dr Khumalo | At Step A.4.2 (b): "The password confirmation does not match.", Confirm new password marked. |
 | `/account/change-password` | Rules broken | `states/change-password--rules.png` | Dr Khumalo | At Step A.4.2 (c): "The new password needs:" and the four rules broken, in the six rules' order; New password says "The new password does not meet the rules below." |
-| `/account/change-password` | Throttled | `states/change-password--throttled.png` | Dr Khumalo | Typed: `?error=TooManyAttempts`: "Too many attempts from this network. Wait a few minutes and try again." No change. For real, Scratch (post-act2): sign Dr Khumalo in first; then, from the same machine, sign in ten times within five minutes with an address no account has (each "Invalid email or password."; the throttle is per client address and shared with sign-in); within the five minutes she presses Change password with any current password. |
-| `/account/change-password` | Account already locked | `states/change-password--account-locked.png` | Dr Khumalo (a copy) | Scratch (post-act2): sign Dr Khumalo in; from another browser, sign in five times as her with a wrong password (each "Invalid email or password."; the fifth locks the account); within the lock she presses Change password with her right current password: "Your account is locked. Wait 15 minutes, then try again." in the card; she stays signed in and nothing changes (T339 review, fixsec 2). Also typed: `?error=AccountLocked&minutes=15`. |
-| `/account/change-password` | Could not be changed | `states/change-password--general-refusal.png` | Dr Khumalo | Typed: `?error=Failed`: "The password could not be changed. Try again." No change. |
+| `/account/change-password` | Throttled | `states/change-password--throttled.png` | Dr Khumalo | "Too many attempts from this network. Wait a few minutes and try again." Scratch (post-act2): sign Dr Khumalo in first; then, from the same machine, sign in ten times within five minutes with an address no account has (each "Invalid email or password."; the throttle is per client address and shared with sign-in); within the five minutes she presses Change password with any current password. |
+| `/account/change-password` | Account already locked | `states/change-password--account-locked.png` | Dr Khumalo (a copy) | Scratch (post-act2): sign Dr Khumalo in; from another browser, sign in five times as her with a wrong password (each "Invalid email or password."; the fifth locks the account); within the lock she presses Change password with her right current password: "Your account is locked. Wait 15 minutes, then try again." in the card; she stays signed in and nothing changes (T339 review, fixsec 2). |
+| `/account/change-password` | Could not be changed | `states/change-password--general-refusal.png` | Dr Khumalo | Not reached since T341 (States no local replay reaches): only a fault in the change sends it, and a typed `?error=Failed` shows the plain form. |
 | `/account/change-password` | Narrow | `states/change-password--narrow.png` | Dr du Plessis | At Step A.4.6, at 390 px, before changing it. No change. |
 | `/account/data-rights` | Nothing requested | `states/data-rights--empty.png` | Dr Dlamini | At Step A.1.1: the three sections in order, "No requests yet.", the four described radios none chosen, Reason with "0 of 4,000 characters", "Stop the regular reminder emails" clear; no optional-processing box (T387, R3-M01). No change. |
 | `/account/data-rights` | Reminder emails stopped | `states/data-rights--saved.png` | Mr Smit | At Step A.2.3: "Reminder emails stopped." heads Reminder emails, focused, the box ticked (Q24, R3-M11). |
@@ -1228,8 +1229,8 @@ member can meet it. None is captured.
   which take the focus themselves), and the link page's password form and its refusals.
   Each needs a working identity provider (the SSO mappings page's form, rows and Delete need only a configured one, and
   are listed above on a scratch instance, T376) (`Sso:Providers` is empty on dev;
-  `coverage.md` § Flows and states not played). The refusal texts alone are reachable as typed codes on the sign-in
-  page.
+  `coverage.md` § Flows and states not played). Since T341 their refusal texts are not reachable by typing either:
+  `SignInPageFieldTests` and `LinkExternalLoginPageTests` hold them.
 - **An account with an institutional sign-in** (T339, flow 02): My account's How you sign in listing the institution
   with Remove, the Remove dialog (with a password field when the account has a password, without one when it has
   none), the dialog reopened with "Incorrect password." or the throttle's words, the lock sign-out a fifth wrong
@@ -1237,8 +1238,12 @@ member can meet it. None is captured.
   sign-in is its only way in. And the institution-only account's pages: My account's "You sign in through your
   institution. This account has no Wombat password, so there is no password to change here." and Change password's
   "This account signs in through your institution, so it has no password to change here." with Back to My account, in
-  place of the form. Every cast account has a password and no linked sign-in; linking needs a provider. The card's
-  results alone are reachable as typed codes on My account (§ Typed codes).
+  place of the form. Every cast account has a password and no linked sign-in; linking needs a provider. Since T341 the
+  card's results are not reachable by typing either (`ProfilePageTests`, `RemoveSignInFlowTests` hold them).
+- **Account outcomes only a fault or an unsent code reaches** (T341): the sign-in page's `PasswordChanged` notice, its
+  general refusal for a code it does not know, and change password's "The password could not be changed. Try again."
+  Before T341 each was typed into the address; now the address shows the plain page, and `SignInPageFieldTests` and
+  `ChangePasswordPageTests` hold the words.
 - **Dashboard cards that nothing fills.** The Assessor's "Accepted, needing action", which no CPSA or KGK workflow
   could fill, is now "Waiting for your rating" (T297, T335), read from the inbox, and Steps 3.24, 3.33, 3.51 and A.6.8
   fill it. The Trainee's "Upcoming deadlines" is gone (T355): a date is shown on the row it belongs to.

@@ -45,8 +45,8 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
         _host = host;
     }
 
-    /// <summary>The sign-in page, refusing with <paramref name="code" />: a code, never the words, since T285.</summary>
-    private static string Refused(string code) => "/account/login?error=" + code;
+    /// <summary>The sign-in page, refusing with <paramref name="code" />: a code, never the words, since T285; in the one-time cookie since T341.</summary>
+    private static string Refused(string code) => "/account/login | " + code;
 
     [Fact]
     public async Task TenFailuresFromOneAddress_RefuseTheEleventh_EvenWithTheRightPassword_ButNotANeighbourOnTheSameSlash24()
@@ -61,12 +61,12 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
             for (var guess = 1; guess <= 10; guess++)
             {
                 using var refused = await SignInAsync(guesser, NewEmail(), $"Guess-{guess}-Pa55word!");
-                refused.Headers.Location!.ToString().Should().Be(Refused(SignInOutcome.Refused),
+                Answer(refused).Should().Be(Refused(SignInOutcome.Refused),
                     $"guess {guess} of ten is checked");
             }
 
             using var throttled = await SignInAsync(guesser, email, MsfRespondPageFlowTests.WebHost.SignInPassword);
-            throttled.Headers.Location!.ToString().Should().Be(Refused(SignInOutcome.TooManyAttempts),
+            Answer(throttled).Should().Be(Refused(SignInOutcome.TooManyAttempts),
                 "the eleventh is refused before any password is checked");
             int.Parse(throttled.Headers.RetryAfter!.ToString()).Should().BeInRange(1, 300);
         }
@@ -74,7 +74,7 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
         // Until T156 the throttle counted the /24, so the neighbour behind the same NAT block was refused too.
         using var neighbour = _host.NewBrowser($"10.237.{subnet}.8");
         using var signedIn = await SignInAsync(neighbour, email, MsfRespondPageFlowTests.WebHost.SignInPassword);
-        signedIn.Headers.Location!.ToString().Should().Be("/", "a neighbour's failures are not theirs");
+        Answer(signedIn).Should().Be("/", "a neighbour's failures are not theirs");
     }
 
     [Fact]
@@ -89,19 +89,19 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
         {
             using var browser = _host.NewBrowser(address);
             using var signedIn = await SignInAsync(browser, email, MsfRespondPageFlowTests.WebHost.SignInPassword);
-            signedIn.Headers.Location!.ToString().Should().Be("/", $"sign-in {signIn} succeeds");
+            Answer(signedIn).Should().Be("/", $"sign-in {signIn} succeeds");
         }
 
         using var guesser = _host.NewBrowser(address);
         for (var guess = 1; guess <= 10; guess++)
         {
             using var refused = await SignInAsync(guesser, NewEmail(), WrongPassword);
-            refused.Headers.Location!.ToString().Should().Be(Refused(SignInOutcome.Refused),
+            Answer(refused).Should().Be(Refused(SignInOutcome.Refused),
                 $"failure {guess} of ten is checked");
         }
 
         using var throttled = await SignInAsync(guesser, NewEmail(), WrongPassword);
-        throttled.Headers.Location!.ToString().Should().Be(Refused(SignInOutcome.TooManyAttempts));
+        Answer(throttled).Should().Be(Refused(SignInOutcome.TooManyAttempts));
     }
 
     /// <summary>
@@ -124,8 +124,8 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
         using var forUnknown = await SignInAsync(browser, unknown, WrongPassword);
         using var forInstitutional = await SignInAsync(browser, institutional, WrongPassword);
 
-        forInstitutional.Headers.Location.Should().Be(forUnknown.Headers.Location);
-        forUnknown.Headers.Location!.ToString().Should().Be(Refused(SignInOutcome.Refused));
+        Answer(forInstitutional).Should().Be(Answer(forUnknown));
+        Answer(forUnknown).Should().Be(Refused(SignInOutcome.Refused));
 
         await using var scope = _host.Factory.Services.CreateAsyncScope();
         var rows = await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().AuditEntries.AsNoTracking()
@@ -176,7 +176,7 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
         foreach (var email in new[] { local, NewEmail(), institutional })
         {
             using var refused = await SignInAsync(browser, email, WrongPassword);
-            locations.Add(refused.Headers.Location!.ToString());
+            locations.Add(Answer(refused));
 
             // The page chooses the words for the code (T285), from whether it offers institutional sign-in.
             using var page = await browser.GetAsync(refused.Headers.Location);
@@ -248,18 +248,18 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
                 new("Password", $"Guess-{guess}-Pa55word!")
             ]));
             answer.StatusCode.Should().Be(HttpStatusCode.Redirect);
-            locations.Add(answer.Headers.Location!.ToString());
+            locations.Add(Answer(answer));
             externalCookieEnded.Add(answer.Headers.TryGetValues("Set-Cookie", out var cookies)
                 && cookies.Any(cookie => cookie.StartsWith("__Host-Identity.External=;", StringComparison.Ordinal)));
         }
 
-        locations.Take(10).Should().NotContain(location => location.Contains("error=" + SignInOutcome.TooManyAttempts),
+        locations.Take(10).Should().NotContain(location => location.EndsWith("| " + SignInOutcome.TooManyAttempts, StringComparison.Ordinal),
             "guard: ten are checked");
         // A wrong password, and from the fifth the account's own lockout: each comes back to the link page with a code, never
         // the words (T285), and the lockout with a wrong password's code, so the address says nothing about the account
         // (T287, T339, flow 02).
-        locations[0].Should().Be("/account/link-external?returnUrl=%2F&error=SsoLinkRefused");
-        locations.Take(10).Should().OnlyContain(location => location == LinkExternalOutcome.Url("/", ExternalLoginRefusal.LinkRefused));
+        locations[0].Should().Be("/account/link-external?returnUrl=%2F | SsoLinkRefused");
+        locations.Take(10).Should().OnlyContain(location => location == "/account/link-external?returnUrl=%2F | " + ExternalLoginRefusal.LinkRefused);
         externalCookieEnded.Take(10).Should().AllBeEquivalentTo(false, "guard: a refused password keeps the sign-in in progress");
         locations[10].Should().Be(Refused(SignInOutcome.TooManyAttempts), "the sign-in page says to wait and try again");
         externalCookieEnded[10].Should().BeTrue("the institutional sign-in in progress is ended with the refusal");
@@ -310,7 +310,12 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
         });
 
         answered.Response.StatusCode.Should().Be(StatusCodes.Status302Found);
-        answered.Response.Headers.Location.ToString().Should().Be(Refused(SignInOutcome.Refused));
+        answered.Response.Headers.Location.ToString().Should().Be(SignInOutcome.PagePath);
+        var written = answered.Response.Headers.SetCookie.ToString();
+        var prefix = AccountOutcomes.CookieName + "=";
+        _host.Factory.Services.GetRequiredService<AccountOutcomes>()
+            .Peek(written[(written.IndexOf(prefix, StringComparison.Ordinal) + prefix.Length)..].Split(';')[0])!
+            .Code.Should().Be(SignInOutcome.Refused, "the code is the one-time cookie's (T341)");
 
         await using var scope = _host.Factory.Services.CreateAsyncScope();
         var row = await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().AuditEntries.AsNoTracking()
@@ -318,6 +323,9 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
         row.Action.Should().Be("LoginFailed");
         row.ActorIpAddress.Should().Be(recorded);
     }
+
+    /// <summary>Where the endpoint sent the browser, and the outcome it left in the one-time cookie (T341).</summary>
+    private string Answer(HttpResponseMessage response) => AccountAnswers.Of(_host.Factory.Services, response);
 
     /// <summary>Loads the sign-in page and posts its form, as the browser does; the answer is not followed.</summary>
     private static async Task<HttpResponseMessage> SignInAsync(HttpClient browser, string email, string password)

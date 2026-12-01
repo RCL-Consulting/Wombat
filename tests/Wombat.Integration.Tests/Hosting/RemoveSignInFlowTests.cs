@@ -54,15 +54,18 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
         using var remove = await PostAsync(browser, page, "kgk", MsfRespondPageFlowTests.WebHost.SignInPassword);
 
         remove.StatusCode.Should().Be(HttpStatusCode.Redirect);
-        remove.Headers.Location!.ToString().Should().Be("/account/profile?status=sign-in-removed&provider=kgk");
+        Answer(remove).Should().Be("/account/profile | sign-in-removed kgk");
         SetCookies(remove).Should().Contain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application=", StringComparison.Ordinal)
                 && !cookie.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal),
             "the removal changed the stamp, so the cookie is issued again in the same request");
         (await LoginsAsync(account.Id)).Should().BeEmpty();
 
         // The new cookie signs the browser in: the old one's stamp is stale.
+        remove.Headers.Location!.ToString().Should().Be("/account/profile", "the address carries nothing the page acts on (T341)");
         var after = await LoadAsync(browser, remove.Headers.Location.ToString());
-        after.QuerySelector(".my-account-card .action-result .alert-success").Should().NotBeNull("the page says the sign-in was removed");
+        after.QuerySelector(".my-account-card .action-result .alert-success")!.TextContent.Trim()
+            .Should().EndWith("sign-in removed.", "the page says the sign-in was removed");
+        (await LoadAsync(browser, "/account/profile")).QuerySelectorAll(".alert").Should().BeEmpty("shown once: a reload is plain");
 
         var row = await AuditRowAsync(account.Id);
         row.Success.Should().BeTrue();
@@ -80,9 +83,17 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
 
         using var remove = await PostAsync(browser, await LoadAsync(browser, "/account/profile"), "kgk", "Not-the-Pa55word!");
 
-        remove.Headers.Location!.ToString().Should().Be("/account/profile?error=RemoveWrongPassword&provider=kgk");
+        Answer(remove).Should().Be("/account/profile | RemoveWrongPassword kgk");
         (await LoginsAsync(account.Id)).Should().Equal("kgk");
         (await AccountAsync(account.Id)).AccessFailedCount.Should().Be(1, "E3: checked with lockout, as the sign-in page checks it");
+
+        // The dialog is drawn again with its refusal, once (T341): the reload is the plain page.
+        var refused = await LoadAsync(browser, remove.Headers.Location!.ToString());
+        refused.QuerySelector("dialog .action-result .alert-danger")!.TextContent.Trim()
+            .Should().Be("Your sign-in was not removed. Incorrect password.");
+        var reloaded = await LoadAsync(browser, "/account/profile");
+        reloaded.QuerySelector("dialog .action-result").Should().BeNull("a reload does not open the dialog again");
+        reloaded.QuerySelectorAll(".alert").Should().BeEmpty();
         (await AuditRowsAsync(account.Id)).Should().BeEmpty("the command is never sent for a refused password");
     }
 
@@ -99,14 +110,14 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
         for (var attempt = 1; attempt <= 4; attempt++)
         {
             using var wrong = await PostAsync(browser, page, "kgk", $"Wrong-Pa55word-{attempt}!");
-            wrong.Headers.Location!.ToString().Should().Be("/account/profile?error=RemoveWrongPassword&provider=kgk");
+            Answer(wrong).Should().Be("/account/profile | RemoveWrongPassword kgk");
         }
 
         // With a switch's word not yet shown, which the sign-out takes too (T317; the review of the t339 branch).
         using var fifth = await PostAsync(browser, page, "kgk", "Wrong-Pa55word-5!",
             cookie: $"{ActingRoleSwitchResults.CookieName}=a-word-not-yet-shown");
 
-        fifth.Headers.Location!.ToString().Should().Be("/account/login?error=LockedSignedOut", "E2, as change password");
+        Answer(fifth).Should().Be("/account/login | LockedSignedOut", "E2, as change password");
         SetCookies(fifth).Should().Contain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal),
             "the session is signed out");
         SetCookies(fifth).Should().Contain(cookie => cookie.StartsWith(ActingRoleSwitchResults.CookieName + "=;", StringComparison.Ordinal),
@@ -151,7 +162,7 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
 
         using var remove = await PostAsync(browser, page, "kgk", MsfRespondPageFlowTests.WebHost.SignInPassword);
 
-        remove.Headers.Location!.ToString().Should().Be("/account/profile?error=RemoveAccountLocked&provider=kgk&minutes=15");
+        Answer(remove).Should().Be("/account/profile | RemoveAccountLocked kgk 15min");
         SetCookies(remove).Should().NotContain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application", StringComparison.Ordinal),
             "the session is neither signed out nor issued a cookie");
         (await LoginsAsync(account.Id)).Should().Equal("kgk");
@@ -159,9 +170,36 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
         (await AuditRowsAsync(account.Id, "RemoveSignInLockedOut")).Should().BeEmpty("this post tripped no lock");
 
         // Still signed in; the dialog opens again for the sign-in, saying why.
-        var after = await LoadAsync(browser, remove.Headers.Location.ToString());
+        var after = await LoadAsync(browser, remove.Headers.Location!.ToString());
         after.Body!.TextContent.Should().Contain(
             "Your sign-in was not removed. Your account is locked. Wait 15 minutes, then try again.");
+    }
+
+    /// <summary>
+    /// T341, the Symptom's worst case: <c>?error=RemoveWrongPassword&amp;provider=kgk</c> opened the Remove dialog as the
+    /// page loaded, reading "Incorrect password", the password focused. The address is read no more: the page is plain,
+    /// for an account that does have that sign-in linked, and so is every other code the address used to carry.
+    /// </summary>
+    [Theory]
+    [InlineData("?error=RemoveWrongPassword&provider=kgk")]
+    [InlineData("?error=RemoveAccountLocked&provider=kgk&minutes=15")]
+    [InlineData("?error=RemoveTooManyAttempts&provider=kgk")]
+    [InlineData("?error=RemoveLastSignIn&provider=kgk")]
+    [InlineData("?status=sign-in-removed&provider=kgk")]
+    public async Task ACraftedAddress_NeverOpensTheDialog_NorSaysASignInWasRemoved(string query)
+    {
+        var account = await _host.CreateAssessorAsync(NewEmail());
+        await LinkAsync(account.Id, ("kgk", "subject-1", "Kgosi Kgari Test Hospital"));
+        using var browser = NewBrowser();
+        await _host.SignInAsync(browser, account.Email!);
+
+        var page = await LoadAsync(browser, "/account/profile" + query);
+
+        page.QuerySelector("dialog .action-result").Should().BeNull("no refusal is drawn into the dialog, so it is not opened");
+        page.QuerySelectorAll(".alert").Should().BeEmpty();
+        page.QuerySelector("button[aria-label='Remove your Kgosi Kgari Test Hospital sign-in']").Should().NotBeNull(
+            "the sign-in is still listed, with its live Remove");
+        page.Title.Should().Be("My account · Wombat");
     }
 
     /// <summary>
@@ -192,19 +230,19 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
         for (var attempt = 1; attempt <= 5; attempt++)
         {
             using var guess = await PostAsync(browser, page, "kgk", $"Wrong-Pa55word-{attempt}!");
-            codes.Add(guess.Headers.Location!.ToString());
+            codes.Add(Answer(guess));
             retryAfter = guess.Headers.RetryAfter?.ToString();
         }
 
-        codes.Take(4).Should().OnlyContain(code => code == "/account/profile?error=RemoveWrongPassword&provider=kgk",
+        codes.Take(4).Should().OnlyContain(code => code == "/account/profile | RemoveWrongPassword kgk",
             "guard: four are checked");
-        codes[4].Should().Be($"/account/profile?error={ProfileOutcome.RemoveTooManyAttempts}&provider=kgk",
+        codes[4].Should().Be($"/account/profile | {ProfileOutcome.RemoveTooManyAttempts} kgk",
             "a signed-in user is sent back to the dialog, not to the sign-in page");
         int.Parse(retryAfter!).Should().BeInRange(1, 300, "the seconds left of the address's five minutes");
         (await AccountAsync(account.Id)).AccessFailedCount.Should().Be(4, "the fifth was refused before its password was checked");
         (await LoginsAsync(account.Id)).Should().Equal("kgk");
 
-        var after = await LoadAsync(browser, codes[4]);
+        var after = await LoadAsync(browser, codes[4].Split(" | ")[0]);
         after.Body!.TextContent.Should().Contain(
             "Your sign-in was not removed. Too many attempts from this network. Wait a few minutes and try again.");
     }
@@ -223,7 +261,7 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
         // A crafted post: the page's own token, and the provider.
         using var remove = await PostAsync(browser, page, "kgk", password: null);
 
-        remove.Headers.Location!.ToString().Should().Be("/account/profile?error=RemoveLastSignIn&provider=kgk");
+        Answer(remove).Should().Be("/account/profile | RemoveLastSignIn kgk");
         (await LoginsAsync(account.Id)).Should().Equal("kgk");
     }
 
@@ -240,12 +278,12 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
         secondTab.QuerySelectorAll(".signin-method button:not([disabled])").Should().HaveCount(2, "guard: both tabs offer both");
 
         using var first = await PostAsync(browser, firstTab, "marula", password: null);
-        first.Headers.Location!.ToString().Should().Be("/account/profile?status=sign-in-removed&provider=marula",
+        Answer(first).Should().Be("/account/profile | sign-in-removed marula",
             "an account with no password removes one of two with no password asked (E3)");
 
         using var second = await PostAsync(browser, secondTab, "kgk", password: null);
 
-        second.Headers.Location!.ToString().Should().Be("/account/profile?error=RemoveLastSignIn&provider=kgk");
+        Answer(second).Should().Be("/account/profile | RemoveLastSignIn kgk");
         (await LoginsAsync(account.Id)).Should().Equal("kgk");
     }
 
@@ -262,7 +300,7 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
         using var remove = await PostAsync(browser, await LoadAsync(browser, "/account/profile"), "kgk",
             MsfRespondPageFlowTests.WebHost.SignInPassword, extra: [new("UserId", other.Id), new("ProviderKey", "other-subject")]);
 
-        remove.Headers.Location!.ToString().Should().StartWith("/account/profile?status=sign-in-removed");
+        Answer(remove).Should().StartWith("/account/profile | sign-in-removed");
         (await LoginsAsync(account.Id)).Should().BeEmpty();
         (await LoginsAsync(other.Id)).Should().Equal(["kgk"], "the form names no account and no subject; the cookie's account is the one");
     }
@@ -304,7 +342,7 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
 
         using var remove = await PostAsync(browser, page, "kgk", MsfRespondPageFlowTests.WebHost.SignInPassword);
 
-        remove.Headers.Location!.ToString().Should().Be("/account/login?error=SessionEnded&returnUrl=%2Faccount%2Fprofile");
+        Answer(remove).Should().Be("/account/login?returnUrl=%2Faccount%2Fprofile | SessionEnded");
         SetCookies(remove).Should().Contain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal));
         (await LoginsAsync(account.Id)).Should().Equal("kgk");
     }
@@ -320,17 +358,19 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
         using var remove = await PostAsync(browser, await LoadAsync(browser, "/account/profile"), "marula",
             MsfRespondPageFlowTests.WebHost.SignInPassword);
 
-        remove.Headers.Location!.ToString().Should().Be("/account/profile?error=RemoveFailed&provider=marula");
+        Answer(remove).Should().Be("/account/profile | RemoveFailed marula");
         (await LoginsAsync(account.Id)).Should().Equal("kgk");
         (await AccountAsync(account.Id)).AccessFailedCount.Should().Be(0, "no password was checked");
     }
+
+    private string Answer(HttpResponseMessage response) => AccountAnswers.Of(_host.Factory.Services, response);
 
     private HttpClient NewBrowser() => _host.NewBrowser(NextAddress());
 
     private static string NextAddress() => $"10.236.{Interlocked.Increment(ref _nextSubnet)}.7";
 
     /// <summary>A sign-in through the sign-in page's own form that is refused: a failed password check the throttle counts.</summary>
-    private static async Task FailedSignInAsync(HttpClient browser, string email, string password)
+    private async Task FailedSignInAsync(HttpClient browser, string email, string password)
     {
         using var loginPage = await browser.GetAsync("/account/login");
         var form = new HtmlParser().ParseDocument(await loginPage.Content.ReadAsStringAsync())
@@ -343,7 +383,7 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
             new("Password", password)
         ]));
 
-        signIn.Headers.Location!.ToString().Should().Be("/account/login?error=Refused", "guard: a failed check");
+        Answer(signIn).Should().Be("/account/login | Refused", "guard: a failed check");
     }
 
     private static string NewEmail() => $"remove-{Guid.NewGuid():N}@example.test";

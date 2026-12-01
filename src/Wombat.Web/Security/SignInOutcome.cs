@@ -3,20 +3,21 @@ using Wombat.Infrastructure.Identity;
 namespace Wombat.Web.Security;
 
 /// <summary>
-/// The sign-in page's address with a refusal or a notice in it, and the words the page shows for each (T285; T339, flow
-/// 02).
+/// The sign-in page's refusals and notices, and the words the page shows for each (T285; T339, flow 02; T341).
 /// </summary>
 /// <remarks>
 /// <para>
 /// Sign-in, the institutional sign-in's callback, the link page's lockout, change password and sign-out all send the
-/// browser back to the sign-in page when they refuse or end a session, with what happened in <c>?error=</c>. Until T285
-/// that was the sentence itself, which the page printed as it arrived: a crafted link could put any words on Wombat's own
-/// sign-in page (a phone number to call, say). HTML-encoded, so text and not script, but the page's words all the same.
+/// browser back to the sign-in page when they refuse or end a session, with what happened. Until T285 that was the
+/// sentence itself, in <c>?error=</c>, which the page printed as it arrived: a crafted link could put any words on
+/// Wombat's own sign-in page (a phone number to call, say). HTML-encoded, so text and not script, but the page's words all the same.
 /// </para>
 /// <para>
-/// Now the address carries a code, and the page chooses the sentence (<see cref="Describe" />), as the change-password
+/// Now the endpoint sends a code, and the page chooses the sentence (<see cref="Describe" />), as the change-password
 /// page has since T265 (<see cref="ChangePasswordOutcome" />). A code the page does not know gets
-/// <see cref="GeneralRefusal" />, whatever it says.
+/// <see cref="GeneralRefusal" />, whatever it says. Since T341 the code travels in the one-time cookie
+/// (<see cref="AccountOutcomes" />), not in the address, so a crafted link shows the plain page: until then
+/// <c>?error=LockedSignedOut</c> told any visitor their account was locked.
 /// </para>
 /// <para>
 /// Four codes are notices, not refusals (<see cref="IsNotice" />): the session ended, the password changed elsewhere, the
@@ -109,18 +110,12 @@ public static class SignInOutcome
         "Wombat could not sign you in through your institution this time. Try again in a few minutes, or sign in with " +
         "your email and password.";
 
-    /// <summary>The sign-in page, with <paramref name="code" />, and coming back to <paramref name="returnUrl" />.</summary>
-    public static string Url(string code, string? returnUrl = null)
-    {
-        var query = $"error={Uri.EscapeDataString(code)}";
-
-        if (!string.IsNullOrWhiteSpace(returnUrl))
-        {
-            query += $"&returnUrl={Uri.EscapeDataString(returnUrl)}";
-        }
-
-        return $"{PagePath}?{query}";
-    }
+    /// <summary>
+    /// The sign-in page, coming back to <paramref name="returnUrl" />. Never with a code: what happened travels in
+    /// <see cref="AccountOutcomes" />' one-time cookie (T341), so a crafted link shows the plain page.
+    /// </summary>
+    public static string PageUrl(string? returnUrl = null)
+        => string.IsNullOrWhiteSpace(returnUrl) ? PagePath : $"{PagePath}?returnUrl={Uri.EscapeDataString(returnUrl)}";
 
     /// <summary>
     /// Whether <paramref name="code" /> is a notice (the page's info kind, <c>role="status"</c>) rather than a refusal (its
@@ -136,7 +131,7 @@ public static class SignInOutcome
     /// for each <see cref="ExternalLoginRefusal" /> code, and <see cref="GeneralRefusal" /> for anything else. Null when
     /// there is no code, so the page shows nothing.
     /// </summary>
-    /// <param name="code">The code in the address.</param>
+    /// <param name="code">The code the endpoint sent (<see cref="AccountOutcome" />).</param>
     /// <param name="institutionalSignInOffered">Whether the page offers an institution's button.</param>
     /// <param name="lockout">
     /// How long Identity's lockout lasts (<c>IdentityOptions.Lockout.DefaultLockoutTimeSpan</c>), which

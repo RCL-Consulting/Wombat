@@ -223,8 +223,10 @@ Expect: The link's redirect leaves `/account/register` in the address bar, with 
   in the form's actions. Registering signs him in and lands on Home, headed "Home" with "Coordinator · Semester N,
   YYYY" under it. Signing out (the top bar's Sign out, one press) returns him to the sign-in page, which reads "You
   have signed out."
+  The register page's and the sign-in page's addresses carry no code: Sign out lands on the bare `/account/login`
+  (T341).
 Note: Record every password chosen in this act in `pwd_DO_NOT_COMMIT.txt` only (README § Passwords). Registering is 1
-  press and 4 fields.
+  press and 4 fields. The Actual below is the T403 replay's, before T341; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): The link from seq 3 answered 303 to /account/register (200);
   the address bar read /account/register with no query and the page source held no token. "Complete registration":
   "This invitation is for smit@kgk.wombat.local, as Coordinator at Kgosi Kgari Teaching Hospital.", Email read-only
@@ -933,6 +935,9 @@ Expect: Within a minute of her admission the tab moves to the sign-in page, whic
   again.", an information notice; the focus is on Email (no institution buttons on dev). Admission changes her role,
   and a role change ends open sessions (T279). Signed in again, she sees
   "Trainee · Semester N, YYYY" under Home's heading and the trainee dashboard of Step 2.39.
+  The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
+  (T341); a reload shows the plain page.
+Note: The Actual below is the T403 replay's, before T341; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Her 2.18 tab, held open by a background browser from 04:42:51
   SAST, stayed on Home through the other admissions; admitted at 05:43:22, it moved 29 s later (seen 05:43:51) to
   /account/login?error=SessionEnded&returnUrl=%2F: "Your session has ended. Sign in again." as an information notice
@@ -1162,6 +1167,8 @@ Expect: The page reads "My account" and "Your name, your roles, and how you sign
   "Assessor" for Zulu, Naidoo and Botha; "Trainee" for the registrars). How you sign in shows Password with Change
   password. Khumalo's Save name reloads the page with "Name saved." in the Your name card, which takes the focus, and
   the top bar's account row now reads "Fatima Khumalo" (the lists are checked on Mbatha's in Step 2.44).
+  The reload is to the bare `/account/profile`, with no `?status=` (T341); a second reload shows no result.
+Note: The Actual below is the T403 replay's, before T341; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): All 14 opened My account from the top bar's name
   (aria-current page): "My account" and "Your name, your roles, and how you sign in."; the Account card shows the
   email as text (no input), Kgosi Kgari Teaching Hospital and the roles by label, one per line: "Committee member"

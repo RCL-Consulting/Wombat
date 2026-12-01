@@ -91,6 +91,10 @@ builder.Services.AddActingRoleSwitch();
 // and the names, in a Data Protection cookie, never in an address (T373, flow 11, S1, S2).
 builder.Services.AddSingleton<RegisterCookie>();
 
+// What an account endpoint did, for the page it redirects to, in a one-time Data Protection cookie, never in the address
+// (T341): sign in, My account, change password and link your institutional sign-in.
+builder.Services.AddAccountOutcomes();
+
 // A failed page load's reference goes to the log with the failure, as the error page shows it (T321; ErrorPages).
 builder.Services.AddExceptionHandler<ErrorPages.ReferenceLog>();
 
@@ -205,19 +209,21 @@ app.MapWombatRazorComponents();
 
 // Every refusal below goes back to the sign-in page with a code, never a sentence: the page chooses the words
 // (SignInOutcome), so a crafted link cannot put words of its own on it (T285). So do the institutional sign-in's, the link
-// page's lockout and change password's.
+// page's lockout and change password's. Since T341 the code travels in the one-time cookie (AccountOutcomes.Redirect), and
+// the address carries only the return address, so a crafted link shows the plain page.
 app.MapPost("/account/login/submit", async (
     SignInManager<WombatIdentityUser> signInManager,
     UserManager<WombatIdentityUser> userManager,
     IAuditWriter auditWriter,
     SignInThrottle throttle,
     SignInTiming timing,
+    AccountOutcomes outcomes,
     HttpContext httpContext,
     [FromForm] LoginRequest request) =>
 {
     if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
     {
-        return Results.LocalRedirect(SignInOutcome.Url(SignInOutcome.FieldsMissing, request.ReturnUrl));
+        return outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.FieldsMissing), request.ReturnUrl);
     }
 
     // Counted before the account is looked up, so every refusal below costs the client one of its ten (T156).
@@ -225,7 +231,7 @@ app.MapPost("/account/login/submit", async (
     if (attempt.Refused)
     {
         SignInThrottle.SetRetryAfter(httpContext.Response, attempt);
-        return Results.LocalRedirect(SignInOutcome.Url(SignInOutcome.TooManyAttempts, request.ReturnUrl));
+        return outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.TooManyAttempts), request.ReturnUrl);
     }
 
     var ip = TruncateLoginIp(httpContext.Connection.RemoteIpAddress);
@@ -235,7 +241,7 @@ app.MapPost("/account/login/submit", async (
     // (SignInMessages.Refused). A wrong password, an address no account has, an account that signs in only through its
     // institution and a locked account are all sent here, to the same address, and each after one password check's time
     // (T287 and its timing half, T339, flow 02, E5): neither the address nor a stopwatch says which it was.
-    var refused = SignInOutcome.Url(SignInOutcome.Refused, request.ReturnUrl);
+    var refused = AccountOutcome.SignIn(SignInOutcome.Refused);
 
     // An address no account has: Identity would find no user and answer at once, before any password check.
     var loginUser = await userManager.FindByEmailAsync(request.Email.Trim());
@@ -243,7 +249,7 @@ app.MapPost("/account/login/submit", async (
     {
         timing.Equalize(userManager.PasswordHasher, request.Password);
         await WriteLoginFailedAsync(auditWriter, ip, ua);
-        return Results.LocalRedirect(refused);
+        return outcomes.Redirect(httpContext, refused, request.ReturnUrl);
     }
 
     // An account that signs in only through its institution has no password to check, and a check could only count
@@ -254,7 +260,7 @@ app.MapPost("/account/login/submit", async (
     {
         timing.Equalize(userManager.PasswordHasher, request.Password);
         await WriteLoginFailedAsync(auditWriter, ip, ua);
-        return Results.LocalRedirect(refused);
+        return outcomes.Redirect(httpContext, refused, request.ReturnUrl);
     }
 
     // Identity answers an account that is locked already before it checks the password; the attempt that trips the lock
@@ -325,7 +331,7 @@ app.MapPost("/account/login/submit", async (
             institutionId: loginUser.InstitutionId,
             errorMessage: "Account locked after repeated failed sign-in attempts."));
 
-        return Results.LocalRedirect(refused);
+        return outcomes.Redirect(httpContext, refused, request.ReturnUrl);
     }
     else
     {
@@ -336,7 +342,7 @@ app.MapPost("/account/login/submit", async (
         // Record failed login without leaking whether the user account exists.
         await WriteLoginFailedAsync(auditWriter, ip, ua);
 
-        return Results.LocalRedirect(refused);
+        return outcomes.Redirect(httpContext, refused, request.ReturnUrl);
     }
 })
 .AllowAnonymous()
@@ -474,14 +480,16 @@ app.MapPost(RegisterOutcome.SubmitPath, async (
 app.MapGet("/account/sso-challenge/{providerKey}", (
     string providerKey,
     [FromQuery] string? returnUrl,
-    IOptions<SsoOptions> ssoOpts) =>
+    IOptions<SsoOptions> ssoOpts,
+    AccountOutcomes outcomes,
+    HttpContext httpContext) =>
 {
     var provider = ssoOpts.Value.Providers.FirstOrDefault(
         p => string.Equals(p.Key, providerKey, StringComparison.Ordinal));
 
     if (provider is null)
     {
-        return Results.LocalRedirect(SignInOutcome.Url(ExternalLoginRefusal.UnknownProvider));
+        return outcomes.Redirect(httpContext, AccountOutcome.SignIn(ExternalLoginRefusal.UnknownProvider));
     }
 
     var properties = new Microsoft.AspNetCore.Authentication.AuthenticationProperties
@@ -498,13 +506,22 @@ app.MapGet("/account/sso-challenge/{providerKey}", (
 app.MapGet("/account/sso-callback", async (
     SignInManager<WombatIdentityUser> signInManager,
     ExternalLoginHandler externalLoginHandler,
+    AccountOutcomes outcomes,
     HttpContext httpContext,
     [FromQuery] string? returnUrl) =>
 {
     var loginInfo = await signInManager.GetExternalLoginInfoAsync();
     if (loginInfo is null)
     {
-        return Results.LocalRedirect(SignInOutcome.Url(SignInOutcome.ExternalLoginUnavailable, returnUrl));
+        // A callback that really failed carries the external cookie, or the remote handler's correlation state, that the
+        // institution's round trip left; the sign-in page says it did not complete. A bare GET, a crafted link, carries
+        // neither: no sign-in was attempted, so it reaches the plain sign-in page with no notice (T341).
+        var attempted = httpContext.Request.Cookies.Keys.Any(key =>
+            key.StartsWith(ExternalSignInCookie.Name, StringComparison.Ordinal)
+            || key.StartsWith(".AspNetCore.Correlation.", StringComparison.Ordinal));
+        return attempted
+            ? outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.ExternalLoginUnavailable), returnUrl)
+            : Results.LocalRedirect(SignInOutcome.PageUrl(returnUrl));
     }
 
     var ip = TruncateLoginIp(httpContext.Connection.RemoteIpAddress);
@@ -528,10 +545,10 @@ app.MapGet("/account/sso-callback", async (
     {
         // Only what the page shows and where to go next. What gets linked is read back from the external cookie at
         // submit, never from the page (T149).
-        return Results.LocalRedirect(LinkExternalOutcome.Url(returnUrl, code: null));
+        return Results.LocalRedirect(LinkExternalOutcome.PageUrl(returnUrl));
     }
 
-    return Results.LocalRedirect(SignInOutcome.Url(result.ErrorCode ?? SignInOutcome.SsoFailed, returnUrl));
+    return outcomes.Redirect(httpContext, AccountOutcome.SignIn(result.ErrorCode ?? SignInOutcome.SsoFailed), returnUrl);
 })
 .AllowAnonymous()
 ;
@@ -540,6 +557,7 @@ app.MapPost("/account/link-external/submit", async (
     SignInManager<WombatIdentityUser> signInManager,
     ExternalLoginHandler externalLoginHandler,
     SignInThrottle throttle,
+    AccountOutcomes outcomes,
     HttpContext httpContext,
     [FromForm] LinkExternalRequest request) =>
 {
@@ -548,12 +566,12 @@ app.MapPost("/account/link-external/submit", async (
     var loginInfo = await signInManager.GetExternalLoginInfoAsync();
     if (loginInfo is null)
     {
-        return Results.LocalRedirect(SignInOutcome.Url(SignInOutcome.ExternalSessionExpired));
+        return outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.ExternalSessionExpired));
     }
 
     if (string.IsNullOrWhiteSpace(request.Password))
     {
-        return Results.LocalRedirect(LinkExternalOutcome.Url(request.ReturnUrl, LinkExternalOutcome.PasswordRequired));
+        return outcomes.Redirect(httpContext, AccountOutcome.LinkExternal(LinkExternalOutcome.PasswordRequired), request.ReturnUrl);
     }
 
     // A password check, so the sign-in throttle applies, shared with the sign-in page: ten failures in five minutes from
@@ -568,7 +586,7 @@ app.MapPost("/account/link-external/submit", async (
     {
         SignInThrottle.SetRetryAfter(httpContext.Response, attempt);
         await httpContext.SignOutAsync(IdentityConstants.ExternalScheme);
-        return Results.LocalRedirect(SignInOutcome.Url(SignInOutcome.TooManyAttempts, request.ReturnUrl));
+        return outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.TooManyAttempts), request.ReturnUrl);
     }
 
     var ip = TruncateLoginIp(httpContext.Connection.RemoteIpAddress);
@@ -583,8 +601,7 @@ app.MapPost("/account/link-external/submit", async (
         return Results.LocalRedirect(LocalUrl.OrNull(request.ReturnUrl) ?? "/");
     }
 
-    return Results.LocalRedirect(
-        LinkExternalOutcome.Url(request.ReturnUrl, result.ErrorCode ?? ExternalLoginRefusal.LinkFailed));
+    return outcomes.Redirect(httpContext, AccountOutcome.LinkExternal(result.ErrorCode ?? ExternalLoginRefusal.LinkFailed), request.ReturnUrl);
 })
 .AllowAnonymous()
 ;
@@ -615,6 +632,7 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
     IOptions<IdentityOptions> identityOptions,
     ILoggerFactory loggerFactory,
     SignInThrottle throttle,
+    AccountOutcomes outcomes,
     HttpContext httpContext,
     [FromForm] ChangePasswordRequest request) =>
 {
@@ -622,12 +640,12 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
         || string.IsNullOrWhiteSpace(request.NewPassword)
         || string.IsNullOrWhiteSpace(request.ConfirmPassword))
     {
-        return Results.LocalRedirect(ChangePasswordOutcome.RefusedUrl([ChangePasswordOutcome.FieldsMissing]));
+        return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.FieldsMissing]));
     }
 
     if (!string.Equals(request.NewPassword, request.ConfirmPassword, StringComparison.Ordinal))
     {
-        return Results.LocalRedirect(ChangePasswordOutcome.RefusedUrl([ChangePasswordOutcome.ConfirmationMismatch]));
+        return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.ConfirmationMismatch]));
     }
 
     // Everything up to and including the change. A fault here (the database gone) has changed nothing, so the page says
@@ -641,7 +659,7 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
         if (current is null)
         {
             await signInManager.SignOutAsync();
-            return Results.LocalRedirect(SignInOutcome.Url(SignInOutcome.SessionEnded, ChangePasswordOutcome.PagePath));
+            return outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.SessionEnded), ChangePasswordOutcome.PagePath);
         }
 
         user = current;
@@ -650,7 +668,7 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
         // towards a lockout, which would block its SSO sign-in too.
         if (!user.AllowLocalPassword)
         {
-            return Results.LocalRedirect(ChangePasswordOutcome.RefusedUrl([ChangePasswordOutcome.InstitutionalSignIn]));
+            return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.InstitutionalSignIn]));
         }
 
         // An account locked already, by someone else's guesses at the sign-in page, say: Identity would answer the check
@@ -660,7 +678,7 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
         if (await PasswordCheckLockout.LockedForAsync(userManager, user, clock, identityOptions.Value.Lockout.DefaultLockoutTimeSpan)
             is { } lockedFor)
         {
-            return Results.LocalRedirect(ChangePasswordOutcome.LockedUrl(lockedFor));
+            return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.AccountLocked], lockedFor));
         }
 
         // The sign-in throttle, as the sign-in and link pages apply it: ten failed password checks in five minutes from one
@@ -669,7 +687,7 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
         if (attempt.Refused)
         {
             SignInThrottle.SetRetryAfter(httpContext.Response, attempt);
-            return Results.LocalRedirect(ChangePasswordOutcome.RefusedUrl([ChangePasswordOutcome.TooManyAttempts]));
+            return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.TooManyAttempts]));
         }
 
         // The fifth wrong one locks the account.
@@ -690,12 +708,12 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
             await PasswordCheckLockout.EndSessionsAsync(
                 httpContext, signInManager, userManager, auditWriter,
                 loggerFactory.CreateLogger(ChangePasswordOutcome.LogCategory), user, PasswordCheckLockout.ChangePasswordAction);
-            return Results.LocalRedirect(SignInOutcome.Url(ChangePasswordOutcome.LockedSignedOut));
+            return outcomes.Redirect(httpContext, AccountOutcome.SignIn(ChangePasswordOutcome.LockedSignedOut));
         }
 
         if (!check.Succeeded)
         {
-            return Results.LocalRedirect(ChangePasswordOutcome.RefusedUrl(check.IsNotAllowed
+            return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword(check.IsNotAllowed
                 ? [ChangePasswordOutcome.Failed]
                 : [nameof(IdentityErrorDescriber.PasswordMismatch)]));
         }
@@ -706,14 +724,14 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
         var result = await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
         if (!result.Succeeded)
         {
-            return Results.LocalRedirect(ChangePasswordOutcome.RefusedUrl(result.Errors.Select(error => error.Code)));
+            return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword(result.Errors.Select(error => error.Code)));
         }
     }
     catch (Exception exception) when (exception is not OperationCanceledException)
     {
         loggerFactory.CreateLogger(ChangePasswordOutcome.LogCategory)
             .LogError(exception, "A password change failed before the password was changed.");
-        return Results.LocalRedirect(ChangePasswordOutcome.RefusedUrl([ChangePasswordOutcome.Failed]));
+        return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.Failed]));
     }
 
     // The cookie again, with the new stamp, keeping the old one's "remember me" and how the user signed in. The password
@@ -729,10 +747,10 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
             .LogError(exception, "A password was changed, but the sign-in cookie could not be issued again.");
         await signInManager.SignOutAsync();
         ActingRoleSwitchResults.Forget(httpContext);
-        return Results.LocalRedirect(SignInOutcome.Url(SignInOutcome.PasswordChanged));
+        return outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.PasswordChanged));
     }
 
-    return Results.LocalRedirect(ChangePasswordOutcome.UpdatedUrl);
+    return outcomes.Redirect(httpContext, AccountOutcome.Profile(ChangePasswordOutcome.Updated));
 })
 .RequireAuthorization();
 
@@ -753,6 +771,7 @@ app.MapPost(ProfileOutcome.SubmitPath, async (
     SignInManager<WombatIdentityUser> signInManager,
     ISender sender,
     ILoggerFactory loggerFactory,
+    AccountOutcomes outcomes,
     HttpContext httpContext,
     [FromForm] ProfileRequest request) =>
 {
@@ -761,7 +780,7 @@ app.MapPost(ProfileOutcome.SubmitPath, async (
     // The blank field by name, so the page marks it and keeps the other as stored (T339, flow 02); both blank, both.
     if (firstName.Length == 0 || lastName.Length == 0)
     {
-        return Results.LocalRedirect(ProfileOutcome.RefusedUrl(
+        return outcomes.Redirect(httpContext, AccountOutcome.Profile(
             firstName.Length == 0 && lastName.Length == 0 ? ProfileOutcome.NameMissing
             : firstName.Length == 0 ? ProfileOutcome.FirstNameMissing
             : ProfileOutcome.LastNameMissing));
@@ -769,7 +788,7 @@ app.MapPost(ProfileOutcome.SubmitPath, async (
 
     if (firstName.Length > ProfileOutcome.MaxNameLength || lastName.Length > ProfileOutcome.MaxNameLength)
     {
-        return Results.LocalRedirect(ProfileOutcome.RefusedUrl(ProfileOutcome.NameTooLong));
+        return outcomes.Redirect(httpContext, AccountOutcome.Profile(ProfileOutcome.NameTooLong));
     }
 
     WombatIdentityUser account;
@@ -779,7 +798,7 @@ app.MapPost(ProfileOutcome.SubmitPath, async (
         if (current is null)
         {
             await signInManager.SignOutAsync();
-            return Results.LocalRedirect(SignInOutcome.Url(SignInOutcome.SessionEnded, ProfileOutcome.PagePath));
+            return outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.SessionEnded), ProfileOutcome.PagePath);
         }
 
         // The signed-in user, and nobody else: the command reads the id from the caller (T185).
@@ -789,7 +808,7 @@ app.MapPost(ProfileOutcome.SubmitPath, async (
     catch (Exception exception) when (exception is not OperationCanceledException)
     {
         loggerFactory.CreateLogger(ProfileOutcome.LogCategory).LogError(exception, "A name could not be saved.");
-        return Results.LocalRedirect(ProfileOutcome.RefusedUrl(ProfileOutcome.Failed));
+        return outcomes.Redirect(httpContext, AccountOutcome.Profile(ProfileOutcome.Failed));
     }
 
     // The cookie again, its display_name read from the account as saved (WombatUserClaimsPrincipalFactory), keeping the
@@ -805,7 +824,7 @@ app.MapPost(ProfileOutcome.SubmitPath, async (
             .LogError(exception, "A name was saved, but the sign-in cookie could not be issued again.");
     }
 
-    return Results.LocalRedirect(ProfileOutcome.SavedUrl);
+    return outcomes.Redirect(httpContext, AccountOutcome.Profile(ProfileOutcome.Saved));
 })
 .RequireAuthorization();
 
@@ -819,17 +838,19 @@ app.MapSignInMethodEndpoints();
 app.MapGet(SessionEnd.Path, (
     HttpContext httpContext,
     SignInManager<WombatIdentityUser> signInManager,
+    AccountOutcomes outcomes,
     ILoggerFactory loggerFactory,
-    [FromQuery] string? returnUrl) => SessionEnd.HandleAsync(httpContext, signInManager, loggerFactory, returnUrl))
+    [FromQuery] string? returnUrl) => SessionEnd.HandleAsync(httpContext, signInManager, outcomes, loggerFactory, returnUrl))
 .AllowAnonymous();
 
 // The sign-out page's form and the shell's Sign out post here (SignOutOutcome, T339, flow 02, B1). Not to the page's own
 // address: a Razor component's address answers POST as well as GET, so the page could not also be /account/logout while
-// the post was mapped there. Signing out lands on the sign-in page, which says so.
+// the post was mapped there. Signing out lands on the sign-in page, which says so: the notice is left in the one-time
+// cookie (AccountOutcomes, T341), only when someone was signed out.
 //
 // The antiforgery token is required of a signed-in request (E6): without it a page that could send the sign-in cookie
 // could sign a Wombat user out with a form of its own. A request that arrives not signed in is only redirected, to where
-// signing out lands, and changes nothing: no sign-out, no cookie deleted. That is a tab whose session has ended already
+// signing out lands, and changes nothing: no sign-out, no cookie deleted, no notice. That is a tab whose session has ended already
 // (a cookie the stamp validator refuses, it clears itself), whose token names someone the request no longer does; but it is
 // also another site's auto-submitted form, since the sign-in cookie is SameSite=Lax and a browser does not send it on a
 // cross-site POST. Until the review of the t339 branch this branch called SignOutAsync, whose Set-Cookie deletions the
@@ -839,6 +860,7 @@ app.MapPost(SignOutOutcome.SubmitPath, async (
     SignInManager<WombatIdentityUser> signInManager,
     IAuditWriter auditWriter,
     IAntiforgery antiforgery,
+    AccountOutcomes outcomes,
     HttpContext httpContext) =>
 {
     // Register's "Sign out and continue" (G18) sends returnTo, and lands back on Register, which the register cookie still
@@ -893,6 +915,13 @@ app.MapPost(SignOutOutcome.SubmitPath, async (
         actorIpAddress: TruncateLoginIp(httpContext.Connection.RemoteIpAddress),
         institutionId: institutionId));
 
+    // "You have signed out." on the sign-in page; Register says nothing of it, and drops any outcome still waiting.
+    if (string.Equals(landing, SignInOutcome.PagePath, StringComparison.Ordinal))
+    {
+        return outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.SignedOut));
+    }
+
+    AccountOutcomes.Forget(httpContext);
     return Results.LocalRedirect(landing);
 })
 .AllowAnonymous();

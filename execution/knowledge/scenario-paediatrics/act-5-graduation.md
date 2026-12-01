@@ -788,6 +788,9 @@ Do: Go back to the tab left open at Step 5.15 and wait up to a minute.
 Expect: Removing her role changed her account's security stamp. The session check, which runs once a minute, ends the
   session: the tab reloads to the sign-in page, which says "Your session has ended. Sign in again.", an information
   notice. Nothing she had open still acts as a Trainee.
+  The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
+  (T341); a reload shows the plain page.
+Note: The Actual below is the T405 replay's, before T341; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): The tab held open since Step 5.15 went to
   /account/login?error=SessionEnded&returnUrl=%2Fportfolio%2Fprogress at 12:20:22 SAST, 51 s after Mark complete,
   reading "Your session has ended. Sign in again." (alert-info) above the sign-in form; nothing of the Trainee page

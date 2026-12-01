@@ -1,4 +1,5 @@
 @using Wombat.Web.Navigation
+@using Wombat.Web.Security
 @implements IDisposable
 @inject NavigationManager Navigation
 @inject ActingRoleSwitchResults SwitchResults
@@ -7,6 +8,8 @@
    switch is a full page load, which starts a new circuit, so neither changes while this one lives. *@
 <CascadingValue Value="Acting" IsFixed="true">
   <CascadingValue Value="_notice" IsFixed="true">
+  @* What an account endpoint did, for the page it redirected to, given to that page once (AccountOutcomeNotice, T341). *@
+  <CascadingValue Value="_accountNotice" IsFixed="true">
   @* The page a routed page draws in its place, Page not found or Access denied, for the menu to light (T358, D1). *@
   <CascadingValue Value="_drawn" IsFixed="true">
     <LeaveEndedSession />
@@ -38,10 +41,12 @@
     </Router>
   </CascadingValue>
   </CascadingValue>
+  </CascadingValue>
 </CascadingValue>
 
 @code {
   private ActingRoleSwitchNotice _notice = new(null);
+  private AccountOutcomeNotice _accountNotice = new(null);
   private readonly PageDrawn _drawn = new();
   private bool _listening;
 
@@ -50,6 +55,9 @@
 
   /// <summary>What a switch did, when this page is the one it landed on (<see cref="ActingRoleSwitchResults" />).</summary>
   [Parameter] public ActingRoleSwitchResult? SwitchResult { get; set; }
+
+  /// <summary>What an account endpoint did, when this page is the one it redirected to (<see cref="AccountOutcomes" />).</summary>
+  [Parameter] public AccountOutcome? AccountOutcome { get; set; }
 
   protected override void OnInitialized()
   {
@@ -62,6 +70,7 @@
     }
 
     _notice = new ActingRoleSwitchNotice(result);
+    _accountNotice = new AccountOutcomeNotice(AccountOutcome);
 
     // The word belongs to the page it landed on. Any navigation in the circuit leaves that page, and the word with it.
     if (result is not null)

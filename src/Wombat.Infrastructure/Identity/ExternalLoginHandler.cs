@@ -158,8 +158,8 @@ public sealed class ExternalLoginHandler
         public string? Email { get; init; }
 
         /// <summary>
-        /// Why it was refused, as an <see cref="ExternalLoginRefusal" /> code: what the endpoints put in the address they
-        /// redirect to, and the page describes (T285).
+        /// Why it was refused, as an <see cref="ExternalLoginRefusal" /> code: what the endpoints send to the page they
+        /// redirect to, and the page describes (T285, T341).
         /// </summary>
         public string? ErrorCode { get; init; }
 

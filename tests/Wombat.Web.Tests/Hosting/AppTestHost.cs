@@ -99,6 +99,9 @@ internal sealed class AppTestHost : IAsyncDisposable
         // App resolves the acting role and takes a switch's one-time word as it renders (T335, flow 01).
         builder.Services.AddActingRoleSwitch();
 
+        // App takes what an account endpoint did from the one-time cookie as it renders the page it is for (T341).
+        builder.Services.AddAccountOutcomes();
+
         // The real policies, fallback included: every endpoint requires a signed-in user unless it opts out. The cookie
         // scheme stands in for Identity's (AddInfrastructure needs a database) and challenges the way it does, with a
         // redirect to the sign-in page.
@@ -141,6 +144,31 @@ internal sealed class AppTestHost : IAsyncDisposable
         response.EnsureSuccessStatusCode();
         var html = await response.Content.ReadAsStringAsync();
         return (response, html, new HtmlParser().ParseDocument(html));
+    }
+
+    /// <summary>
+    /// <paramref name="path" /> loaded with <paramref name="outcome" /> in the one-time cookie, as an endpoint's redirect
+    /// leaves it (T341), and what the response did to the cookie.
+    /// </summary>
+    public async Task<(HttpResponseMessage Response, string Html, IHtmlDocument Document)> LoadWithOutcomeAsync(
+        string path, AccountOutcome outcome)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.Add("Cookie", $"{AccountOutcomes.CookieName}={OutcomeCookie(outcome)}");
+        var response = await Client.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+        var html = await response.Content.ReadAsStringAsync();
+        return (response, html, new HtmlParser().ParseDocument(html));
+    }
+
+    /// <summary>The one-time cookie's value for <paramref name="outcome" />, written as an endpoint writes it.</summary>
+    public string OutcomeCookie(AccountOutcome outcome)
+    {
+        var context = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        Services.GetRequiredService<AccountOutcomes>().Issue(context, outcome);
+        var written = context.Response.Headers.SetCookie.ToString();
+        var prefix = AccountOutcomes.CookieName + "=";
+        return written[(written.IndexOf(prefix, StringComparison.Ordinal) + prefix.Length)..].Split(';')[0];
     }
 
     public async ValueTask DisposeAsync()

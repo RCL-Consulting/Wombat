@@ -18,8 +18,11 @@
   Nothing is saved in this page's circuit. The name form posts to an endpoint (ProfileOutcome.SubmitPath, Program.cs), and
   Remove opens a ConfirmDialog in its form mode, a real form posted to SignInMethodEndpoints.RemovePath: each changes what
   the sign-in cookie carries (the name's claim, the security stamp), and only a request can issue the cookie again. Each
-  endpoint sends the browser back here with what happened: ?status= or ?error= and a code, and for a sign-in the provider's
-  key, which the page names from its own configuration. The page chooses every word (ProfileOutcome).
+  endpoint sends the browser back here to the plain address, with what happened in the one-time cookie (AccountOutcomes,
+  T341): a status or a refusal's code, and for a sign-in the provider's key, which the page names from its own
+  configuration. App takes it as it renders the page and Routes cascades it, so the circuit has it as the prerender did.
+  The page chooses every word (ProfileOutcome). Nothing in the address is read: a crafted link shows the plain page and
+  never opens the Remove dialog.
 
   Focus (T339, C6/A16): the result is not autofocused. After the circuit has drawn the loaded page, it moves the focus once,
   to the one result there is: a wrong password reopens the dialog, whose refusal takes it; else the How you sign in card's
@@ -274,23 +277,22 @@
   // A Remove was pressed: the dialog opens once the render showing its sign-in is drawn.
   private bool _openDialogAfterRender;
 
+  /// <summary>What an endpoint did, from the one-time cookie (<see cref="AccountOutcomes" />, T341), given to this page once.</summary>
+  [CascadingParameter]
+  private AccountOutcomeNotice? Outcome { get; set; }
+
+  private AccountOutcome? _outcome;
+
   /// <summary><see cref="ProfileOutcome.Saved" />, <see cref="ProfileOutcome.PasswordUpdated" /> or <see cref="ProfileOutcome.SignInRemoved" />.</summary>
-  [SupplyParameterFromQuery(Name = "status")]
-  public string? Status { get; set; }
+  private string? Status => ProfileOutcome.IsStatus(_outcome?.Code) ? _outcome!.Code : null;
 
   /// <summary>An endpoint's refusal code, when it refused.</summary>
-  [SupplyParameterFromQuery(Name = "error")]
-  public string? Error { get; set; }
+  private string? Error => _outcome?.Code is { } code && !ProfileOutcome.IsStatus(code) ? code : null;
 
   /// <summary>The provider's key a Remove's status or refusal is about.</summary>
-  [SupplyParameterFromQuery(Name = "provider")]
-  public string? Provider { get; set; }
+  private string? Provider => _outcome?.Provider;
 
-  /// <summary>How long a lock the account had already has left, in whole minutes (ProfileOutcome.RemoveAccountLocked).</summary>
-  [SupplyParameterFromQuery(Name = ChangePasswordOutcome.MinutesParameter)]
-  public string? Minutes { get; set; }
-
-  private TimeSpan LockedFor => ChangePasswordOutcome.LockedFor(Minutes, IdentityOptions.Value.Lockout.DefaultLockoutTimeSpan);
+  private TimeSpan LockedFor => ChangePasswordOutcome.LockedFor(_outcome?.LockedMinutes, IdentityOptions.Value.Lockout.DefaultLockoutTimeSpan);
 
   private bool HasError => !string.IsNullOrWhiteSpace(Error);
 
@@ -355,7 +357,11 @@
     }
   }
 
-  protected override Task OnInitializedAsync() => LoadAsync();
+  protected override Task OnInitializedAsync()
+  {
+    _outcome = Outcome?.Take(ProfileOutcome.PagePath);
+    return LoadAsync();
+  }
 
   private async Task LoadAsync()
   {

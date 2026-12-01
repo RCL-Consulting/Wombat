@@ -682,7 +682,7 @@ Expect: No role is chosen until one is picked: Institutional admin is chosen her
   (R3-I02's shape), tagged `invitation`, reading "You are invited to Wombat as Institutional admin at Kgosi
   Kgari Teaching Hospital."; it names no inviter (issued by the Administrator, T403, Q14).
 
-Step 2.16 — Mbatha invites the five registrars, one to a mistyped address (act-2-onboarding.md:484)
+Step 2.16 — Mbatha invites the five registrars, one to a mistyped address (act-2-onboarding.md:486)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: From Invitations, press Invite a person. Invite `molefe@`, `dlamini@`, `duplessis@` and `mahlangu@kgk.wombat.local`
@@ -698,7 +698,7 @@ Expect: A Trainee invitation needs both speciality and sub-speciality: Specialit
   and Delivery "Sent" within seconds against the SMTP sink, the mail worker having reported each send (README § Mail);
   with the log sender, "Being sent" for an hour, then "Not delivered" (Step 2.26).
 
-Step 2.17 — Mbatha revokes the mistyped invitation and issues the right one (act-2-onboarding.md:514)
+Step 2.17 — Mbatha revokes the mistyped invitation and issues the right one (act-2-onboarding.md:516)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations → /admin/invitations/new → /account/register/start → /account/register
 Do: Press Revoke… on the `ndlvou@` row and confirm. From the result, press Invite another address as Trainee,
@@ -720,7 +720,7 @@ Expect:
   - **The revoked link:** "Invitation revoked" (its tab too): "This invitation has been revoked." and "Ask the person
     who invited you for a new invitation."; no form.
 
-Step 2.26 — Mbatha resends Dr du Plessis's invitation (act-2-onboarding.md:734)
+Step 2.26 — Mbatha resends Dr du Plessis's invitation (act-2-onboarding.md:736)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations
 Do: At least an hour after Step 2.16, open Invitations and press Resend on du Plessis's row. Copy the new link.
@@ -738,7 +738,7 @@ Expect: Dr du Plessis's is the only row left. Its Delivery reads "Not delivered"
   a new link. It replaces the link in the earlier email, which no longer works. It is yours alone, and it works until
   `D+14`.", with the new link. It names Nolwazi Mbatha, the original issuer, never the presser (T403, Q14).
 
-Step 2.29 — Mbatha admits four registrars (act-2-onboarding.md:837)
+Step 2.29 — Mbatha admits four registrars (act-2-onboarding.md:839)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/admit → /admin/trainees
 Do: Admit each from its Admit…, with its programme start and expected completion. Molefe starts `J−3y` and completes
@@ -1139,7 +1139,7 @@ Expect: There is one email to `molefe@kgk.wombat.local` with the subject "Congra
   line under it). It does not say that the committee has ratified the final entrustment decisions, which Mark complete
   never checks (Q12, Q13).
 
-Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:929)
+Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:932)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics) on PAED-002 with:
@@ -1153,7 +1153,7 @@ Expect: The EPA list offers PAED-002, because its tool list includes the Mini-CE
   Mini-CEX (Paediatrics) · PAED-002" (R3-A01's shape), linking the activity (`/activities/24` in the T400 replay's
   numbering; T320, D58).
 
-Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1012)
+Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1015)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/edit → /admin/trainees
 Do: Open Dr du Plessis's profile from Current trainees (Edit Pieter du Plessis's profile) and set the last day in the
@@ -1325,7 +1325,7 @@ Expect: The Administrator's queue holds every institution's requests: the subtit
     request from deleted_user_0ae1d64b, ‹its time›" (N5, R3-Q07). The filter is not kept across pages, so all five rows
     show.
 
-Step A.2.3 — Mr Smit opts out of digest emails (appendix-cross-cutting.md:626)
+Step A.2.3 — Mr Smit opts out of digest emails (appendix-cross-cutting.md:629)
 Role: Coordinator — Mr Pieter Smit
 Route: /account/data-rights
 Do: Open My data rights from the menu. Under Reminder emails, tick "Stop the regular reminder emails" and press Save.
@@ -1338,7 +1338,7 @@ Expect: The box is clear as the page opens. Its help names only mail that is sen
   and the box stays ticked (T387, Q24; R3-M11). Saving it again unchanged would say "Nothing changed: reminder emails
   are still stopped." (N3).
 
-Step A.2.4 — devadmin runs the weekly digest, and Mr Smit is skipped (appendix-cross-cutting.md:651)
+Step A.2.4 — devadmin runs the weekly digest, and Mr Smit is skipped (appendix-cross-cutting.md:654)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run weekly-coordinator-digest now, then read the application log and the SMTP sink.
@@ -1348,7 +1348,7 @@ Expect: "Ran weekly-coordinator-digest: Succeeded at ‹YYYY-MM-DD hh:mm› SAST
   digest emails", and ending " Sends failed 0." (T403, T274). No "Weekly digest: Kgosi Kgari Teaching Hospital, …" mail
   reaches smit@kgk.wombat.local.
 
-Step A.2.6 — devadmin runs the digest again, and Mr Smit gets it (appendix-cross-cutting.md:682)
+Step A.2.6 — devadmin runs the digest again, and Mr Smit gets it (appendix-cross-cutting.md:685)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run weekly-coordinator-digest now, then read the log.
@@ -1365,7 +1365,7 @@ Expect: smit@kgk.wombat.local is emailed "Weekly digest: Kgosi Kgari Teaching Ho
   Its footer reads "You get this digest on Mondays at 10:00 SAST because you are a Coordinator at Kgosi Kgari Teaching
   Hospital." and the opt-out sentence linking My data rights.
 
-Step A.2.7 — Dr Mahlangu leaves a draft and a request waiting (appendix-cross-cutting.md:718)
+Step A.2.7 — Dr Mahlangu leaves a draft and a request waiting (appendix-cross-cutting.md:721)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int} → /activities/new →
   /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int} → /activities/mine
@@ -1379,7 +1379,7 @@ Expect: The first reads "Draft saved. It has not been submitted. It is in nobody
   Mini-CEX (Paediatrics) · ‹EPA›" (R3-A01's shape), linking it (T320, D58), where ‹EPA› is the code of the EPA chosen,
   which this step leaves to the replay (no title); the draft mails nobody.
 
-Step A.2.8 — devadmin runs the two reminders against aged work (appendix-cross-cutting.md:749)
+Step A.2.8 — devadmin runs the two reminders against aged work (appendix-cross-cutting.md:752)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Age the draft by 15 days and the request by 6 (see the Note). Then run activity-draft-nudge and
@@ -1398,7 +1398,7 @@ Expect: mahlangu@kgk.wombat.local is emailed "1 draft waits for you to submit or
   subjects name none. Each job logs one line counting whom it reminded and whom it skipped, and why (T151, T240),
   ending " Sends failed 0." (T274); assessor-pending-nudge's counts "assessors nudged 2 (activities 2)".
 
-Step A.2.9 — devadmin runs the other five jobs (appendix-cross-cutting.md:796)
+Step A.2.9 — devadmin runs the other five jobs (appendix-cross-cutting.md:799)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run each of the remaining jobs now, one at a time, and read each one's log line.
@@ -1413,7 +1413,7 @@ Expect: Each run reads Succeeded, and each job logs one line:
   - audit-log-retention: "complete. Total archived: 0.", since nothing is two years old.
   - scheduled-job-run-retention: "no old runs or mail outcomes to delete."
 
-Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:999)
+Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:1017)
 Role: Anonymous — Dr Pieter du Plessis
 Route: /account/login → /account/forgot-password → /account/login
 Do: Follow "Forgotten your password?" from the sign-in page.
@@ -1423,7 +1423,7 @@ Expect: A "Forgotten password" page: "A Wombat administrator can set a new passw
   it." "Choose your own password on My account, under Change password."), and Back to sign in. There is no field, and
   no email is sent.
 
-Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1317)
+Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1339)
 Role: Coordinator and Administrator — Mr Pieter Smit and devadmin
 Route: /programme/waiting → /admin/users/{UserId} → /programme/waiting → /admin/users/{UserId} → /programme/waiting
 Do: On a scratch database (the Note), Mr Smit opens Waiting for assessors and leaves it open. devadmin locks Dr Khumalo
@@ -1440,7 +1440,7 @@ Expect: The first answer stands above the table and takes the focus: "Not sent. 
   Neither request moves: each keeps its state and its wait, and no "Reminded …" line is recorded. The log gains no
   reminder mail. A reminder is never refused because an assessor opted out of digest emails (E1).
 
-Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1646)
+Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1671)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: At 390 px, open Dr Dlamini's Mini-CEX from Activity inbox. Rate the supervision at `3b`, write the three

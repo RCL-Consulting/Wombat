@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using Wombat.Infrastructure.Identity;
 
 namespace Wombat.Web.Security;
@@ -24,6 +26,11 @@ namespace Wombat.Web.Security;
 /// cookie's age (<see cref="SignInManager{TUser}.ValidateSecurityStampAsync(System.Security.Claims.ClaimsPrincipal)" />):
 /// a session that has ended, or one that cannot be checked, is signed out, and the sign-in page that follows loads
 /// signed out, static, with a token of its own, and says the session has ended (<see cref="SignInOutcome.SessionEnded" />).
+/// </para>
+/// <para>
+/// The notice travels in the one-time cookie (<see cref="AccountOutcomes" />, T341), and is left only when the request
+/// carried a sign-in cookie, good or refused: a session existed to end. A browser that never held one, such as one
+/// following a link to this address, reaches the plain sign-in page.
 /// </para>
 /// <para>
 /// A cookie the account still accepts is left alone, and the browser goes back to where it was. That is a session other
@@ -56,11 +63,13 @@ public static class SessionEnd
     public static async Task<IResult> HandleAsync(
         HttpContext httpContext,
         SignInManager<WombatIdentityUser> signInManager,
+        AccountOutcomes outcomes,
         ILoggerFactory loggerFactory,
         string? returnUrl)
     {
         ArgumentNullException.ThrowIfNull(httpContext);
         ArgumentNullException.ThrowIfNull(signInManager);
+        ArgumentNullException.ThrowIfNull(outcomes);
         ArgumentNullException.ThrowIfNull(loggerFactory);
 
         var local = LocalOrNull(returnUrl);
@@ -83,7 +92,22 @@ public static class SessionEnd
             }
         }
 
+        var hadSession = CarriesSignInCookie(httpContext);
         await signInManager.SignOutAsync();
-        return Results.LocalRedirect(SignInOutcome.Url(SignInOutcome.SessionEnded, local));
+        return hadSession
+            ? outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.SessionEnded), local)
+            : Results.LocalRedirect(SignInOutcome.PageUrl(local));
+    }
+
+    /// <summary>
+    /// Whether the request carried the sign-in cookie, whole or in chunks, whether or not the stamp validator accepted it:
+    /// the cookie middleware refuses an ended session's before this endpoint runs, but the request still holds it.
+    /// </summary>
+    private static bool CarriesSignInCookie(HttpContext httpContext)
+    {
+        var name = httpContext.RequestServices.GetService<IOptionsMonitor<CookieAuthenticationOptions>>()
+            ?.Get(IdentityConstants.ApplicationScheme).Cookie.Name;
+        return !string.IsNullOrEmpty(name)
+               && httpContext.Request.Cookies.Keys.Any(key => key.StartsWith(name, StringComparison.Ordinal));
     }
 }

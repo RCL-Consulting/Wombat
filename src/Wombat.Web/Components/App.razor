@@ -2,6 +2,7 @@
 @using Wombat.Web.Security
 @inject IHttpContextAccessor HttpContextAccessor
 @inject ActingRoleSwitchResults SwitchResults
+@inject AccountOutcomes AccountOutcomes
 
 <!DOCTYPE html>
 <html lang="en">
@@ -37,7 +38,7 @@
 
 <body>
     <CascadingAuthenticationState>
-        <Routes @rendermode="PageRenderMode" Acting="_acting" SwitchResult="_switchResult" />
+        <Routes @rendermode="PageRenderMode" Acting="_acting" SwitchResult="_switchResult" AccountOutcome="_accountOutcome" />
     </CascadingAuthenticationState>
     <ReconnectModal />
     <script src="@Assets["wombat.js"]"></script>
@@ -52,12 +53,15 @@
 @code {
     private ActingRole _acting = ActingRole.None;
     private ActingRoleSwitchResult? _switchResult;
+    private AccountOutcome? _accountOutcome;
 
     /// <summary>
     /// The acting role, resolved once, here, from the sign-in cookie's claims, and the word a switch left for this page,
     /// taken once (T335, flow 01; review S22(a)). App renders only in the request, never in a circuit, so this is the one
     /// place that reads the request for them. Both go to <c>Routes</c> as parameters, which an interactive root carries
-    /// into its circuit, and Routes cascades them, fixed; nothing in a circuit reads the HTTP context for them.
+    /// into its circuit, and Routes cascades them, fixed; nothing in a circuit reads the HTTP context for them. So, too,
+    /// what an account endpoint did, for the page it redirected to (T341): taken once from its one-time cookie, so My
+    /// account's circuit has it as its prerender did, and nothing about it is in the address.
     /// </summary>
     protected override void OnInitialized()
     {
@@ -65,6 +69,7 @@
         {
             _acting = ActingRoleResolver.Resolve(context.User);
             _switchResult = SwitchResults.Take(context);
+            _accountOutcome = AccountOutcomes.Take(context);
         }
     }
 

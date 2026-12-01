@@ -12,9 +12,10 @@ namespace Wombat.Web.Security;
 /// </para>
 /// <para>
 /// A signed-in post requires the antiforgery token (E6), which the page's form and the shell's Sign out form carry, and
-/// lands on the sign-in page saying "You have signed out." (<see cref="SignInOutcome.SignedOut" />). The token alone does
-/// not hold E6: another site's form reaches the endpoint without the sign-in cookie (SameSite=Lax), so it arrives not
-/// signed in, and is only redirected there. It signs nothing out and deletes no cookie (the review of the t339 branch:
+/// lands on the sign-in page saying "You have signed out." (<see cref="SignInOutcome.SignedOut" />, in the one-time cookie,
+/// T341). The token alone does not hold E6: another site's form reaches the endpoint without the sign-in cookie
+/// (SameSite=Lax), so it arrives not signed in, and is only redirected to the plain sign-in page. It signs nothing out,
+/// leaves no notice and deletes no cookie (the review of the t339 branch:
 /// until then that branch signed out, and the browser applied the deletions).
 /// </para>
 /// </remarks>
@@ -32,20 +33,18 @@ public static class SignOutOutcome
     /// <summary>The endpoint the sign-out forms post to.</summary>
     public const string SubmitPath = "/account/logout/submit";
 
-    /// <summary>Where signing out lands: the sign-in page, saying so.</summary>
-    public static string SignedOutUrl { get; } = SignInOutcome.Url(SignInOutcome.SignedOut);
-
     /// <summary>
-    /// The form field Register's "Sign out and continue" sends (T373, flow 11, F5; G18): the page to land on instead of
-    /// <see cref="SignedOutUrl" />. Flow 02's page and the shell's Sign out send none.
+    /// The form field Register's "Sign out and continue" sends (T373, flow 11, F5; G18): the page to land on instead of the
+    /// sign-in page. Flow 02's page and the shell's Sign out send none.
     /// </summary>
     public const string ReturnToField = "returnTo";
 
     /// <summary>
     /// Where a sign-out lands: <see cref="RegisterOutcome.PagePath" /> when <paramref name="returnTo" /> is exactly that
-    /// path (ordinal), so the person goes on to the invitation the register cookie still holds; <see cref="SignedOutUrl" />
-    /// for anything else, so the field is never an open redirect (F5).
+    /// path (ordinal), so the person goes on to the invitation the register cookie still holds; the sign-in page for
+    /// anything else, so the field is never an open redirect (F5). The sign-in page says "You have signed out." only when
+    /// the endpoint signed someone out and left it that notice in the one-time cookie (<see cref="AccountOutcomes" />, T341).
     /// </summary>
     public static string LandingFor(string? returnTo)
-        => string.Equals(returnTo, RegisterOutcome.PagePath, StringComparison.Ordinal) ? RegisterOutcome.PagePath : SignedOutUrl;
+        => string.Equals(returnTo, RegisterOutcome.PagePath, StringComparison.Ordinal) ? RegisterOutcome.PagePath : SignInOutcome.PagePath;
 }

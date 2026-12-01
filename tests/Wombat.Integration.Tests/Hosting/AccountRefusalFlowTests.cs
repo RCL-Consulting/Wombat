@@ -66,18 +66,41 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
     // ─── Sign-in ─────────────────────────────────────────────────────────────
 
     [Fact]
-    public async Task TheSignInPage_ShowsOnlyTheGeneralSentence_ForWordsOfTheAddressesOwn()
+    public async Task TheSignInPage_ShowsThePlainPage_ForAnAddressCarryingACodeOrWords()
     {
         using var browser = NewBrowser();
 
+        // T341: the address carries nothing the page acts on, so neither words (T285) nor a real code show anything.
         var page = await LoadAsync(browser, "/account/login?error=Call%20012");
-
-        Refusal(page).Should().Be("Sign-in could not be completed. Try again.");
+        page.QuerySelectorAll(".alert").Should().BeEmpty();
         page.DocumentElement.OuterHtml.Should().NotContain("Call 012");
 
         var longer = await LoadAsync(browser, "/account/login?error=" + Uri.EscapeDataString(Crafted));
-        Refusal(longer).Should().Be("Sign-in could not be completed. Try again.");
+        longer.QuerySelectorAll(".alert").Should().BeEmpty();
         longer.DocumentElement.OuterHtml.Should().NotContain("012 345 6789");
+
+        var locked = await LoadAsync(browser, "/account/login?error=LockedSignedOut");
+        locked.QuerySelectorAll(".alert").Should().BeEmpty("until T341 this told any visitor their account was locked");
+    }
+
+    /// <summary>
+    /// T341: a real refusal is shown once. The cookie that carried it is deleted by the page that showed it, so the reload,
+    /// at the same address, is the plain page.
+    /// </summary>
+    [Fact]
+    public async Task ARealRefusal_IsShownOnce_AndNotOnReload()
+    {
+        using var browser = NewBrowser();
+
+        var refused = await SignInAsync(browser, NewEmail(), WrongPassword);
+        refused.Should().Be("/account/login | Refused");
+
+        using var shown = await browser.GetAsync(AddressOf(refused));
+        AccountAnswers.DeletedTheCookie(shown).Should().BeTrue("the page took the outcome");
+        Refusal(new HtmlParser().ParseDocument(await shown.Content.ReadAsStringAsync())).Should().Be("Invalid email or password.");
+
+        var reloaded = await LoadAsync(browser, AddressOf(refused));
+        reloaded.QuerySelectorAll(".alert").Should().BeEmpty("a reload shows the plain page");
     }
 
     [Fact]
@@ -88,12 +111,12 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
         using var browser = NewBrowser();
 
         var blank = await SignInAsync(browser, email, string.Empty);
-        blank.Should().Be("/account/login?error=FieldsMissing");
-        Refusal(await LoadAsync(browser, blank)).Should().Be("Enter your email and your password.");
+        blank.Should().Be("/account/login | FieldsMissing");
+        Refusal(await LoadAsync(browser, AddressOf(blank))).Should().Be("Enter your email and your password.");
 
         var wrong = await SignInAsync(browser, email, WrongPassword);
-        wrong.Should().Be("/account/login?error=Refused");
-        Refusal(await LoadAsync(browser, wrong)).Should().Be("Invalid email or password.");
+        wrong.Should().Be("/account/login | Refused");
+        Refusal(await LoadAsync(browser, AddressOf(wrong))).Should().Be("Invalid email or password.");
 
         var unknown = await SignInAsync(browser, NewEmail(), WrongPassword);
         unknown.Should().Be(wrong, "an address no account has is refused as a wrong password is (T156)");
@@ -111,7 +134,7 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
 
         (await LockedOutAsync(email)).Should().BeTrue("guard: the fifth wrong password locked the account");
         answers.Should().AllBe(unknown);
-        Refusal(await LoadAsync(browser, answers[^1])).Should().Be("Invalid email or password.");
+        Refusal(await LoadAsync(browser, AddressOf(answers[^1]))).Should().Be("Invalid email or password.");
     }
 
     [Fact]
@@ -120,16 +143,21 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
         using var browser = NewBrowser();
 
         using var challenge = await browser.GetAsync("/account/sso-challenge/no-such-provider");
-        challenge.Headers.Location!.ToString().Should().Be("/account/login?error=SsoUnknownProvider");
-        Refusal(await LoadAsync(browser, challenge.Headers.Location.ToString()))
+        Answer(challenge).Should().Be("/account/login | SsoUnknownProvider");
+        Refusal(await LoadAsync(browser, challenge.Headers.Location!.ToString()))
             .Should().Be("That institution's sign-in is not set up in Wombat. Sign in with your email and password.");
 
-        // No institutional sign-in in progress: nothing to read at the callback, and nothing to link at the link submit.
-        using var callback = await browser.GetAsync("/account/sso-callback?returnUrl=%2Fprogress");
-        callback.Headers.Location!.ToString().Should().Be("/account/login?error=ExternalLoginUnavailable&returnUrl=%2Fprogress");
-        Refusal(await LoadAsync(browser, callback.Headers.Location.ToString()))
+        // A callback whose institutional sign-in did not complete: the browser still holds the external cookie the round
+        // trip left, which no longer reads. The page says so.
+        using var failed = new HttpRequestMessage(HttpMethod.Get, "/account/sso-callback?returnUrl=%2Fprogress");
+        failed.Headers.Add("Cookie", "__Host-Identity.External=no-longer-readable");
+        using var callback = await browser.SendAsync(failed);
+        Answer(callback).Should().Be("/account/login?returnUrl=%2Fprogress | ExternalLoginUnavailable");
+        Refusal(await LoadAsync(browser, callback.Headers.Location!.ToString()))
             .Should().Be("Your institution's sign-in did not complete. Sign in with your email and password.",
                 "this host offers no institution's button, so the words point at the email and password");
+
+        // Nothing to link at the link submit, with no institutional sign-in in progress.
 
         var signInPage = await LoadAsync(browser, "/account/login");
         using var link = await browser.PostAsync("/account/link-external/submit", new FormUrlEncodedContent(
@@ -137,9 +165,24 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
             new("__RequestVerificationToken", AntiforgeryToken(signInPage)),
             new("Password", WrongPassword)
         ]));
-        link.Headers.Location!.ToString().Should().Be("/account/login?error=ExternalSessionExpired");
-        Refusal(await LoadAsync(browser, link.Headers.Location.ToString()))
+        Answer(link).Should().Be("/account/login | ExternalSessionExpired");
+        Refusal(await LoadAsync(browser, link.Headers.Location!.ToString()))
             .Should().Be("Your institution's sign-in took too long and has expired. Sign in with your email and password.");
+    }
+
+    /// <summary>
+    /// T341 review: a bare GET of the callback, a crafted link, carries no external cookie and no correlation state, so no
+    /// institutional sign-in was attempted. It reaches the plain sign-in page, saying nothing.
+    /// </summary>
+    [Fact]
+    public async Task ABareCallback_LeadsToThePlainSignInPage()
+    {
+        using var browser = NewBrowser();
+
+        using var callback = await browser.GetAsync("/account/sso-callback?returnUrl=%2Fprogress");
+
+        Answer(callback).Should().Be("/account/login?returnUrl=%2Fprogress", "no outcome is written");
+        (await LoadAsync(browser, callback.Headers.Location!.ToString())).QuerySelectorAll(".alert").Should().BeEmpty();
     }
 
     [Fact]
@@ -154,8 +197,8 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
         }
 
         using var callback = await browser.GetAsync("/account/sso-callback?returnUrl=%2F");
-        callback.Headers.Location!.ToString().Should().Be("/account/login?error=SsoEmailNotVerified&returnUrl=%2F");
-        Refusal(await LoadAsync(browser, callback.Headers.Location.ToString())).Should().Be(
+        Answer(callback).Should().Be("/account/login?returnUrl=%2F | SsoEmailNotVerified");
+        Refusal(await LoadAsync(browser, callback.Headers.Location!.ToString())).Should().Be(
             "Your institution's sign-in did not confirm your email address, so Wombat cannot use it to find your account or " +
             "create one. Sign in with your password if you have one, or ask your administrator for an invitation.");
     }
@@ -175,20 +218,24 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
         }
 
         using var callback = await browser.GetAsync("/account/sso-callback?returnUrl=%2F");
-        callback.Headers.Location!.ToString().Should().Be("/account/link-external?returnUrl=%2F",
+        Answer(callback).Should().Be("/account/link-external?returnUrl=%2F",
             "guard: the account is offered a link, with no refusal");
 
+        // T341: the address carries no refusal the page acts on.
         var crafted = await LoadAsync(browser, "/account/link-external?returnUrl=%2F&error=" + Uri.EscapeDataString(Crafted));
-        Refusal(crafted).Should().Be("The account could not be linked. Try again.");
+        Refusal(crafted).Should().BeNull();
         crafted.DocumentElement.OuterHtml.Should().NotContain("012 345 6789");
 
         var blank = await PostLinkAsync(browser, string.Empty);
-        blank.Should().Be("/account/link-external?returnUrl=%2F&error=PasswordRequired");
-        Refusal(await LoadAsync(browser, blank)).Should().Be("Enter your password.");
+        blank.Should().Be("/account/link-external?returnUrl=%2F | PasswordRequired");
+        Refusal(await LoadAsync(browser, AddressOf(blank))).Should().Be("Enter your password.");
 
         var wrong = await PostLinkAsync(browser, WrongPassword);
-        wrong.Should().Be("/account/link-external?returnUrl=%2F&error=SsoLinkRefused");
-        Refusal(await LoadAsync(browser, wrong)).Should().Be("The account could not be linked. Check your password and try again.");
+        wrong.Should().Be("/account/link-external?returnUrl=%2F | SsoLinkRefused");
+        Refusal(await LoadAsync(browser, AddressOf(wrong))).Should().Be("The account could not be linked. Check your password and try again.");
+
+        // Shown once (T341): the reload, at the same address, is the plain page.
+        Refusal(await LoadAsync(browser, AddressOf(wrong))).Should().BeNull("a reload shows the plain page");
     }
 
     // ─── Register (T373, flow 11) ────────────────────────────────────────────
@@ -533,7 +580,7 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
                    new("returnTo", signOut.QuerySelector("input[name=returnTo]")!.GetAttribute("value")!)
                ])))
         {
-            signedOut.Headers.Location!.ToString().Should().Be("/account/register", "F5");
+            Answer(signedOut).Should().Be("/account/register", "F5: and no notice");
         }
 
         (await SignedInAsync(browser)).Should().BeFalse();
@@ -562,7 +609,7 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
             new("returnTo", returnTo)
         ]));
 
-        signedOut.Headers.Location!.ToString().Should().Be("/account/login?error=SignedOut");
+        Answer(signedOut).Should().Be("/account/login | SignedOut");
     }
 
     /// <summary>B11: two returnTo values, even both Register's, are read joined by a comma, and land where signing out does.</summary>
@@ -582,7 +629,7 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
             new("returnTo", RegisterOutcome.PagePath)
         ]));
 
-        signedOut.Headers.Location!.ToString().Should().Be("/account/login?error=SignedOut");
+        Answer(signedOut).Should().Be("/account/login | SignedOut");
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
@@ -607,7 +654,7 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
         => page.QuerySelector("input[name=__RequestVerificationToken]")!.GetAttribute("value")!;
 
     /// <summary>Loads the sign-in page and posts its form, as the browser does; returns where the answer sends it.</summary>
-    private static async Task<string> SignInAsync(HttpClient browser, string email, string password)
+    private async Task<string> SignInAsync(HttpClient browser, string email, string password)
     {
         var page = await LoadAsync(browser, "/account/login");
         using var answer = await browser.PostAsync("/account/login/submit", new FormUrlEncodedContent(
@@ -618,11 +665,11 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
         ]));
 
         answer.StatusCode.Should().Be(HttpStatusCode.Redirect, "guard: the form was accepted and answered");
-        return answer.Headers.Location!.ToString();
+        return Answer(answer);
     }
 
     /// <summary>Loads the link page, which holds the institutional sign-in in progress, and posts its form.</summary>
-    private static async Task<string> PostLinkAsync(HttpClient browser, string password)
+    private async Task<string> PostLinkAsync(HttpClient browser, string password)
     {
         var page = await LoadAsync(browser, "/account/link-external?returnUrl=%2F");
         var form = page.QuerySelector("form[action='/account/link-external/submit']");
@@ -636,8 +683,14 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
         ]));
 
         answer.StatusCode.Should().Be(HttpStatusCode.Redirect);
-        return answer.Headers.Location!.ToString();
+        return Answer(answer);
     }
+
+    /// <summary>Where an endpoint sent the browser, and the outcome it left in the one-time cookie (T341).</summary>
+    private string Answer(HttpResponseMessage response) => AccountAnswers.Of(_host.Factory.Services, response);
+
+    /// <summary>The address of an <see cref="Answer" />, which the browser follows.</summary>
+    private static string AddressOf(string answer) => answer.Split(" | ")[0];
 
     /// <summary>The mail's link for <paramref name="token" />, as <c>InvitationLinks</c> writes it, without the host.</summary>
     private static string StartLink(string token) => InvitationLinks.RegistrationUrl(new WombatOptions(), token);

@@ -14,8 +14,9 @@ namespace Wombat.Web.Security;
 /// institutional sign-in is removed the same way, by <see cref="SignInMethodEndpoints.RemovePath" /> (T339).
 /// </para>
 /// <para>
-/// A refusal travels as a code, never as words, and the page chooses the words (T285), so a crafted link cannot put words
-/// of its choosing on the page. An institution is named by the provider's key in the address, and the page names it from
+/// A result travels as a code, never as words, and the page chooses the words (T285). Since T341 the code travels in
+/// <see cref="AccountOutcomes" />' one-time cookie, not in the address, so a crafted link shows the plain page and never
+/// opens the Remove dialog. An institution is named by the provider's key the outcome carries, and the page names it from
 /// its own configuration, or not at all.
 /// </para>
 /// </remarks>
@@ -81,7 +82,7 @@ public static class ProfileOutcome
     /// <summary>
     /// The account was locked already when Remove was posted, by someone else's guesses at the sign-in page, say: no
     /// password is checked, nothing changes, and the session goes on. Shown inside the dialog, with the wait
-    /// (<see cref="ChangePasswordOutcome.MinutesParameter" />), as change password's <see cref="ChangePasswordOutcome.AccountLocked" />
+    /// (<see cref="AccountOutcome.LockedMinutes" />), as change password's <see cref="ChangePasswordOutcome.AccountLocked" />
     /// (the review of the t339 branch). Only a lock the Remove's own check trips signs the session out.
     /// </summary>
     public const string RemoveAccountLocked = "RemoveAccountLocked";
@@ -115,29 +116,12 @@ public static class ProfileOutcome
     /// <summary>What the page says when it cannot read the account.</summary>
     public const string LoadErrorMessage = "Could not load your account. Nothing has changed. Try again, or come back in a few minutes.";
 
-    /// <summary>The page, saying the name was saved.</summary>
-    public static string SavedUrl { get; } = $"{PagePath}?status={Saved}";
-
-    /// <summary>The page, saying the password was changed.</summary>
-    public static string PasswordUpdatedUrl { get; } = $"{PagePath}?status={PasswordUpdated}";
-
-    /// <summary>The page, refusing the name with <paramref name="code" />.</summary>
-    public static string RefusedUrl(string code) => $"{PagePath}?error={Uri.EscapeDataString(code)}";
-
-    /// <summary>The page, saying the sign-in through <paramref name="provider" /> was removed.</summary>
-    public static string SignInRemovedUrl(string provider)
-        => $"{PagePath}?status={SignInRemoved}&provider={Uri.EscapeDataString(provider)}";
-
-    /// <summary>The page, refusing the removal of the sign-in through <paramref name="provider" /> with <paramref name="code" />.</summary>
-    public static string RemoveRefusedUrl(string code, string provider)
-        => $"{PagePath}?error={Uri.EscapeDataString(code)}&provider={Uri.EscapeDataString(provider)}";
-
     /// <summary>
-    /// The page, refusing the removal of the sign-in through <paramref name="provider" /> because the account is locked
-    /// already, for <paramref name="lockedFor" /> more (<see cref="RemoveAccountLocked" />).
+    /// Whether <paramref name="code" /> is a status (<see cref="Saved" />, <see cref="PasswordUpdated" />,
+    /// <see cref="SignInRemoved" />) rather than a refusal. Every other code, one the page does not know included, is a
+    /// refusal.
     /// </summary>
-    public static string RemoveLockedUrl(string provider, TimeSpan lockedFor)
-        => $"{RemoveRefusedUrl(RemoveAccountLocked, provider)}&{ChangePasswordOutcome.MinutesParameter}={ChangePasswordOutcome.Minutes(lockedFor)}";
+    public static bool IsStatus(string? code) => code is Saved or PasswordUpdated or SignInRemoved;
 
     /// <summary>Whether <paramref name="code" /> is a refusal of a removal, which the How you sign in card shows.</summary>
     public static bool IsRemoveRefusal(string? code)

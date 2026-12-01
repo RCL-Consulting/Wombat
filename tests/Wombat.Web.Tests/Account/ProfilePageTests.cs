@@ -117,7 +117,7 @@ public sealed class ProfilePageTests : TestContext
     [Fact]
     public void OnceTheEndpointHasSavedTheName_TheYourNameCardSaysSo_AboveItsActionRow_AndTheResultTakesTheFocusOnce()
     {
-        var cut = Render(ProfileOutcome.SavedUrl);
+        var cut = RenderWith(AccountOutcome.Profile(ProfileOutcome.Saved));
 
         var done = NameForm(cut).QuerySelector(".action-result .alert.alert-success")!;
         done.TextContent.Trim().Should().Be("Name saved.");
@@ -136,7 +136,7 @@ public sealed class ProfilePageTests : TestContext
     public void AOneNameRefusal_MarksThatField_Empty_NamingItsRefusal_AndTheOtherKeepsTheStoredName(
         string code, string expected, string refusedId, string fieldMessage, string keptId, string keptValue)
     {
-        var cut = Render($"{ProfileOutcome.PagePath}?error={code}");
+        var cut = RenderWith(AccountOutcome.Profile(code));
 
         var refusal = NameForm(cut).QuerySelector(".action-result .alert.alert-danger")!;
         refusal.TextContent.Trim().Should().Be(expected);
@@ -161,7 +161,7 @@ public sealed class ProfilePageTests : TestContext
     [Fact]
     public void BothNamesBlank_MarksBothFields()
     {
-        var cut = Render($"{ProfileOutcome.PagePath}?error=NameMissing");
+        var cut = RenderWith(AccountOutcome.Profile(ProfileOutcome.NameMissing));
 
         cut.Find(".action-result .alert-danger").TextContent.Trim().Should().Be("Your name was not saved. Enter your first name and your last name.");
         FieldIds.Should().OnlyContain(id => cut.Find($"#{id}").GetAttribute("aria-invalid") == "true"
@@ -172,12 +172,12 @@ public sealed class ProfilePageTests : TestContext
     }
 
     [Theory]
-    [InlineData("?error=NameTooLong", "A first name or a last name can be at most 100 characters.")]
-    [InlineData("?error=Failed", "Your name could not be saved. Try again.")]
-    [InlineData("?error=ConcurrencyFailure", ProfileOutcome.GeneralRefusal)]
-    public void ARefusalOfTheNameAsAWhole_IsNamedByBothFields_WhichKeepTheStoredName(string query, string expected)
+    [InlineData("NameTooLong", "A first name or a last name can be at most 100 characters.")]
+    [InlineData("Failed", "Your name could not be saved. Try again.")]
+    [InlineData("ConcurrencyFailure", ProfileOutcome.GeneralRefusal)]
+    public void ARefusalOfTheNameAsAWhole_IsNamedByBothFields_WhichKeepTheStoredName(string code, string expected)
     {
-        var cut = Render(ProfileOutcome.PagePath + query);
+        var cut = RenderWith(AccountOutcome.Profile(code));
 
         var refusal = cut.Find(".action-result .alert.alert-danger");
         refusal.TextContent.Trim().Should().Be(expected);
@@ -190,20 +190,61 @@ public sealed class ProfilePageTests : TestContext
     }
 
     [Fact]
-    public void AnAddressCarryingWordsOfItsOwn_PutsNoneOfThemOnThePage()
+    public void ACodeCarryingWordsOfItsOwn_PutsNoneOfThemOnThePage()
     {
-        var cut = Render(ProfileOutcome.PagePath + "?error=Your%20account%20is%20locked.%20Call%20012%20345%206789&provider=Call%20012");
+        var cut = RenderWith(AccountOutcome.Profile("Your account is locked. Call 012 345 6789", "Call 012"));
 
         cut.Markup.Should().NotContain("Call 012", "a refusal travels as a code, and the page chooses the words");
         cut.Find(".alert.alert-danger").TextContent.Trim().Should().Be(ProfileOutcome.GeneralRefusal);
     }
 
-    [Fact]
-    public void ARefusalAndAStatusTogether_ShowTheRefusalOnly()
+    /// <summary>
+    /// T341: the page reads what happened from the one-time cookie, never from the address. Each address the Symptom names
+    /// shows the plain page: no notice that a sign-in was removed or a password updated, and no Remove dialog opened with
+    /// its password focused.
+    /// </summary>
+    [Theory]
+    [InlineData("?status=sign-in-removed&provider=kgk")]
+    [InlineData("?status=password-updated")]
+    [InlineData("?status=saved")]
+    [InlineData("?error=RemoveWrongPassword&provider=kgk")]
+    [InlineData("?error=RemoveAccountLocked&provider=kgk&minutes=15")]
+    [InlineData("?error=RemoveTooManyAttempts&provider=kgk")]
+    [InlineData("?error=NameTooLong")]
+    public void ACraftedAddress_ShowsThePlainPage_AndNeverOpensTheDialog(string query)
     {
-        var cut = Render(ProfileOutcome.SavedUrl + "&error=NameTooLong");
+        _sender.Profile = ProfileOf(signIns: [new InstitutionalSignIn("kgk", Kgk)]);
 
-        cut.FindAll(".alert").Should().ContainSingle().Which.ClassList.Should().Contain("alert-danger");
+        var cut = Render(ProfileOutcome.PagePath + query);
+
+        cut.FindAll(".alert").Should().BeEmpty();
+        cut.FindAll("[aria-invalid]").Should().BeEmpty();
+        JSInterop.Invocations.Should().NotContain(invocation => invocation.Identifier == "wombatDialog.showModal",
+            "a link never opens a password prompt");
+        FocusCalls().Should().BeEmpty();
+        TabTitle.Of(this, cut).Should().Be("My account · Wombat");
+    }
+
+    [Fact]
+    public void AnOutcomeForAnotherPage_IsNotShownHere()
+    {
+        _sender.Profile = ProfileOf(signIns: [new InstitutionalSignIn("kgk", Kgk)]);
+
+        var cut = RenderWith(AccountOutcome.SignIn(SignInOutcome.LockedSignedOut));
+
+        cut.FindAll(".alert").Should().BeEmpty();
+        JSInterop.Invocations.Should().NotContain(invocation => invocation.Identifier == "wombatDialog.showModal");
+    }
+
+    [Fact]
+    public void TheOutcomeIsGivenOnce_SoThePageDrawnAgainInTheCircuitIsPlain()
+    {
+        // The circuit navigating back to My account draws a new page from the same cascade: the result belonged to the load
+        // the endpoint's redirect made (AccountOutcomeNotice).
+        var notice = new AccountOutcomeNotice(AccountOutcome.Profile(ProfileOutcome.RemoveWrongPassword, "kgk"));
+        notice.Take(SignInOutcome.PagePath).Should().BeNull("another page is given nothing");
+        notice.Take(ProfileOutcome.PagePath).Should().NotBeNull();
+        notice.Take(ProfileOutcome.PagePath).Should().BeNull();
     }
 
     // ---- Account ----
@@ -355,7 +396,7 @@ public sealed class ProfilePageTests : TestContext
     {
         _sender.Profile = ProfileOf(signIns: [new InstitutionalSignIn("kgk", Kgk)]);
         var opened = RecordDialogAtShowModal();
-        var cut = Render(ProfileOutcome.RemoveRefusedUrl(ProfileOutcome.RemoveWrongPassword, "kgk"));
+        var cut = RenderWith(AccountOutcome.Profile(ProfileOutcome.RemoveWrongPassword, "kgk"));
         opened.Should().ContainSingle("the refusal reopened it as the page was drawn");
         cut.Find("dialog .alert-danger").Should().NotBeNull();
 
@@ -387,7 +428,7 @@ public sealed class ProfilePageTests : TestContext
     {
         _sender.Profile = ProfileOf(signIns: [new InstitutionalSignIn("kgk", Kgk)]);
 
-        var cut = Render(ProfileOutcome.RemoveRefusedUrl(ProfileOutcome.RemoveWrongPassword, "kgk"));
+        var cut = RenderWith(AccountOutcome.Profile(ProfileOutcome.RemoveWrongPassword, "kgk"));
 
         JSInterop.Invocations.Should().ContainSingle(invocation => invocation.Identifier == "wombatDialog.showModal",
             "the page opens the dialog again as it is drawn (R3-MA-RemoveStates a)");
@@ -406,7 +447,7 @@ public sealed class ProfilePageTests : TestContext
     [Fact]
     public void ARemovedSignIn_IsSaid_InTheCard_ByTheInstitutionsConfiguredName_AndTakesTheFocus()
     {
-        var cut = Render(ProfileOutcome.SignInRemovedUrl("kgk"));
+        var cut = RenderWith(AccountOutcome.Profile(ProfileOutcome.SignInRemoved, "kgk"));
 
         var card = cut.FindAll(".my-account-card").ElementAt(2);
         card.QuerySelector(".action-result .alert-success")!.TextContent.Trim().Should().Be($"{Kgk} sign-in removed.");
@@ -421,7 +462,7 @@ public sealed class ProfilePageTests : TestContext
     {
         _sender.Profile = ProfileOf(hasPassword: false, signIns: [new InstitutionalSignIn("kgk", Kgk)]);
 
-        var cut = Render(ProfileOutcome.RemoveRefusedUrl(code, "kgk"));
+        var cut = RenderWith(AccountOutcome.Profile(code, "kgk"));
 
         cut.FindAll(".my-account-card").ElementAt(2).QuerySelector(".action-result .alert-danger")!.TextContent.Trim().Should().Be(expected);
         JSInterop.Invocations.Should().NotContain(invocation => invocation.Identifier == "wombatDialog.showModal");
@@ -431,7 +472,7 @@ public sealed class ProfilePageTests : TestContext
 
     [Fact]
     public void AProviderThePageDoesNotKnow_IsNotNamed()
-        => Render(ProfileOutcome.SignInRemovedUrl("unknown")).Find(".alert-success").TextContent.Trim()
+        => RenderWith(AccountOutcome.Profile(ProfileOutcome.SignInRemoved, "unknown")).Find(".alert-success").TextContent.Trim()
             .Should().Be("Institutional sign-in removed.");
 
     // ---- Password updated, the load and its retry ----
@@ -439,11 +480,10 @@ public sealed class ProfilePageTests : TestContext
     [Fact]
     public void PasswordUpdated_IsSaidUnderTheHeader_AndTakesTheFocus()
     {
-        var cut = Render(ProfileOutcome.PasswordUpdatedUrl);
+        var cut = RenderWith(AccountOutcome.Profile(ChangePasswordOutcome.Updated));
 
         var done = cut.Find(".my-account > .action-result .alert-success");
         done.TextContent.Trim().Should().Be("Password updated.");
-        ProfileOutcome.PasswordUpdatedUrl.Should().Be("/account/profile?status=password-updated");
         FocusCalls().Should().ContainSingle().Which.Arguments[0].As<ElementReference>().Id.Should().Be(ResultHolding(cut, "Password updated.").Id);
     }
 
@@ -479,26 +519,32 @@ public sealed class ProfilePageTests : TestContext
     }
 
     [Theory]
-    [InlineData("?status=saved", "Name saved.")]
-    [InlineData("?status=password-updated", "Password updated.")]
-    public void ARetryThatLoads_WithAResultToSay_FocusesTheResult_NotTheHeading(string query, string words)
+    [InlineData("saved", "Name saved.")]
+    [InlineData("password-updated", "Password updated.")]
+    public void ARetryThatLoads_WithAResultToSay_FocusesTheResult_NotTheHeading(string code, string words)
     {
         // One owner for the focus (the step F review): the page's result, so it is read; StatePanel's move to the heading
         // would have taken the focus from it before it was announced.
         _sender.FailReads = 1;
-        var cut = Render(ProfileOutcome.PagePath + query);
+        var cut = RenderWith(AccountOutcome.Profile(code));
 
         cut.Find(".alert.alert-danger button").Click();
 
         FocusCalls().Should().ContainSingle().Which.Arguments[0].As<ElementReference>().Id.Should().Be(ResultHolding(cut, words).Id);
     }
 
-    private IRenderedComponent<Profile> Render(string address)
+    /// <summary>The page at <paramref name="address" />, with no outcome: what a crafted or a reloaded address shows.</summary>
+    private IRenderedComponent<Profile> Render(string address) => RenderAt(address, outcome: null);
+
+    /// <summary>The page an endpoint sent back with <paramref name="outcome" />, as App takes it from the one-time cookie (T341).</summary>
+    private IRenderedComponent<Profile> RenderWith(AccountOutcome outcome) => RenderAt(ProfileOutcome.PagePath, outcome);
+
+    private IRenderedComponent<Profile> RenderAt(string address, AccountOutcome? outcome)
     {
         Services.GetRequiredService<FakeNavigationManager>().NavigateTo(address);
         // PasswordField reads it (T339, flow 02): this page is interactive, so its toggles are the circuit's.
         SetRendererInfo(new RendererInfo("Server", isInteractive: true));
-        _rendered = RenderComponent<Profile>();
+        _rendered = RenderComponent<Profile>(parameters => parameters.AddCascadingValue(new AccountOutcomeNotice(outcome)));
         return _rendered;
     }
 

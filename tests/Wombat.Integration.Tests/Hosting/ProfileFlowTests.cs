@@ -49,17 +49,19 @@ public sealed class ProfileFlowTests : IClassFixture<MsfRespondPageFlowTests.Web
         using var save = await PostAsync(browser, before, " Thandeka ", "Zulu-Mokoena");
 
         save.StatusCode.Should().Be(HttpStatusCode.Redirect);
-        save.Headers.Location!.ToString().Should().Be("/account/profile?status=saved");
+        Answer(save).Should().Be("/account/profile | saved");
         SetCookies(save).Should().Contain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application=", StringComparison.Ordinal)
                 && !cookie.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal),
             "the cookie is issued again, with the new name's claim, in the same request");
 
-        var after = await LoadAsync(browser, "/account/profile?status=saved");
+        save.Headers.Location!.ToString().Should().Be("/account/profile", "the address carries nothing the page acts on (T341)");
+        var after = await LoadAsync(browser, save.Headers.Location.ToString());
         AccountRowName(after).Should().Be("Thandeka Zulu-Mokoena", "the account row reads the new cookie's claim");
         after.QuerySelector(".account-row a.account-link")!.GetAttribute("title").Should().Be("Thandeka Zulu-Mokoena");
         after.QuerySelector(".action-result .alert-success")!.TextContent.Trim().Should().Be("Name saved.", "T339, E10");
         after.QuerySelector("#profile-first-name")!.GetAttribute("value").Should().Be("Thandeka", "stored trimmed");
 
+        (await LoadAsync(browser, "/account/profile")).QuerySelectorAll(".alert").Should().BeEmpty("shown once: a reload is plain (T341)");
         AccountRowName(await LoadAsync(browser, "/")).Should().Be("Thandeka Zulu-Mokoena", "and on every page after it");
         (await StoredAsync(account.Id)).Should().Be(("Thandeka", "Zulu-Mokoena"));
     }
@@ -79,28 +81,65 @@ public sealed class ProfileFlowTests : IClassFixture<MsfRespondPageFlowTests.Web
 
         using var save = await PostAsync(browser, await LoadAsync(browser, "/account/profile"), firstName, lastName);
 
-        save.Headers.Location!.ToString().Should().Be($"/account/profile?error={code}");
-        var page = await LoadAsync(browser, save.Headers.Location.ToString());
+        Answer(save).Should().Be($"/account/profile | {code}");
+        var page = await LoadAsync(browser, save.Headers.Location!.ToString());
         page.QuerySelector(".action-result .alert-danger")!.TextContent.Trim().Should().Be(words);
         (await StoredAsync(account.Id)).Should().Be(("Signed", "Assessor"));
     }
 
-    // Change password redirects here with ?status=password-updated (T339: lane A's ChangePasswordOutcome.UpdatedUrl);
-    // the page says so under its header, in its own words, and the result is focused by the circuit, not autofocused.
+    // Change password redirects here with password-updated in the one-time cookie (T339; T341); the page says so under its
+    // header, in its own words, and the result is focused by the circuit, not autofocused. Once: the reload is plain.
     [Fact]
-    public async Task PasswordUpdated_IsSaidUnderTheHeader()
+    public async Task PasswordUpdated_IsSaidUnderTheHeader_Once()
     {
         var account = await _host.CreateAssessorAsync(NewEmail());
         using var browser = NewBrowser();
         await SignInAsync(browser, account.Email!);
 
-        var page = await LoadAsync(browser, "/account/profile?status=password-updated");
+        var form = (await LoadAsync(browser, "/account/change-password")).QuerySelector("form[action='/account/change-password/submit']")!;
+        using var change = await browser.PostAsync("/account/change-password/submit", new FormUrlEncodedContent(
+        [
+            new("__RequestVerificationToken", form.QuerySelector("input[name=__RequestVerificationToken]")!.GetAttribute("value")!),
+            new("CurrentPassword", MsfRespondPageFlowTests.WebHost.SignInPassword),
+            new("NewPassword", "Changed-Pa55word!"),
+            new("ConfirmPassword", "Changed-Pa55word!")
+        ]));
+        Answer(change).Should().Be("/account/profile | password-updated");
+
+        var page = await LoadAsync(browser, change.Headers.Location!.ToString());
 
         var done = page.QuerySelector(".my-account > .action-result .alert-success");
         done.Should().NotBeNull("under the header, above the cards");
         done!.TextContent.Trim().Should().Be("Password updated.");
         done.ParentElement!.GetAttribute("tabindex").Should().Be("-1", "the circuit moves the focus to it once it has drawn the page");
+
+        (await LoadAsync(browser, "/account/profile")).QuerySelectorAll(".alert").Should().BeEmpty("shown once: a reload is plain");
     }
+
+    /// <summary>
+    /// T341: My account reads what happened from the one-time cookie, never from the address. Each address the Symptom
+    /// names shows the plain page, signed in: no notice, and no Remove dialog opened as the page is drawn.
+    /// </summary>
+    [Theory]
+    [InlineData("?status=password-updated")]
+    [InlineData("?status=saved")]
+    [InlineData("?status=sign-in-removed&provider=kgk")]
+    [InlineData("?error=RemoveWrongPassword&provider=kgk")]
+    [InlineData("?error=NameTooLong")]
+    public async Task ACraftedAddress_ShowsThePlainPage(string query)
+    {
+        var account = await _host.CreateAssessorAsync(NewEmail());
+        using var browser = NewBrowser();
+        await SignInAsync(browser, account.Email!);
+
+        var page = await LoadAsync(browser, "/account/profile" + query);
+
+        page.QuerySelectorAll(".alert").Should().BeEmpty();
+        page.QuerySelectorAll("[aria-invalid]").Should().BeEmpty();
+        page.QuerySelector("dialog .action-result").Should().BeNull("no refusal is drawn into the Remove dialog");
+        page.Title.Should().Be("My account · Wombat");
+    }
+
 
     [Fact]
     public async Task ANameTooLong_IsRefused_AsACode_AndNothingIsSaved()
@@ -111,7 +150,7 @@ public sealed class ProfileFlowTests : IClassFixture<MsfRespondPageFlowTests.Web
 
         using var save = await PostAsync(browser, await LoadAsync(browser, "/account/profile"), new string('a', 101), "Zulu");
 
-        save.Headers.Location!.ToString().Should().Be("/account/profile?error=NameTooLong");
+        Answer(save).Should().Be("/account/profile | NameTooLong");
         (await StoredAsync(account.Id)).Should().Be(("Signed", "Assessor"));
     }
 
@@ -134,11 +173,13 @@ public sealed class ProfileFlowTests : IClassFixture<MsfRespondPageFlowTests.Web
 
         using var save = await PostAsync(browser, page, "Thandeka", "Zulu");
 
-        save.Headers.Location!.ToString().Should().Be("/account/login?error=SessionEnded&returnUrl=%2Faccount%2Fprofile");
+        Answer(save).Should().Be("/account/login?returnUrl=%2Faccount%2Fprofile | SessionEnded");
         SetCookies(save).Should().Contain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal),
             "the session is ended here, not renewed");
         (await StoredAsync(account.Id)).Should().Be(("Signed", "Assessor"));
     }
+
+    private string Answer(HttpResponseMessage response) => AccountAnswers.Of(_host.Factory.Services, response);
 
     private HttpClient NewBrowser() => _host.NewBrowser($"10.235.{Interlocked.Increment(ref _nextSubnet)}.7");
 

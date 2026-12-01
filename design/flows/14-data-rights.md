@@ -972,6 +972,8 @@ Do: Wait on any page for up to a minute. Then sign in with his old address and p
 Expect: The tab leaves for the sign-in page by itself, which says "Your session has ended. Sign in again." (T279), an
   information notice. Signing in is refused in the words an unknown address gets, "Invalid email or password.", with
   no mention of an erasure (T156). The erasure's confirmation was sent at A.1.12; nothing more is sent.
+  The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
+  (T341); a reload shows the plain page. The refusal's address carries no code either.
 
 Step A.1.14 — What the erasure left, as KGK sees it (appendix-cross-cutting.md)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha

@@ -954,6 +954,8 @@ Do: Go back to the tab left open at Step 5.15 and wait up to a minute.
 Expect: Removing her role changed her account's security stamp. The session check, which runs once a minute, ends the
   session: the tab reloads to the sign-in page, which says "Your session has ended. Sign in again.", an information
   notice. Nothing she had open still acts as a Trainee.
+  The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
+  (T341); a reload shows the plain page.
 
 Step 5.20 — Dr Molefe signs in again and reads her record
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe

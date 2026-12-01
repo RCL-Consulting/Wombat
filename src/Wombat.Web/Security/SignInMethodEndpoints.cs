@@ -17,8 +17,8 @@ namespace Wombat.Web.Security;
 /// <para>
 /// The Remove dialog is a real form the browser posts here (ConfirmDialog's form mode, C7), never an action in the page's
 /// circuit: removing a login changes the account's security stamp, and only a request can issue the cookie again with the
-/// new one. Every outcome is a redirect back to My account with a status or a code (<see cref="ProfileOutcome" />), or to
-/// the sign-in page.
+/// new one. Every outcome is a redirect back to My account, or to the sign-in page, with a status or a code in the one-time
+/// cookie (<see cref="AccountOutcomes" />, T341), never in the address (<see cref="ProfileOutcome" />).
 /// </para>
 /// <para>
 /// In order: the session is checked first, as the name and password endpoints check it (a session the account no longer
@@ -58,16 +58,17 @@ public static class SignInMethodEndpoints
         IOptions<IdentityOptions> identityOptions,
         ILoggerFactory loggerFactory,
         SignInThrottle throttle,
+        AccountOutcomes outcomes,
         HttpContext httpContext,
         [FromForm] RemoveSignInRequest request)
     {
         var provider = request.Provider?.Trim() ?? string.Empty;
         if (provider.Length == 0)
         {
-            return Results.LocalRedirect(ProfileOutcome.RefusedUrl(ProfileOutcome.RemoveFailed));
+            return outcomes.Redirect(httpContext, AccountOutcome.Profile(ProfileOutcome.RemoveFailed));
         }
 
-        var refused = (string code) => Results.LocalRedirect(ProfileOutcome.RemoveRefusedUrl(code, provider));
+        var refused = (string code) => outcomes.Redirect(httpContext, AccountOutcome.Profile(code, provider));
         var logger = loggerFactory.CreateLogger(ProfileOutcome.LogCategory);
 
         WombatIdentityUser account;
@@ -78,7 +79,7 @@ public static class SignInMethodEndpoints
             if (current is null)
             {
                 await signInManager.SignOutAsync();
-                return Results.LocalRedirect(SignInOutcome.Url(SignInOutcome.SessionEnded, ProfileOutcome.PagePath));
+                return outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.SessionEnded), ProfileOutcome.PagePath);
             }
 
             account = current;
@@ -112,7 +113,7 @@ public static class SignInMethodEndpoints
                 if (await PasswordCheckLockout.LockedForAsync(
                         userManager, account, clock, identityOptions.Value.Lockout.DefaultLockoutTimeSpan) is { } lockedFor)
                 {
-                    return Results.LocalRedirect(ProfileOutcome.RemoveLockedUrl(provider, lockedFor));
+                    return outcomes.Redirect(httpContext, AccountOutcome.Profile(ProfileOutcome.RemoveAccountLocked, provider, lockedFor));
                 }
 
                 var attempt = throttle.Begin(httpContext);
@@ -134,7 +135,7 @@ public static class SignInMethodEndpoints
                     // the cookie would otherwise go on working once the lockout lifts. Audited (PasswordCheckLockout).
                     await PasswordCheckLockout.EndSessionsAsync(
                         httpContext, signInManager, userManager, auditWriter, logger, account, PasswordCheckLockout.RemoveSignInAction);
-                    return Results.LocalRedirect(SignInOutcome.Url(LockedSignedOutCode, null));
+                    return outcomes.Redirect(httpContext, AccountOutcome.SignIn(LockedSignedOutCode));
                 }
                 else
                 {
@@ -169,10 +170,10 @@ public static class SignInMethodEndpoints
             logger.LogError(exception, "An institutional sign-in was removed, but the sign-in cookie could not be issued again.");
             await signInManager.SignOutAsync();
             ActingRoleSwitchResults.Forget(httpContext);
-            return Results.LocalRedirect(SignInOutcome.Url(SignInOutcome.SessionEnded, ProfileOutcome.PagePath));
+            return outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.SessionEnded), ProfileOutcome.PagePath);
         }
 
-        return Results.LocalRedirect(ProfileOutcome.SignInRemovedUrl(provider));
+        return outcomes.Redirect(httpContext, AccountOutcome.Profile(ProfileOutcome.SignInRemoved, provider));
     }
 }
 

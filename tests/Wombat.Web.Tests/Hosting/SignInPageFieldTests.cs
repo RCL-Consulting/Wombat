@@ -80,11 +80,12 @@ public sealed class SignInPageFieldTests
     [Fact]
     public async Task ARefusedSignIn_IsAnAlert_ThatTakesTheFocus_AndBothFieldsNameIt()
     {
-        // The sign-in endpoint redirects a refusal back here with its code. The page reloads, and the refusal is the one
+        // The sign-in endpoint redirects a refusal back here with its code in the one-time cookie (T341). The page reloads,
+        // and the refusal is the one
         // thing on it a screen reader must say first: it takes the focus itself, and both fields name it (C6).
         await using var host = await AppTestHost.StartAsync();
 
-        var (_, _, document) = await host.LoadAsync($"{SignInPath}?error=Refused");
+        var (_, _, document) = await host.LoadWithOutcomeAsync(SignInPath, AccountOutcome.SignIn("Refused"));
 
         var alert = document.QuerySelector(".alert.alert-danger")!;
         alert.TextContent.Trim().Should().Be("Invalid email or password.");
@@ -135,13 +136,13 @@ public sealed class SignInPageFieldTests
     {
         await using var host = await AppTestHost.StartAsync();
 
-        var (_, _, document) = await host.LoadAsync($"{SignInPath}?error={code}&returnUrl=%2Fprogress");
+        var (_, _, document) = await host.LoadWithOutcomeAsync($"{SignInPath}?returnUrl=%2Fprogress", AccountOutcome.SignIn(code));
 
         var alert = document.QuerySelector(".alert.alert-danger")!;
         alert.TextContent.Trim().Should().Be(expected);
         alert.Id.Should().Be("login-error");
         document.QuerySelector("input[name=ReturnUrl]")!.GetAttribute("value").Should().Be("/progress",
-            "the code travels beside the return address, which the form still carries");
+            "the return address stays in the address, which the form still carries; the code is the cookie's (T341)");
     }
 
     /// <summary>
@@ -160,7 +161,7 @@ public sealed class SignInPageFieldTests
         await using var host = await AppTestHost.StartAsync(services => services.Configure<IdentityOptions>(
             options => options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15)));
 
-        var (_, _, document) = await host.LoadAsync($"{SignInPath}?error={code}");
+        var (_, _, document) = await host.LoadWithOutcomeAsync(SignInPath, AccountOutcome.SignIn(code));
 
         var notice = document.QuerySelectorAll(".alert").Should().ContainSingle().Which;
         notice.TextContent.Trim().Should().Be(expected);
@@ -176,7 +177,7 @@ public sealed class SignInPageFieldTests
         // C6: with no button to reach first, Email takes the focus as it would with nothing to say, and reads the notice.
         await using var host = await AppTestHost.StartAsync();
 
-        var (_, _, document) = await host.LoadAsync($"{SignInPath}?error=SessionEnded");
+        var (_, _, document) = await host.LoadWithOutcomeAsync(SignInPath, AccountOutcome.SignIn("SessionEnded"));
 
         var notice = document.GetElementById("login-notice")!;
         notice.HasAttribute("tabindex").Should().BeFalse();
@@ -194,7 +195,7 @@ public sealed class SignInPageFieldTests
         // C6: the notice is announced as it takes the focus, and the next Tab reaches the first institution.
         await using var host = await AppTestHost.StartAsync(OfferInstitutions);
 
-        var (_, _, document) = await host.LoadAsync($"{SignInPath}?error=SessionEnded");
+        var (_, _, document) = await host.LoadWithOutcomeAsync(SignInPath, AccountOutcome.SignIn("SessionEnded"));
 
         var notice = document.GetElementById("login-notice")!;
         notice.GetAttribute("role").Should().Be("status");
@@ -210,7 +211,7 @@ public sealed class SignInPageFieldTests
     {
         await using var host = await AppTestHost.StartAsync(OfferInstitutions);
 
-        var (_, _, document) = await host.LoadAsync($"{SignInPath}?error=Refused");
+        var (_, _, document) = await host.LoadWithOutcomeAsync(SignInPath, AccountOutcome.SignIn("Refused"));
 
         var alert = document.GetElementById("login-error")!;
         alert.TextContent.Trim().Should().Be(
@@ -265,15 +266,15 @@ public sealed class SignInPageFieldTests
     /// own sign-in page, in its refusal's red. Now any code the page does not know reads as one general sentence.
     /// </summary>
     [Theory]
-    [InlineData("Call%20012", "Call 012")]
-    [InlineData("Your%20account%20is%20locked.%20Call%20012%20345%206789", "012 345 6789")]
-    [InlineData("Invalid%20email%20or%20password.%20Reset%20it%20at%20evil.example", "evil.example")]
-    [InlineData("%3Cscript%3Ealert(1)%3C%2Fscript%3E", "alert(1)")]
-    public async Task WordsOfTheAddressesOwn_NeverReachThePage(string error, string words)
+    [InlineData("Call 012", "Call 012")]
+    [InlineData("Your account is locked. Call 012 345 6789", "012 345 6789")]
+    [InlineData("Invalid email or password. Reset it at evil.example", "evil.example")]
+    [InlineData("<script>alert(1)</script>", "alert(1)")]
+    public async Task WordsOfTheCodesOwn_NeverReachThePage(string code, string words)
     {
         await using var host = await AppTestHost.StartAsync();
 
-        var (_, html, document) = await host.LoadAsync($"{SignInPath}?error={error}");
+        var (_, html, document) = await host.LoadWithOutcomeAsync(SignInPath, AccountOutcome.SignIn(code));
 
         document.QuerySelector(".alert.alert-danger")!.TextContent.Trim().Should().Be(SignInOutcome.GeneralRefusal)
             .And.Be("Sign-in could not be completed. Try again.");
@@ -281,10 +282,57 @@ public sealed class SignInPageFieldTests
         document.GetElementById("login-email")!.GetAttribute("aria-describedby").Should().Be("login-error");
     }
 
+    /// <summary>
+    /// T341: the page reads what happened from the one-time cookie, never from the address, so a crafted link shows the
+    /// plain page. Until T341 <c>?error=LockedSignedOut</c> told any visitor their account was locked for 15 minutes.
+    /// </summary>
+    [Theory]
+    [InlineData("?error=LockedSignedOut")]
+    [InlineData("?error=SignedOut")]
+    [InlineData("?error=SessionEnded&returnUrl=%2Fprogress")]
+    [InlineData("?error=Refused")]
+    [InlineData("?error=Call%20012")]
+    [InlineData("?error=")]
+    public async Task ACraftedAddress_ShowsThePlainPage(string query)
+    {
+        await using var host = await AppTestHost.StartAsync();
+
+        var (_, _, document) = await host.LoadAsync(SignInPath + query);
+
+        document.QuerySelector(".alert").Should().BeNull();
+        document.GetElementById("login-email")!.HasAttribute("aria-describedby").Should().BeFalse();
+        document.QuerySelectorAll("[autofocus]").Should().ContainSingle().Which.Id.Should().Be("login-email");
+        document.Title.Should().Be("Sign in · Wombat");
+    }
+
+    /// <summary>
+    /// T341: the cookie is read once and deleted, so the reload shows the plain page; and a cookie written for another page,
+    /// or by hand, says nothing here.
+    /// </summary>
+    [Fact]
+    public async Task TheOutcome_IsShownOnce_AndOnlyOnItsOwnPage()
+    {
+        await using var host = await AppTestHost.StartAsync();
+
+        var (response, _, shown) = await host.LoadWithOutcomeAsync(SignInPath, AccountOutcome.SignIn(SignInOutcome.SignedOut));
+        shown.QuerySelector(".alert")!.TextContent.Trim().Should().Be("You have signed out.");
+        response.Headers.GetValues("Set-Cookie").Should().Contain(value => value.StartsWith(AccountOutcomes.CookieName + "=;"),
+            "taken once: the page deletes the cookie, so the reload is plain");
+
+        var (_, _, another) = await host.LoadWithOutcomeAsync(SignInPath, AccountOutcome.Profile(ProfileOutcome.Saved));
+        another.QuerySelector(".alert").Should().BeNull("an outcome for My account is not the sign-in page's");
+
+        using var forged = new HttpRequestMessage(HttpMethod.Get, SignInPath);
+        forged.Headers.Add("Cookie", $"{AccountOutcomes.CookieName}=LockedSignedOut");
+        using var answer = await host.Client.SendAsync(forged);
+        new AngleSharp.Html.Parser.HtmlParser().ParseDocument(await answer.Content.ReadAsStringAsync())
+            .QuerySelector(".alert").Should().BeNull("a value written by hand is not a protected outcome");
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("%20")]
-    public async Task AnEmptyCode_NamesNoRefusal(string error)
+    public async Task AnEmptyCodeInTheAddress_NamesNoRefusal(string error)
     {
         await using var host = await AppTestHost.StartAsync();
 

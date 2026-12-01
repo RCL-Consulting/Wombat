@@ -888,6 +888,8 @@ Expect: The link's redirect leaves `/account/register` in the address bar, with 
   in the form's actions. Registering signs him in and lands on Home, headed "Home" with "Coordinator · Semester N,
   YYYY" under it. Signing out (the top bar's Sign out, one press) returns him to the sign-in page, which reads "You
   have signed out."
+  The register page's and the sign-in page's addresses carry no code: Sign out lands on the bare `/account/login`
+  (T341).
 
 Step 2.9 — Dr Patel's first two attempts are refused
 Role: Anonymous — Dr Mohammed Patel, holding his invitation link
@@ -1107,6 +1109,8 @@ Expect: Within a minute of her admission the tab moves to the sign-in page, whic
   again.", an information notice; the focus is on Email (no institution buttons on dev). Admission changes her role,
   and a role change ends open sessions (T279). Signed in again, she sees
   "Trainee · Semester N, YYYY" under Home's heading and the trainee dashboard of Step 2.39.
+  The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
+  (T341); a reload shows the plain page.
 
 Step 2.32 — Mr Smit, Coordinator
 Role: Coordinator — Mr Pieter Smit

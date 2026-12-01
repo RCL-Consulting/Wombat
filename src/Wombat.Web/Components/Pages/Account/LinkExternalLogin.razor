@@ -10,8 +10,8 @@
   institutional sign-in and not signed in. Three states: live, the password asked for; refused, the same with the refusal
   in the slot above Password; and expired, when the sign-in in progress has gone, with no field, only the way back.
 
-  A refused link reloads this page with its code in the query, and the page says it in words of its own, never the
-  query's text (LinkExternalOutcome, T285). The refusal takes the focus itself (tabindex -1, autofocus), as the sign-in
+  A refused link reloads this page with its code in the one-time cookie (AccountOutcomes, T341), never in the address, and
+  the page says it in words of its own (LinkExternalOutcome, T285). The refusal takes the focus itself (tabindex -1, autofocus), as the sign-in
   page's does (C6), and Password names it; with no refusal, Password takes the focus.
 *@
 
@@ -60,9 +60,12 @@ else
   [SupplyParameterFromQuery(Name = "returnUrl")]
   public string? ReturnUrl { get; set; }
 
+  /// <summary>What sent the browser back here, from the one-time cookie (<see cref="AccountOutcomes" />), once.</summary>
+  [CascadingParameter]
+  private AccountOutcomeNotice? Outcome { get; set; }
+
   /// <summary>The code of the refusal that sent the browser back here (<see cref="LinkExternalOutcome" />), never its words.</summary>
-  [SupplyParameterFromQuery(Name = "error")]
-  public string? Error { get; set; }
+  private string? Error { get; set; }
 
   /// <summary>The refusal's id, which Password names.</summary>
   public const string ErrorId = "link-error";
@@ -77,6 +80,8 @@ else
 
   protected override async Task OnInitializedAsync()
   {
+    Error = Outcome?.Take(LinkExternalOutcome.PagePath)?.Code;
+
     var loginInfo = await SignInManager.GetExternalLoginInfoAsync();
     _email = loginInfo?.Principal.FindFirstValue(ClaimTypes.Email) ?? loginInfo?.Principal.FindFirstValue("email");
     _loaded = true;

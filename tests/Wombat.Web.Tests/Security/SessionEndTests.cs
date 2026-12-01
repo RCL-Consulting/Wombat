@@ -4,6 +4,7 @@ using Bunit.TestDoubles;
 using FluentAssertions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
@@ -43,8 +44,9 @@ public sealed class SessionEndTests : TestContext
     private static readonly string SessionEndedUrl =
         $"{SessionEnd.Path}?returnUrl={Uri.EscapeDataString(ReviewPage)}";
 
+    // The notice is the one-time cookie's (T341), never the address's.
     private static readonly string SignInAgainUrl =
-        $"{SignInOutcome.PagePath}?error={SignInOutcome.SessionEnded}&returnUrl={Uri.EscapeDataString(ReviewPage)}";
+        $"{SignInOutcome.PagePath}?returnUrl={Uri.EscapeDataString(ReviewPage)}";
 
     public SessionEndTests()
     {
@@ -181,6 +183,7 @@ public sealed class SessionEndTests : TestContext
 
         result.Url.Should().Be(SignInAgainUrl);
         signOuts.Should().Be(1);
+        identity.LastNotice.Should().Be(SignInOutcome.SessionEnded);
     }
 
     [Fact]
@@ -194,6 +197,7 @@ public sealed class SessionEndTests : TestContext
 
         result.Url.Should().Be(ReviewPage);
         signOuts.Should().Be(0);
+        identity.LastNotice.Should().BeNull();
     }
 
     [Fact]
@@ -205,6 +209,22 @@ public sealed class SessionEndTests : TestContext
 
         result.Url.Should().Be(SignInAgainUrl);
         signOuts.Should().Be(1, "whatever the browser still holds is taken away");
+        identity.LastNotice.Should().Be(SignInOutcome.SessionEnded, "the request carried the sign-in cookie the handler refused");
+    }
+
+    /// <summary>
+    /// T341: a browser that held no sign-in cookie had no session to end, so a link to the endpoint reaches the plain
+    /// sign-in page, with no notice.
+    /// </summary>
+    [Fact]
+    public async Task AVisitorWithNoSignInCookie_IsSentToThePlainSignInPage()
+    {
+        await using var identity = await IdentityFixture.CreateAsync();
+
+        var (result, _) = await identity.EndAsync(new ClaimsPrincipal(new ClaimsIdentity()), ReviewPage, withSignInCookie: false);
+
+        result.Url.Should().Be(SignInAgainUrl);
+        identity.LastNotice.Should().BeNull();
     }
 
     [Fact]
@@ -218,6 +238,7 @@ public sealed class SessionEndTests : TestContext
 
         result.Url.Should().Be(SignInAgainUrl);
         signOuts.Should().Be(1);
+        identity.LastNotice.Should().Be(SignInOutcome.SessionEnded);
     }
 
     [Theory]
@@ -229,7 +250,7 @@ public sealed class SessionEndTests : TestContext
 
         (await identity.EndAsync(identity.Principal, returnUrl)).Result.Url.Should().Be("/");
         (await identity.EndAsync(new ClaimsPrincipal(new ClaimsIdentity()), returnUrl)).Result.Url
-            .Should().Be($"{SignInOutcome.PagePath}?error={SignInOutcome.SessionEnded}");
+            .Should().Be(SignInOutcome.PagePath);
     }
 
     private static string WebFile(params string[] parts)
@@ -264,6 +285,9 @@ public sealed class SessionEndTests : TestContext
         }
 
         public string UserId { get; }
+
+        /// <summary>The sign-in page's notice the last <see cref="EndAsync" /> left in the one-time cookie, if any.</summary>
+        public string? LastNotice { get; private set; }
 
         public ClaimsPrincipal Principal { get; }
 
@@ -310,14 +334,34 @@ public sealed class SessionEndTests : TestContext
         public async Task<(RedirectHttpResult Result, int SignOuts)> EndAsync(
             ClaimsPrincipal user,
             string? returnUrl,
-            bool faulting = false)
+            bool faulting = false,
+            bool withSignInCookie = true)
         {
             await using var scope = _services.CreateAsyncScope();
             var signIns = ActivatorUtilities.CreateInstance<RecordingSignInManager>(scope.ServiceProvider);
             signIns.Faulting = faulting;
             var context = new DefaultHttpContext { RequestServices = scope.ServiceProvider, User = user };
+            if (withSignInCookie)
+            {
+                context.Request.Headers.Cookie = ".AspNetCore.Identity.Application=chunks-2";
+            }
 
-            var result = await SessionEnd.HandleAsync(context, signIns, NullLoggerFactory.Instance, returnUrl);
+            var outcomes = new AccountOutcomes(new EphemeralDataProtectionProvider(), TimeProvider.System);
+            var result = await SessionEnd.HandleAsync(context, signIns, outcomes, NullLoggerFactory.Instance, returnUrl);
+
+            // What the sign-in page would take from the cookie the endpoint wrote.
+            LastNotice = null;
+            var written = context.Response.Headers.SetCookie.ToString();
+            var prefix = AccountOutcomes.CookieName + "=";
+            var start = written.IndexOf(prefix, StringComparison.Ordinal);
+            if (start >= 0)
+            {
+                var value = written[(start + prefix.Length)..].Split(';')[0];
+                var next = new DefaultHttpContext();
+                next.Request.Path = SignInOutcome.PagePath;
+                next.Request.Headers.Cookie = prefix + value;
+                LastNotice = outcomes.Take(next)?.Code;
+            }
 
             return (result.Should().BeOfType<RedirectHttpResult>().Subject, signIns.SignOuts);
         }

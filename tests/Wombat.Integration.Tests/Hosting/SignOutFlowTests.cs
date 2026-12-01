@@ -52,11 +52,14 @@ public sealed class SignOutFlowTests : IClassFixture<MsfRespondPageFlowTests.Web
         ]));
 
         signOut.StatusCode.Should().Be(HttpStatusCode.Redirect);
-        signOut.Headers.Location!.ToString().Should().Be("/account/login?error=SignedOut").And.Be(SignOutOutcome.SignedOutUrl);
+        Answer(signOut).Should().Be("/account/login | SignedOut", "the notice travels in the one-time cookie (T341)");
         (await SignedInAsync(browser)).Should().BeFalse("signed out");
 
-        var signInPage = await LoadAsync(browser, signOut.Headers.Location.ToString());
+        var signInPage = await LoadAsync(browser, signOut.Headers.Location!.ToString());
         signInPage.QuerySelectorAll(".alert").Should().ContainSingle().Which.TextContent.Trim().Should().Be("You have signed out.");
+
+        // Shown once: the reload is the plain page.
+        (await LoadAsync(browser, "/account/login")).QuerySelectorAll(".alert").Should().BeEmpty("a reload shows the plain page");
     }
 
     [Fact]
@@ -73,7 +76,7 @@ public sealed class SignOutFlowTests : IClassFixture<MsfRespondPageFlowTests.Web
             new("__RequestVerificationToken", form.QuerySelector("input[name=__RequestVerificationToken]")!.GetAttribute("value")!)
         ]));
 
-        signOut.Headers.Location!.ToString().Should().Be(SignOutOutcome.SignedOutUrl);
+        Answer(signOut).Should().Be("/account/login | SignedOut");
         (await SignedInAsync(browser)).Should().BeFalse();
     }
 
@@ -152,7 +155,7 @@ public sealed class SignOutFlowTests : IClassFixture<MsfRespondPageFlowTests.Web
         using var post = await browser.PostAsync(SignOutOutcome.SubmitPath, new FormUrlEncodedContent([]));
 
         post.StatusCode.Should().Be(HttpStatusCode.Redirect);
-        post.Headers.Location!.ToString().Should().Be(SignOutOutcome.SignedOutUrl);
+        Answer(post).Should().Be("/account/login", "nobody was signed out, so the page says nothing (T341)");
     }
 
     /// <summary>
@@ -171,7 +174,7 @@ public sealed class SignOutFlowTests : IClassFixture<MsfRespondPageFlowTests.Web
         using var forged = await otherSite.PostAsync(SignOutOutcome.SubmitPath, new FormUrlEncodedContent([]));
 
         forged.StatusCode.Should().Be(HttpStatusCode.Redirect);
-        forged.Headers.Location!.ToString().Should().Be(SignOutOutcome.SignedOutUrl);
+        forged.Headers.Location!.ToString().Should().Be(SignInOutcome.PagePath);
         (forged.Headers.TryGetValues("Set-Cookie", out var cookies) ? cookies : [])
             .Should().BeEmpty("the browser applies a deletion to the cookies it holds, whether or not it sent them");
     }
@@ -190,10 +193,12 @@ public sealed class SignOutFlowTests : IClassFixture<MsfRespondPageFlowTests.Web
             new StringContent(body, System.Text.Encoding.UTF8, "application/x-www-form-urlencoded"));
 
         post.StatusCode.Should().Be(HttpStatusCode.Redirect);
-        post.Headers.Location!.ToString().Should().Be(SignOutOutcome.SignedOutUrl);
+        post.Headers.Location!.ToString().Should().Be(SignInOutcome.PagePath);
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
+
+    private string Answer(HttpResponseMessage response) => AccountAnswers.Of(_host.Factory.Services, response);
 
     private HttpClient NewBrowser() => _host.NewBrowser($"10.239.{Interlocked.Increment(ref _nextSubnet)}.7");
 

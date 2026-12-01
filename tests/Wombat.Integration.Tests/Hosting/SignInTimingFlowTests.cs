@@ -28,7 +28,7 @@ namespace Wombat.Integration.Tests.Hosting;
 public sealed class SignInTimingFlowTests : IClassFixture<MsfRespondPageFlowTests.WebHost>
 {
     private const string WrongPassword = "Not-the-Pa55word!";
-    private const string Refused = "/account/login?error=Refused";
+    private const string Refused = "/account/login | Refused";
 
     private static int _nextSubnet;
 
@@ -103,7 +103,8 @@ public sealed class SignInTimingFlowTests : IClassFixture<MsfRespondPageFlowTest
         ]));
 
         answer.StatusCode.Should().Be(HttpStatusCode.Redirect);
-        return (answer.Headers.Location!.ToString(), checks.Count - before);
+        // The address and the code the one-time cookie carries (T341): both the same for every refusal.
+        return (AccountAnswers.Of(app.Services, answer), checks.Count - before);
     }
 
     private async Task<string> NewUserAsync(Action<WombatIdentityUser>? change = null)

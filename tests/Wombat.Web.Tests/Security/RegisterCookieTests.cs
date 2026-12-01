@@ -134,18 +134,17 @@ public sealed class RegisterCookieTests
 
     [Theory]
     [InlineData("/account/register", "/account/register")]
-    [InlineData(null, "/account/login?error=SignedOut")]
-    [InlineData("", "/account/login?error=SignedOut")]
-    [InlineData("/account/register/", "/account/login?error=SignedOut")]
-    [InlineData("/ACCOUNT/REGISTER", "/account/login?error=SignedOut")]
-    [InlineData("/account/register?x=1", "/account/login?error=SignedOut")]
-    [InlineData("//evil.example/account/register", "/account/login?error=SignedOut")]
-    [InlineData("https://evil.example/", "/account/login?error=SignedOut")]
-    [InlineData("/progress", "/account/login?error=SignedOut")]
+    [InlineData(null, "/account/login")]
+    [InlineData("", "/account/login")]
+    [InlineData("/account/register/", "/account/login")]
+    [InlineData("/ACCOUNT/REGISTER", "/account/login")]
+    [InlineData("/account/register?x=1", "/account/login")]
+    [InlineData("//evil.example/account/register", "/account/login")]
+    [InlineData("https://evil.example/", "/account/login")]
+    [InlineData("/progress", "/account/login")]
     public void SignOut_ComesBackToRegister_ForThatOnePathAlone(string? returnTo, string landing)
     {
         SignOutOutcome.LandingFor(returnTo).Should().Be(landing, "F5: returnTo is never an open redirect");
-        SignOutOutcome.SignedOutUrl.Should().Be("/account/login?error=SignedOut");
     }
 
     private static RegisterState? Read(RegisterCookie cookie, string value)

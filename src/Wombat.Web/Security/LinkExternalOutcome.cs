@@ -5,7 +5,8 @@ namespace Wombat.Web.Security;
 /// <summary>
 /// The link-your-account page's address, with a refusal in it when there is one, and the words the page shows for each
 /// refusal (T285). The link endpoint sends a code, never a sentence, as the sign-in endpoint does
-/// (<see cref="SignInOutcome" />): until T285 the page printed whatever text its <c>?error=</c> carried.
+/// (<see cref="SignInOutcome" />): until T285 the page printed whatever text its <c>?error=</c> carried. Since T341 the
+/// code travels in <see cref="AccountOutcomes" />' one-time cookie, not in the address.
 /// </summary>
 public static class LinkExternalOutcome
 {
@@ -22,13 +23,12 @@ public static class LinkExternalOutcome
     public const string GeneralRefusal = "The account could not be linked. Try again.";
 
     /// <summary>
-    /// The page, coming back to <paramref name="returnUrl" /> once linked, and refusing with <paramref name="code" /> when
-    /// there is one. No email: the page reads it from the sign-in in progress, so a crafted link cannot show one address
-    /// while another is linked, and the address stays out of the proxy's access log (T149).
+    /// The page, coming back to <paramref name="returnUrl" /> once linked. No email: the page reads it from the sign-in in
+    /// progress, so a crafted link cannot show one address while another is linked, and the address stays out of the
+    /// proxy's access log (T149). No refusal either: it travels in <see cref="AccountOutcomes" />' one-time cookie (T341).
     /// </summary>
-    public static string Url(string? returnUrl, string? code)
-        => $"{PagePath}?returnUrl={Uri.EscapeDataString(returnUrl ?? "/")}" +
-           (string.IsNullOrWhiteSpace(code) ? string.Empty : $"&error={Uri.EscapeDataString(code)}");
+    public static string PageUrl(string? returnUrl)
+        => $"{PagePath}?returnUrl={Uri.EscapeDataString(returnUrl ?? "/")}";
 
     /// <summary>
     /// The sentence the page shows for <paramref name="code" />: its own for <see cref="PasswordRequired" />, the

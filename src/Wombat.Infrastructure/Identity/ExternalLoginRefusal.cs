@@ -5,7 +5,8 @@ namespace Wombat.Infrastructure.Identity;
 /// and the one sentence each code is shown as (T285).
 /// </summary>
 /// <remarks>
-/// The endpoints put the code in the address they redirect to, never the sentence, and the sign-in and link pages show
+/// The endpoints send the code to the page they redirect to, never the sentence (since T341 in a one-time cookie, not in
+/// the address), and the sign-in and link pages show
 /// <see cref="Describe" />'s sentence for it: until T285 they printed whatever text the address carried, so a crafted link
 /// could put words of its choosing on Wombat's own sign-in page. A code this list does not name has no sentence here, and
 /// the page shows its own general one.

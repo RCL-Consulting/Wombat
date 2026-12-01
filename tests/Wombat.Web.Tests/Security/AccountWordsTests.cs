@@ -145,8 +145,9 @@ public sealed class AccountWordsTests
         ChangePasswordOutcome.LockedSignedOut.Should().Be("LockedSignedOut",
             "My account's Remove endpoint redirects with it too (lane C's contract)");
         SignInOutcome.LockedSignedOut.Should().Be(ChangePasswordOutcome.LockedSignedOut);
-        SignInOutcome.Url(ChangePasswordOutcome.LockedSignedOut, null).Should().Be("/account/login?error=LockedSignedOut");
-        SignOutOutcome.SignedOutUrl.Should().Be("/account/login?error=SignedOut");
+        AccountOutcome.SignIn(ChangePasswordOutcome.LockedSignedOut).Should().BeEquivalentTo(
+            new AccountOutcome(SignInOutcome.PagePath, [SignInOutcome.LockedSignedOut]));
+        SignOutOutcome.LandingFor(null).Should().Be("/account/login", "the notice travels in the one-time cookie (T341)");
     }
 
     /// <summary>The lockout's length is the one Identity is configured with, never a number written into the words.</summary>
@@ -162,7 +163,9 @@ public sealed class AccountWordsTests
     public void AChangedPassword_GoesToMyAccount_SayingSo()
     {
         ChangePasswordOutcome.Updated.Should().Be("password-updated", "My account's contract with change password (lane C)");
-        ChangePasswordOutcome.UpdatedUrl.Should().Be("/account/profile?status=password-updated");
+        AccountOutcome.Profile(ChangePasswordOutcome.Updated).Should().BeEquivalentTo(
+            new AccountOutcome(ProfileOutcome.PagePath, ["password-updated"]));
+        ProfileOutcome.IsStatus(ChangePasswordOutcome.Updated).Should().BeTrue();
     }
 
     [Fact]
@@ -280,25 +283,24 @@ public sealed class AccountWordsTests
     public void TheLockedRefusals_TravelWithTheWaitInWholeMinutes_AndTheRemovalsIsShownInTheDialog()
     {
         ChangePasswordOutcome.AccountLocked.Should().Be("AccountLocked");
-        ChangePasswordOutcome.LockedUrl(TimeSpan.FromSeconds(14 * 60 + 1))
-            .Should().Be("/account/change-password?error=AccountLocked&minutes=15", "rounded up");
-        ProfileOutcome.RemoveLockedUrl("kgk", TimeSpan.FromSeconds(30))
-            .Should().Be("/account/profile?error=RemoveAccountLocked&provider=kgk&minutes=1", "never under one");
+        AccountOutcome.ChangePassword([ChangePasswordOutcome.AccountLocked], TimeSpan.FromSeconds(14 * 60 + 1))
+            .Should().BeEquivalentTo(new AccountOutcome("/account/change-password", ["AccountLocked"], LockedMinutes: 15), "rounded up");
+        AccountOutcome.Profile(ProfileOutcome.RemoveAccountLocked, "kgk", TimeSpan.FromSeconds(30))
+            .Should().BeEquivalentTo(new AccountOutcome("/account/profile", ["RemoveAccountLocked"], "kgk", 1), "never under one");
         ProfileOutcome.IsRemoveRefusal(ProfileOutcome.RemoveAccountLocked).Should().BeTrue();
         ProfileOutcome.IsShownInTheDialog(ProfileOutcome.RemoveAccountLocked).Should().BeTrue("the dialog opens again with it");
     }
 
-    /// <summary>A crafted link can shorten the wait the page says, never lengthen it past the configured lockout.</summary>
+    /// <summary>The wait the outcome carries is held to the configured lockout, never past it.</summary>
     [Theory]
-    [InlineData("7", 7)]
-    [InlineData("15", 15)]
-    [InlineData("16", 15)]
-    [InlineData("9999", 15)]
-    [InlineData("0", 15)]
-    [InlineData("-3", 15)]
-    [InlineData("seven", 15)]
+    [InlineData(7, 7)]
+    [InlineData(15, 15)]
+    [InlineData(16, 15)]
+    [InlineData(9999, 15)]
+    [InlineData(0, 15)]
+    [InlineData(-3, 15)]
     [InlineData(null, 15)]
-    public void TheWaitAnAddressSays_IsHeldToTheConfiguredLockout(string? sent, int minutes)
+    public void TheWaitTheOutcomeCarries_IsHeldToTheConfiguredLockout(int? sent, int minutes)
         => ChangePasswordOutcome.LockedFor(sent, Lockout).Should().Be(TimeSpan.FromMinutes(minutes));
 
     [Fact]

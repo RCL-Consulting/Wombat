@@ -951,6 +951,7 @@ Expect: A "Sign out" page, with no nav: "You are signed in as Pieter Smit (smit@
   typed GET /account/logout draws the same page and signs nobody out (T317). Sign out lands on the sign-in page with
   "You have signed out." MSF campaigns then asks him to sign in, and after signing in he is brought back to it, the
   list as Step 3.46 left it (Pieter du Plessis's Withdrawn, Dr Molefe's Released). The audit log records a Logout.
+  The sign-in page's address is the bare `/account/login` (T341).
 
 Step A.7.5 — Mr Smit on his phone
 Role: Coordinator — Mr Pieter Smit

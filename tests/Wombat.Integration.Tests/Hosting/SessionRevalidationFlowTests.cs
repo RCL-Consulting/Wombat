@@ -202,7 +202,9 @@ public sealed partial class SessionRevalidationFlowTests : IClassFixture<MsfResp
             using var leave = await browser.GetAsync(SessionEnd.Url(TabPage));
             leave.StatusCode.Should().Be(HttpStatusCode.Redirect);
             leave.Headers.Location!.AbsolutePathOf().Should().Be(SignInOutcome.PagePath);
-            QueryValue(leave.Headers.Location!, "error").Should().Be(SignInOutcome.SessionEnded);
+            AccountAnswers.OutcomeOf(app.Services, leave)!.Code.Should().Be(SignInOutcome.SessionEnded,
+                "the notice is the one-time cookie's, never the address's (T341)");
+            QueryValue(leave.Headers.Location!, "error").Should().BeNull();
             QueryValue(leave.Headers.Location!, "returnUrl").Should().Be(TabPage);
 
             // The sign-in page that follows loads signed out: static, with a form and a token of its own, saying why.
@@ -246,7 +248,7 @@ public sealed partial class SessionRevalidationFlowTests : IClassFixture<MsfResp
 
             using var signIn = await PostSignInAsync(browser, TokenOf(document), email, returnUrl: TabPage);
             signIn.StatusCode.Should().Be(HttpStatusCode.Redirect);
-            QueryValue(signIn.Headers.Location!, "error").Should().Be(SignInOutcome.Refused);
+            AccountAnswers.OutcomeOf(app.Services, signIn)!.Code.Should().Be(SignInOutcome.Refused);
 
             using var refusal = await browser.GetAsync(signIn.Headers.Location);
             Parse(await refusal.Content.ReadAsStringAsync()).QuerySelector(".alert-danger")!.TextContent.Trim()
@@ -299,7 +301,9 @@ public sealed partial class SessionRevalidationFlowTests : IClassFixture<MsfResp
             {
                 using var signedOut = await stranger.GetAsync(
                     $"{SessionEnd.Path}?returnUrl={Uri.EscapeDataString("https://evil.example/")}");
-                signedOut.Headers.Location!.ToString().Should().Be(SignInOutcome.Url(SignInOutcome.SessionEnded));
+                signedOut.Headers.Location!.ToString().Should().Be(SignInOutcome.PagePath);
+                AccountAnswers.OutcomeOf(app.Services, signedOut).Should().BeNull(
+                    "a browser that held no sign-in cookie had no session to end, so the page says nothing (T341)");
             }
         }
     }

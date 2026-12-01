@@ -14,11 +14,12 @@ namespace Wombat.Web.Security;
 /// threw "Headers are read-only" after the password had changed, and the page crashed.
 /// </para>
 /// <para>
-/// The endpoint answers with a redirect back to <see cref="PagePath" /> when it refuses, carrying what happened in the
-/// address. A refusal travels as codes, never as words: Identity's error codes and the endpoint's own. The page shows each
-/// code it knows in the server's own words, and one general sentence for any other, so a crafted link cannot put words of
-/// its choosing on the page. A change goes to My account, which says the password was updated (<see cref="UpdatedUrl" />),
-/// and the fifth wrong current password to the sign-in page (<see cref="LockedSignedOut" />) (T339, flow 02).
+/// The endpoint answers with a redirect back to <see cref="PagePath" /> when it refuses, with what happened in
+/// <see cref="AccountOutcomes" />' one-time cookie, never in the address (T341). A refusal travels as codes, never as
+/// words: Identity's error codes and the endpoint's own. The page shows each code it knows in the server's own words, and
+/// one general sentence for any other. A change goes to My account, which says the password was updated
+/// (<see cref="Updated" />), and the fifth wrong current password to the sign-in page (<see cref="LockedSignedOut" />)
+/// (T339, flow 02).
 /// </para>
 /// </remarks>
 public static class ChangePasswordOutcome
@@ -64,13 +65,6 @@ public static class ChangePasswordOutcome
     /// change ended every session of the account and told them they had typed their password wrong.
     /// </summary>
     public const string AccountLocked = "AccountLocked";
-
-    /// <summary>
-    /// The address's parameter carrying <see cref="AccountLocked" />'s wait, in whole minutes. The page holds it to the
-    /// lockout Identity is configured with (<see cref="LockedFor" />), so a crafted link can shorten the wait it says but
-    /// never lengthen it.
-    /// </summary>
-    public const string MinutesParameter = "minutes";
 
     /// <summary>The address has used up the sign-in throttle, which this form's password check shares.</summary>
     public const string TooManyAttempts = "TooManyAttempts";
@@ -131,34 +125,15 @@ public static class ChangePasswordOutcome
     public static string AccountLockedMessage(TimeSpan lockedFor)
         => $"Your account is locked. Wait {LockoutWords(lockedFor)}, then try again.";
 
-    /// <summary>The page, refusing because the account is locked already, for <paramref name="lockedFor" /> more.</summary>
-    public static string LockedUrl(TimeSpan lockedFor)
-        => $"{PagePath}?error={AccountLocked}&{MinutesParameter}={Minutes(lockedFor)}";
-
     /// <summary>
-    /// The wait an address says (<see cref="MinutesParameter" />), held to <paramref name="lockout" />, the lockout Identity
-    /// is configured with: that lockout when the address says none, or a number that is not a wait.
+    /// <see cref="AccountLocked" />'s wait in whole minutes, as the outcome carries it (<see cref="AccountOutcome.LockedMinutes" />),
+    /// held to <paramref name="lockout" />, the lockout Identity is configured with: that lockout when the outcome says
+    /// none, or a number that is not a wait.
     /// </summary>
-    public static TimeSpan LockedFor(string? minutes, TimeSpan lockout)
-        => int.TryParse(minutes, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var sent)
-           && sent >= 1 && sent <= Minutes(lockout)
+    public static TimeSpan LockedFor(int? minutes, TimeSpan lockout)
+        => minutes is { } sent && sent >= 1 && sent <= Minutes(lockout)
             ? TimeSpan.FromMinutes(sent)
             : lockout;
-
-    /// <summary>My account, saying the password was updated.</summary>
-    public static string UpdatedUrl { get; } = $"{ProfileOutcome.PagePath}?status={Updated}";
-
-    /// <summary>The page, refusing with <paramref name="codes" />; <see cref="Failed" /> when there are none.</summary>
-    public static string RefusedUrl(IEnumerable<string> codes)
-    {
-        var distinct = codes.Where(code => !string.IsNullOrWhiteSpace(code)).Distinct(StringComparer.Ordinal).ToList();
-        if (distinct.Count == 0)
-        {
-            distinct.Add(Failed);
-        }
-
-        return $"{PagePath}?{string.Join("&", distinct.Select(code => $"error={Uri.EscapeDataString(code)}"))}";
-    }
 
     /// <summary>
     /// The sentences the page shows for the codes it was sent back with, in reading order (<see cref="PasswordRefusal.Flat" />

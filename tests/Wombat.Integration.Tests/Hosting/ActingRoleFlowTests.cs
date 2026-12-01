@@ -63,7 +63,7 @@ public sealed class ActingRoleFlowTests : IClassFixture<MsfRespondPageFlowTests.
             using var switched = await browser.GetAsync("/dashboard/switch/Assessor");
 
             switched.StatusCode.Should().Be(HttpStatusCode.Redirect);
-            switched.Headers.Location!.ToString().Should().Be("/", "a switch with no return address lands on the new role's Home");
+            Answer(switched).Should().Be("/", "a switch with no return address lands on the new role's Home");
             (await StoredActingRoleAsync(zulu.Id)).Should().Be(WombatRoles.Assessor);
             var reissued = SetCookies(switched).Single(cookie => cookie.StartsWith(SignInCookie + "=", StringComparison.Ordinal));
             reissued.Should().NotContainEquivalentOf("expires=",
@@ -131,7 +131,7 @@ public sealed class ActingRoleFlowTests : IClassFixture<MsfRespondPageFlowTests.
             using var refused = await browser.GetAsync($"/dashboard/switch/{Uri.EscapeDataString(role)}?returnUrl=%2Faccount%2Fprofile");
 
             refused.StatusCode.Should().Be(HttpStatusCode.Redirect);
-            refused.Headers.Location!.ToString().Should().Be("/account/profile");
+            Answer(refused).Should().Be("/account/profile");
             SetCookies(refused).Should().BeEmpty("nothing is stored, no cookie is issued again, and no word is left");
             (await StoredActingRoleAsync(zulu.Id)).Should().BeNull();
 
@@ -187,7 +187,7 @@ public sealed class ActingRoleFlowTests : IClassFixture<MsfRespondPageFlowTests.
 
             using (var switched = await browser.GetAsync(ActingRoleSwitch.Url(WombatRoles.Assessor, page)))
             {
-                switched.Headers.Location!.ToString().Should().Be(page);
+                Answer(switched).Should().Be(page);
             }
 
             var landed = await PageAsync(browser, page);
@@ -202,7 +202,7 @@ public sealed class ActingRoleFlowTests : IClassFixture<MsfRespondPageFlowTests.
             // Switch back, as the alert's link does: the same page again, in the other frame, and it says so.
             using (var back = await browser.GetAsync(landed.SwitchBack!.Value.Href))
             {
-                back.Headers.Location!.ToString().Should().Be(page);
+                Answer(back).Should().Be(page);
             }
 
             var returned = await PageAsync(browser, page);
@@ -286,7 +286,7 @@ public sealed class ActingRoleFlowTests : IClassFixture<MsfRespondPageFlowTests.
             afterSignIn.Should().Be(link);
             using (var switched = await browser.GetAsync(afterSignIn))
             {
-                switched.Headers.Location!.ToString().Should().Be("/account/profile");
+                Answer(switched).Should().Be("/account/profile");
             }
 
             (await PageAsync(browser, "/account/profile")).Alert.Should().Be("You are now acting as Assessor.");
@@ -312,8 +312,8 @@ public sealed class ActingRoleFlowTests : IClassFixture<MsfRespondPageFlowTests.
             using var switched = await browser.GetAsync("/dashboard/switch/Assessor");
 
             switched.StatusCode.Should().Be(HttpStatusCode.Redirect);
-            switched.Headers.Location!.ToString().Should().Be(
-                "/account/login?error=SessionEnded&returnUrl=" + Uri.EscapeDataString("/dashboard/switch/Assessor"));
+            Answer(switched).Should().Be(
+                "/account/login?returnUrl=" + Uri.EscapeDataString("/dashboard/switch/Assessor") + " | SessionEnded");
             SetCookies(switched).Where(cookie => cookie.StartsWith(SignInCookie + "=", StringComparison.Ordinal))
                 .Should().OnlyContain(cookie => cookie.StartsWith(SignInCookie + "=;", StringComparison.Ordinal), "only deleted");
             (await StoredActingRoleAsync(zulu.Id)).Should().BeNull();
@@ -396,7 +396,7 @@ public sealed class ActingRoleFlowTests : IClassFixture<MsfRespondPageFlowTests.
     }
 
     /// <summary>Signs out through the shell's own Sign out form.</summary>
-    private static async Task SignOutAsync(HttpClient browser)
+    private async Task SignOutAsync(HttpClient browser)
     {
         using var page = await browser.GetAsync("/account/profile");
         var form = Parse(await page.Content.ReadAsStringAsync()).QuerySelector("form[action='/account/logout/submit']")!;
@@ -407,8 +407,11 @@ public sealed class ActingRoleFlowTests : IClassFixture<MsfRespondPageFlowTests.
         ]));
 
         signOut.StatusCode.Should().Be(HttpStatusCode.Redirect);
-        signOut.Headers.Location!.ToString().Should().Be("/account/login?error=SignedOut", "guard: signed out");
+        Answer(signOut).Should().Be("/account/login | SignedOut", "guard: signed out");
     }
+
+    /// <summary>Where an endpoint sent the browser, and the outcome it left in the one-time cookie (T341).</summary>
+    private string Answer(HttpResponseMessage response) => AccountAnswers.Of(_host.Factory.Services, response);
 
     private static IReadOnlyList<string> SetCookies(HttpResponseMessage response)
         => response.Headers.TryGetValues("Set-Cookie", out var cookies) ? cookies.ToList() : [];

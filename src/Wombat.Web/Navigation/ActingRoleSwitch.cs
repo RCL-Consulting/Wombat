@@ -55,6 +55,7 @@ public static class ActingRoleSwitch
         UserManager<WombatIdentityUser> userManager,
         SignInManager<WombatIdentityUser> signInManager,
         ActingRoleSwitchResults results,
+        AccountOutcomes outcomes,
         ILoggerFactory loggerFactory)
     {
         ArgumentNullException.ThrowIfNull(httpContext);
@@ -77,9 +78,10 @@ public static class ActingRoleSwitch
             if (account is null)
             {
                 await signInManager.SignOutAsync();
-                return Results.LocalRedirect(SignInOutcome.Url(
-                    SignInOutcome.SessionEnded,
-                    httpContext.Request.Path + httpContext.Request.QueryString));
+                return outcomes.Redirect(
+                    httpContext,
+                    AccountOutcome.SignIn(SignInOutcome.SessionEnded),
+                    httpContext.Request.Path + httpContext.Request.QueryString);
             }
 
             // Held as the account holds it now, not as the cookie remembers it.

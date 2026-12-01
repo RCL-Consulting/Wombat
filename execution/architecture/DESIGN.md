@@ -3538,7 +3538,7 @@ Both are `onclick` properties set from the runtime's own script, so the CSP has 
 - A sign-in field says what it holds: the email is `autocomplete="username"` and the password
   `autocomplete="current-password"`. A password being set is `autocomplete="new-password"`: register, change password,
   and an administrator's reset, where the browser would otherwise offer the administrator's own password (T193).
-- A refused sign-in (`?error=`) takes the focus itself as the page reloads (`tabindex="-1"` + `autofocus`), and the
+- A refused sign-in takes the focus itself as the page reloads (`tabindex="-1"` + `autofocus`), and the
   email and password fields name it with `aria-describedby`; a refused link does the same, named by the password field
   (2026-09-28, T339, flow 02, C6; until then the field took the focus and the alert was read with it). A notice on the
   sign-in page follows the focus rule in § Account / auth page. A refused password change takes the focus as the page
@@ -5153,8 +5153,8 @@ lane B: the auth card", with `.change-password`.
   `FocusOnNavigate`). An account with no password of its own (`UserProfileDto.HasLocalPassword` false, read as My
   account reads it) sees, **on its first visit**, in place of the form and with no subtitle (C9), the info notice "This
   account signs in through your institution, so it has no password to change here." and Back to My account. Below 641px
-  its controls are 44px and its action row stacks (E7). A change goes to `/account/profile?status=password-updated`,
-  where My account says "Password updated."; this page has no success state. The fifth wrong current password locks
+  its controls are 44px and its action row stacks (E7). A change goes to `/account/profile`, with `password-updated` in
+  the one-time cookie (below), where My account says "Password updated."; this page has no success state. The fifth wrong current password locks
   the account and signs the session out, to the sign-in page's `LockedSignedOut` notice (E2).
 - **My account** (`/account/profile`, interactive in the shell): § My account below.
 - **Verify portfolio export** (`/portfolio/verify`, static for every visitor, `[ExcludeFromInteractiveRouting]` and
@@ -5205,15 +5205,38 @@ nothing, `required` exposes it to assistive technology, and the browser's own ch
 `FormField`s and `PasswordField`s too (T373, flow 11).
 
 **A refusal travels as a code, and the page chooses the words** (T265, T285). Every endpoint that sends the browser back
-to an account page with a refusal puts a code in `?error=`, never a sentence, and never an exception's message: sign-in
+to an account page with a refusal sends a code, never a sentence, and never an exception's message: sign-in
 (`SignInOutcome`), link account (`LinkExternalOutcome`), register (`RegisterOutcome`), change password
 (`ChangePasswordOutcome`) and My account (`ProfileOutcome`), each in `Wombat.Web/Security`. The page shows the sentence it
-holds for each code it knows, and one general sentence for any other, so a crafted link (`/account/login?error=Call%20012`)
-cannot put words of its choosing on Wombat's own page. No sentence says "Please" (C5). The institutional sign-in's
-refusals are `ExternalLoginRefusal` codes, which the sign-in and link pages read alike. An exception that is not a
-refusal is logged, and the page says the action could not be completed. Until T285 the sign-in, link and register pages
-printed their `?error=` as it arrived. Register's codes travel in the register cookie, not the address (T373, flow 11,
-S1). **On Register a refusal is its field's message** (S15): AuthLayout's one message slot becomes a message per field. A
+holds for each code it knows, and one general sentence for any other. No sentence says "Please" (C5). The institutional
+sign-in's refusals are `ExternalLoginRefusal` codes, which the sign-in and link pages read alike. An exception that is
+not a refusal is logged, and the page says the action could not be completed. Until T285 the sign-in, link and register
+pages printed their `?error=` as it arrived.
+
+**An outcome travels in a one-time cookie, never in the address** (2026-12-01, T341). Register's codes travel in the
+register cookie (T373, flow 11, S1). The other four pages' outcomes, refusals, notices and statuses alike, travel in one
+cookie, `AccountOutcomes` (`wombat_account_outcome`; `Wombat.Web/Security`): the endpoint writes the outcome
+(`AccountOutcome`: the page it is for, its codes, and for My account's Remove the provider's key and a lock's wait in
+minutes) and redirects to the page's plain address. The cookie is Data Protection, `HttpOnly`, `SameSite=Lax`,
+`Path=/account`, `Secure` as the request's scheme, and good for two minutes; an outcome for My account or change password
+is bound to the account it was written for. `App.razor` takes it as it renders a page, once, deleting it whatever it held,
+and only for the page it names; `Routes` cascades it (`AccountOutcomeNotice`), and the page takes it in
+`OnInitialized`, once, so My account's circuit has it as its prerender did, and a page the circuit navigates to later is
+given nothing. So the address carries nothing a page acts on: `/account/login?error=LockedSignedOut`,
+`/account/profile?status=sign-in-removed&provider=…` and `?error=RemoveWrongPassword&provider=…` are the plain pages, and
+**no address opens the Remove dialog**. A reload after the outcome is the plain page. Only `returnUrl` stays in the
+sign-in and link pages' addresses: it is where to go next, not what happened. One cookie, not one a page: every endpoint
+redirects to exactly one page, so one outcome is pending at a time. No code arrives from outside Wombat: the institutional
+sign-in's refusals are `ExternalLoginHandler`'s, not the provider's. Three GETs can still leave a notice, each only when
+it is true of the request: `/account/sso-challenge/{unknown}` ("That institution's sign-in is not set up", which a link
+to an unknown key makes true); `/account/sso-callback` with nothing to read, which says the institution's sign-in did not
+complete only when the request carried the external cookie or the remote handler's correlation state, so an attempt was
+made; and `/account/session-ended`, which says the session ended only when the request carried a sign-in cookie, good
+or refused. A bare GET of either of the last two reaches the plain sign-in page. Sign-out says "You have signed out."
+only when it signed someone out. `Take` compares the request's `Path` without its `PathBase`, and the cookie's path is
+`/account`: both assume the app is served at the site's root, as Caddy serves it today. An outcome still pending is
+dropped if another `/account/*` page renders first (every one takes the cookie, and only its own page shows it), which is
+accepted for a cookie that lives two minutes and holds one outcome at a time. **On Register a refusal is its field's message** (S15): AuthLayout's one message slot becomes a message per field. A
 refusal sits under its field (`.validation-message`), the field marked (`aria-invalid`) and described by it, and the
 focus goes to the field (`autofocus`, on a static page). PasswordRules' refusal is the Password field's message, "The
 new password needs: At least 12 characters.", and the field is described by it and by the rules' list (G04). A refused
@@ -5250,7 +5273,7 @@ between them (`EndedSessionExit`, scoped to the circuit): `LeaveEndedSession`, r
 router, the moment the sign-in ends on any page, and `RedirectToLogin` when it is rendered interactively; rendered
 statically, `RedirectToLogin` still redirects to the sign-in page. The endpoint asks the account itself, whatever the
 cookie's age: a session it no longer accepts, or cannot check, is signed out and sent to
-`/account/login?error=SessionEnded&returnUrl=…`, which loads signed out, static, with a form and an antiforgery token of
+`/account/login?returnUrl=…` with `SessionEnded` in the one-time cookie, which loads signed out, static, with a form and an antiforgery token of
 its own, and says "Your session has ended. Sign in again." in its **info** `Alert` (`role="status"`), under the focus rule
 above: Email takes the focus and names it, or, beside the institutions' buttons, the notice takes the focus itself. Until
 T339 it was a danger alert, named by both fields as a refusal is. Signing in comes back to the page the tab was on. A
@@ -5286,18 +5309,18 @@ password, My account's name and Remove each post a form to an endpoint in `Progr
 redirects. Change password's form, a plain `<form method="post" action="/account/change-password/submit">` with
 `<AntiforgeryToken />`, is the browser's own post. The endpoint changes the password and issues the cookie again with the
 new security stamp, in one request. A separate "refresh the cookie" endpoint would hand the new stamp to any cookie still
-inside the stamp validator's interval, a stolen one included. A change redirects to
-`/account/profile?status=password-updated` (`ChangePasswordOutcome.UpdatedUrl`), a refusal back to the page with a code
-for each reason (`?error=PasswordMismatch`), never the words (until T339 a change came back with `?status=updated`). The
-page chooses the words (`ChangePasswordOutcome`), so a crafted link cannot put its own text in the page's alert.
+inside the stamp validator's interval, a stolen one included. A change redirects to `/account/profile` with
+`password-updated`, a refusal back to the page with a code for each reason (`PasswordMismatch`), both in the one-time
+cookie, never the words (until T339 a change came back with `?status=updated`, until T341 in the address). The page
+chooses the words (`ChangePasswordOutcome`).
 
 **My account's name is saved the same way** (2026-09-27, T335, flow 01; the review of the t335 branch). The shell names
 the person from the cookie's `display_name` claim and reads no database, so a name saved in the page's circuit left the
 account row on the old name, in that circuit and in the cookie, until the stamp validator next rebuilt it. The page's form,
 a plain `<form method="post" action="/account/profile/submit">` with `<AntiforgeryToken />`, the two names `required` and
 `maxlength="100"`, posts to an endpoint that checks the session, saves the name (`UpdateCurrentUserProfileCommand`, for
-the request's caller) and issues the cookie again in one request, then redirects to `?status=saved`, or `?error=` with a
-code (`ProfileOutcome`: `NameMissing`, `NameTooLong`, `Failed`); the page chooses the words, takes the focus on the result
+the request's caller) and issues the cookie again in one request, then redirects to the page with `saved`, or with a
+code in the one-time cookie (`ProfileOutcome`: `NameMissing`, `NameTooLong`, `Failed`); the page chooses the words, takes the focus on the result
 as it loads, and its title starts "Error: " after a refusal. The page loads in full, and its circuit starts from the new
 cookie. `Account/ProfilePageTests` holds the page, `Hosting/ProfileFlowTests` the post, to the account row's new name.
 
@@ -5315,7 +5338,7 @@ signs the user out and says the password was changed.
 
 Lane C of T339's build, from the round 3 boards (`design/flows/02-sign-in-and-account/round-3/R3-MA-*`, `R3-Spec`).
 `/account/profile` is interactive in the shell, and saves nothing in its circuit. Under the `PageHeader` ("My account",
-"Your name, your roles, and how you sign in.") and, after change password, its `?status=password-updated` success
+"Your name, your roles, and how you sign in.") and, after change password, its `password-updated` success
 ("Password updated.") in an `.action-result`, the page is three cards in `.my-account-grid` (a third and two thirds; one
 column to 900px), each a `section.detail-card.my-account-card` named by its `<h2>` at the h3 size, 1.1rem (§ Typography:
 under the page's h1 no level is skipped), 16px between its blocks:
@@ -5348,10 +5371,11 @@ danger "Remove sign-in". The form posts `Provider` and `Password` to `/account/e
 (`SignInMethodEndpoints`), which checks the session first, reads the account from the cookie, refuses the last way in,
 checks the password with lockout under the sign-in throttle (the fifth wrong one changes the security stamp, so a
 copied cookie ends too, and signs this browser out,
-`/account/login?error=LockedSignedOut`, E2), removes the sign-in through `RemoveMyInstitutionalSignInCommand` (audited,
+the sign-in page with `LockedSignedOut`, E2), removes the sign-in through `RemoveMyInstitutionalSignInCommand` (audited,
 stamped with the institution; it checks the last way in again against the account's concurrency stamp, so two tabs
-cannot remove two sign-ins past it), issues the cookie again, and redirects: `?status=sign-in-removed&provider=…`
-("Kgosi Kgari Teaching Hospital sign-in removed."), or `?error=` with `RemoveWrongPassword` or `RemoveTooManyAttempts`
+cannot remove two sign-ins past it), issues the cookie again, and redirects to `/account/profile` with, in the one-time
+cookie (T341), `sign-in-removed` and the provider's key ("Kgosi Kgari Teaching Hospital sign-in removed."), or
+`RemoveWrongPassword` or `RemoveTooManyAttempts`
 (both shown inside the dialog, which the page opens again as it is drawn, its refusal first and focused, the field
 empty; only `RemoveWrongPassword` marks the field, `aria-invalid` and "Incorrect password.": the throttle's refusal is
 about the network, not the password, so the field keeps its help), `RemoveLastSignIn` or `RemoveFailed` (in the card).

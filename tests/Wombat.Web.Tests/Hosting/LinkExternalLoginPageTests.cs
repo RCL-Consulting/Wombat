@@ -50,7 +50,8 @@ public sealed class LinkExternalLoginPageTests
     {
         await using var host = await StartAsync();
 
-        var (_, _, document) = await host.LoadAsync($"{LinkPath}?error=SsoLinkRefused");
+        var (_, _, document) = await host.LoadWithOutcomeAsync(
+            $"{LinkPath}?returnUrl=%2F", AccountOutcome.LinkExternal(ExternalLoginRefusal.LinkRefused));
 
         var alert = document.QuerySelector(".alert.alert-danger")!;
         alert.TextContent.Trim().Should().Be("The account could not be linked. Check your password and try again.");
@@ -109,7 +110,7 @@ public sealed class LinkExternalLoginPageTests
     {
         await using var host = await StartAsync();
 
-        var (_, _, document) = await host.LoadAsync($"{LinkPath}?returnUrl=%2F&error={code}");
+        var (_, _, document) = await host.LoadWithOutcomeAsync($"{LinkPath}?returnUrl=%2F", AccountOutcome.LinkExternal(code));
 
         document.QuerySelector(".alert.alert-danger")!.TextContent.Trim().Should().Be(expected);
     }
@@ -119,20 +120,39 @@ public sealed class LinkExternalLoginPageTests
     /// it. Now any code the page does not know reads as one general sentence.
     /// </summary>
     [Theory]
-    [InlineData("Your%20account%20is%20locked.%20Call%20012%20345%206789", "012 345 6789")]
-    [InlineData("Call%20012", "Call 012")]
-    [InlineData("%3Cb%3Enot%20a%20code%3C%2Fb%3E", "not a code")]
-    public async Task WordsOfTheAddressesOwn_NeverReachThePage(string error, string words)
+    [InlineData("Your account is locked. Call 012 345 6789", "012 345 6789")]
+    [InlineData("Call 012", "Call 012")]
+    [InlineData("<b>not a code</b>", "not a code")]
+    public async Task WordsOfTheCodesOwn_NeverReachThePage(string code, string words)
     {
         await using var host = await StartAsync();
 
-        var (_, html, document) = await host.LoadAsync($"{LinkPath}?error={error}");
+        var (_, html, document) = await host.LoadWithOutcomeAsync(LinkPath, AccountOutcome.LinkExternal(code));
 
         document.QuerySelector(".alert.alert-danger")!.TextContent.Trim().Should().Be(LinkExternalOutcome.GeneralRefusal)
             .And.Be("The account could not be linked. Try again.");
         html.Should().NotContain(words);
         document.GetElementById("link-password")!.GetAttribute("aria-describedby").Should().Be("link-error",
             "the general sentence is a refusal like any other, read with the field");
+    }
+
+    /// <summary>
+    /// T341: the page reads its refusal from the one-time cookie, never from the address, so a crafted link shows the
+    /// plain page, the password taking the focus.
+    /// </summary>
+    [Theory]
+    [InlineData("?returnUrl=%2F&error=SsoLinkRefused")]
+    [InlineData("?error=PasswordRequired")]
+    [InlineData("?error=Call%20012")]
+    public async Task ACraftedAddress_ShowsThePlainPage(string query)
+    {
+        await using var host = await StartAsync();
+
+        var (_, _, document) = await host.LoadAsync(LinkPath + query);
+
+        document.QuerySelector(".alert").Should().BeNull();
+        document.GetElementById("link-password")!.HasAttribute("autofocus").Should().BeTrue();
+        document.Title.Should().Be("Link your institutional sign-in · Wombat");
     }
 
     [Fact]

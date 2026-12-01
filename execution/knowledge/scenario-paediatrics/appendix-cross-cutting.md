@@ -523,6 +523,9 @@ Do: Wait on any page for up to a minute. Then sign in with his old address and p
 Expect: The tab leaves for the sign-in page by itself, which says "Your session has ended. Sign in again." (T279), an
   information notice. Signing in is refused in the words an unknown address gets, "Invalid email or password.", with
   no mention of an erasure (T156). The erasure's confirmation was sent at A.1.12; nothing more is sent.
+  The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
+  (T341); a reload shows the plain page. The refusal's address carries no code either.
+Note: The Actual below is the T405 replay's, before T341; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): His tab, left on My data rights, went by itself 49 s after the
   approval to /account/login?error=SessionEnded&returnUrl=%2Faccount%2Fdata-rights: alert-info "Your session has ended.
   Sign in again." His old address and password: ?error=Refused, tab "Error: Sign in · Wombat", "Invalid email or
@@ -893,6 +896,9 @@ Expect: Under the line "Work-based assessment for specialist training." and the 
   focus, and points to no institutional button (T156); the tab's title starts "Error:". The challenge for a provider
   that is not configured returns to the sign-in page, which says "That institution's sign-in is not set up in Wombat.
   Sign in with your email and password."
+  Each answer's address is the bare `/account/login`, the code travelling in a one-time cookie; a typed
+  `/account/login?error=Refused` shows the plain page (T341).
+Note: The Actual below is the T403 replay's, before T341; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Signed out, the sign-in page reads "Work-based assessment for
   specialist training." and "Sign in", then Email, Password with Show, Remember me, Sign in and "Forgotten your
   password?"; no "or" divider, no "Sign in with ..." button. A wrong password for zulu@kgk.wombat.local:
@@ -906,10 +912,12 @@ Gap: none
 Role: Anonymous — a KGK consultant
 Route: /account/sso-callback → /account/login → /account/link-external
 Do: Open the callback address, then the link-your-account page, directly.
-Expect: The callback returns to the sign-in page, which says "Your institution's sign-in did not complete. Sign in with
-  your email and password." (the words of a page with no institution's button: none is configured). The link page is
+Expect: The callback, with no institutional sign-in in progress, returns to the plain sign-in page, the bare
+  `/account/login`, with no notice: no sign-in was attempted (T341; "Your institution's sign-in did not complete." follows
+  only a callback an institution's round trip reached). The link page is
   headed "Institutional sign-in expired" and says "Your institutional sign-in has expired. Start again from the
   sign-in page." It offers Back to sign in and no password field (T149).
+Note: The Actual below is the T403 replay's, before T341; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): /account/sso-callback returned to
   /account/login?error=ExternalLoginUnavailable: "Your institution's sign-in did not complete. Sign in with your email
   and password." /account/link-external: tab and heading "Institutional sign-in expired", "Your institutional sign-in
@@ -932,6 +940,9 @@ Expect: On My account her name in the top bar is the current page (underlined), 
   name is marked, empty, and names its own message, "Enter your last name."; First name reads "Sarah"; the tab reads
   "Error: My account · Wombat"; nothing is saved. Restored, Save name reloads the page with "Name saved.", which takes
   the focus (T234), and the top bar's account row names her as saved, "Sarah Botha".
+  Each reload is to the bare `/account/profile`, with no `?error=` or `?status=` (T341); a typed
+  `/account/profile?error=LastNameMissing` shows the plain page.
+Note: The Actual below is the T403 replay's, before T341; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): My account from "Sarah Botha" in the top bar: the name carries
   aria-current="page", underlined, and it is the only lit link (nothing in the menu); tab "My account · Wombat".
   Account: botha@kgk.wombat.local as text, Kgosi Kgari Teaching Hospital, Roles "Committee member" and "Assessor" one
@@ -963,10 +974,14 @@ Expect: The page, "Change password" with "Choose a new password for signing in t
     password says "The new password does not meet the rules below."
   - (d) lands on My account with "Password updated." under its header, which takes the focus, and she stays signed in
     in this browser.
+  Each refusal reloads the bare `/account/change-password`, and (d) lands on the bare `/account/profile`: the codes
+  travel in a one-time cookie (T341), so a typed `?error=PasswordMismatch` shows the plain form, and a reload after a
+  result shows the plain page.
 Note: Before this step, sign Dr Khumalo in on a second browser and leave it on her Activity inbox. Five wrong current
   passwords in a row would lock the account for 15 minutes and sign her out: the sign-in page would say "Your current
   password was entered incorrectly too many times, so your account is locked for 15 minutes and you have been signed
-  out. Wait 15 minutes, then sign in again." (states.md, Account and sign-in).
+  out. Wait 15 minutes, then sign in again." (states.md, Account and sign-in). The Actual below is the T403 replay's,
+  before T341; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): A second browser was first signed in as Khumalo on her Activity
   inbox. Change password from My account (tab "Change password · Wombat", trail Home › My account › Change password):
   "Choose a new password for signing in to Wombat.", the six rules under New password before anything is typed, and
@@ -989,6 +1004,9 @@ Do: Go back to the second browser and wait up to a minute. Sign in with the old 
 Expect: The tab leaves for the sign-in page by a full page load, which says "Your session has ended. Sign in again."
   (T279), an information notice. The old password is refused, and "Invalid email or password." takes the notice's
   place. The new one brings her back to her Activity inbox: the return address survives the refusal.
+  The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
+  (T341); a reload shows the plain page.
+Note: The Actual below is the T403 replay's, before T341; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): The second browser's inbox left 53 s after the change, by a
   full load, for /account/login?error=SessionEnded&returnUrl=%2Factivities%2Finbox: alert-info "Your session has ended.
   Sign in again." The old password: ?error=Refused, "Invalid email or password." in its place. The new one brought her
@@ -1054,6 +1072,8 @@ Expect: He lands on Home, with the former trainee's card "Your training record" 
   role; T379, R3-H02): "Your programme ended on `D−2`.", My progress, STARs as plain text with "No STAR was issued to
   you, so there is no certificate to download.", My activities and Export portfolio; his menu reads Home, My progress,
   My committee reviews, Export portfolio and My data rights (T403, B1). The change lands on My account with "Password updated."
+  The change lands on the bare `/account/profile`, with no `?status=` (T341).
+Note: The Actual below is the T403 replay's, before T341; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): With the password Prof Mbatha set he lands on /, no role: the
   menu reads Home, My progress, My committee reviews, Export portfolio, My data rights (B1). Home's one card "Your
   training record": "Your programme ended on 2026-11-27." (D−2), "Your record is kept, read-only: ...", My progress,
@@ -1072,9 +1092,11 @@ Expect: A "Sign out" page, with no nav: "You are signed in as Pieter Smit (smit@
   typed GET /account/logout draws the same page and signs nobody out (T317). Sign out lands on the sign-in page with
   "You have signed out." MSF campaigns then asks him to sign in, and after signing in he is brought back to it, the
   list as Step 3.46 left it (Pieter du Plessis's Withdrawn, Dr Molefe's Released). The audit log records a Logout.
-Note: Only the error page links to the confirmation page: its account row's Sign out is a link there, since a form
-  drawn on the error page could carry a refused token. Everywhere else the account row's Sign out, in the top bar or
-  the phone menu's foot, is a form that signs out at once.
+  The sign-in page's address is the bare `/account/login` (T341).
+Note: Only the error page links to the confirmation page: its account row's Sign out is a link there, since a form drawn
+  on the error page could carry a refused token. Everywhere else the account row's Sign out, in the top bar or the phone
+  menu's foot, is a form that signs out at once. The Actual below is the T403 replay's, before T341; the next replay
+  records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): /account/logout-confirm, tab "Sign out · Wombat", no nav: "Sign
   out", "You are signed in as Pieter Smit (smit@kgk.wombat.local). Signing out ends your session in this browser.",
   Cancel and Sign out; 390 in 390. Cancel returned him to Home, signed in. A typed GET /account/logout drew the same
@@ -1502,8 +1524,11 @@ Route: /account/session-ended → /account/login
 Do: Wait up to a minute on the page he had open, then sign in.
 Expect: The tab leaves for the sign-in page, which says "Your session has ended. Sign in again.", an information
   notice. Signing in is refused: "Invalid email or password." (T287).
+  The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
+  (T341); a reload shows the plain page.
 Note: A locked account, locked by an administrator or by wrong passwords, is refused in a wrong password's words, so the
-  page says nothing about which accounts are locked (T287, in T339).
+  page says nothing about which accounts are locked (T287, in T339). The Actual below is the T403 replay's, before T341;
+  the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): The second browser's inbox left 56 s after the (second) lock
   for /account/login?error=SessionEnded&returnUrl=%2Factivities%2Finbox: alert-info "Your session has ended. Sign in
   again." His own password: ?error=Refused, tab "Error: Sign in · Wombat", "Invalid email or password.", nothing about
