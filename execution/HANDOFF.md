@@ -9,7 +9,7 @@ The operator asked "what is next", then "Lets do flow 20".
 - **Steps 3–4 done:** canvas "Wombat 20" https://claude.ai/artifact/5ok5a6mEjktv1M683gBrFP, design system v58, `tokens.css`
   by hand (scratchpad `c20`), the mark `/_blob/f29388da8410255fcfce6e7446d7e799`. The baseline goes in after step 1.
 - **Steps 1–2 done** (one Opus agent, `daccbff5`, `ef796173`; not pushed): brief restated (§ 6 Q1–Q9), baseline
-  re-rendered (8 PDFs, 28 pages), 39 staged and published into the canvas at `project/ref/baseline/` (version 3);
+  re-rendered (8 PDFs, 28 pages), 39 staged and published into the canvas's baseline folder (version 3);
   checks exit 0. **Q1–Q9 taken as recommended** ("ok"); the ask
   states them as settled. Round 1 drawn (19 boards, "done") and
   assessed (`1aba9fd5`): pick A's portfolio with B's certificate; M1–M4; Q10–Q13. **Pick and Q10–Q13 taken as recommended** ("yes"); round 2's ask written
