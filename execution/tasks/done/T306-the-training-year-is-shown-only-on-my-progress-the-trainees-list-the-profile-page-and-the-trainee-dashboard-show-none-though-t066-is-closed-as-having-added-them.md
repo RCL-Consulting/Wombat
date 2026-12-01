@@ -1,11 +1,12 @@
 ---
 id: T306
 title: The training year is shown only on My Progress: the trainees list, the profile page and the trainee dashboard show none, though T066 is closed as having added them
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-26
+completed: 2026-12-01
 ---
 
 # T306 — The training year is shown only on My Progress: the trainees list, the profile page and the trainee dashboard show none, though T066 is closed as having added them
@@ -66,3 +67,5 @@ If the operator instead decides My Progress is the one place, record that in T06
 ## Related
 
 T066 (closed without these), T130 (My Progress), T252 (the year of an ended programme), D17, DESIGN.md:738. Runbook Steps 2.29, 2.31 and 2.39.
+
+- **2026-12-01, queue drain (`q9`, squashed after a read of its diff).** The last item built and tested (see the evidence under it).

@@ -1,11 +1,12 @@
 ---
 id: T308
 title: My Committee Reviews: the row still reads Ratified after an appeal is lodged, and the trainee never sees her appeal, the decision it replaced, or any decision's conditions
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-26
+completed: 2026-12-01
 ---
 
 # T308 — My Committee Reviews: the row still reads Ratified after an appeal is lodged, and the trainee never sees her appeal, the decision it replaced, or any decision's conditions
@@ -58,3 +59,5 @@ created: 2026-09-26
 ## Related
 
 T280 (the portfolio PDF leaves out a review under appeal: the same appeal on another surface), the appeal-form task drafted alongside (outcome wording and remit conditions), T165, T250 (state labels), T131 slice 5 (the entrustment-only remit note). Runbook Steps 4.43, 4.47 and 4.48. Findings F-4.43a and F-4.48a.
+
+- **2026-12-01, queue drain (`q9`, squashed after a read of its diff).** The last item built and tested (see the evidence under it).

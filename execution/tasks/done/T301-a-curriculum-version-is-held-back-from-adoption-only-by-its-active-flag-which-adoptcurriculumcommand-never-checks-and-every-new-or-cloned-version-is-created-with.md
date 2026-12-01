@@ -1,11 +1,12 @@
 ---
 id: T301
 title: A curriculum version is held back from adoption only by its Active flag, which AdoptCurriculumCommand never checks and every new or cloned version is created with
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-26
+completed: 2026-12-01
 ---
 
 # T301 — A curriculum version is held back from adoption only by its Active flag, which AdoptCurriculumCommand never checks and every new or cloned version is created with
@@ -57,3 +58,5 @@ created: 2026-09-26
 ## Related
 
 T091 (adoption, Phases 4 and P5b), T211 (`CurriculumAdminScope`), T201 (refuse before mutating), DESIGN.md picker rule (about line 427). Runbook Steps 6.13, 6.29, 6.30, 6.31 and 6.32. Reviewer suspects at 6.13/6.29 ('AdoptCurriculumCommand accepts an inactive curriculum' and 'a cloned curriculum version is created Active').
+
+- **2026-12-01, queue drain (`q9`, squashed after a read of its diff).** The last item built and tested (see the evidence under it).
