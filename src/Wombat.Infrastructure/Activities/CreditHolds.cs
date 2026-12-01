@@ -74,7 +74,7 @@ internal static class CreditHolds
         }
         catch (NpgsqlException exception) when (GaveUpWaiting(exception))
         {
-            throw new InvalidOperationException(busy, exception);
+            throw new HoldBusyException(busy, exception);
         }
     }
 

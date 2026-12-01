@@ -1,7 +1,10 @@
 using System.Security.Claims;
 using FluentValidation;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Persistence;
+using Wombat.Domain.Epas;
 using Wombat.Domain.MultiSourceFeedback;
 
 namespace Wombat.Application.Features.MultiSourceFeedback;
@@ -58,6 +61,25 @@ public sealed class CreateMsfTemplateCommandHandler : IRequestHandler<CreateMsfT
         // catch, so a refusal after the Add would store the template it refused.
         MsfCampaignRules.EnsureRunsCampaigns(request.Principal);
 
+        // T272: every scale a question names must exist, asked before anything is added. The foreign key refuses one that
+        // does not (or one deleted after this check); this says which question, in words.
+        var scaleIds = request.Questions.Select(question => question.ScaleId).OfType<int>().Distinct().ToArray();
+        if (scaleIds.Length > 0)
+        {
+            var existing = await _dbContext.Set<EntrustmentScale>()
+                .AsNoTracking()
+                .Where(scale => scaleIds.Contains(scale.Id))
+                .Select(scale => scale.Id)
+                .ToListAsync(cancellationToken);
+            var missing = request.Questions
+                .Select((question, index) => (Number: index + 1, question.ScaleId))
+                .FirstOrDefault(question => question.ScaleId is int id && !existing.Contains(id));
+            if (missing.ScaleId is not null)
+            {
+                throw new MsfRefusedException(ScaleMissing(missing.Number));
+            }
+        }
+
         var template = new MsfTemplate
         {
             Name = request.Name.Trim(),
@@ -78,7 +100,17 @@ public sealed class CreateMsfTemplateCommandHandler : IRequestHandler<CreateMsfT
         };
 
         _dbContext.Set<MsfTemplate>().Add(template);
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (PostgresErrors.IsForeignKeyViolation(exception))
+        {
+            // A scale deleted between the check above and this save (T272): the same refusal, the database's underneath, so
+            // the audit pipeline discards the refused insert (T201). The template's own foreign keys are its speciality's,
+            // and a speciality is never deleted.
+            throw new MsfRefusedException(ScaleGone, exception);
+        }
 
         return new MsfTemplateDto(
             template.Id,
@@ -92,4 +124,14 @@ public sealed class CreateMsfTemplateCommandHandler : IRequestHandler<CreateMsfT
                 .ToList(),
             template.Kind);
     }
+
+    /// <summary>The refusal of a question whose scale does not exist (T272).</summary>
+    public static string ScaleMissing(int questionNumber)
+        => $"Question {questionNumber} is to be answered on an entrustment scale that does not exist, so the questionnaire " +
+           "was not saved. Choose its scale again.";
+
+    /// <summary>The refusal when a question's scale was deleted while the questionnaire was being saved (T272).</summary>
+    public const string ScaleGone =
+        "An entrustment scale a question is answered on was deleted while the questionnaire was being saved, so it was not " +
+        "saved. Choose the questions' scales again.";
 }

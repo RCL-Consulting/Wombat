@@ -528,7 +528,7 @@
       // activity's page offers whatever moves it has.
       return new ActivityNotice(
         "warning",
-        $"Saved, but the next step could not be worked out: {AsSentence(exception.Message)} Continue from this page.");
+        $"Saved, but the next step could not be worked out: {AsSentence(RefusalText.Of(exception))} Continue from this page.");
     }
 
     if (transitionKey is null)

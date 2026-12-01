@@ -132,9 +132,9 @@ public static class ActivityTypeEditWords
 
     public const string ToolHelp =
         "Choosing an instrument lets each curriculum item's tool list decide which EPAs this form can be filed against. " +
-        "'Not a WBA instrument' leaves it unrestricted. Takes effect when you save the draft, not when you publish, and " +
-        "discarding the draft does not undo it. On a seeded type, publish or discard that draft afterwards, or seed " +
-        "updates stop reaching the type.";
+        "'Not a WBA instrument' leaves it unrestricted. Takes effect when you publish, for what is filed on the new " +
+        "version; activities already filed keep the instrument they were filed as (T179). On a seeded type, publish or " +
+        "discard the draft afterwards, or seed updates stop reaching the type.";
 
     public const string DescriptionLabel = "Description";
 
@@ -510,7 +510,7 @@ public static class ActivityTypeEditWords
     /// <summary>Q14's two bodies (R3-E07, R2-E09).</summary>
     public static string DiscardBody(int publishedVersion) => publishedVersion > 0
         ? string.Create(CultureInfo.InvariantCulture,
-            $"Its form, workflow and credit rules go back to version {publishedVersion}, which stays published. Its details (name, description, scope, This tool is, Active) were saved as you changed them, and stay.")
+            $"Its form, workflow, credit rules and This tool is go back to version {publishedVersion}, which stays published. Its other details (name, description, scope, Active) were saved as you changed them, and stay.")
         : "It has never been published. Its form, workflow and credit rules go back to the starting draft; its details stay.";
 
     public const string DiscardConfirm = "Discard draft";

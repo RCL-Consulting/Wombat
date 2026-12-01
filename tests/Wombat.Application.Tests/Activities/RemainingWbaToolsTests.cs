@@ -778,6 +778,7 @@ public sealed class RemainingWbaToolsTests
         };
         type.Versions.Add(new ActivityTypeVersion
         {
+            WbaToolKey = typeIsAnInstrument ? toolKey : null,
             ActivityTypeId = 1,
             Version = 1,
             SchemaJson = schemaJson,

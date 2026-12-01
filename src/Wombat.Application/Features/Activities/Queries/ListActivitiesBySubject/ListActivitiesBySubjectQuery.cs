@@ -68,19 +68,53 @@ public sealed class ListActivitiesBySubjectQueryHandler : IRequestHandler<ListAc
             // would confirm the trainee exists. (T101)
             .WhereReadableBy(request.Principal);
 
+        // T343. Paged in SQL, and only the page's rows are read whole. Until T343 every readable row of the subject was read,
+        // with its DataJson and two correlated subqueries on its transitions, and the page cut in memory, because a name's
+        // E7 collision key was counted over the rows read. The keys are counted in SQL now, over the rows' columns
+        // (ActivityRowDetails.SharedKeysAsync), so nothing but the page needs the data.
+        var pageSize = Math.Clamp(request.PageSize, 1, ListActivitiesBySubjectQuery.MaxPageSize);
+        IQueryable<Activity> pageSource;
+        int total;
+        int page;
+        if (request.EpaId is int epaId)
+        {
+            // T355 (C10): that EPA's finished activities, by each pin's workflow (D44, ActivityCompletion), never a state's
+            // key: a Declined or cancelled request is a dead end and is left out; a recorded MSF row is finished and kept.
+            // What "finished" means is the PINNED workflow's terminal states, which SQL cannot read, so this branch pages
+            // what SQL can and no more: SQL narrows to the EPA and reads four narrow columns of each of its rows (no data,
+            // no transitions); the pins decide each row here; the page is cut from the survivors' ids, in the list's order;
+            // and only the page's rows are read whole below. One EPA's rows, not the subject's whole list.
+            var candidates = await Ordered(readable.Where(activity => activity.EpaId == epaId))
+                .Select(activity => new { activity.Id, activity.ActivityTypeId, activity.SchemaVersion, activity.CurrentState })
+                .ToListAsync(cancellationToken);
+            var finished = await ActivityCompletion.LoadFinishedStatesAsync(
+                _dbContext, candidates.Select(row => (row.ActivityTypeId, row.SchemaVersion)), cancellationToken);
+            var finishedIds = candidates
+                .Where(row => finished[(row.ActivityTypeId, row.SchemaVersion)].Contains(row.CurrentState))
+                .Select(row => row.Id)
+                .ToList();
+
+            total = finishedIds.Count;
+            page = PageWithin(request.Page, total, pageSize);
+            var pageIds = finishedIds.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            pageSource = readable.Where(activity => pageIds.Contains(activity.Id));
+        }
+        else
+        {
+            total = await readable.CountAsync(cancellationToken);
+            page = PageWithin(request.Page, total, pageSize);
+            pageSource = Ordered(readable).Skip((page - 1) * pageSize).Take(pageSize);
+        }
+
         // T137. The EPA comes from the stamped column, joined LEFT: an activity about no EPA is still listed. Before
         // the stamp existed the EPA lived only inside DataJson, so a released MSF campaign covering eight EPAs listed
         // as eight identical rows. An EPA that is not in force now is marked on the row (T231). The credit column is
         // T106 item 14: the latest transition that evaluated credit.
-        // Ordered by the encounter date, the column the list shows in place of the audit clock, so an encounter filed
-        // late sits at its own date rather than at the top of a list that would then look unsorted. Ties fall back to
-        // the most recently updated, then the id, so the order is total.
+        // In the list's order (Ordered): the encounter date, the column the list shows in place of the audit clock.
         // T342 (B7): with the data, the creator and the newest move, which say who has each row now, whom it names and
-        // whether it came back. Every row is read, and the page cut from them in memory: a name needs its nominee when
-        // ANY of the subject's activities shares its type, EPA and date (E7), and one registrar's list is a programme's
-        // worth of rows, not a table's.
+        // whether it came back: for the page's rows only (T343).
         var rows = await (
-                from activity in readable
+                from activity in pageSource
                 join epa in _dbContext.Set<Epa>() on activity.EpaId equals (int?)epa.Id into epas
                 from epa in epas.DefaultIfEmpty()
                 orderby activity.ObservedOn descending, activity.UpdatedOn descending, activity.Id descending
@@ -130,7 +164,7 @@ public sealed class ListActivitiesBySubjectQueryHandler : IRequestHandler<ListAc
                 })
             .ToListAsync(cancellationToken);
 
-        var facts = rows
+        var pageFacts = rows
             .Select(row => new ActivityRowFacts(
                 row.Id,
                 row.ActivityTypeId,
@@ -150,30 +184,9 @@ public sealed class ListActivitiesBySubjectQueryHandler : IRequestHandler<ListAc
                     : null))
             .ToList();
 
-        // E7: the keys more than one of these rows share, counted over the whole list, not the page, and not the EPA filter
-        // either: a row reads the same on the EPA page as on My activities (T355, C10).
-        var shared = facts
-            .GroupBy(fact => fact.CollisionKey)
-            .Where(group => group.Count() > 1)
-            .Select(group => group.Key)
-            .ToHashSet();
-
-        if (request.EpaId is int epaId)
-        {
-            // T355 (C10): that EPA's finished activities, by each pin's workflow (D44, ActivityCompletion), never a state's
-            // key: a Declined or cancelled request is a dead end and is left out; a recorded MSF row is finished and kept.
-            var onEpa = facts.Where(fact => fact.EpaId == epaId).ToList();
-            var finished = await ActivityCompletion.LoadFinishedStatesAsync(
-                _dbContext, onEpa.Select(fact => (fact.ActivityTypeId, fact.SchemaVersion)), cancellationToken);
-            facts = onEpa
-                .Where(fact => finished[(fact.ActivityTypeId, fact.SchemaVersion)].Contains(fact.CurrentState))
-                .ToList();
-        }
-
-        var pageSize = Math.Clamp(request.PageSize, 1, ListActivitiesBySubjectQuery.MaxPageSize);
-        var pageCount = Math.Max(1, (facts.Count + pageSize - 1) / pageSize);
-        var page = Math.Clamp(request.Page, 1, pageCount);
-        var pageFacts = facts.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        // E7: the keys more than one of the subject's readable activities share, counted in SQL over the whole list, not
+        // the page, and not the EPA filter either: a row reads the same on the EPA page as on My activities (T355, C10).
+        var shared = await ActivityRowDetails.SharedKeysAsync(readable, pageFacts, cancellationToken);
 
         // T220: each state in the words of the workflow the activity is pinned to, read once per pin; T342: with the pinned
         // form, whose EPA and date fields decide the name's segments (E9).
@@ -244,6 +257,20 @@ public sealed class ListActivitiesBySubjectQueryHandler : IRequestHandler<ListAc
             })
             .ToList();
 
-        return new ActivityListPageDto(items, page, pageSize, facts.Count) { SubjectEndedOn = endedOn };
+        return new ActivityListPageDto(items, page, pageSize, total) { SubjectEndedOn = endedOn };
     }
+
+    /// <summary>
+    /// The list's order: the encounter date, newest first, so an encounter filed late sits at its own date rather than at
+    /// the top of a list that would then look unsorted; ties by the most recently updated, then the id, so it is total.
+    /// </summary>
+    private static IQueryable<Activity> Ordered(IQueryable<Activity> activities)
+        => activities
+            .OrderByDescending(activity => activity.ObservedOn)
+            .ThenByDescending(activity => activity.UpdatedOn)
+            .ThenByDescending(activity => activity.Id);
+
+    /// <summary>The page asked for, brought within the list's pages; an empty list has one (T342, B7).</summary>
+    private static int PageWithin(int requested, int total, int pageSize)
+        => Math.Clamp(requested, 1, Math.Max(1, (total + pageSize - 1) / pageSize));
 }

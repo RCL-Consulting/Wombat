@@ -26,7 +26,7 @@ public sealed class ActivityTypeDiscardTests : TestContext
         var dialog = Dialog(cut);
         dialog.QuerySelector("h2")!.TextContent.Should().Be("Discard the draft of KGK Teaching Session Log?");
         dialog.TextContent.Should().Contain(
-            "Its form, workflow and credit rules go back to version 1, which stays published. Its details (name, description, scope, This tool is, Active) were saved as you changed them, and stay.");
+            "Its form, workflow, credit rules and This tool is go back to version 1, which stays published. Its other details (name, description, scope, Active) were saved as you changed them, and stay.");
         var buttons = dialog.QuerySelectorAll("button");
         buttons.ElementAt(0).TextContent.Trim().Should().Be("Cancel", "Cancel first in the DOM");
         buttons.ElementAt(1).ClassList.Should().Contain("btn-danger");

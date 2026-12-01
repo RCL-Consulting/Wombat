@@ -260,6 +260,7 @@ public sealed class EvidenceEpaStampTests
         };
         type.Versions.Add(new ActivityTypeVersion
         {
+            WbaToolKey = "mini_cex",
             ActivityTypeId = 1,
             Version = 1,
             SchemaJson = schemaJson,

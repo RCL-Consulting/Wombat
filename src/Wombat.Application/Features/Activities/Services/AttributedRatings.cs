@@ -66,8 +66,8 @@ public static class AttributedRatings
         ArgumentNullException.ThrowIfNull(activities);
 
         // Gated on what the type DECLARES, not on whether its key is one a list has heard of: an institution's own
-        // rated tool is read the moment it declares `rated_level_field` (T126). Its source is classified by the
-        // instrument it declares (WbaToolKey, T144). Classified once per type, not once per row.
+        // rated tool is read the moment it declares `rated_level_field` (T126). Classified once per type, not once per
+        // row; each row's source is its pinned version's instrument (below, T144, T179).
         var typeIds = await activities
             .Select(activity => activity.ActivityTypeId)
             .Distinct()
@@ -95,6 +95,13 @@ public static class AttributedRatings
 
         var ratedScaleIdByActivity = await ResolveRatedScaleIdsAsync(dbContext, rows, cancellationToken);
 
+        // Each row's source by its pinned version's instrument (T179), so a saved draft relabels nothing and a published
+        // change relabels only what is filed on the new version.
+        var sources = await RatedActivityTypes.LoadSourceBucketsAsync(
+            dbContext,
+            rows.Select(activity => (activity.ActivityTypeId, activity.SchemaVersion)),
+            cancellationToken);
+
         var ratings = new List<AttributedRating>();
         foreach (var activity in rows)
         {
@@ -117,7 +124,7 @@ public static class AttributedRatings
                 reading.AssessorUserId,
                 activity.ObservedOn,
                 activity.ObservedOnSource == ObservationDateSource.Declared,
-                verdicts[activity.ActivityTypeId].SourceBucket,
+                sources[(activity.ActivityTypeId, activity.SchemaVersion)],
                 ratedScaleIdByActivity.TryGetValue(activity.Id, out var scaleId) ? scaleId : null));
         }
 

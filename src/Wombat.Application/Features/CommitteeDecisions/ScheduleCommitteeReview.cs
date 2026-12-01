@@ -171,14 +171,17 @@ public sealed class ScheduleCommitteeReviewCommandHandler : IRequestHandler<Sche
             // The race: another binding review of this trainee before this panel for this period was scheduled after the
             // check above read the table. Named, with the database's refusal kept underneath so the audit pipeline writes
             // its row without re-sending the refused insert (T201).
-            var open = await CommitteeReviewSeats.HolderAsync(_dbContext, traineeUserId, panel, period, cancellationToken);
-            if (open is null)
+            // A read-back that fails is answered as none found (T272), so the refusal is rethrown as it is.
+            var refusal = await SaveRefusalReadBack.TryAsync<string>(async () =>
+                await CommitteeReviewSeats.HolderAsync(_dbContext, traineeUserId, panel, period, cancellationToken) is { } open
+                    ? AlreadyScheduled(open, await TraineeNameAsync(traineeUserId, cancellationToken), period)
+                    : null);
+            if (refusal is null)
             {
                 throw;
             }
 
-            throw new CommitteeRefusedException(
-                AlreadyScheduled(open, await TraineeNameAsync(traineeUserId, cancellationToken), period), exception);
+            throw new CommitteeRefusedException(refusal, exception);
         }
 
         return new CommitteeReviewListItemDto(

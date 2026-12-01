@@ -7,6 +7,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
+using Wombat.Infrastructure.Activities;
 using Wombat.Application.Audit;
 using Wombat.Application.Features.Epas;
 using Wombat.Application.Features.Epas.Commands.DeleteEntrustmentScale;
@@ -522,7 +523,7 @@ public sealed class ScaleBindingPostgresTests : IAsyncLifetime
     {
         await using var db = NewContext(schema, commands);
         var command = new DeleteEntrustmentScaleCommand(scaleId, Administrator());
-        var handler = new DeleteEntrustmentScaleCommandHandler(db);
+        var handler = new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
 
         await new AuditPipelineBehavior<DeleteEntrustmentScaleCommand, Unit>(new AuditWriter(db), new FixedAuditContext())
             .Handle(

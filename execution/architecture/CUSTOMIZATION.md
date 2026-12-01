@@ -40,11 +40,16 @@ Admin-defined catalogue entry.
 - `IsActive`
 - `OwnerUserId` — who created this type, for audit.
 - `WbaToolKey` — which College-named instrument the type *is* (`mini_cex`, `dops`, `cbd`, `msf`, …), a key into the
-  `WbaTools` vocabulary, or null for "not a recognised instrument" (T122). **Live and unversioned**, like `Name` and
-  `Scope`: not part of the four versioned payloads, not bumped by `Version`, never touched by the seed refresher. The
-  builder writes it on save, not on publish, and discarding a draft does not undo it. On a seeded type, that save
-  parks a draft, and the seed refresher skips a type with a draft in flight until it is published or discarded. See
-  "Which instruments may credit an EPA" below.
+  `WbaTools` vocabulary, or null for "not a recognised instrument" (T122). **Staged with the draft and versioned**
+  (T179), like the payloads: the builder's save stages it (`StagingWbaToolKey`), a publish makes it the type's and copies
+  it into the new `ActivityTypeVersion.WbaToolKey`, and discarding the draft drops it. The type's key is therefore always
+  the newest version's, which a new filing pins to (the type picker, a new filing's EPA picker, "file again"). An
+  existing activity is judged and labelled by its **pinned** version's key: the tool gate, its page's EPA picker, its
+  evidence category (`RatedActivityTypes.LoadSourceBucketsAsync`) and the committee snapshot's instrument. So a saved
+  draft changes nothing anyone reads, and a published change of instrument changes only what is filed on the new
+  version. The seed refresher stages the type's own key with each republish and never changes it. On a seeded type, a
+  builder save parks a draft, and the seed refresher skips a type with a draft in flight until it is published or
+  discarded. See "Which instruments may credit an EPA" below.
 - `SystemManaged` — only the system writes this type's activities (T162). `msf_cpsa` is the one such type: a released
   MSF campaign writes one row per EPA it covers (`ActivityService.StageCompletedAsync`). A system-managed type is **not
   on the type picker** (`ListActivityTypesQuery`) and **a hand-made create is refused** (`ActivityService.CreateDraftAsync`,
@@ -398,7 +403,9 @@ That reads as: "when this activity is completed, it counts once toward the Curri
 
 A credit rule says *how* an activity credits; the curriculum item says *which instruments may*. Each
 `CurriculumItem.PermittedToolsJson` is a sorted JSON array of `WbaTools` keys (Annexure A's tools column for the CPSA
-catalogue), or null for "any instrument". It is checked against the activity type's `WbaToolKey`:
+catalogue), or null for "any instrument". It is checked against the instrument the activity's pinned version was
+published as (`ActivityTypeVersion.WbaToolKey`, T179; for a create, the type's published key, which is the version it
+pins):
 
 - **Where:** on the write path, never at credit (D20), and per credit directive. Every target is checked at create. A
   changed target (a draft update or a transition patch that alters it) is checked wherever credit can still follow. An

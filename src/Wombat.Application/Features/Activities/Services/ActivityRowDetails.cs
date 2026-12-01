@@ -148,24 +148,27 @@ public static class ActivityRowDetails
         var subjects = rows.Select(row => row.SubjectUserId).Distinct(StringComparer.Ordinal).ToArray();
         var typeIds = rows.Select(row => row.ActivityTypeId).Distinct().ToArray();
 
-        var siblings = await readable
+        // Counted in SQL (T343): each key's activities are grouped and counted by the database, and only the keys more than
+        // one shares come back, so no sibling row is read. The date is a key's part only when it was stated
+        // (ActivityDisplayNames.CollisionKey), so it is grouped on as null otherwise.
+        var keys = await readable
             .AsNoTracking()
             .Where(activity => subjects.Contains(activity.SubjectUserId) && typeIds.Contains(activity.ActivityTypeId))
-            .Select(activity => new
+            .GroupBy(activity => new
             {
                 activity.SubjectUserId,
                 activity.ActivityTypeId,
                 activity.EpaId,
-                activity.ObservedOn,
-                Declared = activity.ObservedOnSource == ObservationDateSource.Declared
+                ObservedOn = activity.ObservedOnSource == ObservationDateSource.Declared
+                    ? (DateOnly?)activity.ObservedOn
+                    : null
             })
-            .ToListAsync(cancellationToken);
-
-        return siblings
-            .GroupBy(sibling => ActivityDisplayNames.CollisionKey(
-                sibling.SubjectUserId, sibling.ActivityTypeId, sibling.EpaId, sibling.ObservedOn, sibling.Declared))
             .Where(group => group.Count() > 1)
             .Select(group => group.Key)
+            .ToListAsync(cancellationToken);
+
+        return keys
+            .Select(key => (key.SubjectUserId, key.ActivityTypeId, key.EpaId, key.ObservedOn))
             .ToHashSet();
     }
 }

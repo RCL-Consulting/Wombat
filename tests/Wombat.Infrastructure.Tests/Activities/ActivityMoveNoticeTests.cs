@@ -627,6 +627,7 @@ public sealed class ActivityMoveNoticeTests
             };
             type.Versions.Add(new ActivityTypeVersion
             {
+                WbaToolKey = wbaToolKey,
                 ActivityTypeId = id,
                 Version = 1,
                 SchemaJson = type.SchemaJson,

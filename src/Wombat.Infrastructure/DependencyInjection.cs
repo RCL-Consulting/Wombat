@@ -158,6 +158,8 @@ public static class DependencyInjection
         services.AddScoped<IEpaCreditLock, EpaCreditLock>();
         // T281: a completion's credit and the recording of its trainee's programme end are serialised on the profile's row.
         services.AddScoped<ITraineeCreditLock, TraineeCreditLock>();
+        // T271: a scale's delete and a publish binding the scale are serialised on the scale's row.
+        services.AddScoped<IEntrustmentScaleLock, EntrustmentScaleLock>();
 
         QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
         // The PDFs draw only the faces shipped in Reporting/Fonts, host fonts off; a missing file stops startup (T405, W-011).

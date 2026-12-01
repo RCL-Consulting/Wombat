@@ -421,6 +421,7 @@ public sealed class NomineePickerGateParityTests
 
         activityType.Versions.Add(new ActivityTypeVersion
         {
+            WbaToolKey = null,
             ActivityTypeId = id,
             Version = 1,
             SchemaJson = schemaJson,

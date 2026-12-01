@@ -333,6 +333,7 @@ public sealed class ReviewSittingReadsTests
         };
         type.Versions.Add(new ActivityTypeVersion
         {
+            WbaToolKey = "mini_cex",
             Version = 1,
             SchemaJson = schema,
             WorkflowJson = workflow,

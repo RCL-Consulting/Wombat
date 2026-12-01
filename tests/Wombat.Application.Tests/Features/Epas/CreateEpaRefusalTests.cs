@@ -202,6 +202,23 @@ public sealed class CreateEpaRefusalTests : IAsyncLifetime
         refusal.Message.Should().Be("An EPA with the same code already exists for this sub-speciality.");
     }
 
+    [Fact]
+    public async Task Update_RefusedByAUniqueIndex_WhoseReadBackFails_RethrowsTheRefusal()
+    {
+        // T272: the read-back that says which index refused the save can fail too (here, the context is gone). Before T272
+        // its exception replaced the refusal, so the audit pipeline no longer saw a refused save and sent it again (T201),
+        // and the page printed the read's text. The refusal is rethrown as it is, and the page shows its database sentence.
+        var refused = new DbUpdateException("duplicate", new FakeDbException("23505"));
+        _failingSave.Next = refused;
+        _failingSave.DisposeTheContext = true;
+
+        var act = () => UpdateHandler().Handle(
+            new UpdateEpaCommand(_nationalEpaId, _adoptedSubSpecialityId, "PAED-009", "Emergency care", null, null, EpaCategory.Core, true, TestPrincipals.Administrator()),
+            CancellationToken.None);
+
+        (await act.Should().ThrowAsync<DbUpdateException>()).Which.Should().BeSameAs(refused);
+    }
+
     private System.Security.Claims.ClaimsPrincipal Admin() => TestPrincipals.InstitutionalAdmin(_institutionId);
 
     private UpdateEpaCommandHandler UpdateHandler()
@@ -212,12 +229,20 @@ public sealed class CreateEpaRefusalTests : IAsyncLifetime
     {
         public Exception? Next { get; set; }
 
+        /// <summary>Disposes the context as it refuses, so any read after the refusal fails.</summary>
+        public bool DisposeTheContext { get; set; }
+
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
             DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {
             if (Next is { } next)
             {
                 Next = null;
+                if (DisposeTheContext)
+                {
+                    eventData.Context!.Dispose();
+                }
+
                 throw next;
             }
 

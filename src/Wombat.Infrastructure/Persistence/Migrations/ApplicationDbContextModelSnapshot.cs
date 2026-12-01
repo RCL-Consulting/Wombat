@@ -214,6 +214,12 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UpdatedOn")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedOn");
@@ -399,6 +405,10 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("StagingUpdatedOn")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("StagingWbaToolKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<string>("StagingWorkflowJson")
                         .HasColumnType("jsonb");
 
@@ -458,6 +468,10 @@ namespace Wombat.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Version")
                         .HasColumnType("integer");
+
+                    b.Property<string>("WbaToolKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("WorkflowJson")
                         .IsRequired()
@@ -2551,6 +2565,8 @@ namespace Wombat.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ScaleId");
+
                     b.HasIndex("TemplateId", "Order")
                         .IsUnique();
 
@@ -3441,6 +3457,11 @@ namespace Wombat.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Wombat.Domain.MultiSourceFeedback.MsfQuestion", b =>
                 {
+                    b.HasOne("Wombat.Domain.Epas.EntrustmentScale", null)
+                        .WithMany()
+                        .HasForeignKey("ScaleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Wombat.Domain.MultiSourceFeedback.MsfTemplate", "Template")
                         .WithMany("Questions")
                         .HasForeignKey("TemplateId")

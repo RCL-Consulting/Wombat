@@ -1,6 +1,7 @@
 using System.Globalization;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using Wombat.Infrastructure.Activities;
 using Wombat.Application.Features.Epas;
 using Wombat.Application.Features.Epas.Commands.CreateEntrustmentScale;
 using Wombat.Application.Features.Epas.Commands.DeleteEntrustmentScale;
@@ -139,7 +140,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
                 TestPrincipals.Administrator()),
             CancellationToken.None);
 
-        var delete = new DeleteEntrustmentScaleCommandHandler(db);
+        var delete = new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
         await delete.Handle(new DeleteEntrustmentScaleCommand(seeded.Id, TestPrincipals.Administrator()), CancellationToken.None);
 
         (await db.Set<EntrustmentScale>().AnyAsync()).Should().BeFalse();
@@ -167,7 +168,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         });
         await db.SaveChangesAsync();
 
-        var delete = new DeleteEntrustmentScaleCommandHandler(db);
+        var delete = new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
         var action = async () => await delete.Handle(new DeleteEntrustmentScaleCommand(seeded.Id, TestPrincipals.Administrator()), CancellationToken.None);
 
         await action.Should().ThrowAsync<InvalidOperationException>()
@@ -191,7 +192,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         });
         await db.SaveChangesAsync();
 
-        var delete = new DeleteEntrustmentScaleCommandHandler(db);
+        var delete = new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
         var action = async () => await delete.Handle(new DeleteEntrustmentScaleCommand(seeded.Id, TestPrincipals.Administrator()), CancellationToken.None);
 
         await action.Should().ThrowAsync<InvalidOperationException>()
@@ -224,7 +225,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        var action = async () => await new DeleteEntrustmentScaleCommandHandler(db).Handle(
+        var action = async () => await new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new DeleteEntrustmentScaleCommand(seeded.Id, TestPrincipals.Administrator()), CancellationToken.None);
 
         var refusal = (await action.Should().ThrowAsync<InvalidOperationException>()).Which;
@@ -249,7 +250,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        var delete = new DeleteEntrustmentScaleCommandHandler(db);
+        var delete = new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
         var action = async () => await delete.Handle(
             new DeleteEntrustmentScaleCommand(seeded.Id, TestPrincipals.Administrator()), CancellationToken.None);
 
@@ -282,7 +283,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        var delete = new DeleteEntrustmentScaleCommandHandler(db);
+        var delete = new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
         var action = async () => await delete.Handle(
             new DeleteEntrustmentScaleCommand(seeded.Id, TestPrincipals.Administrator()), CancellationToken.None);
 
@@ -302,7 +303,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        await new DeleteEntrustmentScaleCommandHandler(db).Handle(
+        await new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new DeleteEntrustmentScaleCommand(removed.Id, TestPrincipals.Administrator()), CancellationToken.None);
 
         (await db.Set<EntrustmentScale>().Select(scale => scale.Id).ToListAsync()).Should().Equal(kept.Id);
@@ -336,7 +337,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        var delete = new DeleteEntrustmentScaleCommandHandler(db);
+        var delete = new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
         var action = async () => await delete.Handle(
             new DeleteEntrustmentScaleCommand(seeded.Id, TestPrincipals.Administrator()), CancellationToken.None);
 
@@ -363,7 +364,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         AddPublishedType(db, 9, "local_cbd", "Local CbD", (1, "Local Ladder"));
         await db.SaveChangesAsync();
 
-        var delete = new DeleteEntrustmentScaleCommandHandler(db);
+        var delete = new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
         var action = async () => await delete.Handle(new DeleteEntrustmentScaleCommand(seeded.Id, TestPrincipals.Administrator()), CancellationToken.None);
 
         (await action.Should().ThrowAsync<InvalidOperationException>()).Which.Message.Should().Be(
@@ -385,7 +386,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        var action = async () => await new DeleteEntrustmentScaleCommandHandler(db).Handle(
+        var action = async () => await new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new DeleteEntrustmentScaleCommand(ladder.Id, TestPrincipals.Administrator()), CancellationToken.None);
 
         (await action.Should().ThrowAsync<InvalidOperationException>()).Which.Message.Should().Be(
@@ -405,7 +406,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        await new DeleteEntrustmentScaleCommandHandler(db).Handle(
+        await new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new DeleteEntrustmentScaleCommand(removed.Id, TestPrincipals.Administrator()), CancellationToken.None);
 
         (await db.Set<EntrustmentScale>().Select(scale => scale.Id).ToListAsync()).Should().Equal(kept.Id);
@@ -812,7 +813,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         var scale = await SeedTwoLevelScaleAsync(db, "Paed Scale");
         db.ChangeTracker.Clear();
 
-        var act = () => new DeleteEntrustmentScaleCommandHandler(db).Handle(
+        var act = () => new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new DeleteEntrustmentScaleCommand(scale.Id, NonAdministrator(role)), CancellationToken.None);
 
         await act.Should().ThrowAsync<UnauthorizedAccessException>();

@@ -1,4 +1,5 @@
 using FluentValidation;
+using Wombat.Application.Common.Persistence;
 
 namespace Wombat.Web.Components.Shared;
 
@@ -15,6 +16,12 @@ namespace Wombat.Web.Components.Shared;
 /// property names and all.
 /// </para>
 /// <para>
+/// The database's own failure (<see cref="DatabaseFailure.Is" />: EF's refused save, the provider's exception, a timeout, or
+/// the execution strategy's "likely due to a transient failure" around one) is shown as <see cref="DatabaseFailure.Sentence" />,
+/// never in its own text, which was written for a developer (T272). A handler's refusal that carries the database's
+/// underneath is a refusal, and keeps its words.
+/// </para>
+/// <para>
 /// Every other refusal a handler throws is already a sentence written for the person who clicked, so its message is
 /// shown as it is.
 /// </para>
@@ -24,6 +31,11 @@ public static class RefusalText
     public static string Of(Exception exception)
     {
         ArgumentNullException.ThrowIfNull(exception);
+
+        if (DatabaseFailure.Is(exception))
+        {
+            return DatabaseFailure.Sentence;
+        }
 
         if (exception is ValidationException validation)
         {

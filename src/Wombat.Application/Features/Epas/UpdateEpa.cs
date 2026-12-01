@@ -200,12 +200,18 @@ public sealed class UpdateEpaCommandHandler : IRequestHandler<UpdateEpaCommand, 
             //
             // Under the hold (T230) the read-back runs in its transaction, which EF rolled back to the savepoint it takes
             // before a save in a transaction of the caller's, so the refusal has not left it unusable.
-            if (await CodeTakenAsync(epa, cancellationToken))
+            //
+            // T272: the read-back can fail too, and then the refusal is rethrown as it is, so the pipeline still sees the
+            // refused save and the page shows its database sentence, never the read's own exception.
+            switch (await SaveRefusalReadBack.TryAsync(() => CodeTakenAsync(epa, cancellationToken)))
             {
-                throw new FieldRefusalException(nameof(UpdateEpaCommand.Code), EpaFieldMessages.DuplicateCode, exception);
+                case true:
+                    throw new FieldRefusalException(nameof(UpdateEpaCommand.Code), EpaFieldMessages.DuplicateCode, exception);
+                case false:
+                    throw new InvalidOperationException(ProgressChanged, exception);
+                default:
+                    throw;
             }
-
-            throw new InvalidOperationException(ProgressChanged, exception);
         }
 
         // The trainee hold joined the EPA hold's transaction (ICreditHold), so committing both commits it once.

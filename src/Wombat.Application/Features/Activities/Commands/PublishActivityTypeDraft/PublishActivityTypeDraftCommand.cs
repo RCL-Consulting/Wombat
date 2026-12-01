@@ -25,11 +25,16 @@ public sealed class PublishActivityTypeDraftCommandHandler : IRequestHandler<Pub
 {
     private readonly IApplicationDbContext _dbContext;
     private readonly IUserAdministrationService _users;
+    private readonly IEntrustmentScaleLock _scaleLock;
 
-    public PublishActivityTypeDraftCommandHandler(IApplicationDbContext dbContext, IUserAdministrationService users)
+    public PublishActivityTypeDraftCommandHandler(
+        IApplicationDbContext dbContext,
+        IUserAdministrationService users,
+        IEntrustmentScaleLock scaleLock)
     {
         _dbContext = dbContext;
         _users = users;
+        _scaleLock = scaleLock;
     }
 
     public async Task<ActivityTypeEditorDto> Handle(PublishActivityTypeDraftCommand request, CancellationToken cancellationToken)
@@ -47,6 +52,13 @@ public sealed class PublishActivityTypeDraftCommandHandler : IRequestHandler<Pub
         // draft, PublishDraft refuses on its own. The draft is checked whole first (CheckDraft, assigning nothing), so a
         // staged draft wrong on a tab is refused as PublishDraft refuses it, every place at once, before the scale's
         // question (the fix pass, N-3).
+        //
+        // T271: the scales the draft binds are held shared until the publish commits, and the check is asked under the
+        // hold, so a delete of one of them cannot pass its own check (no published version binds it) in between. A delete
+        // that came first is waited for, and its scale is then found gone; one that comes second waits for this publish
+        // and then finds the new version binding its scale (IEntrustmentScaleLock). Taken among the reads, before the
+        // first mutation: a hold that fails leaves nothing for the audit pipeline's catch to commit.
+        await using var scaleHold = await HoldBoundScalesAsync(activityType, cancellationToken);
         if (activityType.HasDraft)
         {
             await EntrustmentScaleBindings.ThrowIfAFieldBindsNoScaleAsync(_dbContext, activityType.CheckDraft(), cancellationToken);
@@ -54,7 +66,30 @@ public sealed class PublishActivityTypeDraftCommandHandler : IRequestHandler<Pub
 
         activityType.PublishDraft(request.ActorUserId);
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await scaleHold.CommitAsync(cancellationToken);
 
         return await GetActivityTypeEditorQueryHandler.ForCallerAsync(_dbContext, _users, request.Principal, activityType, cancellationToken);
+    }
+
+    /// <summary>
+    /// Holds the scales the draft's fields bind, by the one binding rule (<see cref="EntrustmentScaleBindings.ResolveAsync" />).
+    /// A key that binds nothing holds nothing: the check under the hold refuses it.
+    /// </summary>
+    private async Task<ICreditHold> HoldBoundScalesAsync(ActivityType activityType, CancellationToken cancellationToken)
+    {
+        if (!activityType.HasDraft)
+        {
+            return await _scaleLock.HoldForBindingAsync([], cancellationToken);
+        }
+
+        var keys = activityType.CheckDraft().Sections
+            .SelectMany(section => section.Fields)
+            .Select(field => field.ScaleKey)
+            .Where(key => !string.IsNullOrWhiteSpace(key))
+            .ToList();
+        var resolved = keys.Count == 0
+            ? new Dictionary<string, int>()
+            : await EntrustmentScaleBindings.ResolveAsync(_dbContext, keys, cancellationToken);
+        return await _scaleLock.HoldForBindingAsync(resolved.Values.Distinct().ToList(), cancellationToken);
     }
 }

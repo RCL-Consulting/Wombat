@@ -677,6 +677,7 @@ public sealed class CommitteeEvidenceSnapshotTests
         };
         type.Versions.Add(new ActivityTypeVersion
         {
+            WbaToolKey = wbaToolKey,
             Version = 1,
             SchemaJson = schema,
             WorkflowJson = workflow,

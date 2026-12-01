@@ -262,11 +262,14 @@ Three things follow:
   this; add to it when you add a property.
 - **In-flight activities stay pinned to their old version** and are not unblocked by a republish.
 - `Wombat__RefreshSeededActivityTypes=false` disables the republish while still logging what differs.
-- **`WbaToolKey` is not in a seed folder and is never refreshed.** It is declared on the type's
+- **`WbaToolKey` is not in a seed folder.** It is declared on the type's
   `ActivityTypeSeedCatalogue` entry (required, so a new seed must say which instrument it is), written on create, and
-  stamped on existing databases once by the T122 migration. The same holds for the catalogue's per-EPA tool lists,
-  and for `SystemManaged` (T162: `msf_cpsa` is written only by the MSF release, so it is kept off the type picker and
-  refused at a person's create; stamped once by the T162 migration).
+  stamped on existing databases once by the T122 migration. The same holds for the catalogue's per-EPA tool lists, and
+  for `SystemManaged` (T162: `msf_cpsa` is written only by the MSF release, so it is kept off the type picker and
+  refused at a person's create; stamped once by the T162 migration). Since T179 the key is staged with a draft
+  (`StagingWbaToolKey`) and versioned at publish (`ActivityTypeVersion.WbaToolKey`); the tool gate reads the pinned
+  version's key, and the refresher restages the type's current key with each republish, so it never changes an
+  instrument.
 - **A seeded curriculum item's values are written when a seeder creates the item, and on no later boot.** That is the
   tool list, the target and the scale pin for the v11.1 items (`PaediatricCatalogueSeeder`), and the scale pin for the
   demo IM Core item (`DataSeeder`). So no boot changes what a stored minimum means (T174), and an administrator's

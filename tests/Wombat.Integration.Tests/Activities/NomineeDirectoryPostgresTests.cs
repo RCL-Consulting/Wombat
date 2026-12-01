@@ -457,6 +457,7 @@ public sealed class NomineeDirectoryPostgresTests : IAsyncLifetime
         };
         activityType.Versions.Add(new ActivityTypeVersion
         {
+            WbaToolKey = null,
             Version = 1,
             SchemaJson = SchemaJson,
             WorkflowJson = WorkflowJson,

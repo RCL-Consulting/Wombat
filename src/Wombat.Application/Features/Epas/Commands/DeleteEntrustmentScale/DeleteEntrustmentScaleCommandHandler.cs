@@ -12,10 +12,12 @@ namespace Wombat.Application.Features.Epas.Commands.DeleteEntrustmentScale;
 public sealed class DeleteEntrustmentScaleCommandHandler : IRequestHandler<DeleteEntrustmentScaleCommand>
 {
     private readonly IApplicationDbContext _dbContext;
+    private readonly IEntrustmentScaleLock _scaleLock;
 
-    public DeleteEntrustmentScaleCommandHandler(IApplicationDbContext dbContext)
+    public DeleteEntrustmentScaleCommandHandler(IApplicationDbContext dbContext, IEntrustmentScaleLock scaleLock)
     {
         _dbContext = dbContext;
+        _scaleLock = scaleLock;
     }
 
     public async Task Handle(DeleteEntrustmentScaleCommand request, CancellationToken cancellationToken)
@@ -24,6 +26,12 @@ public sealed class DeleteEntrustmentScaleCommandHandler : IRequestHandler<Delet
         {
             throw new UnauthorizedAccessException("Only global administrators may delete entrustment scales.");
         }
+
+        // T271: held against every publish binding the scale until this delete commits, and taken before the scale and
+        // its uses are read, so a publish that binds it cannot commit between the checks below and the save: it either
+        // committed first, and the checks find its version, or it waits for this delete and then finds the scale gone
+        // (IEntrustmentScaleLock). Before the first mutation, so a hold that fails leaves nothing for the audit pipeline.
+        await using var hold = await _scaleLock.HoldForDeleteAsync(request.Id, cancellationToken);
 
         var scale = await _dbContext.Set<EntrustmentScale>()
             .Include(entity => entity.Levels)
@@ -57,8 +65,9 @@ public sealed class DeleteEntrustmentScaleCommandHandler : IRequestHandler<Delet
             // know about, and is left as it is.
             //
             // The database's refusal stays underneath either way, so the audit pipeline discards the refused removal
-            // and writes its failure row alone (T201). The read-back runs outside any transaction: this save opened its
-            // own, and the refusal rolled it back.
+            // and writes its failure row alone (T201). The read-back runs in the hold's transaction (T271), which EF
+            // rolled back to the savepoint it takes before a save inside a caller's transaction, so the refusal has not
+            // left it unusable; on any other provider there is no transaction and the refusal rolled back its own.
             var raced = await ReadBackAsync(scale, exception, cancellationToken);
 
             if (raced is null)
@@ -71,6 +80,8 @@ public sealed class DeleteEntrustmentScaleCommandHandler : IRequestHandler<Delet
             var holders = await HoldersAfterTheRefusalAsync(scale.Id, raced, cancellationToken);
             throw new EntrustmentScaleDeleteRefusedException(raced, exception) { Holders = holders };
         }
+
+        await hold.CommitAsync(cancellationToken);
     }
 
     private async Task<IReadOnlyList<EntrustmentScaleHolder>> HoldersAfterTheRefusalAsync(

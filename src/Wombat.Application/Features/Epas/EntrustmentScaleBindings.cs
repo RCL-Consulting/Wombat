@@ -113,7 +113,8 @@ public static class EntrustmentScaleBindings
     /// what it likes: an administrator picks a scale in the builder, saves the draft, the scale is deleted, and the draft
     /// is published. Without this the new version's field binds nothing from the moment it is published, which is the
     /// silent loss of a ladder T253 closes on the delete side, reached by a different order of steps. The two together
-    /// keep "a published version binds only scales that exist" (short of a delete and a publish that race).
+    /// keep "a published version binds only scales that exist", and a delete and a publish that race are serialised on
+    /// the scale's row (<c>IEntrustmentScaleLock</c>, T271), so that holds for them too.
     /// </para>
     /// <para>
     /// A field with no <c>scale_key</c> is not asked about: it was left unbound, not bound to something that is gone.

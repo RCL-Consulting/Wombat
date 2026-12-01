@@ -727,6 +727,7 @@ public sealed class FilingServiceTests
         };
         type.Versions.Add(new ActivityTypeVersion
         {
+            WbaToolKey = wbaToolKey,
             ActivityTypeId = id,
             Version = 1,
             SchemaJson = schemaJson,

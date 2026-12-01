@@ -103,7 +103,7 @@ public sealed class SystemManagedActivityTypeTests
                 CancellationToken.None);
             await save.Should().ThrowAsync<UnauthorizedAccessException>().WithMessage(refusal);
 
-            var publish = () => new Wombat.Application.Features.Activities.Commands.PublishActivityTypeDraft.PublishActivityTypeDraftCommandHandler(db, FakeUserDirectory.Empty)
+            var publish = () => new Wombat.Application.Features.Activities.Commands.PublishActivityTypeDraft.PublishActivityTypeDraftCommandHandler(db, FakeUserDirectory.Empty, new Wombat.Infrastructure.Activities.EntrustmentScaleLock(db))
                 .Handle(
                     new Wombat.Application.Features.Activities.Commands.PublishActivityTypeDraft.PublishActivityTypeDraftCommand(
                         typeId, "admin-user", principal),

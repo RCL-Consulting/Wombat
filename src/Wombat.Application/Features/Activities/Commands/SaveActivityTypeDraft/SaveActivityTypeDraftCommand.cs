@@ -20,7 +20,8 @@ namespace Wombat.Application.Features.Activities.Commands.SaveActivityTypeDraft;
 /// Which College-named instrument this type is, or null for "Not a WBA instrument" (T122, D21). Positional and
 /// not defaulted, like <c>QuotaPeriod</c> on the curriculum item commands: this command writes every metadata
 /// column on every save, so a caller that forgot a defaulted argument would silently withdraw the type's
-/// instrument, and under D21 that failure is permissive and therefore invisible.
+/// instrument, and under D21 that failure is permissive and therefore invisible. Staged with the draft and published
+/// with it (T179), never written to the type on a save.
 /// </param>
 public sealed record SaveActivityTypeDraftCommand(
     int? ActivityTypeId,
@@ -162,12 +163,15 @@ public sealed class SaveActivityTypeDraftCommandHandler : IRequestHandler<SaveAc
 
         // Parses all four payloads before assigning any of them, so a malformed draft throws here with the entity
         // untouched. Nothing below this line can throw.
+        // T179: the instrument is staged with the draft, as the schema is, and becomes the type's at publish. Until then
+        // no activity is judged or labelled by it.
         activityType.SaveDraft(
             request.DraftSchemaJson,
             request.DraftWorkflowJson,
             request.DraftCreditRulesJson,
             request.DraftDisplayFieldsJson,
-            request.ActorUserId);
+            request.ActorUserId,
+            wbaToolKey);
 
         activityType.Key = normalizedKey;
         activityType.Name = request.Name.Trim();
@@ -175,7 +179,6 @@ public sealed class SaveActivityTypeDraftCommandHandler : IRequestHandler<SaveAc
         activityType.Scope = request.Scope;
         activityType.ScopeId = request.ScopeId;
         activityType.IsActive = request.IsActive;
-        activityType.WbaToolKey = wbaToolKey;
 
         if (existing is null)
         {

@@ -162,8 +162,8 @@ public sealed record EntrustmentScaleOption(string Value, string? SeedKey, strin
 /// A stored EPA the tool may no longer credit is therefore still shown, and refused at submit.
 /// </param>
 /// <param name="WbaToolKey">
-/// The <c>WbaToolKey</c> of the activity type being filed or rendered — the type ROW's current key, which is
-/// what the write path checks (T122). Read only when <paramref name="NarrowToCreditable" /> produces a
+/// The <c>WbaToolKey</c> the write path checks this activity by (T122): the type's published key for a new filing, the
+/// pinned version's for an existing activity (T179). Read only when <paramref name="NarrowToCreditable" /> produces a
 /// narrowing; the claims filter ignores it. Null means "not a recognised instrument", which is unrestricted
 /// (D21). Defaulted only so the existing named constructions compile: a host that forgets it narrows less
 /// than the write path accepts, which is the safe direction, because the write path still refuses.

@@ -227,6 +227,13 @@ public sealed class GetSamplingConcentrationWarningsQueryHandler
             }
         }
 
+        // Each row's source by its pinned version's instrument (T179): a saved builder draft moves no count, and a
+        // published change of instrument moves only the rows filed on the new version.
+        var sources = await RatedActivityTypes.LoadSourceBucketsAsync(
+            _dbContext,
+            activities.Select(activity => (activity.ActivityTypeId, activity.SchemaVersion)),
+            cancellationToken);
+
         var ratings = new List<(int EpaId, string AssessorUserId, string Source)>();
         foreach (var activity in activities)
         {
@@ -235,9 +242,11 @@ public sealed class GetSamplingConcentrationWarningsQueryHandler
             // TotalRatedActivities while EvidenceComplete still read true, which is the same lie this
             // task exists to remove, moved somewhere harder to see. Its own key becomes its source,
             // so two activities of one unfamiliar type count as one source rather than none.
-            var source = verdicts.TryGetValue(activity.ActivityTypeId, out var verdict)
-                ? verdict.SourceBucket
-                : activity.ActivityTypeId.ToString(CultureInfo.InvariantCulture);
+            var source = sources[(activity.ActivityTypeId, activity.SchemaVersion)];
+            if (string.IsNullOrEmpty(source))
+            {
+                source = activity.ActivityTypeId.ToString(CultureInfo.InvariantCulture);
+            }
 
             // Every readable evidence row lands in exactly one column (T135 defect 2). An unreadable row is
             // evidence the report could not use, so it makes the report incomplete; an unattributed one (an

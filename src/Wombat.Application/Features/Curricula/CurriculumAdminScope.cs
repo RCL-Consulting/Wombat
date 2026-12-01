@@ -299,27 +299,30 @@ public static class CurriculumAdminScope
         DbUpdateException refused,
         CancellationToken cancellationToken)
     {
-        var holder = await dbContext.Set<CurriculumItem>()
+        // T272: the read-back can fail too. The refusal is known to be the EPA's (IsEpaHeldRefusal), so a failed read is
+        // answered in the kind-neutral words, as a holder that has gone again is, never with the read's own exception.
+        var holder = await SaveRefusalReadBack.TryAsync(() => dbContext.Set<CurriculumItem>()
             .AsNoTracking()
             .Where(item => item.CurriculumId == curriculumId && item.EpaId == epaId)
             .Where(HoldsItsEpaAgainst(exceptItemId, itemOwningInstitutionId))
             .OrderBy(item => item.Id)
-            .Select(item => new { item.OwningInstitutionId })
-            .FirstOrDefaultAsync(cancellationToken);
+            .Select(item => new HolderRow(item.OwningInstitutionId))
+            .FirstOrDefaultAsync(cancellationToken));
+        var words = holder is null
+            ? null
+            : await SaveRefusalReadBack.TryAsync<string>(async () => await EpaHeldWordsAsync(
+                dbContext, epaId, itemOwningInstitutionId, holder.OwningInstitutionId, cancellationToken));
 
         // No holder: the racing item has gone again since. Nothing was saved either way, and the page reads the
         // curriculum again after a refusal (T222 review), so the kind-neutral words are enough.
         // T392 (flow 15, F4): the EPA field's refusal, as the check's is, the database's underneath.
-        return new FieldRefusalException(
-            nameof(AddCurriculumItemCommand.EpaId),
-            holder is null
-                ? AlreadyContains
-                : await EpaHeldWordsAsync(dbContext, epaId, itemOwningInstitutionId, holder.OwningInstitutionId, cancellationToken),
-            refused)
+        return new FieldRefusalException(nameof(AddCurriculumItemCommand.EpaId), words ?? AlreadyContains, refused)
         {
-            KeepsChoice = holder is not null && NamesAnInstitution(itemOwningInstitutionId, holder.OwningInstitutionId)
+            KeepsChoice = words is not null && NamesAnInstitution(itemOwningInstitutionId, holder!.OwningInstitutionId)
         };
     }
+
+    private sealed record HolderRow(int? OwningInstitutionId);
 
     /// <summary>
     /// Whether the refusal is Q10's: a national item beside an institution's own, whose sentence is about the EPA chosen,

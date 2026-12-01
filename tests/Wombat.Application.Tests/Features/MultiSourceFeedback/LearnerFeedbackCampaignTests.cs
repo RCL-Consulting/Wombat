@@ -708,6 +708,7 @@ public sealed class LearnerFeedbackCampaignTests
 
         activityType.Versions.Add(new ActivityTypeVersion
         {
+            WbaToolKey = key == "learner_feedback_cpsa" ? "learner_feedback" : "msf",
             ActivityTypeId = id,
             Version = 1,
             SchemaJson = schemaJson,

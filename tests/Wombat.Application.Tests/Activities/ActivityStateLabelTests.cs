@@ -315,6 +315,7 @@ public sealed class ActivityStateLabelTests
         };
         type.Versions.Add(new ActivityTypeVersion
         {
+            WbaToolKey = "clinical_audit",
             ActivityTypeId = TypeId,
             Version = 1,
             SchemaJson = schemaJson,

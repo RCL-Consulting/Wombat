@@ -15,7 +15,8 @@ namespace Wombat.Application.Tests.Features.Activities;
 
 /// <summary>
 /// T122 — the activity-type builder's "This tool is" choice: <see cref="SaveActivityTypeDraftCommand" /> writes
-/// <see cref="ActivityType.WbaToolKey" />, normalised, validated against the vocabulary, and never half-written.
+/// <see cref="ActivityType.WbaToolKey" />, normalised, validated against the vocabulary, and never half-written. Since T179
+/// a save stages it (<see cref="ActivityType.StagingWbaToolKey" />) and only a publish makes it the type's.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -58,7 +59,8 @@ public sealed class SaveActivityTypeDraftWbaToolKeyTests
         // value even if nothing reached the store.
         await using var verify = fixture.NewContext();
         var stored = await verify.Set<ActivityType>().SingleAsync(type => type.Key == "mini_cex_local");
-        stored.WbaToolKey.Should().Be("mini_cex");
+        stored.StagingWbaToolKey.Should().Be("mini_cex", "staged with the draft (T179)");
+        stored.WbaToolKey.Should().BeNull("nothing is published yet, so the type is no instrument until it is (T179)");
     }
 
     [Fact]
@@ -76,7 +78,8 @@ public sealed class SaveActivityTypeDraftWbaToolKeyTests
 
         await using var verify = fixture.NewContext();
         var stored = await verify.Set<ActivityType>().SingleAsync(type => type.Id == fixture.ExistingTypeId);
-        stored.WbaToolKey.Should().Be("dops", "the existing 'cbd' is replaced, and the replacement is normalised");
+        stored.StagingWbaToolKey.Should().Be("dops", "the existing 'cbd' is replaced in the draft, and the replacement is normalised");
+        stored.WbaToolKey.Should().Be("cbd", "a saved draft changes the published instrument only when it is published (T179)");
     }
 
     [Theory]
@@ -101,7 +104,8 @@ public sealed class SaveActivityTypeDraftWbaToolKeyTests
 
         await using var verify = fixture.NewContext();
         var stored = await verify.Set<ActivityType>().SingleAsync(type => type.Id == fixture.ExistingTypeId);
-        stored.WbaToolKey.Should().BeNull("guard: the fixture's type starts keyed 'cbd', so null here is a withdrawal");
+        stored.StagingWbaToolKey.Should().BeNull("guard: the fixture's type starts keyed 'cbd', so null here is a withdrawal");
+        stored.WbaToolKey.Should().Be("cbd", "withdrawn in the draft only, until it is published (T179)");
     }
 
     [Fact]
@@ -203,6 +207,7 @@ public sealed class SaveActivityTypeDraftWbaToolKeyTests
         await using var verify = fixture.NewContext();
         var stored = await verify.Set<ActivityType>().SingleAsync(type => type.Id == fixture.ExistingTypeId);
         stored.WbaToolKey.Should().Be("cbd");
+        stored.StagingWbaToolKey.Should().Be("cbd");
         stored.Name.Should().Be(Fixture.ExistingName);
         stored.Description.Should().Be(Fixture.ExistingDescription);
         stored.Scope.Should().Be(ActivityScope.Global);
@@ -255,7 +260,7 @@ public sealed class SaveActivityTypeDraftWbaToolKeyTests
 
         await using var verify = fixture.NewContext();
         var stored = await verify.Set<ActivityType>().SingleAsync(type => type.Key == "local_mini_cex");
-        stored.WbaToolKey.Should().Be("mini_cex");
+        stored.StagingWbaToolKey.Should().Be("mini_cex");
         stored.Scope.Should().Be(ActivityScope.Institution);
         stored.ScopeId.Should().Be(fixture.InstitutionId);
     }

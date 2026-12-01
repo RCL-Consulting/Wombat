@@ -224,8 +224,8 @@ internal static class CommitteeEvidenceSnapshot
     /// <list type="bullet">
     ///   <item><b>The EPA</b> is the stamped <c>Activity.EpaId</c> (T137), with its code and title. It is not re-read out
     ///   of <c>DataJson</c>; the stamp is the EPA the activity's list shows and its credit went to.</item>
-    ///   <item><b>The instrument</b> is the type's <c>WbaToolKey</c> (T122) by the College's name for it, and the type's
-    ///   own name when it declares none or the key names no instrument.</item>
+    ///   <item><b>The instrument</b> is the pinned version's <c>WbaToolKey</c> (T122, T179) by the College's name for it,
+    ///   and the type's own name when it declares none or the key names no instrument.</item>
     ///   <item><b>The rating</b> is the pinned version's <c>rated_level_field</c>, read by <see cref="RatedEvidenceProfile" />
     ///   (T135), the reader the sampling report and the trajectory share, and labelled as a rung on the ladder that field
     ///   names, falling back to the ordinal. It is read in every state and printed beside the state: a snapshot shows a
@@ -247,19 +247,22 @@ internal static class CommitteeEvidenceSnapshot
         private readonly EntrustmentRungLookup _ladders;
         private readonly IReadOnlyDictionary<int, (string Code, string Title)> _epas;
         private readonly IReadOnlyDictionary<string, string> _instrumentNames;
+        private readonly IReadOnlyDictionary<(int ActivityTypeId, int Version), string?> _instrumentKeys;
 
         private ActivityDescriber(
             IReadOnlyDictionary<(int ActivityTypeId, int Version), RatedEvidenceProfile> profiles,
             IReadOnlyDictionary<(int ActivityTypeId, int Version), Workflow?> workflows,
             EntrustmentRungLookup ladders,
             IReadOnlyDictionary<int, (string Code, string Title)> epas,
-            IReadOnlyDictionary<string, string> instrumentNames)
+            IReadOnlyDictionary<string, string> instrumentNames,
+            IReadOnlyDictionary<(int ActivityTypeId, int Version), string?> instrumentKeys)
         {
             _profiles = profiles;
             _workflows = workflows;
             _ladders = ladders;
             _epas = epas;
             _instrumentNames = instrumentNames;
+            _instrumentKeys = instrumentKeys;
         }
 
         public static async Task<ActivityDescriber> LoadAsync(
@@ -292,8 +295,27 @@ internal static class CommitteeEvidenceSnapshot
                     .ToListAsync(cancellationToken))
                     .ToDictionary(epa => epa.Id, epa => (epa.Code, epa.Title));
 
-            var toolKeys = activities
-                .Select(activity => WbaTool.NormalizeKey(activity.ActivityType.WbaToolKey))
+            // T179: each activity's instrument is the one its pinned version was published as, so a builder draft that
+            // names another changes no snapshot, and a published change changes only what is filed on the new version.
+            var typeIds = activities.Select(activity => activity.ActivityTypeId).Distinct().ToArray();
+            var versionKeys = await dbContext.Set<ActivityTypeVersion>()
+                .AsNoTracking()
+                .Where(version => typeIds.Contains(version.ActivityTypeId))
+                .Select(version => new { version.ActivityTypeId, version.Version, version.WbaToolKey })
+                .ToListAsync(cancellationToken);
+            var pinnedKeys = versionKeys.ToDictionary(
+                version => (version.ActivityTypeId, version.Version), version => WbaTool.NormalizeKey(version.WbaToolKey));
+            var instrumentKeys = activities
+                .Select(activity => (activity.ActivityTypeId, activity.SchemaVersion))
+                .Distinct()
+                .ToDictionary(
+                    pin => pin,
+                    pin => pinnedKeys.TryGetValue(pin, out var key)
+                        ? key
+                        : WbaTool.NormalizeKey(activities.First(activity =>
+                            activity.ActivityTypeId == pin.ActivityTypeId).ActivityType.WbaToolKey));
+
+            var toolKeys = instrumentKeys.Values
                 .OfType<string>()
                 .Distinct(StringComparer.Ordinal)
                 .ToArray();
@@ -304,7 +326,7 @@ internal static class CommitteeEvidenceSnapshot
                     .Where(tool => toolKeys.Contains(tool.Key))
                     .ToDictionaryAsync(tool => tool.Key, tool => tool.Name, StringComparer.Ordinal, cancellationToken);
 
-            return new ActivityDescriber(profiles, workflows, ladders, epas, instrumentNames);
+            return new ActivityDescriber(profiles, workflows, ladders, epas, instrumentNames, instrumentKeys);
         }
 
         public CommitteeEvidence Describe(Activity activity)
@@ -315,7 +337,7 @@ internal static class CommitteeEvidenceSnapshot
                 ? found
                 : null;
 
-            var instrumentKey = WbaTool.NormalizeKey(activity.ActivityType.WbaToolKey);
+            var instrumentKey = _instrumentKeys[(activity.ActivityTypeId, activity.SchemaVersion)];
             var instrumentName = instrumentKey is not null && _instrumentNames.TryGetValue(instrumentKey, out var toolName)
                 ? toolName
                 : activity.ActivityType.Name;

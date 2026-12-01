@@ -169,8 +169,9 @@ public sealed record ActivityTypeEditorDto(
     ActivityScope Scope,
     int? ScopeId,
     bool IsActive,
-    // Which College-named instrument this type is, or null (T122). Live metadata like Name, not a staged
-    // payload. /activities/new reads it from here to narrow the EPA picker the way the write path will check.
+    // Which College-named instrument this type is, or null (T122). The published one, except on the builder for a
+    // caller who may write the type and has a draft in flight: the draft's, beside the draft's payloads (T179).
+    // /activities/new reads the published one here to narrow the EPA picker the way the write path will check.
     string? WbaToolKey,
     int PublishedVersion,
     bool HasDraft,
@@ -324,8 +325,8 @@ public sealed record ActivityDto(
     int ActivityTypeId,
     string ActivityTypeKey,
     string ActivityTypeName,
-    // The type row's CURRENT instrument key (T122), not a pinned one: it is unversioned, and it is the key the
-    // write path checks at submit, so the EPA picker narrows by the same value.
+    // The PINNED version's instrument key (T122, T179): the key the write path checks this activity's moves against,
+    // so the EPA picker narrows by the same value.
     string? WbaToolKey,
     int SchemaVersion,
     string SchemaJson,

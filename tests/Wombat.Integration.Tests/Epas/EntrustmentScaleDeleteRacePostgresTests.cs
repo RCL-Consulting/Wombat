@@ -5,6 +5,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Npgsql;
+using Wombat.Infrastructure.Activities;
 using Wombat.Application.Audit;
 using Wombat.Application.Features.Epas.Commands.DeleteEntrustmentScale;
 using Wombat.Domain.CommitteeDecisions;
@@ -113,22 +114,32 @@ public sealed class EntrustmentScaleDeleteRacePostgresTests : IAsyncLifetime
     [Fact]
     public async Task AScaleAnotherDeleteRemovedFirst_IsReportedNotFound()
     {
+        // Since T271 a delete holds its scale's row from before its checks (EntrustmentScaleLock), so another delete can no
+        // longer remove the scale between this one's load and its save, which is what this test forced until then (the
+        // refusal then carried EF's concurrency conflict underneath). Another delete in flight is waited for instead: it
+        // holds the row in an open transaction while this delete starts, then commits, and this delete, reading after it,
+        // finds no scale. The words are the same.
         try
         {
             var schema = await MigratedSchemaAsync();
             var world = await SeedAsync(schema);
 
-            var outcome = new HandlerOutcome();
-            var delete = () => DeleteThroughTheAuditPipelineAsync(schema, world.ScaleId, outcome, async () =>
+            await using var other = await TestDatabase.OpenSchemaConnectionAsync(schema);
+            await using var otherDelete = await other.BeginTransactionAsync();
+            await using (var command = new NpgsqlCommand("DELETE FROM \"EntrustmentScales\" WHERE \"Id\" = $1", other, otherDelete))
             {
-                await using var racing = NewContext(schema);
-                await racing.EntrustmentScales.Where(entity => entity.Id == world.ScaleId).ExecuteDeleteAsync();
-            });
+                command.Parameters.Add(new NpgsqlParameter { Value = world.ScaleId });
+                (await command.ExecuteNonQueryAsync()).Should().Be(1);
+            }
 
-            var thrown = (await delete.Should().ThrowAsync<InvalidOperationException>()).Which;
+            var outcome = new HandlerOutcome();
+            var delete = DeleteThroughTheAuditPipelineAsync(schema, world.ScaleId, outcome, () => Task.CompletedTask);
+            await Task.Delay(TimeSpan.FromMilliseconds(500));
+            delete.IsCompleted.Should().BeFalse("the delete waits for the other's hold on the scale's row");
+            await otherDelete.CommitAsync();
+
+            var thrown = (await FluentActions.Awaiting(() => delete).Should().ThrowAsync<InvalidOperationException>()).Which;
             thrown.Message.Should().Be($"Entrustment scale {world.ScaleId} was not found.");
-            thrown.InnerException.Should().BeOfType<DbUpdateConcurrencyException>(
-                "the delete's rows were already gone, which EF reports as a concurrency conflict");
 
             await using var read = NewContext(schema);
             (await read.AuditEntries.AsNoTracking().SingleAsync(entry => entry.Action == nameof(DeleteEntrustmentScaleCommand)))
@@ -442,7 +453,7 @@ public sealed class EntrustmentScaleDeleteRacePostgresTests : IAsyncLifetime
     {
         await using var db = NewContext(schema, race, readBackFails);
         var command = new DeleteEntrustmentScaleCommand(scaleId, Administrator());
-        var handler = new DeleteEntrustmentScaleCommandHandler(db);
+        var handler = new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
 
         await new AuditPipelineBehavior<DeleteEntrustmentScaleCommand, Unit>(new AuditWriter(db), new FixedAuditContext())
             .Handle(

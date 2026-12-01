@@ -232,6 +232,8 @@ public sealed class GetActivityTypeEditorQueryHandler : IRequestHandler<GetActiv
 
         return editor with
         {
+            // T179: the instrument beside the payloads it is staged with: a writer the draft's, a reader the published one.
+            WbaToolKey = canWrite && activityType.HasDraft ? activityType.StagingWbaToolKey : activityType.WbaToolKey,
             DraftSchemaJson = ActivityTypeReadout.LaidOutSchema(schemaJson),
             DraftWorkflowJson = ActivityTypeReadout.LaidOutWorkflow(workflowJson),
             DraftCreditRulesJson = ActivityTypeReadout.LaidOutCreditRules(creditRulesJson),

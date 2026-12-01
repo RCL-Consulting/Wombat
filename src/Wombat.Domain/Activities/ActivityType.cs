@@ -20,6 +20,12 @@ public sealed class ActivityType
     public string? StagingWorkflowJson { get; set; }
     public string? StagingCreditRulesJson { get; set; }
     public string? StagingDisplayFieldsJson { get; set; }
+
+    /// <summary>
+    /// The draft's instrument (T179): what <see cref="WbaToolKey" /> becomes when the draft is published. Meaningful only
+    /// while <see cref="HasDraft" />; every save stages one, and <see cref="DiscardDraft" /> clears it.
+    /// </summary>
+    public string? StagingWbaToolKey { get; set; }
     public string? StagingUpdatedByUserId { get; set; }
     public DateTime? StagingUpdatedOn { get; set; }
     public int Version { get; set; }
@@ -39,20 +45,21 @@ public sealed class ActivityType
     /// administrator chooses an instrument for it, and of the seeds that are not instruments at all.
     /// </para>
     /// <para>
-    /// <b>Live and unversioned, like <see cref="Name" /> and <see cref="Scope" />.</b> It is not staged, not copied
-    /// into <see cref="ActivityTypeVersion" />, and never touched by the seed refresher. The builder writes it on
-    /// SAVE, not on publish, and discarding the draft does not undo it. Because the builder's only save path saves a
-    /// draft, changing it on a SEEDED type parks a draft, and the seed refresher skips a type with a draft in flight
-    /// until it is published or discarded. For an UNCHANGED credit target, changing it changes what the author of a draft
-    /// may still hand on while nobody else has acted; it changes nothing once someone else has acted, and nothing about a
-    /// completed activity's credit, because credit never re-checks (D20). A CHANGED target is always checked against the
-    /// current key.
+    /// <b>Staged with the draft and versioned, like the schema (T179).</b> The builder's save stages it
+    /// (<see cref="StagingWbaToolKey" />); <see cref="PublishDraft" /> makes it this, the published key, and copies it into
+    /// the new <see cref="ActivityTypeVersion.WbaToolKey" />; discarding the draft drops it. So this is always the newest
+    /// version's key, which is what a NEW activity pins to: the type picker, the EPA picker of a new filing and "file
+    /// again" read it here. An existing activity is judged and labelled by its PINNED version's key: the tool gate reads
+    /// that (the decision T179 recorded: as the gate reads the pinned credit rules and schema, never the live ones), and
+    /// so do the evidence category and the committee's instrument. Never touched by the seed refresher, which stages the
+    /// type's own key with each republish. Before T179 the builder wrote it on SAVE, discarding the draft did not undo it,
+    /// and a saved draft relabelled every activity of the type, completed ones included, and changed the gate's verdict
+    /// on in-flight drafts before anything was published.
     /// </para>
     /// <para>
-    /// <b>It also names the type's evidence category</b> (T144): the source label on the trajectory and what the
-    /// committee sampling report counts as one source. That reading is live too, so changing the key, from the save
-    /// onward and whether or not the draft is then discarded, relabels every activity of the type, completed ones
-    /// included, and can move a sampling report's source count. See <c>RatedActivityTypes.Classify</c>.
+    /// <b>It also names an activity's evidence category</b> (T144): the source label on the trajectory and what the
+    /// committee sampling report counts as one source, by the activity's pinned version's key. See
+    /// <c>RatedActivityTypes</c>.
     /// </para>
     /// </remarks>
     public string? WbaToolKey { get; set; }
@@ -85,12 +92,29 @@ public sealed class ActivityType
         !string.IsNullOrWhiteSpace(StagingWorkflowJson) &&
         !string.IsNullOrWhiteSpace(StagingCreditRulesJson);
 
+    /// <summary>
+    /// Saves the draft and stages the type's current instrument with it unchanged (T179): the seeders' and the seed
+    /// refresher's path, which never change an instrument.
+    /// </summary>
     public void SaveDraft(
         string schemaJson,
         string workflowJson,
         string creditRulesJson,
         string displayFieldsJson,
         string actorUserId)
+        => SaveDraft(schemaJson, workflowJson, creditRulesJson, displayFieldsJson, actorUserId, WbaToolKey);
+
+    /// <summary>
+    /// Saves the draft with the instrument it will publish (T179): the builder's path. <paramref name="wbaToolKey" /> is
+    /// staged, never written to <see cref="WbaToolKey" />, so nothing reads it until <see cref="PublishDraft" />.
+    /// </summary>
+    public void SaveDraft(
+        string schemaJson,
+        string workflowJson,
+        string creditRulesJson,
+        string displayFieldsJson,
+        string actorUserId,
+        string? wbaToolKey)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(schemaJson);
         ArgumentException.ThrowIfNullOrWhiteSpace(workflowJson);
@@ -114,6 +138,7 @@ public sealed class ActivityType
         StagingWorkflowJson = stagingWorkflowJson;
         StagingCreditRulesJson = stagingCreditRulesJson;
         StagingDisplayFieldsJson = stagingDisplayFieldsJson;
+        StagingWbaToolKey = wbaToolKey;
         StagingUpdatedByUserId = actorUserId.Trim();
         StagingUpdatedOn = DateTime.UtcNow;
     }
@@ -151,6 +176,7 @@ public sealed class ActivityType
         WorkflowJson = StagingWorkflowJson;
         CreditRulesJson = StagingCreditRulesJson;
         DisplayFieldsJson = StagingDisplayFieldsJson ?? "[]";
+        WbaToolKey = StagingWbaToolKey;
         Version++;
 
         var publishedVersion = new ActivityTypeVersion
@@ -161,6 +187,7 @@ public sealed class ActivityType
             WorkflowJson = WorkflowJson!,
             CreditRulesJson = CreditRulesJson!,
             DisplayFieldsJson = DisplayFieldsJson,
+            WbaToolKey = WbaToolKey,
             PublishedByUserId = actorUserId.Trim(),
             PublishedOn = DateTime.UtcNow
         };
@@ -232,6 +259,7 @@ public sealed class ActivityType
         StagingWorkflowJson = null;
         StagingCreditRulesJson = null;
         StagingDisplayFieldsJson = null;
+        StagingWbaToolKey = null;
         StagingUpdatedByUserId = null;
         StagingUpdatedOn = null;
     }

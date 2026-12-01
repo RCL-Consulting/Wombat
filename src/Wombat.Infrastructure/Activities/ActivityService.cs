@@ -149,8 +149,9 @@ public sealed class ActivityService : IActivityService
         // ToolPermissionGate.
         await ToolPermissionGate.EnsurePermittedAsync(
             _dbContext,
+            // The live published key and rules ARE the pinned version's: BuildDraftActivityAsync pins to
+            // activityType.Version, and a publish writes both the type's key and the version's (T179).
             activityType.WbaToolKey,
-            // The live published rules ARE the pinned version's: BuildDraftActivityAsync pins to activityType.Version.
             activityType.CreditRulesJson,
             schema,
             activity.SubjectUserId,
@@ -506,9 +507,10 @@ public sealed class ActivityService : IActivityService
             workflow, schema, activity, transition, input.Principal, input.ActorUserId, mergedDataJson, version.CreditRulesJson);
         if (directivesToJudge.Count > 0)
         {
+            // T179: the pinned version's instrument, as its credit rules and schema are the pinned ones.
             await ToolPermissionGate.EnsurePermittedAsync(
                 _dbContext,
-                activity.ActivityType.WbaToolKey,
+                version.WbaToolKey,
                 version.CreditRulesJson,
                 schema,
                 activity.SubjectUserId,
@@ -588,7 +590,7 @@ public sealed class ActivityService : IActivityService
             ApplyCredit(creditPlan, activity, record);
         }
 
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        await SaveActivityAsync(cancellationToken);
 
         // One of the two holds owns the transaction and the other joined it (ICreditHold), so committing both commits it once.
         await epaHold.CommitAsync(cancellationToken);
@@ -699,7 +701,7 @@ public sealed class ActivityService : IActivityService
             {
                 await ToolPermissionGate.EnsurePermittedAsync(
                     _dbContext,
-                    activity.ActivityType.WbaToolKey,
+                    version.WbaToolKey,
                     version.CreditRulesJson,
                     schema,
                     activity.SubjectUserId,
@@ -729,8 +731,30 @@ public sealed class ActivityService : IActivityService
         activity.DataJson = mergedDataJson;
         activity.UpdatedOn = utcNow;
 
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        await SaveActivityAsync(cancellationToken);
         return Map(activity);
+    }
+
+    /// <summary>
+    /// Saves a write to an existing activity, refusing it in words when the activity changed after it was read (T344).
+    /// </summary>
+    /// <remarks>
+    /// The activity's <c>xmin</c> token (<c>ActivityConfiguration</c>) makes the second of two writes that read the same
+    /// row fail, so a draft save from one tab and a submit from another cannot both commit, nor two moves. EF's own
+    /// exception names row counts, so it is carried underneath a refusal the page shows as it is
+    /// (<see cref="ActivityConcurrency.Changed" />); the audit pipeline finds it there, discards the refused save and writes
+    /// its row alone (T201). A move's holds are disposed on the way out and roll back with it.
+    /// </remarks>
+    private async Task SaveActivityAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new InvalidOperationException(ActivityConcurrency.Changed, exception);
+        }
     }
 
     /// <summary>
@@ -1943,7 +1967,7 @@ public sealed class ActivityService : IActivityService
             activity.ActivityTypeId,
             activity.ActivityType.Key,
             activity.ActivityType.Name,
-            activity.ActivityType.WbaToolKey,
+            pinnedVersion.WbaToolKey,
             activity.SchemaVersion,
             pinnedVersion.SchemaJson,
             pinnedVersion.WorkflowJson,

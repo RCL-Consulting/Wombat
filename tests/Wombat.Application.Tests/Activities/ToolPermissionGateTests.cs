@@ -83,6 +83,104 @@ public sealed class ToolPermissionGateTests
     /// <summary>The fragment every gate refusal carries, so a test can tell the gate apart from any other refusal.</summary>
     private const string GateRefusal = "cannot be used as evidence";
 
+    // ---- T179 -------------------------------------------------------------------------------------------------
+
+    [Fact]
+    public async Task ASavedDraftNamingAnotherInstrument_ChangesNoVerdict_UntilItIsPublished_AndThenOnlyOnTheNewVersion()
+    {
+        // T179. The builder stages the instrument with the draft. CBD is on PAED-005's list and Mini-CEX is not, so a
+        // CBD type whose draft says Mini-CEX shows at once whether the draft's key reached the gate.
+        var options = NewDatabase();
+        await SeedAsync(options);
+
+        var filedBefore = await CreateAsync(options, CbdTypeId, ForbiddingEpaId);
+        await StageInstrumentAsync(options, CbdTypeId, "mini_cex");
+
+        // The draft is saved: nothing is judged by it. A new filing is still a CBD, and so is a hand-on.
+        var filedDuringDraft = await CreateAsync(options, CbdTypeId, ForbiddingEpaId);
+        (await TransitionAsync(options, filedBefore.Id, "submit", TraineeId)).CurrentState.Should().Be("requested");
+
+        await PublishAsync(options, CbdTypeId);
+
+        // Published: a new filing pins the new version, a Mini-CEX, which PAED-005 forbids.
+        await AssertNowForbiddenAsync(options, CbdTypeId, ForbiddingEpaId);
+
+        // A draft pinned to the version before is still judged as what it was filed as, at its author's hand-on.
+        var submitted = await TransitionAsync(options, filedDuringDraft.Id, "submit", TraineeId);
+        submitted.CurrentState.Should().Be("requested");
+        submitted.SchemaVersion.Should().Be(1);
+        submitted.WbaToolKey.Should().Be("cbd", "the page's EPA picker narrows by the key the gate judges it by");
+    }
+
+    [Fact]
+    public async Task ASavedDraftNamingAnotherInstrument_ChangesNoEvidenceSource_UntilItIsPublished_AndThenOnlyForTheNewVersion()
+    {
+        // T179, the classification half: a CBD counts as Conversation on the trajectory and in the committee's sampling
+        // report. A draft that says Mini-CEX (Direct observation) relabels nothing; its publish relabels only what is
+        // filed on the new version.
+        var options = NewDatabase();
+        await SeedAsync(options);
+
+        await StageInstrumentAsync(options, CbdTypeId, "mini_cex");
+        await using (var db = new ApplicationDbContext(options))
+        {
+            var sources = await RatedActivityTypes.LoadSourceBucketsAsync(db, [(CbdTypeId, 1)]);
+            sources[(CbdTypeId, 1)].Should().Be("Conversation", "a saved draft relabels nothing");
+        }
+
+        await PublishAsync(options, CbdTypeId);
+        await using (var db = new ApplicationDbContext(options))
+        {
+            var sources = await RatedActivityTypes.LoadSourceBucketsAsync(db, [(CbdTypeId, 1), (CbdTypeId, 2)]);
+            sources[(CbdTypeId, 1)].Should().Be("Conversation", "an activity filed as a CBD stays one");
+            sources[(CbdTypeId, 2)].Should().Be("Direct observation", "what is filed on the new version is a Mini-CEX");
+        }
+    }
+
+    [Fact]
+    public async Task ADiscardedDraft_LeavesTheInstrumentAsItWas()
+    {
+        // Before T179 the save wrote the type's key, and discarding the draft did not undo it.
+        var options = NewDatabase();
+        await SeedAsync(options);
+
+        await StageInstrumentAsync(options, CbdTypeId, "mini_cex");
+        await using (var db = new ApplicationDbContext(options))
+        {
+            var type = await db.ActivityTypes.SingleAsync(entity => entity.Id == CbdTypeId);
+            type.DiscardDraft();
+            await db.SaveChangesAsync();
+        }
+
+        await AssertAcceptedAsync(options, CbdTypeId, ForbiddingEpaId);
+        await using var verify = new ApplicationDbContext(options);
+        var stored = await verify.ActivityTypes.SingleAsync(entity => entity.Id == CbdTypeId);
+        (stored.WbaToolKey, stored.StagingWbaToolKey).Should().Be(("cbd", null));
+    }
+
+    /// <summary>
+    /// Saves a draft of the type's published payloads naming <paramref name="wbaToolKey" />, as the builder does. The
+    /// fixture's schema predates T137's rule that a form crediting an EPA field names it as its evidence EPA, which a save
+    /// enforces, so the draft names it: the same EPA field, read the same way.
+    /// </summary>
+    private static async Task StageInstrumentAsync(DbContextOptions<ApplicationDbContext> options, int activityTypeId, string? wbaToolKey)
+    {
+        await using var db = new ApplicationDbContext(options);
+        var type = await db.ActivityTypes.SingleAsync(entity => entity.Id == activityTypeId);
+        var schema = System.Text.Json.Nodes.JsonNode.Parse(type.SchemaJson!)!.AsObject();
+        schema["evidence_epa_field"] = "epa_id";
+        type.SaveDraft(schema.ToJsonString(), type.WorkflowJson!, type.CreditRulesJson!, type.DisplayFieldsJson, "admin-1", wbaToolKey);
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task PublishAsync(DbContextOptions<ApplicationDbContext> options, int activityTypeId)
+    {
+        await using var db = new ApplicationDbContext(options);
+        var type = await db.ActivityTypes.Include(entity => entity.Versions).SingleAsync(entity => entity.Id == activityTypeId);
+        type.PublishDraft("admin-1");
+        await db.SaveChangesAsync();
+    }
+
     // ---- 1 ----------------------------------------------------------------------------------------------------
 
     [Fact]
@@ -1675,6 +1773,7 @@ public sealed class ToolPermissionGateTests
 
         activityType.Versions.Add(new ActivityTypeVersion
         {
+            WbaToolKey = wbaToolKey,
             ActivityTypeId = id,
             Version = 1,
             SchemaJson = schemaJson,

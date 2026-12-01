@@ -75,7 +75,8 @@ public readonly record struct RatedTypeVerdict(bool IsRated, WbaEvidenceSource? 
 /// The category answers "what kind of evidence is this", which feeds <c>DistinctSourceCount</c> on the
 /// committee sampling report and the trajectory's source label. It never decides what is rated. It is read
 /// from the instrument the type DECLARES, <c>ActivityType.WbaToolKey</c> ([T122]), and guessed from the
-/// type's key only when the type declares no instrument (T144).
+/// type's key only when the type declares no instrument (T144). For an activity, the instrument is its PINNED
+/// version's (<see cref="LoadSourceBucketsAsync" />, T179).
 /// </para>
 /// </remarks>
 public static class RatedActivityTypes
@@ -163,13 +164,13 @@ public static class RatedActivityTypes
     /// declares no instrument. (T144)
     /// </para>
     /// <para>
-    /// <b>The instrument is read live, so the category is too.</b> <c>WbaToolKey</c> is unversioned and the
-    /// builder writes it when a draft is SAVED, not when it is published, and discarding the draft does not undo
-    /// it ([T122]). Changing a type's instrument therefore relabels every activity of that type on the trajectory,
-    /// completed ones included, and can move a committee sampling report's <c>DistinctSourceCount</c> and
-    /// <c>SingleSource</c>, from the save onward. Before T144 the category came from the type's key, which cannot
-    /// change after publish. What is RATED still follows the published schema alone. Staging the instrument with
-    /// the draft would make the two move together; that is the tool gate's design as much as this one's.
+    /// <b>The instrument changes only at publish, and only for what is pinned to it</b> (T179). The builder stages it
+    /// with the draft and a publish copies it into the new version, so an activity's category is read from its pinned
+    /// version's key (<see cref="LoadSourceBucketsAsync" />): a saved draft relabels nothing, and a published change of
+    /// instrument relabels only the activities filed on the new version. Before T179 the builder wrote the type's key
+    /// on SAVE, so a draft relabelled every activity of the type, completed ones included, and could move a committee
+    /// sampling report's <c>DistinctSourceCount</c> before anything was published. What is RATED still follows the
+    /// type's published schema alone (below).
     /// </para>
     /// <para>
     /// The current schema, not the activity's pinned version, and that is deliberate: "is this
@@ -226,6 +227,64 @@ public static class RatedActivityTypes
         return types.ToDictionary(
             type => type.Id,
             type => Classify(type.Key, type.WbaToolKey, type.SchemaJson));
+    }
+
+    /// <summary>
+    /// Each pin's evidence source (<see cref="RatedTypeVerdict.SourceBucket" />), classified from the type's key and the
+    /// instrument the PINNED version was published as (T179): what an activity on that pin counts as one source of.
+    /// </summary>
+    /// <remarks>
+    /// The source is a fact about the activity, as the ladder its rating sits on is
+    /// (<c>AttributedRatings.ResolveRatedScaleIdsAsync</c>): an encounter filed as a Mini-CEX stays one after its type is
+    /// republished as another instrument. A pin with no version row (none in a migrated database) falls back to the type's
+    /// published key, so every pin asked for is answered.
+    /// </remarks>
+    public static async Task<IReadOnlyDictionary<(int ActivityTypeId, int Version), string>> LoadSourceBucketsAsync(
+        IApplicationDbContext dbContext,
+        IEnumerable<(int ActivityTypeId, int Version)> pins,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(dbContext);
+        ArgumentNullException.ThrowIfNull(pins);
+
+        var wanted = pins.Distinct().ToArray();
+        if (wanted.Length == 0)
+        {
+            return new Dictionary<(int, int), string>();
+        }
+
+        var typeIds = wanted.Select(pin => pin.ActivityTypeId).Distinct().ToArray();
+        var types = await dbContext.Set<ActivityType>()
+            .AsNoTracking()
+            .Where(type => typeIds.Contains(type.Id))
+            .Select(type => new { type.Id, type.Key, type.WbaToolKey })
+            .ToDictionaryAsync(type => type.Id, cancellationToken);
+        var versions = await dbContext.Set<ActivityTypeVersion>()
+            .AsNoTracking()
+            .Where(version => typeIds.Contains(version.ActivityTypeId))
+            .Select(version => new { version.ActivityTypeId, version.Version, version.WbaToolKey })
+            .ToDictionaryAsync(version => (version.ActivityTypeId, version.Version), cancellationToken);
+
+        var buckets = new Dictionary<(int ActivityTypeId, int Version), string>();
+        foreach (var pin in wanted)
+        {
+            var key = types.TryGetValue(pin.ActivityTypeId, out var type) ? type.Key : null;
+            var toolKey = versions.TryGetValue(pin, out var version) ? version.WbaToolKey : type?.WbaToolKey;
+            buckets[pin] = SourceBucketOf(key, toolKey);
+        }
+
+        return buckets;
+    }
+
+    /// <summary>The source a type key and an instrument name: the instrument's category, else the key's family, else the key.</summary>
+    private static string SourceBucketOf(string? activityTypeKey, string? wbaToolKey)
+    {
+        var key = activityTypeKey?.Trim() ?? string.Empty;
+        var toolKey = WbaTool.NormalizeKey(wbaToolKey);
+        var category = toolKey is null
+            ? ResolveFamily(key)
+            : CategoryByWbaToolKey.GetValueOrDefault(toolKey);
+        return category?.Label() ?? key;
     }
 
     private static WbaEvidenceSource? ResolveFamily(string activityTypeKey)

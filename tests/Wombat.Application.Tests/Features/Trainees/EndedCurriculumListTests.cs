@@ -396,7 +396,7 @@ public sealed class EndedCurriculumListTests
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        var delete = () => new DeleteEntrustmentScaleCommandHandler(db).Handle(
+        var delete = () => new DeleteEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new DeleteEntrustmentScaleCommand(Cpsa, TestPrincipals.Administrator()), CancellationToken.None);
         await delete.Should().ThrowAsync<InvalidOperationException>().WithMessage("*record of a programme that has ended*");
         db.ChangeTracker.Clear();

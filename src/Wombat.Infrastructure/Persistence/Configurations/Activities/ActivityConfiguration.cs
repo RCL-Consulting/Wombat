@@ -40,6 +40,13 @@ public sealed class ActivityConfiguration : IEntityTypeConfiguration<Activity>
         // said, the resolver never writes an id that did not exist, and every reader joins it LEFT.
         builder.HasIndex(entity => entity.EpaId);
 
+        // T344. Optimistic concurrency on Postgres's own xmin (no column, no write path), as CommitteeReview and MsfCampaign
+        // have. A draft save (ActivityService.SaveDraftAsync) writes the whole DataJson, EpaId and ObservedOn it read, so
+        // without a token a save that read the draft before a submit from another tab committed would overwrite the
+        // submitted data and leave a Requested row that differs from its submit's snapshot. Now whichever of two writes
+        // that read the same row saves second is refused whole (ActivityConcurrency, ActivityConcurrencyPostgresTests).
+        builder.Property<uint>("xmin").HasColumnName("xmin").HasColumnType("xid").ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
+
         builder.HasMany(entity => entity.Transitions)
             .WithOne(entity => entity.Activity)
             .HasForeignKey(entity => entity.ActivityId)

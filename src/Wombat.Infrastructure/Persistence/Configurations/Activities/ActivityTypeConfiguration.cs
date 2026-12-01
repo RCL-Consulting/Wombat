@@ -30,6 +30,7 @@ public sealed class ActivityTypeConfiguration : IEntityTypeConfiguration<Activit
         // would need the vocabulary moved into a migration first. Integrity is enforced where the value is written:
         // SaveActivityTypeDraftCommand refuses a key the vocabulary does not hold.
         builder.Property(entity => entity.WbaToolKey).HasMaxLength(64);
+        builder.Property(entity => entity.StagingWbaToolKey).HasMaxLength(64);
 
         builder.HasIndex(entity => entity.Key).IsUnique();
         builder.HasIndex(entity => new { entity.Scope, entity.ScopeId });
