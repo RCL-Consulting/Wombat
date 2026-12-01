@@ -65,7 +65,8 @@ startup naming it; `PdfFontsTests` pins each file's SHA-256. The mark is an embe
 
 3, 6, 12, 18, 24, 36 pt: the `--space-*` scale at 1 rem = 12 pt. Print-only, not tokens: the half steps 1.5 and 4.5 pt,
 a box's and a card's padding 9 × 12 pt, the fixed columns 15 (a number), 24 (a contents page), 33 (a STAR), 96 (a field
-label), 128 (a trail's When, an EPA), 132 pt (a fact's label). Margins: the portfolio and the summary 43 pt every side;
+label), 132 pt (a fact's label). Section 3's EPA column (128 pt) and the trail's columns (27, 54, 54, 46, 80, 96 pt)
+are their sections' own constants; `PdfSpace.ColumnWhen` (128) is unused. Margins: the portfolio and the summary 43 pt every side;
 the certificate 45 pt top and bottom, 50 pt at the sides.
 
 ## The shared parts (`PdfParts`)
@@ -100,7 +101,7 @@ the certificate 45 pt top and bottom, 50 pt at the sides.
   "College of Paediatricians of South Africa (CPSA) · CPSA Paediatric Entrustment Scale v11.1", Issued by), 24 pt,
   **Contents**: number, title and its muted count ("15 in force on 2026-12-01, 1 no longer in force", "2 reviews", "15
   EPAs, as on 2026-12-01", "8, in 5 instruments", "1 campaign, 8 responses", "22 moves on the 8 activities, and who made
-  each"; "none issued", "none released", "none"), the page right-aligned, each line a link. Last, **Checking this file**
+  each"; "none issued", "none ratified", "none released", "none"), the page right-aligned, each line a link. Last, **Checking this file**
   at the body's foot, kept whole (it moves whole to page 2 when it cannot fit): "Anyone holding this file can check that
   Wombat produced it, without an account: compute the file’s SHA-256 on your computer and enter it at ‹base URL›/portfolio/verify.
   One changed byte changes the whole hash, and no match is found. A match shows the file is unchanged since Wombat
@@ -113,7 +114,8 @@ the certificate 45 pt top and bottom, 50 pt at the sides.
   record"; over a 0.75 pt hairline, 12 pt above the body.
 - **The footer** (every page, the certificate's too): "Page n of m · Check this file at ‹base URL›/portfolio/verify with
   its SHA-256", 9/11 muted with the address in `Text`, over a 0.75 pt hairline; the mark at 10 × 10 pt and "Wombat" in
-  Fraunces at the right. A long address wraps only before "Check" or after a "/". With no `Wombat:BaseUrl` it names
+  Fraunces at the right. The address is one span: it wraps only after a "/", never inside the host; the words around it wrap
+  at spaces. With no `Wombat:BaseUrl` it names
   "Wombat’s Verify portfolio export page (/portfolio/verify)".
 - **The sections**, 24 pt apart, in their order, each printed whatever it holds (PortfolioSections).
 

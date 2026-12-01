@@ -5986,7 +5986,7 @@ fieldset, fieldset legend, fieldset.form-group > legend, fieldset.form-group fie
 
 /* ── Graduation and exit ────────────────────────── */
 "Flow 13: the record (T379)": .record-card-body (+ > p), .ended-line, .record-links (+ li, li:last-child, a), .record-link-plain, .record-link-why, .record-link-none, .record-line (+ ul, a), .record-line-label (+ ≤640px: .record-links a and .record-line a 44px; .my-activities .clinic-table--stack tbody tr.has-note joins its note row, My activities' R3-R07, scoped to its page)
-"Flow 13: the export (T379)": .export-page (+ > *, .action-result .alert, .action-result:empty), .export-note (+ ≤640px, inside .export-page: the date controls 44px, Export PDF full width and 44px)
+"Flow 13: the export (T379)": .export-page (+ > *, .action-result .alert, .action-result:empty), .export-note (unused since flow 20, T405) (+ ≤640px, inside .export-page: the date controls 44px, Export PDF full width and 44px)
 "Flow 13: verify (T379)": .verify-page (+ > *, .action-result .alert and its p, .action-result .alert + .alert: 12px (T405), .detail-list and its dd: minmax(0, 1fr), S21, .alert > .detail-list: 8px above and below), .verify-ids-note (every branch), .hash-value, .cmd-list (+ code) (+ ≤640px, inside .verify-page: the details list one column; .form-control and the form's button 44px, the button full width; the hash field 1rem, so iOS does not zoom)
 "Flow 13: the programme's end (T379)": .account-open (+ a), .closed-list (+ th[scope="row"]), .outcome-cell > span:not(.badge) (+ ≤640px: .user-page .account-open a 44px; the profile's controls, stacked role rows and stacked form actions, and the closed list's 44px View, are flow 12's and flow 11's shared rules)
 

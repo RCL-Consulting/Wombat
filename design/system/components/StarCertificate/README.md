@@ -40,9 +40,10 @@ verified." and the STAR's status now (VerifyExport). The file is `star-certifica
   issued on 2026-12-01, Kgosi Kgari Teaching Hospital certifies that Lerato Molefe is entrusted with PAED-010, Leading
   and operating within a clinical team, at level 4, until 2026-12-21, its last day." (", with no expiry"); Superseded or
   Expired "This statement recorded that ‹name› was entrusted with ‹EPA›, ‹title›, at level ‹l› from ‹day› until ‹day›,
-  its last day. It was superseded (expired) and no longer authorises anything."; Revoked "This statement recorded the
+  its last day." then "It was superseded and no longer authorises anything." (Superseded) or "It expired and no longer
+  authorises anything." (Expired); Revoked "This statement recorded the
   committee’s decision to entrust ‹name› with … ; it was revoked on ‹day› and no longer authorises anything."
-- **The fields** (`FieldTable`, 96 pt muted labels): Trainee (SemiBold), EPA "PAED-002 · ‹title›", Level (the label, its
+- **The fields** (`FieldTable`, 96 pt muted labels; the examples from here on are STAR #5's, the revoked one): Trainee (SemiBold), EPA "PAED-002 · ‹title›", Level (the label, its
   description 9/12 muted under it), EPAs and entrustment scale "College of Paediatricians of South Africa (CPSA) ·
   Paediatric EPA Curriculum (11.1) · CPSA Paediatric Entrustment Scale v11.1" (the curriculum one that lists the EPA,
   in force on the issue day, the trainee's own first; with none in force, the trainee's own, then the lowest id), Issued,
@@ -63,7 +64,7 @@ verified." and the STAR's status now (VerifyExport). The file is `star-certifica
 ## The preview
 
 The certificates the replay downloaded and the baseline re-rendered (`design/baseline/pdf/`, git-ignored; 110 dpi, 256
-colours): #1 Active with no expiry, #2 Active with an expiry (as it was downloaded at 4.35) and the same #2 Superseded
+colours, the grey page 256 greys): #1 Active with no expiry, #2 Active with an expiry (as it was downloaded at 4.35) and the same #2 Superseded
 now, #5 Revoked in colour and in grey. The replay holds no expired STAR, so Expired is shown by § 0's render of its box
 alone (`design/flows/20-pdfs/build-s0/status-expired-300.png`, 300 dpi, test data). The footer and the checking line
 show the replay's local base URL. The rationales are the scenario's own words.
