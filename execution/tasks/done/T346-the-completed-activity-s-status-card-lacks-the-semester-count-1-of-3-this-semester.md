@@ -1,11 +1,12 @@
 ---
 id: T346
 title: The completed activity's status card lacks the semester count (1 of 3 this semester)
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-29
+completed: 2026-12-01
 ---
 
 # T346 — The completed activity's status card lacks the semester count (1 of 3 this semester)
@@ -32,7 +33,8 @@ Read the credited item's window count (the per-semester target, D39) for the sub
 
 ## Verification
 
-- [ ] The completed card shows the semester count — checked by a page test and the replay of Step 3.6
+- [x] The completed card shows the semester count — checked by a page test and the replay of Step 3.6
+  - Evidence (2026-12-01): `ActivityPageTests` (54 pass) :155-169 `ACompletedRequest_AddsTheCountItMade_...` ('Rated 4. Credited 1 item to PAED-001. PAED-001: 1 of 3 this semester.'); `GetActivityCountLineQueryTests` (Application, 3 pass); runbook act-3-operations.md Step 3.6 (:227, T403 replay, Gap: none).
 
 ## Related
 
@@ -41,3 +43,5 @@ T342 (flow 03), `design/flows/03-trainee-files-activity/build-review.md`.
 ## Notes
 
 Observed by the T342 build review (code read at `t342`, 2026-09-29); not yet replayed.
+- **2026-12-01.** Closed in the queue drain: the triage found it done by later work, and a Sonnet check confirmed each
+  verification item (evidence under each item; all six suites green that day).

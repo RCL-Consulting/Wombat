@@ -34,8 +34,9 @@ features, nor the College/operator-gated T139, T146, T152, T153, T170, T171, T15
 read-only triage of the 50 others by four Sonnet agents (brief and results in this session's scratchpad `triage\`):
 DONE / PARTLY / OPEN / OBSOLETE / GATED with sizes. Then close the DONE with evidence, build the rest in batches (one
 implementer, one review each), then `git push`.
-  - **Triage result:** 15 DONE (verifying: T260 T264 T270 T299 T301 T306 T308 T310 T314 T317 T318 T326 T327 T328
-    T346), T116 dropped (obsolete, D55), T359 GATED (the operator: may staff reassign a waiting request?), T106 kept
+  - **Triage result:** 12 DONE and closed after a Sonnet check (T260 T264 T270 T299 T310 T314 T317 T318 T326 T327 T328
+    T346); three not quite (T306 item 2, the profile page's training year; T308 item 5, its EPA-PROGRAMME § 3 row; T301
+    item 3, a test) go in a small batch q9, T116 dropped (obsolete, D55), T359 GATED (the operator: may staff reassign a waiting request?), T106 kept
     (a holding file, like T019). Batches (brief `triage\implement-brief.md`), worktrees `C:\dev\Wombat-q<n>`:
     q1 T345 T347 T348 T349 T354; q2 T351 T352; q3 T280 T323 T324 T325 T338 T357 T360; q4 T337 T353 T242 T275 (running);
     then one at a time: q5 T286 T287 T115 T291; q6 T179 T271 T272 T343 T344; q7 T114 T274 T277 T276; q8 T340.

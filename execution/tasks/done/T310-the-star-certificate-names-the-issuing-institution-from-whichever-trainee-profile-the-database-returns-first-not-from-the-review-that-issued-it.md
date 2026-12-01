@@ -1,11 +1,12 @@
 ---
 id: T310
 title: The STAR certificate names the issuing institution from whichever trainee profile the database returns first, not from the review that issued it
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-26
+completed: 2026-12-01
 ---
 
 # T310 — The STAR certificate names the issuing institution from whichever trainee profile the database returns first, not from the review that issued it
@@ -32,9 +33,13 @@ Head the certificate with the issuing panel's institution, `decision.IssuedByCom
 
 ## Verification
 
-- [ ] Infrastructure test (EntrustmentCertificateTextLayerTests): a trainee with an inactive profile at institution A and an active one at B. A STAR issued by a panel at A prints A, and one issued at B prints B, regardless of profile insertion order.
-- [ ] Browser: Step 4.35's PAED-010 certificate still names Kgosi Kgari Teaching Hospital.
+- [x] Infrastructure test (EntrustmentCertificateTextLayerTests): a trainee with an inactive profile at institution A and an active one at B. A STAR issued by a panel at A prints A, and one issued at B prints B, regardless of profile insertion order.
+  - Evidence (2026-12-01): `EntrustmentCertificateTextLayerTests` (Infrastructure, 27 pass) `TheIssuer_IsTheIssuingPanelsInstitution_NotTheTraineesProfile` (:375; profiles at institutions 1 and 2, both insertion orders) and `TheIssuer_IsThePanelsInstitution_WhenTheTraineeHasMovedAway` (:393); code `EntrustmentCertificatePdfService.cs:29`, `:233-236`.
+- [x] Browser: Step 4.35's PAED-010 certificate still names Kgosi Kgari Teaching Hospital.
+  - Evidence (2026-12-01): Runbook act-4-annual-review.md Step 4.35 (:1023; 'Kgosi Kgari Teaching Hospital certifies ...', 'Issued by Kgosi Kgari Teaching Hospital · Paed Annual Review Panel'); T405 replay 2026-12-01, Gap: none.
 
 ## Related
 
 F-4.37a (same method: the revoker is printed by raw id), T182 (every panel runs at one institution), T153 (a trainee who has left an institution), T091 (EPAs are national, so the issuer is not the EPA's). Runbook Step 4.35. Reviewer suspect: 'The certificate names the institution from an arbitrary trainee profile' (step 4.35).
+- **2026-12-01.** Closed in the queue drain: the triage found it done by later work, and a Sonnet check confirmed each
+  verification item (evidence under each item; all six suites green that day).

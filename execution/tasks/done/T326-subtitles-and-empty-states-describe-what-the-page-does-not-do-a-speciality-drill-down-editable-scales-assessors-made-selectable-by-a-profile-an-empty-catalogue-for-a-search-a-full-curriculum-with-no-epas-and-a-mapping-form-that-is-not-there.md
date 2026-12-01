@@ -1,11 +1,12 @@
 ---
 id: T326
 title: Subtitles and empty states describe what the page does not do: a speciality drill-down, editable scales, assessors made selectable by a profile, an empty catalogue for a search, a full curriculum with no EPAs, and a mapping form that is not there
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-26
+completed: 2026-12-01
 ---
 
 # T326 — Subtitles and empty states describe what the page does not do: a speciality drill-down, editable scales, assessors made selectable by a profile, an empty catalogue for a search, a full curriculum with no EPAs, and a mapping form that is not there
@@ -48,15 +49,19 @@ Each page's copy says what that page does for that viewer, and each empty state 
 
 ## Verification
 
-- [ ] bUnit, one test per state:
+- [x] bUnit, one test per state:
+  - Evidence (2026-12-01): Institutions subtitle `InstitutionsListPageTests` (3 pass) :43; scales as InstitutionalAdmin `EntrustmentScalesListPageTests` (13) :37-40; empty assessor list `AssessorsListTests` (10) :99-108; activity types no-match and empty `ActivityTypesListPageTests` (18) :220-233 and :160-170; no national EPA `CurriculumItemPageTests` (33) :432-442; mappings with no provider `GroupMappingsPageTests` (17) :46 (InstitutionalAdmin) and :63 (Administrator).
 - the Institutions subtitle;
 - the scales list as an InstitutionalAdmin;
 - the empty assessor list;
 - the activity types list with a search that matches nothing, and with no types;
 - the items page of a curriculum whose sub-speciality has no national EPA;
 - the mappings page with no provider, as an Administrator and as an InstitutionalAdmin.
-- [ ] Browser, runbook steps 1.6, 1.22, 1.31, 2.14, 6.13, A.3.1 and A.6.1: each page reads as above. Retake the cited screenshots.
+- [x] Browser, runbook steps 1.6, 1.22, 1.31, 2.14, 6.13, A.3.1 and A.6.1: each page reads as above. Retake the cited screenshots.
+  - Evidence (2026-12-01): Runbook Steps 1.6 (act-1-setup.md:227), 1.22 (:716), 1.31 (:1083), 2.14 (act-2-onboarding.md:407), 6.13 (act-6-catalogue.md:356), A.3.1 (appendix-cross-cutting.md:861), A.6.1 (:1404); T403 replay 2026-11-29, Gap: none.
 
 ## Related
 
 T091 (national specialities), T239, T222 (the empty state after the last Add), T211, T288 (the same GroupMappings page, P2, security; keep it separate), CLAUDE.md § NomineeGate, runbook steps 1.6, 1.22, 1.31, 2.14, 6.13, A.3.1 and A.6.1.
+- **2026-12-01.** Closed in the queue drain: the triage found it done by later work, and a Sonnet check confirmed each
+  verification item (evidence under each item; all six suites green that day).

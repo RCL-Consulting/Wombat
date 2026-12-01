@@ -1,11 +1,12 @@
 ---
 id: T318
 title: The data-rights page offers an opt-out of 'optional processing' that nothing reads, and leaves an earlier 'saved' status beside a later refusal
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-26
+completed: 2026-12-01
 ---
 
 # T318 — The data-rights page offers an opt-out of 'optional processing' that nothing reads, and leaves an earlier 'saved' status beside a later refusal
@@ -35,11 +36,17 @@ created: 2026-09-26
 
 ## Verification
 
-- [ ] bUnit (alongside DataRightsDigestOptOutTests): the page offers no optional-processing box, and UpdateObjectionFlagsCommand carries only the digest flag.
-- [ ] The migration drops the column, and the ErasureExecutor Postgres tests still pass.
-- [ ] bUnit: save preferences, then submit with no reason; only the refusal shows.
-- [ ] Browser check, runbook Steps A.1.1 and A.1.2, with A.1.1's Note about the unread flag removed and its Expect describing the one remaining preference.
+- [x] bUnit (alongside DataRightsDigestOptOutTests): the page offers no optional-processing box, and UpdateObjectionFlagsCommand carries only the digest flag.
+  - Evidence (2026-12-01): `DataRightsDigestOptOutTests` (9 pass) :105 `TheReminderBox_IsThePagesOneCheckbox_...`; `UpdateObjectionFlagsCommand(bool OptOutOfDigestEmails, ClaimsPrincipal Principal)` (UpdateObjectionFlags.cs:13) carries only the digest flag.
+- [x] The migration drops the column, and the ErasureExecutor Postgres tests still pass.
+  - Evidence (2026-12-01): Migration `20261030082058_T387_DataRightsFlow14.cs:32-34` drops `OptOutOfOptionalProcessing` from AspNetUsers; the erasure Postgres tests pass in the full Integration run (561 pass, 0 failed): `ErasureTransactionPostgresTests` (7), `ErasureEndsOpenRecordsPostgresTests` (4), `SsoErasurePostgresTests` (1).
+- [x] bUnit: save preferences, then submit with no reason; only the refusal shows.
+  - Evidence (2026-12-01): `MyDataRightsPageTests` (31 pass) :506 `ARefusalAfterAnEarlierResult_ShowsAlone`; `DataRights.razor` uses one ActionResult with `ClearResult()`.
+- [x] Browser check, runbook Steps A.1.1 and A.1.2, with A.1.1's Note about the unread flag removed and its Expect describing the one remaining preference.
+  - Evidence (2026-12-01): Runbook appendix-cross-cutting.md Step A.1.1 (:52) and A.1.2 (:88); T405 replay 2026-12-01, Gap: none.
 
 ## Related
 
 T240 (the digest opt-out), T234 (ActionResult and focus), T258 (erasure); runbook Steps A.1.1, A.1.2; F-A.1.1a, F-A.1.2b.
+- **2026-12-01.** Closed in the queue drain: the triage found it done by later work, and a Sonnet check confirmed each
+  verification item (evidence under each item; all six suites green that day).

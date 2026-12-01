@@ -39,11 +39,15 @@ created: 2026-09-26
 
 ## Verification
 
-- [ ] Application test: `AdoptCurriculumCommand` on a closed curriculum is refused and writes no adoption, and the institution's current active adoption stays active. Mutation-check it: removing the check fails the test.
-- [ ] Domain test: `CloneAsNewVersion` returns a closed version. Application test: `CreateCurriculumCommand` creates a closed one, and neither is in `GetAdoptableCurricula` until it is opened.
+- [x] Application test: `AdoptCurriculumCommand` on a closed curriculum is refused and writes no adoption, and the institution's current active adoption stays active. Mutation-check it: removing the check fails the test.
+  - Evidence (2026-12-01): `AdoptCurriculumTests` (11 pass) `Handle_AHeldBackVersion_IsRefused_WithNothingWritten` :155-175 (AdoptionRefusal.HeldBack, nothing tracked, the active adoption stays active); code `AdoptCurriculum.cs:108-111`. The mutation check was not re-run.
+- [x] Domain test: `CloneAsNewVersion` returns a closed version. Application test: `CreateCurriculumCommand` creates a closed one, and neither is in `GetAdoptableCurricula` until it is opened.
+  - Evidence (2026-12-01): `CurriculumStartsHeldBackTests` (2 pass) `A_CreatedVersion_StartsHeldBack`, `A_ClonedVersion_StartsHeldBack_...` (clone `Curriculum.cs:37`, create `CreateCurriculum.cs:128`); `CreateAndCloneCurriculumTests` (7) :63; `GetAdoptableCurriculaTests` (6) :37 (held back is not offered).
 - [ ] Application test: closing a version an institution has adopted leaves that adoption active, and still admits a trainee into it.
-- [ ] bUnit: the curriculum edit page labels the box "Open for adoption", with its help text, and the list shows Open or Held back.
-- [ ] Browser, runbook Steps 6.13, 6.29, 6.31 and 6.32: the new Neonatology curriculum and the clone 11.2 read Held back from creation, with no untick needed. Prof Mbatha's picker does not offer 11.2 until Dr Kruger opens it at Step 6.31, and then does.
+- [x] bUnit: the curriculum edit page labels the box "Open for adoption", with its help text, and the list shows Open or Held back.
+  - Evidence (2026-12-01): `CurriculumPageTests` (24) :52, :60, :169 ('Open for adoption', 'A new version starts held back'); `CurriculaAdoptionPageTests` (23) :327/:348 (Status column Open / Held back).
+- [x] Browser, runbook Steps 6.13, 6.29, 6.31 and 6.32: the new Neonatology curriculum and the clone 11.2 read Held back from creation, with no untick needed. Prof Mbatha's picker does not offer 11.2 until Dr Kruger opens it at Step 6.31, and then does.
+  - Evidence (2026-12-01): Runbook act-6-catalogue.md Steps 6.13 (:356), 6.29 (:923), 6.31 (:1004), 6.32 (:1022); T403 replay 2026-11-29, Gap: none.
 
 ## Related
 

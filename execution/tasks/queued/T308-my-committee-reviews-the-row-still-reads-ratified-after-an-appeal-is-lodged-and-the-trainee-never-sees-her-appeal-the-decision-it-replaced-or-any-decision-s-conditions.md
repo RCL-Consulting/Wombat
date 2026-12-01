@@ -41,10 +41,14 @@ created: 2026-09-26
 
 ## Verification
 
-- [ ] bUnit (new MyReviewsAppealTests): after LodgeAppealCommand answers with UnderAppeal, the row's State cell reads "Under appeal" without a reload.
-- [ ] bUnit: a Final review with a remitted appeal renders both decisions, "Replaced on appeal by the decision above." on the first, and the appeal with its outcome.
-- [ ] bUnit (beside MyReviewsAttendanceTests): a decision with Conditions shows "Conditions: …" in the trainee's detail.
-- [ ] Browser, replaying Steps 4.43 and 4.48 as Dr Mahlangu: 4.43's row reads Under appeal at once; 4.48 shows her appeal as Remitted and the replaced Inadequate Progress decision. New baseline screenshots replace my-reviews--appealed.png and my-reviews--remitted.png.
+- [x] bUnit (new MyReviewsAppealTests): after LodgeAppealCommand answers with UnderAppeal, the row's State cell reads "Under appeal" without a reload.
+  - Evidence (2026-12-01): `MyReviewPageTests` (23 pass) :222 `Lodged_ThePageReadsTheReviewAgain_...` (reads twice, #my-review-state 'Under appeal' at :241, 'Appeal lodged.' takes the focus); `MyReviewsListTests` (9) :110 'Under appeal' badge. The row detail was replaced by the page (flow 09, T366).
+- [x] bUnit: a Final review with a remitted appeal renders both decisions, "Replaced on appeal by the decision above." on the first, and the appeal with its outcome.
+  - Evidence (2026-12-01): `MyReviewPageTests.ClosedAfterARemit_BothDecisionsNewestFirst_TheFirstMarkedReplaced_HerEntryRemitted_NoForm` :320-340 ('Replaced on appeal by the decision above.', 'Your appeal Remitted'); `AppealEntryTests` (9) :55-56.
+- [x] bUnit (beside MyReviewsAttendanceTests): a decision with Conditions shows "Conditions: …" in the trainee's detail.
+  - Evidence (2026-12-01): `MyReviewPageTests` :328 ('Conditions: Two observed Mini-CEX and one DOPS before the next review.'); `Review/DecisionHistory.razor`.
+- [x] Browser, replaying Steps 4.43 and 4.48 as Dr Mahlangu: 4.43's row reads Under appeal at once; 4.48 shows her appeal as Remitted and the replaced Inadequate Progress decision. New baseline screenshots replace my-reviews--appealed.png and my-reviews--remitted.png.
+  - Evidence (2026-12-01): Runbook act-4-annual-review.md Step 4.43 (:1345) and Step 4.48 (:1508); T405 replay 2026-12-01, Gap: none. New baseline screenshots not checked.
 - [ ] The default is recorded in EPA-PROGRAMME § 3 and DESIGN.md.
 
 ## Related

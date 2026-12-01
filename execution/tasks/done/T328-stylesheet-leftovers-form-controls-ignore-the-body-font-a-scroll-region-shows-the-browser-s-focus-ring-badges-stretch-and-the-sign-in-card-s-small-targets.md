@@ -1,11 +1,12 @@
 ---
 id: T328
 title: Stylesheet leftovers: form controls ignore the body font, a scroll region shows the browser's focus ring, badges stretch, and the sign-in card's small targets
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-26
+completed: 2026-12-01
 ---
 
 # T328 — Stylesheet leftovers: form controls ignore the body font, a scroll region shows the browser's focus ring, badges stretch, and the sign-in card's small targets
@@ -47,9 +48,12 @@ created: 2026-09-26
 
 ## Verification
 
-- [ ] Design tests (`DesignSystemSmokeTests` or `NarrowLayoutTests`) assert that app.css has the font-inherit rule, the region `:focus-visible` rule, the `.list-row` rule, and a `min-height` of at least 1.75rem on `.password-toggle-btn` and the top-row link. A grep test finds no inline `display:flex` style in `Components/Pages/Dashboards`.
-- [ ] bUnit: the `.password-wrapper` on Login, Register and LinkExternalLogin contains no `<label>`. `PasswordToggleButton` renders `aria-pressed` and `aria-controls`. `RequestsList` and `AuditList` render Apply filters after their last filter.
-- [ ] Browser at 390px, runbook steps A.7.2, A.7.3, A.7.5, A.7.9 and A.7.12:
+- [x] Design tests (`DesignSystemSmokeTests` or `NarrowLayoutTests`) assert that app.css has the font-inherit rule, the region `:focus-visible` rule, the `.list-row` rule, and a `min-height` of at least 1.75rem on `.password-toggle-btn` and the top-row link. A grep test finds no inline `display:flex` style in `Components/Pages/Dashboards`.
+  - Evidence (2026-12-01): `StylesheetRuleTests` (124 pass) :102 (`font: inherit` for textarea/select/button), :113 (single universal `:focus-visible` ring, a region included), :156 (badge pill), :177 (header-action height), :192 (toggle min-height 2.375rem); `AuthCardStyleTests` (19) :92-108; `WaitingCardsTests` (3) :85-94 (no `display:flex` in Dashboards, rows are `.list-row`). The 1.75rem floor was superseded by 2.375rem (38 px).
+- [x] bUnit: the `.password-wrapper` on Login, Register and LinkExternalLogin contains no `<label>`. `PasswordToggleButton` renders `aria-pressed` and `aria-controls`. `RequestsList` and `AuditList` render Apply filters after their last filter.
+  - Evidence (2026-12-01): `PasswordFieldTests` (7 pass) :24, :40, :46 (label outside the toggle, `aria-pressed`); `AuthCardStyleTests` :107-109 (the `.password-wrapper` rule is gone); Apply filters after the filters: `AuditListPageTests` (19) :56, `DataRightsQueuePageTests` (14) :55.
+- [x] Browser at 390px, runbook steps A.7.2, A.7.3, A.7.5, A.7.9 and A.7.12:
+  - Evidence (2026-12-01): Runbook Steps A.7.2 (appendix-cross-cutting.md:1671), A.7.3 (:1707), A.7.5 (:1758), A.7.9 (:1887), A.7.12 (:1988); T403/T405 replays, Gap: none.
 - the replay's target check finds every button and link at least 24px tall;
 - textareas and selects render in Segoe UI;
 - Decisions Due's region shows the `--focus-ring` outline;
@@ -86,3 +90,5 @@ T086 (its finding 2 named the account link), T193 (password fields), T226, T266,
 - **T339 replay, 2026-09-28 (A.7.3, A.7.6).** The rating links in the entrustment-against-Annexure-A table
   (`EntrustmentStandingPanel.razor`, from T166) are 21 px tall and 8–17 px wide, under T086's 24 px rule, on My progress
   and on committee review 7. Not from flow 02; this task's target-size check is its home.
+- **2026-12-01.** Closed in the queue drain: the triage found it done by later work, and a Sonnet check confirmed each
+  verification item (evidence under each item; all six suites green that day).

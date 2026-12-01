@@ -1,11 +1,12 @@
 ---
 id: T314
 title: The staff portfolio export is reached only by typing a trainee's user id, and never says whose portfolio it exports
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-26
+completed: 2026-12-01
 ---
 
 # T314 — The staff portfolio export is reached only by typing a trainee's user id, and never says whose portfolio it exports
@@ -36,10 +37,15 @@ In Steps 5.10 and 5.12, Prof Mbatha and then Mr Smit typed /portfolio/export/59b
 
 ## Verification
 
-- [ ] bUnit: the staff route shows the trainee's name in the header. An out-of-scope id and an unknown id show the same refusal and no form. The own route says 'your portfolio'.
-- [ ] Authorization test: the export link on the review page and on the profile page is offered only to roles whose export the handler admits.
-- [ ] Browser, replay Steps 5.10 and 5.12. Prof Mbatha reaches the export from Dr Molefe's profile page and Mr Smit from her review, and each page names her. The file is byte-identical to Step 5.9's.
+- [x] bUnit: the staff route shows the trainee's name in the header. An out-of-scope id and an unknown id show the same refusal and no form. The own route says 'your portfolio'.
+  - Evidence (2026-12-01): `ExportPortfolioPageTests` (19 pass) :257 (staff export names the registrar in title, subtitle, hints, result), :334 (refused is PortfolioUnavailable, no trail), :206 (no subject: one body, no form), :52 (own route); `ExportSubjectQueryTests` (Application, 17) :76-81 (another institution's registrar and an unknown id both read null).
+- [x] Authorization test: the export link on the review page and on the profile page is offered only to roles whose export the handler admits.
+  - Evidence (2026-12-01): `PortfolioSharedTests` (14) :74 (the action is offered only where the export would not be refused) and :89 (draws nothing where refused); `ExportSubjectQueryTests` :49-60 (StaffWhoMayExport), :154-205 (`MayExport`).
+- [x] Browser, replay Steps 5.10 and 5.12. Prof Mbatha reaches the export from Dr Molefe's profile page and Mr Smit from her review, and each page names her. The file is byte-identical to Step 5.9's.
+  - Evidence (2026-12-01): Runbook act-5-graduation.md Step 5.10 (:383) and Step 5.12 (:520); T405 replay 2026-12-01, Gap: none.
 
 ## Related
 
 T023, T101 (export scope), T142 (names, not ids), T154 (the trainee hands the PDF to the reviewer), T182 (a picker, not an id). Runbook Steps 5.2, 5.9, 5.10 and 5.12. Finding F-5.10a. The suspect about ExportPortfolio's default dates (Step 5.9, DateTime.Today rather than the South African calendar) is on the same page.
+- **2026-12-01.** Closed in the queue drain: the triage found it done by later work, and a Sonnet check confirmed each
+  verification item (evidence under each item; all six suites green that day).

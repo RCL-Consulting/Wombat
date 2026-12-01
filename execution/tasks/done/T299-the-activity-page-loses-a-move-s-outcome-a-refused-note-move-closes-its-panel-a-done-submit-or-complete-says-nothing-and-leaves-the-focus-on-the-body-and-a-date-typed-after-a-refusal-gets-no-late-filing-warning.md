@@ -1,11 +1,12 @@
 ---
 id: T299
 title: The activity page loses a move's outcome: a refused note move closes its panel, a done Submit or Complete says nothing and leaves the focus on the body, and a date typed after a refusal gets no late-filing warning
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-26
+completed: 2026-12-01
 ---
 
 # T299 — The activity page loses a move's outcome: a refused note move closes its panel, a done Submit or Complete says nothing and leaves the focus on the body, and a date typed after a refusal gets no late-filing warning
@@ -42,12 +43,18 @@ created: 2026-09-26
 
 ## Verification
 
-- [ ] bUnit (ActivityWorkflowActions): a refused Decline leaves the panel open with the typed note, and a done Decline closes it.
-- [ ] bUnit (ActivityView): a Decline refused for its note marks the textarea and names the alert.
-- [ ] bUnit (ActivityView): while a move runs, the pressed button carries aria-disabled and is not disabled. After a done Submit, an ActionResult alert names the new state and takes the focus (VerifyFocusAsyncInvoke, as ActionFocusTests do).
-- [ ] bUnit: ActivityView renders an h1 before its activity has loaded.
-- [ ] bUnit (ActivityForm): with observed_on refused while empty, typing a date 20 days before the filing day shows the late-filing warning and drops the mark. With the refused value unchanged, neither changes, so T263's case still holds.
-- [ ] Browser, keyboard only: Step 3.11 (an empty Apply keeps the panel open; the note is typed there and Apply declines). Step A.7.1 (the focus is never on BODY, after the empty Submit or after Submit, and typing D−20 on draft 28 announces the warning). Step A.7.2 (Complete's result takes the focus).
+- [x] bUnit (ActivityWorkflowActions): a refused Decline leaves the panel open with the typed note, and a done Decline closes it.
+  - Evidence (2026-12-01): `ActivityWorkflowActionsTests` (28 pass) :108 refused note keeps the panel open with the typed note; :94 and :224 the panel closes (Keep the request; actions change).
+- [x] bUnit (ActivityView): a Decline refused for its note marks the textarea and names the alert.
+  - Evidence (2026-12-01): `ActivityWorkflowActionsTests` :108-125 (aria-invalid on #note-in, `#note-summary` names the refusal, link to `#note-in`), the panel's `NoteRefusal` fed from `ActivityView`.
+- [x] bUnit (ActivityView): while a move runs, the pressed button carries aria-disabled and is not disabled. After a done Submit, an ActionResult alert names the new state and takes the focus (VerifyFocusAsyncInvoke, as ActionFocusTests do).
+  - Evidence (2026-12-01): `ActivityWorkflowActionsTests` :128 (pressed button keeps the focus, only the others are disabled); `ActivityViewAssessorSurfaceTests` (13) :168-183 ('It is now Completed.' in the ActionResult); `ActionFocusTests` (139) row 'ActivityView Submit' (:1436) puts the focus on the result.
+- [x] bUnit: ActivityView renders an h1 before its activity has loaded.
+  - Evidence (2026-12-01): `ActivityPageTests` (54) `OneHeader_HeadsTheLoadAndTheLoadedPage_...` (:626-640: one PageHeader, h1 'Loading the activity' before the load) and :508/:525 (h1 on a failed load).
+- [x] bUnit (ActivityForm): with observed_on refused while empty, typing a date 20 days before the filing day shows the late-filing warning and drops the mark. With the refused value unchanged, neither changes, so T263's case still holds.
+  - Evidence (2026-12-01): `RefusedFieldMarkingTests` (20) :476-520 (`ActivityForm_ARefusedEncounterDate_IsNeverAlsoCalledFileable`, D-20 shows '20 days ago'); `LateFilingWarningTests` (32) :211-231 (a refused date is not hinted until changed, then it is).
+- [x] Browser, keyboard only: Step 3.11 (an empty Apply keeps the panel open; the note is typed there and Apply declines). Step A.7.1 (the focus is never on BODY, after the empty Submit or after Submit, and typing D−20 on draft 28 announces the warning). Step A.7.2 (Complete's result takes the focus).
+  - Evidence (2026-12-01): Runbook Step 3.11 (act-3-operations.md:339, Gap: none), Step A.7.1 (appendix-cross-cutting.md:1621, Gap: none; focus on #refusal-summary / the result, never BODY), Step A.7.2 (:1671, Gap: none); T403 replay 2026-11-29.
 
 ## Related
 
@@ -57,3 +64,5 @@ T234 (the focus rule), T263 (refused fields marked; the lateness suppression), T
 
 - **T295 replay, 2026-09-26 (sweep).** T295 states sweep, 2026-09-26 (observed). The missing h1 also shows in the page's loading and load-error states. The skeleton and the danger alert sit flush under the top bar with no header, subtitle or way back (design/baseline/states/activity-view--loading.png, activity-view--load-error.png), and the 'Activity unavailable' empty state (ActivityView.razor:68) has none either. The cause is the one this task gives (ActivityView.razor:14-18). The planned fix, PageHeader outside the loaded branch with a neutral title until the activity arrives, covers all three states. Add the loading and load-error screenshots to the browser check. This does not widen the task.
 - **T307 re-check, 2026-09-26 (F-4.46a).** A refused Resolve appeal (the quorum rule) shows its danger alert only at the head of the review page, about 6,400 px above the Appeals card, the page's last; the focus stays on Resolve appeal, so a sighted chair sees nothing happen. The same class as this task's refused move: the outcome must appear where the action was (`act-4/4.46-1`).
+- **2026-12-01.** Closed in the queue drain: the triage found it done by later work, and a Sonnet check confirmed each
+  verification item (evidence under each item; all six suites green that day).

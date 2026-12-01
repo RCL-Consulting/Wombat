@@ -1,11 +1,12 @@
 ---
 id: T264
 title: Destructive admin actions: red in-row buttons with no confirmation, identical row-action names, and pagers that drop the focus
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-25
+completed: 2026-12-01
 ---
 
 # T264 — Destructive admin actions: red in-row buttons with no confirmation, identical row-action names, and pagers that drop the focus
@@ -42,7 +43,8 @@ and keep the focus on the pressed control or move it to the list heading. bUnit 
 
 ## Verification
 
-- [ ] Each listed action asks first and names its target, and each pager keeps the focus. bUnit.
+- [x] Each listed action asks first and names its target, and each pager keeps the focus. bUnit.
+  - Evidence (2026-12-01): ConfirmDialog on every listed page: `CollegeEdit.razor:56`, `InstitutionEdit.razor:176`, `SpecialityEdit.razor:111`, `SubSpecialityEdit.razor:121`, `UserDetail.razor:81-101`, `InvitationsList.razor:79`, `GroupMappings.razor:76`, `EntrustmentScalesList.razor:128`, `RequestDetail.razor:86`, `EntrustmentDecisions/Index.razor:167`; no `btn-danger` under Pages. Tests: `CollegePageTests` (14) DeactivateAsksFirst_NamingTheCollege :206; `SpecialityPageTests` (18) :75; `SubSpecialityPageTests` (13) :60; `GroupMappingsPageTests` (17) :227-254; `EntrustmentScalesListPageTests` (13) :167; `UserDetailLockCardTests` (12) :66; `InvitationsListDeliveryTests` (22) :292 (no link after a revoke); `InviteAPersonTests` (35) :258 (no link under a refused issue); `DataRightsRequestPageTests` (52) :308; `RowActionMarkupTests` (24) row-action names. Pagers: `PagerControlsTests` (6, aria-disabled keeps focus), `AuditListPageTests` (19) :222, `DataRightsQueuePageTests` (14) :177. Discard changes: `ActivityViewAssessorSurfaceTests` (13) :210 aria-disabled.
 
 ## Related
 
@@ -70,3 +72,5 @@ This widens the task by the refused-issue half. It is the one item here that can
 - **T295 replay, 2026-09-26 (sweep).** **T295 states sweep, 2026-09-26 (states/college-edit--deactivated.png, speciality-edit--deactivated.png, sub-speciality-edit--deactivated.png, institution-edit--deactivated.png).** Confirmed on all four pages, and widened by one: after the deactivation, the red Deactivate is still offered on the now-inactive record, beside Cancel and Save. CollegeEdit.razor:67-70, InstitutionEdit.razor:67-70, SpecialityEdit.razor:66-69 and SubSpecialityEdit.razor:74-77 render it whenever `!IsNew`, whatever the stored state. Follow EpaEdit (T196): offer Deactivate only on a record stored as active (EpaEdit.razor:92-96), behind a ConfirmDialog that names it (:106-112), and remove it once the deactivation is done (states/epa-edit--local-deactivated.png shows the model). Scale Delete with no dialog was seen again (entrustment-scales-list--deleted.png); it is already listed. bUnit: after a confirmed deactivation, each of the four pages renders no Deactivate. Once the dialog exists, states.md rows 490, 503, 516 and 593 need a 'confirm' step.
 - **T302 landed the institution page's part, 2026-09-26 (`41be531`).** Deactivate there is `btn-outline`, offered only on an institution stored as active, behind a ConfirmDialog that names it, removed once done, with the result taking the focus. Still owed: the same on CollegeEdit, SpecialityEdit and SubSpecialityEdit (the T295 sweep saw all three deactivate on one press and keep offering Deactivate on the inactive record).
 - **2026-10-13, T364 (flow 08, `622c5ad1`) fixed the focus after a page change lands on the list heading ("Decisions, page n of 4"); 6.8's unconfirmed delete and the other pages are still open.** Confirmed in the T364 replay (`wombat_scenario_t364`).
+- **2026-12-01.** Closed in the queue drain: the triage found it done by later work, and a Sonnet check confirmed each
+  verification item (evidence under each item; all six suites green that day).

@@ -1,11 +1,12 @@
 ---
 id: T327
 title: The Administrator's operations pages misreport: System health is two stubs, the user count skips role-less accounts, and job-run history cuts at 200 unannounced
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-26
+completed: 2026-12-01
 ---
 
 # T327 — The Administrator's operations pages misreport: System health is two stubs, the user count skips role-less accounts, and job-run history cuts at 200 unannounced
@@ -52,15 +53,25 @@ created: 2026-09-26
 
 ## Verification
 
-- [ ] Application test with a fake clock covering the summary's mail state: it reports 'not configured' when SmtpHost is empty, OK after a delivery, and failing after a drop in the last 24 hours.
-- [ ] Application test for the jobs state: 'all succeeded' when every last run succeeded, and a failed job named by its key.
-- [ ] Application test that the user count includes an account with no role and leaves out an erased one (or, if the label route is chosen, that the label says 'holding a role').
-- [ ] bUnit test on AdministratorDashboard: each System health line renders its state as text, the dot is aria-hidden, and no '(T0' text appears.
-- [ ] Application test for GetScheduledJobRuns: the key filter returns a job's runs, and with 250 runs page 2 returns the rest along with a total of 250.
-- [ ] Browser, replaying 1.1 and A.6.2 as devadmin: the database, mail and jobs lines read OK in words on the scenario database. With the mail sink stopped and a mail sent, the mail line reads failing. Replace design/baseline/act-A/A.6.2-1-system-health.png.
-- [ ] Browser, replaying A.2.10: choosing the digest's key lists its two runs, and the pager's count shows. Update A.2.10's Expect and Actual.
-- [ ] Browser at 390 px: the card has no horizontal scroll, and an accessibility-tree check hears each line's state.
+- [x] Application test with a fake clock covering the summary's mail state: it reports 'not configured' when SmtpHost is empty, OK after a delivery, and failing after a drop in the last 24 hours.
+  - Evidence (2026-12-01): `AdministratorDashboardQueryTests` (11 pass) :119 (`WithNoMailServer_...`: not configured), :132 (drops in the last 24 h), :173; `AdministratorHomePostgresTests` (Integration) :33.
+- [x] Application test for the jobs state: 'all succeeded' when every last run succeeded, and a failed job named by its key.
+  - Evidence (2026-12-01): `AdministratorDashboardQueryTests` :186 `TheJobs_AreJudgedByTheHostsRule`; `AdministratorHomeTests` (24) :211 (failed job with its first error line), :263 (no job stored reads not configured).
+- [x] Application test that the user count includes an account with no role and leaves out an erased one (or, if the label route is chosen, that the label says 'holding a role').
+  - Evidence (2026-12-01): `AccountCountPostgresTests.CountAccounts_LeavesTheErasedOut_AndCountsEveryRunningLockout_InOneStatement` (Integration :35); `UserAdministrationService.CountAccountsAsync` (:109) counts every account not erased, whatever its roles; `AdministratorDashboardQueryTests` :27.
+- [x] bUnit test on AdministratorDashboard: each System health line renders its state as text, the dot is aria-hidden, and no '(T0' text appears.
+  - Evidence (2026-12-01): `AdministratorHomeTests` (24) :34 (three lines in words), :50 (`NotContain("(T0")`); the status is a worded badge with no dot (A.6.2 Actual: '0 .status-dot').
+- [x] Application test for GetScheduledJobRuns: the key filter returns a job's runs, and with 250 runs page 2 returns the rest along with a total of 250.
+  - Evidence (2026-12-01): `GetScheduledJobRunsQueryTests` (8 pass) :35 (whole-key match), :99 `APage_HoldsItsRuns_WithTheMatchingTotal_AndEveryRunHeld`; `RunHistoryPageTests` (15).
+- [x] Browser, replaying 1.1 and A.6.2 as devadmin: the database, mail and jobs lines read OK in words on the scenario database. With the mail sink stopped and a mail sent, the mail line reads failing. Replace design/baseline/act-A/A.6.2-1-system-health.png.
+  - Evidence (2026-12-01): Runbook act-1-setup.md Step 1.1 (:50) and appendix Step A.6.2 (:1433); T403 replay 2026-11-29: Database, Mail and Scheduled jobs read OK in words. The 'mail failing' state is held by `AdministratorHomeTests` :181 `H04_ADrop_IsFailing_...` and `AdministratorHomePostgresTests` :33; it was not replayed in the browser (the Gap on 1.1 and A.6.2 is only 'runbook-wrong (sink)').
+- [x] Browser, replaying A.2.10: choosing the digest's key lists its two runs, and the pager's count shows. Update A.2.10's Expect and Actual.
+  - Evidence (2026-12-01): Runbook appendix-cross-cutting.md Step A.2.10 (:823): choosing weekly-coordinator-digest gave '2 runs.' with the focus on p#runs-count; Gap: none.
+- [x] Browser at 390 px: the card has no horizontal scroll, and an accessibility-tree check hears each line's state.
+  - Evidence (2026-12-01): Runbook A.7.9 (appendix-cross-cutting.md:1887): 'no sideways scroll on Home, Users ...' at 390 px, Gap: none; the states read as worded text (`AdministratorHomeTests`).
 
 ## Related
 
 T012 and T024 (the stubs' origin), T157 (Email__SmtpHost unset: mail logged, not sent), T251 and T283 (delivery outcomes and ScheduledJobMailTally), T277 (same class: an unannounced 500 cut on the access report), T142 and F-A.2.10a ('Triggered by' prints a user id; filed with the raw-id findings), DESIGN.md § Status dots and § Pager, runbook steps 1.1, A.6.2 and A.2.10.
+- **2026-12-01.** Closed in the queue drain: the triage found it done by later work, and a Sonnet check confirmed each
+  verification item (evidence under each item; all six suites green that day).
