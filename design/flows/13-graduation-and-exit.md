@@ -800,7 +800,8 @@ Expect: Page 1 is the title page (R3-P01, the running form), with no running hea
   - "3 · Progress per EPA", its lead the running paragraph, "Targets as on the trainee's progress page on <`D`>
     (training year 4). Each period's count is every encounter credited in that whole semester or academic year, newest
     period first, back to the one containing <`J−3y`>, …"; each EPA with its target and its periods, newest first, a
-    current period not yet met reading "… so far; ‹n› more by `<Y>`-11-30" (ISO, M4); the levels' key at the end.
+    current period not yet met reading "… so far; ‹n› more by `<Y>`-11-30" (ISO, M4), or on a `D` in December D40's
+    "… so far; ‹n› more, and encounters in December still count towards ‹period›"; the levels' key at the end.
   - "4 · Activities", "Every activity with an encounter from `J−3y` to `D`, by instrument, each in its state on `D`."
     (A2): each instrument "‹name› · ‹n›", each card "#n · Completed · encounter ‹date›" with its form's sections and
     people by name; the two MSF records one line each, "#22 · Recorded · encounter `D` · evidence for PAED-010 · the

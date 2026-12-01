@@ -795,7 +795,7 @@ Expect: Submit to Thandi Zulu reads "Submitted. It is now Requested. It is in Th
   zulu@kgk.wombat.local is emailed "Nomsa Mahlangu asks you: Mini-CEX (Paediatrics) · PAED-004" (R3-A01's shape),
   linking it (T320, D58). The Mini-CEX ends Requested.
 
-Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:882)
+Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:929)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics) on PAED-002 with:

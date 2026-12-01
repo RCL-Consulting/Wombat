@@ -964,7 +964,7 @@ Expect:
   - **The list:** the row reads Released, Invitations 9, Responses 8, with "View campaign" and "View report" and no
     Withdraw.
 
-Step 4.27 — Dr Zulu ratifies, and the STARs are issued (act-4-annual-review.md:751)
+Step 4.27 — Dr Zulu ratifies, and the STARs are issued (act-4-annual-review.md:742)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Choose Ratify… in the sitting bar, read the dialog, and confirm.
@@ -1019,7 +1019,7 @@ Expect:
     paediatric presentations", Level 3b, and Open My authorisations (`/portfolio/authorisations`), without the reason
     (T367). The blank press mails nobody.
 
-Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1339)
+Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1345)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /committee/my-reviews
 Do: View her ratified review and read it. Press Lodge appeal with the reason blank. Then give the reason "The single
@@ -1051,7 +1051,7 @@ Expect:
     `/committee/reviews/4`. It carries no word of the reason (T403, Q17; T101). Nobody else is emailed; the blank
     press mails nobody.
 
-Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1463)
+Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1466)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Keep Remitted, Satisfactory with Observations, and the rationale "The stalled Mini-CEX was the assessor's delay;
@@ -1076,7 +1076,7 @@ Expect:
     your review’s page.", with Read your review, linking `/committee/my-reviews/4`. It holds neither the rationale nor
     the conditions (T101, D58).
 
-Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1506)
+Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1508)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: Open My committee reviews and view the review.
@@ -1094,7 +1094,7 @@ Expect: The row reads State Closed and Decision Satisfactory with Observations, 
   this sitting" with "Not enough observed evidence yet this year.": the replacement carries the first decision's
   sentence (T361, E5).
 
-Step 5.17 — Prof Mbatha marks Dr Molefe's programme complete on `D` (act-5-graduation.md:653)
+Step 5.17 — Prof Mbatha marks Dr Molefe's programme complete on `D` (act-5-graduation.md:702)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees/edit → /admin/trainees → /admin/users → /admin/users/{UserId}
 Do: Set the last day to `D`, press Mark complete… and, in its dialog, Mark complete. Then open Trainees from the menu,
@@ -1125,7 +1125,7 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
     or withdrawn registrar keeps an account and its records."
   - No credit is taken back, because nothing of hers is observed after `D` (T281; Step 5.27 shows a take-back).
 
-Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:712)
+Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:758)
 Role: System — the graduation email sent by Mark complete
 Route: n/a
 Do: Read the SMTP sink for the mail sent in Step 5.17.
@@ -1139,7 +1139,7 @@ Expect: There is one email to `molefe@kgk.wombat.local` with the subject "Congra
   line under it). It does not say that the committee has ratified the final entrustment decisions, which Mark complete
   never checks (Q12, Q13).
 
-Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:882)
+Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:929)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics) on PAED-002 with:
@@ -1153,7 +1153,7 @@ Expect: The EPA list offers PAED-002, because its tool list includes the Mini-CE
   Mini-CEX (Paediatrics) · PAED-002" (R3-A01's shape), linking the activity (`/activities/24` in the T400 replay's
   numbering; T320, D58).
 
-Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:963)
+Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1012)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/edit → /admin/trainees
 Do: Open Dr du Plessis's profile from Current trainees (Edit Pieter du Plessis's profile) and set the last day in the

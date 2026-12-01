@@ -599,7 +599,7 @@ built, re-pasted by `design/tools/sync_verbatim_steps.py`, and Step 5.14a is new
 replay's until step 6.
 
 ```text
-Step 4.35 — Prof Mbatha reads the issued STARs (act-4-annual-review.md:1036)
+Step 4.35 — Prof Mbatha reads the issued STARs (act-4-annual-review.md:1023)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: / → /admin/entrustment-decisions
 Do: Open Entrustment decisions from the menu, under Reviews. Download Dr Molefe's PAED-010 certificate, and keep the
@@ -641,7 +641,7 @@ Expect:
   - **The filter** applies on Show (T366, F9) and leaves Molefe's three rows: the caption "… · 3 shown", a status line
     "3 shown" for a screen reader (S11), and Clear filters beside Show.
 
-Step 4.37 — Dr Sithole reads the list and what must be decided again (act-4-annual-review.md:1145)
+Step 4.37 — Dr Sithole reads the list and what must be decided again (act-4-annual-review.md:1142)
 Role: SubSpecialityAdmin — Dr Kabelo Sithole
 Route: /admin/entrustment-decisions → /committee/decisions-due
 Do: Open Entrustment decisions from the menu. Set Status to Revoked and press Show, then to Active and press Show.
@@ -685,7 +685,7 @@ Expect: Home's My authorisations card reads "2 at or above · 1 below · 12 with
   ratification; and its two evidence lines, Mini-CEX (Paediatrics) #12 and Case-Based Discussion (Paediatrics) #13,
   each "… · last changed `D` hh:mm SAST", the time of that activity's last move on the South African clock (T26).
 
-Step 4.42 — Dr Dlamini reads what stands after the revocation (act-4-annual-review.md:1315)
+Step 4.42 — Dr Dlamini reads what stands after the revocation (act-4-annual-review.md:1322)
 Role: Trainee — Dr Anele Dlamini
 Route: / → /portfolio/authorisations → /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: From her Home's My authorisations card, Open My authorisations. Then open My committee reviews and view her review.
@@ -696,7 +696,7 @@ Expect: In force holds one card, PAED-001 at `4`, "No expiry". No longer in forc
   Thandi Zulu (chair), David Naidoo, Sarah Botha". The agenda still reads Decided with "STAR #4." on PAED-001 and "STAR
   #5." on PAED-002, because it records what the sitting did.
 
-Step 5.8 — Dr Molefe reads her final review and keeps a STAR certificate (act-5-graduation.md:317)
+Step 5.8 — Dr Molefe reads her final review and keeps a STAR certificate (act-5-graduation.md:316)
 Role: Trainee — Dr Lerato Molefe
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → / → /portfolio/authorisations
 Do: Open My committee reviews and view the pre-graduation review. Then open My authorisations from her Home's card (its
@@ -712,7 +712,7 @@ Expect: The pre-graduation review is listed above the Act 4 annual review (T366,
   `D` and "No expiry", and no "No longer in force" section: a superseded STAR is not listed. The certificate downloads
   as `star-certificate-PAED-001-<id>-<8 hex digits>.pdf`.
 
-Step 5.9 — Dr Molefe exports her portfolio (act-5-graduation.md:349)
+Step 5.9 — Dr Molefe exports her portfolio (act-5-graduation.md:350)
 Role: Trainee — Dr Lerato Molefe
 Route: /portfolio/export
 Do: Open Export portfolio from the menu. Check that the dates read her programme start, `J−3y`, and `D`, and export
@@ -730,7 +730,7 @@ Expect: Export portfolio is lit in her menu and the page draws no trail (F4). It
   the programme, which started on <`J−3y`>." (M1, the days written long), and "Record as on `D`" first in its facts
   (A1). Record it: Steps 5.10 and 5.12 must produce the same one.
 
-Step 5.10 — Prof Mbatha exports Dr Molefe's portfolio from her programme (act-5-graduation.md:380)
+Step 5.10 — Prof Mbatha exports Dr Molefe's portfolio from her programme (act-5-graduation.md:383)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/edit → /portfolio/export/{TraineeUserId}
 Do: Open Trainees and Dr Molefe's profile from Current trainees (its Edit, named "Edit Lerato Molefe's profile"). Press
@@ -747,7 +747,7 @@ Expect: The profile, "Lerato Molefe's programme", offers "Export Lerato Molefe's
   automatically. Anyone holding the file can check it on Verify portfolio export.", focused. The file has the same name
   as Dr Molefe's and is identical to it byte for byte. Compare the two with `fc /b`, or by their SHA-256.
 
-Step 5.11 — Prof Mbatha reads the portfolio (act-5-graduation.md:410)
+Step 5.11 — Prof Mbatha reads the portfolio (act-5-graduation.md:413)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: n/a
 Do: Open the PDF from Step 5.10 and read it through.
@@ -788,7 +788,8 @@ Expect: Page 1 is the title page (R3-P01, the running form), with no running hea
   - "3 · Progress per EPA", its lead the running paragraph, "Targets as on the trainee's progress page on <`D`>
     (training year 4). Each period's count is every encounter credited in that whole semester or academic year, newest
     period first, back to the one containing <`J−3y`>, …"; each EPA with its target and its periods, newest first, a
-    current period not yet met reading "… so far; ‹n› more by `<Y>`-11-30" (ISO, M4); the levels' key at the end.
+    current period not yet met reading "… so far; ‹n› more by `<Y>`-11-30" (ISO, M4), or on a `D` in December D40's
+    "… so far; ‹n› more, and encounters in December still count towards ‹period›"; the levels' key at the end.
   - "4 · Activities", "Every activity with an encounter from `J−3y` to `D`, by instrument, each in its state on `D`."
     (A2): each instrument "‹name› · ‹n›", each card "#n · Completed · encounter ‹date›" with its form's sections and
     people by name; the two MSF records one line each, "#22 · Recorded · encounter `D` · evidence for PAED-010 · the
@@ -806,7 +807,7 @@ Expect: Page 1 is the title page (R3-P01, the running form), with no running hea
     different file, and checks on its own."
   The replay records the page count and the contents' page numbers (M4): no board gives them.
 
-Step 5.12 — Mr Smit reproduces the export (act-5-graduation.md:484)
+Step 5.12 — Mr Smit reproduces the export (act-5-graduation.md:520)
 Role: Coordinator — Mr Pieter Smit
 Route: /committee/reviews → /committee/reviews/{ReviewId:int} → /portfolio/export/{TraineeUserId}
 Do: Open Committee reviews and Dr Molefe's pre-graduation review ("Lerato Molefe · 2026 S2", Pre-graduation). Press
@@ -818,7 +819,7 @@ Expect: The review page offers "Export Lerato Molefe's portfolio" in its header,
   h1 "Export Lerato Molefe's portfolio", the subtitle and dates as in Step 5.10. The result names the file as there: the
   same name as those from Steps 5.9 and 5.10, identical to both byte for byte.
 
-Step 5.13 — A verifier checks the genuine PDF (act-5-graduation.md:507)
+Step 5.13 — A verifier checks the genuine PDF (act-5-graduation.md:543)
 Role: Anonymous — a credentialing officer at Dr Molefe's new hospital
 Route: /portfolio/verify
 Do: In a private window, without signing in, open the verification page. Compute the SHA-256 of the PDF that Dr Molefe
@@ -843,7 +844,7 @@ Expect: The page works signed out, as a static page, under the signed-out bar: t
   Mr Smit's copy has the same SHA-256 and gets the same answer. So does the hash in upper case, kept in the field as
   typed (T313).
 
-Step 5.14 — The verifier checks a tampered copy (act-5-graduation.md:551)
+Step 5.14 — The verifier checks a tampered copy (act-5-graduation.md:588)
 Role: Anonymous — a credentialing officer at Dr Molefe's new hospital
 Route: /portfolio/verify
 Do: Change one byte in a copy of the PDF, compute the copy's SHA-256 and verify it. Then press Verify with only spaces
@@ -854,7 +855,7 @@ Expect: The tampered copy gets, above the form and focused, "**No matching file 
   answer: "Enter the content hash to check." stands under the field, which is marked invalid, names the refusal first
   and takes the focus (`autofocus`, N4, N15). Neither leads to an error page.
 
-Step 5.14a — The verifier checks a STAR certificate that is no longer in force (act-5-graduation.md:570)
+Step 5.14a — The verifier checks a STAR certificate that is no longer in force (act-5-graduation.md:608)
 Role: Anonymous — the credentialing officer of Step 5.13
 Route: /portfolio/verify
 Do: In a private window, without signing in, compute the SHA-256 of the PAED-010 certificate that Prof Mbatha
@@ -874,7 +875,7 @@ Expect: The answer stands above the form and takes the focus: "**Certificate ver
     say whose they are." (M3 b).
   Never a name, and never a reason. The page's subtitle reads as in Step 5.13.
 
-Step 5.22 — What a graduate can no longer open (act-5-graduation.md:815)
+Step 5.22 — What a graduate can no longer open (act-5-graduation.md:859)
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /portfolio/authorisations → /msf/my-reports → /access-denied → /activities/new → /access-denied
 Do: Open My committee reviews from her menu, and View the pre-graduation review. Then type the addresses of My
@@ -894,7 +895,7 @@ Expect: My committee reviews opens (T403, Q18: its policy is `TraineeOrFormerTra
   page reads the same "You cannot open this page" when its address is typed. Only a registrar whose programme is running
   files (D55); the create refuses anyone else too.
 
-Step 5.23 — Dr Molefe exports her portfolio as a graduate (act-5-graduation.md:849)
+Step 5.23 — Dr Molefe exports her portfolio as a graduate (act-5-graduation.md:892)
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
 Route: / → /portfolio/export → /portfolio/verify
 Do: Open Export portfolio from her menu (or Home's card), check that the dates read `J−3y` and `D`, and export. Then
