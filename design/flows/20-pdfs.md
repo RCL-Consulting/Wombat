@@ -399,6 +399,9 @@ One line per step, in play order. The full steps are in § 8.
 
 28 page images and 8 PDFs in `design/baseline/pdf/` (§ 2).
 
+The table is the baseline before the build. Re-captured after it from the T405 replay (2026-12-01), with two new files
+(`portfolio-molefe-running`, `star-certificate-molefe-paed010-2-active`): `20-pdfs/replay-baseline.md`.
+
 | Capture | What it shows |
 |---|---|
 | `pdf/portfolio-molefe-p1.png` | The repeated header block, the Summary (green "n complete"), the STAR table's start |
