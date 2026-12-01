@@ -1,11 +1,13 @@
 ---
 id: T329
 title: New activity and New MSF campaign crash the circuit when a read fails; EPAs, committee review, panels and the builder misstate a wait or a failure
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-09-26
+started: 2026-12-01
+completed: 2026-12-01
 ---
 
 # T329 — New activity and New MSF campaign crash the circuit when a read fails; EPAs, committee review, panels and the builder misstate a wait or a failure
@@ -54,9 +56,21 @@ Hold every page to one StatePanel contract. The header renders from the first re
 
 ## Verification
 
-- [ ] bUnit, with a sender whose read throws. NewActivity renders a danger alert, and no exception escapes the renderer: test both the type list and the chosen type's read after a selection. /msf/campaigns/new does the same when its template or trainee read throws. EpasList renders the alert, not the skeleton. InvitationsList renders the alert and not 'No active invitations'.
-- [ ] bUnit, with a read that never completes. NewActivity and ReviewDetail render a skeleton. The routing card on PanelsList, for an InstitutionalAdmin, renders its skeleton and never the 'no committee routing' line. ActivityTypeEdit on /admin/activity-types/5 renders neither 'New activity type' nor Save draft. On an unknown id it renders neither of them after the alert either.
-- [ ] Browser, with states.md's lock hold on a scratch database: retake new-activity--loading, epas-list--load-error, review-detail--loading, panels-list--loading, activity-type-edit--loading and activity-type-edit--not-found. New activity, held past 65 s, shows its alert, and the circuit stays alive (no error bar). Update states.md rows 105 and 244.
+- [x] bUnit, a read that throws: NewActivity's type list (`LogAnActivityTests.AFailedLoad_SaysSoInThePagesWords_…`) and
+  its chosen type (`AFailedReadOfTheChosenType_IsThePagesAlert_…`, added 2026-12-01; flow 03 made the choice a
+  `?type=` link, so it is the page's one guarded load, not a picker left usable); /msf/campaigns/new, now `NewCampaign`
+  (`NewCampaignPageTests.AFailedRead_IsAnAlertWithTryAgain_TheCircuitStaysUp_…`); EpasList
+  (`EpasListPageTests.AFailedRead_…`); InvitationsList (`InvitationsListDeliveryTests.AFailedRead_…`), GroupMappings
+  (`AnUnexpectedFailure_IsFixedWords`), each through StatePanel's `LoadError`.
+- [x] bUnit, a read that never completes: NewActivity (`WhileTheListIsRead_TheHeaderAndSkeletonsShow_…`, added
+  2026-12-01), ReviewDetail (`ReviewPageStatesTests.WhileTheReviewIsRead_…WithASkeleton_AndNoAction`), PanelsList
+  (`PanelPagesTests.WhileTheListLoads_…NothingSaysThereIsNoRouting`), ActivityTypeEdit
+  (`ActivityTypeBuilderAccessTests.WhileTheEditorLoads_ThePageIsNotANewType_AndOffersNoSaveDraft`, and
+  `AFailedRead_IsNotANewType_…OffersNoSaveDraft`). LogAnActivityTests 18/18 (2026-12-01).
+- [x] Browser, the lock hold: retaken after the fixes, `states.md` rows 323–324 (new-activity loading and load error,
+  held about 65 s, the alert with Try again, 2026-09-30), 789 (epas-list--load-error, 11-02), 600
+  (review-detail--loading, 10-12), 518 (panels-list--loading, 10-13), 932–933 (activity-type-edit, 11-10). Row 129
+  (the error banner) is rewritten: since T342 no page is known to reach it through a read.
 
 ## As built in T335 (`b347e11c`, 2026-09-27)
 
@@ -73,3 +87,10 @@ T272 (the wording of the alert: raw EF text, and RefusalText's case for database
 ## Notes
 
 - **2026-10-13, T364 (flow 08, `622c5ad1`) fixed the panels' half: Decision panels never says "no committee routing" while it loads.** Confirmed in the T364 replay (`wombat_scenario_t364`).
+
+## Notes
+
+- **2026-12-01.** Started as the next ready P2. The fixes had landed with the flows that redrew each page: T342 (New
+  activity), T358/T361 (panels, the review), T369 (the new campaign), T373 (invitations), T392 (EPAs), T398 (the
+  builder), each with its tests and states rows. Two tests were missing and were added: New activity's skeleton while
+  the list is read, and a failed read of the chosen type.

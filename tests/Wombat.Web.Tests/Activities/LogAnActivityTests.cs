@@ -222,6 +222,47 @@ public sealed class LogAnActivityTests : TestContext
         cut.FindAll(".alert-danger").Should().BeEmpty();
     }
 
+    [Fact]
+    public void WhileTheListIsRead_TheHeaderAndSkeletonsShow_AndNothingIsOffered()
+    {
+        var held = new TaskCompletionSource();
+        _sender.ListHeld = held.Task;
+        NewActivityPage.NavigateTo(this, typeKey: null);
+
+        var cut = RenderComponent<NewActivity>();
+
+        cut.Find("h1").TextContent.Trim().Should().Be("Log an activity", "the header is drawn from the first render");
+        cut.FindAll(".skeleton").Should().HaveCount(3);
+        cut.Find("p[role=status]").TextContent.Should().Be("Loading what you can file.");
+        cut.FindAll(".instrument-link").Should().BeEmpty("nothing is offered before the list has come");
+        cut.FindAll(".alert-danger").Should().BeEmpty("a read still running has not failed");
+
+        held.SetResult();
+        cut.WaitForState(() => cut.FindAll(".instrument-link").Count == 1);
+        cut.FindAll(".skeleton").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void AFailedReadOfTheChosenType_IsThePagesAlert_NeverTheExceptions_AndNoForm()
+    {
+        _sender.EditorFailure = new InvalidOperationException("Npgsql: timeout reading ActivityTypeVersions");
+        NewActivityPage.NavigateTo(this, typeKey: "mini_cex_cpsa");
+
+        var cut = RenderComponent<NewActivity>();
+
+        cut.WaitForState(() => cut.FindAll(".alert-danger").Count == 1);
+        cut.Find("h1").TextContent.Trim().Should().Be("Log an activity");
+        cut.Find(".alert-danger").TextContent.Should().Contain("Could not load what you can file.")
+            .And.NotContain("Npgsql");
+        cut.FindAll(".activity-form").Should().BeEmpty("no form is drawn for a type that was not read");
+
+        _sender.EditorFailure = null;
+        cut.Find(".alert-danger button").Click();
+
+        cut.WaitForState(() => cut.FindAll(".activity-form").Count == 1);
+        cut.FindAll(".alert-danger").Should().BeEmpty();
+    }
+
     // ---- a type's form ------------------------------------------------------------------------------------------------
 
     [Fact]
@@ -543,6 +584,12 @@ public sealed class LogAnActivityTests : TestContext
 
         public Exception? ListFailure { get; set; }
 
+        /// <summary>When set, the type list's read waits on it: a read that has not come back (T329).</summary>
+        public Task? ListHeld { get; set; }
+
+        /// <summary>When set, the chosen type's read throws it (T329).</summary>
+        public Exception? EditorFailure { get; set; }
+
         public Exception? CreateFailure { get; set; }
 
         public DateOnly? ProgrammeStart { get; set; }
@@ -563,9 +610,19 @@ public sealed class LogAnActivityTests : TestContext
                         throw ListFailure;
                     }
 
+                    if (ListHeld is not null)
+                    {
+                        return ListHeld.ContinueWith(_ => (TResponse)(object)Types, TaskScheduler.Default);
+                    }
+
                     return Task.FromResult((TResponse)(object)Types);
 
                 case GetActivityTypeEditorQuery query:
+                    if (EditorFailure is not null)
+                    {
+                        throw EditorFailure;
+                    }
+
                     return Task.FromResult((TResponse)(object)Editors[query.ActivityTypeId!.Value]);
 
                 case GetProgrammeStartForTraineeQuery:
