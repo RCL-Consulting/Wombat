@@ -75,7 +75,7 @@ public sealed partial class MsfEvidenceFanOutTests
 
         // T119: the encounter date is when the window ACTUALLY shut, not when the paperwork was filed
         // and not the date it was scheduled to shut. This is what [T130]'s period resolver buckets on.
-        first.ObservedOn.Should().Be(DateOnly.FromDateTime(campaign.ClosedOn!.Value));
+        first.ObservedOn.Should().Be(ProgrammeCalendar.DateOf(campaign.ClosedOn!.Value));
 
         // T101: stamped from the SUBJECT's profile, so oversight follows the trainee rather than the
         // coordinator who happened to release it.
@@ -142,8 +142,23 @@ public sealed partial class MsfEvidenceFanOutTests
         await ReleaseAsync(db, campaign.Id, entrustmentLevel: null, narrative: null);
 
         var activity = await db.Activities.SingleAsync();
-        activity.ObservedOn.Should().Be(DateOnly.FromDateTime(campaign.ClosedOn!.Value));
+        activity.ObservedOn.Should().Be(ProgrammeCalendar.DateOf(campaign.ClosedOn!.Value));
         activity.ObservedOn.Should().BeBefore(DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1));
+    }
+
+    [Fact]
+    public async Task Release_DatesTheEvidenceOnTheSouthAfricanDay_ItsWindowShut_At2230Utc()
+    {
+        // T325: a campaign that shut at 22:30 UTC shut on the next day in South Africa, and its evidence is dated so.
+        await using var db = CreateDb();
+        var campaign = Seed(db, [EpaOnCurriculum]);
+        var day = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-10);
+        campaign.ClosedOn = day.ToDateTime(new TimeOnly(22, 30), DateTimeKind.Utc);
+        await db.SaveChangesAsync();
+
+        await ReleaseAsync(db, campaign.Id, entrustmentLevel: null, narrative: null);
+
+        (await db.Activities.SingleAsync()).ObservedOn.Should().Be(day.AddDays(1));
     }
 
     // ---- T160: the system-written path gets the future check only, and records no lateness ------------------------
@@ -164,7 +179,7 @@ public sealed partial class MsfEvidenceFanOutTests
 
         var activities = await db.Activities.Include(activity => activity.Transitions).ToListAsync();
         activities.Should().HaveCount(2);
-        activities.Should().OnlyContain(activity => activity.ObservedOn == DateOnly.FromDateTime(campaign.ClosedOn!.Value));
+        activities.Should().OnlyContain(activity => activity.ObservedOn == ProgrammeCalendar.DateOf(campaign.ClosedOn!.Value));
         activities.SelectMany(activity => activity.Transitions)
             .Should().OnlyContain(transition => transition.DaysAfterEncounter == null);
     }

@@ -71,6 +71,17 @@ public sealed class ActivityPageTests : TestContext
     }
 
     [Fact]
+    public void TheAuthorsDraftsForm_IsOneCardDeep()
+    {
+        // T323: the activity page's form sat three cards deep (the host's card, .form-container, each section's).
+        var cut = Render(new PageSender(Draft()));
+
+        var depths = LogAnActivityTests.CardsAroundEachField(cut.Find(".activity-form"));
+        depths.Should().NotBeEmpty("guard: the author's draft shows its form");
+        depths.Should().OnlyContain(depth => depth == 1, "one card between the page and each field");
+    }
+
+    [Fact]
     public void ARequestHeldByItsAssessor_SaysSinceWhenInSouthAfricanTime_AndOffersTheQuietCancel()
     {
         var cut = Render(new PageSender(Requested()));

@@ -114,9 +114,11 @@ public sealed class ActivityListColumnsTests : TestContext
             Row(3, "draft", creditedItemCount: null) with { EpaId = null, EpaCode = null, EpaTitle = null, EpaInForce = null });
 
         // T342: the name carries the code only, so the mark is under the link, in the picker's own words (D48).
-        var marks = cut.FindAll("tbody td .muted").Select(mark => mark.TextContent.Trim()).ToList();
+        // T357: the mark is EpaLabel's span.paused-mark, as on every surface.
+        var marks = cut.FindAll("tbody td .activity-cell-epa").Select(mark => mark.TextContent.Trim()).ToList();
         marks.Should().Equal($"PAED-006 {EpaOptionLabel.NoLongerInUse}");
-        BodyRows(cut).ToList()[1].QuerySelector(".muted").Should().NotBeNull("only the EPA that is not in force is marked");
+        cut.FindAll("tbody td .paused-mark").Select(mark => mark.TextContent.Trim()).Should().Equal(EpaOptionLabel.NoLongerInUse);
+        BodyRows(cut).ToList()[1].QuerySelector(".paused-mark").Should().NotBeNull("only the EPA that is not in force is marked");
     }
 
     /// <summary>

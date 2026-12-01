@@ -283,7 +283,8 @@ main > article {
     min-height: 44px;
   }
 
-  .brand-mark {
+  /* The phone bar's mark only: the signed-out bar keeps its 32px at every width (T338). */
+  .sidebar .brand-mark {
     height: 28px;
     width: 28px;
   }

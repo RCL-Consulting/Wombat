@@ -57,13 +57,20 @@ public static class EpaPageWords
 
     /// <summary>
     /// The line under the h1: the target, the cadence and the exit level, "3 a semester · Decided each semester · Exit
-    /// level 5"; a local item "1 a year · Not in the College's exit rule" (its exit level is no part of the College's rule).
+    /// level 5"; a local item "Kgosi Kgari Teaching Hospital's own EPA · 1 a year · Not in the College's exit rule" (its
+    /// exit level is no part of the College's rule), its mark in words, never a badge (T357).
     /// </summary>
     public static string Subtitle(TraineeCurriculumProgressDto item)
     {
         ArgumentNullException.ThrowIfNull(item);
 
-        var parts = new List<string> { $"{item.Target} a {(item.IsPerSemester ? "semester" : "year")}" };
+        var parts = new List<string>();
+        if (ProgressWords.LocalMark(item) is { } own)
+        {
+            parts.Add(own);
+        }
+
+        parts.Add($"{item.Target} a {(item.IsPerSemester ? "semester" : "year")}");
         if (ProgressWords.Cadence(item) is { } cadence)
         {
             parts.Add(cadence);

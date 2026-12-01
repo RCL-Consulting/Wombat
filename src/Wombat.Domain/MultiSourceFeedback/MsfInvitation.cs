@@ -510,7 +510,8 @@ public sealed class MsfInvitation
     private static Expression<Func<MsfInvitation, bool>> AwaitingAnswerAnd(
         DateTime utcNow, Expression<Func<MsfInvitation, bool>> delivery)
     {
-        var today = DateOnly.FromDateTime(utcNow);
+        // The South African day (T325): a link is good through its last day there, not two hours past it.
+        var today = ProgrammeCalendar.DateOf(utcNow);
         Expression<Func<MsfInvitation, bool>> awaiting = invitation =>
             invitation.Campaign.State == MsfCampaignState.Open &&
             invitation.Campaign.ClosesOn >= today &&

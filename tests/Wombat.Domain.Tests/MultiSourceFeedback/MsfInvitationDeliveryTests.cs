@@ -154,9 +154,22 @@ public sealed class MsfInvitationDeliveryTests
     public void OnTheLastDayToRespond_ALinkNotDelivered_IsStillCounted()
     {
         var invitation = Opened(outcome: Dropped("opening-selector"));
-        var lastDay = ClosesOn.ToDateTime(new TimeOnly(23, 0), DateTimeKind.Utc);
+        // 21:30 UTC is 23:30 on the South African last day (T325: the day is South Africa's, not UTC's).
+        var lastDay = ClosesOn.ToDateTime(new TimeOnly(21, 30), DateTimeKind.Utc);
 
         Assert.True(NotDelivered(invitation, lastDay));
+    }
+
+    [Fact]
+    public void At2230UtcOnTheLastDay_TheSouthAfricanDayHasPassed_SoTheLinkIsNoLongerCounted()
+    {
+        // T325: 22:30 UTC on the last day is 00:30 the next day in South Africa. Read on the UTC date, the link stayed
+        // countable for up to two hours past its South African last day.
+        var invitation = Opened(outcome: Dropped("opening-selector"));
+        var pastLastDay = ClosesOn.ToDateTime(new TimeOnly(22, 30), DateTimeKind.Utc);
+
+        Assert.False(NotDelivered(invitation, pastLastDay));
+        Assert.False(BeingSent(invitation, pastLastDay));
     }
 
     // ─── Replacing a link ────────────────────────────────────────────────────

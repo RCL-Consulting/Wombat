@@ -344,6 +344,19 @@ public sealed class ReviewPageAgendaTests : ReviewPageTestBase
     }
 
     [Fact]
+    public void IssuedOn_OpensOnTheSouthAfricanDate_At2230Utc()
+    {
+        // T325: at 22:30 UTC on 4 October it is already 5 October in South Africa; the UTC date would be a day behind.
+        Clock.Value = new DateTimeOffset(2026, 10, 4, 22, 30, 0, TimeSpan.Zero);
+        var cut = Render(Review());
+
+        cut.Find("#agenda-stage-1").Click();
+
+        cut.Find("#stage-1-issued").GetAttribute("value").Should().Be("2026-10-05");
+        cut.Find("#stage-0-issued").GetAttribute("value").Should().Be("2026-10-05");
+    }
+
+    [Fact]
     public void TheFootForm_OpensIssuedToday_AsEachLinesFormDoes()
     {
         // The replay's 5.4: it opened on 0001-01-01, before and after an EPA was chosen.

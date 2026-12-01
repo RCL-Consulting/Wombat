@@ -93,11 +93,12 @@ public sealed class MsfCampaignsOutsideSnapshotPostgresTests : IAsyncLifetime
                 await db.SaveChangesAsync();
                 reviewId = review.Id;
 
-                // The window's first and last instants, in UTC, are in; the instants either side are out.
-                closedOnLastDay = await AddCampaignAsync(db, template.Id, MsfCampaignState.UnderReview, "2026-03-31T23:59:30Z");
-                await AddCampaignAsync(db, template.Id, MsfCampaignState.UnderReview, "2026-01-01T00:00:00Z");
-                await AddCampaignAsync(db, template.Id, MsfCampaignState.UnderReview, "2026-04-01T00:00:00Z");
-                await AddCampaignAsync(db, template.Id, MsfCampaignState.UnderReview, "2025-12-31T23:59:59Z");
+                // The window's first and last instants on the South African calendar (UTC+2, T325) are in; the instants
+                // either side are out.
+                closedOnLastDay = await AddCampaignAsync(db, template.Id, MsfCampaignState.UnderReview, "2026-03-31T21:59:30Z");
+                await AddCampaignAsync(db, template.Id, MsfCampaignState.UnderReview, "2025-12-31T22:00:00Z");
+                await AddCampaignAsync(db, template.Id, MsfCampaignState.UnderReview, "2026-03-31T22:00:00Z");
+                await AddCampaignAsync(db, template.Id, MsfCampaignState.UnderReview, "2025-12-31T21:59:59Z");
                 releasedBeforeStart = await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2026-02-10T12:00:00Z");
                 await AddCampaignAsync(db, template.Id, MsfCampaignState.Withdrawn, "2026-02-11T12:00:00Z");
                 await AddCampaignAsync(db, template.Id, MsfCampaignState.UnderReview, "2026-02-12T12:00:00Z", "another-trainee");

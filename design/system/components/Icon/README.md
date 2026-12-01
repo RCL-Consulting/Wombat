@@ -20,7 +20,7 @@ It renders `<svg class="icon" width="16" height="16" aria-hidden="true"><use hre
 
 ## Rules (DESIGN.md § Icons; CLAUDE.md)
 
-- Icons are Lucide (MIT), one SVG per icon whose root has `id="i"`: a new one is copied from Lucide, never redrawn. Thirteen older files are redrawings (the Icons group's README names them: `home`, `user`, `inbox`, `search`, `info`, `settings`, `calendar`, `users`, `book`, `file-text`, `pencil`, `trash`, `alert-triangle`).
+- Icons are Lucide (MIT), one SVG per icon whose root has `id="i"`: a new one is copied from Lucide, never redrawn. Since T338 every file is Lucide's own drawing: the thirteen older redrawings (`home`, `user`, `inbox`, `search`, `info`, `settings`, `calendar`, `users`, `book`, `file-text`, `pencil`, `trash`, `alert-triangle`) were replaced with Lucide 1.14.0's paths, `home` being Lucide's `house` and `alert-triangle` its `triangle-alert` under their old file names (`LucideIconTests`).
 - The Bootstrap Icons font is not loaded: `<i class="bi bi-*">` renders nothing. No icon fonts, emoji or pictures as icons.
 - `building` (the older nav icon for institutions) and `building-2` (an institution one signs in through) both ship; use `building-2` for an institution's sign-in.
 - **An icon after its words** is new with flow 03: the instrument link's `chevron-right` stands at the link's far end (the link is a flex row, space-between), saying the link opens a form; and the history's fold marker comes before its summary's words. Elsewhere an icon comes before its words.

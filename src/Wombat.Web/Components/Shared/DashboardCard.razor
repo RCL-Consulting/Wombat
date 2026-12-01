@@ -3,33 +3,22 @@
 
   While the dashboard's read runs (IsLoading) the card is drawn with its title and a skeleton in place of its content, so
   the frame is there at once (R2-Landing-Loading; T335, flow 01, S22(c)). It offers nothing while it loads: its content
-  is not rendered, and a card that links (Href) is not a link until the read returns.
+  is not rendered.
 
   One stripe per card (T350, flow 04, nit T15): a card that wants attention (Warning) draws the warning stripe in place of
   the emphasis one, never both. A card with a HeadingId is a section named by its title (the Assessor's "Waiting for you",
   #card-waiting), so a screen reader lists it as a region.
 *@
 @{
-    var linked = !string.IsNullOrEmpty(Href) && !IsLoading;
     var css = "detail-card";
     if (Warning) css += " detail-card--warning";
     else if (Emphasis) css += " detail-card--emphasis";
-    if (linked) css += " detail-card--interactive";
     if (Span == 2) css += " dashboard-span-2";
     if (Span == 3) css += " dashboard-span-3";
     if (!string.IsNullOrWhiteSpace(Class)) css += $" {Class}";
 }
 
-@if (linked)
-{
-  <a href="@Href" class="@css" style="text-decoration:none;color:inherit;">
-    @Heading
-    <div class="dashboard-card-body">
-      @ChildContent
-    </div>
-  </a>
-}
-else if (HeadingId is not null)
+@if (HeadingId is not null)
 {
   <section class="@css" aria-labelledby="@HeadingId">
     @Heading
@@ -51,7 +40,6 @@ else
 @code {
     [Parameter, EditorRequired] public string Title { get; set; } = default!;
     [Parameter] public string? Icon { get; set; }
-    [Parameter] public string? Href { get; set; }
     [Parameter] public bool Emphasis { get; set; }
 
     /// <summary>The card wants attention: the warning stripe, in place of <see cref="Emphasis" />'s (nit T15).</summary>

@@ -56,5 +56,5 @@ The badges as Badge's (words 11.23 to 11.89:1 on their tints); the second lines 
 
 ## Known gaps
 
-- An institution's own EPA is marked three ways across flow 05: under its name in this panel ("The institution's own EPA; not in the exit rule", text), as a neutral badge "Kgosi Kgari Teaching Hospital's own" in My progress's index and on the EPA page's h1 (EpaProgressTable, EpaPage), and in DESIGN.md's curriculum-list rule as "Your institution's own item" (`.muted .text-sm`) for anyone whose reads do not span institutions (T357).
+- An institution's own EPA is marked in text everywhere since T357: under its name in this panel ("The institution's own EPA; not in the exit rule"), under its name in My progress's index and in the EPA page's subtitle ("Kgosi Kgari Teaching Hospital's own EPA", `ProgressWords.LocalMark`, the EPA list's words for a named owner).
 - On the committee page the panel's EPA names link to charts in the page only where the review window holds a rating; KGK-001 and an EPA with no rating stay text, with nothing saying why.

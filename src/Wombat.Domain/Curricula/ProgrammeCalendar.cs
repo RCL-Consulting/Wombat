@@ -28,4 +28,7 @@ public static class ProgrammeCalendar
     /// </summary>
     public static DateTime EndOf(DateOnly day)
         => DateTime.SpecifyKind(day.AddDays(1).ToDateTime(TimeOnly.MinValue) - SouthAfricanOffset, DateTimeKind.Utc);
+
+    /// <summary>The UTC instant a South African day starts: the end of the day before it (T325).</summary>
+    public static DateTime StartOf(DateOnly day) => EndOf(day.AddDays(-1));
 }

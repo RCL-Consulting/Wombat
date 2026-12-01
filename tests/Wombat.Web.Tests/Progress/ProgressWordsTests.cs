@@ -187,7 +187,7 @@ public sealed class ProgressWordsTests
 
         ProgressWords.EndsLine(summary).Should().Be("Semester 2, 2026 counts encounters observed in December.");
         ProgressWords.DecemberNotice(summary).Should().Be(
-            "The 2026 academic year ended on 2026-11-30. Encounters observed in December still count towards semester 2, 2026 " +
+            "The 2026 academic year ended on 2026-11-30. Encounters observed in December still count towards Semester 2, 2026 " +
             "and your 2026 yearly targets. Semester 1, 2027 starts on 2027-01-01.");
         ProgressWords.DecemberNotice(Summary(D, new(2024, 1, 1), stage: 3, [Short])).Should().BeNull();
     }
@@ -289,14 +289,14 @@ public sealed class ProgressWordsTests
     }
 
     [Fact]
-    public void ThePausedRow_AndALocalBadge()
+    public void ThePausedRow_AndALocalMark()
     {
         ProgressWords.PausedRow.Should().Be(
             "Paused by the College. It is not a target while it is paused. Its ratings and the credit it had earned are kept, " +
             "and what is completed on it meanwhile is credited if it is restored.");
-        ProgressWords.LocalBadge(ShortYear with { OwningInstitutionName = "Kgosi Kgari Teaching Hospital" })
-            .Should().Be("Kgosi Kgari Teaching Hospital's own");
-        ProgressWords.LocalBadge(ShortYear).Should().BeNull();
+        ProgressWords.LocalMark(ShortYear with { OwningInstitutionName = "Kgosi Kgari Teaching Hospital" })
+            .Should().Be("Kgosi Kgari Teaching Hospital's own EPA", "the EPA list's words for a named owner (T357)");
+        ProgressWords.LocalMark(ShortYear).Should().BeNull();
     }
 
     [Fact]

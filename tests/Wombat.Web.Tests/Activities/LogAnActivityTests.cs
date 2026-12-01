@@ -289,6 +289,36 @@ public sealed class LogAnActivityTests : TestContext
     }
 
     [Fact]
+    public void TheForm_IsOneCardDeep()
+    {
+        // T323: the form sat three cards deep, so its inputs were 193px wide in a 343px column at 390px.
+        var cut = OpenMiniCex();
+
+        var depths = CardsAroundEachField(cut.Find(".activity-form"));
+        depths.Should().NotBeEmpty("guard: the scan finds the form's fields");
+        depths.Should().OnlyContain(depth => depth == 1, "one card between the page and each field");
+    }
+
+    /// <summary>T323: how many cards stand between the page and each of the form's fields (a card is .detail-card or
+    /// .form-container); one, so a field is as wide as one card's padding allows at 390px.</summary>
+    internal static IReadOnlyList<int> CardsAroundEachField(AngleSharp.Dom.IElement form)
+        => form.QuerySelectorAll("input:not([type=hidden]), select, textarea")
+            .Select(field =>
+            {
+                var cards = 0;
+                for (var node = field.ParentElement; node is not null; node = node.ParentElement)
+                {
+                    if (node.ClassList.Contains("detail-card") || node.ClassList.Contains("form-container"))
+                    {
+                        cards++;
+                    }
+                }
+
+                return cards;
+            })
+            .ToList();
+
+    [Fact]
     public void TheAssessorsSections_AreLocked_SayingWhoFillsThemIn_WithTheLadderPending()
     {
         var cut = OpenMiniCex();

@@ -62,11 +62,13 @@ else
 {
   @if (!IsEmpty)
   {
-    <form class="search-container" aria-label="@ProgrammeWords.FilterFormName" @onsubmit="ShowAsync">
+    @* method="get" and named fields (T360): before the circuit starts, Show reloads the list filtered by the query
+       ProgrammeLinks builds, as Waiting for assessors' form does. *@
+    <form class="search-container" method="get" aria-label="@ProgrammeWords.FilterFormName" @onsubmit="ShowAsync" @onsubmit:preventDefault="true">
       <div class="search-grid">
         <div class="search-field">
           <label for="f-epa">@ProgrammeWords.ShortOnLabel</label>
-          <select id="f-epa" class="form-select" @bind="_formEpa">
+          <select id="f-epa" name="@ProgrammeLinks.ShortKey" class="form-select" @bind="_formEpa">
             <option value="">@ProgrammeWords.AnyEpa</option>
             @foreach (var epa in EpaOptions)
             {
@@ -76,7 +78,7 @@ else
         </div>
         <div class="search-field">
           <label for="f-year">@ProgrammeWords.YearLabel</label>
-          <select id="f-year" class="form-select" @bind="_formYear">
+          <select id="f-year" name="@ProgrammeLinks.YearKey" class="form-select" @bind="_formYear">
             <option value="">@ProgrammeWords.AnyYear</option>
             @foreach (var year in YearOptions)
             {
@@ -87,7 +89,7 @@ else
         <div class="search-field">
           @* Its label once, beside the box (review 31). *@
           <div class="form-check">
-            <input id="f-filed" class="form-check-input" type="checkbox" @bind="_formFiled" />
+            <input id="f-filed" name="@ProgrammeLinks.FiledKey" value="true" class="form-check-input" type="checkbox" @bind="_formFiled" />
             <label for="f-filed">@ProgrammeWords.FiledLabel</label>
           </div>
         </div>
@@ -410,7 +412,8 @@ else
           </td>
           break;
         default:
-          <td role="cell" data-label="@label">@ProgrammeWords.LastFiled(row)</td>
+          @* A date is kept whole, never broken at its hyphen ("2026-10-" over "05", T360); "Nothing filed yet" wraps. *@
+          <td role="cell" data-label="@label">@if (row.LastFiledOn is not null){<span class="nowrap">@ProgrammeWords.LastFiled(row)</span>}else{@ProgrammeWords.LastFiled(row)}</td>
           break;
       }
     }

@@ -996,7 +996,8 @@ Do: Read the page. Then start a Mini-CEX (Paediatrics) and open its EPA picker. 
 Expect:
   - **The rows.** Seventeen, in "Each semester · 10 EPAs" and "Once a year · 7 EPAs": 11.2's 16 national items (PAED-016
     once a year, and PAED-011 at 2 per academic year, among them) and KGK-001. Nothing notes the move and nothing marks
-    a row as new: KGK-001's badge is the only mark (T355, Q9).
+    a row as new: KGK-001's "Kgosi Kgari Teaching Hospital's own EPA", under its name, is the only mark (T355, Q9;
+    T357).
   - **The counts.** His evidence counts on 11.2 at once: PAED-002 reads "1 of 3 this semester", as in Step 6.35, and
     PAED-016 and KGK-001 read "0 of 1 in 2026".
   - **The picker.** The Mini-CEX picker offers ten EPAs, PAED-016 among them.

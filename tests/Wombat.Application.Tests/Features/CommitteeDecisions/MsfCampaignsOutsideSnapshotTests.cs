@@ -197,13 +197,14 @@ public sealed class MsfCampaignsOutsideSnapshotTests
     /// </summary>
     [Theory]
     // Scheduled for the window's last day, auto-closed the next morning: it belongs to the next review.
-    [InlineData("2026-03-31", "2026-04-01T01:00:00Z", false)]
+    // 22:30 UTC on 31 March is already 1 April in South Africa (T325).
+    [InlineData("2026-03-31", "2026-03-31T22:30:00Z", false)]
     // Scheduled after the window, closed early inside it.
     [InlineData("2026-04-10", "2026-03-28T09:00:00Z", true)]
-    // The window's days are inclusive at both ends, in UTC.
-    [InlineData("2026-03-31", "2026-03-31T23:30:00Z", true)]
-    [InlineData("2026-01-10", "2026-01-01T00:00:00Z", true)]
-    [InlineData("2025-12-31", "2025-12-31T23:59:00Z", false)]
+    // The window's days are inclusive at both ends, on the South African calendar (UTC+2).
+    [InlineData("2026-03-31", "2026-03-31T21:30:00Z", true)]
+    [InlineData("2026-01-10", "2025-12-31T22:30:00Z", true)]
+    [InlineData("2025-12-31", "2025-12-31T21:59:00Z", false)]
     public async Task TheWindowIsTheSnapshots(string closesOn, string closedOn, bool inWindow)
     {
         await using var db = CreateDbContext();

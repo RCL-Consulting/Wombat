@@ -1,4 +1,5 @@
 using Wombat.Domain.CommitteeDecisions;
+using Wombat.Domain.Curricula;
 using Wombat.Domain.MultiSourceFeedback;
 
 namespace Wombat.Application.Features.CommitteeDecisions;
@@ -21,8 +22,9 @@ namespace Wombat.Application.Features.CommitteeDecisions;
 /// (<c>ReleaseMsfCampaign.EvidenceCompleteOn</c>), so the report and its per-EPA claims land in the same review.
 /// Windowing by <c>ClosesOn</c> split them whenever the two dates fell either side of a boundary, and the auto-close
 /// job makes that routine: it closes a campaign on the day after <c>ClosesOn</c> at the earliest, so every
-/// auto-closed campaign scheduled for a window's last day was split. <c>ObservedOn</c> is <c>ClosedOn</c>'s UTC date,
-/// hence UTC bounds: the review's inclusive days become a half-open UTC range. A campaign that never closed has no
+/// auto-closed campaign scheduled for a window's last day was split. <c>ObservedOn</c> is <c>ClosedOn</c>'s South African
+/// date (T325), so the review's inclusive days become the half-open UTC range from the first day's South African start
+/// to the last day's South African end (<see cref="ProgrammeCalendar" />). A campaign that never closed has no
 /// <c>ClosedOn</c> and falls in no window.
 /// </para>
 /// </remarks>
@@ -34,8 +36,8 @@ internal static class MsfCampaignReviewWindow
         ArgumentNullException.ThrowIfNull(review);
 
         var traineeUserId = review.TraineeUserId;
-        var closedFrom = review.ReviewPeriodFrom.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        var closedBefore = review.ReviewPeriodTo.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var closedFrom = ProgrammeCalendar.StartOf(review.ReviewPeriodFrom);
+        var closedBefore = ProgrammeCalendar.EndOf(review.ReviewPeriodTo);
 
         return campaigns.Where(campaign =>
             campaign.SubjectUserId == traineeUserId &&

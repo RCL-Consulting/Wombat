@@ -88,12 +88,12 @@ internal static class MsfSemesterCoverage
             return [];
         }
 
-        // Half-open UTC bounds, as MsfCampaignReviewWindow draws them: ClosedOn is an instant, and its UTC day is the day
-        // the evidence is dated. The day after the last semester is the next semester's first; there is none only after
-        // the last representable one.
-        var closedFrom = periods[0].Start.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        // Half-open bounds on the South African calendar, as MsfCampaignReviewWindow draws them: ClosedOn is an instant,
+        // and its South African day is the day the evidence is dated (T325). The day after the last semester is the next
+        // semester's first; there is none only after the last representable one.
+        var closedFrom = ProgrammeCalendar.StartOf(periods[0].Start);
         var closedBefore = periods[^1].Next() is { } after
-            ? after.Start.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc)
+            ? ProgrammeCalendar.StartOf(after.Start)
             : DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc);
 
         // The campaigns first, windowed and cut to released MSF in SQL; then which EPAs each one's evidence rows carry,
@@ -126,12 +126,12 @@ internal static class MsfSemesterCoverage
             .SelectMany(campaign => recorded[campaign.Id].Select(epa => new MsfSemesterCovering(
                 campaign.SubjectUserId,
                 epa.EpaId,
-                AcademicPeriod.Containing(DateOnly.FromDateTime(campaign.ClosedOn)),
+                AcademicPeriod.Containing(ProgrammeCalendar.DateOf(campaign.ClosedOn)),
                 new MsfCoveringCampaignDto(
                     campaign.Id,
                     campaign.TemplateName,
-                    DateOnly.FromDateTime(campaign.ClosedOn),
-                    campaign.ReleasedOn is DateTime released ? DateOnly.FromDateTime(released) : null))))
+                    ProgrammeCalendar.DateOf(campaign.ClosedOn),
+                    campaign.ReleasedOn is DateTime released ? ProgrammeCalendar.DateOf(released) : null))))
             .ToList();
     }
 }

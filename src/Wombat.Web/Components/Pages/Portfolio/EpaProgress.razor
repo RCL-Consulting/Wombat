@@ -19,8 +19,8 @@
   curriculum, another institution's or an unknown one, is flow 01's "Page not found", word for word, so an id confirms
   nothing.
 
-  - The h1 is "<code> — <title>", "(no longer in use)" after it for a paused EPA, and an institution's own EPA's badge; the
-    tab is the h1's words, mark included (C5); the crumb is the code. One header above every state, its words changing as
+  - The h1 is "<code> — <title>", "(no longer in use)" after it for a paused EPA; an institution's own EPA is named in the
+    subtitle, in words (T357); the tab is the h1's words, mark included (C5); the crumb is the code. One header above every state, its words changing as
     the page loads, so the h1 FocusOnNavigate focused on arrival ("Loading this EPA") is the loaded page's (C8; the
     activity page's pattern).
   - Observations: the count of this window, its bar and its line, then the lines under it, the level line, and MSF's
@@ -189,7 +189,7 @@
                         <ActivityLink Item="activity" Name="@NameOf(activity)" Block="true" />
                         @if (activity.EpaInForce == false && !string.IsNullOrWhiteSpace(activity.EpaCode))
                         {
-                          <span class="activity-cell-paused">@activity.EpaCode @EpaOptionLabel.NoLongerInUse</span>
+                          <span class="activity-cell-epa"><EpaLabel Code="@activity.EpaCode" InForce="false" /></span>
                         }
                       </td>
                       <td role="cell"><span class="badge @BadgeFor.ActivityState(activity.CurrentState, activity.Holder?.Kind == ActivityHolderKind.Done)">@activity.CurrentStateLabel</span></td>
@@ -248,15 +248,14 @@
 
   private string? Subtitle => _loading || _loadError is not null || _model is null ? null : EpaPageWords.Subtitle(_model.Item);
 
-  /// <summary>The loaded EPA's h1: its name, its paused mark muted (C13) and an institution's own EPA's badge.</summary>
+  /// <summary>
+  /// The loaded EPA's h1: its name and its paused mark muted (C13). An institution's own EPA is marked in the subtitle under
+  /// it, in words (T357).
+  /// </summary>
   private RenderFragment? TitleContent => _loading || _loadError is not null || _model is null ? null : __builder =>
   {
     var item = _model.Item;
     <EpaLabel Code="@item.EpaCode" Title="@item.EpaTitle" InForce="@item.EpaInForce" />
-    @if (ProgressWords.LocalBadge(item) is { } badge)
-    {
-      <text> </text><span class="badge @BadgeFor.State(BadgeState.Draft)">@badge</span>
-    }
   };
 
   /// <summary>Whether multi-source feedback sits beside this EPA, so its chart says MSF is not plotted (D8, D36).</summary>

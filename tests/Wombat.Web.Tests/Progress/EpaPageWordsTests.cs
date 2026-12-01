@@ -40,7 +40,8 @@ public sealed class EpaPageWordsTests
 
         EpaPageWords.Subtitle(semester).Should().Be("3 a semester · Decided each semester · Exit level 5");
         EpaPageWords.Subtitle(opportunistic).Should().Be("1 a year · Decided as opportunity allows · Exit level 4");
-        EpaPageWords.Subtitle(local).Should().Be("1 a year · Not in the College's exit rule");
+        EpaPageWords.Subtitle(local).Should().Be("Kgosi Kgari Teaching Hospital's own EPA · 1 a year · Not in the College's exit rule",
+            "the own EPA's mark in words, never a badge (T357)");
     }
 
     [Fact]

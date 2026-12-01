@@ -24,6 +24,21 @@ public sealed class AlertRoleTests : TestContext
         cut.Find($".alert.alert-{kind}").GetAttribute("role").Should().Be(role);
     }
 
+    /// <summary>
+    /// T280: the alert's dismiss button was named "×" and sat in a table's <c>.actions-cell</c>. No page dismissed an
+    /// alert, so the branch is gone: an alert is its words, with no control a screen reader would read as "times".
+    /// </summary>
+    [Fact]
+    public void AnAlert_HasNoDismissButton()
+    {
+        typeof(Alert).GetProperty("Dismissible").Should().BeNull("no caller dismissed an alert (T280)");
+
+        var cut = RenderAlert("success", role: null);
+
+        cut.FindAll("button").Should().BeEmpty();
+        cut.Markup.Should().NotContain("×");
+    }
+
     [Fact]
     public void AnInfoAlert_HasNoRole_WhenTheCallerNamesNone()
     {

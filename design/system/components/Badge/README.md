@@ -61,7 +61,7 @@ A DashboardCard's `Count` shows as a `badge-submitted` after the title ("Needs y
 
 ## Rules
 
-- A category or a type (an audit category, a request's type) is not a state, so it is not a badge; its words stand alone. Flow 05 breaks this once (T357): an institution's own EPA carries a neutral badge, "Kgosi Kgari Teaching Hospital's own" (`ProgressWords.LocalBadge`, `BadgeFor.State(Draft)`), in My progress's index and the EPA page's h1, where the standing panel marks the same EPA as text under its name (a gap, recorded with EpaProgressTable).
+- A category or a type (an audit category, a request's type) is not a state, so it is not a badge; its words stand alone. Flow 05 broke this once, and T357 mended it: an institution's own EPA is now text under its name, "Kgosi Kgari Teaching Hospital's own EPA" (`ProgressWords.LocalMark`), never a badge.
 - A new status maps onto the five; app.css defines no other state class.
 
 ## Contrast

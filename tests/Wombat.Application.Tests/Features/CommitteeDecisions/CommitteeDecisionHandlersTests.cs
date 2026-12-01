@@ -8,6 +8,7 @@ using Wombat.Application.Common.Security;
 using Wombat.Tests.Shared;
 using Wombat.Domain.Activities;
 using Wombat.Domain.CommitteeDecisions;
+using Wombat.Domain.Curricula;
 using Wombat.Domain.Epas;
 using Wombat.Domain.Identity;
 using Wombat.Domain.MultiSourceFeedback;
@@ -238,7 +239,7 @@ public sealed class CommitteeDecisionHandlersTests
     }
 
     /// <summary>
-    /// A released campaign falls in the review window by the UTC day it actually closed, which is the day
+    /// A released campaign falls in the review window by the South African day it actually closed (T325), which is the day
     /// its per-EPA evidence activities are observed on, so the report and its claims reach the same panel.
     /// (T138)
     /// </summary>
@@ -250,13 +251,14 @@ public sealed class CommitteeDecisionHandlersTests
     /// </remarks>
     [Theory]
     // Scheduled for the window's last day, auto-closed the next morning: its evidence belongs to the next review.
-    [InlineData("2026-03-31", "2026-04-01T01:00:00Z", false)]
+    // 22:30 UTC on 31 March is already 1 April in South Africa (T325).
+    [InlineData("2026-03-31", "2026-03-31T22:30:00Z", false)]
     // Scheduled after the window, closed early inside it: its evidence is dated inside it.
     [InlineData("2026-04-10", "2026-03-28T09:00:00Z", true)]
-    // The window's days are inclusive at both ends, in UTC.
-    [InlineData("2026-03-31", "2026-03-31T23:30:00Z", true)]
-    [InlineData("2026-01-10", "2026-01-01T00:00:00Z", true)]
-    [InlineData("2025-12-31", "2025-12-31T23:59:00Z", false)]
+    // The window's days are inclusive at both ends, on the South African calendar (UTC+2).
+    [InlineData("2026-03-31", "2026-03-31T21:30:00Z", true)]
+    [InlineData("2026-01-10", "2025-12-31T22:30:00Z", true)]
+    [InlineData("2025-12-31", "2025-12-31T21:59:00Z", false)]
     public async Task StartReview_WindowsAnMsfCampaignByTheDayItClosed(string closesOn, string closedOn, bool inSnapshot)
     {
         await using var dbContext = CreateDbContext();
@@ -279,7 +281,7 @@ public sealed class CommitteeDecisionHandlersTests
             CurrentState = "completed",
             DataJson = "{}",
             CreatedOn = closedAt.AddDays(2),
-            ObservedOn = DateOnly.FromDateTime(closedAt),
+            ObservedOn = ProgrammeCalendar.DateOf(closedAt),
             UpdatedOn = closedAt.AddDays(2)
         });
         await dbContext.SaveChangesAsync();

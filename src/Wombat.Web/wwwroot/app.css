@@ -1422,18 +1422,6 @@ textarea[aria-invalid="true"] {
   padding: var(--space-md) var(--space-lg);
 }
 
-.detail-card--interactive {
-  cursor: pointer;
-  transition: box-shadow var(--motion-fast) ease, transform var(--motion-fast) ease;
-}
-
-/* The card's lift: raised further while the pointer is on it. The one shadow the token sheet does not name, a hover
-   state of --shadow-raised in its colour. */
-.detail-card--interactive:hover {
-  box-shadow: 0 4px 12px var(--shadow-color);
-  transform: translateY(-2px);
-}
-
 .detail-card--empty {
   border-style: dashed;
   color: var(--muted-text);
@@ -1994,8 +1982,12 @@ textarea[aria-invalid="true"] {
   font-weight: 500;
 }
 
+/* A value breaks inside its card, an email or a GUID too (T323): min-width 0 lets the 1fr track shrink below its longest
+   word, and overflow-wrap breaks the word, so nothing spills past the card's edge at any width. A <code> inherits it. */
 .details-list dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* detail-list: <dl> with flat <dt> / <dd> siblings (admin detail pages). */
@@ -2014,6 +2006,8 @@ textarea[aria-invalid="true"] {
 
 .detail-list dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 640.98px) {
@@ -3306,6 +3300,13 @@ details:not([open]) > summary .fold-hide {
   font-family: var(--font-mono);
 }
 
+/* Every bare <code> (a user id, a GUID, a command) in the system's mono face, not the browser's monospace (T338). Sized in
+   em, so code in a small line or a table cell stays in step with the words around it. */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
 /* A block of stored text shown verbatim, such as an audit entry's JSON payload (T266). Long lines wrap, and a long token
    breaks, rather than widen the card. */
 .code-block {
@@ -3814,8 +3815,8 @@ fieldset.form-group fieldset.form-group > legend {
   margin-bottom: var(--space-md);
 }
 
-.activity-cell-paused {
-  color: var(--muted-text);
+/* An activity's paused EPA under its link (T357): the code, then EpaLabel's .paused-mark, which mutes the mark. */
+.activity-cell-epa {
   display: block;
   font-size: 0.9rem;
 }

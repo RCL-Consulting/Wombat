@@ -73,10 +73,11 @@
             <tr role="row" class="@(afterEnd ? "has-note" : null)">
               <td role="cell">
                 <ActivityLink Item="item" Name="@NameOf(item)" />
-                @* T231: an EPA not in force now is marked, in the picker's own words. The name carries only its code. *@
+                @* T231: an EPA not in force now is marked, in the picker's own words. The name carries only its code. The mark is
+                   EpaLabel's span.paused-mark, as on every surface (T357). *@
                 @if (item.EpaInForce == false && !string.IsNullOrWhiteSpace(item.EpaCode))
                 {
-                  <div class="muted text-sm">@item.EpaCode @EpaOptionLabel.NoLongerInUse</div>
+                  <span class="activity-cell-epa"><EpaLabel Code="@item.EpaCode" InForce="false" /></span>
                 }
               </td>
               <td role="cell" data-label="Who has it now">@ActivityListWords.WhoHasIt(item)</td>

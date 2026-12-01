@@ -271,7 +271,7 @@ public static class ProgressWords
 
     /// <summary>
     /// The December Alert (as built, dates ISO): "The 2026 academic year ended on 2026-11-30. Encounters observed in
-    /// December still count towards semester 2, 2026 and your 2026 yearly targets. Semester 1, 2027 starts on
+    /// December still count towards Semester 2, 2026 and your 2026 yearly targets. Semester 1, 2027 starts on
     /// 2027-01-01." Null outside December, and on an ended programme's record.
     /// </summary>
     public static string? DecemberNotice(TraineeCurriculumProgressSummaryDto summary)
@@ -284,7 +284,7 @@ public static class ProgressWords
 
         var year = summary.AsOf.Year;
         return $"The {year} academic year ended on {QuotaText.Iso(new AcademicPeriod(year, 2).NominalEnd)}. " +
-               $"Encounters observed in December still count towards semester 2, {year} and your {year} yearly targets. " +
+               $"Encounters observed in December still count towards Semester 2, {year} and your {year} yearly targets. " +
                $"Semester 1, {year + 1} starts on {QuotaText.Iso(new AcademicPeriod(year + 1, 1).Start)}.";
     }
 
@@ -382,11 +382,16 @@ public static class ProgressWords
         };
     }
 
-    /// <summary>A local item's badge: "Kgosi Kgari Teaching Hospital's own"; null for the College's item.</summary>
-    public static string? LocalBadge(TraineeCurriculumProgressDto item)
+    /// <summary>
+    /// A local item's mark, text under its name, never a badge (DESIGN.md § Badges keeps badges for states; T357): "Kgosi
+    /// Kgari Teaching Hospital's own EPA", the EPA list's words for a named owner (<c>EpaWords</c>). It always names the
+    /// owner, since a progress page may be read by an Administrator, whose reads span institutions. Null for the College's
+    /// item.
+    /// </summary>
+    public static string? LocalMark(TraineeCurriculumProgressDto item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return item.OwningInstitutionName is { } owner ? $"{owner}'s own" : null;
+        return item.OwningInstitutionName is { } owner ? $"{owner}'s own EPA" : null;
     }
 
     /// <summary>"Semester 2, 2026" or "the 2026 academic year": a window inside a sentence (C3, C11).</summary>

@@ -38,4 +38,4 @@ The words are the picker's (`EpaOptionLabel.For`, `EpaOptionLabel.NoLongerInUse`
 
 ## Known gaps
 
-- Two other forms of the mark ship beside it, under an activity's link rather than after an EPA's name: My activities' "PAED-006 (no longer in use)" (`.muted .text-sm`, T231) and the EPA page's Activities on this EPA (`span.activity-cell-paused`, muted 0.9rem). Neither is `.paused-mark` (T357).
+- Under an activity's link (My activities, the EPA page's Activities on this EPA) the mark is this component too, code only, in `span.activity-cell-epa` (a 0.9rem block): "PAED-006" then `span.paused-mark` "(no longer in use)" (T357: one paused mark everywhere).

@@ -181,7 +181,9 @@
         Target: @QuotaText.TargetPhrase(item.QuotaPeriod, item.Target)@(item.IsPerSemester ? $" ({item.Target * 2} a year)" : string.Empty).
         Minimum @MinimumWhen(ended): @item.EffectiveMinimumLevelLabel.
       </p>
-      <dl class="details-list">
+      @* Each period's line under its name, not beside it (T360): in a third of the grid, beside a 128px term, "no target
+         (the programme ended part-way through) · 0 recorded" wrapped into a tall, narrow block. *@
+      <dl class="details-list details-list--stacked">
         @foreach (var period in periods)
         {
           <div>

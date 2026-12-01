@@ -180,20 +180,21 @@ public sealed class GetMsfCoverageForTraineeTests
     }
 
     [Fact]
-    public async Task TheSemesterIsTheUtcDayTheCampaignClosed_NotTheDayItWasScheduledToOrReleased()
+    public async Task TheSemesterIsTheSouthAfricanDayTheCampaignClosed_NotTheDayItWasScheduledToOrReleased()
     {
         await using var db = CreateDb();
         await SeedAsync(db, [Item(1, "PAED-001"), Item(2, "PAED-002")]);
 
-        // Scheduled to close in July, closed early on the last UTC day of June (already 1 July in South Africa), and
-        // released in July: semester 1, the day its evidence is dated.
-        var closedEarly = AddCampaign(db, 50, MsfCampaignState.Released, Utc(2026, 6, 30, 23), (1, true));
+        // T325: the day is South Africa's. Scheduled to close in July, closed early at 21:30 UTC on 30 June (23:30 there),
+        // and released in July: semester 1, the day its evidence is dated.
+        var closedEarly = AddCampaign(db, 50, MsfCampaignState.Released, Utc(2026, 6, 30, 21), (1, true));
         closedEarly.ClosesOn = new DateOnly(2026, 7, 10);
         closedEarly.ReleasedOn = Utc(2026, 7, 3, 9);
 
-        // Scheduled for the last day of June, auto-closed just after midnight UTC: semester 2.
-        var closedLate = AddCampaign(db, 51, MsfCampaignState.Released, Utc(2026, 7, 1, 0), (2, true));
+        // Scheduled for the last day of June, auto-closed at 22:30 UTC, already 1 July in South Africa: semester 2.
+        var closedLate = AddCampaign(db, 51, MsfCampaignState.Released, Utc(2026, 6, 30, 22), (2, true));
         closedLate.ClosesOn = new DateOnly(2026, 6, 30);
+        closedLate.ReleasedOn = Utc(2026, 7, 2, 22);
 
         await db.SaveChangesAsync();
 
@@ -202,6 +203,9 @@ public sealed class GetMsfCoverageForTraineeTests
         Covered(coverage!, "PAED-001").Should().Equal((2026, 1, 50));
         Covered(coverage!, "PAED-002").Should().Equal((2026, 2, 51));
         coverage!.Epas.Single(epa => epa.EpaCode == "PAED-001").For(2026, 1)!.Latest!.ClosedOn.Should().Be(new DateOnly(2026, 6, 30));
+        var late = coverage.Epas.Single(epa => epa.EpaCode == "PAED-002").For(2026, 2)!.Latest!;
+        late.ClosedOn.Should().Be(new DateOnly(2026, 7, 1));
+        late.ReleasedOn.Should().Be(new DateOnly(2026, 7, 3), "released at 22:30 UTC on 2 July, 3 July in South Africa");
     }
 
     [Fact]
@@ -300,10 +304,11 @@ public sealed class GetMsfCoverageForTraineeTests
         AddCampaign(db, 52, MsfCampaignState.Released, Utc(2026, 7, 1, 9), (3, true));
         // The day before its first: outside it.
         AddCampaign(db, 53, MsfCampaignState.Released, Utc(2025, 6, 30, 9), (3, true));
-        // The first and the last half hour the span's semesters hold: inside it, though the review period itself
-        // starts a month later.
-        AddCampaign(db, 54, MsfCampaignState.Released, Utc(2025, 7, 1, 0), (4, true));
-        AddCampaign(db, 55, MsfCampaignState.Released, Utc(2026, 6, 30, 23), (4, true));
+        // The first and the last half hour the span's semesters hold, on the South African calendar (T325): 22:30 UTC on
+        // 30 June 2025 is 00:30 on 1 July there, and 21:30 UTC on 30 June 2026 is 23:30. Inside it, though the review
+        // period itself starts a month later.
+        AddCampaign(db, 54, MsfCampaignState.Released, Utc(2025, 6, 30, 22), (4, true));
+        AddCampaign(db, 55, MsfCampaignState.Released, Utc(2026, 6, 30, 21), (4, true));
         await db.SaveChangesAsync();
 
         var coverage = await ReadAsync(db, Self(), new DateOnly(2025, 8, 1), new DateOnly(2026, 6, 30));
@@ -394,10 +399,10 @@ public sealed class GetMsfCoverageForTraineeTests
         await SeedAsync(db, [Item(1, "PAED-001"), Item(2, "PAED-002"), Item(3, "PAED-003")]);
         // After the College's 30 November, inside the bucket (D40): semester 2.
         AddCampaign(db, 50, MsfCampaignState.Released, Utc(2026, 12, 15, 9), (1, true));
-        // The bucket's last half minute.
-        AddCampaign(db, 51, MsfCampaignState.Released, new DateTime(2026, 12, 31, 23, 59, 30, DateTimeKind.Utc), (2, true));
-        // The next year's first instant: outside it.
-        AddCampaign(db, 52, MsfCampaignState.Released, new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc), (3, true));
+        // The bucket's last half minute, in South Africa (T325): 23:59:30 there.
+        AddCampaign(db, 51, MsfCampaignState.Released, new DateTime(2026, 12, 31, 21, 59, 30, DateTimeKind.Utc), (2, true));
+        // The next year's first instant there: outside it.
+        AddCampaign(db, 52, MsfCampaignState.Released, new DateTime(2026, 12, 31, 22, 0, 0, DateTimeKind.Utc), (3, true));
         await db.SaveChangesAsync();
 
         // The committee's span, a year of whole semesters; and the progress page's, which ends on the day read as today.

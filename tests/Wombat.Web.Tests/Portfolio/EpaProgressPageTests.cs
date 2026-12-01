@@ -256,10 +256,9 @@ public sealed class EpaProgressPageTests : TestContext
 
         var cut = RenderPage(Dlamini(item));
 
-        var badge = cut.Find("h1 span.badge");
-        badge.TextContent.Should().Be("Kgosi Kgari Teaching Hospital's own");
-        badge.ClassList.Should().Contain("badge-draft");
-        cut.Find("p.page-subtitle").TextContent.Should().Be("1 a year · Not in the College's exit rule");
+        // T357: the own EPA is marked in words in the subtitle, never a badge in the h1.
+        cut.FindAll("h1 .badge").Should().BeEmpty();
+        cut.Find("p.page-subtitle").TextContent.Should().Be("Kgosi Kgari Teaching Hospital's own EPA · 1 a year · Not in the College's exit rule");
         cut.Find(".epa-level-line").TextContent.Should().Be("Minimum 3a");
         Section(cut, "ent-h").QuerySelectorAll("p").Select(Text).Should().Equal("No STAR yet.", "Not in the College's exit rule.");
         TabTitle.Of(this, cut).Should().Be("KGK-001 — Running a paediatric outreach clinic at a district hospital · Wombat");
@@ -291,7 +290,10 @@ public sealed class EpaProgressPageTests : TestContext
         Section(cut, "ent-h").QuerySelector("p")!.TextContent.Should().Be(
             "While PAED-012 is paused it is not in your standing against Annexure A.");
         Text(cut.Find("section.trajectory-card h2")).Should().Be("Rating trajectory (no longer in use)");
-        cut.Find("span.activity-cell-paused").TextContent.Should().Be("PAED-012 (no longer in use)");
+        // T357: one paused mark, EpaLabel's span.paused-mark, under the activity's link as after an EPA's name.
+        var paused = cut.Find("span.activity-cell-epa");
+        Text(paused).Should().Be("PAED-012 (no longer in use)");
+        Text(paused.QuerySelector("span.paused-mark")!).Should().Be("(no longer in use)");
     }
 
     [Fact]

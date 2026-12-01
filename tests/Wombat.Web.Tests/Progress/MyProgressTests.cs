@@ -123,7 +123,7 @@ public sealed class MyProgressTests : WombatTestContext
         var alert = cut.Find(".alert.alert-info");
         Text(alert.QuerySelector("strong")!).Should().Be("The 2026 academic year ended on 2026-11-30.");
         Text(alert).Should().Be(
-            "The 2026 academic year ended on 2026-11-30. Encounters observed in December still count towards semester 2, " +
+            "The 2026 academic year ended on 2026-11-30. Encounters observed in December still count towards Semester 2, " +
             "2026 and your 2026 yearly targets. Semester 1, 2027 starts on 2027-01-01.");
         Text(cut.Find("p.period-ends")).Should().Be("Semester 2, 2026 counts encounters observed in December.");
         PageText(cut).Should().NotContain("31 December").And.NotContain("30 November");
@@ -303,7 +303,8 @@ public sealed class MyProgressTests : WombatTestContext
 
         var cut = Render(summary, standing: standing);
 
-        Text(IndexRow(cut, "KGK-001").QuerySelector("th .badge")!).Should().Be("Kgosi Kgari Teaching Hospital's own");
+        Text(IndexRow(cut, "KGK-001").QuerySelector("th .muted.text-sm")!).Should().Be("Kgosi Kgari Teaching Hospital's own EPA");
+        IndexRow(cut, "KGK-001").QuerySelector("th .badge").Should().BeNull("a category is not a badge (T357)");
         Text(IndexRow(cut, "KGK-001").QuerySelector("td[data-label='Committee decides'] .visually-hidden")!).Should().Be("No decision cadence");
         var panel = Text(cut.Find("section.standing-panel"));
         panel.Should().Contain("The institution's own EPA is not part of the College's rule, so it is not counted.");
@@ -660,6 +661,8 @@ public sealed class MyProgressTests : WombatTestContext
             "Multi-source feedback: Could not load MSF coverage. Your counts above are not affected.");
         cut.Markup.Should().NotContain(Secret);
         Details(EndedCard(cut, "PAED-001").QuerySelector("dl.details-list")!).Should().ContainKey("Semester 2, 2026");
+        // T360: each period's line is under its name, so a long line is not wrapped into a narrow block beside it.
+        EndedCard(cut, "PAED-001").QuerySelector("dl.details-list")!.ClassList.Should().Contain("details-list--stacked");
         cut.Markup.Should().NotContain("MSF in ");
     }
 
@@ -750,7 +753,8 @@ public sealed class MyProgressTests : WombatTestContext
     /// The registrar page draws My progress's ended view for staff, so the view moved into <c>EndedRecord</c>. My progress
     /// must not change for the registrar: its whole page, for every kind of ended programme, is byte for byte the markup
     /// it was before the move (<c>Progress/Golden</c>, captured from the page as built at 846740ff). Only what bUnit invents
-    /// per render, an element reference's id and an event handler's number, is set aside.
+    /// per render, an element reference's id and an event handler's number, is set aside. One change since, on purpose:
+    /// T360 stacked each card's period list (<c>details-list--stacked</c>), so the goldens carry that class.
     /// </summary>
     [Theory]
     [InlineData("graduate")]

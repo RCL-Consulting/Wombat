@@ -26,7 +26,7 @@ namespace Wombat.Integration.Tests.MultiSourceFeedback;
 /// <para>
 /// The unit suite runs on EF InMemory, which evaluates the state rule, the recorded-EPA rule and the close-day bounds in
 /// memory. Here they must translate: <c>ClosedOn</c> is a <c>timestamptz</c>, so the semester edges are compared on the
-/// server as UTC instants, the last instant of 30 June in semester 1 and the first of 1 July in semester 2, and at the
+/// server as UTC instants of South African days (T325), the last instant of 30 June in semester 1 and the first of 1 July in semester 2, and at the
 /// span's far end the December fold (D40): a campaign closed in December, as late as its last instant, is semester 2's,
 /// and one closed at the first instant of the next year is outside. The schema helpers follow
 /// <c>MsfCampaignsOutsideSnapshotPostgresTests</c>.
@@ -49,7 +49,7 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
     public Task DisposeAsync() => _schemas.DropAllAsync();
 
     [Fact]
-    public async Task Coverage_OnPostgres_IsReleasedCampaignsEvidenceRowsOnly_BucketedByTheUtcCloseDay_FilteredOnTheServer()
+    public async Task Coverage_OnPostgres_IsReleasedCampaignsEvidenceRowsOnly_BucketedByTheSouthAfricanCloseDay_FilteredOnTheServer()
     {
         try
         {
@@ -110,13 +110,13 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
                 // Semester 1's last instant, declaring both and with a row for the first only. The second's per-EPA stamp
                 // is set, with no row behind it: the stamp is not what is read.
                 closedLastInstantOfJune = await AddCampaignAsync(
-                    db, template.Id, MsfCampaignState.Released, "2026-06-30T23:59:30Z", (first, true), (second, false));
+                    db, template.Id, MsfCampaignState.Released, "2026-06-30T21:59:30Z", (first, true), (second, false));
                 (await db.MsfCampaignEpas.SingleAsync(entity => entity.CampaignId == closedLastInstantOfJune && entity.EpaId == second))
                     .RecordedOn = DateTime.UtcNow;
                 await db.SaveChangesAsync();
                 // Semester 2's first instant.
                 closedFirstInstantOfJuly = await AddCampaignAsync(
-                    db, template.Id, MsfCampaignState.Released, "2026-07-01T00:00:00Z", (second, true));
+                    db, template.Id, MsfCampaignState.Released, "2026-06-30T22:00:00Z", (second, true));
                 // After the College's 30 November, and the bucket's last instant: semester 2 to the end of December.
                 closedMidDecember = await AddCampaignAsync(
                     db, template.Id, MsfCampaignState.Released, "2026-12-15T12:00:00Z", (first, true));
@@ -129,11 +129,11 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
                     state: "draft"));
                 await db.SaveChangesAsync();
                 closedLastInstantOfDecember = await AddCampaignAsync(
-                    db, template.Id, MsfCampaignState.Released, "2026-12-31T23:59:30Z", (second, true));
+                    db, template.Id, MsfCampaignState.Released, "2026-12-31T21:59:30Z", (second, true));
                 // Withdrawn, before the year, and after it: none covers anything in 2026.
                 await AddCampaignAsync(db, template.Id, MsfCampaignState.Withdrawn, "2026-03-01T12:00:00Z", (second, true));
-                await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2025-12-31T23:59:59Z", (first, true));
-                await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2027-01-01T00:00:00Z", (first, true), (second, true));
+                await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2025-12-31T21:59:59Z", (first, true));
+                await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2026-12-31T22:00:00Z", (first, true), (second, true));
                 // Another trainee's.
                 await AddCampaignAsync(
                     db, template.Id, MsfCampaignState.Released, "2026-08-01T12:00:00Z", "another-trainee", (first, true));
@@ -243,8 +243,8 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
                 // Ada: semester 1's last instant, the first EPA. Ben: semester 2's first instant, both, though only the
                 // second has a row. Cara, who started in August: a withdrawn campaign. Gus and Eve: covered, not counted
                 // here.
-                await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2026-06-30T23:59:30Z", "t210-ada", (first, true));
-                await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2026-07-01T00:00:00Z", "t210-ben", (first, false), (second, true));
+                await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2026-06-30T21:59:30Z", "t210-ada", (first, true));
+                await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2026-06-30T22:00:00Z", "t210-ben", (first, false), (second, true));
                 await AddCampaignAsync(db, template.Id, MsfCampaignState.Withdrawn, "2026-08-20T12:00:00Z", "t210-cara", (first, true));
                 await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2026-03-01T12:00:00Z", "t210-gus", (first, true));
                 await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2026-03-01T12:00:00Z", "t210-eve", (first, true));
@@ -318,7 +318,8 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
     /// <summary>
     /// T281 on the server: an ended programme's card counts only campaigns that closed by its last day. The last day is
     /// read as the profile's completion, else its withdrawal (<c>CompletedOn ?? DeactivatedOn</c>, which must translate),
-    /// and judged on the UTC day each campaign closed: 23:30 UTC on the last day is inside, 00:30 UTC the day after is not.
+    /// and judged on the South African day each campaign closed (T325): 21:30 UTC on the last day (23:30 there) is inside,
+    /// 22:30 UTC (00:30 the day after there) is not.
     /// </summary>
     [Fact]
     public async Task Coverage_OnPostgres_ForAnEndedProgramme_CountsOnlyCampaignsClosedByItsLastDay()
@@ -360,8 +361,8 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
                 foreach (var (userId, completed) in ended)
                 {
                     campaigns[userId] = (
-                        await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2026-08-20T23:30:00Z", userId, (first, true)),
-                        await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2026-08-21T00:30:00Z", userId, (first, true)));
+                        await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2026-08-20T21:30:00Z", userId, (first, true)),
+                        await AddCampaignAsync(db, template.Id, MsfCampaignState.Released, "2026-08-20T22:30:00Z", userId, (first, true)));
 
                     var profile = await db.TraineeProfiles.SingleAsync(entity => entity.UserId == userId);
                     if (completed)

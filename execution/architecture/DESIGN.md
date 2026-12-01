@@ -292,8 +292,7 @@ and a system colour under `@media (forced-colors: active)`. `Design/StylesheetRu
 - `--hover-bg` equals `--background-color`, so a row's hover shows only on a surface (N3).
 - The invalid-field stripe is not a token: `inset 4px 0 0 var(--danger-color)` (§ Form system).
 - Radii are the five tokens, and the trajectory chart's round key swatches' 50% (the status dots' too, until T400
-  retired them). Shadows are the three tokens, except `.detail-card--interactive`'s
-  lift under the pointer, `0 4px 12px var(--shadow-color)`, which the sheet does not name.
+  retired them). Shadows are the three tokens (T357 removed `.detail-card--interactive` and its unnamed hover lift).
 - If the palette changes, only `:root` changes, and the tables below are recomputed.
 - Not tokens, never shipped: the sheet's canvas-only colours (#5B6068 and #E6E8EB behind the reconnect boards, the
   `.slot` stripes of a placeholder card, the phone list's scroll fade and drawn scrollbar, the disc drawn for the mark).
@@ -424,6 +423,7 @@ h5 { font-size: 0.9rem;  font-weight: 600; line-height: 1.25; margin-bottom: var
 .dashboard-card-title { …; margin-top: 0; margin-bottom: var(--space-sm); }
 .clinic-table  { font-variant-numeric: tabular-nums; }
 .font-mono, .code-block { font-family: var(--font-mono); }
+code { font-family: var(--font-mono); font-size: 0.875em; }   /* every bare <code> (T338) */
 ```
 
 Page `<h1>` is `1.5rem`, not bigger, and `1.375rem` below 641px, as every 390px board sets it. Pages use `PageHeader` (section below) to keep the subtitle + action slot consistent. Do not render a lone `<h1>` in a page — reach for `PageHeader`.
@@ -462,7 +462,7 @@ The scale, from the token sheet:
 | A badge | 0.75rem, 600 |
 | A button | 0.95rem, 600; `.btn-sm` 0.85rem |
 | A dashboard's figure | 2rem, 700, `--primary-color`, line height 1 |
-| Code | `--font-mono`, 0.875rem |
+| Code | `--font-mono`, 0.875rem (`.code-block`); a bare `code`, 0.875em of its line (T338) |
 | A time | always with its zone: "2026-09-26 15:14 SAST" |
 
 - **Sentence case throughout.** A nav label, its page's `<h1>`, its breadcrumb and the stem of its tab title are the same
@@ -1742,7 +1742,6 @@ summary. The page's check and the validator say the same words (`AssessorTrainin
 .detail-card                  /* surface, padding var(--space-lg), border+shadow */
 .detail-card--compact         /* padding var(--space-md) */
 .detail-card--header          /* padded header strip only */
-.detail-card--interactive     /* hover: translateY(-2px), bigger shadow, cursor pointer */
 .detail-card--empty           /* dashed border, centred muted text, var(--space-xl) */
 .detail-card--empty-compact   /* dashed border, centred, var(--space-md) */
 .detail-card--empty-compact[tabindex]:focus-visible /* focus ring, for an empty state the page moves the focus to (T222) */
@@ -1872,7 +1871,7 @@ dashboard grid is (round 3 item 21; `StylesheetRuleTests.Flow06Homes`).
 "registrars met this semester" or "registrars met in 2026". One exemption wording: "1 registrar exempt this period, not
 counted", and on the row "Exempt this period" and why, in words. Ties by surname, then first name (T298).
 
-Each dashboard card is a `<DashboardCard>` — a shared component that wraps `.detail-card` and adds `Title`, `Icon` (Lucide name), `Href` (turns it into `.detail-card--interactive`), `Emphasis` / `Warning` (left stripe variants), and `Span` (1/2/3, the `.dashboard-span-*` modifiers). Reach for `<DashboardCard>` first; drop to raw `<div class="detail-card">` only when the card does not have a titled strip. At 900px and below the `.dashboard-grid` is a single column.
+Each dashboard card is a `<DashboardCard>` — a shared component that wraps `.detail-card` and adds `Title`, `Icon` (Lucide name), `Emphasis` / `Warning` (left stripe variants), and `Span` (1/2/3, the `.dashboard-span-*` modifiers). A card is never one link: it has no `Href` (T280; removed by T357). Reach for `<DashboardCard>` first; drop to raw `<div class="detail-card">` only when the card does not have a titled strip. At 900px and below the `.dashboard-grid` is a single column.
 
 - **Its title is an `<h2 class="dashboard-card-title">`** (2026-09-27, T335, flow 01): the icon, the words and, where the
   card counts something, the count as a badge, `badge-submitted` unless the card says otherwise (`BadgeTone`: a count of
@@ -4227,9 +4226,13 @@ user page's "User unavailable" with Go to Users, under Users (Home › Users ›
   caller's own curriculum, another institution's or an unknown one, is flow 01's "Page not found", word for word, drawn in
   place with `Page="typeof(NotFound)"`, so it has no trail.
 - **Named once.** The h1 is "<code> — <title>", with "(no longer in use)" after it in `span.paused-mark` for a paused EPA
-  and an institution's own EPA's badge (`PageHeader.TitleContent`); the tab is the h1's words, mark included ("PAED-012 —
-  Communicating with and counselling patients, caregivers and healthcare teams (no longer in use) · Wombat"); the crumb
-  stays the code.
+  (`PageHeader.TitleContent`); the tab is the h1's words, mark included ("PAED-012 — Communicating with and counselling
+  patients, caregivers and healthcare teams (no longer in use) · Wombat"); the crumb stays the code.
+- **One mark each** (T357). An institution's own EPA is text, never a badge (§ Badges: badges are for states): "Kgosi
+  Kgari Teaching Hospital's own EPA" (`ProgressWords.LocalMark`, the EPA list's words for a named owner, since an
+  Administrator may read the page), first in the subtitle under the h1, and `.muted .text-sm` under the EPA's name in
+  My progress's index. A paused EPA is `span.paused-mark` everywhere, through `EpaLabel`: after a name, and under an
+  activity's link (My activities, Activities on this EPA) as the code and its mark in `span.activity-cell-epa`.
 - **Focus.** The h1 takes the focus on arrival (FocusOnNavigate): no script, no `?epa=` query, no scroll script. One
   header stands above every state, so while the page loads its h1 reads "Loading this EPA" (crumb "Loading…", the always
   present status "Loading this EPA.") and once loaded the same h1, now the EPA's, still has it. Try again answers into the
@@ -5987,7 +5990,7 @@ fieldset, fieldset legend, fieldset.form-group > legend, fieldset.form-group fie
   "2. My progress: This period, the index and the standing (R3, R4)": .period-card .dashboard-metric-row, .period-ends, .period-lines, .period-line-term, .section-error, .index-section, .clinic-table .index-caption, .clinic-table--index (tbody th, tr.is-paused), .count-cell, .count-figure, .count-meta, .verdict-cell, .verdict-level, .cadence-none, .standing-panel, .standing-rating-meta (+ ≤640px: the stacked caption and row header),
   "3. Block links at phone width (C7, C9)": .progress-row-link, .epa-link, .activity-block-link, .standing-rating-link, .credit-link, .epa-auth-link, .decided-note (+ a) (+ ≤640px: each a 44px block, .decided-row .activity-link, .detail-card--empty .btn),
   "4. The paused mark (C5, C13)": .paused-mark,
-  "5. The EPA page and the trajectory (R2, R4, R5; E1)": .details-grid--reverse, .epa-stack, .epa-page-alert, .epa-section-title, .epa-figure-row, .epa-lines, .epa-level-line, .star-level, .activity-cell-paused (+ ≤900px: one column), .trajectory-card, .trajectory-head, .trajectory-figure (a container; @container ≥900px shows the wide drawing), .trajectory-chart(--wide|--narrow|--sized), .trajectory-chart-* (band, below, minimum, exit, rung, lane, today, axis, line, dots, hollow, labels), .trajectory-key(-swatch--below|--exit|--dot|--hollow), .trajectory-table (caption, tbody th), .trajectory-msf (+ ≤640px: the stacked table, .trajectory-card.detail-card)
+  "5. The EPA page and the trajectory (R2, R4, R5; E1)": .details-grid--reverse, .epa-stack, .epa-page-alert, .epa-section-title, .epa-figure-row, .epa-lines, .epa-level-line, .star-level, .activity-cell-epa (+ ≤900px: one column), .trajectory-card, .trajectory-head, .trajectory-figure (a container; @container ≥900px shows the wide drawing), .trajectory-chart(--wide|--narrow|--sized), .trajectory-chart-* (band, below, minimum, exit, rung, lane, today, axis, line, dots, hollow, labels), .trajectory-key(-swatch--below|--exit|--dot|--hollow), .trajectory-table (caption, tbody th), .trajectory-msf (+ ≤640px: the stacked table, .trajectory-card.detail-card)
 
 /* ── Programme ─────────────────────────────────────── */
 "Flow 06: watching the programme (T358)", one account in four parts, in the order they were built:

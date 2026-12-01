@@ -62,7 +62,7 @@ public sealed class LearnerFeedbackCampaignTests
         activity.ActivityType.Key.Should().Be("learner_feedback_cpsa");
         activity.EpaId.Should().Be(Paed015);
         activity.CurrentState.Should().Be("recorded");
-        activity.ObservedOn.Should().Be(DateOnly.FromDateTime(campaign.ClosedOn!.Value));
+        activity.ObservedOn.Should().Be(ProgrammeCalendar.DateOf(campaign.ClosedOn!.Value));
 
         using (var data = JsonDocument.Parse(activity.DataJson))
         {
@@ -337,7 +337,7 @@ public sealed class LearnerFeedbackCampaignTests
             EpaId = Paed015,
             CreatedOn = DateTime.UtcNow.AddDays(-1),
             UpdatedOn = DateTime.UtcNow.AddDays(-1),
-            ObservedOn = DateOnly.FromDateTime(campaign.ClosedOn!.Value),
+            ObservedOn = ProgrammeCalendar.DateOf(campaign.ClosedOn!.Value),
             ObservedOnSource = ObservationDateSource.Declared
         });
         await db.SaveChangesAsync();

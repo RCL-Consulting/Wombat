@@ -34,24 +34,6 @@ public sealed class DashboardCardTests : TestContext
     }
 
     [Fact]
-    public void ALoadingCardThatLinks_IsNoLinkUntilItHasLoaded()
-    {
-        var cut = RenderComponent<DashboardCard>(parameters => parameters
-            .Add(p => p.Title, "Curriculum targets")
-            .Add(p => p.Href, "/portfolio/progress")
-            .Add(p => p.IsLoading, true)
-            .AddChildContent("<p>Targets</p>"));
-
-        cut.FindAll("a").Should().BeEmpty();
-        cut.Markup.Should().NotContain("detail-card--interactive");
-
-        cut.SetParametersAndRender(parameters => parameters.Add(p => p.IsLoading, false));
-
-        cut.Find("a.detail-card--interactive").GetAttribute("href").Should().Be("/portfolio/progress");
-    }
-
-    // R2-Landing-Assessor: a card's count as its badge, once the count is known (the Trainee's Needs you since T350).
-    [Fact]
     public void ACount_IsTheTitlesBadge_OnceLoaded()
     {
         var cut = RenderComponent<DashboardCard>(parameters => parameters
@@ -162,17 +144,18 @@ public sealed class DashboardCardTests : TestContext
         section.QuerySelector(".dashboard-card-body p")!.TextContent.Should().Be("Rows");
     }
 
+    // T357, T338: a card is never one link around its rows (T280), so it has no Href to build one, and no inline style.
     [Fact]
-    public void CardWithHref_RendersAsAnchor()
+    public void ACard_HasNoHref_AndIsNeverALink()
     {
-        var cut = RenderComponent<DashboardCard>(parameters => parameters
-            .Add(p => p.Title, "Linked")
-            .Add(p => p.Href, "/test")
-            .AddChildContent("<p>Click</p>"));
+        typeof(DashboardCard).GetProperty("Href").Should().BeNull("no dashboard links a whole card since flow 05 (T357)");
 
-        cut.Markup.Should().Contain("<a ");
-        cut.Markup.Should().Contain("href=\"/test\"");
-        cut.Markup.Should().Contain("detail-card--interactive");
+        var cut = RenderComponent<DashboardCard>(parameters => parameters
+            .Add(p => p.Title, "Static")
+            .AddChildContent("<p>Rows</p>"));
+
+        cut.FindAll("a").Should().BeEmpty();
+        cut.FindAll("[style]").Should().BeEmpty();
     }
 
     [Fact]

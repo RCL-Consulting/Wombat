@@ -45,10 +45,11 @@
               {
                 <a class="epa-link" href="@ProgressLinks.Epa(item.EpaId)"><EpaLabel Code="@item.EpaCode" Title="@item.EpaTitle" InForce="true" /></a>
               }
-              @if (ProgressWords.LocalBadge(item) is { } local)
+              @if (ProgressWords.LocalMark(item) is { } local)
               {
-                @* The institution's own EPA (KGK-001): a neutral badge in words, never a colour alone. *@
-                <span class="badge @BadgeFor.State(BadgeState.Draft)">@local</span>
+                @* The institution's own EPA (KGK-001): text under its name, as the curriculum list marks an own item, never
+                   a badge, which is for states (T357). *@
+                <div class="muted text-sm">@local</div>
               }
             </th>
             <td role="cell" class="count-cell" data-label="@window">

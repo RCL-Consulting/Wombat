@@ -158,14 +158,15 @@ public sealed class EpaProgressTableTests : TestContext
     }
 
     [Fact]
-    public void AnInstitutionsOwnEpa_CarriesItsOwnersBadge()
+    public void AnInstitutionsOwnEpa_IsMarkedInWordsUnderItsName_NeverABadge()
     {
         var cut = Render(Molefe());
 
-        var badge = Row(cut, "KGK-001").QuerySelector("th .badge")!;
-        Text(badge).Should().Be("Kgosi Kgari Teaching Hospital's own");
-        badge.ClassList.Should().Contain("badge-draft", "a neutral badge (Spec § 4)");
-        Row(cut, "PAED-001").QuerySelector("th .badge").Should().BeNull();
+        // T357: a category is not a badge (DESIGN.md § Badges); the mark is text under the name, as the curriculum list's.
+        Row(cut, "KGK-001").QuerySelector("th .badge").Should().BeNull();
+        Text(Row(cut, "KGK-001").QuerySelector("th div.muted.text-sm")!).Should().Be("Kgosi Kgari Teaching Hospital's own EPA");
+        Row(cut, "PAED-001").QuerySelector("th .muted").Should().BeNull();
+        cut.FindAll(".badge").Select(Text).Should().NotContain(words => words.Contains("own"), "no badge names a category");
     }
 
     [Fact]
@@ -254,7 +255,7 @@ public sealed class EpaProgressTableTests : TestContext
 
         cut.FindAll("a").Should().BeEmpty();
         Text(Row(cut, "PAED-001").QuerySelector("th")!).Should().Be("PAED-001 — Providing paediatric emergency care to children");
-        Text(Row(cut, "KGK-001").QuerySelector("th .badge")!).Should().NotBeEmpty("the institution's own EPA keeps its badge");
+        Text(Row(cut, "KGK-001").QuerySelector("th .muted.text-sm")!).Should().NotBeEmpty("the institution's own EPA keeps its mark");
         var paused = cut.FindAll("table").Last().QuerySelector("tbody tr th")!;
         Text(paused).Should().Be($"PAED-012 — {Title12} (no longer in use)");
         paused.QuerySelector(".paused-mark").Should().NotBeNull();

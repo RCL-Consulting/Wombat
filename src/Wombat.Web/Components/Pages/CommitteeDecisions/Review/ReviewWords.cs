@@ -3,6 +3,8 @@ using Wombat.Application.Features.CommitteeDecisions;
 using Wombat.Application.Features.EntrustmentDecisions;
 using Wombat.Application.Features.Epas;
 using Wombat.Domain.CommitteeDecisions;
+using Wombat.Domain.Curricula;
+using Wombat.Web.Components.Shared;
 
 namespace Wombat.Web.Components.Pages.CommitteeDecisions.Review;
 
@@ -124,9 +126,8 @@ public static class ReviewWords
     /// </summary>
     public static string AsOf(DateTime readUtc, DateOnly today, string? change)
     {
-        var local = DateTime.SpecifyKind(readUtc, DateTimeKind.Utc).AddHours(2);
-        var day = DateOnly.FromDateTime(local);
-        var time = local.ToString("HH:mm", CultureInfo.InvariantCulture);
+        var day = ProgrammeCalendar.DateOf(readUtc);
+        var time = SastTime.Clock(readUtc);
         var stamp = day == today ? $"As of {time} SAST" : $"As of {Iso(day)} {time} SAST";
         return change is null ? stamp : $"{stamp}. {change}";
     }

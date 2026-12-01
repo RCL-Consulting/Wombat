@@ -1,18 +1,17 @@
-using System.ComponentModel.DataAnnotations;
 using Wombat.Domain.Curricula;
 
 namespace Wombat.Web.Components.Pages.Admin.Curricula;
 
 /// <summary>
 /// An item's form on its page of its own (T392, flow 15, Q14): what the add and the edit bind, moved out of the items page
-/// with the form, its rules unchanged (T122's tool list, T125's minima by ladder, T131's decision).
+/// with the form, its rules unchanged (T122's tool list, T125's minima by ladder, T131's decision). It carries no validation
+/// attribute (T324): the page mounts no DataAnnotationsValidator, and checks the target and the window itself, in the
+/// commands' words (<c>CurriculumItemPage.PageRefusal</c>, <c>CurriculumItemFieldMessages</c>).
 /// </summary>
 internal sealed class CurriculumItemFormModel
 {
-    [Range(1, int.MaxValue)]
     public int EpaId { get; set; }
 
-    [Range(1, int.MaxValue)]
     public int RequiredCount { get; set; }
 
     /// <summary>The window RequiredCount is a target for (T130). Copied from the item on edit, so saving unchanged keeps it.</summary>
@@ -30,7 +29,6 @@ internal sealed class CurriculumItemFormModel
     /// <summary>The flat minimum's ordinal; null until one is picked, and again after a scale change (T125).</summary>
     public int? MinimumLevelOrder { get; set; }
 
-    [Range(1, int.MaxValue)]
     public int WindowMonths { get; set; }
 
     public double? Weight { get; set; }

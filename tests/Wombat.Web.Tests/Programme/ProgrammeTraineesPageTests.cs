@@ -13,6 +13,7 @@ using Wombat.Application.Features.Programme.Trainees;
 using Wombat.Domain.Curricula;
 using Wombat.Domain.Identity;
 using Wombat.Web.Components.Pages.Programme;
+using Wombat.Web.Components.Shared.Programme;
 using Wombat.Web.Navigation;
 using Wombat.Web.Services;
 using Wombat.Web.Tests.TestSupport;
@@ -60,6 +61,12 @@ public sealed class ProgrammeTraineesPageTests : WombatTestContext
 
         var form = cut.Find("form.search-container");
         form.GetAttribute("aria-label").Should().Be("Filter Programme trainees");
+        // T360: before the circuit starts, Show reloads the list filtered, by the query ProgrammeLinks builds.
+        form.GetAttribute("method").Should().Be("get");
+        cut.Find("#f-epa").GetAttribute("name").Should().Be(ProgrammeLinks.ShortKey);
+        cut.Find("#f-year").GetAttribute("name").Should().Be(ProgrammeLinks.YearKey);
+        cut.Find("#f-filed").GetAttribute("name").Should().Be(ProgrammeLinks.FiledKey);
+        cut.Find("#f-filed").GetAttribute("value").Should().Be("true", "the page reads filed=true");
         Text(cut.Find("label[for=f-epa]")).Should().Be("Short on");
         Text(cut.Find("label[for=f-year]")).Should().Be("Training year");
         Text(cut.Find("label[for=f-filed]")).Should().Be("Nothing filed in 30 days");
@@ -93,6 +100,8 @@ public sealed class ProgrammeTraineesPageTests : WombatTestContext
         Figure(mahlangu, "This semester").Should().Be(("0 of 10", "EPAs met this semester"));
         Figure(mahlangu, "In 2026").Should().Be(("0 of 5", "EPAs met in 2026"));
         Text(mahlangu.QuerySelector("td[data-label='Last filed']")!).Should().Be("2026-10-01");
+        Text(mahlangu.QuerySelector("td[data-label='Last filed'] span.nowrap")!).Should().Be("2026-10-01",
+            "a date is kept whole, never broken at its hyphen (T360)");
         Text(mahlangu.QuerySelector("td[data-label='Furthest short'] .count-figure")!).Should().Be("PAED-001, PAED-003, PAED-005");
         Text(mahlangu.QuerySelector("td[data-label='Furthest short'] .count-meta")!).Should().Be("0 of 3 each this semester");
     }

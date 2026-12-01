@@ -699,33 +699,35 @@ Route: /portfolio/progress → /portfolio/progress/{EpaId:int} → /activities/n
 Do: Read her progress, then KGK-001's page from its row. Then start a Direct Observation (Paediatrics) and open its EPA
   picker. Leave without saving.
 Expect: A KGK-001 row appears first in "Once a year · 6 EPAs": "KGK-001 — Running a paediatric outreach clinic at a
-  district hospital", with the badge "Kgosi Kgari Teaching Hospital's own", "0 of 1 in 2026" over "1 more by
-  2026-11-30", and a dash where the other rows say when a committee decides them. This period reads "0 of 6" over "EPAs
-  met in 2026", one EPA more. KGK-001's page reads "1 a year · Not in the College's exit rule" under its h1, and "2025
+  district hospital", with "Kgosi Kgari Teaching Hospital's own EPA" under its name in muted text (no badge, T357), "0
+  of 1 in 2026" over "1 more by 2026-11-30", and a dash where the other rows say when a committee decides them. This
+  period reads "0 of 6" over "EPAs met in 2026", one EPA more. KGK-001's page reads "Kgosi Kgari Teaching Hospital's
+  own EPA · 1 a year · Not in the College's exit rule" under its h1, which carries no badge, and "2025
   academic year: 0 of 1, 1 short": a target is read live, into periods that have already closed, as the items page
   warned. Its level reads "Minimum 3a", and Entrustment "No STAR yet." and "Not in the College's exit rule." The Direct
   Observation picker offers ten EPAs, KGK-001 among them.
 
-Step 6.35 — Dr Ndlovu notes his figures before he moves (act-6-catalogue.md:1122)
+Step 6.35 — Dr Ndlovu notes his figures before he moves (act-6-catalogue.md:1125)
 Role: Trainee — Dr Sipho Ndlovu
 Route: /portfolio/progress
 Do: Read the page, and note each row's count for its current period.
 Expect: Sixteen rows in Your EPAs, "Each semester · 10 EPAs" and "Once a year · 6 EPAs": the 15 national EPAs of 11.1,
   and KGK-001 among the six. PAED-016 is not among them.
 
-Step 6.37 — Dr Ndlovu on 11.2, before progress is rebuilt (act-6-catalogue.md:1177)
+Step 6.37 — Dr Ndlovu on 11.2, before progress is rebuilt (act-6-catalogue.md:1180)
 Role: Trainee — Dr Sipho Ndlovu
 Route: /portfolio/progress → /activities/new → /activities/new?type=mini_cex_cpsa
 Do: Read the page. Then start a Mini-CEX (Paediatrics) and open its EPA picker. Leave without saving.
 Expect:
   - **The rows.** Seventeen, in "Each semester · 10 EPAs" and "Once a year · 7 EPAs": 11.2's 16 national items (PAED-016
     once a year, and PAED-011 at 2 per academic year, among them) and KGK-001. Nothing notes the move and nothing marks
-    a row as new: KGK-001's badge is the only mark (T355, Q9).
+    a row as new: KGK-001's "Kgosi Kgari Teaching Hospital's own EPA", under its name, is the only mark (T355, Q9;
+    T357).
   - **The counts.** His evidence counts on 11.2 at once: PAED-002 reads "1 of 3 this semester", as in Step 6.35, and
     PAED-016 and KGK-001 read "0 of 1 in 2026".
   - **The picker.** The Mini-CEX picker offers ten EPAs, PAED-016 among them.
 
-Step 6.39 — Dr Ndlovu's evidence counts on 11.2 (act-6-catalogue.md:1229)
+Step 6.39 — Dr Ndlovu's evidence counts on 11.2 (act-6-catalogue.md:1234)
 Role: Trainee — Dr Sipho Ndlovu
 Route: /portfolio/progress
 Do: Read the page.

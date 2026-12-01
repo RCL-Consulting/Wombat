@@ -440,6 +440,18 @@ public sealed partial class NarrowLayoutTests
         rules.SelectMany(Selectors).Should().NotContain(selector => selector.Contains("details-grid--lone-spans", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(".details-list dd")]
+    [InlineData(".detail-list dd")]
+    public void ACardsValue_BreaksInsideItsCard(string selector)
+    {
+        // T323: at 1280px the data-rights request and the user page ran an email and a GUID past their card's edge, since
+        // the 1fr value track was as wide as its longest unbreakable word. Every page that uses either list is covered.
+        var rules = Parse(File.ReadAllText(WebFile("wwwroot", "app.css")));
+
+        Rule(rules, string.Empty, selector).Declarations.Should().Contain(["min-width: 0", "overflow-wrap: anywhere"]);
+    }
+
     [Fact]
     public void EveryTable_IsAClinicTable_WhoseClassesAppCssDefines()
     {
