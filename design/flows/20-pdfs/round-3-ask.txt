@@ -1,0 +1,674 @@
+ROUND 3: the one correction round on round 2 as drawn (the 58 boards on the page "Round 2" of this canvas, "Wombat 20").
+Three reviews read every board against the code, the runbook, the database and the design system; the operator took
+every recommendation on 2026-12-01. THIS ROUND DRAWS ABOUT 65 BOARDS: the 54 document and Verify boards redrawn (every
+one changes, because Q14 changes every footer and Q15 every table and card rule), 3 new (R3-X05b, R3-X07d, R3-G11), and
+about 8 check, Spec and Steps boards. The canvas already holds round 1's 19 boards and round 2's 58 (77, as
+project/canvas.json lists them) and the 39 baseline files under project/ref/baseline/ (files, not boards: canvas.json
+lists none of them). After round 3 it holds about 142 boards, about 181 items with the baseline, under a canvas's
+ceiling of about 200 (flow 16's round 3 was refused past it). So ROUND 3 IS DRAWN ON THIS CANVAS, on a new page "Round
+3", every board named R3-… after its R2 id (R3-P07 for R2-P07, R3-X07a for R2-X07a). Rounds 1 and 2 stay on their pages,
+untouched. If the canvas refuses for size, stop, and say on R3-0-check which boards were drawn.
+Draw each R3 board FRESH from the R2 file of the same id (project/R2-P07.dc.html for R3-P07), carrying everything no item
+below changes exactly as that file has it, markup and words. Read the R2 files; never link or embed them. A new board
+starts from the R2 file its item names. Change what the items say; draw nothing they do not ask for.
+The design system is Wombat version 58, installed at project/ds/wombat/ (tokens.css, components/bundle.css, its fonts):
+keep these files in the project. Every board links ds/wombat/tokens.css, ds/wombat/components/bundle.css, then f20r3.css.
+The brand mark is at /_blob/f29388da8410255fcfce6e7446d7e799 (this canvas's own copy): in every document's footer and on
+the boards' frame, never a drawn disc. Every person, institution, EPA, level, date, time, id, count and sentence stays as
+round 2 drew it unless an item below changes it: the code review checked every record value on the boards against the
+database and found them right. Use round 2's FIXTURES (its message, earlier in this canvas's conversation) and the
+baseline only, and invent nothing; where a value is not given, write a bracket ‹…›. Never draw on one sheet two things
+that cannot hold at once. No gendered pronoun in any word this design writes, the notes column and the Spec included:
+the name, "the registrar", "the", "they" or "their". A stored text keeps its own words (a rationale, an MSF comment),
+as round 2's S15 said. Words marked NEW are this message's or a review's own: draw them as given and list them on the
+Spec beside the words they replace. Choices marked PROPOSED (THIS ASK) are this message's settlement of a review row that
+the operator has not seen: draw them, chip the board that shows one (.cv-chip--prop, "PROPOSED"), and list them on the
+Spec under that heading. Everything else is decided (§ THE OPERATOR'S DECISIONS).
+
+THE RULES, unchanged from round 2 (its § THE BOARDS AND THE STYLESHEET and § CONSTRAINTS; restated so no board drifts):
+  a document board is 1154 × 1203 px: the A4 sheet (794 × 1123 px, 595 × 842 pt) at (40, 40) with its margins dashed,
+  and a 280 px notes column to its right; everything on the sheet is the document, every chip and remark in the notes
+  column with a numbered marker; a Verify board is flow 13's page at 1280 px with the same notes column; the Spec and
+  Steps boards are 1360 px wide; every .pdf-* size in pt, every .pdf-* colour a var(--token); dates ISO in labels,
+  tables and lists, the long date in sentences; every time "HH:mm SAST" in one unbreakable unit, never UTC; people by
+  name, never by user id (Verify's ids are its own rule); untagged, en-ZA; QuestPDF draws it, so nothing CSS-only.
+
+THE ITEM IDS. Each item carries the id its review gave it, so a checker can tie it back: M1–M6 the merged musts
+(round-2-review.md: M1 = cast M1; M2 = cast M2; M3 = cast M3; M4 = code M1 = cast M4; M5 = cast M5; M6 = ds M1); Q14–Q23
+the operator's decisions (Q14 = ds Q1; Q15 = ds Q2; Q16 = ds Q3 = cast Q5; Q17 = cast Q1; Q18 = cast Q2; Q19 = cast Q3;
+Q20 = cast Q4; Q21 = code Q1; Q22 = code Q2; Q23 = code Q3); T1–T27 round 2's settlements, now decided; the code
+review's shoulds and nits written cdS1–cdS14 and cdN1–cdN14 (round-2-review-code.md); the cast review's csS1–csS17 and
+csN1–csN12 (round-2-review-cast.md); the design-system review's dsS1–dsS6 and dsN1–dsN9 (round-2-review-ds.md); A1–A10
+this message's own. Never a bare S or N. Where this message names a stylesheet row it writes "f20r3.css K2", never a
+bare K.
+Done by another item, and marked so on the check board: cdS1 (by Q18: round 1's M3 is traced, T23 decided), cdS2 (Q21),
+cdS3 (Q22), cdS6 (Q23), cdN6 (M3), cdN10 (csS2), cdN11 (A8), csS5 (Q21), csS12 (T21 below),
+csN5 (csS9), dsS5's first half (Q16), csS16's scale (A3's PROPOSED row).
+
+THE STYLESHEET. Round 2 saved f20r2.css as a project file, rightly. Round 3 has ONE stylesheet, f20r3.css, a PROJECT FILE
+  at project/f20r3.css (a file of the project, NOT an asset): f20r2.css copied whole, every rule kept, changed only in
+  its header comment ("Flow 20, round 3") and in these rules, each listed on Spec § 13 with its old and new value:
+  - Q14: .pdf-foot font-size 9pt, line-height 11pt (was 8 / 10); a new .pdf-foot-addr { color: var(--text-color) } on the
+    footer's address only (the rest of the footer stays --muted-text).
+  - Q15: .pdf-t td border-bottom 0.5pt solid var(--input-border) (was 0.75pt --border-color); .pdf-part border-top 0.5pt
+    solid var(--input-border); .pdf-cf td border-bottom 0.5pt solid var(--input-border). The table header row keeps its
+    1pt --text-color rule; the running header's and the footer's rules stay 0.75pt --border-color.
+  - M6: .pdf-mono { font-family: "Source Code Pro", var(--font-mono); font-size: 9pt; line-height: 12pt } (was
+    var(--font-mono) at 8.5pt), with the @font-face of § M6; dsN9: a new .pdf-cmds for the commands block (font, colour
+    --text-color, spacing), replacing P01's inline style="color: var(--text-color)".
+  - dsS2, PROPOSED (THIS ASK): .pdf-status gets border-radius 0 (square corners), so its 1pt --input-border edge and its
+    2pt left rule in the state's colour are what QuestPDF draws (a bordered box with a 2pt bar inside it at the left).
+  - dsN7: .pdf-body loses overflow:hidden (the sheet keeps its own), so a body that runs past its box draws over the
+    footer where a reviewer sees it, instead of being cut.
+  - dsS3 (b): the status word line's second part in weight 400 (.pdf-status-w2), § CERTIFICATES.
+  No other rule changes. If a board will not render without a change, change the file, say so on the Spec and quote the
+  rule. Spec § 13 lists every f20r3.css rule as a K row, as round 2's did.
+
+THE REFERENCE FILES. This canvas's project holds round 2's boards (project/R2-*.dc.html, the four Spec and Steps boards
+  included), project/f20r2.css, round 1's boards and f20r1.css, the baseline under project/ref/baseline/ (the 39 files
+  round 2's Spec listed) and the design system v58. SAY ON THE CHECK BOARD, FIRST, which arrived and opened (list
+  them), which you could not read, and draw nothing from memory in place of one that did not open. If project/R2-*.dc.html
+  or f20r2.css is missing, say so first and stop: every R3 board starts from its R2 file. Round 2's Spec said it did not
+  re-open the baseline; this round does. Open and view, before drawing the board each is named for (they are today's
+  documents, defects included; read them to check a board's values, never to draw from):
+    pdf/portfolio-molefe-p2.png to -p5.png (R3-P02 to the progress boards: the STAR numbers and progress lines);
+    pdf/portfolio-molefe-p9.png and -p10.png (R3-P09, P10: the MSF section; cdN2's "Coordinator narrative");
+    pdf/data-export-dlamini-portfolio-summary-p1.png to -p8.png (R3-D01 to D05; M5: which lines hold Mini-CEX #28);
+    pdf/portfolio-duplessis-withdrawn-p1.png to -p5.png (R3-U01 to U04);
+    the four certificate pages (R3-C01, C02, C03, C04);
+    act-5/5.13-1-verifier-genuine-verified.png and act-5/5.14-1-verifier-tampered-no-match.png (R3-V01 to V04: the
+    built alert, its bold first sentence, the field's label markup; csS11's not-found words).
+
+THE OPERATOR'S DECISIONS. Every one is decided; none is drawn as open, and a board that argues against one is a must-fix in
+  the check. Q1–Q9 (2026-11-30, before round 1); the pick (A's portfolio with B's certificate, S10) and Q10–Q13
+  (2026-11-30, round 1); the board's six answers; and, added 2026-12-01 ("yes", the merged review's recommendations):
+  M1–M6 fixed (§ MUST FIX), Q14–Q23 (§ Q14–Q23 below), and T1–T27 decided per the cast review's verdict: accepted as
+  drawn T1, T4, T5, T8, T9, T10 (with csN12), T11, T14, T15 (with its one change, below), T20, T22, T24, T27; accepted
+  with the extension named T6 (csS2); changed T2, T3, T7, T12, T13, T16, T17, T18, T19, T21, T23, T25, T26 (each below).
+  So round 2's T1–T27 are DECIDED, no longer PROPOSED: the Spec lists them under the decisions with their boards, and
+  "PROPOSED (THIS ASK)" now holds only this message's own settlements (A3). The notes column's T chips read "T‹n› ·
+  decided" in .cv-chip--step (neutral), never .cv-chip--prop; Q12's subtitle and Verify's round 2 words are decided with
+  them (A4).
+
+MUST FIX:
+  M1. (cast M1) A file states the present only with its day. Wombat writes the day once on page 1, as a fact, and every
+      present-tense state carries it. The day is the record day (A1): 2026-11-29 on every board of the story.
+      - Every title page (R3-P01, D01, U01, X01, X02, X03, X07a): a first facts row "Record as on  2026-11-29" (NEW; the
+        label in --muted-text, as the other facts; X02, X03 and X07a "‹YYYY-MM-DD›"). The facts below it are read under
+        it, and carry no second day.
+      - The contents' first line: "1  Statements of Awarded Responsibility (STARs) · 15 in force on 2026-11-29, 1 no
+        longer in force" (NEW; csS10's "(STARs)"); the summary's "1 in force on 2026-11-29, 1 no longer in force"; du
+        Plessis's "none issued" unchanged; X01 as P01; X02, X03, X07a "‹…›".
+      - Section 1's table heading: "In force on 2026-11-29 (15)" (NEW, replaces "In force (15)"); R3-D02 "In force on
+        2026-11-29 (1)"; R3-X07b "In force on ‹YYYY-MM-DD› (‹n›)". "No longer in force (n)" stays: a STAR no longer in
+        force never returns.
+      - The running programme sentence (R3-D01; R3-P01's note 1 for 5.9–5.12): "On 29 November 2026, Anele Dlamini is
+        in training year 3 of the programme, which started on 15 January 2024." (NEW, replaces "Anele Dlamini is in
+        training year 3 of the programme, which started on 15 January 2024."; the cast's "on 2026-11-29" takes the long
+        date, as a sentence does, Q3). The completed and withdrawn forms are past tense and stay.
+      - Section 2's lead and section 4's lead carry the day (A2, PROPOSED (THIS ASK)).
+      - R3-M02: "The appeal body has not decided it on 2026-11-29." (NEW, the cast's words; replaces "The appeal body has
+        not decided it. Until it does, the committee's decision stands.", csS6 dropping the second sentence); R3-X05's
+        Under appeal card: "The appeal body has not decided it on ‹YYYY-MM-DD›."
+      - "Checking this file" gains, after "One changed byte changes the whole hash, and no match is found.": "A match
+        shows the file is unchanged since Wombat produced it; it does not show that anything in it is still current."
+        (NEW, the cast's words; T16's change) on R3-P01, D01, U01, X01, X02, X03, X07a (or X07d, A5).
+      - The certificate needs none of this: it prints no day of its own, and its present tense is "as issued" (Q17
+        adds the line that sends the reader on).
+      Spec § 9 states the rule in one line: "A present-tense state carries its day: the record day on page 1, in the
+      contents, in section 1's table heading, in the sections' leads and in a running sentence."
+  M2. (cast M2) Section 5's lead says what is true: "This section holds aggregate reports only. No respondent is named;
+      comments are listed without attribution." (NEW, replaces "… No respondent is named, and no single response is
+      shown."). R3-P09 (or the board that holds section 5's start), R3-X06. T13's change.
+  M3. (cast M3; cdN6) The IdsNote says whose page it means, and Verify names the right kind.
+      (a) Every PDF that prints it (R3-P01, D01, U01, X01, X03, X07a or X07d): "Wombat's Verify page names people by
+          their user ids, not by name; Kgosi Kgari Teaching Hospital can say whose they are." (NEW, replaces "The page
+          names people by their Wombat user ids; Kgosi Kgari Teaching Hospital can say whose they are."; X03 keeps
+          "‹institution›" in the institution's place).
+      (b) Verify, all four kinds (R3-V01 to V04): "People are shown by their Wombat user ids, never by name. The
+          institution that issued the document can say whose they are." (NEW, replaces "… that issued the portfolio …";
+          flow 13's built note changes for every kind, so 5.13's Expect changes, § STEPS).
+      (c) R3-X02 (no institution): "Wombat's Verify page names people by their user ids, not by name. Ask the person
+          who sent you this file whose they are." (NEW, the cast's "Ask the person who sent you this file." in this
+          note's frame; replaces round 2's "… the institution that issued this file can say whose they are.").
+      T16's change. Spec § 9 lists the three.
+  M4. (code M1 = cast M4) The file 5.9 to 5.12 produce is not "the same 11 pages but page 1". Verified in the code:
+      while the programme runs, section 3's paragraph takes the running arm, "Targets as on the trainee's progress
+      page on ‹long date› (training year ‹n›).", with no end-rule sentences (EpaProgressSectionComponent.cs:77, the
+      Introduction; the arm at :107), and every unmet current-period line gains "; ‹n› more by ‹date›" (Standing,
+      :222–243, taken when the programme is active, :236). Dr Molefe was completed at 08:07:29 SAST, after the three
+      exports at 08:05 (5.9, 5.10, 5.12) and before 5.23's at 08:10. So:
+      - R3-0-spec-2's page-count table: its last line reads "The 5.9 to 5.12 file (the running programme) differs on
+        page 1 (the running programme sentence and facts) and in section 3: its paragraph is the running form, and
+        each unmet line of the current period gains "; ‹n› more by 2026-11-30". Its page count and contents numbers
+        are its own; the build renders it from the running state, and the replay records them." (NEW, replaces "The 5.9
+        to 5.12 file has the same 11 pages: only page 1's programme sentence and facts row differ (R2-P01 note 1).").
+      - R3-P01's note 1 says the same, and quotes the running page 1's two lines (M1's running sentence for Lerato
+        Molefe, training year 4, started 15 January 2023; "Programme dates  From 2023-01-15 · Running · training year
+        4"). R3-P04's note 1 (the progress board after P03) points to it; it no longer says only "the paragraph above
+        the table read as the running programme's".
+      - Steps 5.11 gives no page figures (§ STEPS).
+  M5. (cast M5) A.1.5 can be checked, and the summary boards say which lines the 08:44 file lacks.
+      (a) Steps A.1.5's Do gains the verify press (§ STEPS); its Expect states the 08:44 file's counts.
+      (b) R3-D01 to D05 still draw the baseline's render (round 2's S19: the render after Act A, which holds Mini-CEX
+          #28, filed 09:14 SAST). R3-D01's note 1 and R3-D05's note 2 say which lines of the file downloaded at A.1.5
+          (08:44 SAST) differ: contents "4  Activities · 5, in 3 instruments" and "6  Audit trail · 15 moves on the 5
+          activities, and who made each" (5 activities observed, A.1.5's Actual: the zip's data-export.json held 5;
+          15 moves inferred: the 18 of § FIXTURES "Movers" less #28's three); in section 3, PAED-002's "Semester 2,
+          2026: 0 of 3 so far; 3 more by 2026-11-30" and "Rated observations: none in this export" (the code's forms
+          for a count of 0 and no rating, EpaProgressSectionComponent.cs:215–218 and RatingsLine; inferred from it, not
+          rendered); in section 4 "Mini-CEX (Paediatrics) · 3" with no card #28; the page count and the contents' page
+          numbers the replay records (‹…›). R3-D03's note 3 and R3-D05's note 1 point to that note.
+  M6. (ds M1) The commands box is set in an embedded mono face, not Consolas. The face is Source Code Pro Regular, static:
+      Adobe's, licensed under the SIL Open Font License 1.1 with the Reserved Font Name "Source" (checked 2026-12-01 in
+      github.com/adobe-fonts/source-code-pro, branch release, LICENSE.md), the same licence and handling as Source Sans 3
+      (GPLv3-compatible). The build takes TTF/SourceCodePro-Regular.ttf from that release, unchanged (the OFL reserves the
+      name, so it is not subset or renamed), with its LICENSE.md beside the other two OFL texts in Wombat.Infrastructure,
+      registered once with them (cdS13). Not from a system font, and not from a web-font service's rebuild.
+      ON THE CANVAS: project/ds/wombat/ holds Source Sans 3 and Fraunces only, and no Source Code Pro. If the operator has
+      copied SourceCodePro-Regular (a .woff2 or the .ttf of that release) into project/ds/fonts/ before this message,
+      f20r3.css declares it (@font-face { font-family: "Source Code Pro"; src: url(ds/fonts/‹the file's name›) }) and
+      every board draws in it. If not, write the @font-face with the bracket ‹file› and draw .pdf-mono in the canvas's
+      fallback (var(--font-mono)): every board that carries the box (R3-P01, D01, U01, X01, X02, X03, X07a or X07d) then
+      carries a note "Drawn in a fallback mono: the build embeds Source Code Pro Regular (OFL 1.1)." R3-0-check says
+      which face drew. At 9 pt the commands' longest line ("Windows: certutil -hashfile ‹file› SHA256, or in PowerShell
+      Get-FileHash ‹file›") must fit the box's width or wrap between commands, never inside one: R3-0-check measures it
+      in the face that drew.
+      Spec § 7: ".pdf-mono is Source Code Pro Regular (static TTF, OFL 1.1), 9 / 12 pt" (NEW, replaces "--font-mono
+      8.5 pt"), its weights line naming the three faces (Source Sans 3 400, 600, 700; Fraunces SemiBold; Source Code Pro
+      400), and the fonts shipped: Source Sans 3, Fraunces and Source Code Pro, each with its OFL text. Spec § 11's spike
+      gains: "the three faces embedded, Settings.UseEnvironmentFonts = false, two renders on Windows and on Ubuntu give
+      one SHA-256" (cdS13).
+
+THE WORDS THE CHANGED T's TAKE (cast verdict; each with its boards):
+  T2 (contents): counts carry the day (M1); "(STARs)" in the first line (csS10). R3-P01, D01, U01, X01–X03, X07a, G01.
+  T3 (programme sentence and facts): the running form carries the day; the "Record as on" row (M1); the facts' third
+    label reads "Not limited by the period" (NEW, csN1, replaces "Whole record, any date"; the value "STARs, committee
+    decisions and Multi-Source Feedback" unchanged). R3-P01, D01, U01, X01–X03, X07a, G01.
+  T6 (keys), extended (csS2, cdN10): section 4 ends with one key for the levels its cards print, "Levels (CPSA Paediatric
+    Entrustment Scale v11.1)", highest first, as T6's other keys: Dr Molefe's portfolio 5 and 4 (cards #16, #13, #17,
+    #15, #12 at 5; #14 at 4); the summary 4 and 3b (cards #19, #25, #20, #1 at 4; #18 and #28 at 3b: read from the
+    baseline PDF's text). R3-P09 (or the page where section 4 ends), R3-D05. Dr du Plessis's cards print no level
+    (#9's Entrustment is empty, the teaching logs have none): no key, and R3-U04's note says so. Each key's labels in
+    --text-color (Q14).
+  T7 (STAR tables): a first column "STAR" ("#17") in both tables (csS1): in force "STAR · EPA · Title · Level · Issued ·
+    Expires · Decided at", no longer in force "STAR · EPA · Level · Status · Since · What happened". The numbers, §
+    FIXTURES: #1 PAED-001, #6 002, #7 003, #8 004, #9 005, #10 006, #11 007, #12 008, #13 009, #18 010, #14 011, #3 012,
+    #15 013, #16 014, #17 015 in force; #2 PAED-010 no longer in force; Dr Dlamini #4 PAED-001 in force, #5 PAED-002
+    revoked. R3-P02, D02, X05 ("#2" and "‹#›"), X07b ("‹#›"). "authorises" stays (DOMAIN.md's word).
+  T12 (activity cards): (a) an empty schema section reads "Nothing recorded: the activity is ‹state›." while the state
+    is not a finished state of the pinned workflow, and "Nothing recorded." once it is (NEW, csS4 with cdS11; replaces
+    "Nothing recorded yet: the activity is ‹state›."); R3-U03: "Nothing recorded: the activity is Requested." under
+    Entrustment and Feedback. (b) The heading's date is "encounter ‹date›" only when the date was declared
+    (Activity.ObservedOnSource is Declared), else the built EncounterDate.Label, "encounter not recorded (created
+    ‹date›)" (cdS11; csS3's rule, with the built words, see DECLINED). Every drawn card keeps its date: each drawn type
+    declares observation_date_field (cbd_cpsa, mini_cex_cpsa, msf_cpsa, teaching_session read; the stored "Date
+    observed" or "Date delivered" values match) (inferred: ObservedOnSource itself not read). Spec § 9 and DATA (the
+    read). R3-P06 to P09, D04, D05, U03, U04.
+  T13 (MSF section): M2's lead; the built label "Coordinator narrative" (cdN2: MsfSectionComponent.cs:99 prints
+    "Coordinator narrative:"; round 2 drew "Coordinator's narrative"); the average with its scale (A3's PROPOSED row).
+    R3-P09, P10, X06.
+  T15 (end box): its last sentence "This file has 11 pages." (NEW, the cast's, replaces "11 pages."); du Plessis's "This
+    file has 5 pages."; the count as the layout falls (A5). R3-P11, U04.
+  T16 (checking box): M1's clause, M3's IdsNote, csN7's "Anyone holding this file can check that Wombat produced it,
+    without an account: …" (NEW, replaces "… that Wombat produced this file, …"; the summary keeps "… produced this
+    data-export summary, …"). R3-P01, D01, U01, X01–X03, X07a or X07d.
+  T17 (status box and statement): Q17's line in the Active box; csS15's revoked statement; csN9's "its last day"; dsS3's
+    word order; dsS2's square box (§ CERTIFICATES). R3-C01 to C07, X07c, G06 to G11.
+  T18 (the certificate's checking line): Active loses it (Q17: the box sends the reader on, and the footer gives the
+    address); not in force keeps "To check that Wombat produced this certificate, enter its SHA-256 at
+    https://wombat.rcl.co.za/portfolio/verify, without an account." (A9, PROPOSED (THIS ASK)). R3-C01 to C07, X07c.
+  T19 (empty-section lines): the activity line's forms (csS14): "No activity is on record." where the file has no period
+    (the summary), "No activity has an encounter in this period." otherwise, one end or two (NEW, replaces "No activity
+    has an encounter from ‹from› to ‹to›."). Spec § 9; no board draws it.
+  T21 (titles): the certificate's title drops its status (csS12): "Lerato Molefe · STAR #1 · PAED-001 at level 5" (NEW,
+    replaces "… · Active"). Spec § 9; R3-C01's metadata note.
+  T23 (flow 13's sentence): decided by Q18.
+  T25 (order): every list as round 2's S3, ties by id (cdS5: ordered in memory with one comparer, StringComparer.
+    OrdinalIgnoreCase then Ordinal, never the database's or the culture's collation; activities ThenBy(Id); reviews
+    ThenByDescending(RatifiedOn) then ThenByDescending(Id); the audit trail by moment then the move's id), and who is
+    present: the chair first, then the members by display name, then the external member (csS17; T370's order). So
+    review #7's and review #1's Present lines read "Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg
+    (external)" and review #2's "Thandi Zulu (chair), David Naidoo, Sarah Botha" (was Botha before Naidoo: the
+    built PresentLine orders by user id, CommitteeSectionComponent.cs:53–54); review #3's and review #4's two lines keep
+    their order. R3-P03 (or the board with the review cards), D02, U02, M01, M02; Spec § 10's T25 row says "ties by id".
+  T26 (evidence lines): "encounter ‹date›" only when declared, else "encounter not recorded (created ‹date›)", as T12
+    (b); every drawn line keeps its date (inferred, as T12). Spec § 9 and DATA.
+
+Q14–Q23, AS DECIDED (2026-12-01, "yes"):
+  Q14. The print floor. Every footer 9 / 11 pt (was 8 / 10), still --muted-text, but its address
+      ("https://wombat.rcl.co.za/portfolio/verify") in --text-color (.pdf-foot-addr); every level key's labels in
+      --text-color. Nothing below 9 pt on a sheet (the mono at 9, M6). Spec § 7's type table and § 6's footer row; every
+      document board.
+  Q15. Rules that survive a photocopy. Table row separators, the certificate field table's separators and a card's inner
+      part rule 0.5 pt --input-border (3.80:1); the header row's band (--header-bg) stays and keeps its 1 pt --text-color
+      rule; the running header's and footer's hairlines stay 0.75 pt --border-color. Spec § 6, § 7 and § 8 (the band
+      prints as nothing in grey: said, and drawn barely there on the G boards). Every board with a table, a card or the
+      field table.
+  Q16. Verify for a certificate not in force: the success alert stays (the file is genuine) and a warning alert under
+      it carries the status now, its first sentence bold (.alert-warning, a built kind). R3-V02: the success alert
+      "**Certificate verified.** Wombat generated this PDF: its content is byte for byte a certificate Wombat
+      recorded.", then the warning alert "**STAR #2 is no longer in force.** Superseded by STAR #18, issued 2026-11-29."
+      (NEW, replaces the one sentence "STAR #2 is no longer in force: superseded by STAR #18, issued 2026-11-29."), then
+      the list. Its note 4 gives the other two forms, the same way: "**STAR #5 is no longer in force.** Revoked on
+      2026-11-29 at 07:39 SAST." and "**STAR #2 is no longer in force.** Its expiry date, 2026-12-19, passed." (NEW),
+      never the reason, never a name. In force (R3-V01): one success alert, its status sentence bold too: "**STAR #1 is in
+      force today.**" (dsS5). Spec § 9.
+  Q17. The Active box sends the reader on. Every Active certificate's status box gains, after its "In force …" line:
+      "Later changes are not shown here; check the file to see its status now." (NEW, as decided), 10 pt --text-color.
+      R3-C01, C02, C06, C07, X07c, G06, G07 and the Active box of G11. With T18: the Active foot line goes.
+  Q18. T23 decided now: flow 13's sentence "Exporting the same dates again gives the same file, until the record
+      changes." is deleted, not replaced: section 3 prints the export's day. Steps 5.9 (§ STEPS); Spec § 11 (the build
+      deletes it from ExportWords.cs:56, its test and the runbook's 5.9); § 12's "later" line for it goes. The documents'
+      own sentences ("Every copy of this file checks the same way. A later export may be a different file, and checks
+      on its own.") stay.
+  Q19. "Issued by" stays on the portfolio and the summary (Q6: the institution issues it); "Record held by" is not used.
+      No board changes.
+  Q20. Dr du Plessis's boards are Illustrations: no step exports that portfolio (5.28 offers Export portfolio and does
+      not press it). R3-U01 to U04: "· Illustration" in the title, the Illustration chip in each notes column, and the
+      reason; round 2's "5.28" step chip goes. Spec § 5's list.
+  Q21. Progress per EPA reads and prints against the export's last day (AsOf), not the render day: "Targets as on" and "A
+      period that has not ended by" name one day. R3-U02's paragraph: "… A period that has not ended by 27 November
+      2026 shows its count so far. …" (replaces "by 29 November 2026"; Dr du Plessis's export ends 2026-11-27; csS5).
+      Dr Molefe's (2026-11-29) and the summary's (no period: the record day, 2026-11-29) are unchanged. Spec § 9 and §
+      11 (cdS2's test: a completed record rendered on two days gives one file).
+  Q22. Formative check-ins are not in section 2 (they decide nothing; CommitteeReview.Close stamps them ratified).
+      Spec § 11: the query is !IsFormative && (Ratified or UnderAppeal or (Final and an appeal)) (cdS3). No board
+      changes (no formative check-in in the story).
+  Q23. When a record's items pin different scales, the facts row names the sub-speciality's default scale, and each
+      table and section 4 print one key per scale they use, each titled by its scale. Spec § 9, § 10 DATA (levels by
+      (scale, label) with descriptions, a new read; the chain SubSpeciality → Speciality → College) and § 12's edge
+      line. No board changes (every item of the story pins the v11.1 scale).
+
+SHOULD FIX, from the code review (each a Spec line unless it names a board; build matters go on Spec § 11 or § 10 DATA,
+never on a sheet):
+  cdS4. The summary's box names the request's own type: "Part of ‹name›'s data export: the ‹Access | Export› request made
+      ‹date› ‹HH:mm› SAST. …" (Spec § 9's row; R3-D01 keeps "Export"). § 11: the request (id, type, RequestedOn)
+      passes through IAccessReportBuilder.BuildAsync into the portfolio's data (DownloadAccessReport.cs, AccessReportBuilder.cs).
+  cdS5. T25's ordering, above.
+  cdS7. Spec § 11 and § 10: the effective status is computed at read: an Active STAR whose ExpiresOn is before today on
+      the South African calendar is Expired, in Verify, the portfolio's queries and the contents' counts, whether or not
+      the expiry job has run (EntrustmentDecision.cs:146–165).
+  cdS8. Spec § 11 reworded: "The audit trail is one table whose last row is the end box (ColumnSpan all), with
+      EnsureSpace on the first of the trail's last four rows: the header repeats by itself, and "(continued)" is a
+      Decoration.Before with ShowOnce/SkipOnce." (NEW, replaces "ShowEntire on the end box with the trail's last
+      rows"; QuestPDF has no keep-with-next). R3-P11's and R3-U04's notes say so; round 2's Settled line is amended.
+  cdS9. R3-X09 gains one note: "A card taller than a page moves to a fresh page, then splits; its heading repeats as
+      "‹heading› (continued)" (Decoration.Before with ShowOnce/SkipOnce). Verified in the code review's spike." Spec §
+      12's line cites R3-X09, not X08.
+  cdS10. Spec § 11: the STAR words ("Superseded by STAR #n, issued …", "Revoked by …: …", "Its expiry date, …, passed.",
+      Since) move from Wombat.Web's StarWords.cs to Wombat.Application, as CommitteeDecisionWording did; StarWords calls
+      them; the PDF adds ", at level n".
+  cdS11. T12 above.
+  cdS12. Spec § 11 and DATA: the evidence line's writer is StartCommitteeReview.cs:334–352 (it also feeds the review page
+      and CommitteeDecisionDtos, which change with it); the campaign line's "closed ‹day›" is the South African day
+      (ProgrammeCalendar.DateOf), not the UTC date; the scenario's 24 link rows are regenerated; the MSF report's DTO
+      gains the releaser (ReleasedByUserId = campaign.ReviewedByUserId) and a name.
+  cdS13. Spec § 11 and the spike: the three faces' static TTFs and OFL texts as EmbeddedResources of
+      Wombat.Infrastructure; the mark's SVG copied there; registration a static initialiser reachable from
+      ComposeDocument and the certificate service; Settings.UseEnvironmentFonts = false; both services take
+      IOptions<WombatOptions> (their tests change).
+  cdS14. Spec § 11: the recording is a migration (with its Designer file), an EF configuration and three writers
+      (ExportPortfolioCommandHandler, DownloadEntrustmentCertificateCommandHandler, AccessReportBuilder, which gains an
+      ILogger for its catch); VerifyExportQueryHandler reads the kind, the status now (cdS7) and the summary's request.
+
+SHOULD FIX, from the cast review:
+  csS1. T7 above.
+  csS2. T6 above.
+  csS3. T12 (b) and T26 above.
+  csS4. T12 (a) above.
+  csS6. A Remitted card says which decision stands. R3-M01: a field under Status, "Standing decision  Satisfactory with
+      Observations, from the appeal body, 2026-11-29" (NEW, the cast's words as a field; label in the card's label
+      column). R3-M02 and R3-X05's Under appeal card lose "Until it does, the committee's decision stands." (M1).
+  csS7. Steps: the times the fixtures give, in place of "hh:mm" (§ STEPS).
+  csS8. Steps: the new step after 5.14 gets a Do, a role and the file (§ STEPS).
+  csS9. Steps: "until the record changes" is 5.9's alone (act-5-graduation.md:359, :369).
+  csS10. The STARs are defined. Section 1's lead: "Statements of Awarded Responsibility (STARs) are the committee's
+      decisions about what the registrar is entrusted with. Each has its own certificate." (NEW, replaces "STARs are
+      the committee's decisions …"); the contents' first line as M1. R3-P02, D02, U02.
+  csS11. Verify's not-found answer names no kind: "**No matching file found.** This hash does not correspond to any PDF
+      generated by this system. …" (NEW, replaces "No matching export found."; the rest built). Spec § 9; Steps 5.14
+      changes (act-5-graduation.md:507, :513). No board draws it.
+  csS13. Spec § 12: STAR #17's evidence line names PAED-010 and PAED-012 under a PAED-015 STAR, and STAR #4's and #5's
+      lines are about PAED-001: a data fault of the scenario's staging, printed as the record holds it. R3-C07's note
+      10 says so on the board. (The two build options: DECLINED.)
+  csS14. T19 above.
+  csS15. The revoked statement says the decision, not the entrustment: R3-C04 and G09: "This statement recorded the
+      committee's decision to entrust Anele Dlamini with PAED-002, Managing common paediatric presentations, at level 3b
+      from 2026-11-29, with no expiry; it was revoked on 2026-11-29 and no longer authorises anything." (NEW, replaces
+      "This statement recorded that Anele Dlamini was entrusted with … It was revoked on 2026-11-29 and no longer
+      authorises anything."). Superseded and expired keep round 2's form (with csN9).
+  csS16. The MSF average names its scale (A3's PROPOSED row).
+  csS17. T25 above.
+
+SHOULD FIX, from the design-system review:
+  dsS1. Draw what the build does where round 2's boards clipped.
+      R3-X07a: with a 100 + 100-character name, the title page holds the issuer, eyebrow, h1, programme line and
+      sentence, the facts and the contents; the "Checking this file" box, kept whole, does not fit and moves to the top
+      of page 2, before section 1 (PROPOSED (THIS ASK): the box is never shrunk or cut; a title page that cannot hold it
+      is the one case where page 1 holds less than the frame lists). NEW board R3-X07d (Illustration, from R2-X07a's
+      sheet and R2-X07b's running header): page 2, the running header with the long name wrapping, the box whole, then
+      "1 · Statements of Awarded Responsibility" and its lead beginning; footer "Page 2 of ‹m›". The contents' page
+      numbers stay "‹p›".
+      R3-X05: ends on the cards that fit; its notes say the next card starts the next page. NEW board R3-X05b
+      (Illustration, from R2-X05): the next page, "2 · Committee decisions (continued)", the Closed card after a
+      Dismissed appeal (round 2's words, "Dismissed: the decision stands." built), whole (PROPOSED (THIS ASK): the
+      split falls where it falls; draw what does not fit on X05b).
+      R3-0-check: every R3 document board's .pdf-body measured against its box (dsN7 shows an overflow): 0 overflow.
+  dsS2. The status box as QuestPDF draws it: square corners, a 1 pt --input-border edge with a 2 pt bar in the state's
+      colour at its left (PROPOSED (THIS ASK); f20r3.css above). Spec § 6: "The box's parts and order are the same on
+      every state (the word line, then its lines); its height grows by lines: 51.5 pt Active as round 2 measured, more
+      with Q17's line, 65.5 Superseded and Expired, 79.5 Revoked (re-measure)." The spike draws it.
+  dsS3. States told apart in grey. (a) NEW board R3-G11, "Greyscale: the status boxes", from R2-G06 to G10: the four
+      status boxes of R3-C01 (Active), C03 (Superseded), C04 (Revoked) and C05 (Expired) side by side on one ground,
+      .cv-grey on them, each labelled in the notes with its word's and its bar's grey value (luma, 0–255; the review's
+      83, 95, 89 recomputed). (b) The differing word first, PROPOSED (THIS ASK): the status word line reads
+      "Superseded · no longer in force", "Revoked · no longer in force", "Expired · no longer in force", the first word
+      in 14 pt Bold and the rest in 14 pt Regular, both in the state's colour (.pdf-status-w2); replaces "No longer in
+      force · Superseded" (round 1's N6 named both words; only their order changes). The Active word stays "Active".
+      R3-C03, C04, C05, G08, G09, G10, G11. (c) Spec § 8: "In print the colour repeats the word; in grey the three state
+      colours fall within 12 levels of 255, so only the words tell the states apart."
+  dsS4. Spec § 11's spike: the mark and the word at 10 pt rendered at 300 dpi, in colour and in grey, read by a person,
+      and one SHA-256 across two renders; if the face's lines are lost, the disc and the word stay.
+  dsS5. Verify's markup as built: the status sentence bold (Q16); the field's label drawn as the built page writes it,
+      "Content hash (SHA-256)" then <span aria-hidden="true">*</span><span class="visually-hidden">required</span>, not
+      .required-mark. R3-V01 to V04.
+  dsS6. Spec § 7: the eyebrow is upper-cased in code (invariant culture), not by text-transform; the contents' page
+      numbers rely on Source Sans 3's default digits (tabular or not: the spike checks) and the right-aligned column,
+      not on font-variant-numeric.
+
+WHILE YOU'RE THERE (nits; on the boards this round draws, or a Spec or Steps line):
+  cdN1. Spec § 10 DATA: "EntrustmentDecision.IssuedByCommitteeReviewId" (was "CommitteeReviewId").
+  cdN2. T13 above.
+  cdN3. Spec § 9's Verify rows: "No matching export found." sits on csS11's row, not beside the summary's line.
+  cdN4. R3-P07's note 3 (or the board's that names the split): "Today #16 splits across pages (p6/p7); #12 starts page 9
+      whole." (replaces "… and #12 too (p8/p9)").
+  cdN5. Spec § 11: the portfolio's margins change from 40 / 35 pt (PortfolioPdfService.cs:90–91) to 43.
+  cdN7. Spec § 10 DATA: the issuer is not new data (PortfolioPdfService.cs:145–157 reads the preferred profile's
+      institution); only the "Unknown Institution" and "Unknown Programme" fallbacks go (:397–398).
+  cdN8. R3-M01's note 5: "Remitted …: the appeal body replaces the decision." is AppealOutcomeLabel's words with the
+      moment inserted, built in part.
+  cdN9. A long base URL, PROPOSED (THIS ASK): the footer's left part may wrap to a second line, breaking only before
+      "Check" or after a "/", never inside the host; Spec § 6 replaces "one line; the address is never broken" with
+      "one line, or two for a long base URL". Spec § 12's edge line. No board draws it.
+  cdN12. Spec § 9: "Would have expired ‹date›" prints on a Superseded STAR when the successor's IssuedOn is on or before
+      ExpiresOn, and on a Revoked one when RevokedOn is; otherwise the plain date. R3-C03's stays (#18 issued
+      2026-11-29, before 2026-12-19).
+  cdN13. Steps 5.9: the Note's "the same data gives the same bytes (T078)" (act-5-graduation.md:365) is listed among the
+      hits, a stale sentence beside Q18.
+  cdN14. Spec § 11: the PDF's day and time words reuse EmailWords.Day and Time (Application/Common/Email/EmailWords.cs),
+      not a third helper.
+  csN1. T3 above ("Not limited by the period").
+  csN3. One label for one row: the certificate's "EPAs and scale" reads "EPAs and entrustment scale" (NEW, the
+      portfolio's label). R3-C01 to C07, X07c, G06 to G10.
+  csN4. R3-C02's note 1 reads "STAR #2 as Prof Mbatha downloaded it at 4.35, before step 5.6 superseded it. The file
+      does not change after that; Verify answers its status now (R3-V02)." (replaces the garbled sentence). R3-C01's
+      note 1: "5.8 and 5.22 download this same file (observed); 4.39's has the same name and size."
+  csN6. R3-M01's note 6: "The appeal body's decision and those present at it." ("Decision #6" goes from the notes too).
+  csN7. T16 above.
+  csN9. "until 2026-12-19" alone reads as exclusive: the statements with an expiry add ", its last day": R3-C02 "…, at
+      level 4, until 2026-12-19, its last day."; R3-C03 and C05 "… at level 4 from 2026-11-29 until 2026-12-19, its last
+      day. It …". The Expires field keeps the date alone (the status line says "its last day").
+  csN10. R3-X05's note 2 and R3-C05's note 5: "Since is the page's rule (the day after the expiry); the certificate prints
+      no Since: it prints the expiry date."
+  csN11. R3-D01's box: "… It is the data-export summary of the whole record, with no period, beside data-export.json in
+      the same download." (NEW, replaces "It is the portfolio of the whole record, …").
+  csN12. R3-M01's note 4 adds: "Every holder of the file reads the reason." (T10 accepted).
+  dsN1. Spec § 7: Italic is not embedded (round 2's "Italic 400 is shipped, unused" goes).
+  dsN2. Spec § 7: the Fraunces SemiBold instance is cut at opsz 9, SOFT 0, WONK 1 (PROPOSED (THIS ASK): the review's
+      sturdier cut for 9 pt beside a 10 pt mark).
+  dsN3. Spec § 7, one line: "The box padding (9 / 12 pt), the 4.5 and 1.5 pt half steps and the fixed columns (15, 24,
+      96, 128, 132 pt) are print-only values, not --space-* tokens."
+  dsN5. Spec § 6 and R3-P01's margin note: "Nothing is drawn inside the 43 pt margin; the 15 mm margin clears a desktop
+      printer's 5 mm unprintable edge." (replaces "Nothing essential sits in the outer 28 pt").
+  dsN8. Spec § 12, PROPOSED (THIS ASK): a certificate holds up to about 12 evidence lines on its one page; with more, the
+      field table runs onto a second page, "Evidence (continued)", and the footer reads "Page 1 of 2". No board draws it.
+  dsN9. .pdf-cmds (THE STYLESHEET).
+
+THIS MESSAGE'S OWN ITEMS:
+  A1. The record day, PROPOSED (THIS ASK): "Record as on" is the day Wombat produced the file, on the South African
+      calendar. So two exports on one day give one file, as 5.9, 5.10 and 5.12 did; an export on another day is another
+      file (Q18). Progress per EPA reads Q21's AsOf, which for a completed or bounded export is its last day: Dr du
+      Plessis's file is "Record as on 2026-11-29" with progress "as on 2026-11-27", and section 3's paragraph says its
+      own day. The baseline's renders were pinned to 2026-11-29 (round 2's R2-P03 and R2-U02 print "by 29 November
+      2026"), so every board of the story reads 2026-11-29. Spec § 9's rule and § 10 DATA (the record day passed to the
+      document, never read from the clock inside a component).
+  A2. Two leads carry the day, PROPOSED (THIS ASK): section 2 "Each ratified review of this record, newest first, with
+      its status on 2026-11-29 and any appeal against it." (NEW, replaces "Each review of this record that was ratified,
+      is under appeal, or was closed after an appeal, newest first.", whose "is under appeal" stated the present; every
+      appealed review was ratified first, so "ratified" covers the three); section 4 "Every activity with an encounter
+      from 2023-01-15 to 2026-11-29, by instrument, each in its state on 2026-11-29." (NEW; the summary's "Every
+      activity on record, by instrument, each in its state on 2026-11-29."; du Plessis's "… from 2025-01-15 to
+      2026-11-27 …"). R3-P03, P06, D02, the summary's section 4 board, U02, U03, M01, M02, X05, X05b; the brackets' days
+      "‹YYYY-MM-DD›" on Illustrations with bracketed days.
+  A3. The MSF average names its scale, PROPOSED (THIS ASK) (csS16): "Average 4.0 of 5 (3 ratings)" and "Average 4.3 of
+      5 (3 ratings)" (NEW, replaces "Avg 4.0 (3 ratings)"). Read from the code: a question the product creates names no
+      scale (D10) and is answered on MsfRatingScale.Default, five points, 1 "Well below expectations" to 5 "Well above
+      expectations" (Application/Features/MultiSourceFeedback/MsfRatingScale.cs). DATA: the top of the question's
+      scale. R3-P09, P10; X06 has no group.
+  A4. Round 2's Verify words (V01 to V04, PROPOSED there under Q8, Q11 and Q12) were taken with T1–T27: drawn as decided,
+      the board titles lose "· PROPOSED", and only Q16's, M3's and csS11's changes apply. A certificate's and the
+      summary's verification is still unbuilt: round 2's chip "S7 · PROPOSED until Q8 is built" reads "Q8 · verifies
+      once built" in .cv-chip--step on every board that claimed it.
+  A5. Pagination as it falls. Every R3-P board is one page of the portfolio as laid out in round 3, in order (R3-P01 is
+      page 1). The STAR column, section 4's key, the "Record as on" row, the 9 / 11 pt footer and Q15's rules may move a
+      block; where one moves, the board for its new page shows it and its note says what moved from round 2. If the
+      portfolio grows to 12 pages, add R3-P12 (new). Every "Page n of m", every contents number, the end box's "This
+      file has n pages." and Spec § 6's page-count table agree. R3-D and R3-U boards each draw the page that holds the
+      same first block as their R2 board, with that page's number. R3-X08 and X09 draw the real kept-whole break as it
+      now falls (the same pages as their R3-P twins); R3-G boards copy their R3 colour boards.
+  A6. ONE Illustration rule, said once on the Spec (§ 5): the chip, and "Illustration" in the board's title with its
+      reason in the notes, on every board the story never produces: R3-M01, M02, U01–U04 (Q20), X01–X07d, X05b, C05,
+      G10, G11 (it holds C05's box). R3-X08 and X09 are real (5.23's file). Each reason is round 2's, or the item's.
+  A7. Every R3 board's notes column keeps round 2's markers and chips but where an item changes one; a board's step chip
+      names its step (5.23, A.1.5, 4.35 …) or "Illustration". No PROPOSED chip but for this message's own.
+  A8. Steps: every row that cites a board takes its R3 id; the step titles carry no pronoun ("A.1.5 Dr Dlamini downloads
+      the export", cdN11).
+  A9. The not-in-force certificate keeps its checking line, PROPOSED (THIS ASK): the cast's T18 change named the Active
+      line (Q17's box takes its place); a superseded, revoked or expired copy still says that Verify proves Wombat
+      produced it, which its box does not.
+  A10. Every bracket ‹…› stays a bracket; no id, for or aria-* value holds one.
+
+CERTIFICATES IN ROUND 3 (R3-C01 to C07, X07c), in reading order, with every change above in its place:
+  1. The issuer. 2. "Statement of Awarded Responsibility" and "STAR #n". 3. The status box (square, dsS2):
+     Active: "Active" / "In force from 2026-11-29, with no expiry, as issued." (C02: "In force from 2026-11-29 until
+       2026-12-19, its last day, as issued.") / "Later changes are not shown here; check the file to see its status
+       now." (Q17).
+     Superseded: "Superseded · no longer in force" (dsS3) / "Superseded by STAR #18, issued 2026-11-29: PAED-010 at
+       level 5, at committee review #7." / "This statement no longer authorises anything."
+     Revoked: "Revoked · no longer in force" / "Revoked on 2026-11-29 at 07:39 SAST by Refilwe Mokoena." / "Reason: …"
+       as stored / "This statement no longer authorises anything."
+     Expired: "Expired · no longer in force" / "Its expiry date, 2026-12-19, passed." / "This statement no longer
+       authorises anything."
+  4. "What this statement says": Active as round 2 (C02 with csN9's ", its last day"); Superseded and Expired with csN9;
+     Revoked csS15's sentence.
+  5. The field table, "EPAs and entrustment scale" (csN3), rows on 0.5 pt --input-border (Q15), evidence per T26.
+  6. Not in force: the checking line (A9). Active: none (T18, Q17).
+  7. The footer, 9 / 11 pt, the address in --text-color (Q14), "Page 1 of 1", the mark and "Wombat".
+  Metadata title (T21): "‹name› · STAR #n · ‹EPA› at level ‹l›", no status.
+
+STEPS BOARD (R3-0-steps, -steps-2 if long): round 2's board restated WHOLE from project/R2-0-steps.dc.html (never "as
+round 2's row"), every board id R3, with these:
+  - 4.35 (R3-C02): the Expect's times written (csS7): Ratified "`D` at 07:33 SAST by Thandi Zulu (chair)"; the evidence
+    lines "… last changed `D` 06:06 SAST" (Direct Observation #17) and "… last changed `D` 07:17 SAST" (Multi-Source
+    Feedback #22); the box's three lines, Q17's included; "…, at level 4, until `D+20`, its last day."; the field
+    "EPAs and entrustment scale"; no checking line at the foot; the footer. No "This certifies", no "Chair signature
+    on file".
+  - 4.37 (R3-C04): "Revoked · no longer in force", "Revoked on `D` at 07:39 SAST by Refilwe Mokoena." and "Reason: …";
+    the statement csS15's: "This statement recorded the committee's decision to entrust Anele Dlamini with PAED-002 …;
+    it was revoked on `D` and no longer authorises anything."; its checking line "To check that Wombat produced this
+    certificate, enter its SHA-256 at ‹base URL›/portfolio/verify, without an account."
+  - 4.39 (R3-C01): "… with its status "Active", "In force from `D`, with no expiry, as issued." and "Later changes are
+    not shown here; check the file to see its status now.", Ratified "`D` at 07:33 SAST by Thandi Zulu (chair)", and
+    its two evidence lines "… last changed `D` 06:06 SAST"." (csS7).
+  - 4.42, 5.8, 5.22: the Expect unchanged; the Actual lines that quote today's PDF are re-recorded by the replay; the
+    file name's last 8 hex digits change, because the bytes do (the rule does not).
+  - 5.9: Q18: the Expect's "Exporting the same dates again gives the same file, until the record changes."
+    (act-5-graduation.md:359) is deleted, and its Actual's quote (:369) is re-recorded; the Note's "the same data gives
+    the same bytes (T078)" (:365) is listed with the hits (cdN13). Page 1 reads the running sentence (M1's form, for
+    Lerato Molefe) and "Record as on `D`".
+  - 5.10, 5.12: unchanged (the same file, byte for byte, by the same release within seconds: observed).
+  - 5.11: as round 2's row, with "Record as on `D`", "In force on `D` (15)", the STAR column, the Present lines in T25's
+    order, "Ratified `D` at 08:02 SAST by Thandi Zulu (chair)" for review #7 and "… 07:33 SAST …" for review #1 (csS7),
+    section 3's running paragraph ("Targets as on the trainee's progress page on `D` (training year 4).") and its
+    "more by" lines (M4), section 5's lead (M2), and NO page figures: "the replay records the page count and the
+    contents' page numbers" (M4).
+  - 5.13 (R3-V04): the subtitle (Q12) and the IdsNote's "… that issued the document …" (M3 b) change; the answer is
+    otherwise unchanged.
+  - NEW, after 5.14 (numbered at the build; csS8): Role: Anonymous, the credentialing officer of 5.13. Route:
+    /portfolio/verify. Do: In a private window, without signing in, compute the SHA-256 of the PAED-010 certificate that
+    Prof Mbatha downloaded at 4.35 (the replay keeps that file: star-certificate-PAED-010-2-‹8 hex›.pdf) and verify it.
+    Expect (R3-V02): above the form and focused, "**Certificate verified.** Wombat generated this PDF: …", then the
+    warning "**STAR #2 is no longer in force.** Superseded by STAR #18, issued `D`.", then STAR #2, Dr Molefe's user id,
+    First downloaded and Downloaded (the replay records the first and the last download: 4.35's, and any later one),
+    File, and the IdsNote (M3 b). Never a name.
+  - 5.14: "No matching export found." becomes "No matching file found." (csS11; act-5-graduation.md:507 and its Actual
+    at :513, re-recorded); the rest unchanged.
+  - 5.23 (R3-P01): as round 2's row, with "Record as on `D`".
+  - A.1.5 (R3-D01, R3-V03; M5): the title "Dr Dlamini downloads the export" (cdN11). Do: "Reload My data rights and
+    download the completed request. Then, signed out in a private window, compute the SHA-256 of portfolio-summary.pdf
+    from the zip and verify it at /portfolio/verify." Expect: "The browser saves data-export-<date>-<time>.zip, its
+    name on the South African clock."; "It also holds portfolio-summary.pdf, whose first page reads "Part of Anele
+    Dlamini's data export: the Export request made `D` 08:43 SAST." (csS7) and "Record as on `D`", and whose contents
+    read "4 Activities · 5, in 3 instruments" and "6 Audit trail · 15 moves on the 5 activities, and who made each"
+    (5 observed, A.1.5's Actual; 15 inferred, M5); Mini-CEX #28 is not in it (filed 09:14 SAST, after)."; "Verify
+    portfolio export answers "**Data-export summary verified.** …" with the request's id and Dr Dlamini's user id
+    (R3-V03)." (Q8.)
+  - 5.28 (not pasted): unchanged; R3-U01–U04 are Illustrations (Q20). A.7.12 (not pasted): the subtitle (Q12) and the
+    IdsNote (M3 b).
+  - The count: of the 14 pasted, 9 change (4.35, 4.37, 4.39, 5.9, 5.11, 5.13, 5.14, 5.23, A.1.5) and 5 do not (4.42, 5.8,
+    5.10, 5.12, 5.22); plus the new step after 5.14, and A.7.12. Round 2's "5.9 waits on T23" goes (Q18 decided it).
+  - The runbook's words that change, by hit, read for this message from execution/knowledge/scenario-paediatrics/ (the
+    canvas holds no runbook; draw them as given), each with its step:
+      "Portfolio Export", "Generated by Wombat", "Page n of", "active entrustment decisions on record", "Committee
+        Decisions", "Appendix — Audit Trail": act-5-graduation.md:411–423, 427–434 (5.11).
+      "This certifies", "Decision #", "Chair signature": act-4-annual-review.md:1056–1057, 1070, 1202–1203 (4.35, 4.39);
+        act-5-graduation.md:343 (5.8).
+      "REVOKED": act-4-annual-review.md:1136, 1145 (4.37).
+      "until the record changes": act-5-graduation.md:359, 369 (5.9 only, csS9); "the same data gives the same bytes
+        (T078)": act-5-graduation.md:365 (5.9, cdN13).
+      "Check whether a PDF was produced by Wombat": act-5-graduation.md:468, 488 (5.13).
+      "The institution that issued the portfolio": act-5-graduation.md:494 (5.13) and its Expect's quote (5.13).
+      "No matching export found": act-5-graduation.md:507, 513 (5.14).
+      "The trainee completed the programme": act-5-graduation.md:767 (5.23).
+      "portfolio-summary.pdf", "data-export-<": appendix-cross-cutting.md:197, 201, 209 (A.1.5).
+
+BOARDS ROUND 3 DRAWS (each R3 board from the R2 file of the same id; every document board takes Q14, Q15 and A7):
+  Redrawn, portfolio (11, or 12 with A5's R3-P12): R3-P01 (M1, M3, M4, M6, T2, T3, T16, csN1, csN7, dsN5, dsN9), P02 (M1,
+    T7, csS10), P03 (A2, T25), P04 (M4's note), P05, P06 (A2, T12), P07 (T12, cdN4), P08 (T12), P09 (M2, T6, T12, T13,
+    A3), P10 (T13, A3), P11 (T15, cdS8).
+  Redrawn, summary (5): R3-D01 (M1, M3, M5, M6, T2, T3, T16, cdS4's row, csN1, csN11), D02 (M1, T7, T25, csS10, A2),
+    D03 (M5's note), D04 (A2 where section 4's lead falls, T12), D05 (M5, T6, T12).
+  Redrawn, withdrawn, now Illustrations (4): R3-U01 (Q20, M1, M3, M6, T2, T3, T16, csN1), U02 (Q20, Q21, csS10, A2),
+    U03 (Q20, T12, A2), U04 (Q20, T15, cdS8, T6's note).
+  Redrawn, appeal (2): R3-M01 (csS6, A2, cdN8, csN6, csN12), M02 (M1, csS6, A2).
+  Redrawn, edges (11): R3-X01 (M1, M3, M6, T2, T3, T16), X02 (M1, M3 c, M6, T3), X03 (M1, M3, M6), X04, X05 (dsS1, T7,
+    M1, csS6, csN10), X06 (M2, T13), X07a (dsS1, M1, M3, M6), X07b (T7, M1), X07c (Q17, T17, T18, csN3), X08 (A5), X09
+    (cdS9, A5).
+  Redrawn, certificates (7): R3-C01 to C07 (§ CERTIFICATES; C01 csN4, T21's note; C02 csN4, csN9; C03 csN9, dsS3; C04
+    csS15, dsS3; C05 csN9, csN10, dsS3; C07 csS13's note).
+  Redrawn, Verify (4): R3-V01 (Q16, M3 b, dsS5, A4), V02 (Q16, M3 b, dsS5, A4), V03 (M3 b, dsS5, A4), V04 (M3 b, dsS5).
+  Redrawn, greyscale (10): R3-G01 to G10, each the grey copy of its R3 colour board (G01 of P01, G02 of P02, G03 of the
+    board with the review cards, G04 of P07, G05 of P10, G06 to G10 of C01 to C05), each notes column's pair table with
+    Q15's 0.5 pt --input-border row rule (3.80, grey 3.84) in place of the hairline row, and Q14's address in
+    --text-color.
+  New (3): R3-X05b (dsS1), R3-X07d (dsS1), R3-G11 (dsS3 a).
+  The check (R3-0-check, -check-2 if long), the Spec (R3-0-spec to -spec-4 as needed) and the Steps (R3-0-steps,
+    -steps-2), drawn WHOLE: about 8.
+  Total: 54 redrawn + 3 new (+ R3-P12 if A5 needs it) + about 8 = about 65 boards. The canvas: 77 + about 65 = about 142
+    boards (about 181 items with the 39 baseline files). Nothing of round 2 stands as round 3's: every R2 board is
+    superseded by its R3 board, and stays on "Round 2" as the record.
+
+CHECK BOARD, "R3-0-check", FIRST on the page (more boards "R3-0-check-2", … if long): FIRST, the reference files (which
+  arrived and opened, project/R2-*.dc.html and f20r2.css included; which baseline files were viewed; any value a capture
+  shows that a board contradicts; which mono face drew, M6). Then, item by item, every id of this message (M1–M6;
+  Q14–Q23; T1–T27; cdS1–cdS14; cdN1–cdN14; csS1–csS17; csN1–csN12; dsS1–dsS6; dsN1–dsN9; A1–A10): done, not done,
+  "done by Q‹n›" / "done with T‹n›", or DECLINED (as § DECLINED says), with the boards it was drawn on (or "Spec" /
+  "Steps"), and for "not done" why. Then f20r3.css (copied whole, the header comment and THE STYLESHEET's rules changed,
+  nothing else; each changed rule quoted). Then these measurements, each a row per board with its own numbers, saying
+  what was rendered and what was read from the markup:
+    OVERFLOW: every R3 document board's .pdf-body against its box (0 overflow), R3-X07a, X07d, X05 and X05b named.
+    FOOTER: on every document board, the footer's font size (9 pt), its line count (1), and its left part's width
+      against the line (round 2 measured about 324 pt of 495 at 9 pt).
+    MONO: the commands box's longest line at 9 pt in the face that drew, against the box's inner width; any wrap inside
+      a command named (0).
+    COLOUR: every text pair on a sheet, colour and grey (round 2's table, with --text-color for the footer address and
+      the key labels), and the rule pairs (0.5 pt --input-border 3.80, grey 3.84; --border-color 1.30, grey 1.31).
+    GREY: R3-G11's four words and bars, their grey values.
+    PAGES: each document's page count and its contents numbers, as drawn, and that every footer and contents number of
+      one document agree (A5).
+    The counts of boards redrawn and new against this message's (54 and 3, or 4 with R3-P12).
+
+SPEC BOARD, "R3-0-spec" (-spec-2 … -spec-4): round 2's three Spec boards restated WHOLE (from project/R2-0-spec.dc.html,
+  R2-0-spec-2.dc.html, R2-0-spec-3.dc.html; never "as round 2"), with these:
+  - § 1 the reference files as the check board says them; that round 3 is on this canvas's page "Round 3"; that every R2
+    board is superseded by its R3 board and stays on "Round 2".
+  - § 2 the decisions, all decided: Q1–Q13, the pick, the six, Q14–Q23, each with its boards; T1–T27 "Decided
+    2026-12-01", each with its boards and, for the changed ones, the change (§ THE WORDS THE CHANGED T's TAKE).
+  - § 3 this round's items, each with its boards (the ids of THE ITEM IDS, with their mapping); round 2's corrections
+    (round 1's M1–M4, S1–S19, N1–N7) kept as round 2's table.
+  - § 4 PROPOSED (THIS ASK), apart, each with its boards: A1 the record day; A2 the two leads; A3 "Average 4.0 of 5";
+    A9 the not-in-force checking line; dsS1's moved checking box (X07a, X07d) and the X05 / X05b split; dsS2's square
+    status box; dsS3 (b)'s word order; cdN9's two-line footer; dsN2's opsz 9; dsN8's continued certificate.
+  - § 5 the Illustration rule (A6) and its list, each with its reason.
+  - § 6 the frame's parts in pt (round 2's table with Q14's footer, Q15's rules, dsS2's box, cdN9, dsN5); the page
+    counts as drawn (A5) and M4's line.
+  - § 7 type and spacing (round 2's table with Q14, M6's mono, dsN1, dsN2, dsN3, dsS6; "Changed from round 2" listing
+    each change with its item).
+  - § 8 colour (round 2's table with Q14's and Q15's pairs; dsS3 (c)); which pairs each R3-G board shows, G11 included.
+  - § 9 every heading and fixed sentence, by document, in reading order, each marked built, decided (T‹n›), NEW or
+    PROPOSED, each NEW beside the words it replaces: M1's (and its one-line rule), M2, M3 (a)–(c), csS10, csS11, csS14,
+    csS15, csS6, csN1, csN3, csN7, csN9, csN11, cdS4's type, cdN2, cdN12, T12's two forms, T15, T21, Q16's alerts,
+    Q17's line, Q21's day, A1–A3.
+  - § 10 the T table (decided) and the DATA table (round 2's, with cdN1, cdN7, A1's record day, A3's scale top,
+    ObservedOnSource for T12 and T26, the request's type (cdS4), the releaser (cdS12), levels by (scale, label) (Q23)).
+  - § 11 the code changes (round 2's list, each amended, with Q18, Q21, Q22, Q23, cdS4, cdS5, cdS7, cdS8, cdS10, cdS12,
+    cdS13, cdS14, cdN5, cdN14; the spike with M6, dsS2, dsS4, cdS8, cdS13) and the BUILD NOTES CARRIED (§ below).
+  - § 12 later, not built, and edge cases: round 2's lists, with cdN9's long base URL, dsN8's long evidence, csS13's
+    data fault, Q22's formative check-in (not printed), Q23's two scales, an Active STAR past its expiry before the job
+    (cdS7), csN8's question for the College ("Counts begin when the registrar's evidence begins": not drawn), and the
+    "later" line for flow 13's sentence removed (Q18).
+  - § 13 the K rows: project/f20r3.css, every rule quoted beside its selector, the changed ones marked.
+  - § 14 the boards: redrawn (54), new (3, or 4), by id; and round 2's count (58).
+
+BUILD NOTES CARRIED (the merged review's list; Spec § 11, never drawn):
+  - QuestPDF has no keep-with-next: the trail's end box is cdS8's last row with EnsureSpace.
+  - No rounded box with a different left rule: dsS2's square box (PROPOSED); the status box's height varies by state.
+  - Uppercase and tabular figures are CSS-only as round 2 wrote them (dsS6); the mark at 10 pt needs a 300 dpi check
+    (dsS4).
+  - "Nothing recorded yet" is wrong for finished activities (T12 a); "Export request" is wrong for an Access request
+    (cdS4).
+  - The STAR status words live in Web and move to Application (cdS10).
+  - X07a and X05 clipped under overflow:hidden (dsS1, dsN7).
+
+DECLINED (each with its reason; the check board marks each row DECLINED):
+  - csS3's word "recorded ‹date›" for an undated activity: the built EncounterDate.Label, "not recorded (created
+    ‹date›)", is used instead (cdS11): it is the product's one wording of an undated encounter (T161, D28, T197), and
+    "recorded" would read as a filing day. The rule itself (encounter only when declared) is taken.
+  - csS13's two build options (print a campaign line only for the STAR's own EPA, or add "(campaign-wide; not specific
+    to PAED-015)"): the committee staged the campaign as this STAR's evidence, and the line already names the EPAs it
+    was recorded for; dropping it would print less than the committee decided on. The Spec names it a data fault.
+  - csN2's "registrar" for the certificate's field label "Trainee": the label stays, as Verify's built label and the
+    certificate's field are read side by side; no running sentence the design writes says "trainee".
+  - dsN4 (the statement and the programme sentence both at 11 pt): round 2's ladder was taken with T24; the programme
+    sentence is the title page's lead at 12 pt.
+  - dsN6 (the chips' text colours unchecked): the chips are the board's frame, never printed; no change.
+
+CHECK BEFORE YOU STOP: R3-0-check first, saying which reference files opened and which mono face drew; every board on the
+  page "Round 3", named R3-…, linking ds/wombat/tokens.css, bundle.css and f20r3.css alone (never f20r2.css); f20r3.css
+  saved as a project file; the mark from /_blob/f29388da8410255fcfce6e7446d7e799; "Record as on 2026-11-29" on every
+  story title page; "15 in force on 2026-11-29" and "In force on 2026-11-29 (15)"; "(STARs)" in the contents and the
+  lead; the STAR column in every STAR table; no "no single response is shown"; "Wombat's Verify page names people" on
+  every PDF that prints the note, and "the institution that issued the document" on all four Verify boards; no "The
+  page names people"; no "Nothing recorded yet"; no "Until it does, the committee's decision stands"; "Standing decision"
+  on R3-M01; the Present lines in T25's order; "Average 4.0 of 5"; "Coordinator narrative"; a key at the end of section
+  4 in the portfolio and the summary; every footer 9 / 11 pt with its address in --text-color; every table row rule 0.5
+  pt --input-border; .pdf-mono Source Code Pro (or the fallback, noted) at 9 pt and no Consolas named on the Spec as
+  shipped; Q17's line in every Active box and no checking line at an Active certificate's foot; "Superseded · no longer
+  in force" and its two siblings; square status boxes; csS15's revoked statement; ", its last day" in the statements
+  with an expiry; "EPAs and entrustment scale" on every certificate; R3-V02's two alerts; R3-U01–U04, M01, M02, X01–X07d,
+  X05b, C05, G10 and G11 chipped Illustration with a reason; no "PROPOSED" chip but on A1–A3, A9 and the PROPOSED rows of
+  dsS1, dsS2, dsS3, cdN9, dsN2, dsN8; every T chip "T‹n› · decided"; no "5.11" page figure and no "until the record
+  changes" on the Steps board; every "Page n of m" and contents number of one document agreeing; nothing on a sheet that
+  is not the document; no gendered pronoun in any word this design writes, notes and Spec included; every bracket ‹…›
+  still a bracket, never filled from memory; no .pdf-body overflowing its box.
