@@ -1,11 +1,13 @@
 ---
 id: T315
 title: The invitation token stays in /account/register's address bar: the call that clears it runs in OnAfterRenderAsync, which a signed-out visitor's static page never runs
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-09-26
+started: 2026-12-01
+completed: 2026-12-01
 ---
 
 # T315 — The invitation token stays in /account/register's address bar: the call that clears it runs in OnAfterRenderAsync, which a signed-out visitor's static page never runs
@@ -36,12 +38,25 @@ Register.razor:139-148 clears the token with JS.InvokeVoidAsync("wombat.clearInv
 
 ## Verification
 
-- [ ] bUnit (RegisterPageTests): the form carries the marker on a first visit and after a refusal, and the component no longer injects IJSRuntime or overrides OnAfterRenderAsync.
-- [ ] Integration (AccountRefusalFlowTests' register tests) still pass: the endpoint still reads the token from the form, and a refusal still returns to the usable form.
-- [ ] Browser check, runbook Step 2.8 on a fresh register link: once the page has loaded, the address bar reads /account/register with no token; Register still signs Smit in and lands on Home 'Viewing as Coordinator'.
-- [ ] Browser check, runbook Step 2.9: after the PasswordTooShort refusal the address reads /account/register?error=PasswordTooShort, and the third attempt registers Patel.
-- [ ] DESIGN.md § Account / auth page no longer lists the register page's clearing as dead, and the next replay of Step 2.8 records no F-2.8a gap.
+- [x] bUnit (RegisterPageTests): built as the stronger variant, so no marker: the page reads the invitation from the
+  register cookie and has no `IJSRuntime` or `OnAfterRenderAsync` (`Register.razor`, read 2026-12-01).
+  RegisterPageTests + RegisterCookieTests 54/54 (2026-12-01).
+- [x] Integration (AccountRefusalFlowTests' register tests) still pass. 25/25 (2026-12-01): the start path answers 303
+  to `/account/register` with the `wombat_register` cookie (`:210-212`); a refusal comes back with no query (`:235`).
+- [x] Browser check, runbook Step 2.8: the T403 replay (2026-11-29): "answered 303 to /account/register (200); the
+  address bar read /account/register with no query and the page source held no token"; Gap: none.
+- [x] Browser check, runbook Step 2.9: the T403 replay: "The address read /account/register throughout" (the refusal
+  travels in the cookie, T341, so not `?error=`); the third registered Patel; Gap: none.
+- [x] DESIGN.md no longer lists the register page's clearing as dead (corrected 2026-12-01; it still did), and the
+  replays of Step 2.8 since T373 record no F-2.8a gap.
 
 ## Related
 
 T181 (static pages for signed-out visitors), T285 (refusals as codes), T265; DESIGN.md § Account / auth page; runbook Steps 2.8, 2.9, 2.10, 2.17, 2.18; F-2.8a.
+
+## Notes
+
+- **2026-12-01.** Started as the next ready P2, and found done: T373 (flow 11, `69a17c70`) built the stronger variant
+  above (the start path, a 30-minute register cookie, a 303; `Register.razor`'s header names T315), and removed the
+  script. Left stale: DESIGN.md's "One predated the rule and is still dead signed out" sentence, corrected here. Closed
+  with the evidence above; no code change.

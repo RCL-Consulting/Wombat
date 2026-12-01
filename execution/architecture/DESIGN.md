@@ -5271,9 +5271,11 @@ limit) or response status applies to it. Such a page carries `[ExcludeFromIntera
 does, or it posts to an endpoint instead. **Five pages are excluded** (`App.razor`): `/msf/respond`, `/portfolio/verify`,
 `/Error`, sign out and change password.
 
-One predated the rule and is still dead signed out: the register page's `OnAfterRenderAsync` that clears the invitation
-token from the address (T315). `PasswordToggleButton` (sign-in, register, link) was the other, until T339 replaced it
-with `PasswordField`, which `wombat.js` drives on a static page. `/portfolio/verify`'s Verify button was the third. Since
+Three predated the rule and were dead signed out; none is left. The register page's `OnAfterRenderAsync`, which cleared
+the invitation token from the address (T315), went with T373: the link's start path puts the token in the register
+cookie and answers 303 to `/account/register`, so the token never reaches the page's address. `PasswordToggleButton`
+(sign-in, register, link) was the second, until T339 replaced it with `PasswordField`, which `wombat.js` drives on a
+static page. `/portfolio/verify`'s Verify button was the third. Since
 T265 that page carries `[ExcludeFromInteractiveRouting]` and its form is a GET: Verify loads
 `/portfolio/verify?hash=…&check=1`, and the check is made as the page renders, the same for every visitor. A check that
 fails says so on the page.
