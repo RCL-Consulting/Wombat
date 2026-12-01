@@ -1,11 +1,12 @@
 ---
 id: T274
 title: Mailing jobs: one recipient's failure stops the run for everyone after them, and the decision-expiry notices still reach locked accounts
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-25
+completed: 2026-12-01
 ---
 
 # T274 — Mailing jobs: one recipient's failure stops the run for everyone after them, and the decision-expiry notices still reach locked accounts
@@ -34,8 +35,8 @@ created: 2026-09-25
 
 ## Verification
 
-- [ ] A throwing sender for one recipient leaves the rest mailed. Job tests.
-- [ ] A locked trainee gets no expiry notice. Job test.
+- [x] A throwing sender for one recipient leaves the rest mailed. Job tests.
+- [x] A locked trainee gets no expiry notice. Job test.
 
 ## Related
 
@@ -46,3 +47,5 @@ Notes, 2026-09-25 (the jobs chain check):
   which rounds. The assessor nudge truncates in C#. Make both truncate, through one helper.
 - The digest opt-out checkbox has two `<label for>`s (FormField's "Digest emails" and the check's own), so its accessible
   name is "Digest emails Opt out of digest emails". Other checkboxes are built the same way.
+
+- **2026-12-01, queue drain (`e802e599`; one Opus, one Sonnet review, no must, four shoulds fixed).** Each MSF reminder sent on its own, failures logged and counted (ASendThatFails_IsLoggedAndCounted_…).

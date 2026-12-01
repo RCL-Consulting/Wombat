@@ -20,31 +20,26 @@ The operator said "Lets do flow 20"; every question was taken as recommended; "s
 - **Environment:** cleaned 2026-12-01 ("cleanup"): the `t405*` worktrees and branches removed (all merged and squashed),
   `wombat_scenario_t405` dropped; the dumps `recovery/scenario-t405-post-act{4,5,A}` kept. Master ahead of origin.
 
-**After T405 ("cleanup and then proceed"):** worktrees, branches and `wombat_scenario_t405` removed. The four P2s:
-T315, T329, T334 found done by flows 11, 03–17 and 17, closed with their evidence (DESIGN.md's stale T315 line fixed;
-two New activity tests added, `811946cb`). **T341 built** (`27a1dfa2`): account outcomes in a one-time cookie, one
-Opus implementer and one Sonnet review (no must; one should fixed); suites 940/4933/1253/52/5059/561.
-- **Settled 2026-12-01:** T334's rule kept (system-managed types change only with a release; discard of a leftover
-  draft allowed, F1); option 3, safe wording edits, proposed as T407.
-- **For review:**
-  the 13 runbook steps T341 changed await a replay; `ReminderActionTests` timed out once (passed on rerun).
+**After T405:** "cleanup and then proceed": worktrees, branches and `wombat_scenario_t405` removed; the P2s closed
+(T315, T329, T334 found done; T341 built `27a1dfa2`). T334's rule kept by the operator; T407 proposed.
 
-**Draining the queue** (operator, 2026-12-01: "lets drain the queue and then publish"; scope: the fixes, not T019's six
-features, nor the College/operator-gated T139, T146, T152, T153, T170, T171, T157; publish = push to GitHub). Step 1, a
-read-only triage of the 50 others by four Sonnet agents (brief and results in this session's scratchpad `triage\`):
-DONE / PARTLY / OPEN / OBSOLETE / GATED with sizes. Then close the DONE with evidence, build the rest in batches (one
-implementer, one review each), then `git push`.
-  - **Triage result:** 12 DONE and closed after a Sonnet check (T260 T264 T270 T299 T310 T314 T317 T318 T326 T327 T328
-    T346); three not quite (T306 item 2, the profile page's training year; T308 item 5, its EPA-PROGRAMME § 3 row; T301
-    item 3, a test) go in a small batch q9, T116 dropped (obsolete, D55), T359 GATED (the operator: may staff reassign a waiting request?), T106 kept
-    (a holding file, like T019). Batches (brief `triage\implement-brief.md`), worktrees `C:\dev\Wombat-q<n>`:
-    q1 T345 T347 T348 T349 T354; q2 T351 T352; q3 T280 T323 T324 T325 T338 T357 T360; q4 T337 T353 T242 T275 (running);
-    q4 squashed `b8785b63` (T337, T353, T242 done; T275 blocked on the operator: dev to PG 18; T408, T409 proposed;
-    q4's agent printed scenario-only cast passwords into its own tool output, nothing committed). q1 `8f2ad07d`, q2 `72f78172`, q3 `c044412f` squashed and closed
-    (merged tree 947/4942/1253/57/5108/562; for review: T347's kept words, T352's heading inside summary);
-    q9 `af894d17` (T306, T308 as D60, T301) and q5 `9a91b69f` (T286, T287, T115, T291; migration
-    T286_UniqueNormalizedEmail; __Host- sign-in cookie, a deploy signs everyone out once) squashed and closed; T410
-    proposed. **Running:** q6 (migrations) and q8 (T340, no migration). Left: q7. Original plan, one at a time: q5 T286 T287 T115 T291; q6 T179 T271 T272 T343 T344; q7 T114 T274 T277 T276; q8 T340.
+**The queue drained** ("lets drain the queue and then publish"; scope: the fixes, not T019; publish = push). A read-only
+triage (four Sonnet), then nine batches, each one Opus implementer in a worktree and one Sonnet review, squashed:
+q4 `b8785b63`, q1 `8f2ad07d`, q2 `72f78172`, q3 `c044412f`, q9 `af894d17`, q5 `9a91b69f`, q8 `1c744c73`, q6
+`f9f7c37b`, q7 `e802e599`. 44 tasks closed (21 found done by the flows), T116 dropped, T275 blocked (dev to PG 18).
+Migrations: T286_UniqueNormalizedEmail, q6's three (xmin, the staged instrument, the MSF scale FK),
+DropAuditSpecialityId. Final suites 958/4994/1266/58/5139/597, 0 warnings, no pending model changes.
+- **For review (the operator's):** T359 (may staff reassign a waiting request?); T347's kept words (nouns from the
+  type name; a short-noun property would take the boards'); T352's heading inside summary; T340's choice that a reset
+  clears a failed-password lockout, and that strangers can spend an address's three links an hour; the D59, D60 rows
+  adopted on recommendation; the stuck erased activities kept out of every queue (T276).
+- **For the deploy (T157):** `caddy validate` the new log filter (written from the docs, untested); the `__Host-`
+  sign-in cookie signs everyone out once; five migrations. Safari will not sign in over http://localhost (Chrome does).
+- **Proposed in the drain:** T408–T413. **Security note:** q4's agent printed scenario-only cast passwords into its
+  own tool output (nothing committed); rotate them if wanted.
+- **The next replay** records the Actuals of every step the drain changed (each Note says "predates T…").
+
+**Next:** the operator's calls above, then T157.
 
 ## Session 2026-11-28 to 29 (Opus): T403, flow 19 (the emails), with T320: both done
 

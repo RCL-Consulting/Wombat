@@ -7,6 +7,7 @@ Queued tasks that wait on another are listed after the ready ones.
 | lane | id | pri | title | model | waits on |
 |---|---|---|---|---|---|
 | blocked | [T128](tasks/blocked/T128-off-host-backup-destination.md) | P1 | The nightly backup is encrypted-capable but has nowhere to go, so it s |  |  |
+| blocked | [T275](tasks/blocked/T275-dev-and-the-integration-tests-run-on-postgresql-16-while-production-runs-18.md) | P3 | Dev and the integration tests run on PostgreSQL 16 while production ru |  |  |
 | queued | [T157](tasks/queued/T157-production-runs-the-16-september-build-none-of-t098-t149-is-deployed-so-the-epa-catalogue-does-not-exist-there.md) | P1 | Production runs the 16 September build: none of T098–T149 is deployed, |  |  |
 | queued | [T019-b](tasks/queued/T019-b-drag-drop-reorder.md) | P3 | Drag-and-drop reordering in the builder |  |  |
 | queued | [T019-c](tasks/queued/T019-c-nested-and-repeatable-sections.md) | P3 | Nested and repeatable sections |  |  |
@@ -15,63 +16,15 @@ Queued tasks that wait on another are listed after the ready ones.
 | queued | [T019-f](tasks/queued/T019-f-multi-condition-visibility.md) | P3 | Multi-condition visibility |  |  |
 | queued | [T019-g](tasks/queued/T019-g-schema-templates-and-copy.md) | P3 | Schema templates, copy-from-existing, and advanced signature capture |  |  |
 | queued | [T106](tasks/queued/T106-activity-platform-backlog.md) | P3 | Activity platform backlog: smaller gaps found while mapping the transi |  |  |
-| queued | [T114](tasks/queued/T114-audit-log-hygiene.md) | P3 | Audit log hygiene: an unenforced size bound, an unstamped speciality,  |  |  |
-| queued | [T115](tasks/queued/T115-isinrole-extension-is-dead-code.md) | P3 | `ClaimsPrincipalExtensions.IsInRole` never executes, and every `role:` |  |  |
-| queued | [T116](tasks/queued/T116-unstampable-activity-has-no-owner.md) | P3 | An activity whose scope cannot be resolved has no one who can move it |  |  |
 | queued | [T139](tasks/queued/T139-the-v11-1-items-are-seeded-with-a-12-month-window-and-max-windowmonths-gives-a-four-year-registrar-a-one-year-completion-date.md) | P3 | The v11.1 items are seeded with a 12-month window, and max(WindowMonth | sonnet |  |
 | queued | [T146](tasks/queued/T146-a-crediting-activity-type-from-another-discipline-can-credit-a-trainee-s-curriculum.md) | P3 | A crediting activity type from another discipline can credit a trainee | opus |  |
 | queued | [T152](tasks/queued/T152-a-supervisor-based-at-another-institution-cannot-be-named-on-a-trainee-s-assessment.md) | P3 | A supervisor based at another institution cannot be named on a trainee |  |  |
 | queued | [T153](tasks/queued/T153-a-trainee-who-has-left-an-institution-still-files-new-activities-there-and-is-shown-its-staff-to-nominate.md) | P3 | A trainee who has left an institution still files new activities there |  |  |
 | queued | [T170](tasks/queued/T170-the-candidate-s-milestone-self-assessment-and-learning-plan-page-8-s-fourth-information-source-have-no-instrument.md) | P3 | The candidate's milestone self-assessment and learning plan, page 8's  |  |  |
 | queued | [T171](tasks/queued/T171-an-activity-pinned-to-a-superseded-version-cannot-be-re-pinned-to-the-current-one.md) | P3 | An activity pinned to a superseded version cannot be re-pinned to the  |  |  |
-| queued | [T179](tasks/queued/T179-a-rated-type-s-evidence-category-changes-when-a-draft-is-saved-not-when-it-is-published.md) | P3 | A rated type's evidence category changes when a draft is saved, not wh |  |  |
-| queued | [T242](tasks/queued/T242-decide-what-happens-when-the-college-adds-nationally-an-epa-that-an-institution-already-holds-as-its-own-curriculum-item.md) | P3 | Decide what happens when the College adds nationally an EPA that an in |  |  |
-| queued | [T260](tasks/queued/T260-committee-admin-pages-a-stale-can-no-longer-sit-warning-after-a-panel-save-and-the-revocation-button-stays-disabled-until-its-reason-loses-focus.md) | P3 | Committee admin pages: a stale can-no-longer-sit warning after a panel |  |  |
-| queued | [T264](tasks/queued/T264-destructive-admin-actions-red-in-row-buttons-with-no-confirmation-identical-row-action-names-and-pagers-that-drop-the-focus.md) | P3 | Destructive admin actions: red in-row buttons with no confirmation, id |  |  |
-| queued | [T270](tasks/queued/T270-msf-page-polish-from-1-responses-on-the-report-the-draft-address-table-at-390px-and-a-withdrawn-draft-s-responded-column.md) | P3 | MSF page polish: "from 1 responses" on the report, the draft address t |  |  |
-| queued | [T271](tasks/queued/T271-a-scale-delete-and-a-publish-binding-that-scale-can-race-and-the-builder-shows-a-seed-key-binding-as-select.md) | P3 | A scale delete and a publish binding that scale can race, and the buil |  |  |
-| queued | [T272](tasks/queued/T272-failed-saves-across-admin-handlers-every-failure-reported-as-already-exists-raw-ef-text-on-two-pages-and-msf-questions-with-no-scale-foreign-key.md) | P3 | Failed saves across admin handlers: every failure reported as "already |  |  |
-| queued | [T274](tasks/queued/T274-mailing-jobs-one-recipient-s-failure-stops-the-run-for-everyone-after-them-and-the-decision-expiry-notices-still-reach-locked-accounts.md) | P3 | Mailing jobs: one recipient's failure stops the run for everyone after |  |  |
-| queued | [T275](tasks/queued/T275-dev-and-the-integration-tests-run-on-postgresql-16-while-production-runs-18.md) | P3 | Dev and the integration tests run on PostgreSQL 16 while production ru |  |  |
-| queued | [T276](tasks/queued/T276-erasure-leftovers-in-flight-activities-still-credit-the-pseudonym-nominee-ids-in-activity-data-are-not-rewritten-and-records-created-during-an-erasure-escape-it.md) | P3 | Erasure leftovers: in-flight activities still credit the pseudonym, no |  |  |
-| queued | [T277](tasks/queued/T277-the-audit-log-s-default-window-moves-between-pages-and-the-access-report-cuts-at-500-without-saying-so.md) | P3 | The audit log's default window moves between pages, and the access rep |  |  |
-| queued | [T280](tasks/queued/T280-accessibility-leftovers-trainee-dashboard-links-named-only-by-instrument-the-alert-s-dismiss-button-named-and-the-review-pdf-leaving-out-a-review-under-appeal.md) | P3 | Accessibility leftovers: trainee dashboard links named only by instrum |  |  |
-| queued | [T286](tasks/queued/T286-account-leftovers-a-password-change-writes-no-audit-row-institutional-sign-in-links-cannot-be-listed-or-removed-and-emails-are-unique-only-by-check.md) | P3 | Account leftovers: a password change writes no audit row, institutiona |  |  |
-| queued | [T287](tasks/queued/T287-sign-in-hardening-second-pass-the-lockout-reply-tells-a-locked-account-apart-the-app-cookies-lack-host-and-the-api-host-has-no-forwarded-headers.md) | P3 | Sign-in hardening, second pass: the lockout reply tells a locked accou |  |  |
-| queued | [T291](tasks/queued/T291-admin-pages-offer-what-they-then-refuse-found-by-the-t159-replay-edit-on-national-epas-back-to-colleges-and-a-first-save-s-status.md) | P3 | Admin pages offer what they then refuse, found by the T159 replay: Edi |  |  |
-| queued | [T299](tasks/queued/T299-the-activity-page-loses-a-move-s-outcome-a-refused-note-move-closes-its-panel-a-done-submit-or-complete-says-nothing-and-leaves-the-focus-on-the-body-and-a-date-typed-after-a-refusal-gets-no-late-filing-warning.md) | P3 | The activity page loses a move's outcome: a refused note move closes i |  |  |
-| queued | [T301](tasks/queued/T301-a-curriculum-version-is-held-back-from-adoption-only-by-its-active-flag-which-adoptcurriculumcommand-never-checks-and-every-new-or-cloned-version-is-created-with.md) | P3 | A curriculum version is held back from adoption only by its Active fla |  |  |
-| queued | [T306](tasks/queued/T306-the-training-year-is-shown-only-on-my-progress-the-trainees-list-the-profile-page-and-the-trainee-dashboard-show-none-though-t066-is-closed-as-having-added-them.md) | P3 | The training year is shown only on My Progress: the trainees list, the |  |  |
-| queued | [T308](tasks/queued/T308-my-committee-reviews-the-row-still-reads-ratified-after-an-appeal-is-lodged-and-the-trainee-never-sees-her-appeal-the-decision-it-replaced-or-any-decision-s-conditions.md) | P3 | My Committee Reviews: the row still reads Ratified after an appeal is  |  |  |
-| queued | [T310](tasks/queued/T310-the-star-certificate-names-the-issuing-institution-from-whichever-trainee-profile-the-database-returns-first-not-from-the-review-that-issued-it.md) | P3 | The STAR certificate names the issuing institution from whichever trai |  |  |
-| queued | [T314](tasks/queued/T314-the-staff-portfolio-export-is-reached-only-by-typing-a-trainee-s-user-id-and-never-says-whose-portfolio-it-exports.md) | P3 | The staff portfolio export is reached only by typing a trainee's user  |  |  |
-| queued | [T317](tasks/queued/T317-account-page-leftovers-from-the-t295-replay-a-refused-registration-drops-the-names-typed-get-account-logout-answers-405-the-remembered-dashboard-outlives-sign-out-and-the-admin-reset-form-enables-at-8-characters.md) | P3 | Account page leftovers from the T295 replay: a refused registration dr |  |  |
-| queued | [T318](tasks/queued/T318-the-data-rights-page-offers-an-opt-out-of-optional-processing-that-nothing-reads-and-leaves-an-earlier-saved-status-beside-a-later-refusal.md) | P3 | The data-rights page offers an opt-out of 'optional processing' that n |  |  |
-| queued | [T323](tasks/queued/T323-at-390px-the-curriculum-item-editor-scrolls-sideways-the-activity-form-s-inputs-are-193px-wide-and-trajectory-labels-are-5px-tall-at-1280px-summary-cards-clip-long-values.md) | P3 | At 390px the curriculum item editor scrolls sideways, the activity for |  |  |
-| queued | [T324](tasks/queued/T324-pages-print-code-names-where-labels-belong-a-revoked-star-and-job-runs-name-people-by-user-id-the-builder-and-the-data-rights-pages-print-enum-names-and-required-field-messages-name-the-model-property.md) | P3 | Pages print code names where labels belong: a revoked STAR and job run |  |  |
-| queued | [T325](tasks/queued/T325-times-and-today-are-read-on-three-clocks-pages-print-server-local-utc-and-unlabelled-times-and-several-defaults-and-checks-take-today-from-utc-or-the-server-s-date.md) | P3 | Times and "today" are read on three clocks: pages print server-local,  |  |  |
-| queued | [T326](tasks/queued/T326-subtitles-and-empty-states-describe-what-the-page-does-not-do-a-speciality-drill-down-editable-scales-assessors-made-selectable-by-a-profile-an-empty-catalogue-for-a-search-a-full-curriculum-with-no-epas-and-a-mapping-form-that-is-not-there.md) | P3 | Subtitles and empty states describe what the page does not do: a speci |  |  |
-| queued | [T327](tasks/queued/T327-the-administrator-s-operations-pages-misreport-system-health-is-two-stubs-the-user-count-skips-role-less-accounts-and-job-run-history-cuts-at-200-unannounced.md) | P3 | The Administrator's operations pages misreport: System health is two s |  |  |
-| queued | [T328](tasks/queued/T328-stylesheet-leftovers-form-controls-ignore-the-body-font-a-scroll-region-shows-the-browser-s-focus-ring-badges-stretch-and-the-sign-in-card-s-small-targets.md) | P3 | Stylesheet leftovers: form controls ignore the body font, a scroll reg |  |  |
-| queued | [T337](tasks/queued/T337-the-replay-tool-cannot-age-activities-or-start-outside-development-so-three-steps-and-one-state-go-unplayed.md) | P3 | The replay tool cannot age activities or start outside Development, so |  |  |
-| queued | [T338](tasks/queued/T338-small-shell-and-stylesheet-leftovers-the-design-system-re-sync-found-the-phone-mark-rule-bare-code-statepanel-s-raw-error-icons.md) | P3 | Small shell and stylesheet leftovers the design-system re-sync found:  |  |  |
-| queued | [T340](tasks/queued/T340-self-service-password-reset-by-emailed-link-the-forgot-password-page-s-option-b-from-flow-02-with-flow-19-s-reset-email.md) | P3 | Self-service password reset by emailed link: the forgot-password page' |  |  |
-| queued | [T343](tasks/queued/T343-my-activities-reads-every-row-with-its-clinical-text-to-serve-one-page-collision-keys-and-paging-belong-in-sql.md) | P3 | My activities reads every row with its clinical text to serve one page |  |  |
-| queued | [T344](tasks/queued/T344-a-draft-save-can-race-a-move-because-activity-has-no-concurrency-token.md) | P3 | A draft save can race a move because Activity has no concurrency token |  |  |
-| queued | [T345](tasks/queued/T345-an-activity-s-e7-name-can-differ-by-viewer-an-assessor-may-not-see-the-nominee-suffix.md) | P3 | An activity's E7 name can differ by viewer; an assessor may not see th |  |  |
-| queued | [T346](tasks/queued/T346-the-completed-activity-s-status-card-lacks-the-semester-count-1-of-3-this-semester.md) | P3 | The completed activity's status card lacks the semester count (1 of 3  |  |  |
-| queued | [T347](tasks/queued/T347-flow-03-s-built-words-differ-from-the-boards-in-a-few-places-type-nouns-locked-section-sentences-the-greyed-move-s-reason-picker-counts-per-type-date-labels-help-lines.md) | P3 | Flow 03's built words differ from the boards in a few places (type nou |  |  |
-| queued | [T348](tasks/queued/T348-a-draft-of-a-type-whose-move-is-log-still-says-until-you-submit-it.md) | P3 | A draft of a type whose move is Log still says until you submit it |  |  |
-| queued | [T349](tasks/queued/T349-flow-03-polish-developer-text-please-and-small-mismatches-found-re-syncing-the-design-system.md) | P3 | Flow 03 polish: developer text, Please, and small mismatches found re- |  |  |
-| queued | [T351](tasks/queued/T351-flow-04-reads-the-waiting-clock-restarts-on-a-save-the-reads-cost-and-no-way-on-for-a-creator.md) | P3 | Flow 04 reads: the waiting clock restarts on a save, the reads' cost,  |  |  |
-| queued | [T352](tasks/queued/T352-flow-04-polish-a-dead-naming-helper-two-test-gaps-and-small-screen-reader-and-wording-nits.md) | P3 | Flow 04 polish: a dead naming helper, two test gaps, and small screen- |  |  |
-| queued | [T353](tasks/queued/T353-step-3-30-s-ageing-leaves-a-request-filed-before-its-encounter.md) | P3 | Step 3.30's ageing leaves a request filed before its encounter |  |  |
-| queued | [T354](tasks/queued/T354-the-rung-picker-s-help-line-is-a-page-subtitle-not-a-field-s-help.md) | P3 | The rung picker's help line is a page subtitle, not a field's help |  |  |
-| queued | [T357](tasks/queued/T357-flow-05-marks-an-institution-s-own-epa-and-a-paused-epa-several-ways.md) | P3 | Flow 05 marks an institution's own EPA and a paused EPA several ways |  |  |
 | queued | [T359](tasks/queued/T359-staff-cannot-reassign-a-waiting-request-to-another-assessor.md) | P3 | Staff cannot reassign a waiting request to another assessor |  |  |
-| queued | [T360](tasks/queued/T360-programme-pages-last-filed-breaks-iso-dates-at-the-hyphen-and-the-ended-registrar-page-wraps-its-period-line-into-a-tall-block.md) | P3 | Programme pages: Last filed breaks ISO dates at the hyphen, and the en |  |  |
 
-Done: 151 task(s).
+Done: 197 task(s).
 
 ## Proposals
 
@@ -106,6 +59,13 @@ Not started until the user promotes one (`task promote`) or drops it.
 | [T402](tasks/proposed/T402-a-failed-registration-s-audit-row-stores-identity-s-code-not-the-refusal-s-words.md) | A failed registration's audit row stores Identity's code, not the refu | 2026-11-12 |
 | [T404](tasks/proposed/T404-a-graduate-s-msf-report-released-mail-links-to-my-msf-reports-which-refuses-anyone-no-longer-a-trainee.md) | A graduate's MSF report-released mail links to My MSF reports, which r | 2026-11-28 |
 | [T406](tasks/proposed/T406-the-pdfs-are-not-tagged-pdf-ua-1.md) | The PDFs are not tagged PDF/UA-1 | 2026-12-01 |
+| [T407](tasks/proposed/T407-a-system-managed-type-s-wording-cannot-be-adjusted-without-a-release.md) | A system-managed type's wording cannot be adjusted without a release | 2026-12-01 |
+| [T408](tasks/proposed/T408-a-malformed-integer-in-a-query-string-answers-500-instead-of-being-ignored.md) | A malformed integer in a query string answers 500 instead of being ign | 2026-12-01 |
+| [T409](tasks/proposed/T409-step-a-2-8-ages-activities-with-raw-sql-that-leaves-their-history-rows-unaged.md) | Step A.2.8 ages activities with raw SQL that leaves their history rows | 2026-12-01 |
+| [T410](tasks/proposed/T410-the-antiforgery-cookie-has-no-host-prefix.md) | The antiforgery cookie has no __Host- prefix | 2026-12-01 |
+| [T411](tasks/proposed/T411-a-locked-account-is-not-told-why-by-email.md) | A locked account is not told why by email | 2026-12-01 |
+| [T412](tasks/proposed/T412-a-trainee-cannot-name-another-assessor-when-theirs-is-erased.md) | A trainee cannot name another assessor when theirs is erased | 2026-12-01 |
+| [T413](tasks/proposed/T413-the-erasure-s-result-does-not-say-how-many-activities-it-withdrew.md) | The erasure's result does not say how many activities it withdrew | 2026-12-01 |
 
 ## From STATE.md
 
@@ -121,11 +81,11 @@ programme oversight (T358), 07 the review sitting (T361, D53), 08 the committee 
 ## Recent commits
 
 ```
-27a1dfa2 fix(account): outcomes travel in a one-time cookie, not the address (T341)
-7a0ff88d chore(execution): t341 started (T341)
-590a57df chore(execution): t334 closed, done by flow 17 (T334)
-89e46bed chore(execution): t329's attribution marked inferred (T329)
-811946cb test(activities): new activity's skeleton and a failed read of the chosen type (T329)
+e802e599 fix(data-rights): erasure leftovers, a complete access report, audit and job hygiene (T276, T277, T114, T274)
+3c559a9b chore(execution): q6's tasks closed
+f9f7c37b fix(activities): platform leftovers: concurrency, paging, versioned instrument, scale race, refusals (T344, T343, T179, T271, T272)
+1b9c7ca9 chore(execution): t340 closed; deploy notes on t157
+1c744c73 feat(account): self-service password reset by emailed link (T340)
 ```
 
 ## For the reviewer
@@ -134,11 +94,57 @@ No review closed yet; showing everything since 2026-11-17, the last 14 days. Old
 
 #### Tasks finished
 
+- T114 Audit log hygiene: an unenforced size bound, an unstamped speciality, and one inconsistent SSO row
+- T115 `ClaimsPrincipalExtensions.IsInRole` never executes, and every `role:` rule depends on which one runs
+- T179 A rated type's evidence category changes when a draft is saved, not when it is published
+- T242 Decide what happens when the College adds nationally an EPA that an institution already holds as its own curriculum item
+- T260 Committee admin pages: a stale can-no-longer-sit warning after a panel save, and the revocation button stays disabled until its reason loses focus
+- T264 Destructive admin actions: red in-row buttons with no confirmation, identical row-action names, and pagers that drop the focus
+- T270 MSF page polish: "from 1 responses" on the report, the draft address table at 390px, and a withdrawn draft's Responded column
+- T271 A scale delete and a publish binding that scale can race, and the builder shows a seed-key binding as "Select…
+- T272 Failed saves across admin handlers: every failure reported as "already exists", raw EF text on two pages, and MSF questions with no scale foreign key
+- T274 Mailing jobs: one recipient's failure stops the run for everyone after them, and the decision-expiry notices still reach locked accounts
+- T276 Erasure leftovers: in-flight activities still credit the pseudonym, nominee ids in activity data are not rewritten, and records created during an erasure escape it
+- T277 The audit log's default window moves between pages, and the access report cuts at 500 without saying so
+- T280 Accessibility leftovers: trainee dashboard links named only by instrument, the alert's dismiss button named "×", and the review PDF leaving out a review under appeal
+- T286 Account leftovers: a password change writes no audit row, institutional sign-in links cannot be listed or removed, and emails are unique only by check
+- T287 Sign-in hardening, second pass: the lockout reply tells a locked account apart, the app cookies lack __Host-, and the API host has no forwarded headers
+- T291 Admin pages offer what they then refuse, found by the T159 replay: Edit on national EPAs, Back to colleges, and a first save's status
+- T299 The activity page loses a move's outcome: a refused note move closes its panel, a done Submit or Complete says nothing and leaves the focus on the body, and a date typed after a refusal gets no late-filing warning
+- T301 A curriculum version is held back from adoption only by its Active flag, which AdoptCurriculumCommand never checks and every new or cloned version is created with
+- T306 The training year is shown only on My Progress: the trainees list, the profile page and the trainee dashboard show none, though T066 is closed as having added them
+- T308 My Committee Reviews: the row still reads Ratified after an appeal is lodged, and the trainee never sees her appeal, the decision it replaced, or any decision's conditions
+- T310 The STAR certificate names the issuing institution from whichever trainee profile the database returns first, not from the review that issued it
+- T314 The staff portfolio export is reached only by typing a trainee's user id, and never says whose portfolio it exports
 - T315 The invitation token stays in /account/register's address bar: the call that clears it runs in OnAfterRenderAsync, which a signed-out visitor's static page never runs
+- T317 Account page leftovers from the T295 replay: a refused registration drops the names typed, GET /account/logout answers 405, the remembered dashboard outlives sign-out, and the admin reset form enables at 8 characters
+- T318 The data-rights page offers an opt-out of 'optional processing' that nothing reads, and leaves an earlier 'saved' status beside a later refusal
 - T320 No activity move and no committee outcome sends mail, though the data-rights page says a request to assess and a committee decision are emailed, and the five templates for them have no caller
+- T323 At 390px the curriculum item editor scrolls sideways, the activity form's inputs are 193px wide and trajectory labels are 5px tall; at 1280px summary cards clip long values
+- T324 Pages print code names where labels belong: a revoked STAR and job runs name people by user id, the builder and the data-rights pages print enum names, and required-field messages name the model property
+- T325 Times and "today" are read on three clocks: pages print server-local, UTC and unlabelled times, and several defaults and checks take today from UTC or the server's date
+- T326 Subtitles and empty states describe what the page does not do: a speciality drill-down, editable scales, assessors made selectable by a profile, an empty catalogue for a search, a full curriculum with no EPAs, and a mapping form that is not there
+- T327 The Administrator's operations pages misreport: System health is two stubs, the user count skips role-less accounts, and job-run history cuts at 200 unannounced
+- T328 Stylesheet leftovers: form controls ignore the body font, a scroll region shows the browser's focus ring, badges stretch, and the sign-in card's small targets
 - T329 New activity and New MSF campaign crash the circuit when a read fails; EPAs, committee review, panels and the builder misstate a wait or a failure
 - T334 The builder lets the College edit the system-managed MSF and learner-feedback types, whose data the releases write
+- T337 The replay tool cannot age activities or start outside Development, so three steps and one state go unplayed
+- T338 Small shell and stylesheet leftovers the design-system re-sync found: the phone mark rule, bare code, StatePanel's raw error, icons
+- T340 Self-service password reset by emailed link: the forgot-password page's option B from flow 02, with flow 19's reset email
 - T341 Account outcomes ride in the address, so a crafted link can show a fixed notice or reopen the Remove dialog
+- T343 My activities reads every row with its clinical text to serve one page; collision keys and paging belong in SQL
+- T344 A draft save can race a move because Activity has no concurrency token
+- T345 An activity's E7 name can differ by viewer; an assessor may not see the nominee suffix
+- T346 The completed activity's status card lacks the semester count (1 of 3 this semester)
+- T347 Flow 03's built words differ from the boards in a few places (type nouns, locked-section sentences, the greyed move's reason, picker counts, per-type date labels, help lines)
+- T348 A draft of a type whose move is Log still says until you submit it
+- T349 Flow 03 polish: developer text, Please, and small mismatches found re-syncing the design system
+- T351 Flow 04 reads: the waiting clock restarts on a save, the reads' cost, and no way on for a creator
+- T352 Flow 04 polish: a dead naming helper, two test gaps, and small screen-reader and wording nits
+- T353 Step 3.30's ageing leaves a request filed before its encounter
+- T354 The rung picker's help line is a page subtitle, not a field's help
+- T357 Flow 05 marks an institution's own EPA and a paused EPA several ways
+- T360 Programme pages: Last filed breaks ISO dates at the hyphen, and the ended registrar page wraps its period line into a tall block
 - T403 Flow 19, Wombat's emails, has not been through the redesign loop
 - T405 Flow 20, Wombat's PDFs, has not been through the redesign loop
 
@@ -179,6 +185,13 @@ _None._
 - T402 A failed registration's audit row stores Identity's code, not the refusal's words (2026-11-12)
 - T404 A graduate's MSF report-released mail links to My MSF reports, which refuses anyone no longer a Trainee (2026-11-28)
 - T406 The PDFs are not tagged PDF/UA-1 (2026-12-01)
+- T407 A system-managed type's wording cannot be adjusted without a release (2026-12-01)
+- T408 A malformed integer in a query string answers 500 instead of being ignored (2026-12-01)
+- T409 Step A.2.8 ages activities with raw SQL that leaves their history rows unaged (2026-12-01)
+- T410 The antiforgery cookie has no __Host- prefix (2026-12-01)
+- T411 A locked account is not told why by email (2026-12-01)
+- T412 A trainee cannot name another assessor when theirs is erased (2026-12-01)
+- T413 The erasure's result does not say how many activities it withdrew (2026-12-01)
 
 #### From the handoffs
 
@@ -187,6 +200,29 @@ _Nothing flagged._
 #### Commits
 
 ```
+e802e599 fix(data-rights): erasure leftovers, a complete access report, audit and job hygiene (T276, T277, T114, T274)
+3c559a9b chore(execution): q6's tasks closed
+f9f7c37b fix(activities): platform leftovers: concurrency, paging, versioned instrument, scale race, refusals (T344, T343, T179, T271, T272)
+1b9c7ca9 chore(execution): t340 closed; deploy notes on t157
+1c744c73 feat(account): self-service password reset by emailed link (T340)
+b506109e chore(execution): q6 and q8 started
+a61d8e18 chore(execution): q5's tasks closed, t410 proposed
+9a91b69f fix(account): account and security leftovers (T286, T287, T115, T291)
+15c061e1 chore(execution): q9's tasks closed
+af894d17 feat(trainees): the profile names the training year; d60; a closed version still admits (T306, T308, T301)
+118792ce chore(execution): q3's tasks closed
+c044412f fix(ui): ui polish, the south african day everywhere (T280, T323, T324, T325, T338, T357, T360)
+2295889f chore(execution): q2's tasks closed
+72f78172 fix(inbox): a wait runs from the last move, cheaper reads, flow 04 polish (T351, T352)
+8b8dd9d4 chore(execution): q1's tasks closed
+8f2ad07d fix(activities): flow 03's activity page leftovers (T345, T347, T348, T349, T354)
+13f51859 chore(execution): q4's tasks closed, t275 blocked, t408 and t409 proposed
+b8785b63 fix(tools): the replay tool ages activities and starts outside development; postgres 18 run (T337, T353, T275, T242)
+1ee01d2e chore(execution): twelve tasks the flows had done closed with their evidence
+8b9db71b chore(execution): the queue's triage done, t116 dropped, the drain's batches started
+14c30764 chore(execution): the queue's triage started
+41e693ae chore(execution): t407 proposed, t334's rule kept (T334)
+a4c45cca chore(execution): t341 done, the p2s closed (T341)
 27a1dfa2 fix(account): outcomes travel in a one-time cookie, not the address (T341)
 7a0ff88d chore(execution): t341 started (T341)
 590a57df chore(execution): t334 closed, done by flow 17 (T334)
@@ -194,28 +230,5 @@ _Nothing flagged._
 811946cb test(activities): new activity's skeleton and a failed read of the chosen type (T329)
 7b26b92f docs(design): the register page's token clearing is no longer dead code (T315)
 ec1cf18d chore(execution): flow 20's worktrees, branches and scratch database removed (T405)
-1376a79c chore(execution): flow 20 done (T405)
-a2b1a517 docs(design): flow 20's lessons and the design system's version 62 (T405 step 8)
-1ab02329 docs(design): the design system's version 62, flow 20 (T405 step 7)
-7e659623 docs(design): the flow 20 re-sync's review fixed (T405 step 7)
-5af18b5a docs(design): the design system's last change, flow 20 (T405 step 7)
-49fc4ba1 docs(design): the design system re-synced to flow 20 as built (T405 step 7)
-e72e71a5 chore(execution): flow 20's step 6 done, step 7 started (T405)
-2d0dd1d9 docs(design): flow 20's pdf baseline re-captured from the replay (T405)
-b0bee3e4 chore(execution): handoff path fixed (T405)
-15a7e789 chore(execution): handoff path fixed (T405)
-871bff5d chore(execution): flow 20's replay played, baseline next (T405)
-370d0488 docs(runbook): the appendix's a.1 and a.7.12 replayed against flow 20 (T405)
-06fc8995 docs(runbook): step 5.11 names the december form of an unmet period (T405)
-4d03a313 docs(runbook): act 5 replayed against flow 20 (T405)
-36aa84ff docs(runbook): act 4 replayed against flow 20 (T405)
-74b25b72 docs(design): flow 20's replay brief (T405)
-b9a05fae chore(execution): flow 20 squashed onto master, replay next (T405)
-9eb68678 feat(reporting): flow 20, the pdfs (T405, T310)
-8e0fce92 chore(execution): flow 20's reviews and fix pass done; T406 proposed (T405)
-4cb97127 chore(execution): flow 20's render sweep done, lane W started (T405)
-7172b95a chore(execution): state within its cap (T405)
-83d5b78c chore(execution): flow 20 stopped mid-sweep for a restart (T405)
-8f2cf451 chore(execution): flow 20's lanes merged, sweep started (T405)
 ```
-_83 more; see `git log`._
+_106 more; see `git log`._

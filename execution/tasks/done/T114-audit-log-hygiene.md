@@ -1,9 +1,10 @@
 ---
 id: T114
 title: "Audit log hygiene: an unenforced size bound, an unstamped speciality, and one inconsistent SSO row"
-status: queued
+status: done
 priority: P3
 created: 2026-09-19
+completed: 2026-12-01
 ---
 # T114 — Audit log hygiene: an unenforced size bound, an unstamped speciality, and one inconsistent SSO row
 
@@ -60,3 +61,5 @@ T101; the failure rows were not, and that is correct.
 ## Related
 
 Fallout from [T101].
+
+- **2026-12-01, queue drain (`e802e599`; one Opus, one Sonnet review, no must, four shoulds fixed).** Payloads kept whole (10 KB test); SpecialityId dropped (migration DropAuditSpecialityId); the entry page's Speciality line gone; item 3 found done.
