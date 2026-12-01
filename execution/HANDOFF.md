@@ -20,7 +20,8 @@ The operator asked "what is next", then "Lets do flow 20"; every question since 
 **Resume here:**
 1. ~~Drop the leftover scratch DB~~: done 2026-12-01 (it existed, 0 connections, dropped).
 2. **Done 2026-12-01:** sweep on `t405` → `28a14cde` (`sweep.md`; 8 faults fixed; suites 940/4932/1252/52/5021/548);
-   `t405-sweep-wip` deleted. **Lane W running** (one Opus agent, worktree `C:\dev\Wombat-t405-w`, branch `t405-w`).
+   `t405-sweep-wip` deleted. Lane W done (`4650ce5d`), merged into `t405` (`a3de7ef6`). Two Sonnet reviews done: no
+   must; one should (5.11's Expect), four nits (`build-review.md`). **Fix pass running** (one Opus agent on `t405`).
    Was: rerun the render sweep (build-plan § 5 "The render sweep") on `t405` with one Opus agent, also: the SectionHeading
    fix (may reuse `t405-sweep-wip`'s diff after reading it), the contents' forward page numbers (lane B), and Verify of a
    real recorded summary row (R3-V03; lane C tested seeded rows only). Then delete `t405-sweep-wip`.
