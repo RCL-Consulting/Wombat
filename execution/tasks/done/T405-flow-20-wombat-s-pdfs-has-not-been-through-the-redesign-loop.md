@@ -1,12 +1,13 @@
 ---
 id: T405
 title: Flow 20, Wombat's PDFs, has not been through the redesign loop
-status: in_progress
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-11-30
 started: 2026-11-30
+completed: 2026-12-01
 ---
 
 # T405 — Flow 20, Wombat's PDFs, has not been through the redesign loop
@@ -54,12 +55,20 @@ Run the loop as flow 19 ran it (T403; `design/flows/19-emails/`; BRIEF § 11):
 
 ## Verification
 
-- [ ] The brief is restated, and `check_flow_completeness.py` exits 0 — its commit.
-- [ ] The canvas is created, with `tokens.css`, the mark and the baseline copied in before round 1 — its link.
-- [ ] A chosen design with its states, reviewed, and the decisions recorded — `design/flows/20-pdfs/`.
-- [ ] Built, all six suites green — the squash commit and counts.
-- [ ] The PDF steps replay with no regression, and `design/baseline/pdf/` is re-captured — the Actual lines.
-- [ ] The design system is re-synced and republished — its version number.
+- [x] The brief is restated, and `check_flow_completeness.py` exits 0 — its commit. `daccbff5`, `ef796173`; exit 0
+  again after the replay (`370d0488`, 333 steps, none missing; verbatim 446/0).
+- [x] The canvas is created, with `tokens.css`, the mark and the baseline copied in before round 1 — its link.
+  https://claude.ai/artifact/5ok5a6mEjktv1M683gBrFP (baseline at `project/ref/baseline/`, version 3, before the ask).
+- [x] A chosen design with its states, reviewed, and the decisions recorded — `design/flows/20-pdfs/`: A's portfolio
+  with B's certificate (S10); `round-1-assessment.md`, `round-2-review`, `round-3-check` (123/132); Q1–Q23, T1–T27, P1,
+  P2 taken as recommended.
+- [x] Built, all six suites green — the squash commit and counts. `9eb68678`: 940/4933/1253/52/5021/548, 0 warnings;
+  `sweep.md`, `build-review.md` (no must).
+- [x] The PDF steps replay with no regression, and `design/baseline/pdf/` is re-captured — the Actual lines. Acts 4
+  (`36aa84ff`), 5 (`4d03a313`, 5.11's Expect `06fc8995`), A.1 and A.7.12 (`370d0488`): no regression-t405; baseline
+  `2d0dd1d9` (`replay-baseline.md`, missing 0).
+- [x] The design system is re-synced and republished — its version number. **Version 62** (1796124042-b386):
+  `49fc4ba1`, `5af18b5a`, review `7e659623` (0 must), `1ab02329`. Lessons: BRIEF § 11 "Flow 20" (`a2b1a517`).
 
 ## Related
 
@@ -166,3 +175,8 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
 - **2026-12-01, step 6 done.** Baseline re-captured (one Sonnet agent, `2d0dd1d9`, `replay-baseline.md`): 10 PDFs, no
   defect, `check_baseline_paths.py` missing 0; differences are D, BaseUrl, act 6 not played (PAED-006's title, the
   summary 8 pages, not the sweep's 9), and the known items. Step 7 started: one Opus re-sync, then a Sonnet review.
+- **2026-12-01, step 7 and 8 done.** Re-sync (one Opus agent): a PDF group (PdfFrame, PortfolioSections,
+  StarCertificate, DataExportSummary) with the build's own pages, five records revised, the bundle re-copied; live
+  system matched HEAD but for line endings. Sonnet review 0 must, 2 should (S2, the previews' localhost footer,
+  accepted as disclosed), 9 nits; fixed `7e659623`; published as versions 60–62. BRIEF § 11 "Flow 20", six lessons.
+  T405 done. Left for the operator: the worktrees `C:\dev\Wombat-t405{,-a,-b,-c,-d,-w}` and their local branches.

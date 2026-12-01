@@ -2,39 +2,26 @@
 
 Cap: 80 lines. The most recent session only; `harness.py trim` archives the rest into `log/`.
 
-## Session 2026-11-30 to 12-01 (Opus): T405, flow 20 (the PDFs), designed and built; stopped for a restart
+## Session 2026-11-30 to 12-01 (Opus): T405, flow 20 (the PDFs), with T310: done
 
-The operator asked "what is next", then "Lets do flow 20"; every question since was taken as recommended.
-- **Design done:** canvas "Wombat 20" https://claude.ai/artifact/5ok5a6mEjktv1M683gBrFP (design system v58). Brief
-  restated (`design/flows/20-pdfs.md`, Q1–Q9); rounds 1–3 in `design/flows/20-pdfs/` (round-1-assessment, round-2-review
-  Q14–Q23 and T1–T27, round-3-ask, round-3-check: 123/132, no round 4). The task file's Notes hold every step.
-- **Build plan** `design/flows/20-pdfs/build-plan.md` + `build-contracts.md` (P1: same bytes per host only; P2: replay from
-  `scenario-t403-post-act3.dump`, acts 4, 5, A.1). W-011 honoured: fonts ship as files beside the app with OFL texts.
-- **Branch `t405`** (worktree `C:\dev\Wombat-t405`, HEAD `6bf289ae`, clean): § 0 + lanes A–D merged; build 0 warnings;
-  suites 940/4932/1245/52/5021/548. Notes: `build-s0-notes.md`, `build-lane-{a,b,c,d}-notes.md` (on `t405`).
-- **Stopped mid-sweep** (operator: "stop it safely", restart pending). The render sweep agent was killed; its half-done
-  edits are saved unreviewed and untested on branch **`t405-sweep-wip`** (`3dbcc5a5`): § 0's `SectionHeading`
-  keep-with-first fix (an h2 alone at a page foot, lanes A and B), removal of lane A's `EnsureSpace(240/170)`, two new
-  test files. No `sweep.md` was written.
+The operator said "Lets do flow 20"; every question was taken as recommended; "stop it safely" mid-sweep, then
+"proceed" and "yes" (the replay). Twenty of twenty redesign flows are done.
+- **Design:** canvas "Wombat 20" https://claude.ai/artifact/5ok5a6mEjktv1M683gBrFP; brief, rounds 1–3 and the build plan
+  in `design/flows/20-pdfs/`. **Build:** § 0 and lanes A–D, the render sweep (eight faults fixed, `sweep.md`), lane W,
+  two Sonnet reviews (no must), one fix pass (`build-review.md`); **squashed onto master `9eb68678`**, suites
+  940/4933/1253/52/5021/548, 0 warnings.
+- **Replay** (`replay-brief.md`; `wombat_scenario_t405` from `scenario-t403-post-act3`, a sink, D 2026-12-01): act 4
+  49/50, act 5 26/30, A.1 and A.7.12 16/16; no flow 20 fault; 5.11's Expect corrected (`06fc8995`). PDF baseline
+  re-captured (`replay-baseline.md`). **Design system version 62** (PDF group of four records; review 0 must).
+  BRIEF § 11 "Flow 20", six lessons (`a2b1a517`). T406 (PDF/UA-1) proposed.
+- **For review:** the PDF previews show `http://localhost:5186` in their footers (disclosed; the next document flow
+  renders with production's address); lane D's JSON schema v3; the lanes' NEW words (`build-contracts.md` § 6);
+  `PdfSpace.ColumnWhen` unused; CR-3 (two activity types sharing a name merge in the portfolio, pre-existing).
+- **Environment:** worktrees `C:\dev\Wombat-t405{,-a,-b,-c,-d,-w}` and branches `t405*` (local only, squashed; removable
+  on the operator's word). Scratch DB `wombat_scenario_t405` and dumps `recovery/scenario-t405-post-act{4,5,A}` kept;
+  the replay app and sink stopped. Master is ahead of origin, not pushed.
 
-**Resume here:**
-1. ~~Drop the leftover scratch DB~~: done 2026-12-01 (it existed, 0 connections, dropped).
-2. **Done 2026-12-01:** sweep on `t405` → `28a14cde` (`sweep.md`; 8 faults fixed; suites 940/4932/1252/52/5021/548);
-   `t405-sweep-wip` deleted. Lane W done (`4650ce5d`), merged into `t405` (`a3de7ef6`). Reviews (no must) and the fix pass
-   done; **squashed onto master `9eb68678`** (suites 940/4933/1253/52/5021/548). T406 proposed (PDF/UA-1).
-   **Step 6 done** (operator: "yes"): `replay-brief.md`; acts 4, 5, A.1+A.7.12 on `wombat_scenario_t405`, no
-   regression-t405 (task notes); baseline re-captured, no defect (`replay-baseline.md`, `2d0dd1d9`).
-   **Step 7 running:** one Opus agent re-syncs `design/system/` (a PDF group), commits, does NOT publish; then one
-   Sonnet review, the fixes and the publish (uploads, `project/` files, index last). Then step 8 (BRIEF § 11).
-   Was: rerun the render sweep (build-plan § 5 "The render sweep") on `t405` with one Opus agent, also: the SectionHeading
-   fix (may reuse `t405-sweep-wip`'s diff after reading it), the contents' forward page numbers (lane B), and Verify of a
-   real recorded summary row (R3-V03; lane C tested seeded rows only). Then delete `t405-sweep-wip`.
-3. Then lane W (runbook, § 5), two Sonnet reviews, one fix pass, squash onto master; step 6 replay (P2), step 7 design
-   system re-sync, step 8 BRIEF § 11; T405 done.
-- **For review:** Verify's alerts 16 px apart (no lane edits `app.css`); DESIGN.md's Verify section stale; `.export-note`
-  unused; lane D's JSON schema v3; lanes' words no board draws (each lane's notes § 4).
-- **Environment:** worktrees `C:\dev\Wombat-t405{,-a,-b,-c,-d}` (lane ones removable after the squash). Master ~32 commits
-  ahead of origin, not pushed; the `t405*` branches are local only.
+**Next:** the operator's pick from the queue (P1 T157, the deploy; the P2s T315, T329, T334, T341).
 
 ## Session 2026-11-28 to 29 (Opus): T403, flow 19 (the emails), with T320: both done
 
