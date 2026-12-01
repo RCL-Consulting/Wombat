@@ -126,3 +126,8 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   **Waiting:** P1 (cross-host bytes may differ) and P2 (replay from post-act3 dump, four agents).
 - **2026-12-01, P1 and P2 taken as recommended** ("yes", `d57e4c00`). § 0: one Opus agent in worktree `../Wombat-t405`,
   branch `t405` (running).
+- **2026-12-01, § 0 done** on `t405` (`7803db22`, `238dda0a`; `build-s0-notes.md`): spike passes (one hash per host:
+  Windows `22897a19…`, Linux `0dd47052…`, P1 allows); EnsureSpace in a table fails, the trail's end box is a kept-whole
+  last row (D1); Fraunces's WONK cmap fixed; migration `20261201064847_T405_ProducedDocumentKind`; suites
+  940/4917/1131/52/5016/548, 0 warnings; D1–D10. Mark and status boxes at 300 dpi looked at: fine. **Waiting:** fonts
+  embedded in the DLL against W-011 (served files, never compiled in).

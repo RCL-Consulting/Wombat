@@ -19,7 +19,8 @@ The operator asked "what is next", then "Lets do flow 20".
   ~57 boards on a "Round 3" page, 10 PROPOSED). Round 3 drawn (64 boards, `5183837c`); checked
   (`7256a1ce`): 123/132 done, 8 partly, 1 not done, 4 regressions, none on a sheet. **No round 4** ("yes"); build plan `20544efb`
   (§ 0, lanes A–D, W; nine agents). **P1, P2 taken as recommended** ("yes");
-  § 0 with one Opus agent in a worktree beside the repo, branch `t405` (running).
+  § 0 done on `t405` (worktree beside the repo; `7803db22`, `238dda0a`), suites
+  940/4917/1131/52/5016/548. **Waiting:** the fonts embedded in the DLL against W-011.
 
 ## Session 2026-11-28 to 29 (Opus): T403, flow 19 (the emails), with T320, designed, built, replayed and synced; both done
 
