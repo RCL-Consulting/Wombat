@@ -131,3 +131,5 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   last row (D1); Fraunces's WONK cmap fixed; migration `20261201064847_T405_ProducedDocumentKind`; suites
   940/4917/1131/52/5016/548, 0 warnings; D1–D10. Mark and status boxes at 300 dpi looked at: fine. **Waiting:** fonts
   embedded in the DLL against W-011 (served files, never compiled in).
+- **2026-12-01, W-011 honoured** ("yes"): fonts ship as files beside the app with their OFL texts, loaded at startup;
+  done first in lane C. Lanes A–D started (four Opus agents, worktrees `t405-a`…`t405-d` from `t405`).

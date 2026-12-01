@@ -20,7 +20,8 @@ The operator asked "what is next", then "Lets do flow 20".
   (`7256a1ce`): 123/132 done, 8 partly, 1 not done, 4 regressions, none on a sheet. **No round 4** ("yes"); build plan `20544efb`
   (§ 0, lanes A–D, W; nine agents). **P1, P2 taken as recommended** ("yes");
   § 0 done on `t405` (worktree beside the repo; `7803db22`, `238dda0a`), suites
-  940/4917/1131/52/5016/548. **Waiting:** the fonts embedded in the DLL against W-011.
+  940/4917/1131/52/5016/548. W-011 honoured (fonts as files, lane C);
+  lanes A–D running.
 
 ## Session 2026-11-28 to 29 (Opus): T403, flow 19 (the emails), with T320, designed, built, replayed and synced; both done
 
