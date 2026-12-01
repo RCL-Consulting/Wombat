@@ -4,7 +4,7 @@ My authorisations (`/portfolio/authorisations`, `Pages/Portfolio/MyAuthorisation
 
 ## Who reads it
 
-The Trainee and, since flow 13 (T379, Q3; R3-R08), a former trainee: the policy is My progress's, `TraineeOrFormerTrainee` (until then `[Authorize(Roles = "Trainee")]`, which refused a graduate her own certificates, T311). Each reads her own STARs (`GetDecisionsForTraineeQuery`: Active, Revoked and Expired, never Superseded). A graduate reaches it from her Home's record card (FormerTraineeHome), My progress's "Your record:" line (MyProgress) and the EPA page's "Open My authorisations". Its owner is My progress, a personal link (`UnderAPersonalLink`), so for a former trainee who holds no role too: the trail is Home › My progress › My authorisations (NavMenu, Breadcrumbs). Home's My authorisations card (DashboardCard) links here.
+The Trainee and, since flow 13 (T379, Q3; R3-R08), a former trainee: the policy is My progress's, `TraineeOrFormerTrainee` (until then `[Authorize(Roles = "Trainee")]`, which refused a graduate their own certificates, T311). Each reads their own STARs (`GetDecisionsForTraineeQuery`: Active, Revoked and Expired, never Superseded). A graduate reaches it from their Home's record card (FormerTraineeHome), My progress's "Your record:" line (MyProgress) and the EPA page's "Open My authorisations". Its owner is My progress, a personal link (`UnderAPersonalLink`), so for a former trainee who holds no role too: the trail is Home › My progress › My authorisations (NavMenu, Breadcrumbs). Home's My authorisations card (DashboardCard) links here.
 
 ## The page
 
@@ -31,6 +31,7 @@ The Trainee and, since flow 13 (T379, Q3; R3-R08), a former trainee: the policy 
 
 - While a certificate is made, its button says "Generating…", `aria-disabled`, named "Download certificate for PAED-010, generating", and keeps the focus; every other Download is natively disabled.
 - **Done**: the browser's download says what it did; the focus stays on the button, and the page shows no result.
+- **What it downloads** (flow 20, T405): the certificate drawn in the STAR's state on the South African day of the download, its issuer the issuing panel's institution (StarCertificate), `star-certificate-‹EPA›-‹STAR›-‹hash 8›.pdf`. Each download is recorded by the file's SHA-256 (`PortfolioExports`, kind StarCertificate), so Verify answers "Certificate verified." and says whether the STAR is in force today (VerifyExport).
 - **Refused or failed**: its result sits under its own button (`div.download-result`, 0.9rem; 8px under an actions cell) in an `ActionResult` that takes the focus: "The certificate could not be found." or "The certificate could not be made just now." with **Try again** (`refresh-cw`), which moves the focus back to its Download (build review D1). Never an exception's text.
 
 ## States (C25, T329)
@@ -52,5 +53,5 @@ No new colour token. Body text 12.63:1 and the rationale (`muted-text`) 5.09:1 o
 
 ## Known gaps
 
-- **Found by the replay, not filed:** the certificate's evidence summary prints its times in UTC.
+- **No longer occurs** (flow 20): the certificate's evidence summary printed its times in UTC; the review's start now writes "last changed 2026-11-29 06:06 SAST" (StarCertificate).
 - **Kept by the build review** (D8): while one certificate is made, the other Downloads are natively disabled (the busy-state convention of flow 07 and T234).

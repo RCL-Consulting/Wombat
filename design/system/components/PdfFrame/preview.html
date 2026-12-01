@@ -1,0 +1,45 @@
+<!-- @dsCard group="PDF" height=820 width=974 subtitle="The page every PDF is drawn on: the title page (issuer, eyebrow, name, programme line and sentence, facts, contents, Checking this file at its foot), the footer's verify line and the mark; the palette's ten tokens; the build's own pages, completed, running and withdrawn" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PdfFrame</title>
+<style>
+  /* A PDF is not a page: none of app.css reaches it. Each image is the build's own page (design/baseline/pdf/, T405
+     step 6), rendered at 110 dpi and reduced to 256 colours. The swatches use the tokens PdfPalette holds as hex. */
+  body { padding: var(--space-lg); background: var(--background-color); }
+  .pv-cap { margin: var(--space-xl) 0 var(--space-sm); color: var(--muted-text); font-size: 0.8rem; }
+  .pv-cap:first-child { margin-top: 0; }
+  .pv-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-md); }
+  .pv-pages figure { margin: 0; }
+  .pv-pages img { display: block; width: 100%; height: auto; border: 1px solid var(--border-color); background: var(--surface-color); }
+  .pv-pages figcaption { margin-top: var(--space-xs); color: var(--muted-text); font-size: 0.8rem; }
+  .pv-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+  .pv-swatches li { display: flex; align-items: center; gap: var(--space-sm); font-size: 0.8rem; }
+  .pv-swatches span { flex: 0 0 1.5rem; height: 1.5rem; border: 1px solid var(--input-border); border-radius: var(--radius-sm); }
+  .pv-swatches code { font-size: 0.75rem; }
+</style>
+</head>
+<body>
+<p class="pv-cap">Page 1, the title page: no running header; the issuer, the eyebrow, the name, the programme line and its sentence by state, the facts in a 132 pt label column, the contents with each section's page, Checking this file at the body's foot; the footer on every page (the replay's local base URL here)</p>
+<div class="pv-pages">
+  <figure><img src="../../components/PdfFrame/molefe-completed-p1.png" alt="Page 1 of Lerato Molefe's portfolio, completed: the issuer, PORTFOLIO, the name, the programme sentence, the facts, the contents and Checking this file" width="910" height="1287"><figcaption>Completed: "Lerato Molefe completed the programme on 1 December 2026, in training year 4."</figcaption></figure>
+  <figure><img src="../../components/PdfFrame/molefe-running-p1.png" alt="Page 1 of Lerato Molefe's portfolio while the programme ran" width="910" height="1287"><figcaption>Running (the replay's 5.9 file): "On 1 December 2026, Lerato Molefe is in training year 4 of the programme, which started on 15 January 2023."</figcaption></figure>
+  <figure><img src="../../components/PdfFrame/duplessis-withdrawn-p1.png" alt="Page 1 of Pieter du Plessis's portfolio, withdrawn: none issued and none released in the contents" width="910" height="1287"><figcaption>Withdrawn: "… was ended without being completed on 29 November 2026, in training year 2."; contents "none issued", "none released"</figcaption></figure>
+</div>
+
+<p class="pv-cap">PdfPalette: the only ten colours a PDF draws, each held equal to its token (PdfPaletteTests)</p>
+<ul class="pv-swatches">
+  <li><span style="background: var(--text-color)"></span><code>Text</code> text-color</li>
+  <li><span style="background: var(--muted-text)"></span><code>Muted</code> muted-text</li>
+  <li><span style="background: var(--primary-color)"></span><code>Primary</code> primary-color</li>
+  <li><span style="background: var(--success-color)"></span><code>Success</code> success-color</li>
+  <li><span style="background: var(--warning-color)"></span><code>Warning</code> warning-color</li>
+  <li><span style="background: var(--danger-color)"></span><code>Danger</code> danger-color</li>
+  <li><span style="background: var(--input-border)"></span><code>InputBorder</code> input-border</li>
+  <li><span style="background: var(--border-color)"></span><code>Hairline</code> border-color</li>
+  <li><span style="background: var(--header-bg)"></span><code>HeaderBand</code> header-bg</li>
+  <li><span style="background: var(--surface-color)"></span><code>Surface</code> surface-color</li>
+</ul>
+</body>
+</html>

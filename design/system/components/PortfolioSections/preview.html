@@ -1,0 +1,28 @@
+<!-- @dsCard group="PDF" height=1080 width=974 subtitle="The portfolio's six sections, in order and each printed whatever it holds: STARs in force and no longer in force, committee decisions as cards, progress per EPA, activities by instrument, Multi-Source Feedback, the audit trail and the end box; the build's own pages" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PortfolioSections</title>
+<style>
+  /* Each image is the build's own page (design/baseline/pdf/, T405 step 6), 110 dpi, reduced to 256 colours. */
+  body { padding: var(--space-lg); background: var(--background-color); }
+  .pv-cap { margin: 0 0 var(--space-sm); color: var(--muted-text); font-size: 0.8rem; }
+  .pv-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-md); }
+  .pv-pages figure { margin: 0; }
+  .pv-pages img { display: block; width: 100%; height: auto; border: 1px solid var(--border-color); background: var(--surface-color); }
+  .pv-pages figcaption { margin-top: var(--space-xs); color: var(--muted-text); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<p class="pv-cap">Lerato Molefe's completed portfolio, pages 2 to 11 in part: the running header from page 2, each section's h2 "n · Heading" with its lead, "(continued)" atop a later page, rows and cards kept whole, one level key per scale printed (the replay's local base URL in the footer)</p>
+<div class="pv-pages">
+  <figure><img src="../../components/PortfolioSections/molefe-p2.png" alt="Page 2: section 1, In force on 2026-12-01 (15) and No longer in force (1), each with its level key" width="910" height="1287"><figcaption>Page 2 · 1 STARs: "In force on 2026-12-01 (15)", "No longer in force (1)", each with its key</figcaption></figure>
+  <figure><img src="../../components/PortfolioSections/molefe-p3.png" alt="Page 3: section 2's two review cards and the start of section 3" width="910" height="1287"><figcaption>Page 3 · 2 Committee decisions, a card a review, newest first; 3 Progress per EPA begins</figcaption></figure>
+  <figure><img src="../../components/PortfolioSections/molefe-p6.png" alt="Page 6: Progress per EPA continued, its key, and section 4's first card" width="910" height="1287"><figcaption>Page 6 · 3 continued with its key; 4 Activities: an instrument's heading moved with its first card</figcaption></figure>
+  <figure><img src="../../components/PortfolioSections/molefe-p9.png" alt="Page 9: a Mini-CEX card, the MSF activity lines, and section 5's campaign" width="910" height="1287"><figcaption>Page 9 · an MSF activity is one line pointing to section 5; 5 Multi-Source Feedback, its lead, facts and groups</figcaption></figure>
+  <figure><img src="../../components/PortfolioSections/molefe-p10.png" alt="Page 10: the rest of section 5 and the start of the audit trail" width="910" height="1287"><figcaption>Page 10 · 5 continued, the suppressed groups' line; 6 Audit trail, its lead and table</figcaption></figure>
+  <figure><img src="../../components/PortfolioSections/molefe-p11.png" alt="Page 11: the trail's last four rows and the end box" width="910" height="1287"><figcaption>Page 11 · the trail's last four rows kept with "End of the portfolio"</figcaption></figure>
+</div>
+</body>
+</html>

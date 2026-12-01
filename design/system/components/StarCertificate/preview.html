@@ -1,0 +1,37 @@
+<!-- @dsCard group="PDF" height=1560 width=974 subtitle="A STAR's certificate by its state on the day it is downloaded: the issuing panel's institution, the title and STAR number, the square status box (Active with or without an expiry, Superseded, Revoked, Expired), the statement in that state's tense, the fields and evidence, the checking line once no longer in force; in grey too" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StarCertificate</title>
+<style>
+  /* Each page is the build's own (design/baseline/pdf/, T405 step 6), 110 dpi, reduced to 256 colours; the Expired box
+     is § 0's 300 dpi render (design/flows/20-pdfs/build-s0/), test data, since the replay holds no expired STAR. */
+  body { padding: var(--space-lg); background: var(--background-color); }
+  .pv-cap { margin: var(--space-xl) 0 var(--space-sm); color: var(--muted-text); font-size: 0.8rem; }
+  .pv-cap:first-child { margin-top: 0; }
+  .pv-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-md); }
+  .pv-pages figure, .pv-box { margin: 0; }
+  .pv-pages img, .pv-box img { display: block; width: 100%; height: auto; border: 1px solid var(--border-color); background: var(--surface-color); }
+  .pv-pages figcaption, .pv-box figcaption { margin-top: var(--space-xs); color: var(--muted-text); font-size: 0.8rem; }
+  .pv-box { max-width: 640px; }
+</style>
+</head>
+<body>
+<p class="pv-cap">In force: the box green, "Active" alone, the term as issued and "Later changes are not shown here; check the file to see its status now."; no checking line (the box sends the reader to Verify)</p>
+<div class="pv-pages">
+  <figure><img src="../../components/StarCertificate/star-1-active.png" alt="STAR #1's certificate, Active with no expiry" width="910" height="1287"><figcaption>#1, PAED-001 at level 5: "In force from 2026-12-01, with no expiry, as issued."</figcaption></figure>
+  <figure><img src="../../components/StarCertificate/star-2-active.png" alt="STAR #2's certificate as downloaded while Active, with an expiry" width="910" height="1287"><figcaption>#2, PAED-010 at level 4, as downloaded while in force: "… until 2026-12-21, its last day, as issued."</figcaption></figure>
+</div>
+
+<p class="pv-cap">No longer in force: the word Bold and "· no longer in force" in the state's colour, what ended it, "This statement no longer authorises anything."; the statement in the past tense; the checking line at the body's foot</p>
+<div class="pv-pages">
+  <figure><img src="../../components/StarCertificate/star-2-superseded.png" alt="STAR #2's certificate now, Superseded by STAR #18" width="910" height="1287"><figcaption>#2 now, Superseded (amber): "Superseded by STAR #18, issued 2026-12-01: PAED-010 at level 5, at committee review #7."; Expires "Would have expired 2026-12-21"</figcaption></figure>
+  <figure><img src="../../components/StarCertificate/star-5-revoked.png" alt="STAR #5's certificate, Revoked, with the revoker and the reason" width="910" height="1287"><figcaption>#5, Revoked (red): the moment in SAST, the revoker by name, "Reason: …"</figcaption></figure>
+  <figure><img src="../../components/StarCertificate/star-5-revoked-grey.png" alt="STAR #5's certificate in grey: the state is read from its words" width="910" height="1287"><figcaption>#5 in grey: the three state colours fall within 12 levels, so the word carries the state</figcaption></figure>
+</div>
+
+<p class="pv-cap">Expired (C05): the box alone, § 0's render with test data; the replay holds no expired STAR</p>
+<figure class="pv-box"><img src="../../components/StarCertificate/status-expired-box.png" alt="The Expired status box: Expired, no longer in force, its expiry date passed" width="2063" height="292"><figcaption>"Its expiry date, 2026-12-19, passed." · "This statement no longer authorises anything."</figcaption></figure>
+</body>
+</html>

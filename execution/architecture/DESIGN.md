@@ -4607,11 +4607,12 @@ has changed. Try again, or come back in a few minutes." with Try again (`StatePa
   both required, opening on the programme start and today on the South African calendar, or the last day of an ended
   programme (Q18); each hint names whose ("Your programme started on 2023-01-15." / "Lerato Molefe's programme started on
   2023-01-15."; "Today, on the South African calendar." / "Your last day in the programme." / "Lerato Molefe's last day in
-  the programme."); `.export-note` "Exporting the same dates again gives the same file, until the record changes."; Export
-  PDF, "Generating..." and `aria-disabled` while the PDF is made, "Generating the PDF." in the status region. An emptied
-  date is the page's own refusal ("Choose the from date." / "Choose the to date."); From after To the command's ("The start
-  date must be before or equal to the end date.", its `ValidationException` mapped by its property to From, S6). Either
-  stays under its field, `div.validation-message role="alert"`, the input `aria-invalid` and focused, the dates kept.
+  the programme."); no note under the dates (flow 20 removed `.export-note`'s "Exporting the same dates again gives the
+  same file, until the record changes."; the rule stays in app.css, unused); Export PDF, "Generating..." and
+  `aria-disabled` while the PDF is made, "Generating the PDF." in the status region. An emptied date is the page's own
+  refusal ("Choose the from date." / "Choose the to date."); From after To the command's ("The start date must be before
+  or equal to the end date.", its `ValidationException` mapped by its property to From, S6). Either stays under its
+  field, `div.validation-message role="alert"`, the input `aria-invalid` and focused, the dates kept.
 - **The result** sits above the form in `ActionResult`, focused, its first sentence bold and naming the file: "**Your
   portfolio exported: portfolio-….pdf.** The download should start automatically. Anyone holding the file can check it on
   Verify portfolio export." ("Lerato Molefe's portfolio exported: …" on the staff export), Verify a plain `<a href>`, a full

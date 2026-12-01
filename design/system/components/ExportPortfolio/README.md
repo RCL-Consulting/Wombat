@@ -4,7 +4,7 @@ Export portfolio: **two pages, one form**. The person's own export (`/portfolio/
 
 ## Who reads it
 
-- **The own export**: anyone signed in with a trainee profile (`[Authorize]`): a Trainee from her menu, a former trainee from the menu's personal links and her Home's record card (NavMenu, FormerTraineeHome). A page the menu offers: it lights itself and draws no trail (F4).
+- **The own export**: anyone signed in with a trainee profile (`[Authorize]`): a Trainee from their menu, a former trainee from the menu's personal links and their Home's record card (NavMenu, FormerTraineeHome). A page the menu offers: it lights itself and draws no trail (F4).
 - **The staff export**: whoever the export command admits for that registrar (`TraineeScopeResolver.MayReadAsync`): the Institutional admin (Home › Trainees › ‹name›'s programme › Export portfolio), the four programme roles (Home › Programme trainees › ‹name› › Export portfolio), the Administrator (Home › Export portfolio). The middle crumb is the page's (`PageHeader`'s `Trail`), none while it reads, when it failed, or with no profile. **Its entry points** are "Export ‹name›'s portfolio" (`download`, outline) in the header of the trainee profile (TraineeProfile), the committee review (ReviewSitting) and the registrar's programme page (ProgrammeTraineeDetail), each only where the page's DTO says `MayExport`, so no page offers an export that would be refused.
 
 ## The page
@@ -13,8 +13,14 @@ Export portfolio: **two pages, one form**. The person's own export (`/portfolio/
 - **The status**, `p.visually-hidden[role="status"]`, always present: "Loading this export." while the subject is read; the form's own, "Generating the PDF." while the PDF is made.
 - **The column** (A2): `.export-page`, a flex column 24px apart at most 52rem: the result region (`.action-result`, taking no row while empty), then `form.form-container` (`novalidate`):
   - `.form-grid` of **From date \*** and **To date \*** (`type="date"`, `required`; the `*` hidden from assistive technology, "required" said instead). They open on the programme start and today on the South African calendar, or the last day of an ended programme (Q18). Each hint, `p.field-help`, names whose: "Your programme started on 2023-01-15." / "Lerato Molefe's programme started on 2023-01-15."; "Today, on the South African calendar." / "Your last day in the programme." / "Lerato Molefe's last day in the programme.".
-  - `p.export-note` (muted, 0.9rem, 16px under the dates): "Exporting the same dates again gives the same file, until the record changes."
   - `.form-actions`: **Export PDF** (`btn-primary`, `download`); while the PDF is made "Generating..." and `aria-disabled`, never `disabled`, so it keeps the focus.
+
+**The PDF it downloads** is the portfolio of PdfFrame and PortfolioSections (flow 20): the title page, then the six
+sections; the same dates on the same day give the same bytes, and each export is recorded by its SHA-256 for Verify.
+**Flow 20 (T405, `9eb68678`) removed the note under the dates**, `p.export-note` "Exporting the same dates again gives the
+same file, until the record changes." (`ExportWords.SameFileNote`, gone). What a holder needs to know about another export is
+said in the file itself: Checking this file and the end box say "A later export may be a different file, and checks on
+its own." The `.export-note` rule is still in app.css with no page using it.
 
 ## Refusals, the result and failures
 
@@ -30,7 +36,7 @@ Below 641px, inside `.export-page`: the date controls 44px, Export PDF the form'
 
 ## Contrast
 
-No new colour token. The hints and the note `muted-text`, 5.09:1 on the surface.
+No new colour token. The hints `muted-text`, 5.09:1 on the surface.
 
 ## Known gaps
 

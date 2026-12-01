@@ -12,6 +12,7 @@ Administrator, Institutional admin and both speciality admins (`[Authorize(Roles
 
 - **The filters** (FilterBar; F9): a `form.search-container` named "Filter Entrustment decisions": **Trainee** (`input[type=search]`, "Filter by name"), **Status** (All, Active, Expired, Revoked, Superseded), **Show**, and **Clear filters** once a filter is applied (its button gone, the focus goes to Trainee). Nothing changes until Show. **After Show a visually hidden status says "3 shown"** (S11; "Loading the STARs." while it reads), present from the first render. Nothing issued at all draws no form.
 - **The result**, above the table in an `ActionResult` that takes the focus: "Anele Dlamini's PAED-002 STAR is revoked." (green, claiming no delivery of the mail, S6), or a download's refusal, "The certificate could not be found among the decisions you oversee." (red).
+- **A certificate's Download** (flow 20, T405) gives the certificate in the STAR's state on the South African day, its issuer the issuing panel's institution (StarCertificate), and records the file by its SHA-256 with the downloader, so Verify answers for it (VerifyExport).
 - **The list**: a hand-written `.clinic-table.clinic-table--stack.clinic-table--stack-wide`, captioned "Issued STARs (entrustment decisions) · 5 shown" (C24: the h1 keeps the menu's words); **newest issued first, then STAR number descending** (F1):
 
 | Column | What |

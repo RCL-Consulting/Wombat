@@ -1,4 +1,4 @@
-<!-- @dsCard group="Graduation and exit" height=2970 width=974 subtitle="Verify portfolio export: one field (the hash, its help and the three tools' commands), Verify; the answer above the form, verified with its details in SAST and ids, or not found; what is not a hash refused under the field; 390" -->
+<!-- @dsCard group="Graduation and exit" height=4000 width=974 subtitle="Verify portfolio export: one field (the hash, its help and the three tools' commands), Verify; the answer above the form by the file's kind: a portfolio, a certificate with its STAR's status now (in force, or no longer: two alerts, the list below), a data-export summary, not found; people as ids, never names; what is not a hash refused under the field; 390" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <p class="pv-cap">A visitor who has not signed in, from a link with no hash: the form alone</p>
-<div class="header-container"><div><h1>Verify portfolio export</h1><p class="page-subtitle">Check whether a PDF was produced by Wombat, without signing in.</p></div></div>
+<div class="header-container"><div><h1>Verify portfolio export</h1><p class="page-subtitle">Check whether a portfolio, a certificate or a data-export summary was produced by Wombat, without signing in.</p></div></div>
 <div class="verify-page">
   <form class="form-container" method="get" action="#">
     <div class="form-group">
@@ -32,15 +32,15 @@
   </form>
 </div>
 
-<p class="pv-cap">Verified, after a press (Get-FileHash's upper case): the answer above the form takes the focus; its first sentence bold, then the details, times in SAST, people as ids</p>
+<p class="pv-cap">A portfolio, verified after a press (Get-FileHash's upper case; the replay's 5.13): the answer above the form takes the focus; its first sentence bold, then the details, times in SAST, people as ids</p>
 <div class="verify-page">
   <div class="action-result" tabindex="-1"><div class="alert alert-success" role="status"><p><strong>Export verified.</strong> Wombat generated this PDF: its content is byte for byte an export Wombat recorded.</p>
-    <dl class="detail-list"><dt>First generated</dt><dd>2026-10-27 23:20 SAST</dd><dt>Exported</dt><dd>3 times, the last on 2026-10-27 23:22 SAST</dd><dt>Trainee</dt><dd class="hash-value">44c162ca-2784-45f7-a390-0343719c297d</dd><dt>First exported by</dt><dd class="hash-value">44c162ca-2784-45f7-a390-0343719c297d</dd><dt>Filter</dt><dd>2023-01-15 to 2026-10-27</dd><dt>File</dt><dd>portfolio-9ac3aea9a795.pdf</dd></dl>
-    <p class="verify-ids-note">People are shown by their Wombat user ids, never by name. The institution that issued the portfolio can say whose they are.</p></div></div>
+    <dl class="detail-list"><dt>First generated</dt><dd>2026-12-01 12:15 SAST</dd><dt>Exported</dt><dd>3 times, the last on 2026-12-01 12:16 SAST</dd><dt>Trainee</dt><dd class="hash-value">fcbd1bec-879a-4107-88f1-5c2f640022fc</dd><dt>First exported by</dt><dd class="hash-value">fcbd1bec-879a-4107-88f1-5c2f640022fc</dd><dt>Filter</dt><dd>2023-01-15 to 2026-12-01</dd><dt>File</dt><dd>portfolio-63d73e400261.pdf</dd></dl>
+    <p class="verify-ids-note">People are shown by their Wombat user ids, never by name. The institution that issued the document can say whose they are.</p></div></div>
   <form class="form-container" method="get" action="#">
     <div class="form-group">
       <label for="pv-h2">Content hash (SHA-256) <span aria-hidden="true">*</span><span class="visually-hidden">required</span></label>
-      <input type="text" id="pv-h2" name="hash" class="form-control hash-value" value="9AC3AEA9A795F48217BC219A9B91B387F2484DACED209A283F7854EDC0160783" required autocomplete="off" spellcheck="false" aria-describedby="pv-h2-h pv-h2-c">
+      <input type="text" id="pv-h2" name="hash" class="form-control hash-value" value="63D73E400261D0FB0857CAFFCDD98CD7EF12C0E4E426B5BE4CC96EBDD19765D6" required autocomplete="off" spellcheck="false" aria-describedby="pv-h2-h pv-h2-c">
       <p class="field-help" id="pv-h2-h">The file's SHA-256: 64 hexadecimal digits, computed on your computer from the PDF you were sent. Upper or lower case, and spaces or line breaks in it, are accepted.</p>
       <ul class="cmd-list" id="pv-h2-c"><li>Windows: <code>certutil -hashfile &lt;file&gt; SHA256</code>, or in PowerShell <code>Get-FileHash &lt;file&gt;</code></li><li>macOS: <code>shasum -a 256 &lt;file&gt;</code></li><li>Linux: <code>sha256sum &lt;file&gt;</code></li></ul>
     </div>
@@ -48,8 +48,45 @@
   </form>
 </div>
 
+<p class="pv-cap">A certificate whose STAR is no longer in force (R3-V02, the replay's 5.14a): the focused result holds only two alerts, 12px apart, the success (the file is genuine) and the warning with what ended it, never a reason or a name; the list and the ids note follow in the column, 24px apart</p>
+<div class="verify-page">
+  <div class="action-result" tabindex="-1">
+    <div class="alert alert-success" role="status"><p><strong>Certificate verified.</strong> Wombat generated this PDF: its content is byte for byte a certificate Wombat recorded.</p></div>
+    <div class="alert alert-warning" role="status"><p><strong>STAR #2 is no longer in force.</strong> Superseded by STAR #18, issued 2026-12-01.</p></div>
+  </div>
+  <dl class="detail-list"><dt>STAR</dt><dd>#2</dd><dt>Trainee</dt><dd class="hash-value">fcbd1bec-879a-4107-88f1-5c2f640022fc</dd><dt>First downloaded</dt><dd>2026-12-01 11:52 SAST</dd><dt>Downloaded</dt><dd>Once</dd><dt>File</dt><dd>star-certificate-PAED-010-2-1379c444.pdf</dd></dl>
+  <p class="verify-ids-note">People are shown by their Wombat user ids, never by name. The institution that issued the document can say whose they are.</p>
+</div>
+
+<p class="pv-cap">The warning's other whys, by the STAR's status on the South African day: revoked (#5, its moment and no revoker), and expired, composed (the replay holds no expired STAR): #2 as it would read after its last day had it not been superseded; an Active STAR past its date reads expired before the job marks it</p>
+<div class="verify-page">
+  <div class="action-result" tabindex="-1">
+    <div class="alert alert-success" role="status"><p><strong>Certificate verified.</strong> Wombat generated this PDF: its content is byte for byte a certificate Wombat recorded.</p></div>
+    <div class="alert alert-warning" role="status"><p><strong>STAR #5 is no longer in force.</strong> Revoked on 2026-12-01 at 11:52 SAST.</p></div>
+  </div>
+  <div class="action-result" tabindex="-1">
+    <div class="alert alert-success" role="status"><p><strong>Certificate verified.</strong> Wombat generated this PDF: its content is byte for byte a certificate Wombat recorded.</p></div>
+    <div class="alert alert-warning" role="status"><p><strong>STAR #2 is no longer in force.</strong> Its expiry date, 2026-12-21, passed.</p></div>
+  </div>
+</div>
+
+<p class="pv-cap">A certificate whose STAR is in force today (R3-V01; the replay captured no such answer, so the moment here is composed; #1's file): one success alert, the status bold, the list and the note inside it</p>
+<div class="verify-page">
+  <div class="action-result" tabindex="-1"><div class="alert alert-success" role="status"><p><strong>Certificate verified.</strong> Wombat generated this PDF: its content is byte for byte a certificate Wombat recorded.</p>
+    <p><strong>STAR #1 is in force today.</strong></p>
+    <dl class="detail-list"><dt>STAR</dt><dd>#1</dd><dt>Trainee</dt><dd class="hash-value">fcbd1bec-879a-4107-88f1-5c2f640022fc</dd><dt>First downloaded</dt><dd>2026-12-01 11:47 SAST</dd><dt>Downloaded</dt><dd>Once</dd><dt>File</dt><dd>star-certificate-PAED-001-1-fa2077ee.pdf</dd></dl>
+    <p class="verify-ids-note">People are shown by their Wombat user ids, never by name. The institution that issued the document can say whose they are.</p></div></div>
+</div>
+
+<p class="pv-cap">A data-export summary (R3-V03, the replay's A.1.5): the request and the data subject as ids, the zip that held it</p>
+<div class="verify-page">
+  <div class="action-result" tabindex="-1"><div class="alert alert-success" role="status"><p><strong>Data-export summary verified.</strong> Wombat generated this PDF: its content is byte for byte a data-export summary Wombat recorded.</p>
+    <dl class="detail-list"><dt>Request</dt><dd class="hash-value">01a2312a-8bc9-7cda-98b2-8c3cbe149087</dd><dt>Data subject</dt><dd class="hash-value">7a1e4089-f5ab-4bf4-aef7-081ac53396a2</dd><dt>Downloaded</dt><dd>2026-12-01 12:34 SAST</dd><dt>File</dt><dd>portfolio-summary.pdf, in data-export-20261201-123412.zip</dd></dl>
+    <p class="verify-ids-note">People are shown by their Wombat user ids, never by name. The institution that issued the document can say whose they are.</p></div></div>
+</div>
+
 <p class="pv-cap">Not found (a tampered file's hash): a danger Alert, its first sentence bold</p>
-<div class="verify-page"><div class="action-result" tabindex="-1"><div class="alert alert-danger" role="alert"><strong>No matching export found.</strong> This hash does not correspond to any PDF generated by this system. One changed byte changes the whole hash: check that it was computed from the file you were sent.</div></div></div>
+<div class="verify-page"><div class="action-result" tabindex="-1"><div class="alert alert-danger" role="alert"><strong>No matching file found.</strong> This hash does not correspond to any PDF generated by this system. One changed byte changes the whole hash: check that it was computed from the file you were sent.</div></div></div>
 
 <p class="pv-cap">Not a hash (V04): refused under the field, named first by it, the field marked and focused (autofocus after a press), what was typed kept; no answer</p>
 <div class="verify-page">
@@ -68,12 +105,12 @@
 <p class="pv-cap">At 390: the details one column, each term over its value, the ids wrapping; the field 1rem and 44px, Verify the row's width and 44px</p>
 <div class="pv-narrow"><div class="verify-page">
   <div class="action-result" tabindex="-1"><div class="alert alert-success" role="status"><p><strong>Export verified.</strong> Wombat generated this PDF: its content is byte for byte an export Wombat recorded.</p>
-    <dl class="detail-list"><dt>First generated</dt><dd>2026-10-27 23:20 SAST</dd><dt>Exported</dt><dd>3 times, the last on 2026-10-27 23:22 SAST</dd><dt>Trainee</dt><dd class="hash-value">44c162ca-2784-45f7-a390-0343719c297d</dd><dt>First exported by</dt><dd class="hash-value">44c162ca-2784-45f7-a390-0343719c297d</dd><dt>Filter</dt><dd>2023-01-15 to 2026-10-27</dd><dt>File</dt><dd>portfolio-9ac3aea9a795.pdf</dd></dl>
-    <p class="verify-ids-note">People are shown by their Wombat user ids, never by name. The institution that issued the portfolio can say whose they are.</p></div></div>
+    <dl class="detail-list"><dt>First generated</dt><dd>2026-12-01 12:15 SAST</dd><dt>Exported</dt><dd>3 times, the last on 2026-12-01 12:16 SAST</dd><dt>Trainee</dt><dd class="hash-value">fcbd1bec-879a-4107-88f1-5c2f640022fc</dd><dt>First exported by</dt><dd class="hash-value">fcbd1bec-879a-4107-88f1-5c2f640022fc</dd><dt>Filter</dt><dd>2023-01-15 to 2026-12-01</dd><dt>File</dt><dd>portfolio-63d73e400261.pdf</dd></dl>
+    <p class="verify-ids-note">People are shown by their Wombat user ids, never by name. The institution that issued the document can say whose they are.</p></div></div>
   <form class="form-container" method="get" action="#">
     <div class="form-group">
       <label for="pv-h4">Content hash (SHA-256) <span aria-hidden="true">*</span><span class="visually-hidden">required</span></label>
-      <input type="text" id="pv-h4" name="hash" class="form-control hash-value" value="9ac3aea9a795f48217bc219a9b91b387f2484daced209a283f7854edc0160783" required autocomplete="off" spellcheck="false" aria-describedby="pv-h4-h pv-h4-c">
+      <input type="text" id="pv-h4" name="hash" class="form-control hash-value" value="63d73e400261d0fb0857caffcdd98cd7ef12c0e4e426b5be4cc96ebdd19765d6" required autocomplete="off" spellcheck="false" aria-describedby="pv-h4-h pv-h4-c">
       <p class="field-help" id="pv-h4-h">The file's SHA-256: 64 hexadecimal digits, computed on your computer from the PDF you were sent. Upper or lower case, and spaces or line breaks in it, are accepted.</p>
       <ul class="cmd-list" id="pv-h4-c"><li>Windows: <code>certutil -hashfile &lt;file&gt; SHA256</code>, or in PowerShell <code>Get-FileHash &lt;file&gt;</code></li><li>macOS: <code>shasum -a 256 &lt;file&gt;</code></li><li>Linux: <code>sha256sum &lt;file&gt;</code></li></ul>
     </div>

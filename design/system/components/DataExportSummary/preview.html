@@ -1,0 +1,25 @@
+<!-- @dsCard group="PDF" height=820 width=974 subtitle="The data-export summary inside an Access or Export download: the portfolio's frame with no period, PORTFOLIO · DATA EXPORT, the request box on page 1, an empty section's one line, End of the data-export summary; the build's own pages" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DataExportSummary</title>
+<style>
+  /* Each image is the build's own page (design/baseline/pdf/, T405 step 6), 110 dpi, reduced to 256 colours. */
+  body { padding: var(--space-lg); background: var(--background-color); }
+  .pv-cap { margin: 0 0 var(--space-sm); color: var(--muted-text); font-size: 0.8rem; }
+  .pv-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-md); }
+  .pv-pages figure { margin: 0; }
+  .pv-pages img { display: block; width: 100%; height: auto; border: 1px solid var(--border-color); background: var(--surface-color); }
+  .pv-pages figcaption { margin-top: var(--space-xs); color: var(--muted-text); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<p class="pv-cap">Anele Dlamini's summary, from the Export request's download (portfolio-summary.pdf in data-export-20261201-123412.zip; the replay's local base URL in the footer)</p>
+<div class="pv-pages">
+  <figure><img src="../../components/DataExportSummary/summary-p1.png" alt="Page 1 of the data-export summary: PORTFOLIO · DATA EXPORT, the running programme, the request box, the facts and the contents" width="910" height="1287"><figcaption>Page 1: "PORTFOLIO · DATA EXPORT", the request box, "Every activity on record"</figcaption></figure>
+  <figure><img src="../../components/DataExportSummary/summary-p7.png" alt="Page 7: activities continued and section 5 with its one line, no report released" width="910" height="1287"><figcaption>Page 7: "Portfolio · data export" in the running header; section 5 empty, its one line and no lead</figcaption></figure>
+  <figure><img src="../../components/DataExportSummary/summary-p8.png" alt="Page 8: the audit trail and End of the data-export summary" width="910" height="1287"><figcaption>Page 8: the trail and "End of the data-export summary"</figcaption></figure>
+</div>
+</body>
+</html>
