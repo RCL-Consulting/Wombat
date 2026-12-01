@@ -26,7 +26,7 @@ The operator asked "what is next", then "Lets do flow 20"; every question since 
    on `wombat_scenario_t405` (from `scenario-t403-post-act3`), `smtp=keep`; sink and prompts in this session's
    scratchpad `g405` (`make_prompts.py`). Acts 4 → 5 → A (A.1, A.7.12), one Opus each; then a Sonnet baseline.
    Acts done, no regression-t405 (task notes); app and sink stopped. **Baseline agent running** (Sonnet,
-   `g405g405/baseline.txt`; writes `design/flows/20-pdfs/replay-baseline.md`). Then steps 7, 8.
+   `g405/baseline.txt`; writes `design/flows/20-pdfs/replay-baseline.md`). Then steps 7, 8.
    Was: rerun the render sweep (build-plan § 5 "The render sweep") on `t405` with one Opus agent, also: the SectionHeading
    fix (may reuse `t405-sweep-wip`'s diff after reading it), the contents' forward page numbers (lane B), and Verify of a
    real recorded summary row (R3-V03; lane C tested seeded rows only). Then delete `t405-sweep-wip`.
