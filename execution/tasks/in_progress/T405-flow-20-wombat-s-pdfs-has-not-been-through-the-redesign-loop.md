@@ -156,3 +156,10 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   it took; the rest were left as `build-review.md` records. DESIGN.md's banner lists flow 20. T406 (PDF/UA-1, Q4) is
   proposed. **Squashed onto master as `9eb68678`; suites 940/4933/1253/52/5021/548, 0 warnings.** Next: step 6, the
   replay at P2's size (four agents), on the operator's word.
+- **2026-12-01, step 6 replay** (operator: "yes"; P2's size; brief `replay-brief.md` `74b25b72`; `wombat_scenario_t405`
+  from `scenario-t403-post-act3`, app :5186 on a sink, D 2026-12-01). Act 4 49/50 (T365 known), 8 mails (`36aa84ff`).
+  Act 5 26/30 (T370 ×2, T404 known; 5.11 runbook-wrong, the December form, Expect corrected `06fc8995`), 4 mails, 5.9 =
+  5.10 = 5.12 one SHA-256, 11 pages each, 5.14a "Certificate verified." with the superseded warning and no name
+  (`4d03a313`). A.1 + A.7.12 16/16, 5 mails, the summary 8 pages (no act 6: 4 activities), verified with no name
+  (`370d0488`). **No regression-t405.** Dumps `scenario-t405-post-act{4,5,A}`; app and sink stopped. Cast passwords
+  carried over from g403 (two stale values corrected by act 5). Baseline re-capture: one Sonnet agent.
