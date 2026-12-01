@@ -15,7 +15,7 @@ each designed, replayed and in the design system (version 58). Left: flow 20, th
 ## Now
 
 - **The runbook** (`knowledge/scenario-paediatrics/`): replayed whole against flow 19 and an SMTP sink (T403, `wombat_scenario_t403`, 2026-11-29: no regression left).
-- **Open: 68 queued; none in progress; 1 blocked; 25 proposed (see `tasks/proposed/`).**
+- **Open: 67 queued; 1 in progress (T405); 1 blocked; 25 proposed (see `tasks/proposed/`).**
   - **P1:** T157, the deploy, which waits for the operator.
   - **P2, before real users:** T315, T329, T334, T341 (T320 closed 2026-11-29 by flow 19) (T316, T319 closed 2026-11-02: flow 14 did their work).
   - **P3:** the presentation debt the redesign absorbs (BRIEF § 6–7), and polish.
@@ -32,7 +32,8 @@ each designed, replayed and in the design system (version 58). Left: flow 20, th
     progress table for the bootstrapper to refill.
   - Check that production sets `Email__SmtpHost` (T157's note).
 - Send the College the § 3F questions, and decide T128.
-- **The redesign:** flow 20 (the PDFs) on the operator's word, or a P2. Push master first (ask).
+- **The redesign:** T405, flow 20 (the PDFs), built on branch `t405`, stopped mid-sweep for a restart: resume from
+  HANDOFF's "Resume here".
 
 ## Open questions
 

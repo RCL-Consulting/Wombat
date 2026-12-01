@@ -138,3 +138,6 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   them, missing file stops startup. Build 0 warnings; Infrastructure 1218 on the merge. Lane B running.
 - **2026-12-01, lane B merged** (`8bcdeadf`→`6bf289ae`): all four lanes in `t405`; suites 940/4932/1245/52/5021/548, 0
   warnings. Render sweep with one Opus agent (running), with § 0's SectionHeading fix and Verify of a real summary row.
+- **2026-12-01, stopped for a restart** (operator: "stop it safely"). The render sweep agent was killed mid-way; its
+  unreviewed, untested edits saved on `t405-sweep-wip` (`3dbcc5a5`); `t405` left clean at `6bf289ae`. The scratch DB
+  `wombat_scenario_t405_sweep` may exist (not checked). Resume per HANDOFF's "Resume here".
