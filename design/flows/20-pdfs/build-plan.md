@@ -13,8 +13,7 @@ Code is cited at master `5db9bbd7` (2026-12-01). `A/` is `src/Wombat.Application
 `R/` is `I/Reporting/`, `W/` is `src/Wombat.Web/`. Every citation below was read for this plan; what was not verified is
 listed in § 9.
 
-**Waiting on the operator:** P1 and P2 (§ 8). § 0 reaches P1 in its spike and builds the recommendation if no answer has
-come; P2 is step 6's and blocks nothing in the build.
+**Answered 2026-12-01: P1 and P2 taken as recommended ("yes").**
 
 ---
 
