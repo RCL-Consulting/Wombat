@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Wombat.Application.Common.Email;
 using Wombat.Application.Common.Email.Templates;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Features.Activities.Services;
 using Wombat.Application.Common.Options;
 using Wombat.Application.Scheduling;
 using Wombat.Domain.Activities;
@@ -81,7 +82,8 @@ public sealed class ActivityDraftNudgeJob : IScheduledJob
 
         // Oldest first (R3-N05), with what M2's item line reads: the EPA's code only when one is set, the date only when it
         // was declared (T403).
-        var staleActivities = await dbContext.Set<Activity>()
+        // T276: never a draft about an erased person (ErasedSubjects).
+        var staleActivities = await ErasedSubjects.Exclude(dbContext.Set<Activity>(), ErasedSubjects.Pseudonyms(dbContext))
             .AsNoTracking()
             .Where(a => a.CurrentState == "draft" && a.UpdatedOn < cutoff)
             .OrderBy(a => a.UpdatedOn)

@@ -36,6 +36,30 @@ public sealed class ActivityDraftNudgeJobTests
     /// <summary>The trainee every skip test reminds beside the one it skips.</summary>
     private const string ActiveTraineeId = "trainee-active";
 
+    /// <summary>
+    /// T276: a draft about an erased person is in no reminder (ErasedSubjects), even where an account under the id would
+    /// still take mail. Only the erasure record leaves it out here.
+    /// </summary>
+    [Fact]
+    public async Task ADraftAboutAnErasedPerson_IsNotReminded()
+    {
+        const string pseudonym = "deleted_user_ab12cd34";
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, db =>
+        {
+            AddTrainee(db, ActiveTraineeId);
+            AddDraft(db, ActiveTraineeId, MiniCex, daysAgo: 20);
+            AddTrainee(db, pseudonym);
+            AddDraft(db, pseudonym, MiniCex, daysAgo: 20);
+            db.Set<Wombat.Domain.DataRights.DataRightsErasureRecord>().Add(
+                Wombat.Domain.DataRights.DataRightsErasureRecord.Create(Guid.NewGuid(), "erased-user", pseudonym, DateTime.UtcNow, "[]"));
+        });
+
+        await RunAsync(provider);
+
+        emailSender.Recipients.Should().Equal(RecordingEmailSender.EmailOf(ActiveTraineeId));
+    }
+
     [Fact]
     public async Task AStaleDraft_IsRemindedToItsSubject()
     {

@@ -159,20 +159,23 @@ public sealed class AuditEntryPageTests : WombatTestContext
         Text(Value(Section(cut, "Who"), "Address")).Should().Be(expected);
     }
 
+    /// <summary>
+    /// R3-E07, less its Speciality line (T114): no audit row is ever stamped with a speciality, so the entry's page no
+    /// longer offers one.
+    /// </summary>
     [Fact]
-    public void E07_ASubject_IsReadWithItsInstitutionAndSpecialityByName()
+    public void E07_ASubject_IsReadWithItsInstitutionByName()
     {
         var subject = Guid.NewGuid();
-        _answer = _ => Naidoo() with { SubjectType = "CommitteeReview", SubjectId = subject, SpecialityId = 4, SpecialityName = "Paediatrics" };
+        _answer = _ => Naidoo() with { SubjectType = "CommitteeReview", SubjectId = subject };
 
         var cut = Render(WombatRoles.Administrator);
 
         var done = Section(cut, "What it was done to");
-        Terms(done).Should().Equal("Type", "Id", "Institution", "Speciality");
+        Terms(done).Should().Equal("Type", "Id", "Institution");
         Text(Value(done, "Type")).Should().Be("CommitteeReview");
         Text(Value(done, "Id")).Should().Be(subject.ToString());
         Text(Value(done, "Institution")).Should().Be(Kgk);
-        Text(Value(done, "Speciality")).Should().Be("Paediatrics");
     }
 
     [Fact]
@@ -287,7 +290,7 @@ public sealed class AuditEntryPageTests : WombatTestContext
     private static AuditEntryDetailDto Naidoo()
         => new(
             EntryId, At, AuditCategory.Command, "TransitionActivityCommand", true, null, AuditActorKind.Person,
-            "David Naidoo", "535c41ed", "::/48", 1, Kgk, null, null, null, null, StoredPayload);
+            "David Naidoo", "535c41ed", "::/48", 1, Kgk, null, null, StoredPayload);
 
     private static IElement Section(IRenderedFragment cut, string heading)
         => cut.FindAll(".user-page section").Single(section => Text(section.QuerySelector("h2")!) == heading);

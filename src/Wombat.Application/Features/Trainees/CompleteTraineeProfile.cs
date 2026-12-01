@@ -43,6 +43,7 @@ public sealed class CompleteTraineeProfileCommandHandler : IRequestHandler<Compl
     private readonly ICreditApplier _creditApplier;
     private readonly ITraineeCreditLock _traineeCreditLock;
     private readonly TimeProvider _timeProvider;
+    private readonly IPersonErasureLock _erasureLock;
 
     /// <param name="notices">
     /// The graduation mail's sender (T403, flow 19, Q13): after the commit, a deactivated account skipped, a failed send
@@ -54,7 +55,8 @@ public sealed class CompleteTraineeProfileCommandHandler : IRequestHandler<Compl
         AccountNotices notices,
         ICreditApplier creditApplier,
         ITraineeCreditLock traineeCreditLock,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IPersonErasureLock? erasureLock = null)
     {
         _dbContext = dbContext;
         _userAdministrationService = userAdministrationService;
@@ -62,6 +64,7 @@ public sealed class CompleteTraineeProfileCommandHandler : IRequestHandler<Compl
         _creditApplier = creditApplier;
         _traineeCreditLock = traineeCreditLock;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _erasureLock = erasureLock ?? PersonErasureLocks.None;
     }
 
     public async Task<ProgrammeEndResult> Handle(CompleteTraineeProfileCommand request, CancellationToken cancellationToken)
@@ -70,6 +73,17 @@ public sealed class CompleteTraineeProfileCommandHandler : IRequestHandler<Compl
 
         // T281. Held before the profile is read, and until the save below commits, as a withdrawal holds it
         // (DeactivateTraineeProfileCommandHandler): no completion of the trainee's credits in between.
+        // T276: the trainee's account row first, as an erasure takes it, then the profile (an erasure locks the account and
+        // then updates the profile). One order on both sides, so neither holds what the other waits for. An erasure that
+        // committed before this reads the profile finds it under the pseudonym and ended, and the end is refused in words.
+        var accountUserId = await _dbContext.Set<TraineeProfile>()
+            .Where(entity => entity.Id == request.Id)
+            .Select(entity => entity.UserId)
+            .SingleOrDefaultAsync(cancellationToken);
+        await using var accountHold = accountUserId is null
+            ? null
+            : await _erasureLock.HoldForAccountChangeAsync(accountUserId, cancellationToken);
+
         await using var hold = await _traineeCreditLock.HoldForEndAsync(request.Id, cancellationToken);
 
         var profile = await _dbContext.Set<TraineeProfile>()
@@ -106,6 +120,10 @@ public sealed class CompleteTraineeProfileCommandHandler : IRequestHandler<Compl
 
         // Committed before the role change and the email, which write and send nothing the hold is for.
         await hold.CommitAsync(cancellationToken);
+        if (accountHold is not null)
+        {
+            await accountHold.CommitAsync(cancellationToken);
+        }
 
         // Role transition: there is no Alumnus role, so the Trainee role is removed and the profile archived.
         await _userAdministrationService.RemoveRoleAsync(profile.UserId, WombatRoles.Trainee, cancellationToken);

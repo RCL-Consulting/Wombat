@@ -328,7 +328,7 @@ public static class ActivityWaiting
             }
         }
 
-        return new WaitingStates(workflows, waits);
+        return new WaitingStates(workflows, waits, ErasedSubjects.Pseudonyms(dbContext));
     }
 }
 
@@ -386,12 +386,15 @@ public sealed class WaitingStates
     private readonly HashSet<(int ActivityTypeId, int Version, string State)> _waiting;
     private readonly int[] _typeIds;
     private readonly string[] _stateKeys;
+    private readonly IQueryable<string> _erasedSubjects;
 
     internal WaitingStates(
         IReadOnlyDictionary<(int ActivityTypeId, int Version), Workflow> workflows,
-        Func<Workflow, string, bool> waits)
+        Func<Workflow, string, bool> waits,
+        IQueryable<string> erasedSubjects)
     {
         _workflows = workflows;
+        _erasedSubjects = erasedSubjects;
         _waiting = workflows
             .SelectMany(pair => pair.Value.States
                 .Where(state => waits(pair.Value, state.Key))
@@ -419,7 +422,10 @@ public sealed class WaitingStates
 
         var typeIds = _typeIds;
         var stateKeys = _stateKeys;
-        return activities.Where(activity => typeIds.Contains(activity.ActivityTypeId) && stateKeys.Contains(activity.CurrentState));
+
+        // T276: an activity about an erased person waits on nobody (ErasedSubjects), so no waiting read lists it.
+        return ErasedSubjects.Exclude(activities, _erasedSubjects)
+            .Where(activity => typeIds.Contains(activity.ActivityTypeId) && stateKeys.Contains(activity.CurrentState));
     }
 
     /// <summary>

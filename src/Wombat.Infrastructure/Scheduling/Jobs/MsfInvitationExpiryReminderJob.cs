@@ -90,6 +90,7 @@ public sealed class MsfInvitationExpiryReminderJob : IScheduledJob
         var requesters = new Dictionary<int, MsfRequester>();
 
         var sentCount = 0;
+        var failedCount = 0;
         foreach (var invitation in due)
         {
             var campaign = invitation.Campaign;
@@ -126,28 +127,44 @@ public sealed class MsfInvitationExpiryReminderJob : IScheduledJob
             var token = tokenService.GenerateSelectorToken();
             var responseUrl = $"{respondUrl}?token={Uri.EscapeDataString(token.Token)}";
 
-            if (!requesters.TryGetValue(campaign.Id, out var requester))
+            // One respondent's failed send never stops the run (T274), as the other mailing jobs do: logged by id, counted,
+            // and the next respondent is still reminded. Nothing is stored for the one that failed, so its invitation's
+            // link keeps working and it is still due on the next run.
+            try
             {
-                requester = await MsfCampaignRequester.ReadAsync(dbContext, users, campaign.CreatedByUserId, cancellationToken);
-                requesters[campaign.Id] = requester;
-            }
+                if (!requesters.TryGetValue(campaign.Id, out var requester))
+                {
+                    requester = await MsfCampaignRequester.ReadAsync(dbContext, users, campaign.CreatedByUserId, cancellationToken);
+                    requesters[campaign.Id] = requester;
+                }
 
-            await emailSender.SendAsync(
-                MsfExpiryReminderEmail.Build(new MsfInvitationEmailContent(
-                    campaign.Id,
-                    invitation.RespondentEmail!,
-                    traineeName.Trim(),
-                    campaign.Template.Name,
-                    campaign.OpensOn,
-                    campaign.ClosesOn,
-                    invitation.ExpiresOn,
-                    responseUrl,
-                    campaign.Template.Kind,
-                    // So the campaign page can say whether this link arrived, and resend it if not (T251).
-                    MsfInvitation.DeliveryKey(invitation.Id, token.Selector),
-                    requester,
-                    EarlierLinkWorks: invitation.WillKeepAnEarlierLinkOnReplace())),
-                cancellationToken);
+                await emailSender.SendAsync(
+                    MsfExpiryReminderEmail.Build(new MsfInvitationEmailContent(
+                        campaign.Id,
+                        invitation.RespondentEmail!,
+                        traineeName.Trim(),
+                        campaign.Template.Name,
+                        campaign.OpensOn,
+                        campaign.ClosesOn,
+                        invitation.ExpiresOn,
+                        responseUrl,
+                        campaign.Template.Kind,
+                        // So the campaign page can say whether this link arrived, and resend it if not (T251).
+                        MsfInvitation.DeliveryKey(invitation.Id, token.Selector),
+                        requester,
+                        EarlierLinkWorks: invitation.WillKeepAnEarlierLinkOnReplace())),
+                    cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                context.Logger.LogError(
+                    exception,
+                    "MsfInvitationExpiryReminderJob: the reminder for invitation {InvitationId} of campaign {CampaignId} could not be sent.",
+                    invitation.Id,
+                    campaign.Id);
+                failedCount++;
+                continue;
+            }
 
             // Stored after the send, and one respondent at a time (T206). A send that throws leaves this respondent's
             // original link working and still due, for the next run; the reminders already sent are stored, so their
@@ -194,6 +211,9 @@ public sealed class MsfInvitationExpiryReminderJob : IScheduledJob
             }
         }
 
-        context.Logger.LogInformation("MsfInvitationExpiryReminderJob: sent {Count} reminders.", sentCount);
+        context.Logger.LogInformation(
+            "MsfInvitationExpiryReminderJob: sent {Count} reminders. Sends failed {FailedCount}.",
+            sentCount,
+            failedCount);
     }
 }

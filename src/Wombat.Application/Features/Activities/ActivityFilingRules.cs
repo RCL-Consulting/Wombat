@@ -23,4 +23,12 @@ public static class ActivityFilingRules
     public const string NoCurrentProgramme =
         "Only a registrar whose programme is running can file an activity. Yours has not started or has ended, so an " +
         "activity would count towards nothing.";
+
+    /// <summary>
+    /// The refusal of any move or save on an activity about a person whose data was erased (T276). The erasure withdraws
+    /// what it can; one whose workflow offers no withdrawal from where it stands stays, and moves no further, so nothing
+    /// is completed and credited to the pseudonym.
+    /// </summary>
+    public const string SubjectErased =
+        "This activity's registrar has had their data erased, so it can no longer be changed or moved on.";
 }

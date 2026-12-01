@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Wombat.Application.Common.Interfaces;
-using Wombat.Application.Features.Audit;
 using Wombat.Application.Features.DataRights;
 using Wombat.Application.Features.Reporting;
 using Wombat.Domain.Activities;
@@ -22,6 +21,13 @@ namespace Wombat.Infrastructure.DataRights;
 
 internal sealed class AccessReportBuilder : IAccessReportBuilder
 {
+    /// <summary>
+    /// <c>data-export.json</c>'s version, as <c>DataRights/data-export.schema.json</c> states it. A change to the JSON's
+    /// shape or meaning bumps it, the schema and its reference (<c>data-export-schema.md</c>) in the same commit;
+    /// <c>DataExportSchemaTests</c> fails when they disagree.
+    /// </summary>
+    internal const int CurrentSchemaVersion = 4;
+
     /// <summary>South Africa's offset from UTC, all year (as <see cref="ProgrammeCalendar" />): the zip's name (Q3).</summary>
     private static readonly TimeSpan SouthAfricanOffset = TimeSpan.FromHours(2);
 
@@ -67,7 +73,9 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
         // so the same item now appears once per semester and each entry says which semester it is.
         // Version 3 (T405): a portfolio export entry says which document it was (Portfolio, StarCertificate or
         // DataExportSummary), since every kind Wombat produces is recorded in the one table.
-        var report = new AccessReport { SchemaVersion = 3, GeneratedOn = now };
+        // Version 4 (T277): the audit section is every entry the person made, the archived ones too, each saying whether
+        // it was archived; before, it was the newest 500 live entries, cut without saying so.
+        var report = new AccessReport { SchemaVersion = CurrentSchemaVersion, GeneratedOn = now };
 
         // Profile
         var user = await _dbContext.Users
@@ -155,12 +163,12 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
             })
             .ToListAsync(cancellationToken);
 
-        // Audit entries where user is the actor: the newest 500, ties settled by id, so a cut that falls inside a tie keeps
-        // the same entries on every run (T262).
-        report.AuditEntries = await _dbContext.Set<AuditEntry>()
+        // Audit entries where the person is the actor: every one, the live log's and the archive's (T277). A subject
+        // access answer is complete; until T277 it was the newest 500 live entries, cut without saying so, and an entry
+        // the retention job had moved to the archive was in none. Newest first, ties settled by id (T262), the two
+        // tables' entries in one order. An id is in one table or the other: the retention job moves, never copies.
+        var liveEntries = await _dbContext.Set<AuditEntry>()
             .Where(e => e.ActorUserId == userId)
-            .NewestFirst()
-            .Take(500)
             .Select(e => new AuditEntrySection
             {
                 Id = e.Id,
@@ -169,9 +177,36 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
                 Action = e.Action,
                 SubjectType = e.SubjectType,
                 SubjectId = e.SubjectId,
-                Success = e.Success
+                Success = e.Success,
+                Archived = false
             })
             .ToListAsync(cancellationToken);
+
+        var archivedEntries = await _dbContext.Set<AuditEntryArchive>()
+            .Where(e => e.ActorUserId == userId)
+            .Select(e => new AuditEntrySection
+            {
+                Id = e.Id,
+                OccurredAt = e.OccurredAt,
+                Category = e.Category.ToString(),
+                Action = e.Action,
+                SubjectType = e.SubjectType,
+                SubjectId = e.SubjectId,
+                Success = e.Success,
+                Archived = true
+            })
+            .ToListAsync(cancellationToken);
+
+        // Both tables are read whole into memory and merged here. A person's audit history is thousands of rows at most
+        // today; one of hundreds of thousands would want the merge done in SQL (a UNION ALL ordered by the server) and the
+        // JSON streamed, rather than this.
+        // Guid's order is PostgreSQL's uuid order (both compare the value as its hex string reads), so this is the order
+        // AuditEntryOrder.NewestFirst gives the live log.
+        report.AuditEntries = liveEntries
+            .Concat(archivedEntries)
+            .OrderByDescending(e => e.OccurredAt)
+            .ThenByDescending(e => e.Id)
+            .ToList();
 
         // Portfolio exports
         report.PortfolioExports = await _dbContext.Set<PortfolioExport>()
@@ -347,6 +382,9 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
         public string? SubjectType { get; set; }
         public Guid? SubjectId { get; set; }
         public bool Success { get; set; }
+
+        /// <summary>True for an entry the retention job has moved from the live log to the archive (T277).</summary>
+        public bool Archived { get; set; }
     }
 
     private sealed class PortfolioExportSection

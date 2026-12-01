@@ -859,6 +859,11 @@ Expect: No Dr Ndlovu remains among KGK's users or current trainees, and no row n
     "View deleted_user_…'s record") stands first, before Lerato Molefe's (Completed `D`, the earlier profile) and
     Pieter du Plessis's (Withdrawn on Act 5's `D−2`). It shows no address, and no row names him.
   - His activities and progress stay under the same pseudonym; the account itself is checked in the outcome's SQL.
+    Any activity of his that was still in its workflow is Cancelled, its history's last row the cancel with the note
+    "Erased with the person's data on `D`." by devadmin (T276); one whose workflow gives its author no withdrawal from
+    where it stood stays there, and any move or save on it is refused with "This activity's registrar has had their
+    data erased, so it can no longer be changed or moved on." No activity's data names his user id as a nominee, and
+    no invitation, to an account or to respond on another registrar's feedback campaign, holds his address.
 
 Step A.3.1 — Prof Mbatha opens SSO Mappings with no provider configured
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha

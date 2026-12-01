@@ -11,20 +11,16 @@ using Wombat.Infrastructure.Tests.Reporting;
 namespace Wombat.Infrastructure.Tests.DataRights;
 
 /// <summary>
-/// T262: the access report lists the newest 500 audit entries its subject made, and when the cut at 500 falls inside a
-/// tie, the entries kept are the tie's highest ids, the same on every run.
+/// T277: the access report lists every audit entry its subject made, the live log's and the archive's, each saying
+/// whether it was archived, newest first with ties settled by id (T262). Until T277 it took the newest 500 live entries
+/// without saying so. The same on PostgreSQL is <c>AuditEntryOrderPostgresTests</c>.
 /// </summary>
-/// <remarks>
-/// Ordered by the timestamp alone, which entries of a tie made the cut was the server's sort's to choose. EF InMemory's
-/// sort is stable, so here the untie-broken query keeps the tie in the order the entries were added, lowest id first,
-/// and leaves out the highest. The same on PostgreSQL is <c>AuditEntryOrderPostgresTests</c>.
-/// </remarks>
 public sealed class AccessReportAuditEntriesTests
 {
     private const string Subject = "t262-subject";
 
     [Fact]
-    public async Task TheCutAt500_InsideATie_KeepsTheTiesHighestIds_NewestFirst()
+    public async Task EveryEntry_LiveAndArchived_IsListed_NewestFirst_TiesByIdDown()
     {
         await using var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -32,12 +28,18 @@ public sealed class AccessReportAuditEntriesTests
 
         var tie = new DateTime(2026, 9, 20, 10, 0, 0, DateTimeKind.Utc);
 
-        // Three newer entries with the lowest ids, then 500 on one timestamp, added lowest id first. 503 in all, so the
-        // cut leaves out three of the tie.
+        // Three newer entries with the lowest ids, then 500 on one timestamp, added lowest id first: 503 live, past the
+        // 500 the report once stopped at. Then two the retention job archived, one older than everything and one inside
+        // the tie, so the two tables' entries are listed in one order.
         db.AuditEntries.Add(Entry(1, tie.AddSeconds(3)));
         db.AuditEntries.Add(Entry(2, tie.AddSeconds(2)));
         db.AuditEntries.Add(Entry(3, tie.AddSeconds(1)));
         db.AuditEntries.AddRange(Enumerable.Range(4, 500).Select(n => Entry(n, tie)));
+        db.AuditEntryArchives.Add(Archived(1_000, tie));
+        db.AuditEntryArchives.Add(Archived(1_001, tie.AddYears(-3)));
+        var othersArchived = Archived(1_002, tie);
+        othersArchived.ActorUserId = "someone-else";
+        db.AuditEntryArchives.Add(othersArchived);
 
         // Someone else's, newer than everything: not in the subject's report.
         var other = AuditEntry.Create(tie.AddMinutes(1), AuditCategory.Command, "Other", true, actorUserId: "someone-else");
@@ -50,13 +52,32 @@ public sealed class AccessReportAuditEntriesTests
         using var zip = new ZipArchive(new MemoryStream(export.ZipBytes), ZipArchiveMode.Read);
         await using var json = zip.GetEntry("data-export.json")!.Open();
         using var document = await JsonDocument.ParseAsync(json);
-        var numbers = document.RootElement.GetProperty("auditEntries").EnumerateArray()
-            .Select(entry => int.Parse(entry.GetProperty("id").GetString()![^12..]))
+        var entries = document.RootElement.GetProperty("auditEntries").EnumerateArray()
+            .Select(entry => (Number: int.Parse(entry.GetProperty("id").GetString()![^12..]), Archived: entry.GetProperty("archived").GetBoolean()))
             .ToList();
 
-        numbers.Should().Equal(
-            new[] { 1, 2, 3 }.Concat(Enumerable.Range(7, 497).Reverse()),
-            "the three newer entries come first, then the tie from its highest id down, and 4, 5 and 6 are cut");
+        document.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(4);
+        entries.Select(entry => entry.Number).Should().Equal(
+            new[] { 1, 2, 3, 1_000 }.Concat(Enumerable.Range(4, 500).Reverse()).Append(1_001),
+            "every entry the subject made, the three newer first, then the tie from its highest id down, the archived one " +
+            "among it, and the archived older one last; none cut, and nobody else's");
+        entries.Where(entry => entry.Archived).Select(entry => entry.Number).Should().BeEquivalentTo([1_000, 1_001]);
+    }
+
+    private static AuditEntryArchive Archived(int number, DateTime occurredAt)
+    {
+        var entry = Entry(number, occurredAt);
+        return new AuditEntryArchive
+        {
+            Id = entry.Id,
+            OccurredAt = entry.OccurredAt,
+            ActorUserId = entry.ActorUserId,
+            Category = entry.Category,
+            Action = entry.Action,
+            SummaryJson = entry.SummaryJson,
+            Success = entry.Success,
+            ArchivedAt = occurredAt.AddYears(2)
+        };
     }
 
     /// <summary>An entry by the subject whose id is <paramref name="number" /> in its last group, so the ids sort as the numbers do.</summary>

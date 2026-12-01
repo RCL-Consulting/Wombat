@@ -67,6 +67,26 @@ public class ActivityWritePathTests
             "CreateActivityCommand, which reaches CreateDraftAsync."
     };
 
+    /// <summary>
+    /// Methods outside <c>ActivityService</c> that write an activity on purpose, without the guard sequence, each with the
+    /// reason. Not probes: these are persisted. An async method is named as written (its state machine's
+    /// <c>MoveNext</c> is read as the method, <see cref="SourceMethodOf" />).
+    /// </summary>
+    private static readonly Dictionary<string, string> SystemWriterMethods = new(StringComparer.Ordinal)
+    {
+        ["Wombat.Infrastructure.DataRights.ErasureExecutor::EraseAsync"] =
+            "T276: an erasure withdraws the erased person's in-flight activities by the author's own declared withdrawal " +
+            "(ApplyTransition, data unchanged). The guards are for a person acting.",
+        ["Wombat.Infrastructure.DataRights.ErasureExecutor::RenameNomineesAsync"] =
+            "T276: an erasure rewrites every nominee field naming the person to the pseudonym, through " +
+            "ActorFieldRules.RenameNominee. The nominee gate would refuse the pseudonym, which no account holds, and that " +
+            "is the point."
+    };
+
+    /// <summary>"Type/&lt;Name&gt;d__N::MoveNext", an async method's state machine, read as "Type::Name"; anything else as it is.</summary>
+    private static string SourceMethodOf(string method)
+        => System.Text.RegularExpressions.Regex.Replace(method, @"^(.*?)/<([^>]+)>d__\d+::MoveNext$", "$1::$2");
+
     [Fact]
     public void The_whole_payload_draft_update_stays_deleted()
     {
@@ -102,6 +122,7 @@ public class ActivityWritePathTests
         var writers = OuterWriters()
             .Where(writer => !string.Equals(writer.TopLevelType, ActivityServiceType, StringComparison.Ordinal))
             .Where(writer => !ProbeExemptMethods.ContainsKey(writer.Method))
+            .Where(writer => !SystemWriterMethods.ContainsKey(SourceMethodOf(writer.Method)))
             .Select(writer => $"{writer.Method} calls Activity.{writer.Member}")
             .Distinct(StringComparer.Ordinal)
             .OrderBy(entry => entry, StringComparer.Ordinal)
@@ -128,6 +149,15 @@ public class ActivityWritePathTests
                              members.Contains("ApplyTransition") ||
                              !members.Contains("set_DataJson"))
             .Should().BeEmpty("an exemption that no longer applies must be deleted. (T102)");
+    }
+
+    [Fact]
+    public void Every_system_writer_still_writes_an_activity()
+    {
+        // A stale entry is a standing exemption the next writer in that type would inherit unnoticed.
+        var writerMethods = OuterWriters().Select(writer => SourceMethodOf(writer.Method)).ToHashSet(StringComparer.Ordinal);
+        SystemWriterMethods.Keys.Where(method => !writerMethods.Contains(method))
+            .Should().BeEmpty("an exemption that no longer applies must be deleted. (T276)");
     }
 
     [Fact]

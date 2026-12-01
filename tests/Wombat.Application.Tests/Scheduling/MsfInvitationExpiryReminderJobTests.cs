@@ -4,6 +4,7 @@ using System.Web;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Wombat.Application.Common.Email;
@@ -287,32 +288,46 @@ public sealed class MsfInvitationExpiryReminderJobTests
         }
     }
 
+    /// <summary>
+    /// T274: one respondent's failed send is logged by invitation and counted, and the run goes on to the rest. The one it
+    /// failed for keeps the invitation's link and is still due, so the next run reminds them, and only them.
+    /// </summary>
     [Fact]
-    public async Task ASendThatFails_LeavesThatRespondentsLinkWorking_AndTheRemindersAlreadySentStored()
+    public async Task ASendThatFails_IsLoggedAndCounted_TheRestAreStillReminded_AndThatRespondentsLinkStillWorks()
     {
         var closesOn = Today.AddDays(4);
         var reminders = new DatedEmailSender { FailOnSend = 2 };
         using var provider = BuildProvider(reminders);
         var campaign = await OpenCampaignAsync(provider, closesOn);
+        var logger = new CapturingLogger();
 
-        var act = async () => await RunReminderAsync(provider, closesOn.AddDays(-2));
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("The mail queue is down.");
+        await RunReminderAsync(provider, closesOn.AddDays(-2), logger: logger);
 
+        reminders.Sent.Should().HaveCount(Respondents.Length - 1, "the failure stopped nobody after it");
         var invitations = await ReadInvitationsAsync(provider);
-        var reminded = reminders.Sent.Should().ContainSingle().Subject.Message;
-        _tokens.VerifyToken(TokenIn(LinkIn(reminded)), invitations.Single(invitation => invitation.RespondentEmail == reminded.To).TokenHash)
-            .Should().BeTrue("the reminder sent before the failure was stored, so its link works");
-
-        foreach (var invitation in invitations.Where(invitation => invitation.RespondentEmail != reminded.To))
+        foreach (var (_, reminded) in reminders.Sent)
         {
-            _tokens.VerifyToken(TokenIn(campaign.Links[invitation.RespondentEmail!]), invitation.TokenHash)
-                .Should().BeTrue($"{invitation.RespondentEmail} was mailed no reminder, so the invitation's link must still work");
+            _tokens.VerifyToken(TokenIn(LinkIn(reminded)), invitations.Single(invitation => invitation.RespondentEmail == reminded.To).TokenHash)
+                .Should().BeTrue($"the reminder to {reminded.To} was stored, so its link works");
         }
 
-        // The next run reminds the two it did not reach, and not the one it did.
+        var missed = invitations.Single(invitation => reminders.Sent.All(sent => sent.Message.To != invitation.RespondentEmail));
+        _tokens.VerifyToken(TokenIn(campaign.Links[missed.RespondentEmail!]), missed.TokenHash)
+            .Should().BeTrue("the respondent whose send failed was mailed no reminder, so the invitation's link must still work");
+
+        var error = logger.Entries.Should().ContainSingle(entry => entry.Level == LogLevel.Error).Which;
+        error.Values["InvitationId"].Should().Be(missed.Id);
+        var line = logger.Entries.Single(entry => entry.Values.ContainsKey("FailedCount"));
+        line.Level.Should().Be(LogLevel.Information);
+        line.Count("Count").Should().Be(Respondents.Length - 1);
+        line.Count("FailedCount").Should().Be(1);
+        line.Message.Should().EndWith(" Sends failed 1.");
+
+        // The next run reminds the one it did not reach, and not the ones it did.
         reminders.FailOnSend = null;
         await RunReminderAsync(provider, closesOn.AddDays(-1));
         reminders.Sent.Select(sent => sent.Message.To).Should().OnlyHaveUniqueItems().And.HaveCount(Respondents.Length);
+        reminders.Sent.Last().Message.To.Should().Be(missed.RespondentEmail);
     }
 
     [Fact]
@@ -534,9 +549,9 @@ public sealed class MsfInvitationExpiryReminderJobTests
     // ─── The jobs, as the scheduler runs them ────────────────────────────────
 
     /// <summary>At 08:00 UTC, the reminder's cron time, unless an hour is given.</summary>
-    private static Task RunReminderAsync(ServiceProvider provider, DateOnly day, int hour = 8)
+    private static Task RunReminderAsync(ServiceProvider provider, DateOnly day, int hour = 8, ILogger? logger = null)
         => new MsfInvitationExpiryReminderJob(provider.GetRequiredService<IServiceScopeFactory>()).ExecuteAsync(
-            new ScheduledJobContext(day.ToDateTime(new TimeOnly(hour, 0), DateTimeKind.Utc), NullLogger.Instance),
+            new ScheduledJobContext(day.ToDateTime(new TimeOnly(hour, 0), DateTimeKind.Utc), logger ?? NullLogger.Instance),
             CancellationToken.None);
 
     /// <summary>At 00:00 UTC, the first of the hourly auto-close runs on that day.</summary>

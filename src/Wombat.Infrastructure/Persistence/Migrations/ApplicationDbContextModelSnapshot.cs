@@ -557,9 +557,6 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("OccurredAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int?>("SpecialityId")
-                        .HasColumnType("integer");
-
                     b.Property<Guid?>("SubjectId")
                         .HasColumnType("uuid");
 
@@ -630,9 +627,6 @@ namespace Wombat.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("OccurredAt")
                         .HasColumnType("timestamp with time zone");
-
-                    b.Property<int?>("SpecialityId")
-                        .HasColumnType("integer");
 
                     b.Property<Guid?>("SubjectId")
                         .HasColumnType("uuid");

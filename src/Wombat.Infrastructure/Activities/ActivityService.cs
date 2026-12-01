@@ -202,6 +202,20 @@ public sealed class ActivityService : IActivityService
         return Map(activity);
     }
 
+    /// <summary>
+    /// Refuses any move or save on an activity about an erased person (T276): its subject is the pseudonym an erasure
+    /// record names (ErasedSubjects, the one test the queues use too). The erasure withdraws what it can through the workflow (<c>ErasureExecutor</c>); this holds the rest,
+    /// an activity whose workflow declares no withdrawal from its state, so none is completed and credits the pseudonym.
+    /// Before the first mutation, so a refusal leaves nothing for the audit pipeline's catch to commit.
+    /// </summary>
+    private async Task ThrowIfSubjectErasedAsync(Activity activity, CancellationToken cancellationToken)
+    {
+        if (await ErasedSubjects.Pseudonyms(_dbContext).ContainsAsync(activity.SubjectUserId, cancellationToken))
+        {
+            throw new InvalidOperationException(ActivityFilingRules.SubjectErased);
+        }
+    }
+
     /// <summary>Whether this subject's programme is running: an active trainee profile (D55).</summary>
     private Task<bool> HasCurrentProgrammeAsync(string subjectUserId, CancellationToken cancellationToken)
         => _dbContext.Set<TraineeProfile>()
@@ -412,6 +426,7 @@ public sealed class ActivityService : IActivityService
     public async Task<ActivityDto> TransitionAsync(TransitionActivityInput input, CancellationToken cancellationToken = default)
     {
         var activity = await LoadActivityAsync(input.ActivityId, cancellationToken);
+        await ThrowIfSubjectErasedAsync(activity, cancellationToken);
         var version = GetPinnedVersion(activity);
         var schema = FormSchemaParser.Parse(version.SchemaJson);
         var workflow = WorkflowParser.Parse(version.WorkflowJson);
@@ -647,6 +662,8 @@ public sealed class ActivityService : IActivityService
             // As GetDetailAsync answers: one outcome for "no such activity" and "not yours" (T101).
             throw new InvalidOperationException("The activity could not be found.");
         }
+
+        await ThrowIfSubjectErasedAsync(activity, cancellationToken);
 
         var version = GetPinnedVersion(activity);
         var schema = FormSchemaParser.Parse(version.SchemaJson);

@@ -3,9 +3,14 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Wombat.Application.Features.Curricula;
 using Wombat.Application.Features.DataRights;
+using Wombat.Application.Features.Invitations;
 using Wombat.Domain.Activities;
+using Wombat.Domain.Activities.Schema;
+using Wombat.Domain.Activities.Workflow;
 using Wombat.Domain.CommitteeDecisions;
 using Wombat.Domain.Curricula;
 using Wombat.Domain.EntrustmentDecisions;
@@ -55,15 +60,19 @@ public sealed class ErasureExecutor : IErasureExecutor
     private readonly ApplicationDbContext _dbContext;
     private readonly UserManager<WombatIdentityUser> _userManager;
     private readonly TimeProvider _timeProvider;
+    private readonly ILogger<ErasureExecutor> _logger;
 
+    /// <param name="logger">Where an activity whose pinned version cannot be read is reported, by its id alone (T276).</param>
     public ErasureExecutor(
         ApplicationDbContext dbContext,
         UserManager<WombatIdentityUser> userManager,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        ILogger<ErasureExecutor>? logger = null)
     {
         _dbContext = dbContext;
         _userManager = userManager;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _logger = logger ?? NullLogger<ErasureExecutor>.Instance;
     }
 
     public async Task<ErasureOutcome> ExecuteAsync(
@@ -122,13 +131,54 @@ public sealed class ErasureExecutor : IErasureExecutor
 
         // The erasure day on the South African calendar: the last day of every profile it ends (T258, D49).
         var erasedOn = ProgrammeCalendar.DateOf(utcNow);
+        var erasedText = DataRightsLabels.ErasedText(erasedOn);
+
+        // T276: the person's account row, held until this commits, before anything about them is read. Scheduling a review,
+        // creating a campaign and admitting hold the same row (IPersonErasureLock), so a record created while this runs
+        // either lands first, and is read and ended below, or waits, and then finds the person erased and is refused.
+        await LockPersonAsync(userId, cancellationToken);
+
+        // Read before the account is cleared below: the address the person is invited and asked for feedback by.
+        var personEmail = await _dbContext.Users
+            .Where(user => user.Id == userId)
+            .Select(user => user.Email)
+            .SingleOrDefaultAsync(cancellationToken);
 
         // --- Activities: pseudonymise subject and author ---
         var activitiesAsSubject = await _dbContext.Set<Activity>()
             .Where(a => a.SubjectUserId == userId)
             .ToListAsync(cancellationToken);
+
+        // T276: each still in its workflow is withdrawn by the move its author could have made to withdraw it
+        // (Workflow.AuthorsWithdrawal), recorded on its history with the erasure's words and whoever approved the erasure
+        // as its actor, so no assessor completes it and nothing credits the pseudonym. A workflow that declares no such
+        // move from the activity's state leaves it where it is, and ActivityService refuses every move and save on it
+        // (ActivityFilingRules.SubjectErased). Written through the tracker: an activity carries an xmin token (T344), and
+        // one changed elsewhere meanwhile fails the save below, refused as PersonChanged.
+        var pinned = await PinnedFlowsAsync(activitiesAsSubject, cancellationToken);
+        // Never the person's own id: an Administrator who approved their own erasure is recorded as the pseudonym, as every
+        // other row that named them is.
+        var withdrawnBy = request.DecidedByUserId is { } decider && !string.Equals(decider, userId, StringComparison.Ordinal)
+            ? decider
+            : pseudonym;
         foreach (var activity in activitiesAsSubject)
+        {
+            if (!pinned.ContainsKey((activity.ActivityTypeId, activity.SchemaVersion)))
+            {
+                LogUnreadablePin(activity.Id);
+            }
+
+            if (pinned.TryGetValue((activity.ActivityTypeId, activity.SchemaVersion), out var flow) &&
+                IsInFlight(flow.Workflow, activity.CurrentState) &&
+                flow.Workflow.AuthorsWithdrawal(
+                    activity.CurrentState,
+                    subjectIsCreator: string.Equals(activity.CreatedByUserId, userId, StringComparison.Ordinal)) is { } withdrawal)
+            {
+                activity.ApplyTransition(flow.Workflow, withdrawal.Key, withdrawnBy, activity.DataJson, erasedText, utcNow);
+            }
+
             activity.SubjectUserId = pseudonym;
+        }
 
         var activitiesAsCreator = await _dbContext.Set<Activity>()
             .Where(a => a.CreatedByUserId == userId)
@@ -138,6 +188,13 @@ public sealed class ErasureExecutor : IErasureExecutor
 
         if (activitiesAsSubject.Count > 0 || activitiesAsCreator.Count > 0)
             retentionReasons.Add("ratified_assessment_record");
+
+        // --- Nominee ids in activity data (T276) ---
+        // An activity names a person in its data where a nominee field holds their id: the assessor asked, a supervisor.
+        // The database finds the activities whose data, now or in a history row's snapshot, holds the id as any top-level
+        // value; which of those values is a nominee's is ActorFieldRules' to say, against each activity's pinned version,
+        // so a free-text field that happens to equal the id is left alone. Rewritten through the tracker, never raw SQL.
+        await RenameNomineesAsync(userId, pseudonym, cancellationToken);
 
         // --- Activity transitions ---
         var transitions = await _dbContext.Set<ActivityTransition>()
@@ -305,6 +362,25 @@ public sealed class ErasureExecutor : IErasureExecutor
         }
         // MSF responses are already anonymous — no action needed.
 
+        // --- The person as a respondent on others' campaigns (T276) ---
+        // Their address on an invitation to someone else's campaign goes now, not when that campaign closes, as a close
+        // would take it (MsfInvitation.Anonymize). The campaign's row is written too, unchanged, under its xmin token, as a
+        // close moves it, so a reminder being sent to the address meanwhile is refused at its store
+        // (MsfInvitationExpiryReminderJob) and its link is kept nowhere.
+        if (!string.IsNullOrWhiteSpace(personEmail))
+        {
+            var addressKey = MsfInvitation.AddressKey(personEmail);
+            var asRespondent = await _dbContext.Set<MsfInvitation>()
+                .Include(invitation => invitation.Campaign)
+                .Where(invitation => invitation.RespondentEmail != null && invitation.RespondentEmail.ToLower() == addressKey)
+                .ToListAsync(cancellationToken);
+            foreach (var invitation in asRespondent)
+            {
+                invitation.Anonymize(utcNow);
+                _dbContext.Entry(invitation.Campaign).Property(campaign => campaign.State).IsModified = true;
+            }
+        }
+
         // --- Curriculum item progress ---
         var progress = await _dbContext.Set<CurriculumItemProgress>()
             .Where(p => p.TraineeUserId == userId)
@@ -361,6 +437,22 @@ public sealed class ErasureExecutor : IErasureExecutor
         foreach (var invitation in invitations)
             invitation.IssuedByUserId = pseudonym;
 
+        // --- Invitations addressed to the person (T276) ---
+        // Each carries the pseudonym where it carried the address, as the person's data-rights requests carry it in place
+        // of their name. One not yet used is revoked too: accepting it would make an account at the address it held.
+        if (!string.IsNullOrWhiteSpace(personEmail))
+        {
+            var addressedToPerson = await _dbContext.Set<Invitation>()
+                .ToAddress(personEmail)
+                .ToListAsync(cancellationToken);
+            foreach (var invitation in addressedToPerson)
+            {
+                invitation.Email = pseudonym;
+                if (invitation.UsedOn is null && invitation.RevokedOn is null)
+                    invitation.RevokedOn = utcNow;
+            }
+        }
+
         // --- Data-rights requests and their corrections (T387, F3, Q11) ---
         // Every request is kept as the record of what the person asked and what was decided, RequesterUserId with it (the
         // erasure record below pairs that id with the request and the pseudonym). Until T387 the requester's name stayed
@@ -376,7 +468,6 @@ public sealed class ErasureExecutor : IErasureExecutor
         // of their requests, and each correction's value before and after on them, read "Erased with the person's data on
         // ‹day›." (DataRightsLabels.ErasedText), so a pseudonymous request does not name the person in their own words or in
         // a corrected name. The staff's decision note, and the record a correction names, are the staff's, and are kept.
-        var erasedText = DataRightsLabels.ErasedText(erasedOn);
         var erasedValueJson = JsonSerializer.Serialize(erasedText);
         request.RequesterDisplayName = pseudonym;
         request.Reason = erasedText;
@@ -498,6 +589,104 @@ public sealed class ErasureExecutor : IErasureExecutor
 
         // What it ended, for the approval's result (T387, S6): counted here, where each was ended, never re-read.
         return new ErasureOutcome(pseudonym, reviewsWithdrawn, campaignsWithdrawn, requestsWithdrawn, profilesEnded);
+    }
+
+    /// <summary>
+    /// Holds the person's account row until the erasure's transaction ends (T276): <c>FOR NO KEY UPDATE</c>, which conflicts
+    /// with the shared hold scheduling and campaign creation take and with admission's (<see cref="PersonErasureLock" />).
+    /// An account that does not exist locks nothing.
+    /// </summary>
+    internal Task<int> LockPersonAsync(string userId, CancellationToken cancellationToken)
+        => _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT 1 FROM \"AspNetUsers\" WHERE \"Id\" = {userId} FOR NO KEY UPDATE",
+            cancellationToken);
+
+    /// <summary>
+    /// An activity the erasure could neither withdraw nor search for nominees, because its pinned version has no row: named
+    /// by its id alone, never by the person.
+    /// </summary>
+    private void LogUnreadablePin(int activityId)
+        => _logger.LogWarning(
+            "Erasure: activity {ActivityId}'s pinned version could not be read, so it was neither withdrawn nor searched for nominee ids.",
+            activityId);
+
+    /// <summary>Whether an activity in <paramref name="state" /> is still in its workflow: not terminal, and able to reach credit.</summary>
+    private static bool IsInFlight(Workflow workflow, string state)
+        => !workflow.States.Any(candidate => candidate.Terminal && string.Equals(candidate.Key, state, StringComparison.Ordinal)) &&
+           workflow.CanReachTerminal(state);
+
+    /// <summary>Each activity's pinned version, parsed, by type and version.</summary>
+    private async Task<Dictionary<(int ActivityTypeId, int Version), (FormSchema Schema, Workflow Workflow)>> PinnedFlowsAsync(
+        IReadOnlyCollection<Activity> activities,
+        CancellationToken cancellationToken)
+    {
+        var typeIds = activities.Select(activity => activity.ActivityTypeId).Distinct().ToArray();
+        var wanted = activities.Select(activity => (activity.ActivityTypeId, activity.SchemaVersion)).ToHashSet();
+        var versions = await _dbContext.Set<ActivityTypeVersion>()
+            .AsNoTracking()
+            .Where(version => typeIds.Contains(version.ActivityTypeId))
+            .ToListAsync(cancellationToken);
+
+        return versions
+            .Where(version => wanted.Contains((version.ActivityTypeId, version.Version)))
+            .ToDictionary(
+                version => (version.ActivityTypeId, version.Version),
+                version => (FormSchemaParser.Parse(version.SchemaJson), WorkflowParser.Parse(version.WorkflowJson)));
+    }
+
+    /// <summary>
+    /// Every nominee field naming <paramref name="userId" />, in an activity's data and in its history rows' snapshots,
+    /// rewritten to <paramref name="pseudonym" /> (T276). The candidates are found in SQL, as any top-level value equal to
+    /// the id; <see cref="ActorFieldRules.RenameNominee" /> decides which values are a nominee's.
+    /// </summary>
+    private async Task RenameNomineesAsync(string userId, string pseudonym, CancellationToken cancellationToken)
+    {
+        var candidateIds = await _dbContext.Database.SqlQuery<int>($"""
+            SELECT a."Id" AS "Value"
+            FROM "Activities" AS a
+            WHERE CASE WHEN jsonb_typeof(a."DataJson") = 'object'
+                       THEN EXISTS (SELECT 1 FROM jsonb_each_text(a."DataJson") AS field WHERE field.value = {userId})
+                       ELSE false END
+               OR EXISTS (
+                   SELECT 1
+                   FROM "ActivityTransitions" AS t
+                   WHERE t."ActivityId" = a."Id"
+                     AND CASE WHEN jsonb_typeof(t."SnapshotJson") = 'object'
+                              THEN EXISTS (SELECT 1 FROM jsonb_each_text(t."SnapshotJson") AS field WHERE field.value = {userId})
+                              ELSE false END)
+            """).ToListAsync(cancellationToken);
+        if (candidateIds.Count == 0)
+        {
+            return;
+        }
+
+        var candidates = await _dbContext.Set<Activity>()
+            .Include(activity => activity.Transitions)
+            .Where(activity => candidateIds.Contains(activity.Id))
+            .ToListAsync(cancellationToken);
+        var pinned = await PinnedFlowsAsync(candidates, cancellationToken);
+
+        foreach (var activity in candidates)
+        {
+            if (!pinned.TryGetValue((activity.ActivityTypeId, activity.SchemaVersion), out var flow))
+            {
+                LogUnreadablePin(activity.Id);
+                continue;
+            }
+
+            if (ActorFieldRules.RenameNominee(flow.Schema, flow.Workflow, activity.DataJson, userId, pseudonym) is { } data)
+            {
+                activity.DataJson = data;
+            }
+
+            foreach (var transition in activity.Transitions)
+            {
+                if (ActorFieldRules.RenameNominee(flow.Schema, flow.Workflow, transition.SnapshotJson, userId, pseudonym) is { } snapshot)
+                {
+                    transition.SnapshotJson = snapshot;
+                }
+            }
+        }
     }
 
     /// <summary>

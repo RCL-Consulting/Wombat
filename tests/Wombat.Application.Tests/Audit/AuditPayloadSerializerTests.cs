@@ -23,6 +23,21 @@ public sealed class AuditPayloadSerializerTests
         doc.RootElement.GetProperty("count").GetInt32().Should().Be(42);
     }
 
+    /// <summary>
+    /// T114: nothing bounds a payload, as the serializer's comment now says. An activity type's draft save carries whole
+    /// DSL documents of several KB, which are what an administrator audits, so they are kept whole, never cut.
+    /// </summary>
+    [Fact]
+    public void Serialize_ALargeUnredactedPayload_IsKeptWhole()
+    {
+        var schema = "{\"sections\":[" + string.Join(",", Enumerable.Repeat("{\"key\":\"field\"}", 1_000)) + "]}";
+        schema.Length.Should().BeGreaterThan(10_000, "guard: well past the ~2 KB the comment once claimed");
+
+        var json = AuditPayloadSerializer.Serialize(new PlainCommand(schema, 1));
+
+        JsonDocument.Parse(json).RootElement.GetProperty("email").GetString().Should().Be(schema);
+    }
+
     [Fact]
     public void Serialize_CommandWithRedactedProperty_ReplacesWithRedacted()
     {

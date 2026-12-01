@@ -6,9 +6,15 @@ namespace Wombat.Application.Audit;
 
 /// <summary>
 /// Serializes a command request to a compact JSON summary, redacting any properties
-/// marked with <see cref="RedactAttribute"/>. Output is bounded to ~2 KB by design —
-/// large payloads (file bytes, blob content) should be annotated with [Redact].
+/// marked with <see cref="RedactAttribute"/>.
 /// </summary>
+/// <remarks>
+/// Nothing bounds the output's size, and nothing should (T114): a command's payload is kept whole, because a cut one
+/// is not a record of what was done. Some are several KB by design: an activity type's draft save carries its whole
+/// schema, workflow and credit documents, which are exactly what an administrator audits, so they are neither redacted
+/// nor cut (the entry's page scrolls them inside their region, flow 18). Content that is large and not worth keeping
+/// (file bytes, blob content) is annotated with [Redact] instead.
+/// </remarks>
 public static class AuditPayloadSerializer
 {
     private static readonly JsonSerializerOptions Options = new()

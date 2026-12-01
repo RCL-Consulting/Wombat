@@ -18,7 +18,6 @@ public sealed class AuditEntryArchive
     public string? SubjectType { get; set; }
     public Guid? SubjectId { get; set; }
     public int? InstitutionId { get; set; }
-    public int? SpecialityId { get; set; }
     public string SummaryJson { get; set; } = "{}";
     public bool Success { get; set; }
     public string? ErrorMessage { get; set; }

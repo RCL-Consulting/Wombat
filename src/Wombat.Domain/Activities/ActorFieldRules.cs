@@ -132,6 +132,47 @@ public static class ActorFieldRules
     }
 
     /// <summary>
+    /// <paramref name="dataJson" /> with every nominee field (<see cref="RequiredRolesByNomineeField" />) that names
+    /// <paramref name="fromUserId" /> naming <paramref name="toUserId" /> instead, normalised; or null when no nominee field
+    /// names <paramref name="fromUserId" />. (T276)
+    /// </summary>
+    /// <remarks>
+    /// How an erasure moves a person's id out of the activities that name them as a nominee, through this one walker, so
+    /// the set of fields it rewrites is the set every gate reads. Only a nominee field is rewritten: a value equal to the id
+    /// in any other field (free text, say) is not an actor's id, and is left as written. The value is compared as the
+    /// parsed string, never as raw JSON text.
+    /// </remarks>
+    public static string? RenameNominee(
+        FormSchema schema,
+        Workflow.Workflow workflow,
+        string dataJson,
+        string fromUserId,
+        string toUserId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fromUserId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(toUserId);
+
+        if (System.Text.Json.Nodes.JsonNode.Parse(dataJson) is not System.Text.Json.Nodes.JsonObject data)
+        {
+            return null;
+        }
+
+        var changed = false;
+        foreach (var field in RequiredRolesByNomineeField(schema, workflow).Keys)
+        {
+            if (data[field] is System.Text.Json.Nodes.JsonValue value &&
+                value.TryGetValue<string>(out var userId) &&
+                string.Equals(userId, fromUserId, StringComparison.Ordinal))
+            {
+                data[field] = toUserId;
+                changed = true;
+            }
+        }
+
+        return changed ? JsonUtilities.Normalize(data.ToJsonString()) : null;
+    }
+
+    /// <summary>
     /// The roles a <c>user</c> field's nominee must hold. The picker asks this; so, through
     /// <see cref="RequiredRolesByNomineeField" />, does the server.
     /// </summary>

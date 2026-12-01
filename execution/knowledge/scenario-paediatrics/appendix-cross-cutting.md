@@ -189,10 +189,11 @@ Expect: The row reads Completed (the badge green) with its answer, "Approved on 
   released to the data subject.”", and nothing names who decided (Q5, T319; R3-M04). It offers Download, named
   "Download the export of the Export request made ‹its time›" (N12); Withdraw is gone.
   - The browser saves `data-export-<date>-<time>.zip`, its name on the South African clock (Q3).
-  - It holds `data-export.json`: schema version 3, with her profile, every activity she is the subject or author of,
-    her committee reviews, the MSF campaigns about her, her progress by semester, her newest 500 audit entries and the
-    files Wombat recorded about her, each with its kind (T405: a STAR certificate's download is recorded too, so Step
-    4.37's of her revoked PAED-002 certificate is listed as a StarCertificate).
+  - It holds `data-export.json`: schema version 4, with her profile, every activity she is the subject or author of,
+    her committee reviews, the MSF campaigns about her, her progress by semester, every audit entry of hers, live and
+    archived, each saying whether it was archived (T277), and the files Wombat recorded about her, each with its kind
+    (T405: a STAR certificate's download is recorded too, so Step 4.37's of her revoked PAED-002 certificate is listed
+    as a StarCertificate). It validates against `src/Wombat.Infrastructure/DataRights/data-export.schema.json`.
   - It also holds `portfolio-summary.pdf` (R3-D01), whose first page reads "PORTFOLIO · DATA EXPORT", Anele Dlamini,
     "On <`D`>, Anele Dlamini is in training year 3 of the programme, which started on <`J−2y`>." and "Part of Anele
     Dlamini's data export: the Export request made `D` hh:mm SAST. It is the data-export summary of the whole record,
@@ -206,9 +207,10 @@ Expect: The row reads Completed (the badge green) with its answer, "Approved on 
     download; File, "portfolio-summary.pdf, in data-export-<date>-<time>.zip"; and "People are shown by their Wombat
     user ids, never by name. The institution that issued the document can say whose they are." (M3 b). Never a name.
   - An email told Anele Dlamini of the decision at A.1.3; none is sent on download.
-Note: The audit section stops at 500 entries without saying so (T277). Each time is named by the move it records
-  (csS7); the T403 replay's request was made at 08:43. The Actual below is the T403 replay's, before flow 20 (T405): its
-  zip's name was on UTC, its JSON version 2, and it verified nothing. The next replay records its own.
+Note: Since T277 the audit section is complete: every entry, the archive's too, where it once stopped at the newest
+  500 without saying so. Each time is named by the move it records (csS7); the T403 replay's request was made at 08:43.
+  The Actual below is the T403 replay's, before flow 20 (T405): its zip's name was on UTC, its JSON version 2, and it
+  verified nothing. The Actual below predates T277; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): My data rights: "2026-12-01 12:33 SAST | Export | Completed"
   (badge-completed) with "Approved on 2026-12-01: “Identity confirmed; export released to the data subject.”" (no
   decider), Download (a link) named "Download the export of the Export request made 2026-12-01 12:33 SAST"; no
@@ -552,8 +554,14 @@ Expect: No Dr Ndlovu remains among KGK's users or current trainees, and no row n
     "View deleted_user_…'s record") stands first, before Lerato Molefe's (Completed `D`, the earlier profile) and
     Pieter du Plessis's (Withdrawn on Act 5's `D−2`). It shows no address, and no row names him.
   - His activities and progress stay under the same pseudonym; the account itself is checked in the outcome's SQL.
-Note: T276 (open) lists what an erasure does not yet end: an activity about him still in its workflow can be completed
-  and credit the pseudonym, and user ids inside activity data are not rewritten.
+    Any activity of his that was still in its workflow is Cancelled, its history's last row the cancel with the note
+    "Erased with the person's data on `D`." by devadmin (T276); one whose workflow gives its author no withdrawal from
+    where it stood stays there, and any move or save on it is refused with "This activity's registrar has had their
+    data erased, so it can no longer be changed or moved on." No activity's data names his user id as a nominee, and
+    no invitation, to an account or to respond on another registrar's feedback campaign, holds his address.
+Note: T276 ended what an erasure left open: his in-flight activities, the nominee ids in activity data, his address as
+  a respondent and on invitations, and records created while the erasure ran (it now holds his account row). The
+  Actual below predates T276; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Mbatha: Users "People 14", no Ndlovu, no pseudonym; du
   Plessis's and Molefe's Roles cells "No role" over "A completed or withdrawn registrar keeps an account and its
   records.", Scope Paediatrics / Paediatrics, Active; nothing sideways at 901, 1000, 1100. Trainees: "Current trainees,

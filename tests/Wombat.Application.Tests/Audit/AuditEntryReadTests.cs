@@ -67,13 +67,13 @@ public sealed class AuditEntryReadTests
     }
 
     [Fact]
-    public async Task ASubject_IsReadWithItsInstitutionAndSpecialityByName()
+    public async Task ASubject_IsReadWithItsInstitutionByName()
     {
         await using var db = CreateDb();
         var subject = Guid.NewGuid();
         var entry = AuditEntry.Create(
             At, AuditCategory.Committee, "RecordCommitteeDecision", true,
-            actorUserId: "zulu", subjectType: "CommitteeReview", subjectId: subject, institutionId: Kgk, specialityId: Paediatrics);
+            actorUserId: "zulu", subjectType: "CommitteeReview", subjectId: subject, institutionId: Kgk);
         db.Set<AuditEntry>().Add(entry);
         await db.SaveChangesAsync();
 
@@ -82,7 +82,6 @@ public sealed class AuditEntryReadTests
         read!.SubjectType.Should().Be("CommitteeReview");
         read.SubjectId.Should().Be(subject);
         read.InstitutionName.Should().Be("Kgosi Kgari Teaching Hospital");
-        read.SpecialityName.Should().Be("Paediatrics");
     }
 
     [Fact]

@@ -58,7 +58,6 @@ public sealed class AuditLogRetentionJob : IScheduledJob
                 SubjectType = e.SubjectType,
                 SubjectId = e.SubjectId,
                 InstitutionId = e.InstitutionId,
-                SpecialityId = e.SpecialityId,
                 SummaryJson = e.SummaryJson,
                 Success = e.Success,
                 ErrorMessage = e.ErrorMessage,

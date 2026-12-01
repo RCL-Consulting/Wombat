@@ -120,7 +120,7 @@ public sealed partial class DataExportSummaryTests
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    /// <summary>Schema version 3: each recorded document says its kind, since all three kinds share the record.</summary>
+    /// <summary>Schema version 3 (now 4, T277): each recorded document says its kind, since all three kinds share the record.</summary>
     [Fact]
     public async Task TheJson_SaysEachRecordedDocumentsKind()
     {
@@ -138,7 +138,7 @@ public sealed partial class DataExportSummaryTests
             .BuildAsync(Subject, ExportRequest, CancellationToken.None);
 
         using var document = Json(export);
-        document.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(3);
+        document.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(4);
         document.RootElement.GetProperty("generatedOn").GetDateTime().Should().Be(Downloaded.UtcDateTime);
         document.RootElement.GetProperty("portfolioExports").EnumerateArray()
             .Select(row => (row.GetProperty("contentHash").GetString(), row.GetProperty("kind").GetString()))

@@ -6,7 +6,7 @@ namespace Wombat.Domain.Audit;
 /// the rest random, so two entries written in the same millisecond sort by Id either way (T244). OccurredAt can tie as
 /// well: two requests can start in the same clock tick, and Postgres keeps only microseconds. So a reader that pages, or
 /// stops at a count, must order by OccurredAt then Id. The order within a tie is then arbitrary, but the same on every read.
-/// Application's <c>AuditEntryOrder.NewestFirst</c> is that order; the audit log and the access report read through it (T262).
+/// Application's <c>AuditEntryOrder.NewestFirst</c> is that order; the audit log reads through it, and the access report sorts in it (T262, T277).
 /// </summary>
 public sealed class AuditEntry
 {
@@ -42,11 +42,10 @@ public sealed class AuditEntry
 
     public Guid? SubjectId { get; set; }
     public int? InstitutionId { get; set; }
-    public int? SpecialityId { get; set; }
 
     /// <summary>
-    /// Small redacted JSON payload describing the change (&lt;2 KB typical).
-    /// Stored as jsonb. Sensitive fields are replaced with "[REDACTED]".
+    /// Redacted JSON payload describing the change, kept whole (T114: nothing bounds it; an activity type's draft save is
+    /// several KB). Stored as jsonb. Sensitive fields are replaced with "[REDACTED]".
     /// </summary>
     public string SummaryJson { get; set; } = "{}";
 
@@ -69,7 +68,6 @@ public sealed class AuditEntry
         string? subjectType = null,
         Guid? subjectId = null,
         int? institutionId = null,
-        int? specialityId = null,
         string summaryJson = "{}",
         string? errorMessage = null)
     {
@@ -94,7 +92,6 @@ public sealed class AuditEntry
             SubjectType = subjectType,
             SubjectId = subjectId,
             InstitutionId = institutionId,
-            SpecialityId = specialityId,
             SummaryJson = summaryJson,
             Success = success,
             ErrorMessage = Truncate(errorMessage, MaxErrorMessageLength)

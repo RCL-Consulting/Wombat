@@ -50,9 +50,6 @@ public sealed class AuditEntryArchiveConfiguration : IEntityTypeConfiguration<Au
         builder.Property(e => e.InstitutionId)
             .HasColumnType("integer");
 
-        builder.Property(e => e.SpecialityId)
-            .HasColumnType("integer");
-
         builder.Property(e => e.SummaryJson)
             .HasColumnType("jsonb")
             .IsRequired();

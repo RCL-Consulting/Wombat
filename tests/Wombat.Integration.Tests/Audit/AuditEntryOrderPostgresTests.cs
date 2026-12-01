@@ -17,8 +17,9 @@ using Wombat.Tests.Shared;
 namespace Wombat.Integration.Tests.Audit;
 
 /// <summary>
-/// T262 on a real PostgreSQL server: the audit log's pages and the access report's cut at 500 settle a tie of timestamps
-/// by id, so a page boundary or the cut inside a tie neither repeats nor skips an entry.
+/// T262 on a real PostgreSQL server: the audit log's pages settle a tie of timestamps by id, so a page boundary inside a
+/// tie neither repeats nor skips an entry; and the access report lists every entry, live and archived, in that order
+/// (T277).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -147,7 +148,7 @@ public sealed class AuditEntryOrderPostgresTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TheAccessReport_CutsAt500InsideATie_KeepingTheTiesHighestIds_NewestFirst()
+    public async Task TheAccessReport_ListsEveryEntry_LiveAndArchived_NewestFirst_TiesByIdDown()
     {
         try
         {
@@ -156,11 +157,24 @@ public sealed class AuditEntryOrderPostgresTests : IAsyncLifetime
             await using (var arrange = NewContext(schema))
             {
                 // As AccessReportAuditEntriesTests: three newer entries with the lowest ids, then 500 on one timestamp,
-                // added lowest id first. 503 in all, so the cut leaves out three of the tie.
+                // added lowest id first, 503 live, past the 500 the report once stopped at (T277); and one archived
+                // entry inside the tie, whose id sorts above the tie's as PostgreSQL compares a uuid.
                 arrange.AuditEntries.Add(Entry(1, Tie.AddSeconds(3)));
                 arrange.AuditEntries.Add(Entry(2, Tie.AddSeconds(2)));
                 arrange.AuditEntries.Add(Entry(3, Tie.AddSeconds(1)));
                 arrange.AuditEntries.AddRange(Enumerable.Range(4, 500).Select(n => Entry(n, Tie)));
+                var archived = Entry(1_000, Tie);
+                arrange.AuditEntryArchives.Add(new AuditEntryArchive
+                {
+                    Id = archived.Id,
+                    OccurredAt = archived.OccurredAt,
+                    ActorUserId = archived.ActorUserId,
+                    Category = archived.Category,
+                    Action = archived.Action,
+                    SummaryJson = archived.SummaryJson,
+                    Success = true,
+                    ArchivedAt = Tie.AddYears(2)
+                });
                 await arrange.SaveChangesAsync();
             }
 
@@ -194,8 +208,8 @@ public sealed class AuditEntryOrderPostgresTests : IAsyncLifetime
                 .ToList();
 
             numbers.Should().Equal(
-                new[] { 1, 2, 3 }.Concat(Enumerable.Range(7, 497).Reverse()),
-                "the three newer entries come first, then the tie from its highest id down, and 4, 5 and 6 are cut");
+                new[] { 1, 2, 3, 1_000 }.Concat(Enumerable.Range(4, 500).Reverse()),
+                "every entry: the three newer first, then the tie from its highest id down, the archived one among it");
         }
         finally
         {

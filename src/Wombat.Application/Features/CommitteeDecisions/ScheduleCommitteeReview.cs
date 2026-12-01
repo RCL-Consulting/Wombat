@@ -75,11 +75,17 @@ public sealed class ScheduleCommitteeReviewCommandHandler : IRequestHandler<Sche
 {
     private readonly IApplicationDbContext _dbContext;
     private readonly IUserAdministrationService _users;
+    private readonly IPersonErasureLock _erasureLock;
 
-    public ScheduleCommitteeReviewCommandHandler(IApplicationDbContext dbContext, IUserAdministrationService users)
+    /// <param name="erasureLock">The trainee's account row, held against an erasure until the save commits (T276).</param>
+    public ScheduleCommitteeReviewCommandHandler(
+        IApplicationDbContext dbContext,
+        IUserAdministrationService users,
+        IPersonErasureLock? erasureLock = null)
     {
         _dbContext = dbContext;
         _users = users;
+        _erasureLock = erasureLock ?? PersonErasureLocks.None;
     }
 
     public async Task<CommitteeReviewListItemDto> Handle(ScheduleCommitteeReviewCommand request, CancellationToken cancellationToken)
@@ -87,6 +93,10 @@ public sealed class ScheduleCommitteeReviewCommandHandler : IRequestHandler<Sche
         CommitteeDecisionAuthorization.DemandReviewScheduling(request.Principal);
 
         var traineeUserId = request.TraineeUserId.Trim();
+
+        // T276: before anything about the trainee is read, so an erasure in flight is waited for and its result read (the
+        // check below then refuses the erased trainee), and one that starts after waits for this review and withdraws it.
+        await using var erasureHold = await _erasureLock.HoldAgainstErasureAsync(traineeUserId, cancellationToken);
 
         var panel = await _dbContext.Set<DecisionPanel>()
             .AsNoTracking()
@@ -183,6 +193,8 @@ public sealed class ScheduleCommitteeReviewCommandHandler : IRequestHandler<Sche
 
             throw new CommitteeRefusedException(refusal, exception);
         }
+
+        await erasureHold.CommitAsync(cancellationToken);
 
         return new CommitteeReviewListItemDto(
             review.Id,

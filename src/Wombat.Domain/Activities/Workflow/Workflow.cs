@@ -71,6 +71,34 @@ public sealed record Workflow(
             CanReachTerminal(transition.To, avoidingState: stateKey));
 
     /// <summary>
+    /// The author's own withdrawal out of <paramref name="stateKey" />, or null when the workflow declares none: the first
+    /// move, in declaration order, whose target can reach a terminal state only back through this one (the withdrawal test
+    /// of <see cref="TransitionsLeadingOn" />, T148, so a builder-made <c>cancelled</c> with a <c>reopen</c> counts) and whose actor rule
+    /// admits the activity's subject on its own, or its creator when <paramref name="subjectIsCreator" />. (T276)
+    /// </summary>
+    /// <remarks>
+    /// What an erasure ends an in-flight activity with: the move its author could have made to withdraw it, such as a
+    /// Mini-CEX's <c>cancel</c>. A dead-end move only someone else may make (an assessor's <c>decline</c>, a reviewer's
+    /// <c>reject</c>) is a judgment of the work, never a withdrawal, so it is not chosen. An actor rule admits the subject
+    /// on its own when it is <c>subject</c>, or an <c>|</c> of which one branch is (a <c>+</c> asks for more than being
+    /// the subject).
+    /// </remarks>
+    public WorkflowTransition? AuthorsWithdrawal(string stateKey, bool subjectIsCreator)
+        => Transitions.FirstOrDefault(transition =>
+            transition.From.Contains(stateKey, StringComparer.Ordinal) &&
+            !CanReachTerminal(transition.To, avoidingState: stateKey) &&
+            AdmitsAuthor(transition.Actor, subjectIsCreator));
+
+    private static bool AdmitsAuthor(ActorRule rule, bool subjectIsCreator) => rule switch
+    {
+        SubjectUserActorRule => true,
+        CreatorUserActorRule => subjectIsCreator,
+        CombinedActorRule { CombinationKind: ActorRuleCombinationKind.Any } any =>
+            any.Rules.Any(child => AdmitsAuthor(child, subjectIsCreator)),
+        _ => false
+    };
+
+    /// <summary>
     /// Whether a recorded move left the initial state by one of its <see cref="TransitionsLeadingOn" />: for a
     /// draft-born type, the move that filed the activity, or a later one that filed it again after it came back (T160).
     /// </summary>

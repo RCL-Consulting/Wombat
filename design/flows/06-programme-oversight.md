@@ -751,7 +751,7 @@ Expect: The subtitle reads "Requests in Paediatrics whose next move names an ass
   it "No request matches these filters.", "Overdue only, with Fatima Khumalo." and Clear filters (review 33). Clear
   filters returns the whole list, "2 waiting, 1 overdue". No reminder is sent.
 
-Step A.2.8 — devadmin runs the two reminders against aged work (appendix-cross-cutting.md:752)
+Step A.2.8 — devadmin runs the two reminders against aged work (appendix-cross-cutting.md:760)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Age the draft by 15 days and the request by 6 (see the Note). Then run activity-draft-nudge and
@@ -770,7 +770,7 @@ Expect: mahlangu@kgk.wombat.local is emailed "1 draft waits for you to submit or
   subjects name none. Each job logs one line counting whom it reminded and whom it skipped, and why (T151, T240),
   ending " Sends failed 0." (T274); assessor-pending-nudge's counts "assessors nudged 2 (activities 2)".
 
-Step A.5.10 — Mr Smit's stalled requests (appendix-cross-cutting.md:1281)
+Step A.5.10 — Mr Smit's stalled requests (appendix-cross-cutting.md:1289)
 Role: Coordinator — Mr Pieter Smit
 Route: / → /programme/waiting
 Do: Read the dashboard's "Waiting for assessors" card, then open Waiting for assessors from its foot.
@@ -784,7 +784,7 @@ Expect: The card, in the warning stripe, is badged "3 waiting, 1 overdue", and l
   Waiting for assessors lists the same three in that order under "3 waiting, 1 overdue", each with Send a reminder (none
   is sent here). Nothing offers Reassign (C5).
 
-Step A.5.11 — Dr Botha's menu offers no Programme trainees (appendix-cross-cutting.md:1308)
+Step A.5.11 — Dr Botha's menu offers no Programme trainees (appendix-cross-cutting.md:1316)
 Role: CommitteeMember — Dr Sarah Botha
 Route: /
 Do: Read the menu.
@@ -792,7 +792,7 @@ Expect: "Acting as Committee member", with "Switch to Assessor" under it, over H
   reviews and Decision panels, then My data rights. There is no Waiting for assessors: chasing work is not a Committee
   member's (T358, Q7).
 
-Step A.5.12 — Dr Mokoena's menu offers no Programme trainees or STAR review queue (appendix-cross-cutting.md:1320)
+Step A.5.12 — Dr Mokoena's menu offers no Programme trainees or STAR review queue (appendix-cross-cutting.md:1328)
 Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: /
 Do: Read the menu.
@@ -800,7 +800,7 @@ Expect: Home, Programme trainees, Waiting for assessors, Decisions due, Committe
   Entrustment decisions, then My data rights (T358, R2-Menus). The STAR review queue is not restored: Entrustment
   decisions, the programme's register of STARs, takes its place (DESIGN.md § The NavMenu).
 
-Step A.5.14 — Registrar pages Dr Zulu may not read, by address (appendix-cross-cutting.md:1343)
+Step A.5.14 — Registrar pages Dr Zulu may not read, by address (appendix-cross-cutting.md:1351)
 Role: CommitteeMember — Dr Thandi Zulu
 Route: /programme/trainees/{ProfileId:int} → /programme/trainees/{ProfileId:int}
 Do: Type the registrar page's address with the trainee profile id of the dev trainee `trainee@wombat.local`, at the Demo
@@ -810,7 +810,7 @@ Expect: Each is flow 01's Page not found, word for word: the h1 "Page not found"
   nothing in the menu lit. Neither page confirms that the profile exists (T358, C2; CLAUDE.md: 404, not 403), and
   nothing of either registrar is read.
 
-Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1364)
+Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1372)
 Role: Coordinator and Administrator — Mr Pieter Smit and devadmin
 Route: /programme/waiting → /admin/users/{UserId} → /programme/waiting → /admin/users/{UserId} → /programme/waiting
 Do: On a scratch database (the Note), Mr Smit opens Waiting for assessors and leaves it open. devadmin locks Dr Khumalo
@@ -827,7 +827,7 @@ Expect: The first answer stands above the table and takes the focus: "Not sent. 
   Neither request moves: each keeps its state and its wait, and no "Reminded …" line is recorded. The log gains no
   reminder mail. A reminder is never refused because an assessor opted out of digest emails (E1).
 
-Step A.5.16 — Mr Smit looks for registrars with nothing filed (appendix-cross-cutting.md:1404)
+Step A.5.16 — Mr Smit looks for registrars with nothing filed (appendix-cross-cutting.md:1412)
 Role: Coordinator — Mr Pieter Smit
 Route: / → /programme/trainees
 Do: On Home, choose Open in Programme trainees under "Nothing filed in 30 days".
@@ -840,7 +840,7 @@ Expect: Home's "Nothing filed in 30 days" reads "Every current registrar has fil
   filed, and a recorded MSF is. The heading then takes the count's own form, singular or plural: "1 of 2 current
   registrars has filed nothing in 30 days", "2 of 2 current registrars have filed nothing in 30 days" (D9).
 
-Step A.7.5 — Mr Smit on his phone (appendix-cross-cutting.md:1783)
+Step A.7.5 — Mr Smit on his phone (appendix-cross-cutting.md:1791)
 Role: Coordinator — Mr Pieter Smit
 Route: / → /msf/campaigns → /msf/campaigns/{CampaignId:int} → /committee/decisions-due → /admin/data-rights
 Do: At 390 px, open his dashboard, Dr Molefe's released campaign, Decisions due and the data-rights queue. On Decisions
@@ -856,7 +856,7 @@ Expect: Home's header action, Start an MSF campaign, is a row of its own below t
   Apply filters in the header (T328); "Requests (5)" over the five KGK rows, stacked (the queue stacks from 1100px),
   each a block with every field under its column's name and its Review 44px; no pager; nothing scrolls sideways.
 
-Step A.7.6 — Dr Zulu on her phone (appendix-cross-cutting.md:1812)
+Step A.7.6 — Dr Zulu on her phone (appendix-cross-cutting.md:1820)
 Role: CommitteeMember — Dr Thandi Zulu
 Route: / → /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: At 390 px, open Committee reviews and Dr Molefe's final review.
@@ -874,7 +874,7 @@ Expect: Home's Registrars and Targets by EPA cards are one column: each registra
   the charts at 322 px. Nothing scrolls sideways. Checked at 768 px as well: the agenda still stacks, and nothing
   scrolls sideways.
 
-Step A.7.7 — Dr Mokoena on her phone (appendix-cross-cutting.md:1842)
+Step A.7.7 — Dr Mokoena on her phone (appendix-cross-cutting.md:1850)
 Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: / → /committee/panels → /committee/decisions-due → /admin/entrustment-decisions
 Do: At 390 px, open the dashboard, then Decision panels, Decisions due and Entrustment decisions from the menu.
@@ -886,7 +886,7 @@ Expect: Home stacks Waiting for assessors, badged "3 waiting, 1 overdue", Regist
   the trainee, then EPA, Level, Issued with its "review #n" link (44 px), Expires, Status and its actions (44 px). The
   revoked and superseded rows' lines wrap under them, never cut (C22). Nothing scrolls sideways.
 
-Step A.7.8 — Dr Sithole on his phone (appendix-cross-cutting.md:1867)
+Step A.7.8 — Dr Sithole on his phone (appendix-cross-cutting.md:1875)
 Role: SubSpecialityAdmin — Dr Kabelo Sithole
 Route: / → /committee/reviews → /committee/decisions-due
 Do: At 390 px, open his dashboard, then Committee reviews and Decisions due from the menu.
@@ -896,7 +896,7 @@ Expect: As for Dr Mokoena, scoped to Dr Sithole's sub-speciality: Home stacks th
   header, and each review a block (the trainee, then Panel, Period over its window, Type, State, Decision, and Open
   44px). Decisions due reads as at Step A.7.5.
 
-Step A.7.8a — Programme trainees, a registrar's page and Waiting for assessors on a phone and a tablet (appendix-cross-cutting.md:1884)
+Step A.7.8a — Programme trainees, a registrar's page and Waiting for assessors on a phone and a tablet (appendix-cross-cutting.md:1892)
 Role: CommitteeMember and Coordinator — Dr Thandi Zulu and Mr Pieter Smit
 Route: /programme/trainees → /programme/trainees/{ProfileId:int} → /programme/waiting → /
 Do: At 390 px, Dr Zulu opens Programme trainees from the menu, then Dr Mahlangu's page; Mr Smit opens Waiting for

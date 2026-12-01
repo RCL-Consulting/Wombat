@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wombat.rcl.co.za/schemas/data-export.schema.json",
+  "title": "data-export.json",
+  "description": "Everything Wombat holds about one person, as the data-export.json file in the zip a completed Access or Export data-rights request downloads (AccessReportBuilder). Times are UTC (ISO 8601); calendar dates are yyyy-MM-dd. A property whose value is null is left out.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generatedOn",
+    "activities",
+    "committeeReviews",
+    "msfCampaigns",
+    "curriculumProgress",
+    "auditEntries",
+    "portfolioExports"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "description": "This file's version. 2 (T130): a progress entry is one semester's tally. 3 (T405): each recorded document says its kind. 4 (T277): the audit section lists every entry, live and archived, each saying whether it was archived; before, it was the newest 500 live entries.",
+      "type": "integer",
+      "const": 4
+    },
+    "generatedOn": {
+      "description": "When the download was made (UTC).",
+      "type": "string",
+      "format": "date-time"
+    },
+    "profile": {
+      "description": "The person's account. Left out when the account no longer exists.",
+      "$ref": "#/$defs/profile"
+    },
+    "activities": {
+      "description": "Every activity the person is the subject or the author of, in any state.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/activity" }
+    },
+    "committeeReviews": {
+      "description": "Every committee review of the person.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/committeeReview" }
+    },
+    "msfCampaigns": {
+      "description": "Every feedback campaign about the person. The respondents' answers are not here: they are given to the person only as the released, pooled report.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/msfCampaign" }
+    },
+    "curriculumProgress": {
+      "description": "The person's tally against each curriculum item, one entry per item per semester.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/curriculumProgress" }
+    },
+    "auditEntries": {
+      "description": "Every audit entry of an action the person took, in the live log and in the archive; none is left out. Newest first, entries of one moment by id, highest first.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/auditEntry" }
+    },
+    "portfolioExports": {
+      "description": "Every document Wombat produced about the person and recorded, so it can be verified.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/portfolioExport" }
+    }
+  },
+  "$defs": {
+    "profile": {
+      "description": "The person's account.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["userId", "firstName", "lastName", "specialityIds", "subSpecialityIds"],
+      "properties": {
+        "userId": { "description": "The person's Wombat user id.", "type": "string" },
+        "email": { "description": "The account's email address.", "type": "string" },
+        "userName": { "description": "The account's sign-in name.", "type": "string" },
+        "firstName": { "description": "The person's first name.", "type": "string" },
+        "lastName": { "description": "The person's last name.", "type": "string" },
+        "institutionId": { "description": "The id of the institution the account belongs to.", "type": "integer" },
+        "actingRole": { "description": "The acting role the person last chose (T335). Left out until they first switch.", "type": "string" },
+        "specialityIds": {
+          "description": "The ids of the specialities the account is scoped to.",
+          "type": "array",
+          "items": { "description": "A speciality id.", "type": "integer" }
+        },
+        "subSpecialityIds": {
+          "description": "The ids of the sub-specialities the account is scoped to.",
+          "type": "array",
+          "items": { "description": "A sub-speciality id.", "type": "integer" }
+        }
+      }
+    },
+    "activity": {
+      "description": "One activity: an assessment, a log entry, a reflection or any other form an activity type defines.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "activityTypeId", "subjectUserId", "createdByUserId", "currentState", "dataJson", "createdOn", "updatedOn"],
+      "properties": {
+        "id": { "description": "The activity's id.", "type": "integer" },
+        "activityTypeId": { "description": "The id of the activity's type.", "type": "integer" },
+        "subjectUserId": { "description": "The user id of the person the activity is about.", "type": "string" },
+        "createdByUserId": { "description": "The user id of the person who created it.", "type": "string" },
+        "currentState": { "description": "Its workflow state's key, such as draft, submitted or completed.", "type": "string" },
+        "dataJson": { "description": "The form's answers, as a JSON document in a string, keyed by the type's field keys.", "type": "string" },
+        "createdOn": { "description": "When it was created (UTC).", "type": "string", "format": "date-time" },
+        "updatedOn": { "description": "When it was last changed (UTC).", "type": "string", "format": "date-time" }
+      }
+    },
+    "committeeReview": {
+      "description": "One committee review of the person's progress.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "traineeUserId", "panelId", "state", "reviewPeriodFrom", "reviewPeriodTo", "scheduledOn", "decisionCount"],
+      "properties": {
+        "id": { "description": "The review's id.", "type": "integer" },
+        "traineeUserId": { "description": "The user id of the person reviewed.", "type": "string" },
+        "panelId": { "description": "The id of the panel that sat.", "type": "integer" },
+        "state": { "description": "The review's state.", "type": "string", "enum": ["Scheduled", "InProgress", "Decided", "Ratified", "UnderAppeal", "Final", "Withdrawn"] },
+        "reviewPeriodFrom": { "description": "The first day of the period reviewed.", "type": "string", "format": "date" },
+        "reviewPeriodTo": { "description": "The last day of the period reviewed.", "type": "string", "format": "date" },
+        "scheduledOn": { "description": "The day the review sits.", "type": "string", "format": "date" },
+        "decisionCount": { "description": "How many decisions it recorded.", "type": "integer" }
+      }
+    },
+    "msfCampaign": {
+      "description": "One feedback campaign about the person.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "templateId", "kind", "state", "opensOn", "closesOn"],
+      "properties": {
+        "id": { "description": "The campaign's id.", "type": "integer" },
+        "templateId": { "description": "The id of the questionnaire it used.", "type": "integer" },
+        "kind": { "description": "Which questionnaire: Msf (multi-source feedback) or LearnerFeedback (T164).", "type": "string", "enum": ["Msf", "LearnerFeedback"] },
+        "state": { "description": "The campaign's state.", "type": "string", "enum": ["Draft", "Open", "Closed", "UnderReview", "Released", "Withdrawn"] },
+        "opensOn": { "description": "The first day respondents may answer.", "type": "string", "format": "date" },
+        "closesOn": { "description": "The last day respondents may answer.", "type": "string", "format": "date" }
+      }
+    },
+    "curriculumProgress": {
+      "description": "The person's tally against one curriculum item in one semester (T130).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["curriculumItemId", "academicYear", "semester", "countsSoFar", "minimumLevelReachedCount", "lastObservedOnDeclared", "lastUpdated"],
+      "properties": {
+        "curriculumItemId": { "description": "The id of the curriculum item.", "type": "integer" },
+        "academicYear": { "description": "The calendar year the semester runs in.", "type": "integer" },
+        "semester": { "description": "The semester: 1 or 2.", "type": "integer" },
+        "countsSoFar": { "description": "How many activities counted towards the item in the semester.", "type": "integer" },
+        "minimumLevelReachedCount": { "description": "How many of those reached the item's minimum entrustment level.", "type": "integer" },
+        "lastObservedOn": { "description": "The day of the latest activity counted. Left out when none was.", "type": "string", "format": "date" },
+        "lastObservedOnDeclared": { "description": "False when lastObservedOn is only the day a form was created, not a date stated on it (T219).", "type": "boolean" },
+        "lastUpdated": { "description": "When the tally last changed (UTC).", "type": "string", "format": "date-time" }
+      }
+    },
+    "auditEntry": {
+      "description": "One audit entry of an action the person took.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "occurredAt", "category", "action", "success", "archived"],
+      "properties": {
+        "id": { "description": "The entry's id.", "type": "string", "format": "uuid" },
+        "occurredAt": { "description": "When the action happened (UTC).", "type": "string", "format": "date-time" },
+        "category": { "description": "The kind of action.", "type": "string", "enum": ["Command", "Authentication", "Permission", "Committee", "Msf", "Export", "DataRights", "Job", "ActivityType"] },
+        "action": { "description": "The action's name, such as Login or CreateActivityCommand.", "type": "string" },
+        "subjectType": { "description": "The kind of record the action was done to. Left out when none was recorded.", "type": "string" },
+        "subjectId": { "description": "The id of the record the action was done to. Left out when none was recorded.", "type": "string", "format": "uuid" },
+        "success": { "description": "Whether the action succeeded.", "type": "boolean" },
+        "archived": { "description": "True when the entry has been moved from the live log to the archive, after its retention window (T277).", "type": "boolean" }
+      }
+    },
+    "portfolioExport": {
+      "description": "One document Wombat produced about the person and recorded.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "exportedOn", "fileName", "contentHash", "kind"],
+      "properties": {
+        "id": { "description": "The record's id.", "type": "integer" },
+        "exportedOn": { "description": "When the document was produced (UTC).", "type": "string", "format": "date-time" },
+        "fileName": { "description": "The document's file name.", "type": "string" },
+        "contentHash": { "description": "The document's SHA-256, in hex, by which /portfolio/verify answers for it.", "type": "string" },
+        "kind": { "description": "Which document (T405).", "type": "string", "enum": ["Portfolio", "StarCertificate", "DataExportSummary"] }
+      }
+    }
+  }
+}

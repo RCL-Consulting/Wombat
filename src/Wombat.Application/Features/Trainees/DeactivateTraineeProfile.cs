@@ -45,19 +45,22 @@ public sealed class DeactivateTraineeProfileCommandHandler : IRequestHandler<Dea
     private readonly ICreditApplier _creditApplier;
     private readonly ITraineeCreditLock _traineeCreditLock;
     private readonly TimeProvider _timeProvider;
+    private readonly IPersonErasureLock _erasureLock;
 
     public DeactivateTraineeProfileCommandHandler(
         IApplicationDbContext dbContext,
         IUserAdministrationService userAdministrationService,
         ICreditApplier creditApplier,
         ITraineeCreditLock traineeCreditLock,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IPersonErasureLock? erasureLock = null)
     {
         _dbContext = dbContext;
         _userAdministrationService = userAdministrationService;
         _creditApplier = creditApplier;
         _traineeCreditLock = traineeCreditLock;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _erasureLock = erasureLock ?? PersonErasureLocks.None;
     }
 
     public async Task<ProgrammeEndResult> Handle(DeactivateTraineeProfileCommand request, CancellationToken cancellationToken)
@@ -69,6 +72,17 @@ public sealed class DeactivateTraineeProfileCommandHandler : IRequestHandler<Dea
         // the last day; one that comes after waits for this save and reads the end. A second end of the same profile waits
         // too, and then finds it no longer active. Before the scope check, which needs the profile read; a refused caller
         // holds it only until the throw disposes the hold (ProgrammeEndCredit).
+        // T276: the trainee's account row first, as an erasure takes it, then the profile (an erasure locks the account and
+        // then updates the profile). One order on both sides, so neither holds what the other waits for. An erasure that
+        // committed before this reads the profile finds it under the pseudonym and ended, and the end is refused in words.
+        var accountUserId = await _dbContext.Set<TraineeProfile>()
+            .Where(entity => entity.Id == request.Id)
+            .Select(entity => entity.UserId)
+            .SingleOrDefaultAsync(cancellationToken);
+        await using var accountHold = accountUserId is null
+            ? null
+            : await _erasureLock.HoldForAccountChangeAsync(accountUserId, cancellationToken);
+
         await using var hold = await _traineeCreditLock.HoldForEndAsync(request.Id, cancellationToken);
 
         var profile = await _dbContext.Set<TraineeProfile>()
@@ -103,6 +117,10 @@ public sealed class DeactivateTraineeProfileCommandHandler : IRequestHandler<Dea
         await ProgrammeEndCredit.SaveAsync(
             _dbContext, _creditApplier, _dbContext.Set<Activity>(), profile, takenBack, cancellationToken);
         await hold.CommitAsync(cancellationToken);
+        if (accountHold is not null)
+        {
+            await accountHold.CommitAsync(cancellationToken);
+        }
 
         // As a completion (T290): the role goes with the programme, after the save, which writes nothing the hold is for.
         await _userAdministrationService.RemoveRoleAsync(profile.UserId, WombatRoles.Trainee, cancellationToken);

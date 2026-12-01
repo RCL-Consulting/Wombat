@@ -62,15 +62,19 @@ public sealed class CreateMsfCampaignCommandHandler : IRequestHandler<CreateMsfC
     private readonly IApplicationDbContext _dbContext;
     private readonly IActivityReferenceDataService _referenceDataService;
     private readonly IUserAdministrationService _users;
+    private readonly IPersonErasureLock _erasureLock;
 
+    /// <param name="erasureLock">The subject's account row, held against an erasure until the save commits (T276).</param>
     public CreateMsfCampaignCommandHandler(
         IApplicationDbContext dbContext,
         IActivityReferenceDataService referenceDataService,
-        IUserAdministrationService users)
+        IUserAdministrationService users,
+        IPersonErasureLock? erasureLock = null)
     {
         _dbContext = dbContext;
         _referenceDataService = referenceDataService;
         _users = users;
+        _erasureLock = erasureLock ?? PersonErasureLocks.None;
     }
 
     public async Task<MsfCampaignSummaryDto> Handle(CreateMsfCampaignCommand request, CancellationToken cancellationToken)
@@ -79,6 +83,10 @@ public sealed class CreateMsfCampaignCommandHandler : IRequestHandler<CreateMsfC
         // whatever template id they sent. Only a current trainee (T238): an erased trainee's pseudonym and a trainee
         // whose programme has ended are refused here, before anything is written.
         var subjectUserId = request.SubjectUserId.Trim();
+
+        // T276: held before the check that the subject is a current trainee, until the save commits, against an erasure.
+        await using var erasureHold = await _erasureLock.HoldAgainstErasureAsync(subjectUserId, cancellationToken);
+
         await MsfCampaignRules.EnsureSubjectIsInScopeAsync(
             _dbContext, _users, request.Principal, subjectUserId, cancellationToken);
 
@@ -133,6 +141,7 @@ public sealed class CreateMsfCampaignCommandHandler : IRequestHandler<CreateMsfC
 
         _dbContext.Set<MsfCampaign>().Add(campaign);
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await erasureHold.CommitAsync(cancellationToken);
 
         return new MsfCampaignSummaryDto(
             campaign.Id,

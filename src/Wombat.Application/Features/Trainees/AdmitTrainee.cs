@@ -46,19 +46,23 @@ public sealed class AdmitTraineeCommandHandler : IRequestHandler<AdmitTraineeCom
     private readonly IUserAdministrationService _userAdministrationService;
     private readonly AccountNotices _notices;
     private readonly TimeProvider _clock;
+    private readonly IPersonErasureLock _erasureLock;
 
     /// <param name="notices">Sends the admission's mail after the save (T373, flow 11, Q7).</param>
     /// <param name="clock">What "today" is read from, for the admission day (T358, D1); the system clock unless a test pins it.</param>
+    /// <param name="erasureLock">The registrar's account row, held against an erasure inside the admission's transaction (T276).</param>
     public AdmitTraineeCommandHandler(
         IApplicationDbContext dbContext,
         IUserAdministrationService userAdministrationService,
         AccountNotices notices,
-        TimeProvider? clock = null)
+        TimeProvider? clock = null,
+        IPersonErasureLock? erasureLock = null)
     {
         _dbContext = dbContext;
         _userAdministrationService = userAdministrationService;
         _notices = notices;
         _clock = clock ?? TimeProvider.System;
+        _erasureLock = erasureLock ?? PersonErasureLocks.None;
     }
 
     /// <remarks>
@@ -168,6 +172,12 @@ public sealed class AdmitTraineeCommandHandler : IRequestHandler<AdmitTraineeCom
         // taken away left a registrar with a profile and no role, whom a retry refused as already admitted.
         await _userAdministrationService.InOneTransactionAsync(async ct =>
         {
+            // T276: the account row, held from the transaction's first statement to its commit, against an erasure. An
+            // erasure that committed after the checks above has taken PendingTrainee away, so the role swap below fails
+            // and this rolls back; one that starts after this waits, and then reads the profile and ends it. Joined to the
+            // transaction this runs in, whose owner commits it and, on a failure, clears what it left tracked.
+            await using var erasureHold = await _erasureLock.HoldForAccountChangeAsync(request.UserId, ct);
+
             _dbContext.Set<TraineeProfile>().Add(profile);
             await _dbContext.SaveChangesAsync(ct);
 

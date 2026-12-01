@@ -923,10 +923,11 @@ Expect: The row reads Completed (the badge green) with its answer, "Approved on 
   released to the data subject.”", and nothing names who decided (Q5, T319; R3-M04). It offers Download, named
   "Download the export of the Export request made ‹its time›" (N12); Withdraw is gone.
   - The browser saves `data-export-<date>-<time>.zip`, its name on the South African clock (Q3).
-  - It holds `data-export.json`: schema version 3, with her profile, every activity she is the subject or author of,
-    her committee reviews, the MSF campaigns about her, her progress by semester, her newest 500 audit entries and the
-    files Wombat recorded about her, each with its kind (T405: a STAR certificate's download is recorded too, so Step
-    4.37's of her revoked PAED-002 certificate is listed as a StarCertificate).
+  - It holds `data-export.json`: schema version 4, with her profile, every activity she is the subject or author of,
+    her committee reviews, the MSF campaigns about her, her progress by semester, every audit entry of hers, live and
+    archived, each saying whether it was archived (T277), and the files Wombat recorded about her, each with its kind
+    (T405: a STAR certificate's download is recorded too, so Step 4.37's of her revoked PAED-002 certificate is listed
+    as a StarCertificate). It validates against `src/Wombat.Infrastructure/DataRights/data-export.schema.json`.
   - It also holds `portfolio-summary.pdf` (R3-D01), whose first page reads "PORTFOLIO · DATA EXPORT", Anele Dlamini,
     "On <`D`>, Anele Dlamini is in training year 3 of the programme, which started on <`J−2y`>." and "Part of Anele
     Dlamini's data export: the Export request made `D` hh:mm SAST. It is the data-export summary of the whole record,

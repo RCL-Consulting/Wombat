@@ -643,11 +643,22 @@ Not everything survives the pivot to schema-driven. These stay hardcoded because
      writes go through Identity, whose user store reports a refusal as a failed result, not an exception: each result is
      checked (T156), a conflict is refused as `PersonChanged` too, and any other refusal fails the erasure naming the step
      and Identity's code, so no erased account keeps a role or an institutional sign-in.
-   - **Not ended by an erasure, yet:** an activity about the person still in its workflow runs on under the pseudonym and
-     can still be completed and credited; a user id held in an activity's `DataJson` (a nominee field) is not rewritten;
-     the person's address as a respondent on someone else's open campaign stays until that campaign closes; and a review,
-     campaign or profile created about the person while the erasure runs (it reads under READ COMMITTED and locks
-     nothing) lands under the original id.
+   - **Activities, nominees, addresses and the lock (T276).** An activity about the person still in its workflow is
+     withdrawn by the move its author could have made (`Workflow.AuthorsWithdrawal`, such as a Mini-CEX's `cancel`; never
+     an assessor's `decline`), with the erasure's words as its note and the approver as its actor. One whose workflow offers
+     its author no withdrawal from where it stands stays there, and `ActivityService` refuses every move and save on an
+     activity whose subject an erasure record names (`ActivityFilingRules.SubjectErased`), so none credits the pseudonym.
+     Such an activity is in no queue or inbox either: `ErasedSubjects`, the one predicate, is applied where the waiting
+     reads narrow (`WaitingStates.Narrow`: Waiting for you, Needs you, Waiting for assessors, the user page's requests,
+     the assessor nudge) and by the draft reminder, so a stuck one never waits on a reviewer for ever.
+     Every nominee field naming the person, in any activity's data and in its history rows' snapshots, names the pseudonym
+     (`ActorFieldRules.RenameNominee`, the one walker). Their address goes from every invitation to respond on someone
+     else's campaign (`MsfInvitation.Anonymize`) and from every account invitation sent to it (the pseudonym in its place;
+     an unused one revoked). The erasure holds the person's account row from its first statement (`FOR NO KEY UPDATE`);
+     scheduling a review, creating a campaign and admitting hold the same row (`IPersonErasureLock`) from before their
+     checks to their commit, so a record about the person created meanwhile lands either before the erasure, which ends
+     it, or after, when its check refuses the erased person. Mark complete and Deactivate take the account row too, before
+     the profile, in the erasure's order (account, then profile), so the two never deadlock.
    - **Approving an erasure is confirmed (T387, Q3, Q19, F5).** Until T387 it asked for no confirmation and listed
      nothing. The request page reads what it would end (`GetErasureForecastQuery`, gated as the command: the open reviews
      named at the caller's institution and counted elsewhere, the campaigns, the person's other open requests, the

@@ -41,7 +41,6 @@ public sealed record AuditInstitutionOptionDto(int Id, string Name);
 /// for the Administrator alone.
 /// </summary>
 /// <param name="ActorIpAddress">The address as stored, cut to /24 or /48 (K9).</param>
-/// <param name="SpecialityName">The row's speciality, by name; null for none.</param>
 /// <param name="SummaryJson">The payload as stored; null for anyone but the Administrator (R2-E01).</param>
 public sealed record AuditEntryDetailDto(
     Guid Id,
@@ -58,6 +57,4 @@ public sealed record AuditEntryDetailDto(
     string? InstitutionName,
     string? SubjectType,
     Guid? SubjectId,
-    int? SpecialityId,
-    string? SpecialityName,
     string? SummaryJson);

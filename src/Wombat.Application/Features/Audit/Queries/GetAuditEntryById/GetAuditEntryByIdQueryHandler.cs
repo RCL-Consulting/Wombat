@@ -38,7 +38,6 @@ public sealed class GetAuditEntryByIdQueryHandler : IRequestHandler<GetAuditEntr
                 e.InstitutionId,
                 e.SubjectType,
                 e.SubjectId,
-                e.SpecialityId,
                 e.SummaryJson,
             })
             .FirstOrDefaultAsync(cancellationToken);
@@ -78,10 +77,6 @@ public sealed class GetAuditEntryByIdQueryHandler : IRequestHandler<GetAuditEntr
             ? await _dbContext.Set<Institution>().AsNoTracking()
                 .Where(i => i.Id == institutionId).Select(i => i.Name).FirstOrDefaultAsync(cancellationToken)
             : null;
-        var specialityName = entry.SpecialityId is int specialityId
-            ? await _dbContext.Set<Speciality>().AsNoTracking()
-                .Where(s => s.Id == specialityId).Select(s => s.Name).FirstOrDefaultAsync(cancellationToken)
-            : null;
 
         return new AuditEntryDetailDto(
             entry.Id,
@@ -98,8 +93,6 @@ public sealed class GetAuditEntryByIdQueryHandler : IRequestHandler<GetAuditEntr
             institutionName,
             entry.SubjectType,
             entry.SubjectId,
-            entry.SpecialityId,
-            specialityName,
             // The payload is the Administrator's alone (R2-E01): it may carry what an institution's administrator is not
             // shown, a decision's rationale among it (R2-E04). Withheld by the query, not only left unrendered by the page.
             administrator ? entry.SummaryJson : null);
