@@ -108,3 +108,5 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   agents (code 1/14/14/3, cast 5/17/12/5, ds 1/6/9/3), merged `076821a4` (`round-2-review.md`): M1–M6, Q14–Q23,
   T1–T27 verdict (13 accepted, 14 changed). Round 1's M3 traced: Molefe completed at 08:07:29, after 5.9–5.12, so the
   render differs because the record changed; same-bytes holds. **Waiting:** Q14–Q23 and T1–T27.
+- **2026-12-01, Q14–Q23 and the T1–T27 verdict taken as recommended** ("yes"), recorded in `round-2-review.md`.
+  Round 3's ask: one Opus agent.

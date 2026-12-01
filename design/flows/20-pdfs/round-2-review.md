@@ -22,6 +22,8 @@ render differs from the recorded `38b005f2` because the record changed. Same-byt
 
 ## Questions for the operator (Q14–Q23), each with a recommendation
 
+**Answered 2026-12-01: Q14–Q23 and the T1–T27 verdict all taken as recommended ("yes").**
+
 | # | From | Question | Recommendation |
 |---|---|---|---|
 | Q14 | ds Q1 | Print floor | Footer 8 → 9 pt; its verify address and the key labels in `--text-color`. |
