@@ -381,6 +381,36 @@ public sealed class LogAnActivityTests : TestContext
         cut.FindAll(".form-section-owner").Should().BeEmpty("the whole form is the author's");
     }
 
+    /// <summary>
+    /// T348: the teaching log's move is Log, and nobody acts on it after, so its draft says so: the help line under the
+    /// buttons and the Draft saved result name the move, never "submit".
+    /// </summary>
+    [Fact]
+    public void TheTeachingLogsDraft_SaysUntilYouLogIt_NotSubmit()
+    {
+        _sender.Types = [Item(9, "teaching_log", "KGK Teaching Session Log", ActivityTypeShape.LoggedByYou, creditsNothing: true)];
+        _sender.Editors[9] = Editor(9, "teaching_log", "KGK Teaching Session Log", LogSchema, LogWorkflow, NoCredit);
+        var cut = NewActivityPage.Open(this, "teaching_log", "#topic-in");
+
+        cut.FindAll("p.field-help").Select(help => help.TextContent.Trim())
+            .Should().Contain("Save draft keeps it in My activities. Nothing happens to it until you log it.");
+
+        NewActivityPage.MoveButtons(cut).Single(button => button.TextContent.Trim() == "Save draft").Click();
+
+        cut.WaitForAssertion(() => Services.GetRequiredService<FakeNavigationManager>().Uri.Should().EndWith("/activities/41"));
+        Services.GetRequiredService<ActivityNotices>().Take(41).Should().Be(new ActivityNotice(
+            "success", "Draft saved. It has not been logged. Nothing happens to it until you log it."));
+    }
+
+    [Fact]
+    public void AMiniCexsDraftHelpLine_StillSaysUntilYouSubmitIt()
+    {
+        var cut = OpenMiniCex();
+
+        cut.FindAll("p.field-help").Select(help => help.TextContent.Trim())
+            .Should().Contain("Save draft keeps it in My activities. It is in nobody's inbox until you submit it.");
+    }
+
     // ---- outcomes -----------------------------------------------------------------------------------------------------
 
     [Fact]
@@ -446,7 +476,7 @@ public sealed class LogAnActivityTests : TestContext
         notice.HasAttribute("role").Should().BeFalse("a standing notice has no role (A14)");
         notice.TextContent.Trim().Should().Be(
             "Copied from your request to Fatima Khumalo, which was declined. The EPA, date and request are as you filed " +
-            "them. Name someone else, then submit. Nothing is saved until you do.");
+            "them. Name someone else, then submit it or save a draft. Nothing is saved until you do.");
 
         cut.Find("#observed_on-in").GetAttribute("value").Should().Be(Iso(twentyDaysBack));
         cut.Find("#presenting_problem-in").GetAttribute("value").Should().Be("Wheeze");

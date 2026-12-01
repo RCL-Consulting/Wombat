@@ -21,18 +21,18 @@ The activity page's About card (`Components/Shared/Activities/ActivityAbout.razo
 | Registrar | The person it is about: "Sipho Ndlovu". |
 | The nominee, by its field's label | "Assessor", "Supervisor or mentor", "Reviewer": "Fatima Khumalo". |
 | EPA | "PAED-002 — Managing common paediatric presentations"; an EPA not in force now adds " (no longer in use)" in muted words (T231, D48). |
-| Encounter | "2026-09-10", or "not recorded (created 2026-09-30)" where nobody stated one (`EncounterDate.Label`, T161). Its `dd` is `activity-encounter-date`. |
+| The date field's own label ("Date observed", "Date of the case or incident", "Review period to"; "Encounter" for a form with none; T347) | "2026-09-10", or "not recorded (created 2026-09-30)" where nobody stated one (`EncounterDate.Label`, T161). Its `dd` is `activity-encounter-date`. |
 | Filed | The filing's day: "2026-09-30", or "2026-09-30, 20 days after the encounter (late)" (D15). The filing is the author's first move out of the first state that leads on, or the create where the create files it. |
 | Form | "Version 3", only where a move's unavailable reason names the form's version (T107). |
 | Credit | "None until it is completed" (the terminal state's label, lower-cased); "None: a reflective exercise credits nothing"; "None" on a closed record; "1 item" on a done one. |
 
-**An author's own draft, never filed**, has only Registrar, Started ("2026-09-30"), Encounter and Credit: its form says the rest.
+**An author's own draft, never filed**, has only Registrar, Started ("2026-09-30"), the date and Credit: its form says the rest.
 
 ## The credit warnings (under Credit, on a done record)
 
 - A paused EPA (D48): "This activity's EPA is paused: its credit waits."
 - It credited nothing (T108, T281): "It counted towards no curriculum requirement. The EPA it was recorded against is most likely not part of this trainee's curriculum, or was not in use at the time, or the encounter is dated after the trainee's programme ended. The record is kept. If it should have counted, raise it with the programme administrator."
-- Across scales (T109): "It counted towards the required number of observations, but not towards the supervision level. The rating was recorded on a different entrustment scale from the one this trainee's curriculum requirement uses, so the two levels are not comparable. Please raise it with the programme administrator: the curriculum item's scale may need to be corrected."
+- Across scales (T109): "It counted towards the required number of observations, but not towards the supervision level. The rating was recorded on a different entrustment scale from the one this trainee's curriculum requirement uses, so the two levels are not comparable. Raise it with the programme administrator: the curriculum item's scale may need to be corrected."
 
 ## Rules (DESIGN.md § Page-level patterns, "Record page with a workflow")
 
@@ -47,5 +47,4 @@ Terms `muted-text`, 5.09:1 on the surface; the marker the same; a warning's word
 ## Known gaps
 
 - The across-scales warning still says "Please", which the voice drops (T109's words, carried over).
-- About's date row is always "Encounter", where the boards named it per type ("Case or incident", "Delivered", "Period") (T347).
-- Credit builds a noun from the type's name ("a portfolio and logbook review") (T347).
+- Credit builds a noun from the type's name ("a portfolio and logbook review"), where the boards named the instrument ("a portfolio review"): kept (T347): the type has no short name of its own, so the College's name, as the lists and emails print it, is the one true noun.

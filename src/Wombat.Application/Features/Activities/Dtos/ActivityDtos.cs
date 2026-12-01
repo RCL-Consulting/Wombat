@@ -492,7 +492,7 @@ public enum ActivityHolderKind
 
     /// <summary>
     /// No single person: a <c>role:</c> or <c>scope:</c> arm leads on, or the field names no one, or the pin has no
-    /// workflow that declares the state. The page reads "Waiting for &lt;state label&gt;."
+    /// workflow that declares the state. The page reads "Nobody is named for the next step." beside the state's badge (T349).
     /// </summary>
     Waiting = 2,
 
@@ -682,6 +682,19 @@ public sealed record ActivitySummaryDto(
     /// Filled by the two queries that fill <see cref="Holder" />; null from the inbox, and for a pin that no longer parses.
     /// </summary>
     public ActivityTypeShape? Shape { get; init; }
+
+    /// <summary>
+    /// The key of the author's move out of the initial state (<c>ActivityTypeShapes.AuthorMove</c>): a draft's row says
+    /// "Not logged yet. Nothing happens to it until you log it." by it (T348). Filled by the two queries that fill
+    /// <see cref="Holder" />; null elsewhere, where the words read "submit".
+    /// </summary>
+    public string? AuthorMoveKey { get; init; }
+
+    /// <summary>
+    /// Whether nobody acts on it after <see cref="AuthorMoveKey" /> (a log, T348): its draft is in no one's inbox to come.
+    /// Filled with <see cref="AuthorMoveKey" />.
+    /// </summary>
+    public bool AuthorMoveFinishes { get; init; }
 
     /// <summary>
     /// The count this activity made towards its EPA's item, in the window its encounter counts towards

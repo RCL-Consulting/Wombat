@@ -92,6 +92,28 @@ public static class ActivityTypeShapes
     }
 
     /// <summary>
+    /// The author's own move out of the initial state that leads on (an actor rule with a <c>subject</c> or <c>creator</c>
+    /// arm): the move a draft waits for, "submit", "log", "record" (T348). Null when the author has none, a type whose
+    /// create is the filing (T148).
+    /// </summary>
+    public static WorkflowTransition? AuthorMove(Workflow workflow)
+    {
+        ArgumentNullException.ThrowIfNull(workflow);
+        return workflow.TransitionsLeadingOn(workflow.InitialState).FirstOrDefault(transition => TheAuthorMayTake(transition.Actor));
+    }
+
+    /// <summary>
+    /// Whether nobody acts on it once the move is made: no move out of its target leads on (T348; the rule
+    /// <c>FilingWords.NobodyActsNext</c> reads of a landing state). The teaching log's <c>log</c>.
+    /// </summary>
+    public static bool NobodyActsAfter(Workflow workflow, WorkflowTransition move)
+    {
+        ArgumentNullException.ThrowIfNull(workflow);
+        ArgumentNullException.ThrowIfNull(move);
+        return !workflow.TransitionsLeadingOn(move.To).Any();
+    }
+
+    /// <summary>
     /// Whether the rule has a <c>subject</c> or <c>creator</c> arm: in an <c>Any</c>, any arm; in an <c>All</c>, any
     /// conjunct, the others being further conditions on the same person.
     /// </summary>

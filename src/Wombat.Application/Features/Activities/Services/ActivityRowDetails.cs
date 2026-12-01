@@ -98,7 +98,12 @@ public static class ActivityRowDetails
                     // "to"/"with" (T342, lane D). Null when the pin no longer resolves to a form and a workflow.
                     Shape = entry.Form is { Schema: { } schema, Workflow: { } workflow }
                         ? ActivityTypeShapes.Of(schema, workflow)
-                        : null
+                        : null,
+                    // The move a draft waits for, so its row says "until you log it" for a log (T348).
+                    AuthorMoveKey = entry.Form.Workflow is { } pinned ? ActivityTypeShapes.AuthorMove(pinned)?.Key : null,
+                    AuthorMoveFinishes = entry.Form.Workflow is { } finishing &&
+                                         ActivityTypeShapes.AuthorMove(finishing) is { } move &&
+                                         ActivityTypeShapes.NobodyActsAfter(finishing, move)
                 };
             });
 
@@ -122,8 +127,10 @@ public static class ActivityRowDetails
     /// subjects' activities in <paramref name="readable" /> share: the rows whose name needs their nominee (E7).
     /// </summary>
     /// <param name="readable">
-    /// The activities the caller may read (<c>Set&lt;Activity&gt;().WhereReadableBy(principal)</c>, applied by the
-    /// handler), so an activity the caller cannot open never changes a name they can see.
+    /// The activities to count siblings among, narrowed here to the rows' subjects: a list passes the caller's readable
+    /// set (<c>Set&lt;Activity&gt;().WhereReadableBy(principal)</c>), so an activity the caller cannot open never changes
+    /// a name they can see; the activity's page, already admitted to its one activity, passes them all, so its name is
+    /// the subject's and reads the same for every viewer (T345).
     /// </param>
     public static async Task<IReadOnlySet<(string SubjectUserId, int ActivityTypeId, int? EpaId, DateOnly? ObservedOn)>> SharedKeysAsync(
         IQueryable<Activity> readable,
@@ -223,6 +230,12 @@ public sealed record ActivityRowDetail(
 {
     /// <summary>The type's shape, from its pinned form (<see cref="ActivityTypeShapes.Of(FormSchema, Workflow)" />); null when the pin does not parse.</summary>
     public ActivityTypeShape? Shape { get; init; }
+
+    /// <summary>The key of the author's move out of the initial state (<see cref="ActivityTypeShapes.AuthorMove" />); null for none or an unparseable pin (T348).</summary>
+    public string? AuthorMoveKey { get; init; }
+
+    /// <summary>Whether nobody acts on it after that move (<see cref="ActivityTypeShapes.NobodyActsAfter" />): a log (T348).</summary>
+    public bool AuthorMoveFinishes { get; init; }
 }
 
 /// <summary>A pin's published workflow and form, either null when missing or no longer parseable.</summary>

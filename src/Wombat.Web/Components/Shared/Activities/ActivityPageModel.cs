@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Wombat.Application.Features.Activities.Dtos;
+using Wombat.Application.Features.Activities.Queries.ListActivityTypes;
 using Wombat.Application.Features.Activities.Services;
 using Wombat.Application.Features.Curricula.Quota;
 using Wombat.Application.Features.Epas;
@@ -20,9 +21,6 @@ namespace Wombat.Web.Components.Shared.Activities;
 /// </summary>
 public sealed class ActivityPageModel
 {
-    /// <summary>"It is in nobody's inbox until you submit it." (C2: a draft is not private, so the page never says so.)</summary>
-    public const string NobodysInbox = FilingWords.NobodysInboxSentence;
-
     private ActivityPageModel(ActivityDetailDto detail, string? viewerId)
     {
         Detail = detail;
@@ -114,6 +112,62 @@ public sealed class ActivityPageModel
     public ActivityTransitionDto? LastMove
         => Ordered(Activity.Transitions).LastOrDefault(row =>
             !string.Equals(row.TransitionKey, Wombat.Domain.Activities.Workflow.Workflow.CreateTransitionKey, StringComparison.Ordinal));
+
+    /// <summary>
+    /// What its draft says about the move that files it (T348): "until you submit it", "until you log it". The author's
+    /// move by the pinned workflow (<see cref="ActivityTypeShapes.AuthorMove" />), else Submit. C2: a draft is not
+    /// private, so the page never says so.
+    /// </summary>
+    public DraftWords Draft
+        => Workflow is { } workflow && ActivityTypeShapes.AuthorMove(workflow) is { } move
+            ? new DraftWords(move.Key, ActivityTypeShapes.NobodyActsAfter(workflow, move))
+            : DraftWords.Submit;
+
+    /// <summary>
+    /// Why its locked sections were never filled in, on a record closed at a dead end (T347, the boards' "Not filled in:
+    /// the request was declined.", "… cancelled before it was submitted."): "it was declined"; "it was cancelled before it
+    /// was submitted" when it was never filed. Null for any other holder, finished work included.
+    /// </summary>
+    /// <remarks>
+    /// "it was …" is said only of a one-word state label that reads as a past participle ("Declined", "Cancelled",
+    /// "Withdrawn"); any other label a builder gives ("No show") is quoted as the state it closed in: "it closed as No
+    /// show".
+    /// </remarks>
+    public string? LockedClosedReason
+    {
+        get
+        {
+            if (HolderKind != ActivityHolderKind.Closed)
+            {
+                return null;
+            }
+
+            var label = Activity.CurrentStateLabel.Trim();
+            if (!ReadsAsParticiple(label))
+            {
+                return $"it closed as {label}";
+            }
+
+            var state = LowerFirstWords(label);
+            return Filing is null ? $"it was {state} before it was {Draft.Participle}" : $"it was {state}";
+        }
+    }
+
+    // One word, all letters, ending as a past participle does: "Declined", "Cancelled", "Withdrawn".
+    private static bool ReadsAsParticiple(string label)
+        => label.Length > 2 && label.All(char.IsLetter) &&
+           (label.EndsWith("ed", StringComparison.OrdinalIgnoreCase) || label.EndsWith("en", StringComparison.OrdinalIgnoreCase) ||
+            label.EndsWith("wn", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// The About card's date row's label: the form's own label for its encounter date ("Date observed", "Date delivered",
+    /// "Review period to"; T347, the boards' per-type labels), as the move's email names it; "Encounter" for a form with
+    /// none, whose date is the day it was created.
+    /// </summary>
+    public string EncounterLabel
+        => Schema?.ObservationDateField is { } dateKey && Schema.FieldLabel(dateKey) is { Length: > 0 } label
+            ? label
+            : "Encounter";
 
     /// <summary>The nominee field's label ("Assessor", "Supervisor or mentor", "Reviewer"), or null for no nominee.</summary>
     public string? NomineeLabel
@@ -216,6 +270,12 @@ public sealed class ActivityPageModel
                "Keep the request",
                "Cancel request");
 
+    /// <summary>
+    /// The headline when a role, not a person, takes the next move; the badge beside it says the state (T349: never
+    /// "Waiting for Awaiting review.").
+    /// </summary>
+    public const string NobodyNamedHeadline = "Nobody is named for the next step.";
+
     /// <summary>The status card (Q3, R3-Spec § 1 "Status card").</summary>
     /// <param name="ratedLabel">The rating as its rung reads, "4", for "Rated 4."; null for none.</param>
     /// <param name="countLine">
@@ -244,12 +304,12 @@ public sealed class ActivityPageModel
                             ActivityStatusTone.Yours, badgeClass, badge,
                             $"With you. {returned.ByName} returned it on {ActivityMoments.When(returned.ReturnedOn)}.",
                             Quote: string.IsNullOrWhiteSpace(returned.Note) ? null : returned.Note, QuoteBy: returned.ByName,
-                            Body: $"Change your {AuthorPart} and submit it again.");
+                            Body: $"Change your {AuthorPart} and {Draft.Imperative} again.");
                     }
 
                     return new ActivityStatusView(
-                        ActivityStatusTone.Yours, badgeClass, badge, "With you. Not submitted yet.",
-                        Body: $"Finish the {AuthorPart} and submit it. {NobodysInbox}");
+                        ActivityStatusTone.Yours, badgeClass, badge, $"With you. {Draft.NotYet}",
+                        Body: $"Finish the {AuthorPart} and {Draft.Imperative}. {Draft.UntilYou}");
                 }
 
                 var author = holder?.Name ?? SubjectName;
@@ -257,9 +317,9 @@ public sealed class ActivityPageModel
                     ActivityStatusTone.Others, badgeClass, badge,
                     Detail.Returned is { } back
                         ? $"With {author}. {back.ByName} returned it on {ActivityMoments.When(back.ReturnedOn)}."
-                        : $"With {author}. Not submitted yet.",
+                        : $"With {author}. {Draft.NotYet}",
                     Quote: Detail.Returned?.Note, QuoteBy: Detail.Returned?.ByName,
-                    Body: $"It is in nobody's inbox until {author} submits it.");
+                    Body: Draft.Until(author));
 
             case ActivityHolderKind.Person when holder is { IsViewer: true }:
                 return new ActivityStatusView(
@@ -275,7 +335,7 @@ public sealed class ActivityPageModel
             {
                 var name = holder is { Kind: ActivityHolderKind.Person, Name: { } person } ? person : null;
                 var headline = name is null
-                    ? $"Waiting for {Activity.CurrentStateLabel}."
+                    ? NobodyNamedHeadline
                     : holder?.Since is { } since
                         ? $"With {name} since {ActivityMoments.When(since)}."
                         : $"With {name}.";
@@ -413,7 +473,7 @@ public sealed class ActivityPageModel
         // The stored encounter date, marked when nobody stated one (T161, D28): the date every list, the trajectory and
         // the PDF place this activity on, so the page says what they say, on a draft too.
         var encounter = new ActivityAboutRow(
-            "Encounter", EncounterDate.Label(Activity.ObservedOn, Activity.ObservedOnDeclared), Id: "activity-encounter-date");
+            EncounterLabel, EncounterDate.Label(Activity.ObservedOn, Activity.ObservedOnDeclared), Id: "activity-encounter-date");
 
         // An author's own draft, never filed: its form below says the rest, so About is who and when (R3 dlAbout).
         if (InInitialState && Filing is null && HolderKind == ActivityHolderKind.Author)
@@ -517,7 +577,7 @@ public sealed class ActivityPageModel
     public const string AcrossScalesWarning =
         "It counted towards the required number of observations, but not towards the supervision level. The rating was " +
         "recorded on a different entrustment scale from the one this trainee's curriculum requirement uses, so the two " +
-        "levels are not comparable. Please raise it with the programme administrator: the curriculum item's scale may need " +
+        "levels are not comparable. Raise it with the programme administrator: the curriculum item's scale may need " +
         "to be corrected.";
 
     /// <summary>
@@ -838,7 +898,7 @@ public sealed class ActivityPageModel
 /// <summary>The status card's stripe: whose move it is (R3-Spec § 4, ActivityStatus).</summary>
 public enum ActivityStatusTone
 {
-    /// <summary>The viewer's move (<c>.activity-status--yours</c>, the emphasis stripe).</summary>
+    /// <summary>The viewer's move (<c>.detail-card--emphasis</c>, the emphasis stripe).</summary>
     Yours,
 
     /// <summary>Someone else's move, or closed by a cancel.</summary>

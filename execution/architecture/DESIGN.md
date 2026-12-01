@@ -1584,7 +1584,8 @@ reordered). Log an activity is `NewActivity.razor`. Drawn in `design/flows/03-tr
       in.": nobody else is to fill it in, and its author no longer can.
     On a closed record (`LockedSectionsClosed`) the line says who was to: "Fatima Khumalo was to fill this in.", "The
     assessor was to fill this in.", "A coordinator was to fill this in.". Its body is the pending rung row of a scale field
-    it holds, then "Not filled in yet." ("Not filled in." when closed, or the author's). It is not `.detail-card--empty`,
+    it holds, then "Not filled in yet." ("Not filled in." when finished, or the author's; on a record closed at a dead end
+    it says why, "Not filled in: it was declined.", "Not filled in: it was cancelled before it was submitted.", T347). It is not `.detail-card--empty`,
     which is centred and muted and has no head.
   - An open section says "You fill this in" in its head when the form has another kind beside it.
 - **The input's id is the key with `-in`** (`ActivityFieldIds.Input`, built through `FieldHelp.IdPart`): a summary's link
@@ -3755,11 +3756,13 @@ activities (`/activities/mine`) is headed "My activities", "Everything you have 
   `.needs-you-row`s carrying `.detail-card--emphasis`'s stripe, each the activity's link, its state's badge and why it is
   there (`.needs-you-why`): "Returned to you by Sarah Botha on 2026-09-29. Change it and submit again." or "Not submitted
   yet. It is in nobody's inbox until you submit it." (a draft is not private, C2: never "nobody can see it"). The words
-  are `ActivityListWords`'.
+  are `ActivityListWords`'. **A draft names its author's own move** (`DraftWords`, T348), here, on Log an activity and
+  on the activity's page alike: a type whose move finishes it (the teaching log's Log) reads "Not logged yet. Nothing
+  happens to it until you log it.", never "submit".
 - **All activities (<total>)**: a stacked `DataTable` (below) with the columns Activity, Who has it now, State and
   Credit, a page of 20 at a time under `PagerControls` (`ActivityListPageDto`); a page turn puts the focus on the list's
-  heading. Who has it now reads "You", the holder's name, "Waiting for <state label>." (a move a role holds, nobody
-  named), "Done" or "Closed". Credit is `CreditOutcome.Label` ("1 item", "None", "—"). An EPA not in force now is marked
+  heading. Who has it now reads "You", the holder's name, "Nobody named" (a move a role holds; the State column says the
+  state, T349), "Done" or "Closed". Credit is `CreditOutcome.Label` ("1 item", "None", "—"). An EPA not in force now is marked
   under the link, "PAED-006 (no longer in use)" (T231).
   - **The Credit cell links to what the credit made** (2026-10-04, T355, flow 05; C7, Q7): where a completion credited
     an item and names its EPA, "1 item" is a link to that EPA's page under My progress (`ProgressLinks.Epa`,
@@ -3771,7 +3774,10 @@ activities (`/activities/mine`) is headed "My activities", "Everything you have 
   work discussed or reviewed with them (the type's shape, `ActivityTypeShape.DiscussedOrReviewed`: the reflection, the
   portfolio review). In an assessor's lists (the Activity inbox, the Assessor's Home, the way on; `FromSubject`, T350)
   the second line is "from Anele Dlamini", the registrar the work comes from. No second line when there is no nominee,
-  or when the name already ends with them (E7). A visually
+  or when the name already ends with them (E7). On the activity's page the name is counted over all the registrar's
+  activities, so every reader sees one h1 (T345): its suffix tells a reader of this activity that the registrar holds
+  another of the same type, EPA and date, possibly an unfiled draft (C2), and nothing else of it (not its id, state,
+  words or nominee). A visually
   hidden ", " stands between the two lines, so the link reads as two phrases; a name two links on the page would still
   share adds an `aria-label` that starts with the link's words and adds its state, then "(1 of 2)"
   (`ActivityRowNames.Links`, T280).
@@ -4268,10 +4274,12 @@ user page's "User unavailable" with Go to Users, under Users (Home › Users ›
   by holder (`ActivityHolderDto`):
   - the author's draft: "With you. Not submitted yet." · "Finish the request and submit it. It is in nobody's inbox until
     you submit it."; returned: "With you. Sarah Botha returned it on 2026-09-29 15:30 SAST." + the note + "Change your
-    reflection and submit it again." (the form's first section names the author's part);
+    reflection and submit it again." (the form's first section names the author's part); a log's draft names its move
+    (`DraftWords`, T348): "With you. Not logged yet." · "Finish the teaching session and log it. Nothing happens to it
+    until you log it.";
   - a person holds it: "With Fatima Khumalo since 2026-09-29 09:12 SAST." · "Nothing for you to do. You can cancel the
     request until Fatima Khumalo acts on it." and the quiet "Cancel request…"; to that person: "Your move. Sipho Ndlovu
-    asked you on …"; a role holds it: "Waiting for <state label>.";
+    asked you on …"; a role holds it: "Nobody is named for the next step." beside the state's badge (T349);
   - closed: "Closed. Fatima Khumalo declined it on …" + their reason and, to its registrar only, "File it again, to
     someone else" (`/activities/new?from={id}`, E5); done: "Done. David Naidoo completed it on …" · "Rated 4. Credited 1
     item to PAED-001." and, to its registrar, "Open My progress".
@@ -4282,11 +4290,12 @@ user page's "User unavailable" with Go to Users, under Users (Home › Users ›
   `requested`, or born logged; T148, G3): a born-logged journal club is not "a draft", a cancelled born-requested request
   was submitted, and its lateness is its create row's.
 - **About** (`.details-list`): Registrar, the nominee by its field's label (Assessor, Supervisor or mentor, Reviewer), EPA
-  with its title, Encounter (`EncounterDate.Label`), Filed ("2026-09-29, 20 days after the encounter (late)"), Credit
+  with its title, the date by its date field's own label ("Date observed", "Review period to"; "Encounter" for a form
+  with none; T347) (`EncounterDate.Label`), Filed ("2026-09-29, 20 days after the encounter (late)"), Credit
   ("None until it is completed", "None: a reflective exercise credits nothing", "1 item"). The form's version shows as
   "Form: Version n" only where a move's reason names it (T107), and the credit warnings (T108 credited nothing, T109
   across scales, a paused EPA's "its credit waits") are `.field-warning`s under Credit with no role: they are standing
-  content (C13). An author's own draft, never filed, has only Registrar, Started, Encounter and Credit.
+  content (C13). An author's own draft, never filed, has only Registrar, Started, the date and Credit.
 - **The action bar** (`.form-actions--moves`, under the sections; `ActivityWorkflowActions`) is the form's (§ Form
   system, "The action bar": the label rule, the running move and the phone layout are one rule on both pages): the move
   that leads on, filled, first; Save draft, outlined, on the author's draft (E3); Discard changes; any other move outlined (a move that needs a note is a toggle with

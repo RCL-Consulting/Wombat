@@ -55,6 +55,15 @@ public sealed class NeedsYouCardTests : TestContext
         cut.Markup.Should().NotContain("/activities/inbox", "the registrar's inbox holds nothing of hers");
     }
 
+    /// <summary>T348: Home's Needs you reads the same words as My activities for a teaching log's draft.</summary>
+    [Fact]
+    public void ATeachingLogsDraft_SaysUntilYouLogIt()
+    {
+        var cut = RenderHome([ActivityRows.Row(1) with { AuthorMoveKey = "log", AuthorMoveFinishes = true }]);
+
+        Card(cut).QuerySelector(".needs-you-why")!.TextContent.Should().Be("Not logged yet. Nothing happens to it until you log it.");
+    }
+
     [Fact]
     public void TheCard_ListsTheFirstFew_AndCountsThemAll()
     {

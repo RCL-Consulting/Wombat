@@ -23,7 +23,7 @@ ActivityForm draws it; a page does not. It does so only on the schema's `rated_l
 
 A `div.form-group.full-width` holding:
 
-- **The group:** `fieldset.form-group.rung-picker` (`min-width: 0`, so six cells share whatever width the section has, at 390 too), `aria-describedby` the help first. Its `legend` is the field's label with the `.required-mark` " *" and a visually hidden " required" (a group cannot carry `aria-required`). The help under it is `small.page-subtitle` with id `<key>-help`.
+- **The group:** `fieldset.form-group.rung-picker` (`min-width: 0`, so six cells share whatever width the section has, at 390 too), `aria-describedby` the help first. Its `legend` is the field's label with the `.required-mark` " *" and a visually hidden " required" (a group cannot carry `aria-required`). The help under it is `p.field-help` with id `<key>-help`, as every other field's (T354).
 - **The row:** RungRow's `ol.rung-row`, each `li` keyed by its rung's Order, holding `label.rung.rung-choice` round one native `input type="radio"` (`name` the key, `value` the Order) above the rung's label: a 3.5rem cell, at every width. The chosen cell adds `.is-chosen` (filled `secondary-color`, words `on-fill`) and `span.rung-check` "chosen", `aria-hidden` (the browser says "checked"). The radio stays native, coloured by `accent-color`: `secondary-color`, and `on-fill` on the chosen rung. A cell hovers to `hover-bg`; the focus ring is on the cell (`:focus-within`).
 - **Ids:** the first radio carries the field's input id (`<key>-in`), so a refusal summary's link lands on the field; the rest `<key>-in-<Order>`. Each radio is described by its rung's descriptor, a visually hidden `span#rung-desc-<Order>` inside the fieldset and outside both folds (a rung with no descriptor names none), and while the field is refused by its message (`<key>-msg`) too.
 - **Refused:** the group, always `role="radiogroup"`, takes `aria-invalid="true"` (ARIA permits it on the group, not on a radio), and `p.validation-message#<key>-msg` sits under the row. Only those two are the refusal's.
@@ -46,4 +46,3 @@ A rung's label `text-color` on the surface 12.63:1, its edge `input-border` 3.80
 
 - The descriptors are `visually-hidden` spans, so a screen reader reading down the page hears each after the row and again in "What each rung means"; `hidden` would keep them for `aria-describedby` alone (T352).
 - Three quick arrow presses replay three renders in order, so the "chosen" mark and the descriptor trail the focus for a moment (T352, mention only).
-- The help under the legend is `small.page-subtitle`, where every other field on the activity form has `p.field-help` (flow 03). Both are muted 0.9rem, so they look alike; the element differs.

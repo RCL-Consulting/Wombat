@@ -78,5 +78,5 @@ A quiet button `link-color` 6.70:1 on the surface (`danger-color` 5.95:1, 5.65:1
 ## Known gaps
 
 - `WorkflowTransition.LabelFor` lowers a one-letter or mixed-case word (`return_to_A` is "Return to a", `resubmit_PDFs` "Resubmit pdfs"), and a double separator leaves a double space; only a builder's own keys reach it (T352).
-- The greyed move's reason reads "which you cannot fill in here", where the boards said "which only the assessor fills in" (T347).
+- The greyed move's reason reads "which you cannot fill in here", where the boards said "which only the assessor fills in": kept (T347). The reader's own reach is what the server can say for every type; who else can fill it in may be a role, a field or nobody.
 - A draft save can race a move from another tab: an activity has no concurrency token (T344).

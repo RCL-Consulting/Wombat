@@ -105,6 +105,9 @@ public sealed class ActivityViewCreditSignalTests : TestContext
 
         CreditWarning(cut).HasAttribute("role").Should().BeFalse("standing page content (T193)");
         cut.Markup.Should().Contain("different entrustment scale");
+        cut.Markup.Should().Contain("Raise it with the programme administrator: the curriculum item's scale may need",
+            "the voice drops \"Please\" (T349)");
+        cut.Markup.Should().NotContain("Please");
         cut.Markup.Should().NotContain("counted towards no curriculum requirement",
             "volume did count — this is a different failure from T108's");
     }

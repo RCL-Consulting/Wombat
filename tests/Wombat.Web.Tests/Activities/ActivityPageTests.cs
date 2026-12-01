@@ -100,11 +100,13 @@ public sealed class ActivityPageTests : TestContext
     }
 
     [Fact]
-    public void AMoveHeldByNoOnePerson_IsWaitingForItsState()
+    public void AMoveHeldByNoOnePerson_SaysNobodyIsNamed_BesideItsState()
     {
         var cut = Render(new PageSender(Requested(holder: new ActivityHolderDto(ActivityHolderKind.Waiting, null, null, false, Submitted))));
 
-        Text(cut.Find(".activity-status"), ".activity-status-headline").Should().Be("Waiting for Requested.");
+        Text(cut.Find(".activity-status"), ".activity-status-headline").Should().Be("Nobody is named for the next step.",
+            "never \"Waiting for Requested.\" (T349)");
+        cut.Find(".activity-status .badge").TextContent.Trim().Should().Be("Requested", "the badge says the state");
     }
 
     [Fact]
@@ -286,6 +288,52 @@ public sealed class ActivityPageTests : TestContext
         Text(card, ".activity-status-body").Should().Be("Change your request and submit it again.");
     }
 
+    // ---- T347: a closed record's locked sections say why they are empty ----
+
+    [Fact]
+    public void ADeclinedRequestsLockedSections_SayTheyWereNeverFilledIn_BecauseItWasDeclined()
+    {
+        var cut = Render(new PageSender(Declined()));
+
+        cut.FindAll(".form-section--locked .form-section-empty").Select(body => body.TextContent.Trim())
+            .Should().NotBeEmpty().And.OnlyContain(body => body == "Not filled in: it was declined.");
+    }
+
+    [Fact]
+    public void ADraftCancelledBeforeFiling_SaysItWasCancelledBeforeItWasSubmitted()
+    {
+        var draft = Draft();
+        var cancelled = draft with
+        {
+            Activity = draft.Activity with
+            {
+                CurrentState = "cancelled",
+                CurrentStateLabel = "Cancelled",
+                Transitions = [CreateRow(), Row(2, "draft", "cancelled", "cancel", "Draft", "Cancelled", Subject, "Sipho Ndlovu", Moved)]
+            },
+            Holder = new ActivityHolderDto(ActivityHolderKind.Closed, null, null, false, Moved),
+            AvailableActions = []
+        };
+        var cut = Render(new PageSender(cancelled));
+
+        cut.FindAll(".form-section--locked .form-section-empty").Select(body => body.TextContent.Trim())
+            .Should().NotBeEmpty().And.OnlyContain(body => body == "Not filled in: it was cancelled before it was submitted.");
+    }
+
+    [Fact]
+    public void AClosedStateWhoseLabelIsNoParticiple_IsQuoted_NotLowercasedIntoASentence()
+    {
+        var declined = Declined();
+        var noShow = declined with { Activity = declined.Activity with { CurrentStateLabel = "No show" } };
+
+        ActivityPageModel.From(noShow, Subject).LockedClosedReason.Should().Be("it closed as No show");
+        ActivityPageModel.From(declined, Subject).LockedClosedReason.Should().Be("it was declined");
+    }
+
+    [Fact]
+    public void ACompletedRecordsEmptyLockedSection_GivesNoReason()
+        => ActivityPageModel.From(Completed(), Subject).LockedClosedReason.Should().BeNull("finished work was not closed");
+
     // ---- About ----
 
     [Fact]
@@ -299,6 +347,8 @@ public sealed class ActivityPageTests : TestContext
         about["EPA"].Should().Be("PAED-002 — Managing common paediatric presentations");
         about["Filed"].Should().Be("2026-09-29, 20 days after the encounter (late)");
         about["Credit"].Should().Be("None until it is completed");
+        about.Should().ContainKey("Date observed", "the date row takes the form's own label for it (T347)")
+            .And.NotContainKey("Encounter");
         Text(cut.Find(".activity-status"), ".activity-status-meta").Should().Be("Filed 20 days after the encounter: recorded as late.");
     }
 
@@ -384,6 +434,45 @@ public sealed class ActivityPageTests : TestContext
         sender.Transitions.Should().BeEmpty("a save is not a move (E3)");
         cut.WaitForAssertion(() => cut.Find("#activity-result").TextContent.Should()
             .Contain("Draft saved. It has not been submitted.").And.Contain("It is in nobody's inbox until you submit it."));
+    }
+
+    /// <summary>
+    /// T348: a teaching log's move is Log and nobody acts on it after, so its draft's card and its Draft saved result name
+    /// the move: "Not logged yet", "until you log it", never "submit".
+    /// </summary>
+    [Fact]
+    public void ATeachingLogsDraft_SaysLog_OnItsCardAndInItsSaveResult()
+    {
+        var sender = new PageSender(TeachingLogDraft(), TeachingLogDraft());
+        var cut = Render(sender);
+
+        var card = cut.Find(".activity-status");
+        Text(card, ".activity-status-headline").Should().Be("With you. Not logged yet.");
+        Text(card, ".activity-status-body").Should().Be(
+            "Finish the teaching session and log it. Nothing happens to it until you log it.");
+
+        cut.Find("#topic-in").Input("Bronchiolitis for the interns");
+        Button(cut, "Save draft").Click();
+
+        cut.WaitForAssertion(() => cut.Find("#activity-result").TextContent.Should()
+            .Contain("Draft saved. It has not been logged.").And.Contain("Nothing happens to it until you log it.")
+            .And.NotContain("submit"));
+    }
+
+    [Fact]
+    public void ATeachingLogsDraft_HeldBySomeoneElse_SaysUntilTheyLogIt()
+    {
+        SignIn(Assessor);
+        var draft = TeachingLogDraft();
+        var cut = Render(new PageSender(draft with
+        {
+            Holder = new ActivityHolderDto(ActivityHolderKind.Author, Subject, "Sipho Ndlovu", false, Created),
+            AvailableActions = []
+        }));
+
+        var card = cut.Find(".activity-status");
+        Text(card, ".activity-status-headline").Should().Be("With Sipho Ndlovu. Not logged yet.");
+        Text(card, ".activity-status-body").Should().Be("Nothing happens to it until Sipho Ndlovu logs it.");
     }
 
     [Fact]
@@ -979,6 +1068,63 @@ public sealed class ActivityPageTests : TestContext
             [CreateRow()], [SubmitAction(), CancelAction()],
             editable: ["epa_id", "assessor_user_id", "observed_on", "setting", "presenting_problem", "complexity"],
             dataJson: dataJson);
+
+    /// <summary>The teaching log (T348): its author's move is Log, into a terminal state; nobody else acts on it.</summary>
+    private const string TeachingLogSchema = """
+        {
+          "version": 1,
+          "sections": [
+            {
+              "key": "session",
+              "title": "Teaching session",
+              "fields": [
+                { "key": "topic", "type": "text", "label": "Topic", "required": true },
+                { "key": "supervisor", "type": "user", "label": "Supervising consultant (optional)" }
+              ]
+            }
+          ]
+        }
+        """;
+
+    private const string TeachingLogWorkflow = """
+        {
+          "version": 1,
+          "initial_state": "draft",
+          "states": [
+            { "key": "draft", "label": "Draft" },
+            { "key": "logged", "label": "Logged", "terminal": true }
+          ],
+          "transitions": [
+            { "key": "log", "from": "draft", "to": "logged", "actor": "subject|creator", "validation": "owned" }
+          ]
+        }
+        """;
+
+    private static ActivityDetailDto TeachingLogDraft()
+    {
+        var draft = Detail("draft", "Draft", new ActivityHolderDto(ActivityHolderKind.Author, Subject, "Sipho Ndlovu", true, Created),
+            [CreateRow()],
+            [new ActivityActionDto("log", false) { TargetStateLabel = "Logged", ResultSentence = "Logged.", TargetIsFinal = true, TargetIsTerminal = true }],
+            editable: ["topic", "supervisor"],
+            dataJson: "{}");
+        return draft with
+        {
+            Activity = draft.Activity with
+            {
+                ActivityTypeKey = "kgk_teaching_log",
+                ActivityTypeName = "KGK Teaching Session Log",
+                SchemaJson = TeachingLogSchema,
+                WorkflowJson = TeachingLogWorkflow,
+                CreditRulesJson = """{ "counts_for": [] }""",
+                EpaId = null
+            },
+            NomineeName = null,
+            DisplayName = "KGK Teaching Session Log · 2026-09-09",
+            EpaCode = null,
+            EpaTitle = null,
+            EpaInForce = null
+        };
+    }
 
     /// <summary>A draft whose encounter was <paramref name="daysAgo" /> days before today in South Africa.</summary>
     private static ActivityDetailDto DraftEncountered(int daysAgo)

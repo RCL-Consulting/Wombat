@@ -110,7 +110,7 @@
       </div>
       @if (!_createIsTheFiling)
       {
-        <p class="field-help">Save draft keeps it in My activities. @FilingWords.NobodysInboxSentence</p>
+        <p class="field-help">Save draft keeps it in My activities. @((_words?.Draft ?? DraftWords.Submit).UntilYou)</p>
       }
       <p class="visually-hidden" role="status">@(_busy ? (_submitPressed ? "Submitting." : "Saving.") : null)</p>
     </div>
@@ -340,7 +340,7 @@
   private static string FileAgainNotice(FileAgainSourceDto source)
     => $"Copied from your request to {source.DeclinedByName}, which was declined. " +
        (source.EpaDropped ? "The date and request are as you filed them. " : "The EPA, date and request are as you filed them. ") +
-       "Name someone else, then submit. Nothing is saved until you do.";
+       "Name someone else, then submit it or save a draft. Nothing is saved until you do.";
 
   private Task OnDataChanged(string dataJson)
   {
@@ -544,7 +544,8 @@
 
     if (!submit)
     {
-      return new ActivityNotice("success", $"Draft saved. It has not been submitted. {FilingWords.NobodysInboxSentence}");
+      var draft = words?.Draft ?? DraftWords.Submit;
+      return new ActivityNotice("success", $"Draft saved. {draft.HasNotBeen} {draft.UntilYou}");
     }
 
     ActivityDto moved;

@@ -8,6 +8,7 @@
 @using Wombat.Domain.Identity
 @inject IServiceScopeFactory ScopeFactory
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ILogger<ActivityForm> Logger
 
 @* The activity form (T342, flow 03; DESIGN.md § Form system). The schema's sections in its own order (E6: the College's
    seeds are never reordered), each a card one deep, named by its heading. A section the reader may write is a form; one
@@ -51,7 +52,7 @@ else if (_schema is not null)
                 <RungRow Label="@field.Label" Rungs="rungs" Pending="true" />
               }
             }
-            <p class="form-section-empty">@(LockedSectionsClosed || OwnerOf(section.Section).Kind == SectionOwnerKind.Author ? "Not filled in." : "Not filled in yet.")</p>
+            <p class="form-section-empty">@LockedBody(section.Section)</p>
             @foreach (var field in section.Fields.Where(field => IsRefused(field.Key)))
             {
               <p id="@ActivityFieldIds.Input(field.Key)" class="validation-message" tabindex="-1">@RefusalLineFor(field)</p>
@@ -194,19 +195,20 @@ else if (_schema is not null)
                   else if (field.Type == FieldType.File)
                   {
                     <div class="detail-card detail-card--empty-compact">
-                      File uploads are represented in the schema, but storage wiring lands in a later pass.
+                      A file cannot be attached here yet. Ask the programme administrator how to send this one.
                     </div>
                   }
                   else
                   {
-                    <div class="detail-card detail-card--empty-compact">
-                      Unsupported field type: @field.Type
+                    @* The type stays in the markup for whoever fixes the form, never in the words (T349). *@
+                    <div class="detail-card detail-card--empty-compact" data-unsupported-field-type="@field.Type">
+                      This field cannot be shown. Tell the programme administrator: the form needs changing.
                     </div>
                   }
 
                   @if (helpId is not null)
                   {
-                    <small id="@helpId" class="page-subtitle">@field.HelpText</small>
+                    <p id="@helpId" class="field-help">@field.HelpText</p>
                   }
                   @if (FieldMessageFor(field.Key) is { } groupMessage)
                   {
@@ -479,6 +481,22 @@ else if (_schema is not null)
   [Parameter] public bool LockedSectionsClosed { get; set; }
 
   /// <summary>
+  /// Why a closed record's locked sections were never filled in, after "Not filled in: " ("it was declined", "it was
+  /// cancelled before it was submitted"; T347, the boards' closed sentences). Null says only "Not filled in.": a finished
+  /// record, or a reader that does not say why.
+  /// </summary>
+  [Parameter] public string? LockedClosedReason { get; set; }
+
+  // A locked section's body: why it is empty on a closed record (T347), else "Not filled in." once nothing more can fill
+  // it or it was the author's own, else "Not filled in yet." under the owner line that names who fills it in.
+  private string LockedBody(FormSection section)
+    => LockedSectionsClosed && !string.IsNullOrWhiteSpace(LockedClosedReason)
+        ? $"Not filled in: {LockedClosedReason}."
+        : LockedSectionsClosed || OwnerOf(section).Kind == SectionOwnerKind.Author
+            ? "Not filled in."
+            : "Not filled in yet.";
+
+  /// <summary>
   /// The entrustment ladder for the read-only rung row, with each rung's descriptor (T342, B12;
   /// <c>IActivityReferenceDataService.GetEntrustmentScaleRungsAsync</c>). Null shows the ladder the scale field's own
   /// options give, without descriptors.
@@ -533,6 +551,10 @@ else if (_schema is not null)
   private FormSchema? _schema;
   private JsonObject _data = [];
   private string? _loadError;
+
+  /// <summary>What the form says when its schema or option lists cannot be read (T349, T338): never the exception's text.</summary>
+  public const string LoadFailure =
+    "Could not show this form. Nothing has changed. Try again, or tell the programme administrator if it happens again.";
   private string? _loadedOptionsKey;
 
   // Schema field keys whose EPA picker is narrowed to what the write path accepts: the fields the pinned credit rules
@@ -619,7 +641,9 @@ else if (_schema is not null)
     }
     catch (Exception exception)
     {
-      _loadError = exception.Message;
+      // The form's own words, never the exception's (T329's pattern; T349, T338); the log keeps what failed.
+      Logger.LogError(exception, "The activity form could not load its schema or its option lists.");
+      _loadError = LoadFailure;
       _schema = null;
       _data = [];
       _catalogueOptionsByField.Clear();
@@ -665,7 +689,7 @@ else if (_schema is not null)
   /// The field types rendered as exactly one control whose id is <see cref="ActivityFieldIds.Input" />, which the
   /// <c>&lt;label for&gt;</c> names. Every other type renders as a fieldset named by its legend (T177). The list and the
   /// markup's switch must agree both ways. A type listed here with no case leaves a label naming nothing, and a type with
-  /// a case left off the list shows "Unsupported field type" in its place. <c>ActivityFormLabelTests</c> renders every
+  /// a case left off the list shows "This field cannot be shown" in its place. <c>ActivityFormLabelTests</c> renders every
   /// <see cref="FieldType" /> and pins which ones are groups, so either drift fails it.
   /// </summary>
   private static bool IsSingleControl(FieldType type)

@@ -384,7 +384,8 @@ Expect: Home's Recent decisions holds one row: the link "Mini-CEX (Paediatrics) 
   declined it on …", quotes her reason, and reads "It credits nothing, and nothing more can happen to it. To be assessed
   on this encounter, file it again and name someone else.", with File it again, to someone else. That opens Log an
   activity on the Mini-CEX, under the notice "Copied from your request to Fatima Khumalo, which was declined. The EPA,
-  date and request are as you filed them. Name someone else, then submit. Nothing is saved until you do." Everything is
+  date and request are as you filed them. Name someone else, then submit it or save a draft. Nothing is saved until you
+  do." (T349: Save draft on the same form saves too.) Everything is
   copied but the assessor, which is empty, and the date field shows at once "This encounter was 20 days ago. It can
   still be filed, but a filing more than 14 days after the encounter is recorded as late." The button reads Submit until
   Dr Botha is named, then Submit to Sarah Botha. The re-filing is a new activity: "Submitted. It is now Requested. It is
@@ -396,7 +397,8 @@ Expect: Home's Recent decisions holds one row: the link "Mini-CEX (Paediatrics) 
   Back on Home, Recent decisions still lists only the Declined row: the new request is Requested, which is no decision,
   until Step 3.13 completes it. Your targets' Furthest short reads PAED-001 to PAED-005, each "0 of 3 this semester · 3
   more by 2026-11-30".
-Note: Declined is a dead end by design: the seed's workflow has no move out of it. The declined record is kept.
+Note: Declined is a dead end by design: the seed's workflow has no move out of it. The declined record is kept. The
+  Actual below predates T349; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Mail 27's link opened by Dr Ndlovu lands on the declined
   Mini-CEX's page. Home: Needs you "Nothing needs you. Requests you have filed are in My activities."; Recent decisions
   one row, "Mini-CEX (Paediatrics) · PAED-002 · 2026-11-09", "to Fatima Khumalo", badge-declined, 2026-11-29, and its
@@ -563,12 +565,14 @@ Do: Choose KGK Teaching Session Log, under Logged by you. Fill in the topic "Rec
 Expect: The form is Act 1's: one section, Teaching session, with six fields, the first five required and Supervising
   consultant optional, and no rating. The EPA picker offers all 15 PAED EPAs: the type is not a College instrument, so
   no tool list binds it (D21). The primary button reads Log, since the Supervising consultant receives nothing, with
-  Save draft after it, and above them "When you log it: it is Logged at once, and credits nothing. Nobody else acts on
-  it." The result reads "Logged." The status card, badged Logged, reads "Done. Logged on …" and "A KGK teaching session
+  Save draft after it, above them "When you log it: it is Logged at once, and credits nothing. Nobody else acts on
+  it.", and under them "Save draft keeps it in My activities. Nothing happens to it until you log it." (T348: the
+  move's own word, never "submit"). The result reads "Logged." The status card, badged Logged, reads "Done. Logged on …" and "A KGK teaching session
   log credits nothing, and nobody else acts on it." The history's Log row reads Draft → Logged, credited "—", and no
   lateness is recorded.
 Note: No seeded CPSA instrument is a procedure log; the generic `procedure_log` belongs to the Demo speciality. KGK's
-  own self-logged type stands in for procedure-style logging.
+  own self-logged type stands in for procedure-style logging. The Actual below predates T348; the next replay records
+  its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): KGK Teaching Session Log under "Logged by you" (1 type). One
   section, Teaching session: Topic, EPA, Date delivered, Audience (Interns, Medical students, Nursing staff,
   Registrars), Learning objectives (each required) and Supervising consultant (optional); no rating. EPA picker all 15
@@ -642,8 +646,9 @@ Expect: The EPA picker offers PAED-015 only, the one EPA whose list names the po
   fills this in" once Dr Patel is named. Submit to Mohammed Patel reads "Submitted. It is now Awaiting review. It is
   in Mohammed Patel's Activity inbox." patel@kgk.wombat.local is emailed "Pieter du Plessis asks you: Portfolio and
   Logbook Review (Paediatrics) · PAED-015" (R3-A01's shape), linking the review. The status card reads "With Mohammed Patel since …", with Cancel request…. About
-  reads Encounter `D−1`, the period's last day, and Credit "None: a portfolio and logbook review credits nothing". The
-  review stays Awaiting review to the end of the act.
+  reads Review period to `D−1`, the period's last day, under the form's own label for it (T347), and Credit "None: a
+  portfolio and logbook review credits nothing". The review stays Awaiting review to the end of the act.
+Note: The Actual below predates T347; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): EPA picker PAED-015 only. Fields EPA, Reviewer, Review period
   from, Review period to, Portfolio export (file name) and Notes for your reviewer (the last two optional); Review
   "Mohammed Patel fills this in"; no rating. Period 2026-09-30 to 2026-11-28, file name empty. Activity 10 (R10): the

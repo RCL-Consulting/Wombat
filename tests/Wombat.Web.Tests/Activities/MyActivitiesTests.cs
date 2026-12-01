@@ -70,6 +70,16 @@ public sealed class MyActivitiesTests : TestContext
         Text(sections[1].QuerySelector("h2")!).Should().Be("All activities (3)");
     }
 
+    /// <summary>T348: a teaching log's draft names its own move, Log, not Submit.</summary>
+    [Fact]
+    public void ATeachingLogsDraft_InNeedsYou_SaysUntilYouLogIt()
+    {
+        var log = ActivityRows.Row(1) with { AuthorMoveKey = "log", AuthorMoveFinishes = true };
+        var cut = RenderMine([log], [log]);
+
+        cut.Find(".needs-you-why").TextContent.Should().Be("Not logged yet. Nothing happens to it until you log it.");
+    }
+
     [Fact]
     public void NeedsYou_IsNotDrawn_WhenNothingNeedsYou()
     {
@@ -131,7 +141,7 @@ public sealed class MyActivitiesTests : TestContext
             ActivityRows.Row(6, "requested", "Requested", holder: new ActivityHolderDto(ActivityHolderKind.Person, "trainee-1", "Sipho Ndlovu", true, ActivityRows.When))
         ]);
 
-        Cells(cut, 1).Should().Equal("You", "Thandi Zulu", "Waiting for Awaiting review.", "Done", "Closed", "You");
+        Cells(cut, 1).Should().Equal("You", "Thandi Zulu", "Nobody named", "Done", "Closed", "You");
         Cells(cut, 3).Should().Equal("—", "—", "—", "1 item", "—", "—");
         // Done is green whatever the state is called (D44); a refusal is red.
         cut.FindAll("tbody tr").ToList()[3].QuerySelector(".badge")!.ClassList.Should().Contain("badge-completed");

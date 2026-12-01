@@ -46,13 +46,20 @@ public sealed record FilingWords(
                 .FirstOrDefault(field => string.Equals(field.Key, handOff, StringComparison.Ordinal))?.Label?.Trim().ToLowerInvariant()
                 ?? DefaultNoun;
 
+        var nobodyActsNext = !workflow.TransitionsLeadingOn(landing).Any();
         return new FilingWords(
             authorMove is null ? SubmitLabel : WorkflowTransition.LabelFor(authorMove.Key),
             workflow.StateLabel(landing),
             handOff,
             string.IsNullOrWhiteSpace(noun) ? DefaultNoun : noun,
-            !workflow.TransitionsLeadingOn(landing).Any());
+            nobodyActsNext)
+        {
+            Draft = authorMove is null ? DraftWords.Submit : new DraftWords(authorMove.Key, nobodyActsNext)
+        };
     }
+
+    /// <summary>What a draft of this type says about the move that files it (T348): "until you log it".</summary>
+    public DraftWords Draft { get; init; } = DraftWords.Submit;
 
     /// <summary>The label of the move a registrar files most things by (E4).</summary>
     public const string SubmitLabel = "Submit";
@@ -164,7 +171,4 @@ public sealed record FilingWords(
 
     /// <summary>The result's second sentence once filed and handed to a person (Spec § 1, "Result").</summary>
     public static string InboxSentence(string name) => $"It is in {name}'s Activity inbox.";
-
-    /// <summary>The result's second sentence after a draft is saved (C2).</summary>
-    public const string NobodysInboxSentence = "It is in nobody's inbox until you submit it.";
 }

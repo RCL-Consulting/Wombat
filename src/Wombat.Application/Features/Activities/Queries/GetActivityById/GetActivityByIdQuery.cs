@@ -72,10 +72,11 @@ public sealed class GetActivityByIdQueryHandler : IRequestHandler<GetActivityByI
             last is null ? null : new ActivityLastMove(
                 last.FromState, last.ToState, last.ActorUserId, last.OccurredOn, last.Note, last.TransitionKey));
 
-        // E7: whether another of the subject's activities that the caller may read shares its type, EPA and date. Read
-        // through the read rule, so an activity the caller cannot open never changes the name of one they can.
-        var readable = _dbContext.Set<Activity>().WhereReadableBy(request.Principal);
-        var shared = await ActivityRowDetails.SharedKeysAsync(readable, [facts], cancellationToken);
+        // E7: whether another of the subject's activities shares its type, EPA and date, counted over all the subject's
+        // activities (SharedKeysAsync narrows to the subject), not the caller's readable set: an assessor who reads this
+        // one through its field: rule must see the name its registrar sees (T345). The suffix reveals only the nominee of
+        // this activity, which the caller already reads; nothing of the sibling is shown.
+        var shared = await ActivityRowDetails.SharedKeysAsync(_dbContext.Set<Activity>(), [facts], cancellationToken);
         // The EPA's title and whether it is in force ride with its code, for the page's About card (T342, C13).
         var epa = activity.EpaId is null
             ? null

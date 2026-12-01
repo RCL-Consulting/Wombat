@@ -51,8 +51,8 @@ public static class ActivityListWords
     }
 
     /// <summary>
-    /// The "Who has it now" cell (R3-C-Mine): "You", the holder's name, "Waiting for Awaiting review." for a move a role
-    /// holds with nobody named, "Done" and "Closed". An em dash when the query said nothing.
+    /// The "Who has it now" cell (R3-C-Mine): "You", the holder's name, "Nobody named" for a move a role holds with
+    /// nobody named (the State column says the state; T349: never "Waiting for Awaiting review."), "Done" and "Closed". An em dash when the query said nothing.
     /// </summary>
     public static string WhoHasIt(ActivitySummaryDto item)
     {
@@ -63,11 +63,14 @@ public static class ActivityListWords
             { IsViewer: true } => "You",
             { Kind: ActivityHolderKind.Done } => "Done",
             { Kind: ActivityHolderKind.Closed } => "Closed",
-            { Kind: ActivityHolderKind.Waiting } => $"Waiting for {item.CurrentStateLabel}.",
+            { Kind: ActivityHolderKind.Waiting } => NobodyNamed,
             { Name: { } name } when !string.IsNullOrWhiteSpace(name) => name,
-            _ => $"Waiting for {item.CurrentStateLabel}."
+            _ => NobodyNamed
         };
     }
+
+    /// <summary>The cell when a role, not a person, takes the next move (T349).</summary>
+    public const string NobodyNamed = "Nobody named";
 
     /// <summary>
     /// Why a row is in Needs you (R3-Spec § 1): returned, by whom and on which day, or not submitted yet. A draft is not
@@ -78,8 +81,11 @@ public static class ActivityListWords
         ArgumentNullException.ThrowIfNull(item);
         return item.Returned is { } returned
             ? $"Returned to you by {returned.ByName} on {DateOf(returned.ReturnedOn)}. Change it and submit again."
-            : "Not submitted yet. It is in nobody's inbox until you submit it.";
+            : DraftLine(DraftWords.For(item.AuthorMoveKey, item.AuthorMoveFinishes));
     }
+
+    // "Not submitted yet. It is in nobody's inbox until you submit it." (T348).
+    private static string DraftLine(DraftWords draft) => $"{draft.NotYet} {draft.UntilYou}";
 
     /// <summary>A count as a screen reader hears it beside a badge that shows the figure alone (A16): "1 item", "2 items".</summary>
     public static string ItemCount(int count) => count == 1 ? "1 item" : $"{count} items";

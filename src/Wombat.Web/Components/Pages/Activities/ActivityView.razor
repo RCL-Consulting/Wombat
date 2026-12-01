@@ -151,6 +151,7 @@ else
                       RefusalId="@_refusalAlertId"
                       LockedOwnerName="@LockedOwnerName"
                       LockedSectionsClosed="@model.IsOver"
+                      LockedClosedReason="@model.LockedClosedReason"
                       ReaderIsSubject="@model.ViewerIsSubject"
                       Rungs="@_rungs"
                       SectionAttributions="@_attributions"
@@ -172,6 +173,7 @@ else
                         RefusalId="@_refusalAlertId"
                         LockedOwnerName="@model.Detail.NomineeName"
                         LockedSectionsClosed="@model.IsOver"
+                        LockedClosedReason="@model.LockedClosedReason"
                         ReaderIsSubject="@model.ViewerIsSubject"
                         Rungs="@_rungs"
                         SectionAttributions="@_attributions"
@@ -697,7 +699,7 @@ else
   }
 
   // "It is in Fatima Khumalo's Activity inbox." once a move hands it to someone; "It is in nobody's inbox until you submit
-  // it." for the author's own draft; nothing otherwise (Spec § 1, "Result").
+  // it." ("Nothing happens to it until you log it.", T348) for the author's own draft; nothing otherwise (Spec § 1, "Result").
   private string? InboxSentence()
   {
     if (_model is null)
@@ -711,7 +713,7 @@ else
     }
 
     return _model is { ViewerHolds: true, HolderKind: ActivityHolderKind.Author, InInitialState: true }
-      ? ActivityPageModel.NobodysInbox
+      ? _model.Draft.UntilYou
       : null;
   }
 
@@ -891,8 +893,9 @@ else
       await Sender.Send(new SaveActivityDraftCommand(_model.Activity.Id, userId, authState.User, dataPatchJson));
       await LoadAsync(authState.User);
 
-      _resultTitle = "Draft saved. It has not been submitted.";
-      _resultText = ActivityPageModel.NobodysInbox;
+      var draft = _model?.Draft ?? DraftWords.Submit;
+      _resultTitle = $"Draft saved. {draft.HasNotBeen}";
+      _resultText = draft.UntilYou;
       _result?.FocusAfterRender();
     }
     catch (Exception exception) when (exception is not OperationCanceledException)

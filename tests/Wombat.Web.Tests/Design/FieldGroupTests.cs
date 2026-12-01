@@ -65,7 +65,8 @@ public sealed partial class FieldGroupTests
     {
         // T188 review. A FormField's help is a small.page-subtitle (0.9rem). The groups' help was a body-size p.muted, so
         // Tools' help stood larger than Weight's beside it, and the campaign form's EPA help sat over "Select a trainee
-        // first." (a page-subtitle) at two sizes in one field. A group's help and status lines are page-subtitles; a
+        // first." (a page-subtitle) at two sizes in one field. A group's help and status lines are page-subtitles, or
+        // on the activity form field-helps, the same muted 0.9rem (T354); a
         // field-warning is a warning, drawn as one; and a validation-message is the group's own refusal (T342, flow 03),
         // drawn as every field's is.
         var web = WebFile();
@@ -94,6 +95,8 @@ public sealed partial class FieldGroupTests
     [InlineData("""<fieldset class="form-group"><legend>L</legend><p>Help</p></fieldset>""", false)]
     [InlineData("""<fieldset class="form-group"><legend>L</legend><p class="@(quiet ? "page-subtitle" : null)">Help</p></fieldset>""", false)]
     [InlineData("""<fieldset class="form-group"><legend>L</legend><p id="x-help" class="page-subtitle">Help</p></fieldset>""", true)]
+    // The activity form's help, muted 0.9rem as a page-subtitle is (DESIGN.md § the activity form; T354).
+    [InlineData("""<fieldset class="form-group"><legend>L</legend><p id="x-help" class="field-help">Help</p></fieldset>""", true)]
     [InlineData("""<fieldset class="form-group"><legend>L</legend><div role="status"><p class="field-warning">Hint</p></div></fieldset>""", true)]
     [InlineData("""<fieldset class="form-group"><legend>L</legend><p id="x-msg" class="validation-message">Refused</p></fieldset>""", true)]
     // A <pre> or a <progress> is not a paragraph.
@@ -185,7 +188,7 @@ public sealed partial class FieldGroupTests
     /// A paragraph whose class writes out the help's size (page-subtitle), or a warning's or a refusal's own look.
     /// </summary>
     private static bool IsHelpSized(string paragraphStartTag)
-        => WrittenClasses(paragraphStartTag).Overlaps(["page-subtitle", "field-warning", "validation-message"]);
+        => WrittenClasses(paragraphStartTag).Overlaps(["page-subtitle", "field-help", "field-warning", "validation-message"]);
 
     private static List<Fieldset> FieldsetsIn(string razor)
     {

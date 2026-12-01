@@ -11,6 +11,7 @@
               RefusalId="@RefusalId"
               LockedOwnerName="@LockedOwnerName"
               LockedSectionsClosed="@LockedSectionsClosed"
+              LockedClosedReason="@LockedClosedReason"
               ReaderIsSubject="@ReaderIsSubject"
               Rungs="@Rungs"
               SectionAttributions="@SectionAttributions"
@@ -41,6 +42,7 @@
   // words name (C12), and the rated field's rungs, forwarded to the renderer as the editable page passes them.
   [Parameter] public string? LockedOwnerName { get; set; }
   [Parameter] public bool LockedSectionsClosed { get; set; }
+  [Parameter] public string? LockedClosedReason { get; set; }
   [Parameter] public bool ReaderIsSubject { get; set; }
   [Parameter] public IReadOnlyList<Wombat.Application.Features.Epas.EntrustmentRung>? Rungs { get; set; }
 

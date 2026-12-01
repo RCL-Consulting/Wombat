@@ -26,11 +26,12 @@
 | Holder, viewer | Headline | Body | Action |
 |---|---|---|---|
 | The author's draft, to the author | With you. Not submitted yet. | Finish the request and submit it. It is in nobody's inbox until you submit it. | (the bar's) |
+| A log's draft (its author's move finishes it), to the author | With you. Not logged yet. | Finish the teaching session and log it. Nothing happens to it until you log it. | (the bar's) |
 | Returned, to the author | With you. Sarah Botha returned it on 2026-09-30 08:03 SAST. (her note quoted) | Change your reflection and submit it again. | (the bar's) |
 | Returned, to anyone else | With Sipho Ndlovu. Sarah Botha returned it on 2026-09-30 08:03 SAST. | It is in nobody's inbox until Sipho Ndlovu submits it. | none |
 | A person, to that person | Your move. Anele Dlamini asked you on 2026-09-30 07:58 SAST. | Complete it, or decline it with a note Anele Dlamini will read. | (the bar's) |
 | A person, to the author | With David Naidoo since 2026-09-30 07:58 SAST. | Nothing for you to do. You can cancel the request until David Naidoo acts on it. | Cancel request… (quiet) |
-| A role, nobody named | Waiting for <state label>. | To the author: "Nothing for you to do. You can cancel the request until someone acts on it." where Cancel is offered, else "Nothing for you to do." | Cancel request…, where offered |
+| A role, nobody named | Nobody is named for the next step. (the state's badge beside it; T349) | To the author: "Nothing for you to do. You can cancel the request until someone acts on it." where Cancel is offered, else "Nothing for you to do." | Cancel request…, where offered |
 | Declined, to its registrar | Closed. Fatima Khumalo declined it on 2026-09-30 08:01 SAST. (her reason quoted) | It credits nothing, and nothing more can happen to it. To be assessed on this encounter, file it again and name someone else. | File it again, to someone else |
 | A draft cancelled before filing | Closed. You cancelled it on … | It was never submitted, and it credits nothing. | none |
 | Done, to its registrar | Done. David Naidoo completed it on 2026-09-30 08:00 SAST. | Rated 4. Credited 1 item to PAED-001. PAED-001: 1 of 3 this semester. | Open My progress |
@@ -66,4 +67,4 @@ The label and meta `muted-text`, 5.09:1; the quote `text-color` on `header-bg`, 
 ## Known gaps
 
 - The completed card's count, the semester's figure the flow 03 board had, is built by flow 05 as its own sentence ("Credited 1 item to PAED-001. PAED-001: 1 of 3 this semester.", where the board ran the two together with a colon); the T355 replay found T346 no longer occurs, and its task file is still in `queued/`.
-- The done body builds a noun from the type's name ("a portfolio and logbook review"), where the boards named the instrument ("a portfolio review") (T347).
+- The done body builds a noun from the type's name ("a portfolio and logbook review"), where the boards named the instrument ("a portfolio review"): kept (T347): the type has no short name of its own, so the College's name, as the lists and emails print it, is the one true noun.

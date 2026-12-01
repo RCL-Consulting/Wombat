@@ -37,4 +37,4 @@ Body text on `info-bg`, a 4px `secondary-color` stripe down its left, `radius-md
 
 ## Known gaps
 
-- A draft of a type whose move is Log still says "It is in nobody's inbox until you submit it." elsewhere on the page (T348).
+- None. (A draft of a type whose move is Log said "until you submit it" elsewhere on the page until T348; every draft line now names the move, `DraftWords`.)

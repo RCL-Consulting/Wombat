@@ -25,7 +25,7 @@ namespace Wombat.Application.Features.Activities.Services;
 /// <item>
 /// Otherwise the other arms decide, and the author's are set aside: when each is a <c>field:</c> arm and all of them name
 /// the same user in the data, <see cref="ActivityHolderKind.Person" />; else (a <c>role:</c> or <c>scope:</c> arm, or an
-/// empty field) <see cref="ActivityHolderKind.Waiting" />, which the page words "Waiting for &lt;state label&gt;.".
+/// empty field) <see cref="ActivityHolderKind.Waiting" />, which the page words "Nobody is named for the next step." (T349).
 /// </item>
 /// </list>
 /// <para>

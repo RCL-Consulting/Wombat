@@ -146,7 +146,9 @@ public static class NeedsYou
                     Returned = detail.Returned,
                     DisplayName = detail.DisplayName,
                     DisplayNameHasNominee = detail.DisplayNameHasNominee,
-                    Shape = detail.Shape
+                    Shape = detail.Shape,
+                    AuthorMoveKey = detail.AuthorMoveKey,
+                    AuthorMoveFinishes = detail.AuthorMoveFinishes
                 };
             })
             .ToList();

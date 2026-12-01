@@ -236,6 +236,8 @@ public sealed class ListActivitiesBySubjectQueryHandler : IRequestHandler<ListAc
                     DisplayName = detail.DisplayName,
                     DisplayNameHasNominee = detail.DisplayNameHasNominee,
                     Shape = detail.Shape,
+                    AuthorMoveKey = detail.AuthorMoveKey,
+                    AuthorMoveFinishes = detail.AuthorMoveFinishes,
                     EpaPageOpens = row.EpaId is int rowEpaId && epaPages.Contains(rowEpaId),
                     ObservedAfterEnd = TraineeProfile.IsAfterEnd(endedOn, row.ObservedOn)
                 };

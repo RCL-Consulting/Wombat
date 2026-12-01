@@ -21,7 +21,7 @@
     <legend>@Label@if (Required){<span class="required-mark" aria-hidden="true"> *</span><span class="visually-hidden"> required</span>}</legend>
     @if (!string.IsNullOrWhiteSpace(HelpText))
     {
-      <small id="@HelpId" class="page-subtitle">@HelpText</small>
+      <p id="@HelpId" class="field-help">@HelpText</p>
     }
     <ol class="rung-row">
       @for (var index = 0; index < Rungs.Count; index++)

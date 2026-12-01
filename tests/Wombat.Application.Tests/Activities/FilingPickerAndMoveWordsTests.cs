@@ -136,7 +136,7 @@ public sealed class FilingPickerAndMoveWordsTests
     [Fact]
     public void ANextMoveHeldByARole_HandsItToNobodyByName()
     {
-        // The generic fallback (the Demo types): "Waiting for <state label>", no name on the button.
+        // The generic fallback (the Demo types): "Nobody is named for the next step.", no name on the button.
         const string workflow = """
             {
               "version": 1, "initial_state": "draft",

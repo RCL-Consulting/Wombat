@@ -7,6 +7,7 @@ using Wombat.Application.Features.Activities.Services;
 using Wombat.Domain.Activities.Schema;
 using Wombat.Web.Components.Shared.Activities;
 using Wombat.Web.Tests.Accessibility;
+using Wombat.Web.Tests.TestSupport;
 using SchemaField = Wombat.Domain.Activities.Schema.FormField;
 
 namespace Wombat.Web.Tests.Activities;
@@ -112,7 +113,7 @@ public sealed class ActivityFormLabelTests : TestContext
     {
         // ActivityForm chooses FormField or a fieldset with one list (IsSingleControl) and renders the control with
         // another (its switch). The check above catches only a type in the list with no case in the switch. The other
-        // drift, a type with a case that the list leaves out, renders "Unsupported field type" in a named group and
+        // drift, a type with a case that the list leaves out, renders its "cannot be shown" line in a named group and
         // breaks no reference, so each type's shape is held here.
         var cut = RenderForm(OneFieldSchema(OneField(type)));
 
@@ -134,8 +135,10 @@ public sealed class ActivityFormLabelTests : TestContext
                 .Which.TextContent.Should().Contain("The field");
         }
 
-        cut.Markup.Contains("Unsupported field type", StringComparison.Ordinal)
+        cut.FindAll("[data-unsupported-field-type]").Any()
             .Should().Be(UnsupportedTypes.Contains(type), "only a type ActivityForm has no control for says so");
+        cut.Markup.Should().NotContain("Unsupported field type", "a user never reads the developer's words (T349)");
+        cut.Markup.Should().NotContain("storage wiring", "a user never reads the developer's words (T349)");
     }
 
     // ---- the two shapes the defect lived in ----
@@ -220,7 +223,7 @@ public sealed class ActivityFormLabelTests : TestContext
 
         var group = cut.Find("section fieldset");
         group.QuerySelector("legend")!.TextContent.Trim().Should().Be("PDF upload");
-        group.TextContent.Should().Contain("File uploads are represented in the schema");
+        group.TextContent.Should().Contain("A file cannot be attached here yet.", "never the developer's words (T349)");
         group.ClassList.Should().Contain("form-group").And.NotContain("full-width");
 
         cut.FindAll("label").Select(label => label.TextContent.Trim()).Should().Equal("Title");
@@ -239,6 +242,20 @@ public sealed class ActivityFormLabelTests : TestContext
 
     private static string OneFieldSchema(SchemaField field)
         => FormSchemaParser.Serialize(new FormSchema(1, [new FormSection("s", "S", null, [field], null)]));
+
+    /// <summary>T349, T338: a form that cannot load says so in its own words and logs the failure; the exception's text never reaches the page.</summary>
+    [Fact]
+    public void AFormThatCannotLoad_SaysSoInItsOwnWords_AndLogsTheFailure()
+    {
+        var logger = new CapturingLogger<ActivityForm>();
+        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<ActivityForm>>(logger);
+
+        var cut = RenderForm("""{ "version": 1, "sections": [ { "key": "s", "title": "S", "fields": [ { "key": "f", "type": "no_such_type_xyz", "label": "F" } ] } ] }""");
+
+        cut.Find(".alert").TextContent.Trim().Should().Be(ActivityForm.LoadFailure);
+        cut.Markup.Should().NotContain("no_such_type_xyz").And.NotContain("Unsupported field type");
+        logger.Entries.Should().ContainSingle(entry => entry.Level == Microsoft.Extensions.Logging.LogLevel.Error && entry.Exception != null);
+    }
 
     private IRenderedComponent<ActivityForm> RenderForm(string schemaJson)
         => RenderComponent<ActivityForm>(parameters => parameters

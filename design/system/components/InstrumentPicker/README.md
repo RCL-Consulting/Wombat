@@ -48,4 +48,4 @@ The links' words `link-color` on the surface, 6.70:1, their edge `input-border` 
 
 ## Known gaps
 
-- The boards counted a group as "(7)"; the build says "7 types" (T347).
+- The boards counted a group as "(7)"; the build says "7 types": kept (T347), a count read as words, as A16 asks of every count beside a heading.

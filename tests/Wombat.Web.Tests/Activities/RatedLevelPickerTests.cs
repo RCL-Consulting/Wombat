@@ -89,7 +89,9 @@ public sealed class RatedLevelPickerTests : TestContext
         picker.ClassList.Should().Contain("form-group");
         picker.QuerySelector("legend")!.TextContent.Should().Be("Supervision required for this encounter * required");
         picker.GetAttribute("aria-describedby").Should().Be($"{RatedKey}-help");
-        cut.Find($"#{RatedKey}-help").TextContent.Should()
+        var help = cut.Find($"#{RatedKey}-help");
+        (help.TagName, help.ClassName).Should().Be(("P", "field-help"), "a field's help, as every other field's (T354; DESIGN.md § the activity form)");
+        help.TextContent.Should()
             .Be("The supervision this activity actually required on this occasion - not a judgement of the trainee's worth.");
 
         var radios = picker.QuerySelectorAll("ol.rung-row > li > label.rung.rung-choice > input[type=radio]").ToList();

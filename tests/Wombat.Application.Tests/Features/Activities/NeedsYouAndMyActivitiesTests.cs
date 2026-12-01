@@ -6,6 +6,8 @@ using Wombat.Application.Features.Activities.Queries.GetActivityById;
 using Wombat.Application.Features.Activities.Queries.ListWaitingForYou;
 using Wombat.Application.Features.Activities.Queries.ListActivitiesBySubject;
 using Wombat.Application.Features.Activities.Queries.ListNeedsYou;
+using Wombat.Application.Features.Activities.Queries.ListActivityTypes;
+using Wombat.Domain.Activities.Workflow;
 using Wombat.Application.Tests.TestHelpers;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Epas;
@@ -160,6 +162,23 @@ public sealed class NeedsYouAndMyActivitiesTests
         names[RequestToZulu].Should().Be(("Mini-CEX (Paediatrics) · PAED-004 · 2026-09-04", false));
     }
 
+    /// <summary>T348: each row carries its author's move, so a draft's line can name it ("until you submit it").</summary>
+    [Fact]
+    public async Task EachRow_CarriesItsAuthorsMove()
+    {
+        await using var db = await SeededAsync();
+
+        var rows = await NeedsYouAsync(db, Ndlovu);
+
+        rows.Should().OnlyContain(row => row.AuthorMoveKey == "submit" && !row.AuthorMoveFinishes,
+            "the Mini-CEX's and the reflection's author submits them to someone");
+        ActivityTypeShapes.AuthorMove(WorkflowParser.Parse("""
+            { "version": 1, "initial_state": "draft",
+              "states": [ { "key": "draft", "label": "Draft" }, { "key": "logged", "label": "Logged", "terminal": true } ],
+              "transitions": [ { "key": "log", "from": "draft", "to": "logged", "actor": "subject|creator" } ] }
+            """)).Should().Match<WorkflowTransition>(move => move.Key == "log");
+    }
+
     /// <summary>E9: a draft saved with no EPA and no date says so.</summary>
     [Fact]
     public async Task ADraftWithNoEpaAndNoDate_IsNamedSo()
@@ -213,6 +232,26 @@ public sealed class NeedsYouAndMyActivitiesTests
 
         request!.Holder.Should().Be(new ActivityHolderDto(ActivityHolderKind.Person, Zulu, "Thandi Zulu", true, Clock.AddDays(-2)));
         request.DisplayName.Should().Be("Mini-CEX (Paediatrics) · PAED-004 · 2026-09-04");
+    }
+
+    /// <summary>
+    /// T345: the name's nominee suffix is counted over the subject's own activities, not the viewer's readable set, so the
+    /// assessor named on the completed Mini-CEX (who reads it through its <c>field:</c> rule, and not its declined
+    /// sibling) sees the same h1 as the registrar.
+    /// </summary>
+    [Fact]
+    public async Task TheActivitysName_IsTheSameForItsRegistrarAndItsAssessor()
+    {
+        await using var db = await SeededAsync();
+
+        var registrars = await DetailAsync(db, Completed, Principal(Ndlovu, WombatRoles.Trainee));
+        var assessors = await DetailAsync(db, Completed, Principal(Botha, WombatRoles.Assessor));
+
+        assessors.Should().NotBeNull("Sarah Botha is the completed Mini-CEX's assessor");
+        (await DetailAsync(db, Declined, Principal(Botha, WombatRoles.Assessor)))
+            .Should().BeNull("the sibling is one she may not open");
+        assessors!.DisplayName.Should().Be(registrars!.DisplayName)
+            .And.Be("Mini-CEX (Paediatrics) · PAED-002 · 2026-09-09 · Sarah Botha");
     }
 
     /// <summary>T101: the page still answers null for an activity the caller may not read, and looks nothing up for it.</summary>
