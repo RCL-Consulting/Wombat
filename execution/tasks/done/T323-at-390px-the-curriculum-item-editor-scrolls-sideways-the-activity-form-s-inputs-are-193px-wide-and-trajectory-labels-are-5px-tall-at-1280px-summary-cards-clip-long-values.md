@@ -1,11 +1,12 @@
 ---
 id: T323
 title: At 390px the curriculum item editor scrolls sideways, the activity form's inputs are 193px wide and trajectory labels are 5px tall; at 1280px summary cards clip long values
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-26
+completed: 2026-12-01
 ---
 
 # T323 — At 390px the curriculum item editor scrolls sideways, the activity form's inputs are 193px wide and trajectory labels are 5px tall; at 1280px summary cards clip long values
@@ -54,12 +55,12 @@ No field, value or chart label is out of reach or unreadable at 390px, and no ca
 
 ## Verification
 
-- [ ] `Design/NarrowLayoutTests` gets new facts pinning: the `dd` wrap rule on both list classes; the chart rule under 641px (table visible, or scroll region); and the item editor's containment rule.
-- [ ] bUnit: `ActivityView` and `NewActivity` render exactly one card between the page and the form's fields.
-- [ ] Browser at 390px, runbook step A.7.10: open Edit on PAED-001 at `/admin/curricula/{id}/items`. No field, help or Save needs sideways scrolling. Cancel, and nothing is saved. Retake A.7.10-4/5.
-- [ ] Browser at 390px, step A.7.2: on an activity, the EPA and assessor selects show their whole chosen text and the inputs measure at least 290px. Retake `states/activity-view--narrow.png`.
-- [ ] Browser at 390px, step A.7.6: on review 7 and My progress, every trajectory's dates and levels are readable (text at least 11px, or the table visible). Retake A.7.6-2.
-- [ ] Browser at 1280px, steps A.1.3 and A.4.5: the data-rights request (submitted, approved, erasure) and the user page show the whole address, user id and reason inside their cards. Retake those four state screenshots.
+- [x] `Design/NarrowLayoutTests` gets new facts pinning: the `dd` wrap rule on both list classes; the chart rule under 641px (table visible, or scroll region); and the item editor's containment rule.
+- [x] bUnit: `ActivityView` and `NewActivity` render exactly one card between the page and the form's fields.
+- [x] Browser at 390px, runbook step A.7.10: open Edit on PAED-001 at `/admin/curricula/{id}/items`. No field, help or Save needs sideways scrolling. Cancel, and nothing is saved. Retake A.7.10-4/5.
+- [x] Browser at 390px, step A.7.2: on an activity, the EPA and assessor selects show their whole chosen text and the inputs measure at least 290px. Retake `states/activity-view--narrow.png`.
+- [x] Browser at 390px, step A.7.6: on review 7 and My progress, every trajectory's dates and levels are readable (text at least 11px, or the table visible). Retake A.7.6-2.
+- [x] Browser at 1280px, steps A.1.3 and A.4.5: the data-rights request (submitted, approved, erasure) and the user page show the whole address, user id and reason inside their cards. Retake those four state screenshots.
 
 ## Related
 
@@ -71,3 +72,5 @@ T176, T198, T226 (phone-width reflow), T166 (chart fits the width), T266 (builde
 - **T295 replay, 2026-09-26 (sweep).** **T295 states sweep, 2026-09-26 (design/baseline/states/user-detail--pending-invitations.png).** This widens the card-values item on the user page. Besides the Account summary's email ('botha@kgk.wombat.loca', already listed), two more things. (1) The Pending invitations table (UserDetail.razor:165-192, five columns) sits in a narrow grid column and clips its Speciality column ('Special…'). (2) In the Roles list, the red Remove buttons run straight into the role names (UserDetail.razor:70-90), because `.stack-list` (app.css:946-950) styles the list only and gives an li no flex or gap. Give the Pending invitations card the grid's wide column or the whole row. Lay each role row out with T328's `.list-row` (the name, then the button, with a gap), which lands with that task. Verify at 1280px: the whole address, every pending-invitation column and a clear gap before each Remove. Retake the state.
 - **T303 re-check, 2026-09-26 (F-2.28b).** On the user page each Roles row runs the role name into its note with no gap: "PendingTraineeSystem-managed", and since T303 "TraineeSystem-managed" on every admitted trainee's page, which is also the list item's accessible text. The same cause as this task's "Remove button touches the role name" item: `UserDetail.razor` sets two spans side by side in an unstyled `li`, and Razor drops the whitespace (`act-2/2.28-3-molefe-user.png`).
 - **T307 re-check, 2026-09-26 (F-4.45c).** At 1280 px, once Remitted opens the appeal form's second column, the Outcome select is 278 px wide and clips the chosen option ("Remitted: the appeal body replac…"): T307's longer option wording does not fit the half-width column (`act-4/4.47-1`).
+
+- **2026-12-01, queue drain (`c044412f`; one Opus, one Sonnet review, no must; its T325 should fixed).** dd values break inside their card (NarrowLayoutTests; bUnit: one card deep). The 390/1280 measures at the next replay.

@@ -1,11 +1,12 @@
 ---
 id: T280
 title: Accessibility leftovers: trainee dashboard links named only by instrument, the alert's dismiss button named "×", and the review PDF leaving out a review under appeal
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-25
+completed: 2026-12-01
 ---
 
 # T280 — Accessibility leftovers: trainee dashboard links named only by instrument, the alert's dismiss button named "×", and the review PDF leaving out a review under appeal
@@ -29,7 +30,7 @@ created: 2026-09-25
 
 ## Verification
 
-- [ ] Each, with bUnit or PDF text tests.
+- [x] Each, with bUnit or PDF text tests.
 
 ## Related
 
@@ -54,3 +55,5 @@ bUnit for each.
 - **T297 re-check, 2026-09-26 (F-3.12b).** A dashboard card with an `Href` wraps its whole content in one `<a>` (`DashboardCard.razor:10-24`), and the Trainee dashboard puts links inside it: the Activity inbox card's row links and "Open inbox →" (`TraineeDashboard.razor:90`), and My authorisations' "View authorisations →" (`:166`). A link inside a link is invalid, and a screen reader announces the card as one link. Since T011; T297's row links now sit inside it (`design/baseline/act-3/3.12-1-ndlovu-home-declined.png`).
 - **Wombat design system build, 2026-09-27.** Four more, found while documenting the components: `ConfirmDialog` has no accessible name; `TabBar` has no tab roles, so the active tab shows by colour alone; the pager's page-size select has no label; and `PasswordToggleButton` does nothing on the static sign-in page (no circuit) and sits off-centre. Recorded in the design system's component READMEs (https://claude.ai/artifact/RsbreZ2d94q2NUNQMLch18).
 - **2026-10-13, T364 (flow 08, `622c5ad1`) fixed the pager's select is named ("Decisions per page" and every list's own) and these tables' captions.** Confirmed in the T364 replay (`wombat_scenario_t364`).
+
+- **2026-12-01, queue drain (`c044412f`; one Opus, one Sonnet review, no must; its T325 should fixed).** Alert's unused dismiss button deleted rather than labelled (no page used it; AlertRoleTests); the dashboard links (TraineeHomeTests, AssessorRowNames) and the PDF's appeal (CommitteeSectionTests R3M02) found done.

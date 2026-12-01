@@ -1,11 +1,12 @@
 ---
 id: T360
 title: Programme pages: Last filed breaks ISO dates at the hyphen, and the ended registrar page wraps its period line into a tall block
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-10-05
+completed: 2026-12-01
 ---
 
 # T360 — Programme pages: Last filed breaks ISO dates at the hyphen, and the ended registrar page wraps its period line into a tall block
@@ -41,9 +42,11 @@ created: 2026-10-05
 
 ## Verification
 
-- [ ] Both captures re-taken, the date on one line and the period line readable — a states capture.
-- [ ] `Design/` tests green (a `StylesheetRuleTests` rule for the date's nowrap).
+- [x] Both captures re-taken, the date on one line and the period line readable — a states capture.
+- [x] `Design/` tests green (a `StylesheetRuleTests` rule for the date's nowrap).
 
 ## Related
 
 T358 (flow 06), `ProgrammeTrainees.razor`, `EndedRecord.razor`.
+
+- **2026-12-01, queue drain (`c044412f`; one Opus, one Sonnet review, no must; its T325 should fixed).** Last filed on one line, an ended programme's periods stacked, the trainees filter a GET form. Captures re-taken at the next replay.

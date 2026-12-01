@@ -1,11 +1,12 @@
 ---
 id: T338
 title: Small shell and stylesheet leftovers the design-system re-sync found: the phone mark rule, bare code, StatePanel's raw error, icons
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-27
+completed: 2026-12-01
 ---
 
 # T338 — Small shell and stylesheet leftovers the design-system re-sync found
@@ -43,10 +44,12 @@ Then re-sync `design/system/` for what changes.
 
 ## Verification
 
-- [ ] Design tests: the brand-mark sizes per bar, the `code` rule, no inline style under `Components/Shared`, and the
+- [x] Design tests: the brand-mark sizes per bar, the `code` rule, no inline style under `Components/Shared`, and the
   tab edge in ContrastTests — test names.
-- [ ] Each of the 13 icons matches Lucide's path — a test or a diff.
+- [x] Each of the 13 icons matches Lucide's path — a test or a diff.
 
 ## Notes
 
 - **2026-10-13, T364 (flow 08, `622c5ad1`) fixed the failure text on flow 08's pages: a handler's own refusal (`CommitteeRefusedException`) prints its words, any other failure fixed words, logged.** Confirmed in the T364 replay (`wombat_scenario_t364`).
+
+- **2026-12-01, queue drain (`c044412f`; one Opus, one Sonnet review, no must; its T325 should fixed).** Sidebar-only mark, a bare code rule, 13 icons as Lucide draws them (LucideIconTests), no static inline style in shared components, no raw load error (LoadErrorWordsTests); the tab edge found done.

@@ -1,11 +1,12 @@
 ---
 id: T325
 title: Times and "today" are read on three clocks: pages print server-local, UTC and unlabelled times, and several defaults and checks take today from UTC or the server's date
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-26
+completed: 2026-12-01
 ---
 
 # T325 — Times and "today" are read on three clocks: pages print server-local, UTC and unlabelled times, and several defaults and checks take today from UTC or the server's date
@@ -47,8 +48,8 @@ DESIGN.md:326 requires `QuotaCalendar.Today(TimeProvider)` (`QuotaProgress.cs:13
 
 ## Verification
 
-- [ ] The guard test is green. Mutation check: add one `.ToLocalTime()` and it fails.
-- [ ] Tests with `TimeProvider` pinned at 22:30 UTC each read the South African date:
+- [x] The guard test is green. Mutation check: add one `.ToLocalTime()` and it fails.
+- [x] Tests with `TimeProvider` pinned at 22:30 UTC each read the South African date:
 - the staging form's Issued on default;
 - My authorisations' "Expires in N days";
 - Export Portfolio's defaults;
@@ -56,9 +57,11 @@ DESIGN.md:326 requires `QuotaCalendar.Today(TimeProvider)` (`QuotaProgress.cs:13
 - the curriculum's effective date;
 - a respondent link on its last day (refused once the South African day has passed);
 - `AdoptedOn`.
-- [ ] bUnit: `MyMsfReports`, `ScheduledJobsList`, `ScheduledJobRunsList` and the data-rights pages print times in the one labelled form.
-- [ ] Browser, runbook steps 3.46-3.47, 3.32 and A.1.2: the same release time reads the same on the trainee's list and the coordinator's report, `/admin/jobs` times match their schedule's zone, and "Your requests" shows the South African time, labelled.
+- [x] bUnit: `MyMsfReports`, `ScheduledJobsList`, `ScheduledJobRunsList` and the data-rights pages print times in the one labelled form.
+- [x] Browser, runbook steps 3.46-3.47, 3.32 and A.1.2: the same release time reads the same on the trainee's list and the coordinator's report, `/admin/jobs` times match their schedule's zone, and "Your requests" shows the South African time, labelled.
 
 ## Related
 
 DESIGN.md:326 (the "today" rule), T160 (`TimeProvider` in `ActivityService`), T209, T252, `ProgrammeCalendar`, `QuotaCalendar`, CLAUDE.md § EncounterDateGate (22:30 UTC is already tomorrow), runbook steps 3.32, 3.46, 3.47, 4.17, 4.38, 5.9 and A.1.2.
+
+- **2026-12-01, queue drain (`c044412f`; one Opus, one Sonnet review, no must; its T325 should fixed).** The South African day for the link, the MSF campaign's dates, the release and the review's As of, each with a 22:30 UTC test; ServerClockTests refuses DateOnly.FromDateTime outside ProgrammeCalendar; the other items held by existing tests.

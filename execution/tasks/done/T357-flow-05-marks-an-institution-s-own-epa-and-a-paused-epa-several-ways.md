@@ -1,11 +1,12 @@
 ---
 id: T357
 title: Flow 05 marks an institution's own EPA and a paused EPA several ways
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-10-04
+completed: 2026-12-01
 ---
 
 # T357 — Flow 05 marks an institution's own EPA and a paused EPA several ways
@@ -39,8 +40,10 @@ with its style. Update DESIGN.md's R2 text and the design system's records.
 
 ## Verification
 
-- [ ] bUnit: each surface renders the one mark; no `badge-*` names a category; December's line reads "Semester 2, …".
+- [x] bUnit: each surface renders the one mark; no `badge-*` names a category; December's line reads "Semester 2, …".
 
 ## Related
 
 T355 (flow 05), `design/system/components/EpaLabel`, `EpaProgressTable`, `EpaPage`, `DashboardCard`.
+
+- **2026-12-01, queue drain (`c044412f`; one Opus, one Sonnet review, no must; its T325 should fixed).** An institution's own EPA in words, a paused EPA as EpaLabel's mark everywhere, December's notice names Semester 2, DashboardCard.Href removed. Runbook 6.27, 6.37.
