@@ -20,10 +20,14 @@ The operator said "Lets do flow 20"; every question was taken as recommended; "s
 - **Environment:** cleaned 2026-12-01 ("cleanup"): the `t405*` worktrees and branches removed (all merged and squashed),
   `wombat_scenario_t405` dropped; the dumps `recovery/scenario-t405-post-act{4,5,A}` kept. Master ahead of origin.
 
-**After T405 ("cleanup and then proceed"):** T315, T329, T334 found done by flows 11, 03–17 and 17, closed with their
-evidence (DESIGN.md's stale T315 line fixed; two New activity tests added, `811946cb`). **T341 in progress:** one Opus
-agent on worktree `C:\dev\Wombat-t341` (branch `t341`): account outcomes in a one-time cookie, not the address; then
-one Sonnet review, squash. Next after it: P1 T157 (the operator's).
+**After T405 ("cleanup and then proceed"):** worktrees, branches and `wombat_scenario_t405` removed. The four P2s:
+T315, T329, T334 found done by flows 11, 03–17 and 17, closed with their evidence (DESIGN.md's stale T315 line fixed;
+two New activity tests added, `811946cb`). **T341 built** (`27a1dfa2`): account outcomes in a one-time cookie, one
+Opus implementer and one Sonnet review (no must; one should fixed); suites 940/4933/1253/52/5059/561.
+- **For review:** T334's discard of a system-managed type's draft is allowed (flow 17's decision, not the task's text);
+  the 13 runbook steps T341 changed await a replay; `ReminderActionTests` timed out once (passed on rerun).
+
+**Next:** no P2 is left. P1 T157 (the deploy) is the operator's; then the P3s, the operator's pick.
 
 ## Session 2026-11-28 to 29 (Opus): T403, flow 19 (the emails), with T320: both done
 

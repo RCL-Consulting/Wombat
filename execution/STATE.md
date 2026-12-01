@@ -19,9 +19,9 @@ Left: the deploy, the College's, the P2s, P3 polish. On GitHub (RCL-Consulting/W
 
 - **The runbook** (`knowledge/scenario-paediatrics/`): replayed whole against flow 19 and an SMTP sink (T403,
   2026-11-29); acts 4, 5, A.1 and A.7.12 against flow 20 (T405, `wombat_scenario_t405`, 2026-12-01): no regression.
-- **Open: 67 queued; none in progress; 1 blocked; 26 proposed (see `tasks/proposed/`; T406, PDF/UA-1, new).**
+- **Open: 63 queued; none in progress; 1 blocked; 26 proposed (see `tasks/proposed/`; T406, PDF/UA-1, new).**
   - **P1:** T157, the deploy, which waits for the operator.
-  - **P2, before real users:** T315, T329, T334, T341.
+  - **P2, before real users:** none left (2026-12-01: T341 built; T315, T329, T334 found done by flows 11, 03–17, 17).
   - **P3:** the presentation debt the redesign absorbs (BRIEF § 6–7), and polish.
 - **Gated on the College or the operator:** T139, T170, T146, T152, T153, T171 (`knowledge/college-message-2026-09.md`).
 
@@ -54,7 +54,7 @@ Left: the deploy, the College's, the P2s, P3 polish. On GitHub (RCL-Consulting/W
 
 ## Recent
 
+- **2026-12-01:** T341, account outcomes in a one-time cookie (`27a1dfa2`); T315, T329, T334 closed as done.
 - **2026-12-01:** T405, flow 20 (the PDFs), done with T310 (`9eb68678`; sweep eight faults; replay no regression;
   design system v62; BRIEF § 11; T406 proposed).
-- **2026-11-29:** T403, flow 19 (the emails), done with T320 (`921a8c6c`; replay fault `cc4e35f9`; D58; design system v58; BRIEF § 11).
-- **11-12 and before:** T398 (flow 17, v52), T394 (flow 16, v49), T400 (flow 18, v55), T392 (flow 15, v45), T387 (flow 14, v41), T312 and T379 (flow 13, design system v37), T376 (flow 12), T373 (flow 11), T369 (flow 10); T290 (D54, D55); T366 (flow 09), T364, T361, T358, T355, T350, T342, T339, T335 (flows 08 to 01); the repo moved to GitHub. Earlier: `git log`.
+- **11-29 and before:** T403 (flow 19, v58), T398 (flow 17, v52), T394 (flow 16, v49), T400 (flow 18, v55), T392 (flow 15, v45), T387 (flow 14, v41), T312 and T379 (flow 13, design system v37), T376 (flow 12), T373 (flow 11), T369 (flow 10); T290 (D54, D55); T366 (flow 09), T364, T361, T358, T355, T350, T342, T339, T335 (flows 08 to 01); the repo moved to GitHub. Earlier: `git log`.

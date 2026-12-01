@@ -8,10 +8,6 @@ Queued tasks that wait on another are listed after the ready ones.
 |---|---|---|---|---|---|
 | blocked | [T128](tasks/blocked/T128-off-host-backup-destination.md) | P1 | The nightly backup is encrypted-capable but has nowhere to go, so it s |  |  |
 | queued | [T157](tasks/queued/T157-production-runs-the-16-september-build-none-of-t098-t149-is-deployed-so-the-epa-catalogue-does-not-exist-there.md) | P1 | Production runs the 16 September build: none of T098–T149 is deployed, |  |  |
-| queued | [T315](tasks/queued/T315-the-invitation-token-stays-in-account-register-s-address-bar-the-call-that-clears-it-runs-in-onafterrenderasync-which-a-signed-out-visitor-s-static-page-never-runs.md) | P2 | The invitation token stays in /account/register's address bar: the cal |  |  |
-| queued | [T329](tasks/queued/T329-new-activity-and-new-msf-campaign-crash-the-circuit-when-a-read-fails-epas-committee-review-panels-and-the-builder-misstate-a-wait-or-a-failure.md) | P2 | New activity and New MSF campaign crash the circuit when a read fails; |  |  |
-| queued | [T334](tasks/queued/T334-the-builder-lets-the-college-edit-the-system-managed-msf-and-learner-feedback-types-whose-data-the-releases-write.md) | P2 | The builder lets the College edit the system-managed MSF and learner-f |  |  |
-| queued | [T341](tasks/queued/T341-account-outcomes-ride-in-the-address-so-a-crafted-link-can-show-a-fixed-notice-or-reopen-the-remove-dialog.md) | P2 | Account outcomes ride in the address, so a crafted link can show a fix |  |  |
 | queued | [T019-b](tasks/queued/T019-b-drag-drop-reorder.md) | P3 | Drag-and-drop reordering in the builder |  |  |
 | queued | [T019-c](tasks/queued/T019-c-nested-and-repeatable-sections.md) | P3 | Nested and repeatable sections |  |  |
 | queued | [T019-d](tasks/queued/T019-d-visual-workflow-editor.md) | P3 | Visual workflow editor |  |  |
@@ -75,7 +71,7 @@ Queued tasks that wait on another are listed after the ready ones.
 | queued | [T359](tasks/queued/T359-staff-cannot-reassign-a-waiting-request-to-another-assessor.md) | P3 | Staff cannot reassign a waiting request to another assessor |  |  |
 | queued | [T360](tasks/queued/T360-programme-pages-last-filed-breaks-iso-dates-at-the-hyphen-and-the-ended-registrar-page-wraps-its-period-line-into-a-tall-block.md) | P3 | Programme pages: Last filed breaks ISO dates at the hyphen, and the en |  |  |
 
-Done: 147 task(s).
+Done: 151 task(s).
 
 ## Proposals
 
@@ -125,11 +121,11 @@ programme oversight (T358), 07 the review sitting (T361, D53), 08 the committee 
 ## Recent commits
 
 ```
-a2b1a517 docs(design): flow 20's lessons and the design system's version 62 (T405 step 8)
-1ab02329 docs(design): the design system's version 62, flow 20 (T405 step 7)
-7e659623 docs(design): the flow 20 re-sync's review fixed (T405 step 7)
-5af18b5a docs(design): the design system's last change, flow 20 (T405 step 7)
-49fc4ba1 docs(design): the design system re-synced to flow 20 as built (T405 step 7)
+27a1dfa2 fix(account): outcomes travel in a one-time cookie, not the address (T341)
+7a0ff88d chore(execution): t341 started (T341)
+590a57df chore(execution): t334 closed, done by flow 17 (T334)
+89e46bed chore(execution): t329's attribution marked inferred (T329)
+811946cb test(activities): new activity's skeleton and a failed read of the chosen type (T329)
 ```
 
 ## For the reviewer
@@ -138,7 +134,11 @@ No review closed yet; showing everything since 2026-11-17, the last 14 days. Old
 
 #### Tasks finished
 
+- T315 The invitation token stays in /account/register's address bar: the call that clears it runs in OnAfterRenderAsync, which a signed-out visitor's static page never runs
 - T320 No activity move and no committee outcome sends mail, though the data-rights page says a request to assess and a committee decision are emailed, and the five templates for them have no caller
+- T329 New activity and New MSF campaign crash the circuit when a read fails; EPAs, committee review, panels and the builder misstate a wait or a failure
+- T334 The builder lets the College edit the system-managed MSF and learner-feedback types, whose data the releases write
+- T341 Account outcomes ride in the address, so a crafted link can show a fixed notice or reopen the Remove dialog
 - T403 Flow 19, Wombat's emails, has not been through the redesign loop
 - T405 Flow 20, Wombat's PDFs, has not been through the redesign loop
 
@@ -187,6 +187,14 @@ _Nothing flagged._
 #### Commits
 
 ```
+27a1dfa2 fix(account): outcomes travel in a one-time cookie, not the address (T341)
+7a0ff88d chore(execution): t341 started (T341)
+590a57df chore(execution): t334 closed, done by flow 17 (T334)
+89e46bed chore(execution): t329's attribution marked inferred (T329)
+811946cb test(activities): new activity's skeleton and a failed read of the chosen type (T329)
+7b26b92f docs(design): the register page's token clearing is no longer dead code (T315)
+ec1cf18d chore(execution): flow 20's worktrees, branches and scratch database removed (T405)
+1376a79c chore(execution): flow 20 done (T405)
 a2b1a517 docs(design): flow 20's lessons and the design system's version 62 (T405 step 8)
 1ab02329 docs(design): the design system's version 62, flow 20 (T405 step 7)
 7e659623 docs(design): the flow 20 re-sync's review fixed (T405 step 7)
@@ -209,13 +217,5 @@ b9a05fae chore(execution): flow 20 squashed onto master, replay next (T405)
 7172b95a chore(execution): state within its cap (T405)
 83d5b78c chore(execution): flow 20 stopped mid-sweep for a restart (T405)
 8f2cf451 chore(execution): flow 20's lanes merged, sweep started (T405)
-d5b24a8b chore(execution): flow 20's lanes A, C, D merged (T405)
-6740a936 chore(execution): handoff within its cap (T405)
-90457744 chore(execution): flow 20's lanes A-D started (T405)
-a5fa163a chore(execution): handoff within its cap (T405)
-52c6eebf chore(execution): flow 20's build § 0 done (T405)
-48e7ce50 chore(execution): handoff names no worktree path (T405)
-e52f1ae6 chore(execution): flow 20's build § 0 started (T405)
-d57e4c00 docs(design): flow 20's P1 and P2 settled (T405)
 ```
-_75 more; see `git log`._
+_83 more; see `git log`._
