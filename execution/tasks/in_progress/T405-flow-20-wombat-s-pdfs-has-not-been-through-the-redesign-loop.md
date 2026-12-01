@@ -124,3 +124,5 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   fonts, theme, frame, STAR words to Application, migration `T405_ProducedDocumentKind`), lanes A (sections 1, 2, 5), B (3, 4,
   6), C (certificate, T310, Verify), D (summary), W; two Sonnet reviews, one fix: nine agents. Every check gap placed (§ 3).
   **Waiting:** P1 (cross-host bytes may differ) and P2 (replay from post-act3 dump, four agents).
+- **2026-12-01, P1 and P2 taken as recommended** ("yes", `d57e4c00`). § 0: one Opus agent in worktree `../Wombat-t405`,
+  branch `t405` (running).
