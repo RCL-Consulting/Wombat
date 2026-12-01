@@ -1,11 +1,12 @@
 ---
 id: T344
 title: A draft save can race a move because Activity has no concurrency token
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-29
+completed: 2026-12-01
 ---
 
 # T344 — A draft save can race a move because Activity has no concurrency token
@@ -32,7 +33,7 @@ Add an `xmin` concurrency token to `Activity` (migration), and turn a `DbUpdateC
 
 ## Verification
 
-- [ ] A save racing a move is refused, not merged — checked by a Postgres integration test with two contexts
+- [x] A save racing a move is refused, not merged — checked by a Postgres integration test with two contexts
 
 ## Related
 
@@ -41,3 +42,5 @@ T342 (flow 03), `design/flows/03-trainee-files-activity/build-review.md`.
 ## Notes
 
 Observed by the T342 build review (code read at `t342`, 2026-09-29); not yet replayed.
+
+- **2026-12-01, queue drain (`f9f7c37b`; one Opus, one Sonnet review, no must, one should fixed).** Activity's xmin concurrency token (no-op migration, snapshot updated); a lost race refused in words; ActivityConcurrencyPostgresTests (save vs submit, submit vs save, in turn).

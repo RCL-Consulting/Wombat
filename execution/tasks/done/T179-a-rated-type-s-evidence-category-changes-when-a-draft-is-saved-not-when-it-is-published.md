@@ -1,11 +1,12 @@
 ---
 id: T179
 title: A rated type's evidence category changes when a draft is saved, not when it is published
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-24
+completed: 2026-12-01
 ---
 
 # T179 — A rated type's evidence category changes when a draft is saved, not when it is published
@@ -34,10 +35,12 @@ the gate should also read only the published key, and record the decision.
 
 ## Verification
 
-- [ ] Saving a draft with a different instrument changes no classification and no gate verdict until it is
+- [x] Saving a draft with a different instrument changes no classification and no gate verdict until it is
       published. Test.
-- [ ] Publishing it does. Test.
+- [x] Publishing it does. Test.
 
 ## Related
 
 T144, T122 (the `WbaToolKey` write path and the gate).
+
+- **2026-12-01, queue drain (`f9f7c37b`; one Opus, one Sonnet review, no must, one should fixed).** The instrument staged with the draft and versioned at publish (migration with backfill); the gate, evidence source and committee snapshot read the pinned version's key; ActivityTypeInstrumentStagingTests, ToolPermissionGateTests (three T179 cases). CLAUDE.md amended. The design-system README quotes for the builder's help and the discard question wait for the next re-sync.

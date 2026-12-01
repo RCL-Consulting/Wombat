@@ -1,11 +1,12 @@
 ---
 id: T343
 title: My activities reads every row with its clinical text to serve one page; collision keys and paging belong in SQL
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-29
+completed: 2026-12-01
 ---
 
 # T343 — My activities reads every row with its clinical text to serve one page; collision keys and paging belong in SQL
@@ -32,8 +33,8 @@ Compute the collision keys with a SQL `GroupBy` on those columns (count > 1); pa
 
 ## Verification
 
-- [ ] The query issues no read of `DataJson` for rows outside the page — checked by a Postgres integration test that counts rows materialised or inspects the SQL
-- [ ] E7 names and paging unchanged — the existing `NeedsYouAndMyActivitiesTests` and My activities tests pass
+- [x] The query issues no read of `DataJson` for rows outside the page — checked by a Postgres integration test that counts rows materialised or inspects the SQL
+- [x] E7 names and paging unchanged — the existing `NeedsYouAndMyActivitiesTests` and My activities tests pass
 
 ## Related
 
@@ -42,3 +43,5 @@ T342 (flow 03), `design/flows/03-trainee-files-activity/build-review.md`.
 ## Notes
 
 Observed by the T342 build review (code read at `t342`, 2026-09-29); not yet replayed.
+
+- **2026-12-01, queue drain (`f9f7c37b`; one Opus, one Sonnet review, no must, one should fixed).** Collision keys by GROUP BY, the list paged in SQL, only the page's rows read with data; the EPA filter reads four narrow columns for that EPA's rows, decides by the pinned workflow, then reads the page (comments say so); MyActivitiesPagingPostgresTests.

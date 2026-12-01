@@ -1,11 +1,12 @@
 ---
 id: T272
 title: Failed saves across admin handlers: every failure reported as "already exists", raw EF text on two pages, and MSF questions with no scale foreign key
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-25
+completed: 2026-12-01
 ---
 
 # T272 — Failed saves across admin handlers: every failure reported as "already exists", raw EF text on two pages, and MSF questions with no scale foreign key
@@ -42,8 +43,8 @@ created: 2026-09-25
 
 ## Verification
 
-- [ ] Each handler maps only its own violation. Tests with an interceptor.
-- [ ] The MSF foreign key refuses deleting a scale in use. Postgres test.
+- [x] Each handler maps only its own violation. Tests with an interceptor.
+- [x] The MSF foreign key refuses deleting a scale in use. Postgres test.
 
 ## Related
 
@@ -56,3 +57,5 @@ T254, T243, T232, T201.
 - **T295 replay, 2026-09-26 (sweep).** T295 states sweep, 2026-09-26 (observed; state curriculum-progress-rebuild--failed). A rebuild that timed out reads 'The rebuild failed and nothing was changed: An exception has been raised that is likely due to a transient failure.' (CurriculumProgressRebuild.razor:13 and :116, `_error = exception.Message`). The page's own prefix is right. Only the appended text needs the database-failure sentence, for example 'the database did not answer in time; try again'. Include this page in the sweep onto RefusalText.Of, after RefusalText has its database-failure case (see the note on the home and profile load errors).
 - **T295 replay, 2026-09-26 (sweep).** T295 states sweep, 2026-09-26 (observed). The same EF text appears on My activities (MyActivities.razor:64), the activity view (ActivityView.razor:265) and My progress (MyProgress.razor:267). It also appears in Schedule review's agenda preview, 'The agenda could not be previewed: An exception has been raised…' (ReviewsSchedule.razor:375, :395). The preview already calls RefusalText.Of, which shows that the sweep onto RefusalText.Of needs the database-failure case first. Screenshots: design/baseline/states/my-activities--load-error.png, activity-view--load-error.png, my-progress--load-error.png, reviews-schedule--preview-failed.png. states.md § 'Holding a read' currently expects 'the raw timeout text' in the alert. Update that line, and retake these load-error screenshots, when this lands.
 - **2026-10-13, T364 (flow 08, `622c5ad1`) fixed flow 08's pages print no raw exception text (`CommitteeRefusedException`); the other admin handlers are still open.** Confirmed in the T364 replay (`wombat_scenario_t364`).
+
+- **2026-12-01, queue drain (`f9f7c37b`; one Opus, one Sonnet review, no must, one should fixed).** MsfQuestions.ScaleId a RESTRICT FK (migration, orphans nulled); CreateMsfTemplate checks the scale; DatabaseFailure's fixed sentence in RefusalText, lock refusals keep theirs (HoldBusyException); SaveRefusalReadBack; MsfQuestionScalePostgresTests, RefusalTextTests, CreateEpaRefusalTests.
