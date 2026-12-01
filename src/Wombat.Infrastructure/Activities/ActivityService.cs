@@ -1053,6 +1053,14 @@ public sealed class ActivityService : IActivityService
 
         // T342 (B2, C3, E4): whom each move hands the activity to, by the stored data, and where it leaves it. One lookup
         // for every person named.
+        // T351 (R5): which of them an arm that is not the author's admits the viewer to, by the act gate on the rule cut
+        // to those arms.
+        var otherArms = ActivityWaiting.RestrictTo(workflow, ActorArms.NotAuthor);
+        var admitsOtherThanAuthor = allowed
+            .Where(transition => _workflowEvaluator.Evaluate(otherArms, activity, transition.Key, principal).Allowed)
+            .Select(transition => transition.Key)
+            .ToHashSet(StringComparer.Ordinal);
+
         var handOffFields = allowed.ToDictionary(
             transition => transition,
             transition => MoveHandOff.NomineeFieldFor(workflow, schema, transition));
@@ -1075,6 +1083,7 @@ public sealed class ActivityService : IActivityService
                     ExplainUnreachable(schema, workflow, activity, transition, principal, writableFieldKeys))
                 {
                     HandOffFieldKey = handOffField,
+                    AdmitsOtherThanAuthor = admitsOtherThanAuthor.Contains(transition.Key),
                     HandsToName = string.IsNullOrEmpty(nominee) ? null : names.GetValueOrDefault(nominee),
                     TargetStateLabel = outcome.TargetStateLabel,
                     TargetIsTerminal = outcome.TargetIsTerminal,

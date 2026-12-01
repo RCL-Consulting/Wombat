@@ -1638,7 +1638,8 @@ reordered). Log an activity is `NewActivity.razor`. Drawn in `design/flows/03-tr
   round trip through the form's update, patches the radio the keyboard is on. The browser's radio group does the keys:
   arrows move and choose, Tab leaves the group, and with none chosen Tab lands on the first rung. The first radio
   carries the field's input id (`<key>-in`), so a refusal summary's link lands on the field; the others `<key>-in-<Order>`.
-  Each radio is described by its rung's descriptor, a visually hidden span `rung-desc-<Order>` outside both folds (a rung
+  Each radio is described by its rung's descriptor, a `hidden` span `rung-desc-<Order>` outside both folds (T352, A6:
+  hidden, not visually hidden, so browse mode reads each descriptor once, in the fold; `aria-describedby` reads it) (a rung
   with no descriptor names none), and while the field is refused by its message (`<key>-msg`) too; the refused group is
   `role="radiogroup"` with `aria-invalid`, which ARIA does not permit on a radio (T350 build review, A5); the "chosen" beside the filled rung is `aria-hidden` (the browser says "checked"). The
   chosen rung's descriptor is under the row (`.rung-descriptor`, as RungRow's). "What each rung means" is a
@@ -1656,6 +1657,11 @@ reordered). Log an activity is `NewActivity.razor`. Drawn in `design/flows/03-tr
   opens it, and `wombat.focusById`, given an id whose element is not displayed, focuses its `-narrow` copy, opening that
   copy's fold first: so on a phone a refusal summary's link reaches the field (T350 build review, A4, G1). Every other
   reader keeps the sections as they are. The folds' summaries, like "What each rung means", are 44 px at every width.
+  **The section's heading stays inside the summary** (T352, A8, decided): some screen reader and browser pairs flatten a
+  summary's children, so on a phone a folded section may be missing from the heading list. Accepted: the summary is a
+  disclosure in the tab order whose name is the section's title, who filled it in, and Show, and the sections it folds
+  are the ones the reader is not filling; the heading the reader needs, their own section's, is a card's. Moving the
+  heading out of the summary would put the title outside the control that opens it.
 - **A person is read by name** (T350, note 15; round 1, E4): a read-out of a `user` field is "Fatima Khumalo", not the
   directory's "Fatima Khumalo (fatima@kgk)" (`NomineeNames.NameOfLabel`). The picker's options and the read-back under
   it keep the address, which tells two people apart while picking.
@@ -2066,13 +2072,14 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
 - **An action's outcome on a record page (2026-09-29, T342, flow 03; R3-Spec § 1).** Four kinds, each in one place:
   - **The result** is an `ActionResult` at the head of the page body, `role="status"` on its success alert, and it takes
     the focus after every move. Its first sentence is the move's result, in bold (`ActivityActionDto.ResultSentence`:
-    "Submitted. It is now Requested.", "Logged.", "Cancelled."); the second, when there is one, says whose inbox it is in
-    ("It is in Fatima Khumalo's Activity inbox.", "It is in nobody's inbox until you submit it."). After a move made as
-    someone other than the author, the second says what is left for the reader instead ("1 more waits for you.",
-    "Nothing else waits for you."), and the way on follows the result, outside it (T350, R3, § Page-level patterns
-    "Record page with a workflow"). A result handed over
-    from another page (Log an activity's filing) arrives with the page and wins over `FocusOnNavigate`'s h1:
-    `FocusOnLoad` (the T265 pattern; A2).
+    "Submitted. It is now Requested.", "Logged.", "Cancelled."); the second, when there is one, says whose inbox it is
+    in ("It is in Fatima Khumalo's Activity inbox.", "It is in nobody's inbox until you submit it."). After a move made
+    as someone other than the author (by an arm of its rule that is not the author's,
+    `ActivityActionDto.AdmitsOtherThanAuthor`, T351: a creator who completes as the named assessor too), the second says
+    what is left for the reader instead ("1 more waits for you.", "Nothing else waits for you."), and the way on follows
+    the result, outside it (T350, R3, § Page-level patterns "Record page with a workflow"). A result handed over from
+    another page (Log an activity's filing) arrives with the page and wins over `FocusOnNavigate`'s h1: `FocusOnLoad`
+    (the T265 pattern; A2).
   - **A refusal that names fields** is one summary, the `RefusalSummary` component (Components/Shared/Activities), the
     same on Log an activity, on the activity page and in its note panel: `id="refusal-summary"` (the note panel's
     `note-summary`), `class="validation-summary-errors error-summary"` (the danger summary of § Validation),
@@ -3793,22 +3800,23 @@ discuss.", with no header action. Then:
   badge, "2 waiting, 1 overdue" (none when nothing waits), the rule line "Oldest first. Overdue once it has waited 7
   days.", then a stacked `DataTable` of every row of `ListWaitingForYouQuery` (the read Home's card and the activity
   page's way on share, T297) with the columns **Activity, EPA, State, Waiting**. The Activity cell is the link, its name
-  "Type · EPA · date" and its second line "from <registrar>" (**`ActivityLink`'s second line reads "from <registrar>"
-  in the assessor's lists**, `FromSubject`); the EPA cell (`td.epa-cell`) is "Code — Title", "(no longer in use)" for a
+  "Type · EPA · date" and its second line "from <registrar>" (**`ActivityLink`'s second line reads "from <registrar>" in
+  the assessor's lists**, `FromSubject`); the EPA cell (`td.epa-cell`) is "Code — Title", "(no longer in use)" for a
   paused EPA; the State cell is the state's badge with "Overdue" beside it (`.needs-you-badges`); **the Waiting column
   replaces Updated**: "8 days" or "Less than a day" over "since 2026-09-22 08:06 SAST" (`td.waited-cell`, South African
-  time with its zone, never the server's). Only the EPA and Waiting cells carry `data-label`; the link and the badges
-  say what they are. Empty: "Inbox clear" · "Nothing is waiting for you."
+  time with its zone, never the server's). A row waits from its newest move, never a save (`ActivityWaitClock`, T351).
+  Only the EPA and Waiting cells carry `data-label`; the link and the badges say what they are. Empty: "Inbox clear" ·
+  "Nothing is waiting for you."
 - **Decided by you** (`h2#decided-h`, `tabindex="-1"`, the target of Home's "All your decisions"): "45 decisions" as its
   badge, the rule line "Newest first. Everything you completed, declined, discussed or signed off.", a stacked table of
   **Activity, Decision, Decided, Credit** (the decision's badge, its SAST moment, `CreditOutcome.Label`), 20 a page
   under `PagerControls`. A page turn puts the focus on the section's heading; **the pager's Previous and Next are
   `aria-disabled` at its ends, never `disabled`**, so the pressed button keeps its place and its focus, and a press there
   sends nothing (C10 f). Empty: "No decisions yet."
-- **Loading**: each section's heading over skeletons, and a status "Loading the Activity inbox." present from the first
-  render (C11). **Load error**: `StatePanel`'s alert with Try again, "Could not load the Activity inbox. Nothing has
-  changed. Try again, or come back in a few minutes.", never the exception's text; Try again's answer puts the focus on
-  "Waiting for you".
+- **Loading**: each section's heading over skeletons, and a status "Loading the Activity inbox." (C11; `LoadingStatus`,
+  T352: present from the first render and empty in it, the words after it). **Load error**: `StatePanel`'s alert with
+  Try again, "Could not load the Activity inbox. Nothing has changed. Try again, or come back in a few minutes.", never
+  the exception's text; Try again's answer puts the focus on "Waiting for you".
 - **Two links that would read the same** add their state, then ", waiting since … SAST" (or ", decided … SAST"), then
   "(1 of 2)" to their accessible name, one naming over both sections (`AssessorRowNames`; C11).
 
@@ -4348,14 +4356,15 @@ user page's "User unavailable" with Go to Users, under Users (Home › Users ›
   holds the result's sentence and the count only. On a phone, a reader with a section to fill gets the request fold and
   About under the bar; every other reader keeps the page's order. Activity unavailable's link goes to the acting role's
   list, else Home.**
-  - After a move the reader made as someone other than its author, the page reads `ListWaitingForYouQuery` once more,
-    less the activity just moved (R3-Spec § 7). `#activity-result` holds `ResultSentence` in bold and
-    `WaitingWords.MoreForYou`: "Completed. 1 more waits for you.", "Discussed. Nothing else waits for you.", "Returned to
-    Sipho Ndlovu. Nothing else waits for you." (a move into a final state reads as that state, C1; a Return names the
-    act and the registrar it went back to, `WaitingWords.ReturnedTo`, where "It is now Draft." named no act and read as
-    the assessor's own draft; the status card still says Draft; T350 build review, D5). A move made
-    as the author keeps flow 03's "It is in Fatima Khumalo's Activity inbox.". A read that fails is logged and costs only
-    the count and the way on, never the result.
+  - After a move the reader made as someone other than its author (an arm of the move's rule that is not the author's
+    admits them, `ActivityActionDto.AdmitsOtherThanAuthor`, T351), the page reads `ListWaitingForYouQuery` once more,
+    for its first row and its count, less the activity just moved (`Take: 1, ExceptActivityId`; R3-Spec § 7, T351).
+    `#activity-result` holds `ResultSentence` in bold and `WaitingWords.MoreForYou`: "Completed. 1 more waits for you.",
+    "Discussed. Nothing else waits for you.", "Returned to Sipho Ndlovu. Nothing else waits for you." (a move into a
+    final state reads as that state, C1; a Return names the act and the registrar it went back to,
+    `WaitingWords.ReturnedTo`, where "It is now Draft." named no act and read as the assessor's own draft; the status
+    card still says Draft; T350 build review, D5). A move made as the author keeps flow 03's "It is in Fatima Khumalo's
+    Activity inbox.". A read that fails is logged and costs only the count and the way on, never the result.
   - `WayOn` sits straight after the result, outside it: `section.way-on` (`aria-label="The next activity waiting for
     you"`) holds the next row (`WaitingList`, with "Waiting 8 days, since 2026-09-22 08:06 SAST."), then "Open the next"
     (`.btn-primary`, `aria-label="Open the next: <name>, from <registrar>"`) and "Back to <list>", the acting role's list
@@ -4757,8 +4766,9 @@ Dashboards are a composition, not a standalone page pattern.
     (`DashboardCard`'s `IsLoading`). Nothing is offered until the read returns: no card's content, no card that links.
     Until T335 the page showed a column of bare skeletons. A dashboard with two frames (the trainee's, pending or not)
     draws the acting role's until its summary says which.
-    A status (`role="status"`, visually hidden) says "Loading your Home." while it reads: present from the first render,
-    empty once the read has answered, so the words are announced when they come (T350, C11).
+    A status (`role="status"`, visually hidden) says "Loading your Home." while it reads: present from the first render
+    and empty in it (and in the prerendered HTML), filled after that render while the read is out, and empty once it
+    has answered, so the words are announced when they come (T350, C11; `LoadingStatus`, T352, A7).
   - **Failed:** one `danger` `Alert`, "**Could not load your Home.** Nothing has changed. Try again, or come back in a
     few minutes.", with a Try again button (outline, small, the `refresh-cw` icon) that reads again, and **no cards**: a
     card drawn empty says there is nothing, and a skeleton says it is still coming. The exception is logged, never shown

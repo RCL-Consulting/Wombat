@@ -35,5 +35,4 @@ As WaitingList's row; the buttons as Button's: `on-fill` on `secondary-color` 4.
 
 ## Known gaps
 
-- An assessor who created the request on a registrar's behalf, and rates it through the `field:` arm, is its author to the page, so gets flow 03's inbox sentence and no way on (T351).
-- The way on reads the whole waiting list for its first row and a count, once per move (T351).
+None known (T351, T352 closed the last).

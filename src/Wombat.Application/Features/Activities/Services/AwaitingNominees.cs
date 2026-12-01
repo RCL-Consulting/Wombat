@@ -26,8 +26,8 @@ namespace Wombat.Application.Features.Activities.Services;
 public static class AwaitingNominees
 {
     /// <summary>
-    /// The activities among <paramref name="activities" /> that wait on a nominee, each with whom, oldest first (by
-    /// <see cref="Activity.UpdatedOn" />, then id). Loaded untracked, with each row's type.
+    /// The activities among <paramref name="activities" /> that wait on a nominee, each with whom and since when, oldest
+    /// first (by <see cref="ActivityWaitClock" />, the newest move, then id; T351). Loaded untracked, with each row's type.
     /// </summary>
     /// <param name="activities">
     /// Where to look: the nudge passes the activities older than its cutoff, the user page a coarse filter for one person.
@@ -43,16 +43,22 @@ public static class AwaitingNominees
         var awaiting = await ActivityWaiting.LoadAwaitingReviewerAsync(dbContext, cancellationToken);
         var candidates = await awaiting.Narrow(activities.AsNoTracking())
             .Include(activity => activity.ActivityType)
-            .OrderBy(activity => activity.UpdatedOn)
-            .ThenBy(activity => activity.Id)
             .ToListAsync(cancellationToken);
 
-        return candidates
+        var waiting = candidates
             .Where(activity => awaiting.Waits(activity.ActivityTypeId, activity.SchemaVersion, activity.CurrentState))
             .Select(activity => (Activity: activity, Nominee: NomineeOf(
                 awaiting.WorkflowOf(activity.ActivityTypeId, activity.SchemaVersion), activity.CurrentState, activity.DataJson)))
             .Where(row => !string.IsNullOrWhiteSpace(row.Nominee))
-            .Select(row => new AwaitingNominee(row.Activity, row.Nominee!))
+            .ToList();
+        var since = await ActivityWaitClock.ReadAsync(
+            dbContext.Set<Activity>(), waiting.Select(row => row.Activity.Id).ToList(), cancellationToken);
+
+        return waiting
+            .Select(row => new AwaitingNominee(
+                row.Activity, row.Nominee!, since.TryGetValue(row.Activity.Id, out var found) ? found : row.Activity.CreatedOn))
+            .OrderBy(row => row.WaitingSince)
+            .ThenBy(row => row.Activity.Id)
             .ToList();
     }
 
@@ -131,5 +137,7 @@ public static class AwaitingNominees
     }
 }
 
-/// <summary>An activity that waits on a nominee, and who that is (<see cref="AwaitingNominees" />).</summary>
-public sealed record AwaitingNominee(Activity Activity, string NomineeUserId);
+/// <summary>
+/// An activity that waits on a nominee, who that is, and since when (<see cref="ActivityWaitClock" />, T351) (<see cref="AwaitingNominees" />).
+/// </summary>
+public sealed record AwaitingNominee(Activity Activity, string NomineeUserId, DateTime WaitingSince);

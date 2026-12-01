@@ -25,5 +25,5 @@ public static class AssessorRowNames
             activity => $", {activity.CurrentStateLabel}",
             activity => activity.DecidedOn is { } decidedOn
                 ? $", decided {ActivityMoments.When(decidedOn)}"
-                : $", waiting since {ActivityMoments.When(activity.UpdatedOn)}");
+                : $", waiting since {ActivityMoments.When(activity.WaitingSince ?? activity.UpdatedOn)}");
 }

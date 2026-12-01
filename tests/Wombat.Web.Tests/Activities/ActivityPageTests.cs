@@ -768,6 +768,9 @@ public sealed class ActivityPageTests : TestContext
 
         cut.WaitForAssertion(() => cut.FindAll(".way-on").Should().ContainSingle());
         sender.WaitingReads.Should().Be(1, "one more read, after the move commits");
+        // T351 (R4): the first row and the count, less the activity just moved; not the whole list.
+        sender.WaitingQueries.Should().ContainSingle().Which.Should().Match<ListWaitingForYouQuery>(
+            query => query.Take == 1 && query.ExceptActivityId == 7);
         var result = cut.Find("#activity-result");
         Words(result).Should().Be("Completed. 1 more waits for you.", "the live region holds the sentence and the count only");
         result.QuerySelector(".alert")!.GetAttribute("role").Should().Be("status");
@@ -822,6 +825,50 @@ public sealed class ActivityPageTests : TestContext
         cut.Find("#activity-result").NextElementSibling!.ClassList.Should().Contain("way-on-none");
     }
 
+    /// <summary>
+    /// T351 (R5): the way on follows the arm that admits the move, not who the reader is. Dr Khumalo raised this request
+    /// on Sipho's behalf, so she is its creator, and completes it as its named assessor: "Nothing else waits for you."
+    /// and the way on, not flow 03's inbox sentence.
+    /// </summary>
+    [Fact]
+    public void ACreatorWhoCompletesAsTheNamedAssessor_GetsTheWayOn()
+    {
+        SignIn(Assessor);
+        var raisedByHer = ToRate() with { Activity = ToRate().Activity with { CreatedByUserId = Assessor } };
+        var sender = new PageSender(raisedByHer, Completed()) { Waiting = Waiting(Moved7()) };
+        var cut = Render(sender, acting: Acting(WombatRoles.Assessor));
+
+        Button(cut, "Complete").Click();
+
+        cut.WaitForAssertion(() => cut.FindAll(".way-on-none").Should().ContainSingle());
+        Words(cut.Find("#activity-result")).Should().Be("Completed. Nothing else waits for you.");
+        sender.WaitingReads.Should().Be(1);
+        cut.Find("p.way-on-none a").TextContent.Trim().Should().Be("Go to Home");
+    }
+
+    /// <summary>
+    /// T351 (R5), the other half: the same creator submitting a request she raised moves it by the author's arm only
+    /// (<c>subject|creator</c>), so she keeps flow 03's sentence, whose inbox it is in, and no way on.
+    /// </summary>
+    [Fact]
+    public void ACreatorWhoSubmits_KeepsFlow03sSentence()
+    {
+        SignIn(Assessor);
+        var draft = Detail("draft", "Draft", new ActivityHolderDto(ActivityHolderKind.Author, Assessor, "Fatima Khumalo", true, Created),
+            [CreateRow()], [SubmitAction()],
+            editable: ["epa_id", "assessor_user_id", "observed_on", "setting", "presenting_problem", "complexity"],
+            createdBy: Assessor);
+        var sender = new PageSender(draft, Requested()) { Waiting = Waiting(Moved7()) };
+        var cut = Render(sender, acting: Acting(WombatRoles.Assessor));
+
+        Button(cut, "Submit to Fatima Khumalo").Click();
+
+        cut.WaitForAssertion(() => cut.Find("#activity-result").TextContent.Should()
+            .Contain("Submitted. It is now Requested.").And.Contain("It is in Fatima Khumalo's Activity inbox."));
+        sender.WaitingReads.Should().Be(0);
+        cut.FindAll(".way-on, .way-on-none").Should().BeEmpty();
+    }
+
     [Fact]
     public void AReturn_SaysItWentBackToTheRegistrar_ByName_NotTheStateItLeftBehind()
     {
@@ -830,7 +877,10 @@ public sealed class ActivityPageTests : TestContext
         SignIn(Assessor);
         var toReturn = ToRate() with
         {
-            AvailableActions = [new ActivityActionDto("return", false) { TargetStateLabel = "Draft", ResultSentence = "It is now Draft." }]
+            AvailableActions =
+            [
+                new ActivityActionDto("return", false) { TargetStateLabel = "Draft", ResultSentence = "It is now Draft.", AdmitsOtherThanAuthor = true }
+            ]
         };
         var sender = new PageSender(toReturn, Returned()) { Waiting = Waiting(Moved7()) };
         var cut = Render(sender, acting: Acting(WombatRoles.Assessor));
@@ -1023,7 +1073,8 @@ public sealed class ActivityPageTests : TestContext
         IReadOnlyList<ActivityActionDto> actions,
         IReadOnlyList<string>? editable = null,
         string dataJson = StoredData,
-        ActivityReturnDto? returned = null)
+        ActivityReturnDto? returned = null,
+        string createdBy = Subject)
     {
         var activity = new ActivityDto(
             7, 2, "mini_cex_cpsa", "Mini-CEX (Paediatrics)", "mini_cex",
@@ -1032,7 +1083,7 @@ public sealed class ActivityPageTests : TestContext
             SeedSchemas.Workflow("mini_cex_cpsa"),
             "[]",
             SeedSchemas.CreditRules("mini_cex_cpsa")!,
-            Subject, 1, Subject, state, stateLabel, dataJson, 12, null,
+            Subject, 1, createdBy, state, stateLabel, dataJson, 12, null,
             new DateOnly(2026, 9, 9), true, Created, Submitted, transitions);
 
         return new ActivityDetailDto(activity, editable ?? [], actions)
@@ -1153,14 +1204,21 @@ public sealed class ActivityPageTests : TestContext
             new ActivityHolderDto(ActivityHolderKind.Person, Assessor, "Fatima Khumalo", true, Submitted),
             [CreateRow(), SubmitRow()],
             [
-                new ActivityActionDto("complete", false) { TargetStateLabel = "Completed", ResultSentence = completeSentence, TargetIsFinal = true },
-                new ActivityActionDto("decline", true) { TargetStateLabel = "Declined", ResultSentence = "Declined.", TargetIsFinal = true }
+                new ActivityActionDto("complete", false)
+                {
+                    TargetStateLabel = "Completed", ResultSentence = completeSentence, TargetIsFinal = true, AdmitsOtherThanAuthor = true
+                },
+                new ActivityActionDto("decline", true)
+                {
+                    TargetStateLabel = "Declined", ResultSentence = "Declined.", TargetIsFinal = true, AdmitsOtherThanAuthor = true
+                }
             ],
             editable: ["overall_level", "strengths", "improvements", "plan"]);
 
-    // What waits for the assessor after the move: this activity (7), which the page leaves out, and the others.
+    // What waits for the assessor after the move: this activity (7), which the read leaves out (ExceptActivityId), and the
+    // others.
     private static WaitingForYouDto Waiting(params ActivitySummaryDto[] items)
-        => new(items, items.Count(item => item.IsOverdue), 7);
+        => new(items, items.Length, items.Count(item => item.IsOverdue), 7);
 
     private static ActivitySummaryDto Moved7() => ActivityRows.Waiting(7, subjectName: "Sipho Ndlovu");
 
@@ -1268,6 +1326,8 @@ public sealed class ActivityPageTests : TestContext
 
         public int WaitingReads { get; private set; }
 
+        public List<ListWaitingForYouQuery> WaitingQueries { get; } = [];
+
         /// <summary>What <see cref="GetActivityCountLineQuery" /> answers (T355, E5); null by default, as for no EPA.</summary>
         public EpaCountLineDto? CountLine { get; set; }
 
@@ -1309,14 +1369,21 @@ public sealed class ActivityPageTests : TestContext
                     }
 
                     return Task.FromResult((TResponse)(object)_details[^1]!.Activity);
-                case ListWaitingForYouQuery:
+                case ListWaitingForYouQuery waitingQuery:
                     WaitingReads++;
+                    WaitingQueries.Add(waitingQuery);
                     if (WaitingFailure is not null)
                     {
                         throw WaitingFailure;
                     }
 
-                    return Task.FromResult((TResponse)(object)Waiting!);
+                    // As WaitingForYou answers it (T351): less the activity left out, counted whole, cut to the Take.
+                    var left = Waiting!.Items.Where(item => item.Id != waitingQuery.ExceptActivityId).ToList();
+                    return Task.FromResult((TResponse)(object)new WaitingForYouDto(
+                        waitingQuery.Take is int take ? left.Take(take).ToList() : left,
+                        left.Count,
+                        left.Count(item => item.IsOverdue),
+                        Waiting.DueDays));
                 case SaveActivityDraftCommand save:
                     Saves.Add(save);
                     if (SaveFailure is not null)

@@ -910,8 +910,8 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   Q7). The page is headed "Waiting for assessors", its subtitle "Requests at Kgosi Kgari Teaching Hospital whose next
   move names an assessor, supervisor or reviewer, read as Coordinator. Your own requests are not listed." (E4), over the
   filters Waiting (All) and With (Anyone), and Show. The list's heading reads "3 waiting, 2 overdue", its rule line
-  "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5. Waiting counts from the last move:
-  any save restarts it.", and the table's columns are Activity, With, State and Waiting: Step 3.30's three rows in its
+  "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5. Waiting counts from the last move,
+  not the last save.", and the table's columns are Activity, With, State and Waiting: Step 3.30's three rows in its
   order, each Waiting cell "8 days" or "Less than a day" over "since … SAST", then Send a reminder.
   On the Mini-CEX's row Send a reminder opens a dialog titled "Send Thandi Zulu a reminder?", which says "Thandi Zulu
   gets one email, “Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”, about this request:
@@ -929,7 +929,9 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   and "Questions about it: ask Pieter Smit." Nomsa Mahlangu is sent nothing. No page offers
   Reassign (C5). The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
   flow 01).
-Note: The Mini-CEX's encounter is `D−10` since T353. The Actual below predates T353; the next replay records its own.
+Note: A row waits from its last move, never a save (T351): an assessor who saves a field on a request without moving it
+  leaves its wait, its order and its Overdue as they were. The Mini-CEX's encounter is `D−10` since T353. The Actual
+  below predates T351 and T353; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Menu as above, Waiting for assessors lit (aria-current);
   /programme/waiting, h1 focused: subtitle "Requests at Kgosi Kgari Teaching Hospital whose next move names an
   assessor, supervisor or reviewer, read as Coordinator. Your own requests are not listed."; filters Waiting (All /
@@ -971,9 +973,10 @@ Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nu
   The nudge still mails a request reminded today: a reminder moves nothing (T358, C4). The run's summary line reads
   "assessors nudged 2 (activities 2)" and skips nobody. Nothing else has waited five days, so nobody else is nudged: Dr
   du Plessis's CBD has waited less than a day.
-Note: The job reads each activity's pinned workflow and nudges on anything untouched for five days in a state whose
-  next move belongs to a `field:` nominee (`AssessorPendingNudgeJob`). D50 decides whom it skips. The Mini-CEX's
-  encounter is `D−10` since T353. The Actual below predates T353; the next replay records its own.
+Note: The job reads each activity's pinned workflow and nudges on anything not moved for five days (a save does not
+  count, T351) in a state whose next move belongs to a `field:` nominee (`AssessorPendingNudgeJob`). D50 decides whom it
+  skips. The Mini-CEX's encounter is `D−10` since T353. The Actual below predates T351 and T353; the next replay records
+  its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): /admin/jobs lists eight jobs; assessor-pending-nudge "Nudges
   assessors about activities waiting for their assessment for more than 5 days.", "Daily at 11:00 SAST" over "cron 0 9
   * * *, UTC", Last run 2026-11-29 03:50 SAST Succeeded (the host's start-up run, before this act), Next run 2026-11-29

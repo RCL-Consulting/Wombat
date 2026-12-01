@@ -54,7 +54,4 @@ The link `link-color` 6.70:1 on the surface; "from …", the wait's "since" line
 
 ## Known gaps
 
-- **The clock restarts on the assessor's own save** (T351): the wait is measured from `UpdatedOn`, which Save draft sets, so an assessor who saves a half-rated request seven days old turns "Waiting 7 days, Overdue" into "Waiting less than a day" and drops it to the bottom; the status card still dates the move.
-- Every reader reads the whole list: Home for five rows, the way on and the other-role line for a first row and a count (T351).
-- A registrar with no directory entry reads "from <user id>", with no test deciding the words (T352).
-- The inbox's loading status is filled at the first render, so a screen reader may not announce it (T352).
+None known (T351, T352 closed the last).

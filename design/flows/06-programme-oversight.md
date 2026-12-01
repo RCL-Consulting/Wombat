@@ -602,8 +602,8 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   Q7). The page is headed "Waiting for assessors", its subtitle "Requests at Kgosi Kgari Teaching Hospital whose next
   move names an assessor, supervisor or reviewer, read as Coordinator. Your own requests are not listed." (E4), over the
   filters Waiting (All) and With (Anyone), and Show. The list's heading reads "3 waiting, 2 overdue", its rule line
-  "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5. Waiting counts from the last move:
-  any save restarts it.", and the table's columns are Activity, With, State and Waiting: Step 3.30's three rows in its
+  "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5. Waiting counts from the last move,
+  not the last save.", and the table's columns are Activity, With, State and Waiting: Step 3.30's three rows in its
   order, each Waiting cell "8 days" or "Less than a day" over "since … SAST", then Send a reminder.
   On the Mini-CEX's row Send a reminder opens a dialog titled "Send Thandi Zulu a reminder?", which says "Thandi Zulu
   gets one email, “Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”, about this request:
@@ -622,7 +622,7 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   Reassign (C5). The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
   flow 01).
 
-Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md:958)
+Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md:960)
 Role: Administrator — devadmin@wombat.local
 Route: /admin/jobs
 Do: Run `assessor-pending-nudge` now.
@@ -639,7 +639,7 @@ Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nu
   "assessors nudged 2 (activities 2)" and skips nobody. Nothing else has waited five days, so nobody else is nudged: Dr
   du Plessis's CBD has waited less than a day.
 
-Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX (act-3-operations.md:995)
+Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX (act-3-operations.md:998)
 Role: Assessor — Dr Thandi Zulu
 Route: / → /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int}
 Do: Dr Zulu's sessions open acting as a Committee member; choose Switch to Assessor in the sidebar. From "Waiting for you",
@@ -660,7 +660,7 @@ Expect: The sidebar first reads "Acting as Committee member", with "Switch to As
   Home card. mahlangu@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-004 moved to Completed" (R3-A02's
   shape), "Thandi Zulu chose Complete on …", linking the Mini-CEX (T320, D58).
 
-Step 3.52 — Dr Zulu's committee dashboard (act-3-operations.md:1571)
+Step 3.52 — Dr Zulu's committee dashboard (act-3-operations.md:1574)
 Role: CommitteeMember — Dr Thandi Zulu
 Route: / → /dashboard/switch/{role} → /
 Do: Choose Switch to Committee member in the sidebar and read the dashboard and the menu.
@@ -677,7 +677,7 @@ Expect:
     Short on it, its figure in words hidden after it. No card is one link around its rows (T280).
   - The menu is Home, Programme trainees, Committee reviews and Decision panels, then My data rights.
 
-Step 3.53 — Dr Mokoena's dashboard (act-3-operations.md:1599)
+Step 3.53 — Dr Mokoena's dashboard (act-3-operations.md:1602)
 Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: /
 Do: Read the dashboard and the menu.
@@ -692,7 +692,7 @@ Expect:
     Entrustment decisions, then My data rights. The STAR review queue is not restored: Entrustment decisions takes its
     place.
 
-Step 3.54 — Dr Sithole's dashboard (act-3-operations.md:1625)
+Step 3.54 — Dr Sithole's dashboard (act-3-operations.md:1628)
 Role: SubSpecialityAdmin — Dr Kabelo Sithole
 Route: /
 Do: Read the dashboard.
@@ -700,7 +700,7 @@ Expect: The same three cards and figures as Dr Mokoena's, read for Paediatrics: 
   badged "5 registrars", and PAED-001 "2 of 5" last on Targets by EPA. Dr Sithole's menu reads as Dr Mokoena's, under
   "Acting as Sub-speciality admin".
 
-Step 3.54a — Dr Zulu reads who is short on PAED-002 (act-3-operations.md:1637)
+Step 3.54a — Dr Zulu reads who is short on PAED-002 (act-3-operations.md:1640)
 Role: CommitteeMember — Dr Thandi Zulu
 Route: / → /programme/trainees
 Do: On Home, choose PAED-002 on Targets by EPA. Then choose Clear filters.
@@ -717,7 +717,7 @@ Expect: Programme trainees opens with Short on set to PAED-002 and Programme tra
   for Nomsa Mahlangu, each over "0 of 3 each this semester" (D11). Nothing on the page reads "n / m", a percentage or
   the bare word "year" (Q10).
 
-Step 3.54b — Dr Zulu opens Dr Mahlangu's page (act-3-operations.md:1668)
+Step 3.54b — Dr Zulu opens Dr Mahlangu's page (act-3-operations.md:1671)
 Role: CommitteeMember — Dr Thandi Zulu
 Route: /programme/trainees → /programme/trainees/{ProfileId:int}
 Do: On Programme trainees, choose Nomsa Mahlangu, and read the page to its foot.
@@ -737,7 +737,7 @@ Expect: The registrar page's h1 reads "Nomsa Mahlangu", its tab "Nomsa Mahlangu 
   Dr Zulu, a Committee member, is offered no Send a reminder; the header offers "Export Nomsa Mahlangu's portfolio"
   (T379). No word on the page names Nomsa Mahlangu by a pronoun (round-3-check 1).
 
-Step 3.54c — Dr Mokoena filters Waiting for assessors (act-3-operations.md:1700)
+Step 3.54c — Dr Mokoena filters Waiting for assessors (act-3-operations.md:1703)
 Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: / → /programme/waiting
 Do: Open Waiting for assessors from the menu. Choose With: Mohammed Patel and, before Show, look at the list; then Show.

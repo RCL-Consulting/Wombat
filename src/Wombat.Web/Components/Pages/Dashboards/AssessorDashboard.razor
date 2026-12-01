@@ -77,8 +77,11 @@
 </DashboardFrame>
 
 @code {
-  /// <summary>How many waiting rows the card lists; the inbox holds them all (R1).</summary>
-  public const int Listed = 5;
+  /// <summary>
+  /// How many waiting rows the card lists; the inbox holds them all (R1). The read's own size, so the card never asks to
+  /// list more rows than the read returned (T351).
+  /// </summary>
+  public const int Listed = GetAssessorDashboardSummaryQueryHandler.WaitingListed;
 
   protected override IRequest<AssessorDashboardSummaryDto> QueryFor(ClaimsPrincipal user)
     => new GetAssessorDashboardSummaryQuery(user);

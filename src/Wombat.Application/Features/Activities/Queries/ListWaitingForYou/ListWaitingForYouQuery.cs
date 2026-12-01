@@ -17,7 +17,13 @@ namespace Wombat.Application.Features.Activities.Queries.ListWaitingForYou;
 /// It replaces <c>ListActivitiesByActorInboxQuery</c> (T342), which listed the same rows newest first and kept the caller's
 /// own subject rows that the dashboard then left out: two reads of one list (T350, E5).
 /// </remarks>
-public sealed record ListWaitingForYouQuery(ClaimsPrincipal Principal) : IRequest<WaitingForYouDto>;
+/// <param name="Take">
+/// How many of the oldest rows to return whole, or null for every one (T351, R4): the way on and the other-role line ask
+/// for one, the inbox for all. The counts are of every row either way.
+/// </param>
+/// <param name="ExceptActivityId">An activity to leave out before anything is counted: the way on's, the one just moved.</param>
+public sealed record ListWaitingForYouQuery(ClaimsPrincipal Principal, int? Take = null, int? ExceptActivityId = null)
+    : IRequest<WaitingForYouDto>;
 
 public sealed class ListWaitingForYouQueryHandler : IRequestHandler<ListWaitingForYouQuery, WaitingForYouDto>
 {
@@ -43,5 +49,6 @@ public sealed class ListWaitingForYouQueryHandler : IRequestHandler<ListWaitingF
 
     public Task<WaitingForYouDto> Handle(ListWaitingForYouQuery request, CancellationToken cancellationToken)
         => WaitingForYou.ReadAsync(
-            _dbContext, _workflowEvaluator, _users, _clock, _thresholds, request.Principal, cancellationToken);
+            _dbContext, _workflowEvaluator, _users, _clock, _thresholds, request.Principal, cancellationToken,
+            request.Take, request.ExceptActivityId);
 }

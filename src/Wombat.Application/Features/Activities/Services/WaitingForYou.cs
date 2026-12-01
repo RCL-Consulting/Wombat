@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Users;
 using Wombat.Application.Common.Options;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Domain.Activities;
@@ -20,19 +21,19 @@ namespace Wombat.Application.Features.Activities.Services;
 /// are not the author's (<see cref="ActivityWaiting.LoadActionableAsync" />, <see cref="ActorArms.NotAuthor" />): a
 /// <c>field:</c> arm naming them, a <c>role:</c> or a <c>scope:</c> arm they hold. Less the caller's own subject rows,
 /// which moved in from the Assessor's dashboard (E5): an assessor who is also a trainee finds their own requests on My
-/// activities, not here. Oldest first by <see cref="Activity.UpdatedOn" />, then id, so the one that has waited longest
-/// leads, where the inbox used to list newest first.
+/// activities, not here. Oldest first by the wait clock (<see cref="ActivityWaitClock" />), then id, so the one that has
+/// waited longest leads, where the inbox used to list newest first.
 /// </para>
 /// <para>
-/// <b>The one clock</b> (note 10; round 1, correction c; Spec § 7). A row has waited since its <c>UpdatedOn</c>, the
-/// clock the Coordinator's stall and the assessor nudge read too, and it counts whole days as the nudge counts them,
-/// rounded down. The activity page's status card says "since" from the newest move's time
-/// (<see cref="ActivityHolderDto.Since" />). The two agree whenever the last write was a move, which is every write an
-/// activity waiting on someone else receives in the shipped workflows; they part only after a data write without a move
-/// (a save), which bumps <c>UpdatedOn</c> and so restarts the row's wait.
+/// <b>The one clock</b> (note 10; round 1, correction c; Spec § 7; T351). A row has waited since its newest move, or its
+/// creation when it has none (<see cref="ActivityWaitClock" />): the clock the staff's Waiting for assessors and the
+/// assessor nudge read too, and the instant the activity page's status card says "since"
+/// (<see cref="ActivityHolderDto.Since" />). It counts whole days as the nudge counts them, rounded down. A save without
+/// a move does not restart it: until T351 the clock was <c>UpdatedOn</c>, which a save bumps, so an assessor who saved
+/// a field on a seven-day request sent it, no longer overdue, to the bottom of the list.
 /// </para>
 /// <para>
-/// Overdue is <c>now − UpdatedOn ≥ AssessorDueDays × 24 h</c> (round 2, E1), "now" from the <see cref="TimeProvider" />,
+/// Overdue is <c>now − since ≥ AssessorDueDays × 24 h</c> (round 2, E1), "now" from the <see cref="TimeProvider" />,
 /// so a whole-day count of 7 always carries it and the rule line's "7 days" is the same number.
 /// </para>
 /// <para>
@@ -44,6 +45,15 @@ namespace Wombat.Application.Features.Activities.Services;
 /// </remarks>
 public static class WaitingForYou
 {
+    /// <param name="take">
+    /// How many of the oldest rows to return whole, or null for every one (T351, R4): Home takes five, the way on and the
+    /// other-role line one. The count and the overdue count are of every row either way, so every candidate row is still
+    /// read and judged by the act gate (which reads each row's pinned workflow and data, so it cannot be SQL's), and its
+    /// clock read; only the rows returned are loaded with their transitions and named.
+    /// </param>
+    /// <param name="exceptActivityId">
+    /// An activity to leave out before anything is counted: the way on's, the activity just moved (Spec § 7).
+    /// </param>
     public static async Task<WaitingForYouDto> ReadAsync(
         IApplicationDbContext dbContext,
         IWorkflowEvaluator workflowEvaluator,
@@ -51,7 +61,9 @@ public static class WaitingForYou
         TimeProvider clock,
         DashboardThresholds thresholds,
         ClaimsPrincipal principal,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        int? take = null,
+        int? exceptActivityId = null)
     {
         ArgumentNullException.ThrowIfNull(dbContext);
         ArgumentNullException.ThrowIfNull(workflowEvaluator);
@@ -63,21 +75,50 @@ public static class WaitingForYou
         var callerUserId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty;
         var dueDays = thresholds.AssessorDueDays;
 
-        // With the transitions: the row's name reads the newest move, and the credit column the latest evaluation (T108).
+        // Without the transitions (T351, R4): the act gate does not read them, and only the rows returned need them.
         var actionable = (await ActivityWaiting.LoadActionableAsync(
-                dbContext.Set<Activity>(), dbContext, workflowEvaluator, principal, withTransitions: true, cancellationToken,
+                dbContext.Set<Activity>(), dbContext, workflowEvaluator, principal, withTransitions: false, cancellationToken,
                 ActorArms.NotAuthor))
-            .Where(row => row.Activity.SubjectUserId != callerUserId)
-            .OrderBy(row => row.Activity.UpdatedOn)
-            .ThenBy(row => row.Activity.Id)
+            .Where(row => row.Activity.SubjectUserId != callerUserId && row.Activity.Id != exceptActivityId)
             .ToList();
         if (actionable.Count == 0)
         {
-            return new WaitingForYouDto([], 0, dueDays);
+            return new WaitingForYouDto([], 0, 0, dueDays);
+        }
+
+        // The one clock (T351): since the newest move, in one read of a few columns for every row.
+        var since = await ActivityWaitClock.ReadAsync(
+            dbContext.Set<Activity>(), actionable.Select(row => row.Activity.Id).ToList(), cancellationToken);
+        DateTime SinceOf(Activity activity) => since.TryGetValue(activity.Id, out var found) ? found : activity.CreatedOn;
+
+        var now = clock.GetUtcNow().UtcDateTime;
+        var due = TimeSpan.FromDays(dueDays);
+        var ordered = actionable
+            .OrderBy(row => SinceOf(row.Activity))
+            .ThenBy(row => row.Activity.Id)
+            .ToList();
+        var overdueCount = ordered.Count(row => now - SinceOf(row.Activity) >= due);
+        var slice = take is int count ? ordered.Take(Math.Max(0, count)).ToList() : ordered;
+        if (slice.Count == 0)
+        {
+            return new WaitingForYouDto([], ordered.Count, overdueCount, dueDays);
+        }
+
+        // The rows returned, with their transitions: the row's name reads the newest move, and the credit column the
+        // latest evaluation (T108).
+        var sliceIds = slice.Select(row => row.Activity.Id).ToList();
+        var transitions = (await dbContext.Set<ActivityTransition>()
+                .AsNoTracking()
+                .Where(transition => sliceIds.Contains(transition.ActivityId))
+                .ToListAsync(cancellationToken))
+            .ToLookup(transition => transition.ActivityId);
+        foreach (var row in slice)
+        {
+            row.Activity.Transitions = transitions[row.Activity.Id].ToList();
         }
 
         // T137, T231: the EPA each row is about, from the stamped column, with whether it is in force now, in one read.
-        var epaIds = actionable
+        var epaIds = slice
             .Where(row => row.Activity.EpaId is not null)
             .Select(row => row.Activity.EpaId!.Value)
             .Distinct()
@@ -93,7 +134,7 @@ public static class WaitingForYou
         (string Code, string Title, bool InForce)? EpaOf(Activity activity)
             => activity.EpaId is int epaId && epas.TryGetValue(epaId, out var found) ? found : null;
 
-        var facts = actionable.Select(row => ActivityRowFacts.From(row.Activity, EpaOf(row.Activity)?.Code)).ToList();
+        var facts = slice.Select(row => ActivityRowFacts.From(row.Activity, EpaOf(row.Activity)?.Code)).ToList();
         var forms = await PinnedForms.LoadAsync(
             dbContext, facts.Select(fact => (fact.ActivityTypeId, fact.SchemaVersion)), cancellationToken);
         // Whose each row is, by name, in the same lookup as the names the details read (T142's one lookup).
@@ -104,16 +145,18 @@ public static class WaitingForYou
             principal,
             users,
             cancellationToken,
-            alsoNamed: actionable.Select(row => row.Activity.SubjectUserId));
+            alsoNamed: slice.Select(row => row.Activity.SubjectUserId));
 
-        var now = clock.GetUtcNow().UtcDateTime;
-        var due = TimeSpan.FromDays(dueDays);
-        var items = actionable
+        var former = await FormerAccounts.AmongUnnamedAsync(
+            users, names, slice.Select(row => row.Activity.SubjectUserId), cancellationToken);
+
+        var items = slice
             .Select(row =>
             {
                 var activity = row.Activity;
                 var epa = EpaOf(activity);
-                var waited = now - activity.UpdatedOn;
+                var waitingSince = SinceOf(activity);
+                var waited = now - waitingSince;
                 return new ActivitySummaryDto(
                     activity.Id,
                     activity.ActivityTypeId,
@@ -140,13 +183,15 @@ public static class WaitingForYou
                         .FirstOrDefault())
                 {
                     SubjectName = names.NameOf(activity.SubjectUserId),
+                    SubjectIsFormer = former.Contains(activity.SubjectUserId),
                     DisplayName = details[activity.Id].DisplayName,
                     IsOverdue = waited >= due,
-                    WaitedDays = Math.Max(0, (int)waited.TotalDays)
+                    WaitedDays = Math.Max(0, (int)waited.TotalDays),
+                    WaitingSince = waitingSince
                 };
             })
             .ToList();
 
-        return new WaitingForYouDto(items, items.Count(item => item.IsOverdue), dueDays);
+        return new WaitingForYouDto(items, ordered.Count, overdueCount, dueDays);
     }
 }

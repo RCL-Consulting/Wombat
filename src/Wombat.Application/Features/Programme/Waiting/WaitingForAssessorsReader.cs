@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Users;
 using Wombat.Application.Common.Options;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Queries;
@@ -32,9 +33,9 @@ namespace Wombat.Application.Features.Programme.Waiting;
 /// reader's own requests (E4): a Coordinator who is also a registrar finds those on My activities.
 /// </para>
 /// <para>
-/// <b>The clock</b> is <see cref="WaitingForYou" />'s (flow 04): oldest first by <see cref="Activity.UpdatedOn" />, then
-/// id; whole days since <c>UpdatedOn</c>, rounded down; overdue at <c>AssessorDueDays</c> × 24 h. A reminder never
-/// touches <c>UpdatedOn</c>, so sending one restarts no wait (C4c).
+/// <b>The clock</b> is <see cref="WaitingForYou" />'s (flow 04): oldest first by <see cref="ActivityWaitClock" />, the
+/// newest move, then id; whole days since it, rounded down; overdue at <c>AssessorDueDays</c> × 24 h. Neither a save nor
+/// a reminder is a move, so neither restarts a wait (T351; C4c).
 /// </para>
 /// <para>
 /// <b>The reminders.</b> Each row carries its newest reminder, whether one was sent today on the South African calendar
@@ -97,7 +98,7 @@ public static class WaitingForAssessorsReader
                 row.Workflow, row.Activity.CurrentState, row.Activity.SubjectUserId, row.Activity.CreatedByUserId,
                 row.Activity.DataJson, null, callerUserId)))
             .Where(row => row.Holder.Kind == ActivityHolderKind.Person && row.Holder.UserId is not null)
-            .OrderBy(row => row.Activity.UpdatedOn)
+            .OrderBy(row => ActivityWaitClock.Of(row.Activity))
             .ThenBy(row => row.Activity.Id)
             .ToList();
 
@@ -160,12 +161,16 @@ public static class WaitingForAssessorsReader
         var now = clock.GetUtcNow().UtcDateTime;
         var today = QuotaCalendar.Today(clock);
         var due = TimeSpan.FromDays(dueDays);
+        var former = await FormerAccounts.AmongUnnamedAsync(
+            users, names, waiting.Select(row => row.Activity.SubjectUserId), cancellationToken);
+
         var rows = waiting
             .Select(row =>
             {
                 var activity = row.Activity;
                 var epa = EpaOf(activity);
-                var waited = now - activity.UpdatedOn;
+                var waitingSince = ActivityWaitClock.Of(activity);
+                var waited = now - waitingSince;
                 var detail = details[activity.Id];
                 var last = lastReminders[activity.Id];
                 return new ActivitySummaryDto(
@@ -194,12 +199,14 @@ public static class WaitingForAssessorsReader
                         .FirstOrDefault())
                 {
                     SubjectName = names.NameOf(activity.SubjectUserId),
+                    SubjectIsFormer = former.Contains(activity.SubjectUserId),
                     DisplayName = detail.DisplayName,
                     Holder = detail.Holder,
                     NomineeName = detail.NomineeName ?? detail.Holder.Name,
                     Shape = detail.Shape,
                     IsOverdue = waited >= due,
                     WaitedDays = Math.Max(0, (int)waited.TotalDays),
+                    WaitingSince = waitingSince,
                     LastReminder = last is null
                         ? null
                         : new ActivityReminderDto(last.SentOn, last.SentOnDay, names.NameOf(last.SentByUserId)),

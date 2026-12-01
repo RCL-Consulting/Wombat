@@ -70,6 +70,14 @@ public sealed class WorkflowLabelTests
     [InlineData("sign off", "Sign off")]
     [InlineData("_submit_", "Submit")]
     [InlineData("request_MSF", "Request MSF")]
+    // T352 (R6): a lone capital and a mixed-case word are kept as written; a run of separators is one gap.
+    [InlineData("return_to_A", "Return to A")]
+    [InlineData("resubmit_PDFs", "Resubmit PDFs")]
+    [InlineData("sign__off", "Sign off")]
+    [InlineData("request--MSF_A1", "Request MSF A1")]
+    [InlineData("a_b", "A b")]
+    // A camel-case key has no separator: it is one word, kept as written for its inner capitals.
+    [InlineData("returnToA", "ReturnToA")]
     public void AMove_IsNamedFromItsKey_InWords_InSentenceCase(string transitionKey, string label)
         => Assert.Equal(label, WorkflowTransition.LabelFor(transitionKey));
 

@@ -104,7 +104,7 @@ public sealed class DashboardInboxParityTests
             inbox.Items.Should().OnlyContain(
                 row => row.SubjectUserId != callerId, $"{seedKey}: the {who}'s own portfolio is not waiting on them");
             inbox.Items.Select(row => row.Id).Should().Equal(
-                inbox.Items.OrderBy(row => row.UpdatedOn).ThenBy(row => row.Id).Select(row => row.Id),
+                inbox.Items.OrderBy(row => row.WaitingSince).ThenBy(row => row.Id).Select(row => row.Id),
                 $"{seedKey}: the {who}'s inbox is oldest first");
             assessor.Waiting.Count.Should().Be(inbox.Count, $"{seedKey}: the {who}'s Home counts the inbox's rows");
             assessor.Waiting.Items.Take(5).Select(item => item.Id).Should().Equal(
@@ -154,8 +154,9 @@ public sealed class DashboardInboxParityTests
             InstitutionId = InstitutionId,
             SpecialityId = SpecialityId,
             SubSpecialityId = SubSpecialityId,
-            CreatedOn = Clock.AddDays(-30),
-            // Distinct, so the waiting list's oldest-first has one order.
+            // Distinct, so the waiting list's oldest-first has one order: with no move recorded, a row waits from its
+            // creation (ActivityWaitClock, T351).
+            CreatedOn = Clock.AddMinutes(-id),
             UpdatedOn = Clock.AddMinutes(-id)
         });
     }

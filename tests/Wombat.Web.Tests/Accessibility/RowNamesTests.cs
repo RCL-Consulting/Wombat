@@ -154,69 +154,6 @@ public sealed class RowNamesTests
         names[41].Should().Be("the 2026 S2 formative review before General CCC, scheduled 2026-09-08");
     }
 
-    [Fact]
-    public void AnActivity_IsNamedByItsType_ItsSubjectInAnInbox_ItsEpa_AndItsEncounterDate()
-    {
-        var declared = Activity(1, "PAED-003", new DateOnly(2026, 9, 1), declared: true);
-        var undeclared = Activity(2, null, new DateOnly(2026, 9, 2), declared: false);
-
-        var inbox = ActivityRowNames.For([declared, undeclared], withSubject: true);
-        var mine = ActivityRowNames.For([declared, undeclared], withSubject: false);
-
-        inbox[1].Should().Be("Mini-CEX for Thandi Nkosi, PAED-003, encounter date 2026-09-01");
-        inbox[2].Should().Be("Mini-CEX for Thandi Nkosi, encounter date not recorded (created 2026-09-02)");
-        mine[1].Should().Be("Mini-CEX, PAED-003, encounter date 2026-09-01");
-    }
-
-    [Fact]
-    public void ActivitiesThatReadTheSame_AreToldApart_ByTheirState_AsTheStateColumnSaysIt()
-    {
-        var first = Activity(1, "PAED-003", new DateOnly(2026, 9, 1), declared: true);
-        var second = first with { Id = 2, CurrentState = "draft", CurrentStateLabel = "Draft" };
-
-        var mine = ActivityRowNames.For([first, second], withSubject: false);
-        var inbox = ActivityRowNames.For([first, second], withSubject: true);
-
-        mine[1].Should().Be("Mini-CEX, PAED-003, encounter date 2026-09-01, Submitted");
-        mine[2].Should().Be("Mini-CEX, PAED-003, encounter date 2026-09-01, Draft");
-        inbox[2].Should().Be("Mini-CEX for Thandi Nkosi, PAED-003, encounter date 2026-09-01, Draft");
-    }
-
-    [Fact]
-    public void InAnInbox_ActivitiesAlikeInState_AreToldApart_ByWhenEachWasUpdated()
-    {
-        var first = Activity(1, "PAED-003", new DateOnly(2026, 9, 1), declared: true) with
-        {
-            UpdatedOn = new DateTime(2026, 9, 1, 8, 0, 0, DateTimeKind.Utc)
-        };
-        var second = first with { Id = 2, UpdatedOn = new DateTime(2026, 9, 1, 9, 30, 0, DateTimeKind.Utc) };
-
-        var names = ActivityRowNames.For([first, second], withSubject: true);
-
-        // In South African time with its zone, never the server's (T350, note 8): 08:00 UTC is 10:00 SAST.
-        names[1].Should().Be("Mini-CEX for Thandi Nkosi, PAED-003, encounter date 2026-09-01, updated 2026-09-01 10:00 SAST");
-        names[2].Should().Be("Mini-CEX for Thandi Nkosi, PAED-003, encounter date 2026-09-01, updated 2026-09-01 11:30 SAST");
-    }
-
-    [Fact]
-    public void ActivitiesAlikeInEveryColumn_AreNumbered_AndTheSubjectsOwnListNamesNoUpdatedColumn()
-    {
-        // T239 review: two drafts saved in the same minute read the same in every column, the inbox's Updated too. The
-        // subject's own list has no Updated column, so it names none, however the times differ.
-        var first = Activity(1, "PAED-003", new DateOnly(2026, 9, 1), declared: true);
-        var sameMinute = first with { Id = 2, UpdatedOn = first.UpdatedOn.AddSeconds(20) };
-        var later = first with { Id = 3, UpdatedOn = first.UpdatedOn.AddHours(2) };
-
-        var inbox = ActivityRowNames.For([first, sameMinute], withSubject: true);
-        var mine = ActivityRowNames.For([first, later], withSubject: false);
-
-        inbox.Values.Should().OnlyHaveUniqueItems();
-        inbox[1].Should().StartWith("Mini-CEX for Thandi Nkosi, PAED-003, encounter date 2026-09-01").And.EndWith(" (1 of 2)");
-        inbox[2].Should().EndWith(" (2 of 2)");
-        mine[1].Should().Be("Mini-CEX, PAED-003, encounter date 2026-09-01 (1 of 2)");
-        mine[3].Should().Be("Mini-CEX, PAED-003, encounter date 2026-09-01 (2 of 2)");
-    }
-
     /// <summary>
     /// T342 (flow 03; T280, A16): an activity link's name is its words, the name, ", " and its second line; two alike add
     /// their state, then a number. One activity listed twice on a page, in Needs you and in All activities, has one name.
@@ -251,8 +188,8 @@ public sealed class RowNamesTests
         var requested = TestSupport.ActivityRows.Waiting(31, subjectName: "Nomsa Mahlangu", since: since, epaCode: "PAED-003",
             observedOn: new DateOnly(2026, 9, 24));
         var discussed = requested with { Id = 32, CurrentState = "awaiting_discussion", CurrentStateLabel = "Awaiting discussion" };
-        var later = requested with { Id = 33, UpdatedOn = since.AddHours(6) };
-        var twin = requested with { Id = 34, UpdatedOn = since.AddSeconds(20) };
+        var later = requested with { Id = 33, WaitingSince = since.AddHours(6) };
+        var twin = requested with { Id = 34, WaitingSince = since.AddSeconds(20) };
 
         var byState = ActivityRowNames.Waiting([requested, discussed]);
         var bySince = ActivityRowNames.Waiting([requested, later]);
@@ -302,15 +239,5 @@ public sealed class RowNamesTests
         {
             AcademicYear = 2026,
             Semester = semester
-        };
-
-    private static ActivitySummaryDto Activity(int id, string? epaCode, DateOnly observedOn, bool declared)
-        => new(
-            id, 5, "mini_cex_cpsa", "Mini-CEX", "trainee-1", "submitted", "Submitted",
-            new DateTime(2026, 9, 1, 8, 0, 0, DateTimeKind.Utc), new DateTime(2026, 9, 1, 8, 0, 0, DateTimeKind.Utc),
-            epaCode is null ? null : 3, epaCode, epaCode is null ? null : "Title", epaCode is null ? null : true,
-            observedOn, declared, null)
-        {
-            SubjectName = "Thandi Nkosi"
         };
 }

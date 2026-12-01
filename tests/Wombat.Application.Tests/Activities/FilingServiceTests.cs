@@ -80,6 +80,35 @@ public sealed class FilingServiceTests
         cancel.ResultSentence.Should().Be("Cancelled.");
     }
 
+    /// <summary>
+    /// T351 (R5): each move says whether an arm that is not the author's admits the viewer, so the page shows the way on
+    /// by the arm, not by who the viewer is. The registrar's submit and cancel are hers as the author only; the assessor's
+    /// Complete is his as the named assessor, and stays so when he created the request on her behalf.
+    /// </summary>
+    [Fact]
+    public async Task EachMove_SaysWhetherAnArmOtherThanTheAuthorsAdmitsTheViewer()
+    {
+        var options = await SeededAsync();
+        var draft = await CreateAsync(options, MiniCexTypeId, MiniCex(AssessorId));
+
+        var asAuthor = await DetailAsync(options, draft.Id, TraineeId);
+        asAuthor.AvailableActions.Should().OnlyContain(action => !action.AdmitsOtherThanAuthor, "submit and cancel are hers as its author");
+
+        await TransitionAsync(options, draft.Id, "submit", TraineeId);
+        await using (var db = new ApplicationDbContext(options))
+        {
+            // He raised it on her behalf: its creator, and its named assessor.
+            (await db.Activities.SingleAsync(activity => activity.Id == draft.Id)).CreatedByUserId = AssessorId;
+            await db.SaveChangesAsync();
+        }
+
+        var asCreatorAndAssessor = await DetailAsync(options, draft.Id, AssessorId);
+        asCreatorAndAssessor.AvailableActions.Single(action => action.TransitionKey == "complete")
+            .AdmitsOtherThanAuthor.Should().BeTrue("the field: arm naming him admits it");
+        asCreatorAndAssessor.AvailableActions.Single(action => action.TransitionKey == "cancel")
+            .AdmitsOtherThanAuthor.Should().BeFalse("he may cancel only as its creator");
+    }
+
     [Fact]
     public async Task ADraftNamingNobodyYet_HasTheFieldButNoName()
     {

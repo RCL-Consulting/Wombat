@@ -88,6 +88,8 @@ public sealed class FormerTraineeHomeTests : WombatTestContext
         var cut = RenderHome(new Sender(answer: null) { Hang = true });
 
         cut.Find("p[role=status]").TextContent.Should().Be(DashboardFrame.LoadingWords);
+        // T352 (A7): drawn by LoadingStatus, empty in the first render and the prerender, its words after.
+        cut.FindComponent<LoadingStatus>().Instance.Loading.Should().BeTrue();
         Text(cut.Find(".dashboard-grid h2")).Should().Be("Your training record");
         cut.FindAll(".dashboard-grid a").Should().BeEmpty();
     }

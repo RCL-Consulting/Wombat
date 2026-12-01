@@ -73,12 +73,13 @@ public sealed class AssessorPendingNudgeJob : IScheduledJob
         // role (a SpecialityAdmin's review of a teaching session) awaits a reviewer too, but names nobody to write to.
         var awaiting = await AwaitingNominees.LoadAsync(
             dbContext,
-            dbContext.Set<Activity>().Where(a => a.UpdatedOn < cutoff),
+            // Waited since before the cutoff by the one clock, the newest move (T351): a save restarts no wait.
+            dbContext.Set<Activity>().WaitingSinceBefore(cutoff),
             cancellationToken);
 
         // Oldest first (T403, R3-N02); the item's words by M2: the EPA only when set, the date only when declared.
         var pendingItems = awaiting
-            .OrderBy(row => row.Activity.UpdatedOn)
+            .OrderBy(row => row.WaitingSince)
             .ThenBy(row => row.Activity.Id)
             .Select(row => new PendingItem(
                 AssessorUserId: row.NomineeUserId,
@@ -87,7 +88,7 @@ public sealed class AssessorPendingNudgeJob : IScheduledJob
                 EpaId: row.Activity.EpaId,
                 DeclaredOn: row.Activity.ObservedOnSource == ObservationDateSource.Declared ? row.Activity.ObservedOn : null,
                 TraineeUserId: row.Activity.SubjectUserId,
-                DaysWaiting: (int)(context.UtcNow - row.Activity.UpdatedOn).TotalDays))
+                DaysWaiting: (int)(context.UtcNow - row.WaitingSince).TotalDays))
             .ToList();
 
         var epaIds = pendingItems.Select(item => item.EpaId).OfType<int>().Distinct().ToList();

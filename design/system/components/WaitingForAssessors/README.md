@@ -14,7 +14,7 @@ Waiting for assessors (`/programme/waiting`, `Pages/Programme/WaitingForAssessor
 ## The heading and the rule line
 
 - **The heading counts the answer** in flow 04's words (`WaitingWords.StaffCount`): "3 waiting, 2 overdue"; with an assessor asked, "1 waiting, 1 overdue, with Mohammed Patel"; no match, "0 of 2 waiting"; nothing waiting, and while it loads, "Waiting".
-- **The rule line** (`p.needs-you-rule`, `WaitingWords.PageRuleLine`): "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5. Waiting counts from the last move: any save restarts it.", the two numbers the settings' (`AssessorDueDays`, `AssessorNudgeDays`).
+- **The rule line** (`p.needs-you-rule`, `WaitingWords.PageRuleLine`): "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5. Waiting counts from the last move, not the last save.", the two numbers the settings' (`AssessorDueDays`, `AssessorNudgeDays`).
 
 ## The table
 
@@ -49,5 +49,4 @@ As WaitingList's: the link 6.70:1, the "since" line and the rule `muted-text` 5.
 
 ## Known gaps
 
-- **The wait restarts on any save** (T351), which the rule line now says; a request an assessor saved yesterday reads "Less than a day" though it was filed weeks ago.
 - **Reassign is not built** (T359): from here a request whose assessor cannot be reached can only be reminded about, and a refused reminder says why ("No reminder: Fatima Khumalo's account is deactivated.").

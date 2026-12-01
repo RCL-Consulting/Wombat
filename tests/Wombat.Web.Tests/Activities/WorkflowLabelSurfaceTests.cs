@@ -129,7 +129,7 @@ public sealed class WorkflowLabelSurfaceTests : TestContext
     public void TheInbox_ShowsTheStateByItsLabel()
     {
         Services.AddSingleton<IScopedSender>(new FakeSender()
-            .On<ListWaitingForYouQuery>(_ => new WaitingForYouDto(ListRows(), 0, 7))
+            .On<ListWaitingForYouQuery>(_ => new WaitingForYouDto(ListRows(), ListRows().Count, 0, 7))
             .On<Wombat.Application.Features.Activities.Queries.ListDecidedByYou.ListDecidedByYouQuery>(_ => new ActivityListPageDto([], 1, 20, 0)));
         var cut = RenderComponent<ActivityInbox>();
         cut.WaitForState(() => cut.FindAll("tbody tr").Count == 1);

@@ -13,8 +13,9 @@ namespace Wombat.Web.Components.Shared.Activities;
 /// (flow 03's C11 rule, as <see cref="ActivityListWords" /> holds it for Needs you).
 /// </summary>
 /// <remarks>
-/// A row's wait is <see cref="ActivitySummaryDto.WaitedDays" />, whole days since <c>UpdatedOn</c> rounded down, as the
-/// assessor nudge counts them (Spec § 7); 0 is under a day. Moments are South African time with the zone
+/// A row's wait is <see cref="ActivitySummaryDto.WaitedDays" />, whole days since its newest move
+/// (<see cref="ActivitySummaryDto.WaitingSince" />, T351) rounded down, as the assessor nudge counts them (Spec § 7); 0 is
+/// under a day. Moments are South African time with the zone
 /// (<see cref="ActivityMoments.When" />, note 8).
 /// </remarks>
 public static class WaitingWords
@@ -32,7 +33,7 @@ public static class WaitingWords
     public static string Since(ActivitySummaryDto item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return $"since {ActivityMoments.When(item.UpdatedOn)}";
+        return $"since {ActivityMoments.When(item.WaitingSince ?? item.UpdatedOn)}";
     }
 
     /// <summary>The way on's row (<c>WaitingList.WithSince</c>): "Waiting 8 days, since 2026-09-22 08:06 SAST."</summary>
@@ -161,11 +162,11 @@ public static class WaitingWords
         => $"{RuleLine(dueDays)} Its assessor is emailed after {nudgeDays.ToString(CultureInfo.InvariantCulture)}.";
 
     /// <summary>
-    /// The page's rule line: the staff rule, then T351's sentence, "Waiting counts from the last move: any save restarts
-    /// it."
+    /// The page's rule line: the staff rule, then which clock it reads, "Waiting counts from the last move, not the last
+    /// save." (T351: until then a save restarted the wait, and the sentence said so).
     /// </summary>
     public static string PageRuleLine(int dueDays, int nudgeDays)
-        => $"{StaffRuleLine(dueDays, nudgeDays)} Waiting counts from the last move: any save restarts it.";
+        => $"{StaffRuleLine(dueDays, nudgeDays)} Waiting counts from the last move, not the last save.";
 
     /// <summary>
     /// The page's heading and the card's badge, the match counted in flow 04's words: "3 waiting, 2 overdue"; "1 waiting, 1

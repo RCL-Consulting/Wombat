@@ -75,7 +75,7 @@ public sealed class WaitingForAssessorsPageTests : WombatTestContext
         cut.Find("section.list-section").GetAttribute("aria-labelledby").Should().Be("waiting-h");
         cut.Find(".needs-you-rule").TextContent.Should().Be(
             "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5. Waiting counts from the last " +
-            "move: any save restarts it.");
+            "move, not the last save.");
 
         var table = cut.Find("table");
         table.ClassList.Should().Contain("clinic-table", "clinic-table--stack");

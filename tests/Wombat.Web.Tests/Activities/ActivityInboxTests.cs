@@ -169,6 +169,26 @@ public sealed class ActivityInboxTests : TestContext
         cut.Find(".waited-cell span").TextContent.Should().Be("since 2026-09-30 00:30 SAST");
     }
 
+    // T352 (G5): a registrar the read could not name reaches the page as the bare id, the read's fallback, and is never
+    // shown by it: one who is gone (no account, or an erased one) is "a former registrar"; a current account with no name
+    // on record (one an institution's sign-in provisioned without names) is "a registrar with no name on record".
+    [Fact]
+    public void ARegistrarWithNoName_ReadsAsFormerOrUnnamed_NeverAsTheirId()
+    {
+        var departed = ActivityRows.Waiting(14) with
+        {
+            SubjectUserId = "departed-trainee", SubjectName = "departed-trainee", SubjectIsFormer = true
+        };
+        var unnamed = ActivityRows.Waiting(16) with { SubjectUserId = "sso-trainee", SubjectName = "sso-trainee" };
+        var cut = Render(new Sender(waiting: [departed, unnamed, ActivityRows.Waiting(15, subjectName: "Sipho Ndlovu")]));
+
+        var links = cut.FindAll("section[aria-labelledby='waiting-h'] a.activity-link").Select(Text).ToList();
+        links.Should().Contain("Mini-CEX (Paediatrics) · PAED-001 · 2026-09-20, from a former registrar")
+            .And.Contain("Mini-CEX (Paediatrics) · PAED-001 · 2026-09-20, from a registrar with no name on record")
+            .And.Contain("Mini-CEX (Paediatrics) · PAED-001 · 2026-09-20, from Sipho Ndlovu");
+        cut.Markup.Should().NotContain("departed-trainee").And.NotContain("sso-trainee");
+    }
+
     // R3-I-paused-epa: an EPA not in force now is marked in the picker's own words (T231, D48).
     [Fact]
     public void APausedEpa_IsMarkedNoLongerInUse()
@@ -376,6 +396,8 @@ public sealed class ActivityInboxTests : TestContext
         var status = cut.Find("p[role='status']");
         status.ClassList.Should().Contain("visually-hidden");
         status.TextContent.Should().Be("Loading the Activity inbox.");
+        // T352 (A7): drawn by LoadingStatus, empty in the first render and the prerender, its words after.
+        cut.FindComponent<LoadingStatus>().Instance.Words.Should().Be(ActivityInbox.LoadingWords);
         Headings(cut).Should().Equal("Waiting for you", "Decided by you");
         cut.FindAll("section[aria-busy='true']").Should().HaveCount(2);
         cut.FindAll(".skeleton").Should().NotBeEmpty();
@@ -502,7 +524,7 @@ public sealed class ActivityInboxTests : TestContext
         {
             WaitingReads++;
             var rows = waiting ?? [];
-            return new WaitingForYouDto(rows, rows.Count(row => row.IsOverdue), 7);
+            return new WaitingForYouDto(rows, rows.Count, rows.Count(row => row.IsOverdue), 7);
         }
 
         private ActivityListPageDto Decided(ListDecidedByYouQuery query)

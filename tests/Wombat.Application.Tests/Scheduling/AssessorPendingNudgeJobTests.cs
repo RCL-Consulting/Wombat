@@ -294,6 +294,30 @@ public sealed class AssessorPendingNudgeJobTests
         new DashboardThresholds().AssessorNudgeDays.Should().Be(5);
     }
 
+    /// <summary>
+    /// T351 (R3): the nudge counts a wait from the newest move, as the inbox and Waiting for assessors do. An assessor's
+    /// save on a request eight days old bumps <c>UpdatedOn</c> and moves nothing: the request is still nudged, "waiting 8
+    /// days".
+    /// </summary>
+    [Fact]
+    public async Task ASaveWithoutAMove_RestartsNoWait_TheRequestIsStillNudged()
+    {
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, (SchemaVersion: 1, DaysAgo: 8));
+        using (var scope = provider.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var activity = await db.Activities.SingleAsync();
+            activity.UpdatedOn = DateTime.UtcNow.AddMinutes(-5);
+            await db.SaveChangesAsync();
+        }
+
+        await RunAsync(provider);
+
+        var mail = emailSender.Sent.Should().ContainSingle("the save restarts no wait").Subject;
+        mail.TextBody.Should().Contain("waiting 8 days");
+    }
+
     /// <summary>Review 3, K19: a wait of one day reads "waiting 1 day", never "waiting 1 days".</summary>
     [Fact]
     public async Task OneDaysWait_ReadsWaitingOneDay()
@@ -594,9 +618,14 @@ public sealed class AssessorPendingNudgeJobTests
             CurrentState = "requested",
             DataJson = dataJson,
             InstitutionId = InstitutionId,
-            CreatedOn = updatedOn,
+            CreatedOn = updatedOn.AddHours(-1),
             UpdatedOn = updatedOn
         };
+        // Its wait runs from this move (ActivityWaitClock, T351).
+        activity.Transitions.Add(new ActivityTransition
+        {
+            FromState = "draft", ToState = "requested", TransitionKey = "submit", ActorUserId = TraineeId, OccurredOn = updatedOn
+        });
         db.Activities.Add(activity);
         return activity;
     }

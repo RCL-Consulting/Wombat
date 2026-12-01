@@ -82,7 +82,4 @@ Text pairs pass. A progress fill on its `hover-bg` track: `secondary-color` 4.61
 
 ## Known gaps
 
-- The loading status is filled at the first render and in the prerendered HTML, so a screen reader may not announce it; DashboardFrame's comment says its words are announced when they come (T352).
-- Home reads every waiting row and every decision the Assessor ever made to show five of each (T351).
-
 - `Href` has no consumer since flow 05 but is still built: a card with it wraps its body in an `<a>`, so a link inside it would nest one anchor in another (T280's rule forbids the shape), and its `<a>` carries an inline `style="text-decoration:none;color:inherit;"` (DashboardCard.razor), where a class such as `.detail-card--interactive` should carry it. Do not take either as the pattern.

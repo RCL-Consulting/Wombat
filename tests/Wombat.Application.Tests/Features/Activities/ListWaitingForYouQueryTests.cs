@@ -81,7 +81,99 @@ public sealed class ListWaitingForYouQueryTests
     }
 
     /// <summary>
-    /// E1: overdue at 7 × 24 h since <c>UpdatedOn</c>, exactly, and not a minute before, so a whole-day count of 7 always
+    /// T351 (R3): a row waits from its newest move, never a save. The assessor opens a request seven days old, fills a
+    /// field and saves it, which bumps <c>UpdatedOn</c>: it stays overdue, "Waiting 7 days" since the move, and first.
+    /// </summary>
+    [Fact]
+    public async Task AnAssessorsSave_OnASevenDayRequest_KeepsItOverdueAndFirst()
+    {
+        await using var db = CreateDb();
+        SeedTypes(db);
+        var submitted = Now.AddDays(-7);
+        var saved = AddFiled(db, 1, WbaTypeId, "requested", TraineeId, NamesTheAssessor, submitted,
+            Move("submit", "draft", "requested", TraineeId, submitted));
+        AddRequested(db, 2, Now.AddDays(-2));
+        // The save: data written, no move recorded, UpdatedOn now.
+        saved.UpdatedOn = Now.AddMinutes(-5);
+        await db.SaveChangesAsync();
+
+        var result = await WaitingAsync(db, now: Now);
+
+        result.Items.Select(item => item.Id).Should().Equal([1, 2], "the save does not send it to the bottom");
+        var first = result.Items[0];
+        first.IsOverdue.Should().BeTrue("it has waited seven days since the move");
+        first.WaitedDays.Should().Be(7);
+        first.WaitingSince.Should().Be(submitted, "the since is the move's, as the status card's");
+        result.OverdueCount.Should().Be(1);
+    }
+
+    /// <summary>
+    /// T352 (review): a registrar the read cannot name is told apart by their account. No account, or an erased one
+    /// (deactivated, its address cleared), is gone; a current account with no name on record is not.
+    /// </summary>
+    [Fact]
+    public async Task ARegistrarWithNoName_IsFormerOnlyWhenTheirAccountIsGoneOrErased()
+    {
+        await using var db = CreateDb();
+        SeedTypes(db);
+        AddFiled(db, 1, WbaTypeId, "requested", "missing-trainee", NamesTheAssessor, Now.AddDays(-3),
+            Move("submit", "draft", "requested", "missing-trainee", Now.AddDays(-3)));
+        AddFiled(db, 2, WbaTypeId, "requested", "erased-trainee", NamesTheAssessor, Now.AddDays(-2),
+            Move("submit", "draft", "requested", "erased-trainee", Now.AddDays(-2)));
+        AddFiled(db, 3, WbaTypeId, "requested", "sso-trainee", NamesTheAssessor, Now.AddDays(-1),
+            Move("submit", "draft", "requested", "sso-trainee", Now.AddDays(-1)));
+        await db.SaveChangesAsync();
+        var directory = new FakeUserDirectory()
+            .With(new Wombat.Application.Common.Interfaces.UserIdentityDetails(
+                "erased-trainee", "", "", "", null, [], [], [], IsDeactivated: true))
+            .With(new Wombat.Application.Common.Interfaces.UserIdentityDetails(
+                "sso-trainee", "sso@test.local", "", "", null, [], [], ["Trainee"]));
+
+        var result = await WaitingAsync(db, directory: directory, now: Now);
+
+        result.Items.Select(item => (item.Id, item.SubjectName, item.SubjectIsFormer)).Should().Equal(
+            (1, "missing-trainee", true), (2, "erased-trainee", true), (3, "sso-trainee", false));
+    }
+
+    /// <summary>
+    /// T351 (R4): asked for fewer, the read returns the oldest rows whole and counts every one, overdue included, so Home's
+    /// five, the way on's one and the other-role line's one load whole and name only what they show; less an activity left
+    /// out, before anything is counted (the way on's, the one just moved).
+    /// </summary>
+    [Fact]
+    public async Task ATake_ReturnsTheOldestRows_AndCountsThemAll_LessTheOneLeftOut()
+    {
+        await using var db = CreateDb();
+        SeedTypes(db);
+        AddRequested(db, 1, Now.AddDays(-9));
+        AddRequested(db, 2, Now.AddDays(-8));
+        AddRequested(db, 3, Now.AddDays(-1));
+        AddRequested(db, 4, Now.AddHours(-1));
+        await db.SaveChangesAsync();
+
+        var handler = new Wombat.Application.Features.Activities.Queries.ListWaitingForYou.ListWaitingForYouQueryHandler(
+            db, new Wombat.Infrastructure.Activities.WorkflowEvaluator(), Wombat.Tests.Shared.FakeUserDirectory.Empty,
+            Microsoft.Extensions.Options.Options.Create(new DashboardThresholds()), new FixedClock(Now));
+        var principal = CreatePrincipal(AssessorId);
+
+        var two = await handler.Handle(
+            new Wombat.Application.Features.Activities.Queries.ListWaitingForYou.ListWaitingForYouQuery(principal, Take: 2),
+            CancellationToken.None);
+        two.Items.Select(item => item.Id).Should().Equal([1, 2]);
+        two.Count.Should().Be(4);
+        two.OverdueCount.Should().Be(2);
+
+        var wayOn = await handler.Handle(
+            new Wombat.Application.Features.Activities.Queries.ListWaitingForYou.ListWaitingForYouQuery(
+                principal, Take: 1, ExceptActivityId: 1),
+            CancellationToken.None);
+        wayOn.Items.Select(item => item.Id).Should().Equal([2]);
+        wayOn.Count.Should().Be(3);
+        wayOn.OverdueCount.Should().Be(1);
+    }
+
+    /// <summary>
+    /// E1: overdue at 7 × 24 h since the newest move, exactly, and not a minute before, so a whole-day count of 7 always
     /// carries it; the count of overdue rows is the badge's.
     /// </summary>
     [Fact]
@@ -185,5 +277,6 @@ public sealed class ListWaitingForYouQueryTests
 
     /// <summary>An MSF row in draft, which a Coordinator records by her role.</summary>
     private static void AddMsfDraft(Wombat.Infrastructure.Persistence.ApplicationDbContext db, int id, string subject, DateTime since)
-        => AddFiled(db, id, MsfTypeId, "draft", subject, "{}", since);
+        => AddFiled(db, id, MsfTypeId, "draft", subject, "{}", since,
+            Move(Wombat.Domain.Activities.Workflow.Workflow.CreateTransitionKey, "draft", "draft", subject, since));
 }

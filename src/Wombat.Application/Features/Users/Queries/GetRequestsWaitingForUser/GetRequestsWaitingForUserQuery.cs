@@ -108,11 +108,11 @@ public sealed class GetRequestsWaitingForUserQueryHandler : IRequestHandler<GetR
                 names.TryGetValue(row.Activity.SubjectUserId, out var name) ? name : "Unknown trainee",
                 row.Activity.ActivityType.Name,
                 row.Activity.EpaId is int epaId && codes.TryGetValue(epaId, out var code) ? code : null,
-                Utc(row.Activity.UpdatedOn),
-                now - row.Activity.UpdatedOn >= due))
+                Utc(row.WaitingSince),
+                now - row.WaitingSince >= due))
             .ToList();
 
-        return new WaitingRequestsDto(waiting.Count, Utc(waiting[0].Activity.UpdatedOn), rows);
+        return new WaitingRequestsDto(waiting.Count, Utc(waiting[0].WaitingSince), rows);
     }
 
     private static DateTimeOffset Utc(DateTime value)

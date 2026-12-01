@@ -871,8 +871,8 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   Q7). The page is headed "Waiting for assessors", its subtitle "Requests at Kgosi Kgari Teaching Hospital whose next
   move names an assessor, supervisor or reviewer, read as Coordinator. Your own requests are not listed." (E4), over the
   filters Waiting (All) and With (Anyone), and Show. The list's heading reads "3 waiting, 2 overdue", its rule line
-  "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5. Waiting counts from the last move:
-  any save restarts it.", and the table's columns are Activity, With, State and Waiting: Step 3.30's three rows in its
+  "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5. Waiting counts from the last move,
+  not the last save.", and the table's columns are Activity, With, State and Waiting: Step 3.30's three rows in its
   order, each Waiting cell "8 days" or "Less than a day" over "since … SAST", then Send a reminder.
   On the Mini-CEX's row Send a reminder opens a dialog titled "Send Thandi Zulu a reminder?", which says "Thandi Zulu
   gets one email, “Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”, about this request:
@@ -891,7 +891,7 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   Reassign (C5). The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
   flow 01).
 
-Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md:958)
+Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md:960)
 Role: Administrator — devadmin@wombat.local
 Route: /admin/jobs
 Do: Run `assessor-pending-nudge` now.
@@ -908,7 +908,7 @@ Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nu
   "assessors nudged 2 (activities 2)" and skips nobody. Nothing else has waited five days, so nobody else is nudged: Dr
   du Plessis's CBD has waited less than a day.
 
-Step 3.37 — Mr Smit opens the campaign (act-3-operations.md:1152)
+Step 3.37 — Mr Smit opens the campaign (act-3-operations.md:1155)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/campaigns/{CampaignId:int}
 Do: Open the campaign.
@@ -925,7 +925,7 @@ Expect: The page reads "Campaign opened; links are being sent.", focused. The st
   window `D` to `D+14`, Give feedback with its own `/msf/respond` link, and "Questions about this request: ask Pieter
   Smit at Kgosi Kgari Teaching Hospital." (T403, K15).
 
-Step 3.43 — Mr Smit resends the undelivered link (act-3-operations.md:1290)
+Step 3.43 — Mr Smit resends the undelivered link (act-3-operations.md:1293)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/campaigns/{CampaignId:int}
 Do: At least an hour after the open, open the campaign and resend.
@@ -940,7 +940,7 @@ Expect: The status card reads "8 of 9 invitees have responded." The counts read 
   MSF), due by `D+14`" (R3-M03), with "This is a new link to the same request. Use this one: an earlier link may no
   longer work." and the new `/msf/respond` link.
 
-Step 3.46 — Mr Smit releases the report to Dr Molefe (act-3-operations.md:1381)
+Step 3.46 — Mr Smit releases the report to Dr Molefe (act-3-operations.md:1384)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/reports/{CampaignId:int} → /msf/campaigns
 Do: Write the narrative "Consistently strong feedback from nursing and consultant colleagues; keep documenting

@@ -226,7 +226,10 @@ public sealed class SendActivityReminderCommandHandler : IRequestHandler<SendAct
             alsoNamed: [activity.SubjectUserId, todays?.SentByUserId, callerUserId]);
 
         var now = _clock.GetUtcNow().UtcDateTime;
-        var waitedDays = Math.Max(0, (int)(now - activity.UpdatedOn).TotalDays);
+        // The one clock (T351): since the newest move, as the list counted it.
+        var waitingSince = (await ActivityWaitClock.ReadAsync(_dbContext.Set<Activity>(), [activity.Id], cancellationToken))
+            .GetValueOrDefault(activity.Id, activity.CreatedOn);
+        var waitedDays = Math.Max(0, (int)(now - waitingSince).TotalDays);
         var assessorName = holder.UserId is { } holderId ? names.NameOf(holderId) : null;
         var answer = new SendActivityReminderResult(
             ReminderOutcome.Sent,

@@ -20,24 +20,29 @@ public sealed record WorkflowTransition(
     /// refusal of the move names it by the same text (T189), and so does the activity's history once it is made
     /// (<see cref="Workflow.TransitionLabel" />, T220). This is the one implementation of all three. Sentence case, as
     /// every other label in the product is (T350, round 1 E1): the first word capitalised and every later word in lower
-    /// case, but a word written wholly in capitals (an acronym, "MSF") is kept as written, as title case kept it.
-    /// Invariant culture, so the name does not depend on the server's locale.
+    /// case, but a word the key writes with a capital that is not merely its first letter is kept as written, as title
+    /// case kept it: an acronym ("MSF"), a mixed-case word ("PDFs") and a lone capital ("A" in <c>return_to_A</c>, "Return
+    /// to A"; T352, R6). Runs of separators are one gap, so no label has a double space. Invariant culture, so the name
+    /// does not depend on the server's locale.
     /// </remarks>
     public static string LabelFor(string transitionKey)
     {
-        var words = string.Join(" ", transitionKey.Split('-', '_')).Trim();
-        if (string.IsNullOrWhiteSpace(words))
+        var words = transitionKey.Split(['-', '_', ' '], StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0)
         {
             return transitionKey;
         }
 
-        var sentence = string.Join(" ", words.Split(' ').Select(word => IsAcronym(word) ? word : word.ToLowerInvariant()));
+        var sentence = string.Join(" ", words.Select(word => KeptAsWritten(word) ? word : word.ToLowerInvariant()));
         return char.ToUpperInvariant(sentence[0]) + sentence[1..];
     }
 
-    // A word of two or more letters, every one a capital: kept as written by the sentence case (T350).
-    private static bool IsAcronym(string word)
-        => word.Length > 1 && word.All(character => !char.IsLetter(character) || char.IsUpper(character)) && word.Any(char.IsLetter);
+    // A word the sentence case keeps as written (T350; T352, R6): a lone capital, a capital after the word's first letter
+    // ("PDFs", "MSF"), or every letter a capital ("A1").
+    private static bool KeptAsWritten(string word)
+        => (word.Length == 1 && char.IsUpper(word[0])) ||
+           word.Skip(1).Any(char.IsUpper) ||
+           (word.Any(char.IsLetter) && word.All(character => !char.IsLetter(character) || char.IsUpper(character)));
 
     /// <summary>
     /// A move as an instruction about the activity, in lower case, for running text: "complete it", "decline it", "return

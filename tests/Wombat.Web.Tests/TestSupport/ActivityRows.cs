@@ -81,7 +81,8 @@ public static class ActivityRows
             SubjectName = subjectName,
             DisplayName = $"{typeName} · {epaCode} · {observed:yyyy-MM-dd}",
             WaitedDays = waitedDays,
-            IsOverdue = overdue
+            IsOverdue = overdue,
+            WaitingSince = updated
         };
     }
 
@@ -121,7 +122,7 @@ public static class ActivityRows
     public static AssessorDashboardSummaryDto AssessorHome(
         IReadOnlyList<ActivitySummaryDto> waiting, IReadOnlyList<ActivitySummaryDto> decided, int? decidedTotal = null)
         => new(
-            new WaitingForYouDto(waiting, waiting.Count(row => row.IsOverdue), 7),
+            new WaitingForYouDto(waiting, waiting.Count, waiting.Count(row => row.IsOverdue), 7),
             new ActivityListPageDto(decided, 1, 5, decidedTotal ?? decided.Count));
 
     /// <summary>A reflection returned to its author by Sarah Botha on 2026-09-29 (SAST).</summary>

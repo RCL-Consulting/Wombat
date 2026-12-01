@@ -385,7 +385,7 @@ public sealed class AssessorHomeTests : TestContext
             }
 
             var rows = waiting ?? [];
-            return new WaitingForYouDto(rows, rows.Count(row => row.IsOverdue), 7);
+            return new WaitingForYouDto(rows, rows.Count, rows.Count(row => row.IsOverdue), 7);
         }
     }
 

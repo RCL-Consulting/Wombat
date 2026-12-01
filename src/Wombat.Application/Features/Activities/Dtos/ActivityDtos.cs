@@ -386,6 +386,16 @@ public sealed record ActivityActionDto(
     /// </summary>
     public string? HandsToName { get; init; }
 
+    /// <summary>
+    /// Whether an arm of the move's actor rule that is not the author's admits the viewer (T351, R5): a <c>field:</c> arm
+    /// naming them, a role or a scope they hold (<c>ActivityWaiting.IsAuthorArm</c> says which arms are the author's). The
+    /// page then says what is left for them and shows the way on (flow 04), even when the viewer also created the
+    /// activity; a move only the author's arms admit (a submit, a cancel of one's own request) says whose inbox it went to
+    /// (flow 03). Until T351 the page decided by who the viewer was, so a creator who completed as the named assessor got
+    /// flow 03's sentence.
+    /// </summary>
+    public bool AdmitsOtherThanAuthor { get; init; }
+
     /// <summary>The label of the state the move goes to ("Requested", "Logged"): the check line's words (C11).</summary>
     public string TargetStateLabel { get; init; } = string.Empty;
 
@@ -615,17 +625,31 @@ public sealed record ActivitySummaryDto(
     public string? SubjectName { get; init; }
 
     /// <summary>
+    /// Whether the registrar it is about is gone: <see cref="SubjectName" /> fell back to their id because there is no
+    /// account by it, or an erased one (<c>FormerAccounts</c>, T352). False for an active account with no name on record,
+    /// whose row says so in other words. Set by the waiting and decided reads only.
+    /// </summary>
+    public bool SubjectIsFormer { get; init; }
+
+    /// <summary>
     /// Whether it has waited on the caller for <c>DashboardThresholds.AssessorDueDays</c> × 24 h or more since
-    /// <see cref="UpdatedOn" /> (T350, round 2 E1): the Overdue badge beside the state, and the row's warning edge. So a
+    /// <see cref="WaitingSince" /> (T350, round 2 E1): the Overdue badge beside the state, and the row's warning edge. So a
     /// whole-day count of 7 (<see cref="WaitedDays" />) always carries it. Set by the waiting read only.
     /// </summary>
     public bool IsOverdue { get; init; }
 
     /// <summary>
-    /// How long it has waited on the caller, in whole days since <see cref="UpdatedOn" />, rounded down as the assessor
+    /// How long it has waited on the caller, in whole days since <see cref="WaitingSince" />, rounded down as the assessor
     /// nudge counts them: 0 is under a day ("Waiting less than a day"). Null outside the waiting read (T350, note 10).
     /// </summary>
     public int? WaitedDays { get; init; }
+
+    /// <summary>
+    /// Since when it has waited (UTC): its newest move, or its creation when it has none (<c>ActivityWaitClock</c>, T351),
+    /// never a save. The "since" a waiting row and the way on say, and a waiting row's tie-breaker. Null outside the
+    /// waiting reads (<c>WaitingForYou</c>, <c>WaitingForAssessorsReader</c>).
+    /// </summary>
+    public DateTime? WaitingSince { get; init; }
 
     /// <summary>
     /// When the caller made the move that left it where it is (UTC; the page formats it in SAST): "Decided by you"'s
@@ -763,16 +787,17 @@ public sealed record ActivitySummaryDto(
 /// for you", the Activity inbox, the activity page's way on and the other-role line share (<c>WaitingForYou</c>), so no
 /// two of them can disagree (T297).
 /// </summary>
-/// <param name="Items">Every such activity, oldest first by <c>UpdatedOn</c>, then id. Home takes the first five.</param>
-/// <param name="OverdueCount">How many of them are <see cref="ActivitySummaryDto.IsOverdue" />.</param>
+/// <param name="Items">
+/// Such activities, oldest first by <see cref="ActivitySummaryDto.WaitingSince" />, then id: every one, or the first
+/// <c>Take</c> when the read was asked for fewer (T351: Home's five, the way on's and the other-role line's one).
+/// </param>
+/// <param name="Count">How many wait, all of them, whatever <paramref name="Items" /> holds: "2 waiting".</param>
+/// <param name="OverdueCount">How many of them, all of them, are <see cref="ActivitySummaryDto.IsOverdue" />.</param>
 /// <param name="DueDays">
 /// <c>DashboardThresholds.AssessorDueDays</c>, the number in the rule line "Overdue once it has waited 7 days." (E1).
 /// </param>
-public sealed record WaitingForYouDto(IReadOnlyList<ActivitySummaryDto> Items, int OverdueCount, int DueDays)
+public sealed record WaitingForYouDto(IReadOnlyList<ActivitySummaryDto> Items, int Count, int OverdueCount, int DueDays)
 {
-    /// <summary>How many wait: "2 waiting".</summary>
-    public int Count => Items.Count;
-
     /// <summary>The one that has waited longest, or null when nothing waits: the other-role line's row.</summary>
     public ActivitySummaryDto? Oldest => Items.FirstOrDefault();
 }

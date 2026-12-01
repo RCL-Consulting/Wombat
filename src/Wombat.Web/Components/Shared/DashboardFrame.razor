@@ -4,8 +4,10 @@
 
   - Loading: the grid and its cards at once, each card its title and a skeleton (DashboardCard's IsLoading), and the grid
     marked busy. Nothing is offered until the read returns. A status says so, "Loading your Home." (T350, flow 04, C11):
-    the region is on the page from the first render, empty once the read has answered, so its words are announced when
-    they come rather than arriving with a region a screen reader has not yet seen.
+    the region is on the page from the first render and empty in it, its words coming after that render while the read
+    is still out, and gone once it has answered, so they are announced when they come rather than arriving with a region
+    a screen reader has not yet seen (LoadingStatus, T352, A7: until then the words were in the first render and the
+    prerendered HTML).
   - Failed: one danger Alert with fixed words and Try again, which reads again, and no cards: a card drawn empty would say
     there is nothing, and one drawn as a skeleton would say it is still coming. The failure's own text is the log's, not
     the page's.
@@ -14,7 +16,7 @@
   Try again is an action whose button goes with the alert, so its answer (the cards, or the alert again) takes the focus
   once it has come (ActionResult; DESIGN.md § Button system, T234): the region that replaces the error (C10 e).
 *@
-<p class="visually-hidden" role="status">@(IsLoading ? LoadingWords : null)</p>
+<LoadingStatus Loading="IsLoading" Words="@LoadingWords" />
 <ActionResult @ref="_result">
   @if (Failed)
   {

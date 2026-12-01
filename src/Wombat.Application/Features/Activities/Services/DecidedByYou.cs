@@ -1,6 +1,8 @@
+using System.Linq.Expressions;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Users;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Activities.Workflow;
@@ -29,9 +31,11 @@ namespace Wombat.Application.Features.Activities.Services;
 /// procedure on a registrar's behalf recorded it, and decided nothing (T350 build review, R1).
 /// </para>
 /// <para>
-/// "Finished or no move left" is a question for each pin's workflow in C#, not SQL, so every activity the caller moved
-/// last is read (a few columns each) and judged before the page is cut and the total counted (note 6): an assessor's
-/// scale, not a table's. Only the page's rows are then loaded whole and named.
+/// "Finished or no move left" is a question for each pin's workflow, answered in SQL (T351, R4): the pins the caller's
+/// activities are on are read first (a handful), each one's open states put to the database as an IN list, and the
+/// decided test, the order, the count and the page are the database's. Only the page's rows are read, then loaded whole
+/// and named, so Home's five cost five whatever the number of decisions. Until T351 every activity the caller moved last
+/// was read and judged in C# (note 6).
 /// </para>
 /// </remarks>
 public static class DecidedByYou
@@ -63,7 +67,7 @@ public static class DecidedByYou
             return new ActivityListPageDto([], 1, pageSize, 0);
         }
 
-        var lastMoved = await dbContext.Set<Activity>()
+        var lastMoved = dbContext.Set<Activity>()
             .AsNoTracking()
             .Where(activity => activity.SubjectUserId != callerUserId)
             // Implied by the next test, and cheaper: only the activities the caller ever moved are asked who moved last.
@@ -78,40 +82,45 @@ public static class DecidedByYou
                 .OrderByDescending(transition => transition.OccurredOn)
                 .ThenByDescending(transition => transition.Id)
                 .Select(transition => transition.TransitionKey)
-                .FirstOrDefault() != Workflow.CreateTransitionKey)
-            .Select(activity => new
-            {
-                activity.Id,
-                activity.ActivityTypeId,
-                activity.SchemaVersion,
-                activity.CurrentState,
-                // The caller's move is the latest, so the latest time is when they made it.
-                DecidedOn = activity.Transitions.Max(transition => transition.OccurredOn)
-            })
+                .FirstOrDefault() != Workflow.CreateTransitionKey);
+
+        // The pins those activities are on (a handful), and each one's open states: a move left and not finished.
+        var pins = await lastMoved
+            .Select(activity => new { activity.ActivityTypeId, activity.SchemaVersion })
+            .Distinct()
             .ToListAsync(cancellationToken);
-
         var workflows = await PinnedWorkflows.LoadAsync(
-            dbContext, lastMoved.Select(row => (row.ActivityTypeId, row.SchemaVersion)), cancellationToken);
+            dbContext, pins.Select(pin => (pin.ActivityTypeId, pin.SchemaVersion)), cancellationToken);
+        var decided = lastMoved.Where(NotOpen(workflows));
 
-        var decided = lastMoved
+        var total = await decided.CountAsync(cancellationToken);
+        var pageCount = Math.Max(1, (total + pageSize - 1) / pageSize);
+        page = Math.Clamp(page, 1, pageCount);
+        var slice = (await decided
+                .Select(activity => new
+                {
+                    activity.Id,
+                    activity.ActivityTypeId,
+                    activity.SchemaVersion,
+                    activity.CurrentState,
+                    // The caller's move is the latest, so the latest time is when they made it.
+                    DecidedOn = activity.Transitions.Max(transition => transition.OccurredOn)
+                })
+                .OrderByDescending(row => row.DecidedOn)
+                .ThenByDescending(row => row.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken))
             .Select(row =>
             {
                 var workflow = workflows[(row.ActivityTypeId, row.SchemaVersion)];
-                var isFinished = ActivityCompletion.FinishedStates(workflow).Contains(row.CurrentState);
-                var hasMoveLeft = workflow?.HasOutgoingTransition(row.CurrentState) ?? false;
-                return (row.Id, row.DecidedOn, Workflow: workflow, IsFinished: isFinished, IsDecision: isFinished || !hasMoveLeft);
+                return (row.Id, row.DecidedOn, Workflow: workflow,
+                    IsFinished: ActivityCompletion.FinishedStates(workflow).Contains(row.CurrentState));
             })
-            .Where(row => row.IsDecision)
-            .OrderByDescending(row => row.DecidedOn)
-            .ThenByDescending(row => row.Id)
             .ToList();
-
-        var pageCount = Math.Max(1, (decided.Count + pageSize - 1) / pageSize);
-        page = Math.Clamp(page, 1, pageCount);
-        var slice = decided.Skip((page - 1) * pageSize).Take(pageSize).ToList();
         if (slice.Count == 0)
         {
-            return new ActivityListPageDto([], page, pageSize, decided.Count);
+            return new ActivityListPageDto([], page, pageSize, total);
         }
 
         var ids = slice.Select(row => row.Id).ToList();
@@ -153,6 +162,9 @@ public static class DecidedByYou
             cancellationToken,
             alsoNamed: rows.Select(row => activities[row.Id].SubjectUserId));
 
+        var former = await FormerAccounts.AmongUnnamedAsync(
+            users, names, rows.Select(row => activities[row.Id].SubjectUserId), cancellationToken);
+
         var items = rows
             .Select(row =>
             {
@@ -184,6 +196,7 @@ public static class DecidedByYou
                         .FirstOrDefault())
                 {
                     SubjectName = names.NameOf(activity.SubjectUserId),
+                    SubjectIsFormer = former.Contains(activity.SubjectUserId),
                     DisplayName = details[activity.Id].DisplayName,
                     DecidedOn = row.DecidedOn,
                     IsFinished = row.IsFinished
@@ -191,6 +204,48 @@ public static class DecidedByYou
             })
             .ToList();
 
-        return new ActivityListPageDto(items, page, pageSize, decided.Count);
+        return new ActivityListPageDto(items, page, pageSize, total);
+    }
+
+    /// <summary>
+    /// The activities whose state, by their pinned workflow, is not open (T351, R4): finished, or with no move left. In
+    /// SQL, one clause per pin that has open states, "(type, version) and state in (...)", negated; a pin with no
+    /// workflow has none, so nothing can move it and it is where the caller left it.
+    /// </summary>
+    private static Expression<Func<Activity, bool>> NotOpen(
+        IReadOnlyDictionary<(int ActivityTypeId, int Version), Workflow?> workflows)
+    {
+        var activity = Expression.Parameter(typeof(Activity), "activity");
+        Expression? open = null;
+        foreach (var ((typeId, version), workflow) in workflows)
+        {
+            if (workflow is null)
+            {
+                continue;
+            }
+
+            var finished = ActivityCompletion.FinishedStates(workflow);
+            var openStates = workflow.Transitions
+                .SelectMany(transition => transition.From)
+                .Where(state => !finished.Contains(state))
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+            if (openStates.Count == 0)
+            {
+                continue;
+            }
+
+            var clause = Expression.AndAlso(
+                Expression.AndAlso(
+                    Expression.Equal(Expression.Property(activity, nameof(Activity.ActivityTypeId)), Expression.Constant(typeId)),
+                    Expression.Equal(Expression.Property(activity, nameof(Activity.SchemaVersion)), Expression.Constant(version))),
+                Expression.Call(
+                    typeof(Enumerable), nameof(Enumerable.Contains), [typeof(string)],
+                    Expression.Constant(openStates), Expression.Property(activity, nameof(Activity.CurrentState))));
+            open = open is null ? clause : Expression.OrElse(open, clause);
+        }
+
+        return Expression.Lambda<Func<Activity, bool>>(
+            open is null ? Expression.Constant(true) : Expression.Not(open), activity);
     }
 }

@@ -45,6 +45,28 @@ public sealed class WaitingForAssessorsTests
     }
 
     /// <summary>
+    /// T351 (R3): flow 04's clock is the newest move, here as in the assessor's inbox and the nudge. A save on a request
+    /// eight days old bumps <c>UpdatedOn</c> and moves nothing: the row keeps its place, its Overdue and its "8 days", and
+    /// says since the move.
+    /// </summary>
+    [Fact]
+    public async Task ASaveWithoutAMove_KeepsTheRowOverdueAndFirst()
+    {
+        await using var db = Seeded();
+        var saved = AddRequest(db, 1, Mahlangu, Zulu, Now.AddDays(-8));
+        AddRequest(db, 2, DuPlessis, Khumalo, Now.AddDays(-2));
+        saved.UpdatedOn = Now.AddMinutes(-5);
+        await db.SaveChangesAsync();
+
+        var result = (await WaitingAsync(db, Coordinator(), WombatRoles.Coordinator))!;
+
+        result.Items.Select(item => item.Id).Should().Equal([1, 2], "the save does not send it to the bottom");
+        result.Items[0].IsOverdue.Should().BeTrue();
+        result.Items[0].WaitedDays.Should().Be(8);
+        result.Items[0].WaitingSince.Should().Be(Now.AddDays(-8));
+    }
+
+    /// <summary>
     /// E3: a SpecialityAdmin's review of a teaching session and the Coordinator's MSF release await a reviewer too, but by
     /// role: the reader's own queue, never "waiting for an assessor". A request whose nominee field is empty names nobody.
     /// </summary>

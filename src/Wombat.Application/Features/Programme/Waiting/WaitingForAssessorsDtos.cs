@@ -26,7 +26,7 @@ public sealed record NomineeOptionDto(string UserId, string Name);
 /// the page are this one read (<see cref="WaitingForAssessorsReader" />).
 /// </summary>
 /// <param name="Scope">The scope read, which the subtitle names (E4).</param>
-/// <param name="Items">The page of the match, oldest first by <c>UpdatedOn</c>, then id.</param>
+/// <param name="Items">The page of the match, oldest first by its last move (<c>ActivityWaitClock</c>, T351), then id.</param>
 /// <param name="MatchCount">How many match the filters: the heading's "3 waiting".</param>
 /// <param name="MatchOverdueCount">How many of the match are overdue: the heading's ", 2 overdue".</param>
 /// <param name="TotalCount">How many wait before any filter but the registrar's: the no-match heading's "of 2".</param>

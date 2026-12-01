@@ -1,6 +1,8 @@
+using System.Data.Common;
 using System.Security.Claims;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Options;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Options;
@@ -310,6 +312,140 @@ public sealed class DashboardWaitingPostgresTests : IAsyncLifetime
         }
     }
 
+    /// <summary>
+    /// T351 (R4, G2) on PostgreSQL: the Assessor's Home reads the same number of rows whatever the number of his decisions.
+    /// The decided test ("finished or no move left" by each pin's workflow), the order, the count and the page are SQL's,
+    /// so six decisions and forty cost the same. The waiting side is bounded only in what it loads whole: every candidate
+    /// is read and judged by the act gate (which SQL cannot ask), and its clock read, so each request added to the waiting
+    /// set costs exactly those two rows, while the five listed, with their transitions and names, cost the same. A review
+    /// he returned to draft has a move left and is not a decision, on Postgres as in memory.
+    /// </summary>
+    [Fact]
+    public async Task TheAssessorsHome_OnPostgres_ReadsTheSameRows_WhateverTheNumberOfDecisions()
+    {
+        try
+        {
+            var schema = await _schemas.CreateAsync();
+            await using (var db = NewContext(schema))
+            {
+                await db.Database.MigrateAsync();
+            }
+
+            var now = DateTime.UtcNow;
+            var namesHim = $$"""{ "assessor_user_id": "{{AssessorId}}" }""";
+            int miniCexType;
+            await using (var db = NewContext(schema))
+            {
+                miniCexType = AddType(db, "mini_cex_cpsa", "Mini-CEX (Paediatrics)");
+                var reflectionType = AddType(db, "reflective_exercise_cpsa", "Reflective Exercise (Paediatrics)");
+                // Seven waiting on him, so Home's five are a cut of them; one review he sent back, which is no decision.
+                for (var waiting = 1; waiting <= 7; waiting++)
+                {
+                    Add(db, miniCexType, "requested", TraineeId, InstitutionId, namesHim, now.AddDays(-waiting),
+                        Move("create", "draft", "draft", TraineeId, now.AddDays(-waiting).AddHours(-1)),
+                        Move("submit", "draft", "requested", TraineeId, now.AddDays(-waiting)));
+                }
+
+                Add(db, reflectionType, "draft", TraineeId, InstitutionId, namesHim, now.AddHours(-1),
+                    Move("create", "draft", "draft", TraineeId, now.AddDays(-3)),
+                    Move("submit", "draft", "submitted", TraineeId, now.AddDays(-2)),
+                    Move("return", "submitted", "draft", AssessorId, now.AddHours(-1)));
+                AddDecisions(db, miniCexType, from: 0, count: 6, now, namesHim);
+                await db.SaveChangesAsync();
+            }
+
+            var names = new FakeUserDirectory((TraineeId, "Nomsa Mahlangu"));
+            var assessor = Principal(AssessorId, [WombatRoles.Assessor], InstitutionId);
+
+            async Task<(AssessorDashboardSummaryDto Home, int Commands, long Rows)> ReadHomeAsync()
+            {
+                var log = new RowLog();
+                await using var db = NewContext(schema, log);
+                var home = await new GetAssessorDashboardSummaryQueryHandler(
+                        db, new WorkflowEvaluator(), names, Options.Create(new DashboardThresholds()), TimeProvider.System)
+                    .Handle(new GetAssessorDashboardSummaryQuery(assessor), CancellationToken.None);
+                return (home, log.Commands, log.Rows);
+            }
+
+            var few = await ReadHomeAsync();
+            few.Home.Decisions.TotalCount.Should().Be(6, "six declines; the review he returned has a move left");
+            few.Home.Decisions.Items.Should().HaveCount(5);
+            (few.Home.Waiting.Count, few.Home.Waiting.Items.Count).Should().Be((7, 5));
+
+            await using (var db = NewContext(schema))
+            {
+                AddDecisions(db, miniCexType, from: 6, count: 34, now, namesHim);
+                // Ten more waiting on him, newer than the seven, so Home's five stay the same five.
+                for (var waiting = 1; waiting <= AddedWaiting; waiting++)
+                {
+                    Add(db, miniCexType, "requested", TraineeId, InstitutionId, namesHim, now.AddMinutes(-waiting),
+                        Move("create", "draft", "draft", TraineeId, now.AddMinutes(-waiting).AddSeconds(-30)),
+                        Move("submit", "draft", "requested", TraineeId, now.AddMinutes(-waiting)));
+                }
+
+                await db.SaveChangesAsync();
+            }
+
+            var many = await ReadHomeAsync();
+            many.Home.Decisions.TotalCount.Should().Be(40);
+            many.Home.Decisions.Items.Should().HaveCount(5);
+            many.Home.Decisions.Items.Select(item => item.DecidedOn).Should().BeInDescendingOrder("newest first");
+            (many.Home.Waiting.Count, many.Home.Waiting.Items.Count).Should().Be((7 + AddedWaiting, 5));
+            many.Home.Waiting.Items.Select(item => item.Id).Should().Equal(few.Home.Waiting.Items.Select(item => item.Id));
+            many.Commands.Should().Be(few.Commands, "the same queries");
+            many.Rows.Should().Be(few.Rows + (2 * AddedWaiting),
+                "forty decisions read no more rows than six; each added waiting request is read once to judge it and once " +
+                "for its clock, and nothing more");
+        }
+        finally
+        {
+            await _schemas.DropAllAsync();
+        }
+    }
+
+    private const int AddedWaiting = 10;
+
+    /// <summary>Requests he declined, one a minute apart.</summary>
+    private static void AddDecisions(ApplicationDbContext db, int typeId, int from, int count, DateTime now, string namesHim)
+    {
+        for (var index = from; index < from + count; index++)
+        {
+            var decidedOn = now.AddDays(-10).AddMinutes(index);
+            Add(db, typeId, "declined", TraineeId, InstitutionId, namesHim, decidedOn,
+                Move("submit", "draft", "requested", TraineeId, decidedOn.AddHours(-1)),
+                Move("decline", "requested", "declined", AssessorId, decidedOn));
+        }
+    }
+
+    /// <summary>How many commands EF sends through one context, and how many rows their readers read.</summary>
+    private sealed class RowLog : DbCommandInterceptor
+    {
+        public int Commands { get; private set; }
+
+        public long Rows { get; private set; }
+
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+        {
+            Commands++;
+            return ValueTask.FromResult(result);
+        }
+
+        public override ValueTask<InterceptionResult<object>> ScalarExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<object> result, CancellationToken cancellationToken = default)
+        {
+            Commands++;
+            return ValueTask.FromResult(result);
+        }
+
+        public override InterceptionResult DataReaderDisposing(
+            DbCommand command, DataReaderDisposingEventData eventData, InterceptionResult result)
+        {
+            Rows += eventData.ReadCount;
+            return result;
+        }
+    }
+
     /// <summary>The institution, speciality and sub-speciality the activities are stamped with, under their constant ids.</summary>
     private static void SeedProgrammeScope(ApplicationDbContext db)
     {
@@ -424,8 +560,14 @@ public sealed class DashboardWaitingPostgresTests : IAsyncLifetime
         return new ClaimsPrincipal(new ClaimsIdentity(claims, "test"));
     }
 
-    private static ApplicationDbContext NewContext(string schema)
-        => new(new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseNpgsql(TestDatabase.SchemaConnectionString(schema))
-            .Options);
+    private static ApplicationDbContext NewContext(string schema, params IInterceptor[] interceptors)
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>().UseNpgsql(TestDatabase.SchemaConnectionString(schema));
+        if (interceptors.Length > 0)
+        {
+            options.AddInterceptors(interceptors);
+        }
+
+        return new ApplicationDbContext(options.Options);
+    }
 }

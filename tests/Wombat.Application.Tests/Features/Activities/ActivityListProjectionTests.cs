@@ -311,10 +311,11 @@ public sealed class ActivityListProjectionTests
         rows.Single(row => row.Id == 8).SubjectName.Should().Be("Thandi Nkosi");
         rows.Single(row => row.Id == 6).SubjectName.Should().Be("departed-trainee", "no user by that id exists any more");
 
-        // T350: the names are read with the row details', in one lookup, which also names the assessor the rows wait on.
+        // T350: the names are read with the row details', in one lookup, which also names the assessor the rows wait on;
+        // exactly those (T352, G4), so an id the rows do not show is never looked up. "someone-else"'s activity 1 is
+        // complete, so not in this inbox.
         users.Lookups.Should().ContainSingle()
-            .Which.Should().Contain([TraineeId, "departed-trainee"])
-            .And.NotContain("someone-else", "activity 1 is complete, so not in this inbox");
+            .Which.Should().BeEquivalentTo([TraineeId, "departed-trainee", AssessorId]);
     }
 
     // ---- fixtures ---------------------------------------------------------------------------------------------------

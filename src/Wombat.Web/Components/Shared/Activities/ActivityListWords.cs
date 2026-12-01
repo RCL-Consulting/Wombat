@@ -36,12 +36,31 @@ public static class ActivityListWords
     /// <summary>
     /// The assessor's link's second line (T350, R2; note 12): "from Anele Dlamini", the registrar the activity is about, in
     /// place of the nominee line, who on a waiting or a decided list is the reader. Null when the query named no subject.
+    /// A subject the query could not name, which it hands on as the bare id (<c>UserDisplayNames.NameOf</c>), is never
+    /// shown by that id (T352, G5): one who is gone (no account, or an erased one, <see cref="ActivitySummaryDto.SubjectIsFormer" />)
+    /// reads <see cref="FormerRegistrar" />; an active account with no name on record <see cref="UnnamedRegistrar" />.
     /// </summary>
     public static string? FromLine(ActivitySummaryDto item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return string.IsNullOrWhiteSpace(item.SubjectName) ? null : $"from {item.SubjectName}";
+        if (string.IsNullOrWhiteSpace(item.SubjectName))
+        {
+            return null;
+        }
+
+        if (!string.Equals(item.SubjectName, item.SubjectUserId, StringComparison.Ordinal))
+        {
+            return $"from {item.SubjectName}";
+        }
+
+        return item.SubjectIsFormer ? $"from {FormerRegistrar}" : $"from {UnnamedRegistrar}";
     }
+
+    /// <summary>Whom a row is from when its registrar is gone: no account by that id, or an erased one (T352, G5).</summary>
+    public const string FormerRegistrar = "a former registrar";
+
+    /// <summary>Whom a row is from when its registrar's account is current but has no name on record (T352).</summary>
+    public const string UnnamedRegistrar = "a registrar with no name on record";
 
     /// <summary>The link's words: the activity's name, or its type's where the query named none.</summary>
     public static string NameOf(ActivitySummaryDto item)

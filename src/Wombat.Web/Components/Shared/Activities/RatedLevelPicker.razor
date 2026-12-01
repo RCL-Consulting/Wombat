@@ -11,8 +11,9 @@
    the keyboard is on rather than replacing it: arrow keys move and choose, Tab leaves the group, and with none chosen
    Tab lands on the first rung (the browser's own radio group, Spec § 4).
 
-   Each radio is described by its rung's descriptor, a visually hidden span outside both "What each rung means" folds, so
-   it is read whichever fold is shut (C7). The fold is open at 1280 until a rung is chosen and shut at 390: two read-only
+   Each radio is described by its rung's descriptor, a hidden span outside both "What each rung means" folds, so it is
+   read whichever fold is shut (C7). Hidden, not visually hidden (T352, A6): aria-describedby reads hidden text, and a
+   screen reader reading down the page no longer hears each descriptor after the row and again in the fold. The fold is open at 1280 until a rung is chosen and shut at 390: two read-only
    renderings toggled by CSS at 641 px, no script (round 2, E2), the narrow one carrying no id (so none to suffix); once
    a rung is chosen, one, shut. "chosen" is aria-hidden: the browser says "checked". *@
 <div class="form-group full-width">
@@ -49,7 +50,7 @@
     </ol>
     @foreach (var rung in Rungs.Where(HasDescription))
     {
-      <span class="visually-hidden" id="@DescriptionIdOf(rung)">@rung.Description</span>
+      <span hidden id="@DescriptionIdOf(rung)">@rung.Description</span>
     }
     @if (!string.IsNullOrWhiteSpace(Message))
     {
@@ -139,7 +140,7 @@
     return joined.Length == 0 ? null : joined;
   }
 
-  /// <summary>The id of the visually hidden descriptor a rung's radio is described by: <c>rung-desc-5</c>.</summary>
+  /// <summary>The id of the hidden descriptor a rung's radio is described by: <c>rung-desc-5</c>.</summary>
   public static string DescriptionId(EntrustmentRung rung) => $"rung-desc-{OrderOf(rung)}";
 
   // One fold's summary and list, drawn in each rendering; neither carries an id (C9: Show while shut, Hide while open).

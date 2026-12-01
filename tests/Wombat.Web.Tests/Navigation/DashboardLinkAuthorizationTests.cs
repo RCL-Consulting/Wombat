@@ -474,7 +474,7 @@ public sealed class DashboardLinkAuthorizationTests
             // T350: the other-role line's read, for a holder of Assessor acting in another role.
             Wombat.Application.Features.Activities.Queries.ListWaitingForYou.ListWaitingForYouQuery =>
                 new Wombat.Application.Features.Activities.Dtos.WaitingForYouDto(
-                    [TestSupport.ActivityRows.Waiting(57, typeName: "Mini-CEX", subjectName: "Thandi Nkosi", since: When)], 0, 7),
+                    [TestSupport.ActivityRows.Waiting(57, typeName: "Mini-CEX", subjectName: "Thandi Nkosi", since: When)], 1, 0, 7),
                         GetTraineeDashboardSummaryQuery query => Trainee(
                 pending: query.Principal.IsInRole(WombatRoles.PendingTrainee) && !query.Principal.IsInRole(WombatRoles.Trainee)),
             _ => throw new NotSupportedException($"Unhandled request: {request.GetType().Name}")

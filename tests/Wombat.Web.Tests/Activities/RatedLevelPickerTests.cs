@@ -107,7 +107,10 @@ public sealed class RatedLevelPickerTests : TestContext
             var descriptionId = radio.GetAttribute("aria-describedby");
             descriptionId.Should().Be($"rung-desc-{rung.Order}");
             var description = cut.Find($"#{descriptionId}");
-            description.ClassList.Should().Contain("visually-hidden");
+            // T352 (A6): hidden, not visually hidden, so browse mode does not read it after the row and again in the
+            // fold; aria-describedby still reads hidden text.
+            description.HasAttribute("hidden").Should().BeTrue();
+            description.ClassList.Should().NotContain("visually-hidden");
             description.TextContent.Should().Be(rung.Description);
             description.Closest("details").Should().BeNull("C7: read whichever fold is shut");
         }

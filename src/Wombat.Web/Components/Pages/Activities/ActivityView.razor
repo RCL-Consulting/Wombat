@@ -23,7 +23,8 @@
   and the form's sections in the details grid with the action bar under them, then the history. Loading, a load error
   and "Activity unavailable" (for a missing activity and one the reader may not open alike, C7, T101) are its other states.
 
-  T350 (flow 04; R3-C-Activity; DESIGN.md R3): after a move the reader made as someone other than its author, the result
+  T350 (flow 04; R3-C-Activity; DESIGN.md R3): after a move the reader made as someone other than its author (by an arm
+  of its rule that is not the author's, T351: a creator who completes as the named assessor too), the result
   says what is left for them ("Completed. 1 more waits for you.") and the way on (WayOn) follows it, outside its live
   region. On a phone a reader with a section to fill gets the filled sections folded and About under the bar; every other
   reader keeps the order. "Activity unavailable" goes back to the acting role's list, else Home.
@@ -767,9 +768,11 @@ else
     ClearOutcome();
 
     // Made as its author (a submit, a cancel of one's own request), the result says whose inbox it is in (flow 03);
-    // made as anyone else, what is left for them and the way on (T350, Q6). Judged before the move reloads the page.
+    // made as anyone else, what is left for them and the way on (T350, Q6). By the arm that admits the move, not by who
+    // the reader is (T351, R5): an assessor who created a request on a registrar's behalf and completes it as its named
+    // assessor gets the way on. Judged before the move reloads the page.
     var movedId = _model.Activity.Id;
-    var showsWayOn = !_model.ViewerIsAuthor;
+    var showsWayOn = action.AdmitsOtherThanAuthor;
     // A Return made as anyone else names who it went back to (T350 build review, D5), read before the move reloads the page.
     var returnedTo = showsWayOn && !action.TargetIsFinal &&
       string.Equals(action.TransitionKey, WaitingWords.ReturnTransitionKey, StringComparison.Ordinal)
@@ -845,16 +848,16 @@ else
   {
     try
     {
-      var waiting = await Sender.Send(new ListWaitingForYouQuery(user));
+      // The first row and the count, less the activity just moved (T351, R4): one row loaded whole, not the list.
+      var waiting = await Sender.Send(new ListWaitingForYouQuery(user, Take: 1, ExceptActivityId: movedId));
       if (waiting is null)
       {
         return null;
       }
 
-      var left = waiting.Items.Where(item => item.Id != movedId).ToList();
-      _next = left.FirstOrDefault();
+      _next = waiting.Oldest;
       _wayOnShown = true;
-      return WaitingWords.MoreForYou(left.Count);
+      return WaitingWords.MoreForYou(waiting.Count);
     }
     catch (Exception exception) when (exception is not OperationCanceledException)
     {

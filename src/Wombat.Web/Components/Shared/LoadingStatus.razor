@@ -1,0 +1,33 @@
+@*
+  A page's loading status (T352, A7): a visually hidden role="status" region, on the page from the first render and
+  EMPTY in it, filled with Words once the page has been drawn and while it still reads. A live region is announced when
+  its contents change; one born holding its words (in the prerendered HTML and in the first interactive render) arrives
+  with them, and several screen reader and browser pairs do not announce it. So the region is drawn empty, and the words
+  come after the first render (OnAfterRender, which a prerender never runs). A read that answers before then never says
+  it was loading.
+
+  The Activity inbox and the Home frame (DashboardFrame) use it (T350, C11). DESIGN.md § Feedback, "Loading status".
+*@
+<p class="visually-hidden" role="status">@(Loading && _drawn ? Words : null)</p>
+
+@code {
+  private bool _drawn;
+
+  /// <summary>Whether the page is still reading: the words show only while it is.</summary>
+  [Parameter] public bool Loading { get; set; }
+
+  /// <summary>What the status says while the page reads: "Loading the Activity inbox.".</summary>
+  [Parameter, EditorRequired] public string Words { get; set; } = string.Empty;
+
+  protected override void OnAfterRender(bool firstRender)
+  {
+    if (firstRender)
+    {
+      _drawn = true;
+      if (Loading)
+      {
+        StateHasChanged();
+      }
+    }
+  }
+}

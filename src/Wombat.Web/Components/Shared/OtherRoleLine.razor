@@ -53,7 +53,8 @@
 
     try
     {
-      _waiting = await Sender.Send(new ListWaitingForYouQuery(user));
+      // The oldest row and the counts: the line names one (T351, R4).
+      _waiting = await Sender.Send(new ListWaitingForYouQuery(user, Take: 1));
     }
     catch (Exception exception)
     {

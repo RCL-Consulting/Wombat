@@ -115,13 +115,13 @@ public sealed class WaitingWordsTests
     }
 
     [Fact]
-    public void TheStaffRules_AddTheNudge_AndThePageAddsWhatRestartsTheWait()
+    public void TheStaffRules_AddTheNudge_AndThePageSaysWhichClockItReads()
     {
         WaitingWords.StaffRuleLine(7, 5).Should().Be(
             "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5.");
         WaitingWords.PageRuleLine(7, 5).Should().Be(
             "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5. Waiting counts from the last " +
-            "move: any save restarts it.");
+            "move, not the last save.");
         WaitingWords.RuleLine(7).Should().Be("Oldest first. Overdue once it has waited 7 days.", "flow 04's rule is unchanged");
     }
 
@@ -202,5 +202,5 @@ public sealed class WaitingWordsTests
         };
 
     private static WaitingForYouDto Waiting(params ActivitySummaryDto[] rows)
-        => new(rows, rows.Count(row => row.IsOverdue), 7);
+        => new(rows, rows.Length, rows.Count(row => row.IsOverdue), 7);
 }

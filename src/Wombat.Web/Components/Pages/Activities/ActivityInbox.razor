@@ -23,8 +23,8 @@
 *@
 <PageHeader Title="Activity inbox" Subtitle="@Subtitle" />
 
-@* Present from the first render, so its words are announced when they come (C11). *@
-<p class="visually-hidden" role="status">@(_loading ? LoadingWords : null)</p>
+@* Present from the first render and empty in it, its words after (C11; T352, A7: LoadingStatus). *@
+<LoadingStatus Loading="_loading" Words="@LoadingWords" />
 
 <StatePanel @ref="_panel"
             IsLoading="_loading"
