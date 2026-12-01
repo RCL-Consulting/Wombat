@@ -32,8 +32,7 @@ each designed, replayed and in the design system (version 58). Left: flow 20, th
     progress table for the bootstrapper to refill.
   - Check that production sets `Email__SmtpHost` (T157's note).
 - Send the College the § 3F questions, and decide T128.
-- **The redesign:** T405, flow 20 (the PDFs), built on branch `t405`, stopped mid-sweep for a restart: resume from
-  HANDOFF's "Resume here".
+- **The redesign:** T405, flow 20 (the PDFs), built on branch `t405`; resume from HANDOFF's "Resume here".
 
 ## Open questions
 
