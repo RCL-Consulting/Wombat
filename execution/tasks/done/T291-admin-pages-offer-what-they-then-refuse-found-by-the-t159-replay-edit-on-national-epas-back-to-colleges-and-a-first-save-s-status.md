@@ -1,11 +1,12 @@
 ---
 id: T291
 title: Admin pages offer what they then refuse, found by the T159 replay: Edit on national EPAs, Back to colleges, and a first save's status
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-25
+completed: 2026-12-01
 ---
 
 # T291 — Admin pages offer what they then refuse, found by the T159 replay: Edit on national EPAs, Back to colleges, and a first save's status
@@ -35,7 +36,7 @@ created: 2026-09-25
 
 ## Verification
 
-- [ ] Each item, with bUnit or handler tests.
+- [x] Each item, with bUnit or handler tests.
 
 ## Related
 
@@ -64,3 +65,5 @@ This widens the task by two items. Nothing in her nav leads to her own record ei
 - **T295 replay, 2026-09-26 (sweep).** **T295 states sweep, 2026-09-26.** Item 6 was seen again on /admin/activity-types/23: the KGK teaching log's live preview lists EPA-001 among PAED-001 to 015. This is a correction to the C13 and C17 notes: the Demo EPA-001 is not an institution's own EPA. DataSeeder.cs:324-333 creates it with no OwningInstitutionId, so it is a national EPA of the Demo College, and the corpus's only institution-owned EPA is KGK-001. The preview offers it through the InstitutionalAdmin arm that adds every sub-speciality in the country (ActivityReferenceDataService.cs:120-134), not through the missing owner filter. Both gaps are real, and ListEpasForSubSpecialityQuery's rule closes both. The two-institution test C13 asks for still needs a second institution's own EPA, which the seed does not hold. In C17, 'the Demo EPA-001 as well as KGK-001', listed as own EPAs on an Administrator's list, should read KGK-001 only.
 - **T302 landed item 7, 2026-09-26 (`41be531`).** On the institution page, Back and Cancel lead to `/admin/institutions` only for an Administrator and to `/` for anyone else, and Deactivate is offered only to an Administrator. Still open here: item 8, `/admin/institutions/new` rendering its create form to an InstitutionalAdmin whom the command refuses.
 - **T300 closed item 5, 2026-09-26 (`1e154ab`).** The activity types list names every row's scope target for every caller ("Speciality · General Medicine" for the Demo rows), not "Speciality · #1".
+
+- **2026-12-01, queue drain (`9a91b69f`; one Opus, one Sonnet review with a browser check, no must; two shoulds fixed).** Item 6: the builder preview's EPA picker, and every sub-speciality picker, scoped by EpaReadScope; EpaOptionCreditScopeTests and ActivityReferenceDataServiceTests (cross-institution cases).

@@ -1,9 +1,10 @@
 ---
 id: T115
 title: "`ClaimsPrincipalExtensions.IsInRole` never executes, and every `role:` rule depends on which one runs"
-status: queued
+status: done
 priority: P3
 created: 2026-09-19
+completed: 2026-12-01
 ---
 # T115 — `ClaimsPrincipalExtensions.IsInRole` never executes, and every `role:` rule depends on which one runs
 
@@ -64,3 +65,5 @@ matching.
 ## Related
 
 Surfaced by the [T101] review panel. Touches [T027] (OIDC) when that is activated.
+
+- **2026-12-01, queue drain (`9a91b69f`; one Opus, one Sonnet review with a browser check, no must; two shoulds fixed).** ClaimsPrincipalExtensions.IsInRole deleted; RoleClaimTypeTests and ShellClaimsTests show roles read through RoleClaimType; INFRASTRUCTURE.md § SSO holds the RoleClaimType warning.
