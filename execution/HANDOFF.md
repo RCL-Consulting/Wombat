@@ -24,7 +24,9 @@ The operator said "Lets do flow 20"; every question was taken as recommended; "s
 T315, T329, T334 found done by flows 11, 03–17 and 17, closed with their evidence (DESIGN.md's stale T315 line fixed;
 two New activity tests added, `811946cb`). **T341 built** (`27a1dfa2`): account outcomes in a one-time cookie, one
 Opus implementer and one Sonnet review (no must; one should fixed); suites 940/4933/1253/52/5059/561.
-- **For review:** T334's discard of a system-managed type's draft is allowed (flow 17's decision, not the task's text);
+- **Settled 2026-12-01:** T334's rule kept (system-managed types change only with a release; discard of a leftover
+  draft allowed, F1); option 3, safe wording edits, proposed as T407.
+- **For review:**
   the 13 runbook steps T341 changed await a replay; `ReminderActionTests` timed out once (passed on rerun).
 
 **Next:** no P2 is left. P1 T157 (the deploy) is the operator's; then the P3s, the operator's pick.

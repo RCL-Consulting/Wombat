@@ -19,7 +19,7 @@ Left: the deploy, the College's, the P2s, P3 polish. On GitHub (RCL-Consulting/W
 
 - **The runbook** (`knowledge/scenario-paediatrics/`): replayed whole against flow 19 and an SMTP sink (T403,
   2026-11-29); acts 4, 5, A.1 and A.7.12 against flow 20 (T405, `wombat_scenario_t405`, 2026-12-01): no regression.
-- **Open: 63 queued; none in progress; 1 blocked; 26 proposed (see `tasks/proposed/`; T406, PDF/UA-1, new).**
+- **Open: 63 queued; none in progress; 1 blocked; 27 proposed (see `tasks/proposed/`; T406, T407 new).**
   - **P1:** T157, the deploy, which waits for the operator.
   - **P2, before real users:** none left (2026-12-01: T341 built; T315, T329, T334 found done by flows 11, 03–17, 17).
   - **P3:** the presentation debt the redesign absorbs (BRIEF § 6–7), and polish.
