@@ -149,3 +149,10 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   Pages: Molefe 11, the summary 9 and a certificate 1, as drawn; du Plessis 6 against 5 drawn (the trail's end block
   needs 211 pt, and 198 pt are left), listed, not forced. Suites 940/4932/1252/52/5021/548, 0 warnings. Scratch DB dropped,
   `t405-sweep-wip` deleted. Next: lane W.
+- **2026-12-01, lane W, the reviews, the fix pass and the squash.** Lane W (one Opus agent, `4650ce5d`): the runbook's PDF
+  steps as built, 5.14a new; the checks exit 0 (446 steps); 49 scenario tests green. Two Sonnet reviews of merged `t405`
+  found no must. The code review passed its 13 checks; the pages review found one should (5.11's Expect lacked section
+  1's leads and second key), and four nits came between them. One Opus fix pass (`e6499b5c`..`901db378`) fixed the five
+  it took; the rest were left as `build-review.md` records. DESIGN.md's banner lists flow 20. T406 (PDF/UA-1, Q4) is
+  proposed. **Squashed onto master as `9eb68678`; suites 940/4933/1253/52/5021/548, 0 warnings.** Next: step 6, the
+  replay at P2's size (four agents), on the operator's word.
