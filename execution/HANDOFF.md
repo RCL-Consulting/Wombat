@@ -17,9 +17,8 @@ The operator said "Lets do flow 20"; every question was taken as recommended; "s
 - **For review:** the PDF previews show `http://localhost:5186` in their footers (disclosed; the next document flow
   renders with production's address); lane D's JSON schema v3; the lanes' NEW words (`build-contracts.md` § 6);
   `PdfSpace.ColumnWhen` unused; CR-3 (two activity types sharing a name merge in the portfolio, pre-existing).
-- **Environment:** worktrees `C:\dev\Wombat-t405{,-a,-b,-c,-d,-w}` and branches `t405*` (local only, squashed; removable
-  on the operator's word). Scratch DB `wombat_scenario_t405` and dumps `recovery/scenario-t405-post-act{4,5,A}` kept;
-  the replay app and sink stopped. Master is ahead of origin, not pushed.
+- **Environment:** cleaned 2026-12-01 ("cleanup"): the `t405*` worktrees and branches removed (all merged and squashed),
+  `wombat_scenario_t405` dropped; the dumps `recovery/scenario-t405-post-act{4,5,A}` kept. Master ahead of origin.
 
 **Next:** the operator's pick from the queue (P1 T157, the deploy; the P2s T315, T329, T334, T341).
 
