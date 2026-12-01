@@ -1462,6 +1462,41 @@ record is `design/flows/19-emails/`. Only what flows 01–18 did not already tea
   and previews: "‹level›" and "‹ReviewId›" placeholders, and a draft "for 1 day" under "14 days or more". *Changed:*
   nothing; a round's check reads each board's sample values against the rule they illustrate, not only its words.
 
+**Flow 20 (T405 with T310, 2026-11-30 to 12-01): what the twentieth flow added**
+
+Flow 20 ran the loop over two days: three rounds (A's portfolio with B's certificate; Q1–Q23, T1–T27 and P1, P2 the
+operator's, all taken as recommended), the build (`9eb68678`) from a planner and § 0 (migration
+`T405_ProducedDocumentKind`), four lanes (A the frame and the decisions, B the evidence, C the certificate and Verify,
+D the summary) and a runbook lane, the render sweep (eight faults), two Sonnet reviews (no must) and one fix pass, the
+replay of acts 4, 5, A.1 and A.7.12 from act 3's dump against an SMTP sink (no flow 20 fault), the PDF baseline and
+the re-sync (design system version 62). Its record is `design/flows/20-pdfs/`. Only what flows 01–19 did not already
+teach is here.
+
+- **Render the real data before the review.** Observed: the render sweep, rendering the scenario's own records, found
+  eight faults that every lane's tests had passed: a heading alone at a page foot, a table row split between its cells
+  across a page, cards at 389 of 509 pt, and every certificate naming curriculum 11.2, because 11.2 took effect on the
+  very day the STARs were issued. The reviews then found no must. *Changed:* nothing; a document flow's sweep renders
+  the scenario's records and looks at every page before the reviews, as this one did.
+- **A stopped agent's half-done work goes to a branch, and is read before it is reused.** Observed: the operator
+  stopped the session mid-sweep; the sweep's edits were saved unreviewed on `t405-sweep-wip`, and the rerun read them,
+  kept them once a render showed them right, and found more faults beside them. *Changed:* nothing; "stop it safely"
+  means a WIP branch and a handoff line naming it, as here.
+- **A replay restored from another replay's dump needs that replay's passwords as they were at the dump.** Observed:
+  the T403 replay's password file was copied over, but it held the values at that replay's end; two cast members had
+  changed theirs after act 3, and act 5's first sign-in as one of them failed. *Changed:* nothing yet; a replay that
+  may be restored from keeps a password snapshot beside each act's dump (`WB_PW_*_<ACT>` already holds most of it).
+- **An Expect that turns on the calendar names every form the calendar gives.** Observed: 5.11 named only an unmet
+  period's "‹n› more by `<Y>`-11-30"; the replay ran in December, and the PDF printed D40's December form, which lane
+  W had flagged as open and no one wrote down. *Changed:* 5.11 names both (`06fc8995`); a lane writing an Expect whose
+  words depend on D's month writes each form.
+- **A partial replay's captures differ from a whole one's, and say so.** Observed: with act 6 not played, Dr
+  Dlamini's summary is 8 pages, not the sweep's 9, and PAED-006 lacks "in children"; the baseline's record names act 6
+  as the cause of each. *Changed:* nothing; a capture's record names the state it was rendered from.
+- **A document's previews carry the replay's address.** Observed: the PDF previews in the design system show
+  `http://localhost:5186` in their footers, because the baseline was rendered with the replay's `Wombat:BaseUrl`;
+  re-rendering would change every hash the Verify examples quote, so it was disclosed instead. *Changed:* nothing
+  yet; the next document flow renders the baseline it will publish with production's address.
+
 **What the brief keeps as it was**
 - The flows' order (§ 8), the invariants (§ 4.4) and the acceptance check (§ 9) held. The digest (§ 5.1) is restated
   for what flow 01 fixed: the shell, its components and the states it already designed. The brief template (§ 2.4)
