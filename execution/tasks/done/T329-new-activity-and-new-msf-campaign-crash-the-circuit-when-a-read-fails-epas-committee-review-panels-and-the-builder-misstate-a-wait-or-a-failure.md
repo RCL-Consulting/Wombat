@@ -92,5 +92,6 @@ T272 (the wording of the alert: raw EF text, and RefusalText's case for database
 
 - **2026-12-01.** Started as the next ready P2. The fixes had landed with the flows that redrew each page: T342 (New
   activity), T358/T361 (panels, the review), T369 (the new campaign), T373 (invitations), T392 (EPAs), T398 (the
-  builder), each with its tests and states rows. Two tests were missing and were added: New activity's skeleton while
+  builder), each with its tests and states rows (inferred from the
+  code comments and the rows, not traced commit by commit). Two tests were missing and were added: New activity's skeleton while
   the list is read, and a failed read of the chosen type.
