@@ -141,3 +141,11 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
 - **2026-12-01, stopped for a restart** (operator: "stop it safely"). The render sweep agent was killed mid-way; its
   unreviewed, untested edits saved on `t405-sweep-wip` (`3dbcc5a5`); `t405` left clean at `6bf289ae`. The scratch DB
   `wombat_scenario_t405_sweep` may exist (not checked). Resume per HANDOFF's "Resume here".
+- **2026-12-01, the render sweep** (one Opus agent, rerun after the restart; `t405` `6bf289ae`→`28a14cde`; `sweep.md`):
+  eight faults fixed in four commits: the h2 kept with its first content (the wip diff read and render-verified,
+  `5ae79de6`), the frame's "Curriculum (11.1)" and "(CPSA)" (`e2a0134b`), table rows kept whole (`PdfParts.KeptRow`,
+  `76090447`), certificates naming the trainee's own curriculum, not 11.2 (`00152fc0`). The contents' forward page
+  numbers are correct, with no fix needed. R3-V03 passes on a real recorded row. Deterministic: one SHA-256 per document.
+  Pages: Molefe 11, the summary 9 and a certificate 1, as drawn; du Plessis 6 against 5 drawn (the trail's end block
+  needs 211 pt, and 198 pt are left), listed, not forced. Suites 940/4932/1252/52/5021/548, 0 warnings. Scratch DB dropped,
+  `t405-sweep-wip` deleted. Next: lane W.
