@@ -1,11 +1,12 @@
 ---
 id: T275
 title: Dev and the integration tests run on PostgreSQL 16 while production runs 18
-status: queued
+status: blocked
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-25
+blocked_on: The operator: move the dev PostgreSQL from 16 to 18 and repoint Wombat.Web's user secret; the suite already passes on 18 (2026-12-01).
 ---
 
 # T275 — Dev and the integration tests run on PostgreSQL 16 while production runs 18
@@ -34,3 +35,5 @@ Fold the five handlers' own `UniqueViolation = "23505"` constants into `Postgres
 ## Related
 
 T243, T241, T227.
+
+- **2026-12-01, queue drain (`b8785b63`).** The whole Integration suite passed on postgres:18 (18.7) through WOMBAT_TEST_CONNECTION, 561/561; nothing failed only on 18. PostgresErrors now holds the unique- and exclusion-violation codes too. Left: moving dev itself from 16 to 18 and repointing the user secret, the operator's machine.

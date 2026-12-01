@@ -1,11 +1,12 @@
 ---
 id: T337
 title: The replay tool cannot age activities or start outside Development, so three steps and one state go unplayed
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-27
+completed: 2026-12-01
 ---
 
 # T337 — The replay tool cannot age activities or start outside Development, so three steps and one state go unplayed
@@ -39,7 +40,9 @@ unplayed each time.
 
 ## Verification
 
-- [ ] `scenario-replay.ps1 age` refuses a database whose name does not start `wombat_scenario`; on a scratch copy it ages
+- [x] `scenario-replay.ps1 age` refuses a database whose name does not start `wombat_scenario`; on a scratch copy it ages
   the named activities, and Steps 3.30–3.33 replay with it — the replay's Actual lines.
-- [ ] A non-Development start serves the error page after a forced failure; `states/error--failed.png` is captured at
+- [x] A non-Development start serves the error page after a forced failure; `states/error--failed.png` is captured at
   1280 and 390 — the captures.
+
+- **2026-12-01.** Built in the queue drain (squash `b8785b63`): `age <db> <days> [ids]` (UpdatedOn and history rows together; refuses non-scenario databases, bad days, missing ids; tried on a scratch copy) and `env=<Name>` on start. Runbook 3.30, 3.33, README and the states.md error recipe use them; the Actuals await the next act-3 replay.

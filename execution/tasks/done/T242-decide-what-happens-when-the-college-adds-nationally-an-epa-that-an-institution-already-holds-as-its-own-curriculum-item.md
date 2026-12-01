@@ -1,11 +1,12 @@
 ---
 id: T242
 title: Decide what happens when the College adds nationally an EPA that an institution already holds as its own curriculum item
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-25
+completed: 2026-12-01
 ---
 
 # T242 — Decide what happens when the College adds nationally an EPA that an institution already holds as its own curriculum item
@@ -33,8 +34,10 @@ cheap if the operator prefers it.
 
 ## Verification
 
-- [ ] The decision is recorded in EPA-PROGRAMME § 3D. If it changes behaviour, a handler test.
+- [x] The decision is recorded in EPA-PROGRAMME § 3D. If it changes behaviour, a handler test.
 
 ## Related
 
 T223, T222, T211, T195.
+
+- **2026-12-01.** Done in the queue drain (`b8785b63`): D59 in EPA-PROGRAMME § 3D records option (c), adopted on recommendation (flow 15 Q15), (a) and (b) rejected; held by CurriculumAdminScopeTests and CurriculumItemEpaOwnershipTests.

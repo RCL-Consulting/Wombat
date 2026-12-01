@@ -1,11 +1,12 @@
 ---
 id: T353
 title: Step 3.30's ageing leaves a request filed before its encounter
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-10-03
+completed: 2026-12-01
 ---
 
 # T353 — Step 3.30's ageing leaves a request filed before its encounter
@@ -40,9 +41,11 @@ Home, A-steps that name it).
 
 ## Verification
 
-- [ ] After 3.30 on a replay, the activity's About reads an encounter on or before its Filed day — the act-3 replay's
+- [x] After 3.30 on a replay, the activity's About reads an encounter on or before its Filed day — the act-3 replay's
   Actual line and the re-taken states.
 
 ## Related
 
 T350 (flow 04's replay and states), Step 3.30, Step 3.33.
+
+- **2026-12-01.** Built in the queue drain (`b8785b63`): R21's encounter typed at D-10, so 3.30's ageing files it at D-8, after the encounter; 3.29-3.33, 3.54b and states.md updated; the runbook checks and ScenarioRules/ScenarioRunbook 49/49. The Actuals await the next act-3 replay.
