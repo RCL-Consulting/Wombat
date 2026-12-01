@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>R3-0-spec-2 · Spec 2: frame, type, colour</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ds/wombat/tokens.css">
+<link rel="stylesheet" href="./ds/wombat/components/bundle.css">
+<link rel="stylesheet" href="./f20r3.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0B5CAB}a:hover{color:#084A8A}
+</style>
+</helmet>
+<div class="cv-spec" style="height: 2600px"><h1>Flow 20 · round 3 · Spec (2 of 4): the frame, type, colour</h1>
+<h2>6 · The frame’s parts, in reading order (pt)</h2>
+<div class="cv-cols2"><div>
+<h3>Portfolio and summary: A4, 595 × 842 pt, margins 43 pt every side</h3>
+<table><colgroup><col style="width:190px"><col></colgroup><thead><tr><th>Part</th><th>Values</th></tr></thead><tbody><tr><td>Page 1, the title page</td><td>No running header (Header().SkipOnce()).</td></tr><tr><td>1 Issuer</td><td>14 / 18 pt SemiBold --primary-color</td></tr><tr><td>2 Eyebrow</td><td>36 pt below; 9 / 12 pt SemiBold, 0.08 em, upper case, --muted-text</td></tr><tr><td>3 Name, h1</td><td>26 / 31 pt Bold --primary-color; an unbroken word wraps</td></tr><tr><td>4 Programme line</td><td>11 / 15 pt</td></tr><tr><td>5 Programme sentence</td><td>18 pt below; 12 / 16 pt</td></tr><tr><td>(summary) request box</td><td>1 pt --input-border, radius 4 pt, 9 / 12 pt padding; 10 / 14 pt</td></tr><tr><td>6 Facts</td><td>18 pt below; first row “Record as on” {N} (M1); label 132 pt --muted-text; 10 / 14 pt; 3 pt apart</td></tr><tr><td>7 Contents</td><td>24 pt below; h2 14 pt; rows 10 / 14 pt: number 15 pt, label and count, page 24 pt right-aligned</td></tr><tr><td>8 Checking this file</td><td>At the body’s foot; box 1 pt --input-border, radius 4 pt; commands in .pdf-cmds, 9 / 12 pt, mono 9 pt; the IdsNote 9 / 12 pt --muted-text. Kept whole; moves to page 2 when it cannot fit (dsS1).</td></tr><tr><td>Running header</td><td>9 / 12 pt; left wraps, right never; a 0.75 pt --border-color hairline; 12 pt to the body</td></tr><tr><td>Footer</td><td>9 pt above it; a 0.75 pt --border-color hairline; 9 / 11 pt --muted-text, the address --text-color (Q14). One line, or two for a long base URL, breaking only before “Check” or after a “/” {P} cdN9. Mark 10 × 10 pt; “Wombat” Fraunces SemiBold 9 pt --primary-color</td></tr><tr><td>Sections</td><td>24 pt apart; h2 14 / 18 pt; lead 9 / 12 pt --muted-text; “(continued)” on a new page</td></tr><tr><td>Tables</td><td>9 / 12 pt; header row SemiBold on --header-bg over 1 pt --text-color; cells 3 / 4.5 pt; rows apart by a 0.5 pt --input-border rule (Q15); rows kept whole; the header repeats</td></tr><tr><td>Keys</td><td>4.5 pt under the table; 9 / 12 pt --muted-text; labels SemiBold --text-color (Q14)</td></tr><tr><td>Cards</td><td>12 pt apart; 1 pt --input-border, radius 4 pt; fields 9 / 12 pt; parts above a 0.5 pt --input-border rule (Q15); kept whole</td></tr><tr><td>End of the portfolio</td><td>The trail table’s last row (cdS8)</td></tr><tr><td>Margins</td><td>Nothing is drawn inside the 43 pt margin; the 15 mm margin clears a desktop printer’s 5 mm unprintable edge (dsN5).</td></tr></tbody></table>
+</div><div>
+<h3>Certificate: one page; margins 45 pt top and bottom, 50 pt at the sides</h3>
+<table><colgroup><col style="width:190px"><col></colgroup><thead><tr><th>Part</th><th>Values</th></tr></thead><tbody><tr><td>1 Issuer</td><td>14 / 18 pt SemiBold --primary-color</td></tr><tr><td>2 Title, then “STAR #n”</td><td>20 / 24 pt Bold --primary-color; STAR #n 10 / 14 pt --muted-text</td></tr><tr><td>3 Status box</td><td>12 pt below; square (radius 0) <span class="cv-chip cv-chip--prop">PROPOSED</span> dsS2: a 1 pt --input-border edge with a 2 pt bar in the state’s colour at its left; padding 9 / 12 pt; the word line 14 / 18 pt in the state’s colour (the differing word Bold, “· no longer in force” Regular, <span class="cv-chip cv-chip--prop">PROPOSED</span> dsS3 b); lines 10 / 14 pt --text-color. Its parts and order are the same on every state (the word line, then its lines); its height grows by lines: 51.5 pt Active as round 2 measured, more with Q17’s line, 65.5 Superseded and Expired, 79.5 Revoked (re-measure in the spike).</td></tr><tr><td>4 What this statement says</td><td>12 pt below; h3 11 pt; the sentence 11 / 15 pt</td></tr><tr><td>5 Field table</td><td>10 / 14 pt; label 96 pt --muted-text; rows 4.5 pt over 0.5 pt --input-border rules (Q15); level description 9 / 12 pt --muted-text; evidence 9 / 12 pt</td></tr><tr><td>6 Checking line</td><td>Not in force only (A9): 9 / 12 pt --muted-text, at the body’s foot. Active: none (T18, Q17).</td></tr><tr><td>7 Footer</td><td>As the portfolio’s; “Page 1 of 1”</td></tr></tbody></table>
+<h3>Page counts as drawn (A5)</h3>
+<table><colgroup><col><col style="width:60px"><col style="width:250px"></colgroup><thead><tr><th>Document</th><th>Pages</th><th>Boards</th></tr></thead><tbody><tr><td>Dr Molefe’s portfolio, completed (5.23)</td><td>11</td><td>R3-P01 to P11, every page</td></tr><tr><td>Dr Dlamini’s data-export summary</td><td>9</td><td>D01 p1, D02 p2, D03 p3, D04 p6, D05 p8</td></tr><tr><td>Dr du Plessis’s portfolio, withdrawn</td><td>5</td><td>U01 p1, U02 p2, U03 p4, U04 p5</td></tr><tr><td>A certificate</td><td>1</td><td>C01–C07</td></tr></tbody></table>
+<p>The 5.9 to 5.12 file (the running programme) differs on page 1 (the running programme sentence and facts) and in section 3: its paragraph is the running form, and each unmet line of the current period gains “; ‹n› more by 2026-11-30”. Its page count and contents numbers are its own; the build renders it from the running state, and the replay records them (M4).</p>
+</div></div>
+
+<h2>7 · Type and spacing, in pt (T24, decided)</h2>
+<p>f20r3.css writes these numbers.</p>
+<ul>
+<li><b>Faces:</b> Source Sans 3 Regular 400, SemiBold 600 and Bold 700; Fraunces SemiBold, cut at opsz 9, SOFT 0, WONK 1 (<span class="cv-chip cv-chip--prop">PROPOSED</span> dsN2); Source Code Pro Regular 400. Italic is not embedded (dsN1).</li>
+<li><b>Fonts shipped,</b> each a static TTF with its OFL text:
+<ul><li>Adobe’s Source Sans 3 and Source Code Pro (OFL 1.1, Reserved Font Name “Source”, unchanged and not subset);</li>
+<li>the Fraunces instance.</li></ul></li>
+</ul>
+<table><colgroup><col><col style="width:160px"><col style="width:190px"><col style="width:330px"></colgroup><thead><tr><th>Use</th><th>Size / leading</th><th>Weight</th><th>Colour token</th></tr></thead><tbody><tr><td>Body, facts, certificate fields, contents</td><td>10 / 14</td><td>400</td><td>--text-color</td></tr><tr><td>Table text, card fields, keys, leads, running header, evidence, checking line</td><td>9 / 12</td><td>400 (labels and codes 600)</td><td>--text-color; keys’ text, leads, header, checking line --muted-text; key labels --text-color</td></tr><tr><td>Table header row</td><td>9 / 12</td><td>600</td><td>--text-color on --header-bg</td></tr><tr><td>Footer</td><td>9 / 11 <span class="cv-chip cv-chip--new">NEW</span> (Q14)</td><td>400</td><td>--muted-text; the address --text-color</td></tr><tr><td>Commands (.pdf-mono)</td><td>9 / 12 <span class="cv-chip cv-chip--new">NEW</span> (M6)</td><td>400</td><td>--text-color; Source Code Pro Regular (static TTF, OFL 1.1)</td></tr><tr><td>Title page: issuer / eyebrow / h1 / programme line / sentence</td><td>14/18 · 9/12 · 26/31 · 11/15 · 12/16</td><td>600 · 600 · 700 · 400 · 400</td><td>--primary-color · --muted-text · --primary-color · --text-color · --text-color</td></tr><tr><td>h2 / h3 / h4</td><td>14/18 · 11/14 · 10/14</td><td>700</td><td>--primary-color · --text-color · --text-color</td></tr><tr><td>Certificate: issuer / title / STAR #n</td><td>14/18 · 20/24 · 10/14</td><td>600 · 700 · 400</td><td>--primary-color · --primary-color · --muted-text</td></tr><tr><td>Certificate: status word line</td><td>14 / 18</td><td>700, then 400 for “· no longer in force”</td><td>the state’s colour</td></tr><tr><td>Certificate: status lines, Q17’s line, fields / statement</td><td>10/14 · 11/15</td><td>400</td><td>--text-color</td></tr><tr><td>“Wombat” / the mark</td><td>9 / 10 · 10 × 10</td><td>600</td><td>--primary-color / the brand’s SVG</td></tr></tbody></table>
+<ul>
+<li><b>Spacing:</b> the --space-* tokens at 1 rem = 12 pt: 3, 6, 12, 18, 24, 36 pt.</li>
+<li><b>Print-only values (dsN3),</b> not --space-* tokens: the box padding (9 / 12 pt), the 4.5 and 1.5 pt half steps, and the fixed columns (15, 24, 33, 96, 128, 132 pt).</li>
+<li><b>The eyebrow</b> is upper-cased in code (invariant culture), not by text-transform. The contents’ page numbers rely on Source Sans 3’s default digits and the right-aligned column, not on font-variant-numeric; the spike checks whether those digits are tabular (dsS6).</li>
+</ul>
+<p><b>Changed from round 2:</b></p>
+<ul>
+<li>footer 8 / 10 → 9 / 11 pt and the address --text-color (Q14);</li>
+<li>key labels --text-color (Q14);</li>
+<li>the mono 8.5 pt --font-mono → 9 / 12 pt Source Code Pro (M6);</li>
+<li>.pdf-cmds (dsN9);</li>
+<li>rules 0.75 pt --border-color → 0.5 pt --input-border (Q15);</li>
+<li>the status box square (dsS2) and its word line in two weights (dsS3 b);</li>
+<li>Italic not embedded (dsN1);</li>
+<li>Fraunces at opsz 9 (dsN2);</li>
+<li>the STAR column 33 pt (T7).</li>
+</ul>
+
+<h2>8 · Colour: every pair on a sheet (WCAG luminance; grey by luma 0.299 / 0.587 / 0.114)</h2>
+<div class="cv-cols2"><div>
+<table><colgroup><col><col style="width:64px"><col style="width:64px"><col style="width:230px"></colgroup><thead><tr><th>Pair</th><th>Colour</th><th>Grey</th><th>Used for</th></tr></thead><tbody><tr><td>--text-color #333333 on #FFFFFF</td><td>12.63</td><td>12.63</td><td>body, tables, the footer’s address (Q14), key labels, Q17’s line</td></tr><tr><td>--text-color on --header-bg #F1F3F5</td><td>11.36</td><td>11.39</td><td>header rows</td></tr><tr><td>--muted-text #686F77 on #FFFFFF</td><td>5.09</td><td>5.10</td><td>labels, leads, keys’ text, header, footer</td></tr><tr><td>--primary-color #2C3E50 on #FFFFFF</td><td>10.98</td><td>11.20</td><td>issuer, h1, h2, titles, “Wombat”</td></tr><tr><td>--success-color #1A7340 on #FFFFFF</td><td>5.88</td><td>7.69</td><td>“Active”</td></tr><tr><td>--warning-color #9A5400 on #FFFFFF</td><td>5.77</td><td>6.39</td><td>Superseded, Expired</td></tr><tr><td>--danger-color #B8322A on #FFFFFF</td><td>5.95</td><td>7.00</td><td>Revoked</td></tr><tr><td>0.5 pt --input-border #7B848D rule; 1 pt box edge</td><td>3.80</td><td>3.84</td><td>table rows, field table, card parts (Q15); box edges</td></tr><tr><td>0.75 pt --border-color #DEE2E6</td><td>1.30</td><td>1.31</td><td>running header and footer hairlines only</td></tr><tr><td>--header-bg #F1F3F5 band on white</td><td>—</td><td>luma 243</td><td>header rows: prints as almost nothing in grey; the 1 pt rule carries the row (Q15)</td></tr></tbody></table>
+<p>In print the colour repeats the word. In grey the three state colours fall within 12 levels of 255, so only the words tell the states apart (dsS3 c). On luma: 83, 95, 89.</p>
+</div><div>
+<h3>Which pairs each R3-G board shows</h3>
+<table><colgroup><col style="width:60px"><col style="width:170px"><col></colgroup><thead><tr><th>Board</th><th>Sheet</th><th>Pairs</th></tr></thead><tbody><tr><td>G01</td><td>P01</td><td>primary, text, muted, address, input-border, hairline</td></tr><tr><td>G02</td><td>P02</td><td>text, text on band, muted, primary, address, 0.5 pt rule, hairline</td></tr><tr><td>G03</td><td>P03</td><td>text, muted, primary, address, input-border, rule, hairline</td></tr><tr><td>G04</td><td>P07</td><td>text, muted, primary, address, input-border, hairline</td></tr><tr><td>G05</td><td>P10</td><td>text, text on band, muted, primary, address, rule, hairline</td></tr><tr><td>G06</td><td>C01</td><td>success, text, muted, primary, address, input-border, rule</td></tr><tr><td>G07</td><td>C02</td><td>success, text, muted, primary, address, input-border, rule</td></tr><tr><td>G08</td><td>C03</td><td>warning, text, muted, primary, address, input-border, rule</td></tr><tr><td>G09</td><td>C04</td><td>danger, text, muted, primary, address, input-border, rule</td></tr><tr><td>G10</td><td>C05 (Illustration)</td><td>warning, text, muted, primary, address, input-border, rule</td></tr><tr><td>G11</td><td>the four status boxes</td><td>each word and bar’s luma (83, 95, 89, 95), the edge (130), the lines (51)</td></tr></tbody></table>
+</div></div>
+</div></x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":2600}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

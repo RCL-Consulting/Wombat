@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>R3-V03 · Verify, a data-export summary</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ds/wombat/tokens.css">
+<link rel="stylesheet" href="./ds/wombat/components/bundle.css">
+<link rel="stylesheet" href="./f20r3.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0B5CAB}a:hover{color:#084A8A}
+</style>
+</helmet>
+<div class="cv-vboard" style="height: 1000px"><div class="cv-vscreen" style="height: 1000px"><div class="signed-out-bar"><a class="brand" href="#"><img class="brand-mark" src="/_blob/f29388da8410255fcfce6e7446d7e799" alt=""><span class="brand-word">Wombat</span></a><a class="sign-in" href="#"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>Sign in</a></div>
+<div style="padding: 24px 24px 40px 32px">
+<div class="header-container"><div><h1>Verify portfolio export</h1><p class="page-subtitle">Check whether a portfolio, a certificate or a data-export summary was produced by Wombat, without signing in.</p></div></div>
+<div class="verify-page">
+<div class="action-result" style="display: flex; flex-direction: column; gap: 12px"><div class="alert alert-success" role="status"><p><b>Data-export summary verified.</b> Wombat generated this PDF: its content is byte for byte a data-export summary Wombat recorded.</p><dl class="detail-list"><dt>Request</dt><dd class="hash-value">01a2260b-d271-7f6c-bf65-c3fac7e704e8</dd><dt>Data subject</dt><dd class="hash-value">7a1e4089-f5ab-4bf4-aef7-081ac53396a2</dd><dt>Downloaded</dt><dd>2026-11-29 08:44 SAST</dd><dt>File</dt><dd>portfolio-summary.pdf, in data-export-20261129-084446.zip</dd></dl><p class="verify-ids-note">People are shown by their Wombat user ids, never by name. The institution that issued the document can say whose they are.</p></div></div>
+
+<form class="form-container"><div class="form-group"><label for="h">Content hash (SHA-256) <span aria-hidden="true">*</span><span class="visually-hidden">required</span></label>
+<input id="h" class="form-control hash-value" value="‹the summary’s SHA-256›" readonly>
+<p class="field-help">The file’s SHA-256: 64 hexadecimal digits, computed on your computer from the PDF you were sent. Upper or lower case, and spaces or line breaks in it, are accepted.</p>
+<ul class="cmd-list"><li>Windows: <code>certutil -hashfile &lt;file&gt; SHA256</code>, or in PowerShell <code>Get-FileHash &lt;file&gt;</code></li><li>macOS: <code>shasum -a 256 &lt;file&gt;</code></li><li>Linux: <code>sha256sum &lt;file&gt;</code></li></ul></div>
+<div class="form-actions"><button class="btn btn-primary" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Verify</button></div></form>
+</div></div></div><div class="cv-vnotes"><p class="cv-notes-h">R3-V03</p><p class="cv-notes-sub">Flow 13’s page as built, signed out, at 1280. Only the subtitle, the answer block and the IdsNote change.</p><div class="cv-note"><span class="cv-note-n">1</span><p><span class="cv-chip cv-chip--step">Q12 · decided</span>The subtitle names the three kinds; the title and the route stay.</p></div><div class="cv-note"><span class="cv-note-n">2</span><p><span class="cv-chip cv-chip--step">A.1.5</span>Dr Dlamini’s Export request (made 08:43, completed 08:44 SAST); the download recorded the summary’s hash (Q8, unbuilt).</p></div><div class="cv-note"><span class="cv-note-n">3</span><p><span class="cv-chip cv-chip--step">Q8 · decided</span><span class="cv-chip cv-chip--step">Q8 · verifies once built</span>“Data-export summary verified.” The request and the data subject by id.</p></div><div class="cv-note"><span class="cv-note-n">4</span><p><span class="cv-chip cv-chip--data">DATA</span>The zip’s name on the South African clock (Q3): data-export-20261129-084446.zip; today it is UTC, 064446.</p></div><div class="cv-note"><span class="cv-note-n">5</span><p><span class="cv-chip cv-chip--new">NEW</span>M3 (b): “… The institution that issued the document can say whose they are.”, replacing “… that issued the portfolio …”, for every kind (5.13’s Expect changes).</p></div><div class="cv-note"><span class="cv-note-n">6</span><p><span class="cv-chip cv-chip--built">dsS5</span>The field’s label as the built page writes it: “Content hash (SHA-256)”, then an aria-hidden “*” and a visually hidden “required”.</p></div></div></div></x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
