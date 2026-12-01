@@ -72,25 +72,18 @@ Expect: The menu item is lit and the tab reads "My data rights · Wombat"; under
     ratification or an appeal, a STAR revoked, about to expire or expired, a feedback request or report, a data rights
     decision, and the end of your programme."
   There is no optional-processing box (T318, Q6).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): D = 2026-11-29 (SAST; the appendix started 08:43). The menu
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): D = 2026-12-01 (SAST; the appendix started 12:32). The menu
   reads "Acting as Trainee": Home, Log an activity, My activities, MSF reports, My committee reviews, Export portfolio,
-  My progress, then My data rights. Opened, it is lit, tab "My data rights · Wombat", the subtitle "Ask for a copy of
-  your data, a correction or erasure, and read the answers. Stop the regular reminder emails." Three sections (h2) in
-  order: Your requests ("No requests yet." over "You have not asked for your data, a correction or erasure. Make a
-  request below."); Make a request (the intro naming Kgosi Kgari Teaching Hospital; Request type * as four radios, none
-  chosen, each with its sentence: Access, Export, Rectification, Erasure; Reason * with "0 of 4,000 characters"; "What
-  happens next: ... While it waits you can withdraw it under Your requests."; Submit request); Reminder emails (the
-  intro "... You can stop its regular reminders.", one checkbox "Stop the regular reminder emails", clear, Save). Its
-  help is P1's, not the Expect's: "Stops three regular reminders: the weekly coordinator digest, the reminder of drafts
-  left untouched for 14 days, and the reminder of requests that have waited more than 5 days for you to assess. Email
-  about one particular thing is still sent: an invitation, an admission, a request that names you, a move on an
-  activity of yours, a coordinator's reminder, a committee's ratification or an appeal, a STAR revoked, about to expire
-  or expired, a feedback request or report, a data rights decision, and the end of your programme." No
-  optional-processing box. Nothing saved; 1280 in 1280. Captured as states/data-rights--empty.png (checked against its
-  row).
-Gap: runbook-wrong: the Expect still quotes the pre-P1 help ("such as an invitation to give feedback, a coordinator's
-  reminder about one activity, or a notice that an entrustment decision is about to expire or has expired"); the page
-  carries P1's wording as A.2.3's Expect gives it (T403, P1)
+  My progress, My data rights. Opened, it is lit, tab "My data rights · Wombat", the subtitle "Ask for a copy of your
+  data, a correction or erasure, and read the answers. Stop the regular reminder emails." Three h2 sections in order:
+  Your requests ("No requests yet." over "You have not asked for your data, a correction or erasure. Make a request
+  below."); Make a request (the intro naming Kgosi Kgari Teaching Hospital as quoted; Request type * as four radios,
+  none chosen, each with its sentence: Access, Export, Rectification, Erasure; Reason * with "0 of 4,000 characters";
+  "What happens next: ... While it waits you can withdraw it under Your requests."; Submit request); Reminder emails
+  ("... You can stop its regular reminders.", one checkbox "Stop the regular reminder emails", clear, Save), its help
+  word for word the Expect's ("Stops three regular reminders: ... and the end of your programme."). No
+  optional-processing box. Nothing saved; 1280 in 1280. Captured A.1.1-0-my-data-rights-empty.png.
+Gap: none (the T403 replay's runbook-wrong is gone: the Expect now quotes P1's help, as the page reads)
 
 ### Step A.1.2 — Dr Dlamini requests an export of her data
 Role: Trainee — Dr Anele Dlamini
@@ -104,14 +97,14 @@ Expect: With no reason the request is refused before anything is sent: "Please p
   first": Submitted at the minute it was sent, in SAST (2026-10-28 00:01 SAST on the T379 replay, never UTC: T325),
   Export, the badge Submitted, the answer "Waiting for a decision.", and Withdraw named "Withdraw the Export request
   made ‹that time›" (T239). No Download. The submission sends no mail; the decision will (A.1.3).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Export with no reason: "Please provide a reason for your
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): Export with no reason: "Please provide a reason for your
   request." under Reason, which is aria-invalid and holds the focus, Export still chosen; Your requests still "No
-  requests yet." (no row written); captured as states/data-rights--reason-missing.png. With the reason ("46 of 4,000
-  characters"): "Request submitted. You will be notified when it is reviewed." heads Your requests and took the focus;
-  the form cleared (no type chosen, reason empty). Your requests (caption "Your data rights requests, newest first"):
-  "2026-11-29 08:43 SAST | Export | Submitted | Waiting for a decision." with Withdraw named "Withdraw the Export
-  request made 2026-11-29 08:43 SAST"; no Download. No mail (the sink stayed at 85). Captured as
-  states/data-rights--submitted.png (checked against its row). Free text in no mail or log line.
+  requests yet." (no row written). With the reason ("46 of 4,000 characters"): "Request submitted. You will be notified
+  when it is reviewed." heads Your requests and took the focus (div.action-result); the form cleared. Your requests
+  (caption "Your data rights requests, newest first"): "2026-12-01 12:33 SAST | Export | Submitted | Waiting for a
+  decision." with Withdraw named "Withdraw the Export request made 2026-12-01 12:33 SAST"; no Download. No mail (the
+  sink stayed at 13). Captured A.1.2-1-export-no-reason-refused.png and A.1.2-2-export-submitted.png. Free text in no
+  mail or log line.
 Gap: none
 
 ### Step A.1.3 — Mr Smit approves the export from KGK's queue
@@ -150,30 +143,30 @@ Expect: The queue holds only KGK's requests (T112): the subtitle "Requests from 
     data, on My data rights.", with Open My data rights (`/account/data-rights`). It names neither the note nor the
     decider (T403, T18).
 Note: A Coordinator decides only their own institution's requests (T112), and never their own (F9, Q21).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Smit: Data rights requests from the menu, lit, tab "Data rights
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): Smit: Data rights requests from the menu, lit, tab "Data rights
   requests · Wombat"; subtitle "Requests from people at Kgosi Kgari Teaching Hospital about their personal data: decide
   each, and carry an approved correction through." Filters Type (All types, Access, Export, Rectification, Erasure) and
   Status (All statuses, Submitted, Approved, Completed, Rejected, Withdrawn) by label, then Show; no Clear filters at
-  the defaults, no Apply filters; choosing Erasure alone left "Requests (1)". Arriving "Requests (1)": "2026-11-29
-  08:43 SAST | Anele Dlamini over dlamini@kgk.wombat.local | Export | Submitted |
-  01a2260b-d271-7f6c-bf65-c3fac7e704e8", Review named "Review the Export request from Anele Dlamini, 2026-11-29 08:43
+  the defaults, no Apply filters; choosing Erasure alone left "Requests (1)". Arriving "Requests (1)": "2026-12-01
+  12:33 SAST | Anele Dlamini over dlamini@kgk.wombat.local | Export | Submitted |
+  01a2312a-8bc9-7cda-98b2-8c3cbe149087", Review named "Review the Export request from Anele Dlamini, 2026-12-01 12:33
   SAST"; no pager. Erasure, Show: the focus on "Requests (0)", Clear filters appears, "No requests match" / "No Erasure
   request at Kgosi Kgari Teaching Hospital. Clear filters to see every request." Export + Submitted, Show: "Requests
   (1)" took the focus, caption "...newest first: Export, Submitted". The request: tab and h1 "Export request from Anele
-  Dlamini" under "Submitted 2026-11-29 08:43 SAST · Kgosi Kgari Teaching Hospital", Data rights requests lit, trail
+  Dlamini" under "Submitted 2026-12-01 12:33 SAST · Kgosi Kgari Teaching Hospital", Data rights requests lit, trail
   Home › Data rights requests › the id; Request (Requester, Email, User id, Request id, Type, Status Submitted, Reason)
   and Decide ("Approving makes the export ready at once: ...", Decision note * with "Anele Dlamini reads this note with
   the decision on My data rights, and is emailed that it was decided. Who decided is not shown.", Reject, Approve);
   1280 in 1280. Approve with no note: "A decision note is required." under the note, aria-invalid, with the focus. With
-  the note: "Request approved. Anele Dlamini is emailed, and can download the export from My data rights." heads a new
-  Decision section and took the focus; Status Completed; Decision Approved, Decided by "Pieter Smit" over
-  44b1ad79-9079-493f-9b10-9ebe5177edde, Decided on and Completed on 2026-11-29 08:44 SAST, the note; Decide gone. Mail
-  86 (08:44:26) → dlamini@kgk.wombat.local, "Your Export request was approved", h1 the same, From Wombat
-  <noreply@wombat.local>, no Reply-To, img 0, remote 0: "Your Export request was approved on 2026-11-29." / "Read the
-  answer, and download your data, on My data rights." / Open My data rights (http://localhost:5186/account/data-rights)
-  / "You got this email because you made a data rights request in Wombat."; no note, no decider; links agree, the text
-  twin the same; tags data-rights, approved; the only mail in the window. Its link, opened signed in as Dr Dlamini,
-  lands on My data rights (A.1.5). Free text in no mail or log line.
+  the note: "Request approved. Anele Dlamini is emailed, and can download the export from My data rights." (first
+  sentence bold) heads a new Decision section and took the focus; Status Completed; Decision Approved, Decided by
+  "Pieter Smit" over 44b1ad79-9079-493f-9b10-9ebe5177edde, Decided on and Completed on 2026-12-01 12:33 SAST, the note;
+  Decide gone. Mail 14 (12:33:37) → dlamini@kgk.wombat.local, "Your Export request was approved", h1 the same, From
+  Wombat <noreply@wombat.local>, no Reply-To, img 0, remote 0: "Your Export request was approved on 2026-12-01." /
+  "Read the answer, and download your data, on My data rights." / Open My data rights
+  (http://localhost:5186/account/data-rights) / "You got this email because you made a data rights request in Wombat.";
+  no note, no decider; links agree, the text twin the same; tags data-rights, approved; the only mail in the window.
+  Its link, opened signed in as Dr Dlamini, lands on My data rights. Free text in no mail or log line.
 Gap: none (the decider's id differs from the Expect's on this database)
 
 ### Step A.1.4 — Mr Smit cannot download what he approved
@@ -182,7 +175,7 @@ Route: /account/data-rights/download/{id:guid}
 Do: Open the download address of the request he has just approved. Its id is in the detail page's address.
 Expect: Page not found, with status 404. Nothing on the page says that the request exists. The reviewer approves; only
   the data subject, or a global Administrator, collects the bundle (T112).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): /account/data-rights/download/01a2260b-... as Smit: 404 at the
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): /account/data-rights/download/01a2312a-... as Smit: 404 at the
   typed address, tab "Page not found · Wombat", "Page not found", "There is no page at this address.", "Check the
   address, or start again from Home." and Go to Home; nothing names the request.
 Gap: none
@@ -216,14 +209,29 @@ Expect: The row reads Completed (the badge green) with its answer, "Approved on 
 Note: The audit section stops at 500 entries without saying so (T277). Each time is named by the move it records
   (csS7); the T403 replay's request was made at 08:43. The Actual below is the T403 replay's, before flow 20 (T405): its
   zip's name was on UTC, its JSON version 2, and it verified nothing. The next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): My data rights: "2026-11-29 08:43 SAST | Export | Completed"
-  (badge-completed) with "Approved on 2026-11-29: “Identity confirmed; export released to the data subject.”" (no
-  decider), Download named "Download the export of the Export request made 2026-11-29 08:43 SAST"; no Withdraw. Fetched
-  with her session: 200 application/zip, attachment data-export-20261129-064446.zip (138,048 bytes): data-export.json
-  (schemaVersion 2: profile, 5 activities, 1 committee review, 0 MSF campaigns, 3 progress rows, 28 audit entries, 0
-  portfolio exports) and portfolio-summary.pdf (143,140 bytes). No mail on download (86 stays the last). Captured as
-  states/data-rights--completed.png (checked against its row).
-Gap: none
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): My data rights: "2026-12-01 12:33 SAST | Export | Completed"
+  (badge-completed) with "Approved on 2026-12-01: “Identity confirmed; export released to the data subject.”" (no
+  decider), Download (a link) named "Download the export of the Export request made 2026-12-01 12:33 SAST"; no
+  Withdraw. Download at 12:34:12 SAST saved data-export-20261201-123412.zip (SAST; 165,500 bytes, SHA-256 fcab4ad6991c,
+  kept): data-export.json (schemaVersion 3: profile, 4 activities, 1 committee review, 0 MSF campaigns, 2 progress
+  rows, 21 audit entries, 1 file: star-certificate-PAED-002-5-1e57bd55.pdf, kind StarCertificate, 4.37's) and
+  portfolio-summary.pdf (8 pages, SHA-256 a60647486b5e; /Lang en-ZA, title "Anele Dlamini · Portfolio · data export ·
+  Kgosi Kgari Teaching Hospital"; fonts Source Sans 3, Fraunces and Source Code Pro (the hash commands), all embedded;
+  no GUID). Page 1: "PORTFOLIO · DATA EXPORT", Anele Dlamini, "On 1 December 2026, Anele Dlamini is in training year 3
+  of the programme, which started on 15 January 2024.", "Part of Anele Dlamini’s data export: the Export request made
+  2026-12-01 12:33 SAST. It is the data-export summary of the whole record, with no period, beside data-export.json in
+  the same download.", facts from "Record as on 2026-12-01", Activities in this file "Every activity on record".
+  Contents: 1 STARs "1 in force on 2026-12-01, 1 no longer in force" p2; 2 "1 review" p2; 3 "15 EPAs" p3; "4 Activities
+  · 4, in 3 instruments" p6; 5 "none released" p7; "6 Audit trail · 12 moves on the 4 activities, and who made each"
+  p8; the end box on p8. Four activities, not the Expect's five: act 6 (not played) files her fifth (6.16); no Mini-CEX
+  #28. Footer on one line on every page; no heading alone at a foot, no row split. Verify, signed out in a fresh
+  context, the hash as computed: "Data-export summary verified. Wombat generated this PDF: its content is byte for byte
+  a data-export summary Wombat recorded." (first sentence bold) took the focus, then Request
+  01a2312a-8bc9-7cda-98b2-8c3cbe149087, Data subject 7a1e4089-f5ab-4bf4-aef7-081ac53396a2, Downloaded 2026-12-01 12:34
+  SAST, File "portfolio-summary.pdf, in data-export-20261201-123412.zip", and "People are shown by their Wombat user
+  ids, never by name. The institution that issued the document can say whose they are."; no name. No mail on download
+  (14 stays the last). Captured A.1.5-1-dlamini-completed-download.png and A.1.5-2-summary-verified.png (new).
+Gap: none (the counts are act 6's absence: 4 activities and 12 moves where the full story has 5)
 
 ### Step A.1.6 — Dr du Plessis asks for access, then withdraws the request
 Role: Former trainee (no role; a trainee record) — Dr Pieter du Plessis
@@ -236,19 +244,18 @@ Expect: Dr du Plessis signs in to Home with no role: the menu reads Home, My pro
   Withdraw named "Withdraw the Access request made ‹its time›" (T387, R3-M05). Withdraw acts at once, with no dialog
   (Q14): "Request withdrawn." heads Your requests and takes the focus, and the row reads Withdrawn (the grey
   badge-withdrawn), "You withdrew it before a decision.", and offers nothing (R3-M06).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): He signs in to Home with no role: the menu reads Home, My
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): He signs in to Home with no role: the menu reads Home, My
   progress, My committee reviews, Export portfolio, My data rights (B1). Home: "Your training record", "Your programme
-  ended on 2026-11-27." (D−2), "Your record is kept, read-only: no target applies to you any more.", My progress, STARs
-  as plain text ("No STAR was issued to you, so there is no certificate to download."), My activities, Export
+  ended on 2026-11-29." (D−2), "Your record is kept, read-only: no target applies to you any more.", then My progress,
+  STARs as plain text ("No STAR was issued to you, so there is no certificate to download."), My activities, Export
   portfolio. Access, "Everything held about me.": "Request submitted. You will be notified when it is reviewed." took
-  the focus; the row "2026-11-29 08:45 SAST | Access | Submitted | Waiting for a decision." with "Withdraw the Access
-  request made 2026-11-29 08:45 SAST". Withdraw acted at once, no dialog: "Request withdrawn." took the focus (div
-  .action-result); the row reads Withdrawn (badge-withdrawn), "You withdrew it before a decision.", its actions cell
-  empty. No mail. The script stopped on a helper's name after the withdrawal, so A.1.6-2 and
-  states/data-rights--withdrawn.png were taken by a second run after a reload: the row as above, without the "Request
-  withdrawn." result (the state's row asks for both). Free text in no mail or log line.
-Gap: harness: the withdrawn capture lacks the one-shot "Request withdrawn." result (a script fault; seen live and
-  logged)
+  the focus; the row "2026-12-01 12:37 SAST | Access | Submitted | Waiting for a decision." with "Withdraw the Access
+  request made 2026-12-01 12:37 SAST". Withdraw acted at once, no dialog: "Request withdrawn." heads Your requests and
+  took the focus (div.action-result); the row reads Withdrawn (badge-withdrawn), "You withdrew it before a decision.",
+  its actions cell empty. No mail (14 stays the last). Captured A.1.6-0-duplessis-home.png,
+  A.1.6-1-duplessis-access-submitted.png and A.1.6-2-duplessis-withdrawn.png (with the "Request withdrawn." result).
+  Free text in no mail or log line.
+Gap: none (the T403 replay's harness gap is gone: the withdrawn capture holds the result)
 
 ### Step A.1.7 — Dr Mahlangu asks for a correction
 Role: Trainee — Dr Nomsa Mahlangu
@@ -258,9 +265,9 @@ Do: Submit a Rectification request with the reason "My programme start is record
 Expect: "Request submitted. You will be notified when it is reviewed." takes the focus, and the request lists as
   Submitted, its time in SAST, "Waiting for a decision.", with Withdraw named "Withdraw the Rectification request made
   ‹its time›" (T387, R3-M07).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Mahlangu, Rectification with the reason: "Request submitted.
-  You will be notified when it is reviewed." took the focus; the row "2026-11-29 08:45 SAST | Rectification | Submitted
-  | Waiting for a decision." with "Withdraw the Rectification request made 2026-11-29 08:45 SAST". No mail. Free text
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): Mahlangu, Rectification with the reason: "Request submitted.
+  You will be notified when it is reviewed." took the focus; the row "2026-12-01 12:37 SAST | Rectification | Submitted
+  | Waiting for a decision." with "Withdraw the Rectification request made 2026-12-01 12:37 SAST". No mail. Free text
   in no mail or log line.
 Gap: none
 
@@ -286,7 +293,7 @@ Expect: "Requests (3)" takes the focus, with no Clear filters (no filter is appl
     rejected": "Your Rectification request was rejected on `D`." and "Read the answer on My data rights.", with Open My
     data rights; no note, no decider.
 Note: A.1.8a carries an approved rectification through, which no page could before T387 (T112 § Still open).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Smit, both filters at All, Show: "Requests (3)" took the focus;
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): Smit, both filters at All, Show: "Requests (3)" took the focus;
   no Clear filters; newest first, each name over its address: Nomsa Mahlangu, Rectification, Submitted
   (badge-submitted); Pieter du Plessis, Access, Withdrawn (badge-withdrawn); Anele Dlamini, Export, Completed
   (badge-completed). "Access request from Pieter du Plessis": its Request section ends "Pieter du Plessis withdrew this
@@ -294,9 +301,9 @@ Actual (2026-11-29, T403 replay, wombat_scenario_t403): Smit, both filters at Al
   "Approving opens the Correction section: record each correction as it is made, then complete the request. Nomsa
   Mahlangu is emailed at each step." Rejected with the note: "Request rejected. Nomsa Mahlangu is emailed, and reads
   your note on My data rights." (first sentence bold) heads a new Decision section and took the focus; badge-declined
-  "Rejected"; Decision Rejected, Decided by Pieter Smit over his id, Decided on 2026-11-29 08:45 SAST, the note; no
-  Correction, no Decide. Mail 87 (08:45:43) → mahlangu@kgk.wombat.local, "Your Rectification request was rejected", h1
-  the same: "Your Rectification request was rejected on 2026-11-29." / "Read the answer on My data rights." / Open My
+  "Rejected"; Decision Rejected, Decided by Pieter Smit over his id, Decided on 2026-12-01 12:37 SAST, the note; no
+  Correction, no Decide. Mail 15 (12:37:26) → mahlangu@kgk.wombat.local, "Your Rectification request was rejected", h1
+  the same: "Your Rectification request was rejected on 2026-12-01." / "Read the answer on My data rights." / Open My
   data rights (/account/data-rights); no note, no decider; From and no Reply-To as Q3, img 0, remote 0, links agree,
   the twin the same; tags data-rights, rejected; the only mail in the window. Free text in no mail or log line.
 Gap: none
@@ -350,33 +357,33 @@ Expect: The misspelling is saved: "Name saved." takes the focus and the top bar 
 Note: New in T387 (round 3's T1; F2, Q25, Q26). No staff page changes a name: the record says what was corrected and
   by whom, and the correction itself is the person's own save. The ids, the minutes and the request's time are the
   next replay's to pin (T6).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Mahlangu, from "Nomsa Mahlangu" in the top bar: Last name
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): Mahlangu, from "Nomsa Mahlangu" in the top bar: Last name
   "Mahlngu", Save name: "Name saved." took the focus, the top bar "Nomsa Mahlngu". Her second Rectification: "Request
   submitted. ..." and it lists Submitted, "Waiting for a decision.", above A.1.7's Rejected one; no mail. Smit:
-  "Requests (4)"; both Rectification rows read "Nomsa Mahlngu" over mahlangu@kgk.wombat.local (08:46 and 08:45,
+  "Requests (4)"; both Rectification rows read "Nomsa Mahlngu" over mahlangu@kgk.wombat.local (12:39 and 12:37,
   different minutes, so neither Review name carries seconds: N4 not reached). h1 and tab "Rectification request from
   Nomsa Mahlngu". Approved: "Request approved. Nomsa Mahlngu is emailed. Record each correction below, then complete
-  the request." heads Decision and took the focus; badge-accepted "Approved"; Decided by Pieter Smit. Mail 88
-  (08:46:27) → mahlangu@kgk.wombat.local, "Your Rectification request was approved": "Your Rectification request was
-  approved on 2026-11-29." / "It is being corrected. You will be emailed again when it is complete; read the answer on
+  the request." heads Decision and took the focus; badge-accepted "Approved"; Decided by Pieter Smit. Mail 16
+  (12:39:11) → mahlangu@kgk.wombat.local, "Your Rectification request was approved": "Your Rectification request was
+  approved on 2026-12-01." / "It is being corrected. You will be emailed again when it is complete; read the answer on
   My data rights." / Open My data rights. Correction: "Record each change as it is made on the page that holds the
   data." / "No correction is recorded yet."; Record * as the four described radios worded as the Expect quotes (naming
   Nomsa Mahlngu), Value before *, Value after *, Record correction, "Once every correction is made and recorded,
   complete the request. It then reads Completed here and on Nomsa Mahlngu's My data rights." and Complete request.
   Complete request with nothing recorded: "Record at least one correction before completing the request.", the focus
-  kept on Complete request, still Approved. Mahlangu's row: Approved (badge-accepted), "Approved on 2026-11-29:
+  kept on Complete request, still Approved. Mahlangu's row: Approved (badge-accepted), "Approved on 2026-12-01:
   “Confirmed against the HPCSA register: the last name is Mahlangu.” Being corrected; it reads Completed once done.",
-  no Withdraw, no Download; top bar "Nomsa Mahlngu" (states/data-rights--being-corrected.png, checked against its row).
-  Corrective save "Name saved.", top bar "Nomsa Mahlangu". Smit reloaded: "Rectification request from Nomsa Mahlangu",
-  each Record line names Nomsa Mahlangu. Recorded: "Correction recorded: Account › Last name." heads Correction and
-  took the focus; "Corrections recorded on this request": Account › Last name, Mahlngu, Mahlangu, "Pieter Smit ·
-  2026-11-29 08:46 SAST"; Value before cleared. Completed: "Request completed. Nomsa Mahlangu is emailed, and reads it
-  as Completed on My data rights." heads Correction and took the focus; badge-completed; Decision adds Completed on
-  2026-11-29 08:46 SAST; the form and Complete request gone, the table kept. Mail 89 (08:46:36) →
-  mahlangu@kgk.wombat.local, "Your Rectification request is complete": "Your Rectification request was completed on
-  2026-11-29." / "Read what was corrected on My data rights." / Open My data rights. Neither mail greets or names her
-  (no name to check). Each: From and no Reply-To as Q3, img 0, remote 0, links agree, the twin the same; tags
-  data-rights, approved and data-rights, completed. Free text in no mail or log line.
+  no Withdraw, no Download; top bar "Nomsa Mahlngu". Corrective save "Name saved.", top bar "Nomsa Mahlangu". Smit
+  reloaded: "Rectification request from Nomsa Mahlangu", each Record line names Nomsa Mahlangu. Recorded: "Correction
+  recorded: Account › Last name." heads Correction and took the focus; "Corrections recorded on this request": Account
+  › Last name, Mahlngu, Mahlangu, "Pieter Smit · 2026-12-01 12:39 SAST"; Value before cleared. Completed: "Request
+  completed. Nomsa Mahlangu is emailed, and reads it as Completed on My data rights." heads Correction and took the
+  focus; badge-completed; Decision adds Completed on 2026-12-01 12:39 SAST; the form and Complete request gone, the
+  table kept. Mail 17 (12:39:19) → mahlangu@kgk.wombat.local, "Your Rectification request is complete": "Your
+  Rectification request was completed on 2026-12-01." / "Read what was corrected on My data rights." / Open My data
+  rights. Each: From and no Reply-To as Q3, img 0, remote 0, links agree, the twin the same; tags data-rights, approved
+  and data-rights, completed. Mahlangu's row: Completed, "Completed on 2026-12-01. Corrected: Account › Last name."
+  Captured A.1.8a-1 to -8. Free text in no mail or log line.
 Gap: none
 
 ### Step A.1.9 — Dr Mahlangu reads the decision
@@ -390,12 +397,11 @@ Expect: Your requests lists both Rectifications, newest first, and neither offer
     boundary (D42). Nothing to correct.”"
   - Each answer gives the decision, its day and its note, and never who decided (Q5). An email told Nomsa Mahlangu of
     each decision: the rejection at A.1.8, the approval and the completion at A.1.8a.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Reloaded, both Rectifications newest first, neither with an
-  action: "Rectification | Completed (badge-completed) | Completed on 2026-11-29. Corrected: Account › Last name." and
-  "Rectification | Rejected (badge-declined) | Rejected on 2026-11-29: “The whole January 2026 intake is admitted on 15
-  January, the semester boundary (D42). Nothing to correct.”"; no decider named. The Reminder emails help reads P1's
-  words (A.1.1). Her three mails are 87, 88 and 89. Captured as states/data-rights--rejected.png (checked against its
-  row).
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): Reloaded, both Rectifications newest first, neither with an
+  action: "2026-12-01 12:39 SAST | Rectification | Completed (badge-completed) | Completed on 2026-12-01. Corrected:
+  Account › Last name." and "2026-12-01 12:37 SAST | Rectification | Rejected (badge-declined) | Rejected on
+  2026-12-01: “The whole January 2026 intake is admitted on 15 January, the semester boundary (D42). Nothing to
+  correct.”"; no decider named. Her three mails are 15, 16 and 17. Captured A.1.9-1-mahlangu-reads-rejected.png.
 Gap: none
 
 ### Step A.1.10 — Mr Smit schedules a formative check-in for Dr Ndlovu
@@ -408,15 +414,15 @@ Expect: The review opens as at Step 4.49: the subtitle "Formative check-in · Pa
   1", and the sitting bar Scheduled with "Formative: an interim check-in, no binding decision · evidence …" (T361). It
   is open, so the erasure at A.1.12 has a review to end. Decisions due's line reads "Formative check-in #N is open: it
   takes no seat." with Open check-in #N, as at Step 4.49.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played in order, before A.1.11. Committee reviews → Schedule a
-  review: Paed Annual Review Panel, Sipho Ndlovu, Period 2026 S2 · 1 Jul to 31 Dec 2026, Scheduled on 2026-11-29 (the
-  default). Annual reads "16 EPAs will be on the agenda for 2026 S2."; Formative check-in: "A formative review carries
-  no agenda: it decides no EPA." Create review opened review #8, "Sipho Ndlovu · 2026 S2", subtitle "Formative check-in
-  · Paed Annual Review Panel · Training year 1"; sitting bar Scheduled, "Formative: an interim check-in, no binding
-  decision · evidence 2026-01-01 to 2026-12-31", "As of 08:48 SAST", Refresh, Start review…. Decisions due (Trainee
-  Sipho Ndlovu, Show; the focus on "Decisions"): "16 of 46 decisions due in 2026 S2 shown: Sipho Ndlovu, outstanding.",
-  and the check-in's line with "Open check-in #8" (/committee/reviews/8); the line's own sentence was not logged by the
-  script (the capture A.1.10-2-decisions-due-ndlovu.png holds it).
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): Played in order, before A.1.11. Committee reviews → Schedule a
+  review: Paed Annual Review Panel, Sipho Ndlovu, Period 2026 S2 · 1 Jul to 31 Dec 2026, Scheduled on 2026-12-01 (the
+  default). Annual reads "15 EPAs will be on the agenda for 2026 S2." (11.1: act 6 did not move him to 11.2); Formative
+  check-in: "A formative review carries no agenda: it decides no EPA." Create review opened review #8, "Sipho Ndlovu ·
+  2026 S2", subtitle "Formative check-in · Paed Annual Review Panel · Training year 1"; sitting bar Scheduled,
+  "Formative: an interim check-in, no binding decision · evidence 2026-01-01 to 2026-12-31", "As of 12:40 SAST",
+  Refresh, Start review…. Decisions due (Trainee Sipho Ndlovu, Show; the focus on "Decisions"): "15 of 45 decisions due
+  in 2026 S2 shown: Sipho Ndlovu, outstanding.", then "Formative check-in #8 is open: it takes no seat." with Open
+  check-in #8 (/committee/reviews/8). No mail. Captured A.1.10-0 to -3.
 Gap: none
 
 ### Step A.1.11 — Dr Ndlovu requests erasure
@@ -428,12 +434,12 @@ Expect: The request is accepted although a review of Dr Ndlovu is scheduled: no 
   request (T258). "Request submitted. You will be notified when it is reviewed." takes the focus, and it lists as
   Submitted, its time in SAST, "Waiting for a decision.", with Withdraw named "Withdraw the Erasure request made ‹its
   time›" (T387, R3-M10).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Ndlovu, after review #8 was scheduled, Erasure with the reason:
-  "Request submitted. You will be notified when it is reviewed." took the focus; the row "2026-11-29 08:48 SAST |
-  Erasure | Submitted | Waiting for a decision." with "Withdraw the Erasure request made 2026-11-29 08:48 SAST". The
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): Ndlovu, after review #8 was scheduled, Erasure with the reason:
+  "Request submitted. You will be notified when it is reviewed." took the focus; the row "2026-12-01 12:41 SAST |
+  Erasure | Submitted | Waiting for a decision." with "Withdraw the Erasure request made 2026-12-01 12:41 SAST". The
   request was accepted with a review scheduled (T258). No mail. His browser stayed signed in for A.1.13. Free text in
   no mail or log line.
-Gap: none (T400's not-played part is played: the check-in was scheduled first)
+Gap: none
 
 ### Step A.1.12 — devadmin approves the erasure
 Role: Administrator — devadmin
@@ -480,7 +486,7 @@ Note: Without `Wombat__PseudonymSalt` the dialog's confirm is refused: "Nothing 
   R3-D10), ready to approve again (T084). The SMTP sink shows the confirmation's address, so this step shows that it
   went to the address the account held before the erasure (F4); with the log sender, which never names an address
   (T282), `ApproveDataRightsRequestHandlerTests` and `ErasureEndsOpenRecordsPostgresTests` hold it.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): devadmin: subtitle "Requests from people at every institution
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): devadmin: subtitle "Requests from people at every institution
   about their personal data: decide each, and carry an approved correction through."; columns Submitted, Requester,
   Institution, Type, Status, Request id, Actions; "Requests (5)", all KGK's, Ndlovu's first. Erasure, Show: "Requests
   (1)" took the focus. "Erasure request from Sipho Ndlovu". Decide: "Approving erases Sipho Ndlovu's personal data at
@@ -490,25 +496,25 @@ Actual (2026-11-29, T403 replay, wombat_scenario_t403): devadmin: subtitle "Requ
   one step, and completes the request." / "It ends:" / "The account and its sign-in. Sipho Ndlovu can no longer sign
   in, and an open session ends within a minute." / "1 open committee review: Formative check-in #8, Paed Annual Review
   Panel, Scheduled. It is withdrawn, and nothing more is decided at it." / "No MSF campaign: none about Sipho Ndlovu is
-  open." / "The programme, Paediatric EPA Curriculum (11.2), which ends today as Withdrawn." / "It keeps, under a
-  pseudonym that names nobody: the ratified review #5, closed check-in #6, the activities, progress and audit entries,
-  and this request." Cancel closed it, the focus on Approve and erase…, still Submitted. Erase and approve (08:49):
-  "The personal data is erased. The request is approved and completed. 1 committee review was withdrawn and the
-  programme ended today. The account is now deleted_user_d4d12a39; its open session ends within a minute." (first
-  sentence bold) took the focus, with the standing notice "This person's personal data was erased on 2026-11-29, at
-  this request. The request is kept as the record of it, under the pseudonym."; "Erasure request from
-  deleted_user_d4d12a39"; Requester over "Erased 2026-11-29", no Email; badge-completed; Reason "Erased with the
-  person's data on 2026-11-29."; Decided by Demo Administrator over cedd91ae-...; Decided on and Completed on
-  2026-11-29 08:49 SAST; the note kept; no buttons. Mail 90 (08:49:01) → ndlovu@kgk.wombat.local (the address before
-  the erasure), "Your personal data has been erased from Wombat", h1 "Your personal data has been erased": "Your
-  Erasure request was approved on 2026-11-29, and your personal data has been erased from Wombat." / "Your account is
-  closed, and you can no longer sign in. Your training records are kept under a name that identifies nobody." / footer
-  "You got this email because your Erasure request was carried out. Wombat sends nothing more about this account."; no
-  link in either part; From and no Reply-To as Q3, img 0, remote 0; tags data-rights, erased; the only mail in the
-  window. The queue from the trail: "Requests (5)", the filter not kept (All types), first row deleted_user_d4d12a39
-  over "Erased 2026-11-29", Completed, "Review the Erasure request from deleted_user_d4d12a39, 2026-11-29 08:48 SAST".
-  Free text in no mail or log line.
-Gap: none (the pseudonym is deleted_user_d4d12a39 on this database)
+  open." / "The programme, Paediatric EPA Curriculum (11.1), which ends today as Withdrawn." (11.1, not the Expect's
+  11.2: act 6 was not played) / "It keeps, under a pseudonym that names nobody: the ratified review #5, closed check-in
+  #6, the activities, progress and audit entries, and this request." Cancel closed it, the focus on Approve and erase…,
+  still Submitted. Erase and approve (12:41): "The personal data is erased. The request is approved and completed. 1
+  committee review was withdrawn and the programme ended today. The account is now deleted_user_d4d12a39; its open
+  session ends within a minute." (first sentence bold) took the focus, with the standing notice "This person's personal
+  data was erased on 2026-12-01, at this request. The request is kept as the record of it, under the pseudonym.";
+  "Erasure request from deleted_user_d4d12a39"; Requester over "Erased 2026-12-01", no Email; badge-completed; Reason
+  "Erased with the person's data on 2026-12-01."; Decided by Demo Administrator over cedd91ae-...; Decided on and
+  Completed on 2026-12-01 12:41 SAST; the note kept; no buttons. Mail 18 (12:41:10) → ndlovu@kgk.wombat.local (the
+  address before the erasure), "Your personal data has been erased from Wombat", h1 "Your personal data has been
+  erased": "Your Erasure request was approved on 2026-12-01, and your personal data has been erased from Wombat." /
+  "Your account is closed, and you can no longer sign in. Your training records are kept under a name that identifies
+  nobody." / "You got this email because your Erasure request was carried out. Wombat sends nothing more about this
+  account."; no link in either part; From and no Reply-To as Q3, img 0, remote 0; tags data-rights, erased; the only
+  mail in the window. The queue from the trail: "Requests (5)", the filter not kept (All types), first row
+  deleted_user_d4d12a39 over "Erased 2026-12-01", Completed, "Review the Erasure request from deleted_user_d4d12a39,
+  2026-12-01 12:41 SAST". Free text in no mail or log line.
+Gap: none (the pseudonym is deleted_user_d4d12a39 on this database; the curriculum 11.1 is act 6's absence)
 
 ### Step A.1.13 — Dr Ndlovu's open session ends, and he cannot sign in again
 Role: Trainee — Dr Sipho Ndlovu (the browser left signed in at A.1.11)
@@ -517,10 +523,10 @@ Do: Wait on any page for up to a minute. Then sign in with his old address and p
 Expect: The tab leaves for the sign-in page by itself, which says "Your session has ended. Sign in again." (T279), an
   information notice. Signing in is refused in the words an unknown address gets, "Invalid email or password.", with
   no mention of an erasure (T156). The erasure's confirmation was sent at A.1.12; nothing more is sent.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): His tab, left on My data rights, went by itself 49 s after the
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): His tab, left on My data rights, went by itself 49 s after the
   approval to /account/login?error=SessionEnded&returnUrl=%2Faccount%2Fdata-rights: alert-info "Your session has ended.
   Sign in again." His old address and password: ?error=Refused, tab "Error: Sign in · Wombat", "Invalid email or
-  password.", nothing of an erasure. No further mail (90 stays the last).
+  password.", nothing of an erasure. No further mail (18 stays the last).
 Gap: none
 
 ### Step A.1.14 — What the erasure left, as KGK sees it
@@ -545,18 +551,19 @@ Expect: No Dr Ndlovu remains among KGK's users or current trainees, and no row n
   - His activities and progress stay under the same pseudonym; the account itself is checked in the outcome's SQL.
 Note: T276 (open) lists what an erasure does not yet end: an activity about him still in its workflow can be completed
   and credit the pseudonym, and user ids inside activity data are not rewritten.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Mbatha: Users "People 14", no Ndlovu, no pseudonym; du
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): Mbatha: Users "People 14", no Ndlovu, no pseudonym; du
   Plessis's and Molefe's Roles cells "No role" over "A completed or withdrawn registrar keeps an account and its
   records.", Scope Paediatrics / Paediatrics, Active; nothing sideways at 901, 1000, 1100. Trainees: "Current trainees,
   2 current" (Dlamini, Mahlangu); "Completed and closed, 3 ended", latest first: deleted_user_d4d12a39 (Paediatric EPA
-  Curriculum (11.2) over Paediatrics, "2026-01-15 to 2026-11-29 / Training year 1 when it ended", Withdrawn 2026-11-29,
-  "View deleted_user_d4d12a39's record"), Lerato Molefe (11.1, Completed 2026-11-29), Pieter du Plessis (11.1,
-  Withdrawn 2026-11-27); no address, no Ndlovu; nothing sideways at 901, 1000, 1100. Committee reviews: three
+  Curriculum (11.1) over Paediatrics, "2026-01-15 to 2026-12-01 / Training year 1 when it ended", Withdrawn 2026-12-01,
+  "View deleted_user_d4d12a39's record"), Lerato Molefe (11.1, Completed 2026-12-01), Pieter du Plessis (11.1,
+  Withdrawn 2026-11-29); no address, no Ndlovu; nothing sideways at 901, 1000, 1100. Committee reviews: three
   deleted_user_d4d12a39 rows: #8 (Formative check-in, Withdrawn, "None: the review was withdrawn"), #6 (Formative
   check-in, Closed, "— None"), Act 4's (Annual progression, Ratified, "Outcome Deferred"). Review #8's bar: Withdrawn,
-  "Withdrawn on 2026-11-29. Withdrawn because the trainee's personal data was erased at their request. Nothing more is
-  decided at this review."; "No evidence was frozen: the review was withdrawn before it started."; no button.
-Gap: none (the withdrawn review still draws the live Annexure A card, 17 EPAs on 11.2, and a sampling warning, as
+  "Withdrawn on 2026-12-01. Withdrawn because the trainee's personal data was erased at their request. Nothing more is
+  decided at this review."; "No evidence was frozen: the review was withdrawn before it started."; no button. His
+  curriculum reads 11.1, not 11.2 (act 6 not played).
+Gap: none (the withdrawn review still draws the live Annexure A card, 15 EPAs on 11.1, and a sampling warning, as
   before)
 
 ## A.2 — Scheduled jobs
@@ -1967,15 +1974,18 @@ Expect: The sign-in card fits the width. Every field, toggle, button and link on
   hash kept on one line in its field (a text field scrolls; it does not wrap).
 Note: The Actual below is the T403 replay's, before flow 20's subtitle and note (T405); the next replay records its
   own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px, signed out. Sign-in: Email, Password, Show, Sign in
-  and "Forgotten your password?" each 44 px (41 to 349); Remember me's box 20 px; Sign in full width (41 to 349); the
-  h1 24 px (1.5rem); 390 in 390. Forgotten password: h1 24 px, Back to sign in 44 px. Verify: Dr Molefe's newest export
-  (Step 5.23's, portfolio-b4e542f13e60.pdf), its hash from "PortfolioExports" typed in UPPER CASE with a space after
-  every 8 digits (one line in its 44 px field, scrolling, 625 in 266): "Export verified. Wombat generated this PDF: its
-  content is byte for byte an export Wombat recorded." took the focus, over its details in one column: First generated
-  2026-11-29 08:10 SAST, Exported "Once", Trainee and First exported by (her user id each), Filter 2023-01-15 to
-  2026-11-29, File portfolio-b4e542f13e60.pdf, and "People are shown by their Wombat user ids, never by name. ...". 390
-  in 390.
+Actual (2026-12-01, T405 replay, wombat_scenario_t405): At 390 px, signed out. Sign-in: Email, Password, Show, Sign in
+  and "Forgotten your password?" each 44 px (41 to 349); Remember me's box 20 px, its label 44 px; Sign in full width
+  (41 to 349); the h1 24 px (1.5rem); 390 in 390. Forgotten password: h1 24 px, Back to sign in 44 px; 390 in 390.
+  Verify: subtitle "Check whether a portfolio, a certificate or a data-export summary was produced by Wombat, without
+  signing in." Dr Molefe's newest export (Step 5.23's, kept portfolio-0610b2a4ee97.pdf, SHA-256 0610b2a4ee97 recomputed
+  from the kept bytes and equal to 5.23's), typed in UPPER CASE with a space after every 8 digits (one line in its 44
+  px field, scrolling, 625 in 266): "Export verified. Wombat generated this PDF: its content is byte for byte an export
+  Wombat recorded." took the focus, above the form, over its details in one column: First generated 2026-12-01 12:22
+  SAST, Exported "Once", Trainee and First exported by (her user id each), Filter 2023-01-15 to 2026-12-01, File
+  portfolio-0610b2a4ee97.pdf, and "People are shown by their Wombat user ids, never by name. The institution that
+  issued the document can say whose they are."; no name; the answer 16 to 374, 390 in 390. Captured
+  A.7.12-1-login-390.png, A.7.12-2-forgot-390.png and A.7.12-3-verify-390.png.
 Gap: none
 
 ### Step A.7.13 — Dr Zulu hears a populated review with a screen reader

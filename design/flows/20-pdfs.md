@@ -911,7 +911,7 @@ Expect: Export portfolio is in her menu and lit on the page, which draws no trai
   file verifies: First generated `D` hh:mm SAST, Exported "Once", the same Trainee and First exported by (her user
   id), Filter `J−3y` to `D`, and its own file name. The earlier file still verifies too.
 
-Step A.1.5 — Dr Dlamini downloads the export (appendix-cross-cutting.md:190)
+Step A.1.5 — Dr Dlamini downloads the export (appendix-cross-cutting.md:183)
 Role: Trainee — Dr Anele Dlamini
 Route: /account/data-rights → /account/data-rights/download/{id:guid} → /portfolio/verify
 Do: Reload My data rights and download the completed request. Then, signed out in a private window, compute the
