@@ -29,7 +29,11 @@ Opus implementer and one Sonnet review (no must; one should fixed); suites 940/4
 - **For review:**
   the 13 runbook steps T341 changed await a replay; `ReminderActionTests` timed out once (passed on rerun).
 
-**Next:** no P2 is left. P1 T157 (the deploy) is the operator's; then the P3s, the operator's pick.
+**Draining the queue** (operator, 2026-12-01: "lets drain the queue and then publish"; scope: the fixes, not T019's six
+features, nor the College/operator-gated T139, T146, T152, T153, T170, T171, T157; publish = push to GitHub). Step 1, a
+read-only triage of the 50 others by four Sonnet agents (brief and results in this session's scratchpad `triage\`):
+DONE / PARTLY / OPEN / OBSOLETE / GATED with sizes. Then close the DONE with evidence, build the rest in batches (one
+implementer, one review each), then `git push`.
 
 ## Session 2026-11-28 to 29 (Opus): T403, flow 19 (the emails), with T320: both done
 
