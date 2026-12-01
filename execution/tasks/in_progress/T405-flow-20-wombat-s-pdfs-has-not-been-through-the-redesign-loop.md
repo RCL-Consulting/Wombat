@@ -119,3 +119,4 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
 - **2026-12-01, round 3 checked** (one Sonnet, `7256a1ce`, `round-3-check.md`): 132 rows, done 123, partly 8, not done 1
   (cdN13, T078 nowhere); regressions 4, all in notes, Spec or Steps boards (no printed word changed). Partly: M5 and csS7/csS8
   (Steps A.1.5, hh:mm, the new 5.14 step), chips missing on X07c, G06–G11. Recommend no round 4: carry them into the build.
+- **2026-12-01, no round 4** ("yes"): the check's gaps go into the build. Build plan: one Opus agent (running).
