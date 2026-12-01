@@ -431,7 +431,7 @@ Page `<h1>` is `1.5rem`, not bigger, and `1.375rem` below 641px, as every 390px 
 **Two exceptions, from flow 02** (2026-09-28, T339; R3-Spec § Typography, E8):
 
 - **The auth card's heading is the page's `<h1>`**, and it is `2rem` at desktop and `1.5rem` below 641px (`.account-form-container
-  h1`). A page on the auth card (sign in, sign out, link, forgotten password, register) has no `PageHeader`; its card's
+  h1`). A page on the auth card (sign in, sign out, link, forgotten password, reset password, register) has no `PageHeader`; its card's
   heading is its one `<h1>`. Until T339 it was an `<h2>`, so those pages had none. The MSF respondent's wide card keeps
   an `<h2>` a state (§ Anonymous static page).
 - **My account's card titles are `<h2>` at the h3 size, 1.1rem** (`.my-account-card h2`): under the page's `<h1>` they are
@@ -5069,9 +5069,9 @@ role, and following a link inside Wombat never switches it.
 
 > **Rewritten 2026-09-28, T339, flow 02** (`design/flows/02-sign-in-and-account/round-3/R3-SI-*`, `R3-LK-*`, `R3-FG*`,
 > `R3-CP-*`, `R3-Spec`; round 2's boards for what round 3 did not redraw; the round-2 review, C1–C9 and E1–E11). The
-> account pages are sign in, sign out, link your institutional sign-in, forgotten password and register, each on **the
-> auth card** in `AuthLayout`; and My account and change password, **in the shell**. There is no separate "Page-level
-> patterns (Account)": everything about these pages is here.
+> account pages are sign in, sign out, link your institutional sign-in, forgotten password, reset password (T340) and
+> register, each on **the auth card** in `AuthLayout`; and My account and change password, **in the shell**. There is no
+> separate "Page-level patterns (Account)": everything about these pages is here.
 
 ```
 <div class="account-form-container">                       @* the auth card, in AuthLayout *@
@@ -5111,7 +5111,7 @@ lane B: the auth card", with `.change-password`.
   "Forgotten your password?". `.sso-button` is a full-width 44px outline button, `building-2` and "Sign in with" the
   institution's configured name at its left, wrapping a long name inside it. The slot holds what sent the browser here,
   from its code (`SignInOutcome.Describe`): a **refusal**, danger, `role="alert"`; or a **notice**
-  (`SignInOutcome.IsNotice`: `SessionEnded`, `PasswordChanged`, `SignedOut`, `LockedSignedOut`), info,
+  (`SignInOutcome.IsNotice`: `SessionEnded`, `PasswordChanged`, `PasswordReset`, `SignedOut`, `LockedSignedOut`), info,
   `role="status"`. **The focus rule** (C6): a refusal takes the focus itself (`tabindex="-1"` + `autofocus`), and both
   fields name it; a notice with no institution's button leaves the focus on Email, which names it; a notice beside the
   buttons takes the focus itself, so it is announced and the next Tab reaches the first institution; with nothing to
@@ -5129,10 +5129,52 @@ lane B: the auth card", with `.change-password`.
   in". A refusal stands in the slot above Password, takes the focus, and Password names it; a wrong password and a
   locked account read the same (T287). When the sign-in in progress has gone, the page is **Institutional sign-in
   expired** (h1 and tab): one sentence and Back to sign in, no field and no alert.
-- **Forgotten password** (`/account/forgot-password`, static; Q2 A). Wombat sends no reset email. "A Wombat
-  administrator can set a new password for you.", three steps (`.account-steps`) worded for an account with an
-  institution and one without (C4), and Back to sign in; no field. Where an institution signs people in, an
-  `.account-note`: its password is the institution's to reset.
+- **Forgotten password** (`/account/forgot-password`, static for a visitor who has not signed in; T340, flow 02's option B, `round-1/Forgot-B` boards 1 and 2; until T340 Q2 A's words with no field). h1 "Reset your
+  password", "Enter the email you sign in with. If it has a Wombat password, we will email it a link to choose a new
+  one.", Email (`autocomplete="username"`, focused), Send reset link (`mail`) in `FormActions`, and "Back to sign in"
+  (`.account-link`). Where an institution signs people in, the `.account-note` that its password is the institution's to
+  reset. The form posts to `/account/forgot-password/submit` (`PasswordResetEndpoints`), which **answers every address
+  alike** (T287): an account's, none's, a deactivated or an institutional one's, one past its own limit, or a fault, all
+  get `Sent` in the one-time cookie with the address typed, and no answer arrives sooner than
+  `PasswordResetOutcome.AnswerFloor` (500 ms) after the request began. The page then reads h1 "Check your email", an info
+  notice (`role="status"`) "If an account with a Wombat password uses ‹address›, it will receive a link in the next few
+  minutes. The link works once, for 60 minutes." (the address in `.account-email`), and under it, in the same notice and
+  bold, "No email within a few minutes? Check the address, or ask your Wombat administrator to set a new password for
+  you."; then Back to sign in (outline, `arrow-left`). **Limits** (`PasswordResetThrottle`): five requests in 15 minutes from one client address, refused in the
+  slot above the form ("Too many reset links have been asked for from this network. Wait a few minutes and try
+  again.", danger, focused, with `Retry-After`); three links an hour to one email address, whoever asks, past which the
+  answer is the same and no mail goes. **Accepted as designed** (T340 review): the address's limit counts anyone's
+  requests, so three from a stranger hold back that person's links for an hour while the page still says "Check your
+  email". Saying so would say whether the address had been asked about, and refusing only for an account would say which
+  addresses have accounts; so the answer stays the same, and its bold second line, the administrator's reset, is the way
+  round it. A blank address is said under the field ("Enter your email."). The mail is flow
+  19's `PasswordResetEmail`, to the account's own stored address. Only an account with a Wombat password it may use, not
+  deactivated, is mailed; an Administrator may reset by email too.
+- **Reset password** (`/account/reset-password`, static for every visitor, `[ExcludeFromInteractiveRouting]`; T340,
+  `Forgot-B` boards 3 and 3'). **The link and the cookie**, as Register's: the mail's link opens
+  `/account/reset-password/start?code=…` (`PasswordResetOutcome.StartPath`, which `MailRoutes.PasswordResetStart` names),
+  which keeps the code in **the reset cookie** (`PasswordResetCookie`: Data Protection, `__Host-wombat_password_reset`,
+  `HttpOnly`, `SameSite=Lax`, `Secure` always, `Path=/`, 30 minutes from the link's opening) and answers 303 to the page
+  with no query. The `__Host-` prefix keeps another subdomain from planting a link; like the sign-in cookie it works over
+  `http://localhost` in Chrome, not in Safari. The code is Identity's own reset token with the account's id
+  (`PasswordResetLink`), from its own provider (`PasswordResetTokenProvider`, a lifespan of an hour, not Identity's
+  default day): a reset changes the security stamp, so a link works once, and every session of the account ends at the
+  stamp validator's next look. **The form** (the link still works, asked each time the page is drawn): h1 "Choose a new
+  password", "This link sets the password of the Wombat account ‹r•••@kgk.wombat.local›." (the address masked beyond its
+  first character, `PasswordResetLink.Mask`, so a link someone planted in this browser shows an account that is not the
+  visitor's: the start path holds any link it is sent), a hidden `Link` (the code's fingerprint, never the code), New password with `PasswordRules` (focused),
+  Confirm new password, and Set password. It posts to `/account/reset-password/submit`; a refusal comes back in the
+  one-time cookie and stands **in the card above its action row**, focused, as Change password's: "**Your password was not
+  reset.**", the reasons, and the rules broken; the field it concerns is marked. **The card** "Reset link expired" (no
+  cookie, a link expired, used, or for an account deactivated or moved to institutional sign-in since): "This link has
+  expired or has already been used.", "Ask for a new link, and use it within the time its email gives.", Ask for a new
+  link (primary, `mail`, to the forgotten-password page) and Back to sign in; the cookie goes. **A reset** deletes the
+  cookie, signs this browser out whoever it was signed in as, and lands on the sign-in page with the notice "Your password
+  was reset. Sign in with your new password." (`PasswordReset`). A failed-password lockout is cleared by the reset; a
+  deactivation never is, and an account deactivated or moved to institutional sign-in within the link's hour is refused
+  at the reset itself, whether or not that change moved its security stamp. The request and the reset are audited (`RequestPasswordResetCommand`,
+  `ResetPasswordWithLinkCommand`) as the account, stamped with its institution, never with an address, a code or a
+  password.
 - **Register** (`/account/register`, static for every visitor, `[ExcludeFromInteractiveRouting]`; T373, flow 11,
   `R3-G01`–`G18`). The lockup and the purpose line head it, as sign in's (Q6). **The link and the cookie** (S1, S2): the
   invitation mail's link opens `/account/register/start?token=…` (`RegisterOutcome.StartPath`, which
@@ -5238,8 +5280,8 @@ not a refusal is logged, and the page says the action could not be completed. Un
 pages printed their `?error=` as it arrived.
 
 **An outcome travels in a one-time cookie, never in the address** (2026-12-01, T341). Register's codes travel in the
-register cookie (T373, flow 11, S1). The other four pages' outcomes, refusals, notices and statuses alike, travel in one
-cookie, `AccountOutcomes` (`wombat_account_outcome`; `Wombat.Web/Security`): the endpoint writes the outcome
+register cookie (T373, flow 11, S1). The other pages' outcomes (sign in, My account, change password, link, and since
+T340 forgotten password and reset password), refusals, notices and statuses alike, travel in one cookie, `AccountOutcomes` (`wombat_account_outcome`; `Wombat.Web/Security`): the endpoint writes the outcome
 (`AccountOutcome`: the page it is for, its codes, and for My account's Remove the provider's key and a lock's wait in
 minutes) and redirects to the page's plain address. The cookie is Data Protection, `HttpOnly`, `SameSite=Lax`,
 `Path=/account`, `Secure` as the request's scheme, and good for two minutes; an outcome for My account or change password

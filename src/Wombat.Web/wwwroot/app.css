@@ -772,6 +772,16 @@ dl.form-group > dd {
   color: var(--muted-text);
 }
 
+/* An alert of two paragraphs on the card (T340: "Check your email" and what to do when nothing arrives): no outer
+   margins, --space-xs between them, as a form column's alert. */
+.account-form-container .alert p {
+  margin: 0;
+}
+
+.account-form-container .alert p + p {
+  margin-top: var(--space-xs);
+}
+
 /* An email in the card's words (the link page's): it breaks anywhere rather than widen the card (R3-LK-Live). */
 .account-email {
   font-weight: 600;

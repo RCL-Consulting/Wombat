@@ -52,6 +52,7 @@ public sealed class AccountWordsTests
     [InlineData("SessionEnded", false, "Your session has ended. Sign in again.")]
     [InlineData("PasswordChanged", false, "Your password was changed. Sign in with your new password.")]
     [InlineData("SignedOut", false, "You have signed out.")]
+    [InlineData("PasswordReset", false, "Your password was reset. Sign in with your new password.")]
     [InlineData("LockedSignedOut", false,
         "Your current password was entered incorrectly too many times, so your account is locked for 15 minutes and you have been signed out. Wait 15 minutes, then sign in again.")]
     public void EachSignInCode_ReadsAsTheSpecHasIt(string code, bool institutionsOffered, string expected)
@@ -68,6 +69,7 @@ public sealed class AccountWordsTests
         {
             SignInOutcome.FieldsMissing, SignInOutcome.Refused, SignInOutcome.LockedOut, SignInOutcome.TooManyAttempts,
             SignInOutcome.SessionEnded, SignInOutcome.PasswordChanged, SignInOutcome.SignedOut, SignInOutcome.LockedSignedOut,
+            SignInOutcome.PasswordReset,
             SignInOutcome.ExternalLoginUnavailable, SignInOutcome.ExternalSessionExpired, SignInOutcome.SsoFailed, "Unknown"
         }.Concat(ExternalLoginRefusal.All);
 
@@ -78,6 +80,14 @@ public sealed class AccountWordsTests
             .Append(LinkExternalOutcome.GeneralRefusal)
             .Append(RegisterOutcome.NotCompletedMessage)
             .Append(RegisterOutcome.ConfirmationFieldMessage)
+            .Concat(new[] { PasswordResetOutcome.EmailMissing, PasswordResetOutcome.TooManyRequests, "Unknown" }.Select(PasswordResetOutcome.DescribeForgot))
+            .Concat(PasswordResetOutcome.Refusal(
+                [PasswordResetOutcome.FieldsMissing, PasswordResetOutcome.ConfirmationMismatch, PasswordResetOutcome.OtherLink, "Unknown"],
+                new Microsoft.AspNetCore.Identity.PasswordOptions()).Flat)
+            .Append(PasswordResetOutcome.SentMessage("a@b.test", 60))
+            .Append(PasswordResetOutcome.NoEmailNextStep)
+            .Append(PasswordResetOutcome.ExpiredMessage)
+            .Append(PasswordResetOutcome.ExpiredNextStep)
             .Append(RegisterOutcome.PasswordMissingMessage)
             .Append(RegisterOutcome.NameMessage("Last name", [RegisterOutcome.LastNameTooLong], RegisterOutcome.LastNameMissing, RegisterOutcome.LastNameTooLong))
             .Append(RegisterOutcome.NameMessage("Last name", [RegisterOutcome.LastNameMissing], RegisterOutcome.LastNameMissing, RegisterOutcome.LastNameTooLong))
@@ -119,12 +129,13 @@ public sealed class AccountWordsTests
         sentences.Should().NotContain(sentence => sentence!.Contains("Please", StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>The page shows the four notices as information, and everything else, an unknown code included, as a refusal.</summary>
+    /// <summary>The page shows the five notices as information, and everything else, an unknown code included, as a refusal.</summary>
     [Theory]
     [InlineData("SessionEnded", true)]
     [InlineData("PasswordChanged", true)]
     [InlineData("SignedOut", true)]
     [InlineData("LockedSignedOut", true)]
+    [InlineData("PasswordReset", true)]
     [InlineData("Refused", false)]
     [InlineData("LockedOut", false)]
     [InlineData("FieldsMissing", false)]

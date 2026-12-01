@@ -8,9 +8,9 @@ namespace Wombat.Web.Security;
 
 /// <summary>
 /// The one-time cookie that carries what an account endpoint did to the page it redirects to (T341): sign in, My account,
-/// change password and link your institutional sign-in. The endpoint writes it and redirects to the page's plain address;
-/// <c>App.razor</c> takes it, once, as it renders that page, and <c>Routes</c> cascades it to the page
-/// (<see cref="AccountOutcomeNotice" />).
+/// change password and link your institutional sign-in, and since T340 forgotten password and reset password. The
+/// endpoint writes it and redirects to the page's plain address; <c>App.razor</c> takes it, once, as it renders that page,
+/// and <c>Routes</c> cascades it to the page (<see cref="AccountOutcomeNotice" />).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -87,7 +87,8 @@ public sealed class AccountOutcomes
 
         var userId = IsSignedInPage(outcome.Page) ? context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value : null;
         var payload = JsonSerializer.Serialize(new Payload(
-            outcome.Page, outcome.Codes, outcome.Provider, outcome.LockedMinutes, userId, _time.GetUtcNow() + Lifetime));
+            outcome.Page, outcome.Codes, outcome.Provider, outcome.LockedMinutes, userId, _time.GetUtcNow() + Lifetime,
+            outcome.Address));
         var value = _protector.Protect(payload);
 
         context.Response.Cookies.Append(CookieName, value, Options(context, Lifetime));
@@ -124,7 +125,7 @@ public sealed class AccountOutcomes
             return null;
         }
 
-        return new AccountOutcome(payload.Page, payload.Codes, payload.Provider, payload.LockedMinutes);
+        return new AccountOutcome(payload.Page, payload.Codes, payload.Provider, payload.LockedMinutes, payload.Address);
     }
 
     /// <summary>
@@ -134,7 +135,7 @@ public sealed class AccountOutcomes
     public AccountOutcome? Peek(string? value)
     {
         return Read(value) is { Page: { Length: > 0 } page } payload
-            ? new AccountOutcome(page, payload.Codes ?? [], payload.Provider, payload.LockedMinutes)
+            ? new AccountOutcome(page, payload.Codes ?? [], payload.Provider, payload.LockedMinutes, payload.Address)
             : null;
     }
 
@@ -201,7 +202,13 @@ public sealed class AccountOutcomes
     };
 
     private sealed record Payload(
-        string Page, IReadOnlyList<string> Codes, string? Provider, int? LockedMinutes, string? UserId, DateTimeOffset Until);
+        string Page,
+        IReadOnlyList<string> Codes,
+        string? Provider,
+        int? LockedMinutes,
+        string? UserId,
+        DateTimeOffset Until,
+        string? Address = null);
 }
 
 /// <summary>What the account outcomes need registered, for <c>Program.cs</c> and for every host that renders <c>App</c>.</summary>

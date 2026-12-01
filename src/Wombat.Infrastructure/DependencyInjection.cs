@@ -67,12 +67,17 @@ public static class DependencyInjection
             options.Lockout.AllowedForNewUsers = true;
             options.Lockout.MaxFailedAccessAttempts = 5;
             options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+
+            // The password reset's tokens are the reset link's own provider's, so their lifespan is the link's hour, not
+            // the day of Identity's default provider (T340; PasswordResetTokenProvider).
+            options.Tokens.PasswordResetTokenProvider = PasswordResetTokenProvider.ProviderName;
         })
         .AddEntityFrameworkStores<ApplicationDbContext>()
         .AddClaimsPrincipalFactory<WombatUserClaimsPrincipalFactory>()
         // A password rule's words are Wombat's, one sentence per rule, wherever Identity's errors are read (T339, flow 02).
         .AddErrorDescriber<WombatIdentityErrorDescriber>()
-        .AddDefaultTokenProviders();
+        .AddDefaultTokenProviders()
+        .AddTokenProvider<PasswordResetTokenProvider>(PasswordResetTokenProvider.ProviderName);
 
         services.ConfigureApplicationCookie(options =>
         {
@@ -136,6 +141,9 @@ public static class DependencyInjection
         // flow 02, E5): the sign-in endpoint's and the link handler's.
         services.AddSingleton<SignInTiming>();
         services.AddScoped<IUserAdministrationService, UserAdministrationService>();
+
+        // The self-service password reset by emailed link (T340): the account an address names, and the reset token.
+        services.AddScoped<IPasswordResetAccounts, PasswordResetAccounts>();
         services.AddScoped<IReminderRecipients, ReminderRecipients>(); // T358: a staff reminder's recipient, as the digests read it
         // The clock the activity write path judges the encounter date's "today" by (T160). TryAdd: a host that already
         // registers one keeps it.

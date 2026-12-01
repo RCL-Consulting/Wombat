@@ -20,8 +20,8 @@ namespace Wombat.Web.Security;
 /// <c>?error=LockedSignedOut</c> told any visitor their account was locked.
 /// </para>
 /// <para>
-/// Four codes are notices, not refusals (<see cref="IsNotice" />): the session ended, the password changed elsewhere, the
-/// person signed out, and a lockout signed them out. Nothing the person did on this page was refused, so the page shows
+/// Five codes are notices, not refusals (<see cref="IsNotice" />): the session ended, the password changed elsewhere, the
+/// password was reset by an emailed link (T340), the person signed out, and a lockout signed them out. Nothing the person did on this page was refused, so the page shows
 /// them as information, not as an error (T339, flow 02).
 /// </para>
 /// </remarks>
@@ -61,6 +61,12 @@ public static class SignInOutcome
     /// <summary>The password was changed, but the sign-in cookie could not be issued again (T265). A notice.</summary>
     public const string PasswordChanged = "PasswordChanged";
 
+    /// <summary>
+    /// The password was reset by an emailed link (T340): the browser was signed out, and the person signs in with the new
+    /// one. A notice.
+    /// </summary>
+    public const string PasswordReset = "PasswordReset";
+
     /// <summary>The person signed out (T339, flow 02, B1). A notice.</summary>
     public const string SignedOut = "SignedOut";
 
@@ -84,6 +90,9 @@ public static class SignInOutcome
 
     /// <summary>What the page says for <see cref="FieldsMissing" />.</summary>
     public const string FieldsMissingMessage = "Enter your email and your password.";
+
+    /// <summary>What the page says for <see cref="PasswordReset" /> (T340, flow 02's option B, board 4).</summary>
+    public const string PasswordResetMessage = "Your password was reset. Sign in with your new password.";
 
     /// <summary>What the page says for <see cref="SignedOut" />.</summary>
     public const string SignedOutMessage = "You have signed out.";
@@ -120,11 +129,11 @@ public static class SignInOutcome
     /// <summary>
     /// Whether <paramref name="code" /> is a notice (the page's info kind, <c>role="status"</c>) rather than a refusal (its
     /// danger kind, <c>role="alert"</c>): <see cref="SessionEnded" />, <see cref="PasswordChanged" />,
-    /// <see cref="SignedOut" /> and <see cref="LockedSignedOut" />. Every other code, one the page does not know included,
-    /// is a refusal (T339, flow 02).
+    /// <see cref="PasswordReset" />, <see cref="SignedOut" /> and <see cref="LockedSignedOut" />. Every other code, one the
+    /// page does not know included, is a refusal (T339, flow 02).
     /// </summary>
     public static bool IsNotice(string? code)
-        => code is SessionEnded or PasswordChanged or SignedOut or LockedSignedOut;
+        => code is SessionEnded or PasswordChanged or PasswordReset or SignedOut or LockedSignedOut;
 
     /// <summary>
     /// The sentence the page shows for <paramref name="code" />: its own for each code above, the institutional sign-in's
@@ -151,6 +160,7 @@ public static class SignInOutcome
             TooManyAttempts => SignInMessages.TooManyFailedAttempts,
             SessionEnded => ChangePasswordOutcome.SessionEndedMessage,
             PasswordChanged => ChangePasswordOutcome.ChangedSignInAgainMessage,
+            PasswordReset => PasswordResetMessage,
             SignedOut => SignedOutMessage,
             LockedSignedOut => ChangePasswordOutcome.LockedSignedOutMessage(lockout),
             ExternalLoginUnavailable => institutionalSignInOffered

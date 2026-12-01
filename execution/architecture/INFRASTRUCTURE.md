@@ -89,6 +89,15 @@ wombat.example.com {
     }
     log {
         output file /var/log/caddy/wombat.log
+        format filter {
+            wrap json
+            fields {
+                request>uri query {
+                    replace code REDACTED
+                    replace token REDACTED
+                }
+            }
+        }
     }
 }
 ```
@@ -117,15 +126,22 @@ from one client. Audit rows keep the address's /24 (IPv6 /48), never the whole o
 
 Every path goes to Wombat.Web on 5080, which is all the MSF respondent page needs (`/msf/respond`, T205): it is a page
 of Wombat.Web, anonymous, static (no Blazor circuit) and rate-limited in the app, so Caddy carries no route, header or
-exemption for it. The access log (`/var/log/caddy/wombat.log`) records each request's full URI, so a respondent's
-unused link (`/msf/respond?token=…`) is readable there, as is a registration link (`/account/register/start?token=…`).
-Both die once used; filtering `token` out of the log is not done. The MSF page sends `Referrer-Policy: no-referrer`,
+exemption for it. **The access log (`/var/log/caddy/wombat.log`) redacts every link credential** (T340 review): it
+records each request's URI, and three links carry a credential in their query, a respondent's
+(`/msf/respond?token=…`), a registration link (`/account/register/start?token=…`) and a password reset link
+(`/account/reset-password/start?code=…`, a live credential for an existing account for an hour). The `log` block's
+`format filter` replaces the value of any `token` or `code` query parameter on any path with `REDACTED` before the line
+is written, so a new link that uses either name is covered too; one that uses another name must be added. The
+`wrap json` and `fields` spelling is the one Caddy 2.6 requires and later versions accept. Not run against the distro
+package before commit (no Caddy on the development machine): after deploying, run `caddy validate --config
+/etc/caddy/Caddyfile` and check that a request to `/account/reset-password/start?code=x` logs `code=REDACTED`. The MSF page sends `Referrer-Policy: no-referrer`,
 so its link is not also copied into the `Referer` of the stylesheets and scripts it loads (the app's own policy,
 `strict-origin-when-cross-origin`, sends the full address on a same-origin request). A registration link's token appears
 only at `/account/register/start`, which keeps it in the register cookie (a Data Protection cookie, 30 minutes) and
 answers 303 to `/account/register` with `Cache-Control: no-store` and no query (T373, flow 11, S1, S2; T315). So the
-registration page's own address never holds the token, and neither does the `Referer` of what it loads. If filtering is
-ever wanted, `request>uri` is where both tokens are; the MSF page's `Referer` would matter only were its policy changed.
+registration page's own address never holds the token, and neither does the `Referer` of what it loads; the reset page
+does the same with its code (`PasswordResetCookie`). The filter reads `request>uri` only; the MSF page's `Referer` would
+matter only were its policy changed.
 The page also sends `X-Robots-Tag: noindex, nofollow`: a leaked link must not put a trainee's name in a search engine.
 
 Caddy handles TLS automatically via Let's Encrypt. No manual cert management.

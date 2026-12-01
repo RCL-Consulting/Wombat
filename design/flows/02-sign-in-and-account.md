@@ -528,15 +528,35 @@ Expect: The tab leaves for the sign-in page by a full page load, which says "You
 
 Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:1021)
 Role: Anonymous — Dr Pieter du Plessis
-Route: /account/login → /account/forgot-password → /account/login
-Do: Follow "Forgotten your password?" from the sign-in page.
-Expect: A "Forgotten password" page: "A Wombat administrator can set a new password for you." then three steps ("Ask
-  your Wombat administrator for a new password: the one at your institution or, if your account belongs to no
-  institution, the platform's administrator. They give it to you themselves; Wombat does not email it." "Sign in with
-  it." "Choose your own password on My account, under Change password."), and Back to sign in. There is no field, and
-  no email is sent.
+Route: /account/login → /account/forgot-password → /account/reset-password/start → /account/reset-password → /account/login
+Do: Follow "Forgotten your password?" from the sign-in page. Type his address and press Send reset link. Open the
+  "Reset your Wombat password" mail in the mail sink and follow its "Choose a new password" link. Type a password of 10
+  characters in both fields and press Set password, then one that meets every rule. Record the second in
+  `pwd_DO_NOT_COMMIT.txt` (WB_PW_DUPLESSIS_EMAILSET). Then type the address of nobody in the cast on the forgotten-password
+  page and press Send reset link.
+Expect: "Reset your password" (h1 and tab): "Enter the email you sign in with. If it has a Wombat password, we will
+  email it a link to choose a new one.", Email (focused), Send reset link, and Back to sign in. Sent, the page reads
+  "Check your email": "If an account with a Wombat password uses ‹his address›, it will receive a link in the next few
+  minutes. The link works once, for 60 minutes." and, bold in the same notice, "No email within a few minutes? Check the
+  address, or ask your Wombat administrator to set a new password for you."; the address bar holds only /account/forgot-password, and a reload shows the form.
+  - **The mail** (flow 19's `PasswordResetEmail`): to his own address, subject "Reset your Wombat password", "The link
+    works for 60 minutes, once.", its button "Choose a new password".
+  - **The link** goes to /account/reset-password with no query (the code leaves the address bar by a 303, T315):
+    "Choose a new password", "This link sets the password of the Wombat account d•••@kgk.wombat.local.", New password
+    with the six rules under it, Confirm new password and Set password.
+  - **The 10-character password** comes back in the card above Set password: "**Your password was not reset.** The new
+    password needs:" and the rules it breaks; New password is marked "The new password does not meet the rules
+    below." Both fields are empty.
+  - **The second** lands on the sign-in page with the notice "Your password was reset. Sign in with your new password."
+    (information, not an error). Opening the mail's link again shows "Reset link expired": "This link has expired or has
+    already been used.", with Ask for a new link.
+  - **The unknown address** gets the same "Check your email" page, word for word but the address, after as long, and
+    the sink receives nothing.
+  - The audit log holds RequestPasswordResetCommand twice (the first naming Pieter du Plessis, the second nobody) and
+    ResetPasswordWithLinkCommand once false and once true, each naming him: never his address, the link's code or a
+    password.
 
-Step A.4.5 — Prof Mbatha resets his password (appendix-cross-cutting.md:1038)
+Step A.4.5 — Prof Mbatha resets his password (appendix-cross-cutting.md:1059)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/users → /admin/users/{UserId}
 Do: Open Dr du Plessis's account. Under Sign-in and access, in Password, set a new password of 10 characters, then one
@@ -554,7 +574,7 @@ Expect: Roles and scope reads "**Pieter du Plessis holds no role: they left the 
     with Pieter du Plessis out-of-band." The field is cleared.
   - The audit log records the reset with the password redacted (T101).
 
-Step A.4.6 — Dr du Plessis signs in with it and chooses his own (appendix-cross-cutting.md:1070)
+Step A.4.6 — Dr du Plessis signs in with it and chooses his own (appendix-cross-cutting.md:1091)
 Role: Former trainee (no role; a trainee record) — Dr Pieter du Plessis
 Route: /account/login → / → /account/profile → /account/change-password → /account/profile
 Do: Sign in with the password Prof Mbatha set. Then change it, from My account (the name in the top bar), to one of
@@ -565,7 +585,7 @@ Expect: He lands on Home, with the former trainee's card "Your training record" 
   My committee reviews, Export portfolio and My data rights (T403, B1). The change lands on My account with "Password updated."
   The change lands on the bare `/account/profile`, with no `?status=` (T341).
 
-Step A.4.7 — Mr Smit signs out through the confirmation page (appendix-cross-cutting.md:1089)
+Step A.4.7 — Mr Smit signs out through the confirmation page (appendix-cross-cutting.md:1110)
 Role: Coordinator — Mr Pieter Smit
 Route: /account/logout-confirm → / → /account/logout → / → /account/logout-confirm → /account/logout/submit → /account/login → /msf/campaigns → /account/login → /msf/campaigns
 Do: Open the sign-out confirmation by its address and press Cancel. Type `/account/logout` and press Cancel. Open the
@@ -577,7 +597,7 @@ Expect: A "Sign out" page, with no nav: "You are signed in as Pieter Smit (smit@
   list as Step 3.46 left it (Pieter du Plessis's Withdrawn, Dr Molefe's Released). The audit log records a Logout.
   The sign-in page's address is the bare `/account/login` (T341).
 
-Step A.6.5 — Dr Patel's session ends, and he cannot sign in (appendix-cross-cutting.md:1525)
+Step A.6.5 — Dr Patel's session ends, and he cannot sign in (appendix-cross-cutting.md:1546)
 Role: Assessor — Dr Mohammed Patel
 Route: /account/session-ended → /account/login
 Do: Wait up to a minute on the page he had open, then sign in.
@@ -586,7 +606,7 @@ Expect: The tab leaves for the sign-in page, which says "Your session has ended.
   The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
   (T341); a reload shows the plain page.
 
-Step A.6.8 — Dr Patel signs in again (appendix-cross-cutting.md:1564)
+Step A.6.8 — Dr Patel signs in again (appendix-cross-cutting.md:1585)
 Role: Assessor — Dr Mohammed Patel
 Route: /account/login → /
 Do: Sign in with his own password.
@@ -605,7 +625,7 @@ Expect: The tab leaves for the sign-in page by itself, which says "Your session 
   The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
   (T341); a reload shows the plain page. The refusal's address carries no code either.
 
-Step A.7.12 — The anonymous pages on a phone (appendix-cross-cutting.md:1992)
+Step A.7.12 — The anonymous pages on a phone (appendix-cross-cutting.md:2013)
 Role: Anonymous — a verifier
 Route: /account/login → /account/forgot-password → /portfolio/verify
 Do: At 390 px, open the sign-in page and the forgot-password page. Then verify Dr Molefe's second portfolio PDF, the
@@ -618,7 +638,7 @@ Expect: The sign-in card fits the width. Every field, toggle, button and link on
   their Wombat user ids, never by name. The institution that issued the document can say whose they are." (M3 b), the
   hash kept on one line in its field (a text field scrolls; it does not wrap).
 
-Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2051)
+Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2072)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /account/login → / → /account/profile → /account/profile/submit → /account/profile → /account/change-password → /admin/users/{UserId} → /admin/activity-types/{ActivityTypeId:int} → /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: With a contrast checker (axe, or the browser's accessibility audit), check each pair below:

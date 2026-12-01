@@ -669,7 +669,7 @@ Expect: The tab leaves for the sign-in page by a full page load, which says "You
   The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
   (T341); a reload shows the plain page.
 
-Step A.6.8 — Dr Patel signs in again (appendix-cross-cutting.md:1564)
+Step A.6.8 — Dr Patel signs in again (appendix-cross-cutting.md:1585)
 Role: Assessor — Dr Mohammed Patel
 Route: /account/login → /
 Do: Sign in with his own password.
@@ -678,7 +678,7 @@ Expect: He lands on his Assessor dashboard. "Waiting for you", in the warning st
   it, "Waiting 8 days", as his inbox lists it, "8 days" over "since `D−8` … SAST" (T297, T335, T350). Recent decisions
   lists the three he decided on `D`. Dr Dlamini's assessor list names him again (checked at A.7.1).
 
-Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1675)
+Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1696)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: At 390 px, open Dr Dlamini's Mini-CEX from Activity inbox. Rate the supervision at `3b`, write the three

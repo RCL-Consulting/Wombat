@@ -1020,15 +1020,36 @@ Gap: none
 
 ### Step A.4.4 — Dr du Plessis has forgotten his password
 Role: Anonymous — Dr Pieter du Plessis
-Route: /account/login → /account/forgot-password → /account/login
-Do: Follow "Forgotten your password?" from the sign-in page.
-Expect: A "Forgotten password" page: "A Wombat administrator can set a new password for you." then three steps ("Ask
-  your Wombat administrator for a new password: the one at your institution or, if your account belongs to no
-  institution, the platform's administrator. They give it to you themselves; Wombat does not email it." "Sign in with
-  it." "Choose your own password on My account, under Change password."), and Back to sign in. There is no field, and
-  no email is sent.
-Note: Wombat sends no reset email: an administrator sets the password (A.4.5), and nothing uses the
-  `PasswordResetEmail` template (not played).
+Route: /account/login → /account/forgot-password → /account/reset-password/start → /account/reset-password → /account/login
+Do: Follow "Forgotten your password?" from the sign-in page. Type his address and press Send reset link. Open the
+  "Reset your Wombat password" mail in the mail sink and follow its "Choose a new password" link. Type a password of 10
+  characters in both fields and press Set password, then one that meets every rule. Record the second in
+  `pwd_DO_NOT_COMMIT.txt` (WB_PW_DUPLESSIS_EMAILSET). Then type the address of nobody in the cast on the forgotten-password
+  page and press Send reset link.
+Expect: "Reset your password" (h1 and tab): "Enter the email you sign in with. If it has a Wombat password, we will
+  email it a link to choose a new one.", Email (focused), Send reset link, and Back to sign in. Sent, the page reads
+  "Check your email": "If an account with a Wombat password uses ‹his address›, it will receive a link in the next few
+  minutes. The link works once, for 60 minutes." and, bold in the same notice, "No email within a few minutes? Check the
+  address, or ask your Wombat administrator to set a new password for you."; the address bar holds only /account/forgot-password, and a reload shows the form.
+  - **The mail** (flow 19's `PasswordResetEmail`): to his own address, subject "Reset your Wombat password", "The link
+    works for 60 minutes, once.", its button "Choose a new password".
+  - **The link** goes to /account/reset-password with no query (the code leaves the address bar by a 303, T315):
+    "Choose a new password", "This link sets the password of the Wombat account d•••@kgk.wombat.local.", New password
+    with the six rules under it, Confirm new password and Set password.
+  - **The 10-character password** comes back in the card above Set password: "**Your password was not reset.** The new
+    password needs:" and the rules it breaks; New password is marked "The new password does not meet the rules
+    below." Both fields are empty.
+  - **The second** lands on the sign-in page with the notice "Your password was reset. Sign in with your new password."
+    (information, not an error). Opening the mail's link again shows "Reset link expired": "This link has expired or has
+    already been used.", with Ask for a new link.
+  - **The unknown address** gets the same "Check your email" page, word for word but the address, after as long, and
+    the sink receives nothing.
+  - The audit log holds RequestPasswordResetCommand twice (the first naming Pieter du Plessis, the second nobody) and
+    ResetPasswordWithLinkCommand once false and once true, each naming him: never his address, the link's code or a
+    password.
+Note: The reset by emailed link is T340 (flow 02's option B). A.4.5 then plays the administrator's reset, the other way
+  back, over this one, and A.4.6 signs in with the password it sets. The Actual below predates T340; the next replay
+  records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): "Forgotten your password?" led to /account/forgot-password, tab
   "Forgotten password · Wombat": "Forgotten password", "A Wombat administrator can set a new password for you.", the
   three steps word for word as the Expect quotes them, and Back to sign in, which returned to /account/login. No field;
@@ -2202,6 +2223,6 @@ appendix could not play:
 - the institutional sign-in against a real identity provider;
 - linking an account to it;
 - adding and deleting SSO group mappings, and T288's cross-institution mapping, which need a configured provider;
-- self-service password reset;
+
 - the error page as a failure reaches it, which it does outside Development only;
 - the five features the nav once linked as "Coming soon".

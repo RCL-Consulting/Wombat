@@ -10,11 +10,16 @@ namespace Wombat.Web.Security;
 /// <param name="Codes">The codes, in the order the endpoint sent them; change password's may be several.</param>
 /// <param name="Provider">The institutional sign-in a Remove's result is about, by its provider's key.</param>
 /// <param name="LockedMinutes">How long a lock the account already had has left, in whole minutes.</param>
+/// <param name="Address">
+/// The address the forgotten-password page was given, for its "Check your email" answer to name (T340). The visitor's own
+/// typing, said back to them; never read from an account, so it says nothing about whether one holds it.
+/// </param>
 public sealed record AccountOutcome(
     string Page,
     IReadOnlyList<string> Codes,
     string? Provider = null,
-    int? LockedMinutes = null)
+    int? LockedMinutes = null,
+    string? Address = null)
 {
     /// <summary>The first code; null when there is none.</summary>
     public string? Code => Codes is { Count: > 0 } ? Codes[0] : null;
@@ -39,6 +44,22 @@ public sealed record AccountOutcome(
         }
 
         return new(ChangePasswordOutcome.PagePath, distinct, LockedMinutes: lockedFor is { } wait ? ChangePasswordOutcome.Minutes(wait) : null);
+    }
+
+    /// <summary>The forgotten-password page's answer or refusal (T340), with the address it was given for "Check your email".</summary>
+    public static AccountOutcome ForgotPassword(string code, string? address = null)
+        => new(PasswordResetOutcome.ForgotPagePath, [code], Address: address);
+
+    /// <summary>The reset page's refusal (T340): its codes, <see cref="PasswordResetOutcome.Failed" /> when there are none.</summary>
+    public static AccountOutcome ResetPassword(IEnumerable<string> codes)
+    {
+        var distinct = codes.Where(code => !string.IsNullOrWhiteSpace(code)).Distinct(StringComparer.Ordinal).ToList();
+        if (distinct.Count == 0)
+        {
+            distinct.Add(PasswordResetOutcome.Failed);
+        }
+
+        return new(PasswordResetOutcome.PagePath, distinct);
     }
 
     /// <summary>The link page's refusal.</summary>

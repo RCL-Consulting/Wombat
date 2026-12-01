@@ -460,7 +460,7 @@ reduced-motion rule covers only its own animation (pilot step A).
 WOMBAT CONSTRAINTS (from design/BRIEF.md § 5; restated after the flow 01 pilot, 2026-09-27)
 Stack: Blazor Server (.NET 10), Razor components. Signed-in pages are interactive: every click is a server round trip
   over SignalR, so prefer explicit actions and flag any per-keystroke behaviour (typeahead, drag, live filtering).
-Static pages: sign-in, register, forgot-password, link account, access denied and not found for a signed-out visitor,
+Static pages: sign-in, register, forgot-password, reset-password, link account, access denied and not found for a signed-out visitor,
   the error page, /msf/respond and /portfolio/verify are plain server-rendered HTML with form posts. No client-side
   behaviour beyond a small script module; no live validation; the phone menu is CSS-only.
 Security policy (CSP): fonts, scripts, styles and images from this site only (images may be data: URIs). No Google
@@ -625,7 +625,7 @@ and written for T336. Their baseline goes into `design/baseline/mail/` and `desi
 | # | File | Flow | People | Pages (coverage.md templates) | Steps | Mode | Held |
 |---|---|---|---|---|---|---|---|
 | 01 | `flows/01-shell.md` | The shared frame: nav, Home frame, role switch, system states | everyone | `/`, `/access-denied`, `/not-found`, `/Error`, `/placeholder/{Feature}` | 21 | W | — (T297 re-captured 2026-09-26) |
-| 02 | `flows/02-sign-in-and-account.md` | Getting in, staying in, one's own account | everyone, anonymous | `/account/login`, `logout`, `logout-confirm`, `profile`, `change-password`, `forgot-password`, `link-external` | 19 | F | — |
+| 02 | `flows/02-sign-in-and-account.md` | Getting in, staying in, one's own account | everyone, anonymous | `/account/login`, `logout`, `logout-confirm`, `profile`, `change-password`, `forgot-password`, `reset-password`, `link-external` | 19 | F | — |
 | 03 | `flows/03-trainee-files-activity.md` | A registrar asks for an assessment or logs one | Trainee | `/activities/new`, `/activities/{ActivityId:int}`, `/activities/mine`, `/activities/inbox` | 30 | W | — (T297 re-captured 2026-09-26) |
 | 04 | `flows/04-assessor-inbox.md` | An assessor works their inbox | Assessor | `/`, `/activities/inbox`, `/activities/{ActivityId:int}` | 17 | W | — (T297 re-captured 2026-09-26) |
 | 05 | `flows/05-trainee-progress.md` | A registrar reads where they stand | Trainee | `/`, `/portfolio/progress` (+`{EpaId}`, T355), `/activities/mine` | 17 | W | — (T297 re-captured 2026-09-26) |

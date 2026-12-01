@@ -22,7 +22,21 @@ wombat.rcl.co.za {
         Strict-Transport-Security "max-age=31536000"
     }
 
+    # The access log records each request's URI. Three links carry a credential in their query, and each value is
+    # replaced before a line is written (T340 review): the password reset's start (/account/reset-password/start?code=),
+    # the registration start (/account/register/start?token=) and the MSF respondent page (/msf/respond?token=). Any
+    # `code` or `token` parameter on any path is replaced, so a new link that uses either name is covered too.
+    # `wrap json` and the `fields` block are spelled out: Caddy 2.6 requires them, later versions accept them.
     log {
         output file /var/log/caddy/wombat.log
+        format filter {
+            wrap json
+            fields {
+                request>uri query {
+                    replace code REDACTED
+                    replace token REDACTED
+                }
+            }
+        }
     }
 }

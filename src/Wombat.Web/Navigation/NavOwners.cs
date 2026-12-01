@@ -227,6 +227,7 @@ public static class NavOwners
         [typeof(Logout)] = "a sign-in page, in the sign-in layout",
         [typeof(Register)] = "a sign-in page, in the sign-in layout",
         [typeof(ForgotPassword)] = "a sign-in page, in the sign-in layout",
+        [typeof(ResetPassword)] = "a sign-in page, in the sign-in layout",
         [typeof(LinkExternalLogin)] = "a sign-in page, in the sign-in layout",
         [typeof(MsfRespond)] = "an anonymous static page, in the sign-in layout",
         [typeof(VerifyExport)] = "an anonymous static page anyone holding a portfolio PDF opens",

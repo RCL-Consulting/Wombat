@@ -13,6 +13,12 @@ public static class MailRoutes
     /// <summary>The registration start path, which keeps the token in the register cookie (T373, T315).</summary>
     public const string RegisterStart = "/account/register/start";
 
+    /// <summary>
+    /// The password reset's start path, which keeps the link's code in the reset cookie and answers 303 to the page (T340),
+    /// as <see cref="RegisterStart" /> does for an invitation.
+    /// </summary>
+    public const string PasswordResetStart = "/account/reset-password/start";
+
     public const string Login = "/account/login";
     public const string ActivityInbox = "/activities/inbox";
     public const string MyActivities = "/activities/mine";
@@ -36,6 +42,13 @@ public static class MailRoutes
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(token);
         return $"{RegisterStart}?token={Uri.EscapeDataString(token)}";
+    }
+
+    /// <summary>The reset link's path with its code: <c>PasswordResetLink.Url</c> joins it (T340).</summary>
+    public static string PasswordReset(string code)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(code);
+        return $"{PasswordResetStart}?code={Uri.EscapeDataString(code)}";
     }
 
     public static string Activity(int id) => $"/activities/{Number(id)}";

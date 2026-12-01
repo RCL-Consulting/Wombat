@@ -96,6 +96,11 @@ builder.Services.AddSingleton<RegisterCookie>();
 // (T341): sign in, My account, change password and link your institutional sign-in.
 builder.Services.AddAccountOutcomes();
 
+// The self-service password reset by emailed link (T340): the reset cookie, which holds a link's code as the register cookie
+// holds an invitation's token, and the forgotten-password page's limits, per client and per address (PasswordResetEndpoints).
+builder.Services.AddSingleton<PasswordResetCookie>();
+builder.Services.AddSingleton<PasswordResetThrottle>();
+
 // A failed page load's reference goes to the log with the failure, as the error page shows it (T321; ErrorPages).
 builder.Services.AddExceptionHandler<ErrorPages.ReferenceLog>();
 
@@ -845,6 +850,9 @@ app.MapPost(ProfileOutcome.SubmitPath, async (
 
 // My account's Remove of an institutional sign-in (T339, flow 02): SignInMethodEndpoints.
 app.MapSignInMethodEndpoints();
+
+// Forgotten password: asking for a link, the link's start path, and choosing the new password (T340): PasswordResetEndpoints.
+app.MapPasswordResetEndpoints();
 
 // Where a tab goes, by a full page load, once its circuit's sign-in has ended (SessionEnd, the T279 review): a session the
 // account no longer accepts is signed out here, whatever the cookie's age, and sent to the sign-in page, which loads
