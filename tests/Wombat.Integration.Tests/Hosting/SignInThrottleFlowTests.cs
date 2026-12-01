@@ -168,7 +168,7 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
         await _host.CreateAssessorAsync(institutional);
         await SignsInThroughItsInstitutionAsync(institutional);
 
-        using var browser = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var browser = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
         browser.DefaultRequestHeaders.Add("X-Forwarded-For", $"10.237.{NextSubnet()}.7");
 
         var locations = new List<string>();

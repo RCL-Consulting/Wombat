@@ -44,10 +44,10 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
 {
     private const string PagePath = "/account/change-password";
     private const string SubmitPath = "/account/change-password/submit";
-    private const string SignInCookie = ".AspNetCore.Identity.Application";
+    private const string SignInCookie = "__Host-Identity.Application";
     private const string NewPassword = "Changed-Pa55word!";
 
-    private static readonly Uri Origin = new("http://localhost");
+    private static readonly Uri Origin = new("https://localhost");
 
     private static int _nextSubnet;
 
@@ -67,7 +67,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero)));
 
         var email = NewEmail();
-        await _host.CreateAssessorAsync(email);
+        var account = await _host.CreateAssessorAsync(email);
         var (browser, cookies) = NewBrowser(app);
         using (browser)
         {
@@ -85,6 +85,15 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
                 "the sign-in cookie is issued again in the response to the change");
             (await StampAsync(email)).Should().NotBe(stampBefore, "changing the password changes the security stamp");
             SignInCookieOf(cookies).Should().NotBe(cookieBefore);
+
+            // T286: recorded, as a sign-in is: named as the person, stamped with their institution, never the password.
+            var changed = (await AuditRowsAsync(account.Id, ChangePasswordAudit.ChangedAction)).Should().ContainSingle().Subject;
+            changed.Success.Should().BeTrue();
+            changed.Category.Should().Be(AuditCategory.Authentication);
+            changed.InstitutionId.Should().Be(account.InstitutionId);
+            changed.ActorDisplay.Should().Be("Signed Assessor", "the person's name, never their address");
+            (changed.SummaryJson + changed.ErrorMessage).Should().NotContain(NewPassword);
+            (await AuditRowsAsync(account.Id, ChangePasswordAudit.RefusedAction)).Should().BeEmpty();
 
             // Still signed in: the page the redirect names loads. What My account says for the status is its own (T339,
             // flow 02: "Password updated."), held by its page and flow tests.
@@ -130,7 +139,7 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
         string sentence)
     {
         var email = NewEmail();
-        await _host.CreateAssessorAsync(email);
+        var account = await _host.CreateAssessorAsync(email);
         var (browser, _) = NewBrowser(_host.Factory);
         using (browser)
         {
@@ -142,6 +151,19 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             submit.StatusCode.Should().Be(HttpStatusCode.Redirect);
             Answer(submit).Should().Be($"{PagePath} | {code}");
             (await StampAsync(email)).Should().Be(stamp, "a refused change changes nothing");
+
+            // T286 (the T295 replay, A.4.2): each refusal is recorded with its code, never a password.
+            var row = (await AuditRowsAsync(account.Id, ChangePasswordAudit.RefusedAction)).Should().ContainSingle().Subject;
+            row.Success.Should().BeFalse();
+            row.InstitutionId.Should().Be(account.InstitutionId);
+            row.ActorDisplay.Should().Be("Signed Assessor");
+            row.ErrorMessage.Should().Contain(code);
+            foreach (var typed in new[] { current, replacement, confirmation }.Where(value => value.Trim().Length > 0))
+            {
+                (row.SummaryJson + row.ErrorMessage).Should().NotContain(typed, "never a password");
+            }
+
+            (await AuditRowsAsync(account.Id, ChangePasswordAudit.ChangedAction)).Should().BeEmpty();
 
             using var answer = await browser.GetAsync(submit.Headers.Location);
             answer.StatusCode.Should().Be(HttpStatusCode.OK);

@@ -50,8 +50,8 @@ public sealed class ProfileFlowTests : IClassFixture<MsfRespondPageFlowTests.Web
 
         save.StatusCode.Should().Be(HttpStatusCode.Redirect);
         Answer(save).Should().Be("/account/profile | saved");
-        SetCookies(save).Should().Contain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application=", StringComparison.Ordinal)
-                && !cookie.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal),
+        SetCookies(save).Should().Contain(cookie => cookie.StartsWith("__Host-Identity.Application=", StringComparison.Ordinal)
+                && !cookie.StartsWith("__Host-Identity.Application=;", StringComparison.Ordinal),
             "the cookie is issued again, with the new name's claim, in the same request");
 
         save.Headers.Location!.ToString().Should().Be("/account/profile", "the address carries nothing the page acts on (T341)");
@@ -174,7 +174,7 @@ public sealed class ProfileFlowTests : IClassFixture<MsfRespondPageFlowTests.Web
         using var save = await PostAsync(browser, page, "Thandeka", "Zulu");
 
         Answer(save).Should().Be("/account/login?returnUrl=%2Faccount%2Fprofile | SessionEnded");
-        SetCookies(save).Should().Contain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal),
+        SetCookies(save).Should().Contain(cookie => cookie.StartsWith("__Host-Identity.Application=;", StringComparison.Ordinal),
             "the session is ended here, not renewed");
         (await StoredAsync(account.Id)).Should().Be(("Signed", "Assessor"));
     }

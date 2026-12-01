@@ -259,7 +259,9 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
         var cookie = start.Headers.GetValues("Set-Cookie").Should().ContainSingle(value => value.StartsWith("wombat_register=")).Which;
         var attributes = cookie.Split(';', StringSplitOptions.TrimEntries).Skip(1).Select(part => part.ToLowerInvariant()).ToList();
         attributes.Should().Contain("httponly").And.Contain("samesite=lax").And.Contain("path=/account/register");
-        attributes.Should().NotContain("secure", "the request was http, as the replay's is, so the browser sends it back");
+        // SameAsRequest: Secure over HTTPS, as behind Caddy (the hosting tests browse over HTTPS since T287), and not over the
+        // replay's plain http://localhost, so the browser sends it back there.
+        attributes.Should().Contain("secure", "the request was https");
         cookie.Should().NotContain(token, "the value is protected");
 
         var page = await LoadAsync(browser, "/account/register");
@@ -767,7 +769,7 @@ public sealed class AccountRefusalFlowTests : IClassFixture<MsfRespondPageFlowTe
 
     private static HttpClient BrowserOf(WebApplicationFactory<WombatWeb::Program> app)
     {
-        var browser = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var browser = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
         browser.DefaultRequestHeaders.Add("X-Forwarded-For", NextAddress());
         return browser;
     }

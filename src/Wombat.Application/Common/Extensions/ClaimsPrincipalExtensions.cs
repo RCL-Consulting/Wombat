@@ -113,11 +113,6 @@ public static class ClaimsPrincipalExtensions
     public static bool IsInSubSpeciality(this ClaimsPrincipal principal, int subSpecialityId)
         => principal.GetSubSpecialityIds().Contains(subSpecialityId);
 
-    public static bool IsInRole(this ClaimsPrincipal principal, string role)
-        => principal.Claims.Any(claim =>
-            claim.Type == ClaimTypes.Role &&
-            string.Equals(claim.Value, role, StringComparison.Ordinal));
-
     private static int? GetSingleIntClaim(this ClaimsPrincipal principal, string claimType)
     {
         var value = principal.Claims.FirstOrDefault(claim => claim.Type == claimType)?.Value;

@@ -24,6 +24,32 @@ public sealed class PasswordRuleWordsTests
         RequiredUniqueChars = 4
     };
 
+    /// <summary>
+    /// T286: Identity's own descriptions of a taken or refused address quote it, and callers join descriptions into
+    /// exception text that reaches audit rows and logs. Wombat's describer names no value, with Identity's codes.
+    /// </summary>
+    [Fact]
+    public void AnAddressRefusal_NeverQuotesTheAddress_AndKeepsIdentitysCode()
+    {
+        const string address = "o'brien@kgk.test";
+        var describer = new WombatIdentityErrorDescriber();
+
+        IdentityError[] errors =
+        [
+            describer.DuplicateUserName(address),
+            describer.DuplicateEmail(address),
+            describer.InvalidUserName(address),
+            describer.InvalidEmail(address)
+        ];
+
+        errors.Select(error => error.Code).Should().Equal(
+            nameof(IdentityErrorDescriber.DuplicateUserName),
+            nameof(IdentityErrorDescriber.DuplicateEmail),
+            nameof(IdentityErrorDescriber.InvalidUserName),
+            nameof(IdentityErrorDescriber.InvalidEmail));
+        errors.Should().OnlyContain(error => !error.Description.Contains("brien", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task IdentitysPasswordValidator_RefusesInWombatsWords_WithIdentitysCodes()
     {

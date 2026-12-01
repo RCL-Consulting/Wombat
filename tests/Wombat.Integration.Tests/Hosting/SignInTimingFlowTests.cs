@@ -87,7 +87,7 @@ public sealed class SignInTimingFlowTests : IClassFixture<MsfRespondPageFlowTest
         string email,
         string password)
     {
-        using var browser = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var browser = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
         browser.DefaultRequestHeaders.Add("X-Forwarded-For", $"10.240.{Interlocked.Increment(ref _nextSubnet)}.7");
 
         using var page = await browser.GetAsync("/account/login");

@@ -1414,7 +1414,7 @@ Expect: Each run reads Succeeded, and each job logs one line:
   - audit-log-retention: "complete. Total archived: 0.", since nothing is two years old.
   - scheduled-job-run-retention: "no old runs or mail outcomes to delete."
 
-Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:1017)
+Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:1021)
 Role: Anonymous — Dr Pieter du Plessis
 Route: /account/login → /account/forgot-password → /account/login
 Do: Follow "Forgotten your password?" from the sign-in page.
@@ -1424,7 +1424,7 @@ Expect: A "Forgotten password" page: "A Wombat administrator can set a new passw
   it." "Choose your own password on My account, under Change password."), and Back to sign in. There is no field, and
   no email is sent.
 
-Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1339)
+Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1343)
 Role: Coordinator and Administrator — Mr Pieter Smit and devadmin
 Route: /programme/waiting → /admin/users/{UserId} → /programme/waiting → /admin/users/{UserId} → /programme/waiting
 Do: On a scratch database (the Note), Mr Smit opens Waiting for assessors and leaves it open. devadmin locks Dr Khumalo
@@ -1441,7 +1441,7 @@ Expect: The first answer stands above the table and takes the focus: "Not sent. 
   Neither request moves: each keeps its state and its wait, and no "Reminded …" line is recorded. The log gains no
   reminder mail. A reminder is never refused because an assessor opted out of digest emails (E1).
 
-Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1671)
+Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1675)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: At 390 px, open Dr Dlamini's Mini-CEX from Activity inbox. Rate the supervision at `3b`, write the three

@@ -78,6 +78,47 @@ public sealed class InvitationScopeGuardTests
         await act.Should().ThrowAsync<UnauthorizedAccessException>();
     }
 
+    /// <summary>
+    /// T286: a CollegeAdmin invitation is the Administrator's alone (T093), as the issue and the resend judge it (T283).
+    /// Until T286 the command let the College's own CollegeAdmin revoke it, through <c>CanAccessCollege</c>.
+    /// </summary>
+    [Fact]
+    public async Task RevokeInvitation_ACollegeAdminInvitation_IsTheAdministratorsAlone()
+    {
+        await using var db = CreateDb();
+        db.Set<Invitation>().Add(new Invitation
+        {
+            Id = 11,
+            Email = "next-college-admin@example.test",
+            TokenHash = "hash",
+            TargetRole = WombatRoles.CollegeAdmin,
+            CollegeId = 3,
+            IssuedByUserId = "u1",
+            IssuedOn = DateTime.UtcNow,
+            ExpiresOn = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(7))
+        });
+        await db.SaveChangesAsync();
+
+        // The College's CollegeAdmin who is also an InstitutionalAdmin, so the Users rule (T278) lets them through to the
+        // invitation's own check: a CollegeAdmin alone is refused before it.
+        var collegeAndInstitutionAdmin = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(
+        [
+            new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, "college-admin-user"),
+            new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, WombatRoles.CollegeAdmin),
+            new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, WombatRoles.InstitutionalAdmin),
+            new System.Security.Claims.Claim(WombatClaimTypes.CollegeId, "3"),
+            new System.Security.Claims.Claim(WombatClaimTypes.InstitutionId, "1")
+        ], "test"));
+
+        var handler = new RevokeInvitationCommandHandler(db);
+        var byTheCollege = () => handler.Handle(new RevokeInvitationCommand(11, collegeAndInstitutionAdmin), CancellationToken.None);
+        await byTheCollege.Should().ThrowAsync<UnauthorizedAccessException>();
+        (await db.Set<Invitation>().AsNoTracking().SingleAsync(entity => entity.Id == 11)).RevokedOn.Should().BeNull();
+
+        await handler.Handle(new RevokeInvitationCommand(11, TestPrincipals.Administrator()), CancellationToken.None);
+        (await db.Set<Invitation>().AsNoTracking().SingleAsync(entity => entity.Id == 11)).RevokedOn.Should().NotBeNull();
+    }
+
     [Fact]
     public async Task ListActiveInvitations_InstitutionalAdmin_SeesOnlyOwn()
     {

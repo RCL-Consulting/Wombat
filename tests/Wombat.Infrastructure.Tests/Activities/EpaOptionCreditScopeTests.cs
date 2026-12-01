@@ -101,7 +101,8 @@ public sealed class EpaOptionCreditScopeTests
             new EpaOptionScope("nobody-yet", NarrowToCreditable: true));
 
         options.Should().NotBeEmpty("an empty picker is a worse failure than a permissive one");
-        options.Select(option => option.Value).Should().BeEquivalentTo(["1", "2", "3", "4"]);
+        options.Select(option => option.Value).Should().BeEquivalentTo(["1", "2", "3"],
+            "the claims filter: national EPAs and the caller's own institution's extra, never another institution's (T291)");
     }
 
     [Fact]
@@ -145,7 +146,8 @@ public sealed class EpaOptionCreditScopeTests
             Principal(subSpecialityIds: [1]),
             new EpaOptionScope("registrar-1", NarrowToCreditable: false));
 
-        options.Select(option => option.Value).Should().BeEquivalentTo(["1", "2", "3", "4"]);
+        options.Select(option => option.Value).Should().BeEquivalentTo(["1", "2", "3"],
+            "the claims filter: national EPAs and the caller's own institution's extra, never another institution's (T291)");
     }
 
     [Fact]
@@ -160,7 +162,8 @@ public sealed class EpaOptionCreditScopeTests
 
         var options = await Service(db).GetEpaOptionsAsync(Principal(subSpecialityIds: [1]));
 
-        options.Select(option => option.Value).Should().BeEquivalentTo(["1", "2", "3", "4"]);
+        options.Select(option => option.Value).Should().BeEquivalentTo(["1", "2", "3"],
+            "the claims filter: national EPAs and the caller's own institution's extra, never another institution's (T291)");
     }
 
     [Fact]
@@ -409,7 +412,8 @@ public sealed class EpaOptionCreditScopeTests
             Principal(subSpecialityIds: [1]),
             new EpaOptionScope(subjectUserId, narrowToCreditable, WbaToolKey: "mini_cex"));
 
-        options.Select(option => option.Value).Should().BeEquivalentTo(["1", "2", "3", "4"]);
+        options.Select(option => option.Value).Should().BeEquivalentTo(["1", "2", "3"],
+            "the claims filter: national EPAs and the caller's own institution's extra, never another institution's (T291)");
     }
 
     [Fact]
@@ -673,11 +677,17 @@ public sealed class EpaOptionCreditScopeTests
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options);
 
+    /// <summary>
+    /// A sign-in scoped to these sub-specialities, at the subject's institution: every signed-in user carries an institution
+    /// claim (T113). Since T291 the claims filter offers national EPAs and the caller's own institution's, so the other
+    /// institution's extra (<see cref="OtherInstitutionLocalEpaId" />) is never offered there.
+    /// </summary>
     private static ClaimsPrincipal Principal(IReadOnlyCollection<int> subSpecialityIds)
     {
         var claims = subSpecialityIds
             .Select(id => new Claim(WombatClaimTypes.SubSpecialityId, id.ToString()))
             .ToList();
+        claims.Add(new Claim(WombatClaimTypes.InstitutionId, SubjectInstitutionId.ToString()));
 
         return new ClaimsPrincipal(new ClaimsIdentity(claims, "test"));
     }

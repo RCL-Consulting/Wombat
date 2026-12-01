@@ -111,9 +111,9 @@ public sealed class EmailWorker : BackgroundService
     /// <summary>A mail still queued as the host stops: never attempted, and reported dropped. (T251)</summary>
     private async Task AbandonAsync(QueuedEmail mail)
     {
-        _logger.LogWarning(
+        Log(logger => logger.LogWarning(
             "Email {Reference} (tags: {Tags}) abandoned unsent: the app is shutting down.",
-            mail.Reference, EmailLog.DescribeTags(mail.Message));
+            mail.Reference, EmailLog.DescribeTags(mail.Message)));
         await RecordAsync(mail, EmailOutcome.Dropped(UtcNow, refusal: null));
         await ReportAsync(mail, EmailDeliveryOutcome.Dropped(0, UtcNow));
     }
@@ -139,9 +139,9 @@ public sealed class EmailWorker : BackgroundService
                 // App is shutting down — don't retry. Cut off mid-send, the mail may have reached the mail server, so its
                 // fate is not known and it is not reported (T251 review): a link reported dropped is let go when it is
                 // replaced, and this one may be in its respondent's hands.
-                _logger.LogWarning(
+                Log(logger => logger.LogWarning(
                     "Email {Reference} (tags: {Tags}) cut off by the app's shutdown; whether it was sent is not known.",
-                    mail.Reference, EmailLog.DescribeTags(message));
+                    mail.Reference, EmailLog.DescribeTags(message)));
                 return null;
             }
             catch (Exception ex)
@@ -150,12 +150,12 @@ public sealed class EmailWorker : BackgroundService
             }
 
             // Each outcome is logged outside the send's try: a logger that threw in there would count a sent mail as a
-            // failed attempt, and send it again.
+            // failed attempt, and send it again. And through Log, which never throws (T286).
             if (failed is null)
             {
-                _logger.LogInformation(
+                Log(logger => logger.LogInformation(
                     "Email {Reference} (tags: {Tags}) sent on attempt {Attempt}.",
-                    mail.Reference, EmailLog.DescribeTags(message), attempt);
+                    mail.Reference, EmailLog.DescribeTags(message), attempt));
                 await RecordAsync(mail, EmailOutcome.Sent(UtcNow));
                 return EmailDeliveryOutcome.Delivered(attempt, UtcNow);
             }
@@ -164,18 +164,18 @@ public sealed class EmailWorker : BackgroundService
             var failure = EmailLog.Redact(failed, message);
             if (attempt == MaxRetries)
             {
-                _logger.LogError(failure,
+                Log(logger => logger.LogError(failure,
                     "Email {Reference} (tags: {Tags}) failed after {MaxRetries} attempts. Message dropped.",
-                    mail.Reference, EmailLog.DescribeTags(message), MaxRetries);
+                    mail.Reference, EmailLog.DescribeTags(message), MaxRetries));
                 // The refusal as the log has it, with the mail's addresses taken out (T282); never the address itself (Q18).
                 await RecordAsync(mail, EmailOutcome.Dropped(UtcNow, failure.Message));
                 return EmailDeliveryOutcome.Dropped(attempt, UtcNow);
             }
 
             var delay = _retryDelay(attempt);
-            _logger.LogWarning(failure,
+            Log(logger => logger.LogWarning(failure,
                 "Email {Reference} (tags: {Tags}) failed (attempt {Attempt}/{MaxRetries}). Retrying in {Delay}s.",
-                mail.Reference, EmailLog.DescribeTags(message), attempt, MaxRetries, delay.TotalSeconds);
+                mail.Reference, EmailLog.DescribeTags(message), attempt, MaxRetries, delay.TotalSeconds));
 
             try
             {
@@ -185,9 +185,9 @@ public sealed class EmailWorker : BackgroundService
             {
                 // Until T251 a stop during the wait between attempts ended the worker with this mail neither sent nor
                 // logged. Its last attempt failed, so it is reported dropped, as after the last retry.
-                _logger.LogWarning(
+                Log(logger => logger.LogWarning(
                     "Email {Reference} (tags: {Tags}) abandoned after attempt {Attempt}: the app is shutting down.",
-                    mail.Reference, EmailLog.DescribeTags(message), attempt);
+                    mail.Reference, EmailLog.DescribeTags(message), attempt));
                 await RecordAsync(mail, EmailOutcome.Dropped(UtcNow, refusal: null));
                 return EmailDeliveryOutcome.Dropped(attempt, UtcNow);
             }
@@ -220,9 +220,9 @@ public sealed class EmailWorker : BackgroundService
         }
         catch (Exception ex)
         {
-            _logger.LogError(EmailLog.Redact(ex, message),
+            Log(logger => logger.LogError(EmailLog.Redact(ex, message),
                 "The outcome of email {Reference} (tags: {Tags}, sent: {Sent}) could not be recorded.",
-                mail.Reference, EmailLog.DescribeTags(message), outcome.Sent);
+                mail.Reference, EmailLog.DescribeTags(message), outcome.Sent));
         }
     }
 
@@ -253,9 +253,9 @@ public sealed class EmailWorker : BackgroundService
         }
         catch (Exception ex)
         {
-            _logger.LogError(EmailLog.Redact(ex, mail.Message),
+            Log(logger => logger.LogError(EmailLog.Redact(ex, mail.Message),
                 "The outcome of email {Reference} (tags: {Tags}, kind: {Kind}) could not be recorded for Home.",
-                mail.Reference, EmailLog.DescribeTags(mail.Message), outcome.Kind);
+                mail.Reference, EmailLog.DescribeTags(mail.Message), outcome.Kind));
         }
     }
 
@@ -263,4 +263,29 @@ public sealed class EmailWorker : BackgroundService
     internal static readonly TimeSpan RecordTimeout = TimeSpan.FromSeconds(10);
 
     private DateTime UtcNow => _timeProvider.GetUtcNow().UtcDateTime;
+
+    /// <summary>
+    /// Writes one line, and never throws (T286). Every line about a mail is written outside the send's try, and some from
+    /// a catch that exists so the worker goes on: a logger that threw there (a sink that failed, say) ended the worker, and
+    /// every mail queued after it waited for a restart, which drops them. A line lost is the lesser harm.
+    /// </summary>
+    /// <remarks>
+    /// A delegate of its own, not <c>Action&lt;ILogger&gt;</c>: that is the shape of a <c>LoggerMessage.Define</c>
+    /// delegate, whose template the address scan (<c>NoAddressInLogsTests</c>) cannot see at its call. Each line here is an
+    /// ordinary <c>LoggerExtensions</c> call inside its lambda, which the scan reads with its template.
+    /// </remarks>
+    private void Log(LogLine write)
+    {
+        try
+        {
+            write(_logger);
+        }
+        catch (Exception)
+        {
+            // Nowhere left to say it.
+        }
+    }
+
+    /// <summary>One line, written to the logger it is given.</summary>
+    private delegate void LogLine(ILogger logger);
 }

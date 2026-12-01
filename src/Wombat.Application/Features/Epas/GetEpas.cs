@@ -211,7 +211,7 @@ public sealed class GetEpaPageQueryHandler : IRequestHandler<GetEpaPageQuery, Ep
 /// disciplines the institution has actively adopted, and its own. Until T392 the by-id read admitted any InstitutionalAdmin
 /// to every national EPA (T291's sweep), so the Demo College's EPA-001 opened for Kgosi Kgari as a form.
 /// </summary>
-internal sealed class EpaReadScope
+public sealed class EpaReadScope
 {
     private readonly bool _everything;
     private readonly int? _collegeId;

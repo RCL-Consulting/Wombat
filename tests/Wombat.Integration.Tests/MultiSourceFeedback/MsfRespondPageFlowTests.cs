@@ -402,7 +402,7 @@ public sealed class MsfRespondPageFlowTests : IClassFixture<MsfRespondPageFlowTe
                 // Starts the host: it migrates the schema and seeds the catalogue before it serves anything. Redirects
                 // are not followed, so a redirect to the sign-in page is seen as one; cookies are kept, as a browser keeps
                 // the antiforgery cookie between loading a form and posting it.
-                _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+                _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
 
                 await AdmitSubjectAsync();
             }
@@ -562,7 +562,7 @@ public sealed class MsfRespondPageFlowTests : IClassFixture<MsfRespondPageFlowTe
         /// </summary>
         public HttpClient NewBrowser(string address)
         {
-            var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+            var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
             client.DefaultRequestHeaders.Add("X-Forwarded-For", address);
             client.DefaultRequestHeaders.UserAgent.ParseAdd("RespondentBrowser/1.0");
             return client;

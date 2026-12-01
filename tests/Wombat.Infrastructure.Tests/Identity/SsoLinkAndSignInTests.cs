@@ -39,12 +39,15 @@ public sealed class SsoLinkAndSignInTests : IDisposable
     private readonly RecordingAuthenticationService _authentication = new();
     private readonly RecordingAuditWriter _audit = new();
     private readonly HashCheckCounter _hashChecks = new();
+    private readonly LoginKeyRace _loginRace = new();
 
     public SsoLinkAndSignInTests()
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddDbContext<ApplicationDbContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+        services.AddDbContext<ApplicationDbContext>(options => options
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(_loginRace));
 
         // The same lockout bounds DependencyInjection.AddInfrastructure configures.
         services.AddIdentity<WombatIdentityUser, IdentityRole>(options =>
@@ -324,6 +327,36 @@ public sealed class SsoLinkAndSignInTests : IDisposable
         result.ErrorCode.Should().Be(ExternalLoginRefusal.AlreadyLinked);
         result.ErrorMessage.Should().Be("This institutional sign-in is already linked to an account.");
         _authentication.SignedInUserIds.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// T286: two link requests that both pass Identity's look-up. The second's write breaks the logins table's key, and the
+    /// user store throws rather than returning a result; until T286 nothing caught it and the link answered 500. The
+    /// in-memory store has no key to break, so the save throws the server's unique violation as PostgreSQL would.
+    /// </summary>
+    [Fact]
+    public async Task TwoLinksRacingPastIdentitysLookUp_TheLoserReadsAsAlreadyLinked_AndLeavesNothingToSave()
+    {
+        const string address = "naidoo@kgk.test";
+        var user = await CreateUserAsync(address, ProviderInstitutionId);
+        var stampBefore = (await StoredAsync(user.Id)).ConcurrencyStamp;
+        _loginRace.Armed = true;
+
+        var result = await Handler.LinkAndSignInAsync(Verified(address, "idp-subject-1"), Password, null, null);
+
+        _loginRace.Fired.Should().BeTrue("guard: the login's save met the key");
+        result.ErrorCode.Should().Be(ExternalLoginRefusal.AlreadyLinked);
+        result.ErrorMessage.Should().Be("This institutional sign-in is already linked to an account.");
+        _authentication.SignedInUserIds.Should().BeEmpty();
+        _audit.Actions.Should().NotContain("SsoAccountLinked");
+
+        // Nothing is left tracked for a later save in the request, an audit row's, to send again.
+        Db.ChangeTracker.Entries<IdentityUserLogin<string>>().Should().BeEmpty();
+        Db.ChangeTracker.Entries<WombatIdentityUser>().Should().OnlyContain(entry => entry.State == EntityState.Unchanged);
+        await Db.SaveChangesAsync();
+        (await Db.UserLogins.AsNoTracking().CountAsync(login => login.UserId == user.Id)).Should().Be(0);
+        Db.ChangeTracker.Clear();
+        (await StoredAsync(user.Id)).ConcurrencyStamp.Should().Be(stampBefore);
     }
 
     [Fact]
@@ -632,6 +665,31 @@ public sealed class SsoLinkAndSignInTests : IDisposable
         stored.SecurityStamp.Should().Be(user.SecurityStamp);
         stored.FirstName.Should().Be("Thandi", "the name still syncs; only the email waits on verification");
         _audit.Actions.Should().NotContain("SsoEmailChanged");
+    }
+
+    /// <summary>
+    /// The T286 review: another account takes the address after the handler's look-up and before the sync's save, and the
+    /// unique index refuses it. The user store throws; until the review that answered 500. It is refused as the look-up
+    /// refuses it, the account put back, and the sign-in goes ahead.
+    /// </summary>
+    [Fact]
+    public async Task AnAddressTakenBetweenTheLookUpAndTheSave_IsRefusedAsHeldByAnother_AndTheSignInGoesAhead()
+    {
+        var naidoo = await LinkedUserAsync("naidoo@kgk.test", ProviderInstitutionId, "idp-subject-1");
+        _loginRace.ArmedForEmailChange = true;
+
+        var result = await Handler.HandleCallbackAsync(
+            External("n.naidoo@kgk.test", "idp-subject-1", name: "Thandi Naidoo", emailVerified: "true"), null, null);
+
+        _loginRace.Fired.Should().BeTrue("guard: the email's save met the index");
+        result.Succeeded.Should().BeTrue(result.ErrorMessage);
+        _authentication.SignedInUserIds.Should().Equal(naidoo.Id);
+        var stored = await StoredAsync(naidoo.Id);
+        stored.Email.Should().Be("naidoo@kgk.test");
+        stored.NormalizedEmail.Should().Be("NAIDOO@KGK.TEST");
+        stored.SecurityStamp.Should().Be(naidoo.SecurityStamp);
+        _audit.Entries.Should().ContainSingle(entry => entry.Action == "SsoEmailSyncRefused")
+            .Which.ErrorMessage.Should().Be(ExternalLoginHandler.EmailHeldByAnotherAccountReason);
     }
 
     [Fact]
@@ -1032,6 +1090,44 @@ public sealed class SsoLinkAndSignInTests : IDisposable
     {
         public Task<IdentityResult> ValidateAsync(UserManager<WombatIdentityUser> manager, WombatIdentityUser user)
             => Task.FromResult(IdentityResult.Failed(error));
+    }
+
+    /// <summary>
+    /// Once armed, refuses the first save that adds an external login as PostgreSQL refuses a broken key: a
+    /// <see cref="DbUpdateException" /> carrying the server's unique violation (T286).
+    /// </summary>
+    private sealed class LoginKeyRace : Microsoft.EntityFrameworkCore.Diagnostics.SaveChangesInterceptor
+    {
+        public bool Armed { get; set; }
+
+        /// <summary>Once armed, refuses the first save that changes an account's email (the T286 review).</summary>
+        public bool ArmedForEmailChange { get; set; }
+
+        public bool Fired { get; private set; }
+
+        public override ValueTask<Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int>> SavingChangesAsync(
+            Microsoft.EntityFrameworkCore.Diagnostics.DbContextEventData eventData,
+            Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int> result,
+            CancellationToken cancellationToken = default)
+        {
+            var tracker = eventData.Context!.ChangeTracker;
+            if ((Armed && tracker.Entries<IdentityUserLogin<string>>().Any(entry => entry.State == EntityState.Added))
+                || (ArmedForEmailChange && tracker.Entries<WombatIdentityUser>().Any(entry =>
+                    entry.State == EntityState.Modified && entry.Property(user => user.NormalizedEmail).IsModified)))
+            {
+                ArmedForEmailChange = false;
+                Armed = false;
+                Fired = true;
+                throw new DbUpdateException("duplicate key value violates unique constraint \"PK_AspNetUserLogins\"", new UniqueViolation());
+            }
+
+            return ValueTask.FromResult(result);
+        }
+
+        private sealed class UniqueViolation : System.Data.Common.DbException
+        {
+            public override string SqlState => "23505";
+        }
     }
 
     private sealed class RecordingAuditWriter

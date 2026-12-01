@@ -138,7 +138,7 @@ public sealed class ErrorPageFlowTests : IClassFixture<ErrorPageFlowTests.Host>
         page.QuerySelector("a[data-enhance-nav=false]")!.GetAttribute("href").Should().Be("/activities/mine");
 
         response.Headers.TryGetValues("Set-Cookie", out var cookies);
-        (cookies ?? []).Should().NotContain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal),
+        (cookies ?? []).Should().NotContain(cookie => cookie.StartsWith("__Host-Identity.Application=;", StringComparison.Ordinal),
             "a check that could not be made signs nobody out: the cookie is good again once the database is back");
 
         var reference = page.QuerySelector(".reference-block dd code")!.TextContent;
@@ -401,7 +401,7 @@ public sealed class ErrorPageFlowTests : IClassFixture<ErrorPageFlowTests.Host>
         /// <summary>A browser of its own on <paramref name="app" />, one of this host's variants.</summary>
         public HttpClient NewBrowser(WebApplicationFactory<WombatWeb::Program> app, string address)
         {
-            var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+            var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
             client.DefaultRequestHeaders.Add("X-Forwarded-For", address);
             return client;
         }

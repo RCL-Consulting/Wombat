@@ -83,12 +83,17 @@ public sealed class ActivityReferenceDataServiceTests
         options.Select(o => o.Value).Should().BeEquivalentTo(["1", "2"]);
     }
 
+    /// <summary>
+    /// T291 item 6 (the builder preview's EPA picker). An InstitutionalAdmin is offered the EPAs their catalogue pages read
+    /// (<see cref="EpaReadScope" />, T392): the national EPAs of the disciplines the institution has actively adopted, and
+    /// its own; never another institution's own EPA, nor a discipline it has not adopted. Until T291 this test pinned the
+    /// whole national catalogue ("adoption-based narrowing arrives in phase 4"), and the preview listed the Demo
+    /// institution's own EPA-001 to KGK's administrator, which the real form never offers.
+    /// </summary>
     [Fact]
-    public async Task GetEpaOptions_InstitutionalAdmin_SeesWholeNationalCatalogue()
+    public async Task GetEpaOptions_InstitutionalAdmin_IsOfferedTheAdoptedDisciplinesAndItsOwn_NeverAnotherInstitutionsOwn()
     {
         await using var db = CreateDb();
-        // EPAs are a national (College-owned) catalogue now (T091), so an InstitutionalAdmin building a
-        // form sees every EPA regardless of College. (Adoption-based narrowing arrives in phase 4.)
         db.Set<Speciality>().Add(new Speciality { Id = 1, CollegeId = 1, Name = "Paeds" });
         db.Set<Speciality>().Add(new Speciality { Id = 2, CollegeId = 1, Name = "Surgery" });
         db.Set<Speciality>().Add(new Speciality { Id = 3, CollegeId = 2, Name = "Other college" });
@@ -96,17 +101,74 @@ public sealed class ActivityReferenceDataServiceTests
         db.Set<SubSpeciality>().Add(new SubSpeciality { Id = 11, SpecialityId = 2, Name = "Gen Surg" });
         db.Set<SubSpeciality>().Add(new SubSpeciality { Id = 12, SpecialityId = 3, Name = "Other sub" });
         db.Epas.Add(new Epa { Id = 1, SubSpecialityId = 10, Code = "P-1", Title = "Paeds EPA", IsActive = true });
-        db.Epas.Add(new Epa { Id = 2, SubSpecialityId = 11, Code = "S-1", Title = "Surg EPA", IsActive = true });
+        db.Epas.Add(new Epa { Id = 2, SubSpecialityId = 11, Code = "S-1", Title = "Surg EPA, not adopted", IsActive = true });
         db.Epas.Add(new Epa { Id = 3, SubSpecialityId = 12, Code = "O-1", Title = "Other-college EPA", IsActive = true });
+        db.Epas.Add(new Epa { Id = 4, SubSpecialityId = 10, Code = "KGK-001", Title = "Institution 1's own", IsActive = true, OwningInstitutionId = 1 });
+        db.Epas.Add(new Epa { Id = 5, SubSpecialityId = 10, Code = "EPA-001", Title = "Institution 2's own", IsActive = true, OwningInstitutionId = 2 });
+        db.Set<InstitutionCurriculumAdoption>().AddRange(
+            new InstitutionCurriculumAdoption { Id = 1, InstitutionId = 1, CurriculumId = 100, SubSpecialityId = 10, IsActive = true },
+            new InstitutionCurriculumAdoption { Id = 2, InstitutionId = 1, CurriculumId = 101, SubSpecialityId = 11, IsActive = false },
+            new InstitutionCurriculumAdoption { Id = 3, InstitutionId = 2, CurriculumId = 100, SubSpecialityId = 10, IsActive = true },
+            new InstitutionCurriculumAdoption { Id = 4, InstitutionId = 2, CurriculumId = 102, SubSpecialityId = 12, IsActive = true });
         await db.SaveChangesAsync();
 
         var service = new ActivityReferenceDataService(db);
-        // InstitutionalAdmin with no speciality/sub-speciality claims.
-        var instAdmin = Principal(institutionId: 1, roles: [WombatRoles.InstitutionalAdmin]);
 
-        var options = await service.GetEpaOptionsAsync(instAdmin);
+        var institutionOne = await service.GetEpaOptionsAsync(Principal(institutionId: 1, roles: [WombatRoles.InstitutionalAdmin]));
+        var institutionTwo = await service.GetEpaOptionsAsync(Principal(institutionId: 2, roles: [WombatRoles.InstitutionalAdmin]));
 
-        options.Select(o => o.Value).Should().BeEquivalentTo(["1", "2", "3"]);
+        institutionOne.Select(o => o.Value).Should().BeEquivalentTo(["1", "4"],
+            "the adopted Paeds discipline's national EPA and its own; not Surgery (adoption inactive), not the other College, " +
+            "not institution 2's own");
+        institutionTwo.Select(o => o.Value).Should().BeEquivalentTo(["1", "3", "5"]);
+    }
+
+    /// <summary>
+    /// T291 item 6: the sub-speciality claims arm (an assessor's form, on a field credit does not read) offers national EPAs
+    /// and the caller's own institution's, never another institution's own EPA in the same discipline.
+    /// </summary>
+    [Fact]
+    public async Task GetEpaOptions_BySubSpecialityClaims_LeavesOutAnotherInstitutionsOwnEpa()
+    {
+        await using var db = CreateDb();
+        db.Epas.Add(new Epa { Id = 1, SubSpecialityId = 1, Code = "PAED-001", Title = "National", IsActive = true });
+        db.Epas.Add(new Epa { Id = 2, SubSpecialityId = 1, Code = "KGK-001", Title = "Own", IsActive = true, OwningInstitutionId = 1 });
+        db.Epas.Add(new Epa { Id = 3, SubSpecialityId = 1, Code = "DEMO-001", Title = "Another's own", IsActive = true, OwningInstitutionId = 2 });
+        await db.SaveChangesAsync();
+
+        var service = new ActivityReferenceDataService(db);
+
+        var options = await service.GetEpaOptionsAsync(Principal(institutionId: 1, subSpecialityIds: [1], roles: [WombatRoles.Assessor]));
+
+        options.Select(o => o.Value).Should().BeEquivalentTo(["1", "2"]);
+    }
+
+    /// <summary>
+    /// T291 item 6: a CollegeAdmin, whom the builder admits since T300, is offered the College's national EPAs; until T291
+    /// the claims arm offered a CollegeAdmin with no sub-speciality claim nothing at all.
+    /// </summary>
+    [Fact]
+    public async Task GetEpaOptions_CollegeAdmin_IsOfferedTheCollegesNationalEpas()
+    {
+        await using var db = CreateDb();
+        db.Set<Speciality>().Add(new Speciality { Id = 1, CollegeId = 1, Name = "Paeds" });
+        db.Set<Speciality>().Add(new Speciality { Id = 3, CollegeId = 2, Name = "Other college" });
+        db.Set<SubSpeciality>().Add(new SubSpeciality { Id = 10, SpecialityId = 1, Name = "Gen Paeds" });
+        db.Set<SubSpeciality>().Add(new SubSpeciality { Id = 12, SpecialityId = 3, Name = "Other sub" });
+        db.Epas.Add(new Epa { Id = 1, SubSpecialityId = 10, Code = "P-1", Title = "National", IsActive = true });
+        db.Epas.Add(new Epa { Id = 2, SubSpecialityId = 10, Code = "KGK-001", Title = "An institution's own", IsActive = true, OwningInstitutionId = 1 });
+        db.Epas.Add(new Epa { Id = 3, SubSpecialityId = 12, Code = "O-1", Title = "Other College", IsActive = true });
+        await db.SaveChangesAsync();
+
+        var collegeAdmin = new ClaimsPrincipal(new ClaimsIdentity(
+        [
+            new Claim(ClaimTypes.Role, WombatRoles.CollegeAdmin),
+            new Claim(WombatClaimTypes.CollegeId, "1")
+        ], "test"));
+
+        var options = await new ActivityReferenceDataService(db).GetEpaOptionsAsync(collegeAdmin);
+
+        options.Select(o => o.Value).Should().BeEquivalentTo(["1"]);
     }
 
     [Fact]

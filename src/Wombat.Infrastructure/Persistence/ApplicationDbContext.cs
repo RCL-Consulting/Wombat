@@ -21,6 +21,9 @@ namespace Wombat.Infrastructure.Persistence;
 
 public class ApplicationDbContext : IdentityDbContext<WombatIdentityUser>, IApplicationDbContext
 {
+    /// <summary>The unique index on an account's normalised email (T286): Identity's index name, made unique.</summary>
+    public const string UniqueEmailIndex = "EmailIndex";
+
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
     {
@@ -140,6 +143,15 @@ public class ApplicationDbContext : IdentityDbContext<WombatIdentityUser>, IAppl
             entity.Property(user => user.FirstName).HasMaxLength(100);
             entity.Property(user => user.LastName).HasMaxLength(100);
             entity.Property(user => user.ActingRole).HasMaxLength(64);
+
+            // One account per address, held by the database and not only by the handlers' checks (T286). Identity's own
+            // index on the normalised email is not unique; this replaces it under the same name. Partial, because
+            // erasure nulls the address (ErasureExecutor); PostgreSQL would let nulls through a plain unique index too,
+            // and the filter says so. Not Identity's RequireUniqueEmail: its validator refuses erasure's null update.
+            entity.HasIndex(user => user.NormalizedEmail)
+                .HasDatabaseName(UniqueEmailIndex)
+                .IsUnique()
+                .HasFilter("\"NormalizedEmail\" IS NOT NULL");
 
             entity.HasMany(user => user.SpecialityScopes)
                 .WithOne(scope => scope.User)

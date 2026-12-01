@@ -51,7 +51,9 @@ public sealed class ActivityReferenceDataService : IActivityReferenceDataService
     /// </summary>
     /// <remarks>
     /// <para>
-    /// The default is the claims filter: sub-speciality/speciality scope, Administrator sees everything.
+    /// The default is the claims filter: the EPAs the caller's catalogue pages read (<c>EpaReadScope</c>: a CollegeAdmin the
+    /// College's, an InstitutionalAdmin the adopted disciplines' and its own, T291), and the sub-speciality/speciality
+    /// scope's national EPAs and own institution's; Administrator sees everything.
     /// It answers "which EPAs is this person allowed to look at" and is what the activity-type builder's
     /// live preview needs, because no subject exists there.
     /// </para>
@@ -100,8 +102,18 @@ public sealed class ActivityReferenceDataService : IActivityReferenceDataService
         }
         else if (!principal.IsAdministrator())
         {
+            // The EPAs the caller's catalogue pages read (EpaReadScope, T392): a CollegeAdmin the College's national
+            // EPAs; an InstitutionalAdmin the national EPAs of the disciplines the institution has actively adopted, and
+            // its own. That is the builder preview's caller, and the rule its own pages read EPAs by. Until T291 an
+            // InstitutionalAdmin was offered every sub-speciality in the country here ("adoption-based narrowing arrives
+            // in phase 4"), with no owner filter, so the preview listed another institution's own EPA (the Demo EPA-001)
+            // that the real form never offers.
+            var readable = await EpaReadScope.ForAsync(_dbContext, principal, cancellationToken);
+            var readableIds = await readable.Apply(_dbContext.Set<Epa>()).Select(epa => epa.Id).ToListAsync(cancellationToken);
+
             // EPAs hang off sub-specialities. Scope to the caller's sub-speciality claims, plus any
-            // sub-specialities under their speciality claims (covers speciality-scoped callers).
+            // sub-specialities under their speciality claims (covers speciality-scoped callers). National EPAs and the
+            // caller's own institution's only: another institution's own EPA credits nobody here (CreditTargetResolver).
             var subSpecialityIds = principal.GetSubSpecialityIds().ToHashSet();
             var specialityIds = principal.GetSpecialityIds();
             if (specialityIds.Count > 0)
@@ -117,28 +129,16 @@ public sealed class ActivityReferenceDataService : IActivityReferenceDataService
                 }
             }
 
-            // An InstitutionalAdmin isn't scoped to a speciality/sub-speciality but should see every
-            // EPA in their institution (e.g. when designing a form in the builder).
-            if (principal.IsInstitutionalAdmin())
-            {
-                // EPAs/sub-specialities are national now (T091); an InstitutionalAdmin building a form sees
-                // the whole national catalogue. Adoption-based narrowing arrives in phase 4.
-                var allSubs = await _dbContext.Set<SubSpeciality>()
-                    .AsNoTracking()
-                    .Select(sub => sub.Id)
-                    .ToListAsync(cancellationToken);
-                foreach (var id in allSubs)
-                {
-                    subSpecialityIds.Add(id);
-                }
-            }
-
-            if (subSpecialityIds.Count == 0)
+            if (subSpecialityIds.Count == 0 && readableIds.Count == 0)
             {
                 return await WithStoredValueAsync([], scope?.CurrentValue, cancellationToken);
             }
 
-            query = query.Where(epa => subSpecialityIds.Contains(epa.SubSpecialityId));
+            var ownInstitutionId = principal.GetInstitutionId();
+            query = query.Where(epa =>
+                readableIds.Contains(epa.Id) ||
+                (subSpecialityIds.Contains(epa.SubSpecialityId) &&
+                    (epa.OwningInstitutionId == null || epa.OwningInstitutionId == ownInstitutionId)));
         }
 
         var options = await query

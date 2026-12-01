@@ -55,8 +55,8 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
 
         remove.StatusCode.Should().Be(HttpStatusCode.Redirect);
         Answer(remove).Should().Be("/account/profile | sign-in-removed kgk");
-        SetCookies(remove).Should().Contain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application=", StringComparison.Ordinal)
-                && !cookie.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal),
+        SetCookies(remove).Should().Contain(cookie => cookie.StartsWith("__Host-Identity.Application=", StringComparison.Ordinal)
+                && !cookie.StartsWith("__Host-Identity.Application=;", StringComparison.Ordinal),
             "the removal changed the stamp, so the cookie is issued again in the same request");
         (await LoginsAsync(account.Id)).Should().BeEmpty();
 
@@ -118,7 +118,7 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
             cookie: $"{ActingRoleSwitchResults.CookieName}=a-word-not-yet-shown");
 
         Answer(fifth).Should().Be("/account/login | LockedSignedOut", "E2, as change password");
-        SetCookies(fifth).Should().Contain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal),
+        SetCookies(fifth).Should().Contain(cookie => cookie.StartsWith("__Host-Identity.Application=;", StringComparison.Ordinal),
             "the session is signed out");
         SetCookies(fifth).Should().Contain(cookie => cookie.StartsWith(ActingRoleSwitchResults.CookieName + "=;", StringComparison.Ordinal),
             "the acting role's word goes with the sign-out");
@@ -163,7 +163,7 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
         using var remove = await PostAsync(browser, page, "kgk", MsfRespondPageFlowTests.WebHost.SignInPassword);
 
         Answer(remove).Should().Be("/account/profile | RemoveAccountLocked kgk 15min");
-        SetCookies(remove).Should().NotContain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application", StringComparison.Ordinal),
+        SetCookies(remove).Should().NotContain(cookie => cookie.StartsWith("__Host-Identity.Application", StringComparison.Ordinal),
             "the session is neither signed out nor issued a cookie");
         (await LoginsAsync(account.Id)).Should().Equal("kgk");
         (await AccountAsync(account.Id)).SecurityStamp.Should().Be(stampBefore, "no session of the account was ended");
@@ -343,7 +343,7 @@ public sealed class RemoveSignInFlowTests : IClassFixture<MsfRespondPageFlowTest
         using var remove = await PostAsync(browser, page, "kgk", MsfRespondPageFlowTests.WebHost.SignInPassword);
 
         Answer(remove).Should().Be("/account/login?returnUrl=%2Faccount%2Fprofile | SessionEnded");
-        SetCookies(remove).Should().Contain(cookie => cookie.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal));
+        SetCookies(remove).Should().Contain(cookie => cookie.StartsWith("__Host-Identity.Application=;", StringComparison.Ordinal));
         (await LoginsAsync(account.Id)).Should().Equal("kgk");
     }
 

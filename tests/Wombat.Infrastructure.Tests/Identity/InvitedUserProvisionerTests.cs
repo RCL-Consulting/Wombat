@@ -181,6 +181,27 @@ public sealed class InvitedUserProvisionerTests : IDisposable
     }
 
     /// <summary>
+    /// T286: a role Identity refuses after the account is created is the account's refusal, with Identity's codes, never a
+    /// bare exception carrying its descriptions. The accept runs the provisioner in one transaction
+    /// (<c>InOneTransactionAsync</c>), so the refusal takes the account back with it; the in-memory store has none.
+    /// </summary>
+    [Fact]
+    public async Task ARoleIdentityRefuses_IsRefusedAsAccountNotCreated_WithItsCodes()
+    {
+        var roles = _scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        (await roles.CreateAsync(new IdentityRole(WombatRoles.Coordinator))).Succeeded.Should().BeTrue();
+        Users.UserValidators.Add(new RefusesWritesToAStoredAccount());
+
+        var act = () => ProvisionAsync("invitee@kgk.test", "Registered-Pa55word!");
+
+        var refusal = (await act.Should().ThrowAsync<InvitationRefusedException>()).Which;
+        refusal.Reason.Should().Be(InvitationRefusal.AccountNotCreated);
+        refusal.ErrorCodes.Should().Equal(nameof(IdentityErrorDescriber.DuplicateEmail));
+        refusal.Message.Should().Be("Identity refused the new account's role (DuplicateEmail).")
+            .And.NotContain("invitee@kgk.test");
+    }
+
+    /// <summary>
     /// The accounts stored once the context is saved, as the audit row a refused command writes saves it (the audit trap),
     /// then read back with nothing tracked.
     /// </summary>
@@ -206,6 +227,15 @@ public sealed class InvitedUserProvisionerTests : IDisposable
                                && string.Equals(user.UserName, address, StringComparison.OrdinalIgnoreCase)
                 ? IdentityResult.Failed(new IdentityErrorDescriber().DuplicateUserName(address))
                 : IdentityResult.Success);
+    }
+
+    /// <summary>Lets the create through, and refuses every write to an account already stored, as Identity's own might.</summary>
+    private sealed class RefusesWritesToAStoredAccount : IUserValidator<WombatIdentityUser>
+    {
+        public async Task<IdentityResult> ValidateAsync(UserManager<WombatIdentityUser> manager, WombatIdentityUser user)
+            => user.Id is { } id && await manager.Users.AnyAsync(stored => stored.Id == id)
+                ? IdentityResult.Failed(new IdentityErrorDescriber().DuplicateEmail(user.Email!))
+                : IdentityResult.Success;
     }
 
     private async Task CreateAsync(string email, string userName)

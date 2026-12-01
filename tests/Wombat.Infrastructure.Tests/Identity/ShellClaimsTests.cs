@@ -40,6 +40,25 @@ public sealed class ShellClaimsTests : IDisposable
 
     private UserManager<WombatIdentityUser> Users => _scope.ServiceProvider.GetRequiredService<UserManager<WombatIdentityUser>>();
 
+    /// <summary>
+    /// T115: every role check is <c>ClaimsPrincipal.IsInRole</c>, which reads the identity's own role claim type. The sign-in
+    /// cookie's identity names <see cref="ClaimTypes.Role" />, the type Identity issues its roles as, so roles match.
+    /// </summary>
+    [Fact]
+    public async Task TheSignInIdentity_CarriesItsRolesAsTheRoleClaimTypeItNames()
+    {
+        var roles = _scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        (await roles.CreateAsync(new IdentityRole("Assessor"))).Succeeded.Should().BeTrue();
+        var user = await CreateUserAsync("t.zulu@kgk.test", "Thandi", "Zulu");
+        (await Users.AddToRoleAsync(user, "Assessor")).Succeeded.Should().BeTrue();
+
+        var principal = await SignInPrincipalAsync(user);
+
+        principal.Identities.Should().ContainSingle().Which.RoleClaimType.Should().Be(ClaimTypes.Role);
+        principal.FindAll(ClaimTypes.Role).Select(claim => claim.Value).Should().Equal("Assessor");
+        principal.IsInRole("Assessor").Should().BeTrue();
+    }
+
     [Fact]
     public async Task TheDisplayName_IsFirstNameAndLastName()
     {
@@ -69,6 +88,9 @@ public sealed class ShellClaimsTests : IDisposable
 
         principal.FindAll(WombatClaims.DisplayName).Select(claim => claim.Value).Should().Equal("admin@wombat.test");
         principal.GetDisplayName().Should().Be("admin@wombat.test");
+
+        // The shell names the person to themselves by it; an audit row, read by others, never does (T286 review).
+        Wombat.Application.Audit.AuditActor.DisplayOf(principal).Should().Be(Wombat.Application.Audit.AuditActor.NoName);
     }
 
     // A principal from before the claim existed (a cookie issued before this change) is still named: by its sign-in name.

@@ -977,11 +977,15 @@ Expect: The page, "Change password" with "Choose a new password for signing in t
   Each refusal reloads the bare `/account/change-password`, and (d) lands on the bare `/account/profile`: the codes
   travel in a one-time cookie (T341), so a typed `?error=PasswordMismatch` shows the plain form, and a reload after a
   result shows the plain page.
+  Each try writes an Authentication audit row (T286), named "Fatima Khumalo", never by her address, and stamped with
+  KGK: (a), (b) and (c) each a failed `ChangePasswordFailed`, whose error names the refusal's codes (`PasswordMismatch`;
+  `ConfirmationMismatch`; `PasswordTooShort, PasswordRequiresNonAlphanumeric, PasswordRequiresDigit,
+  PasswordRequiresUpper`) and never a password; (d) a successful `ChangePassword`.
 Note: Before this step, sign Dr Khumalo in on a second browser and leave it on her Activity inbox. Five wrong current
   passwords in a row would lock the account for 15 minutes and sign her out: the sign-in page would say "Your current
   password was entered incorrectly too many times, so your account is locked for 15 minutes and you have been signed
   out. Wait 15 minutes, then sign in again." (states.md, Account and sign-in). The Actual below is the T403 replay's,
-  before T341; the next replay records its own.
+  before T341; the next replay records its own. The Actual below predates T286; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): A second browser was first signed in as Khumalo on her Activity
   inbox. Change password from My account (tab "Change password · Wombat", trail Home › My account › Change password):
   "Choose a new password for signing in to Wombat.", the six rules under New password before anything is typed, and

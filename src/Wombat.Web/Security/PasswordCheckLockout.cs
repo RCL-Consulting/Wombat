@@ -87,7 +87,7 @@ internal static class PasswordCheckLockout
                 action: action,
                 success: false,
                 actorUserId: user.Id,
-                actorDisplay: $"{user.FirstName} {user.LastName}".Trim(),
+                actorDisplay: AuditActor.NameOf(user.FirstName, user.LastName),
                 actorIpAddress: AuditAddress(httpContext.Connection.RemoteIpAddress),
                 actorUserAgent: httpContext.Request.Headers.UserAgent.ToString() is { Length: > 0 } agent ? agent : null,
                 institutionId: user.InstitutionId,

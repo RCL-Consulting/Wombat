@@ -5,6 +5,7 @@ using Wombat.Application.Common;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.Users;
+using Wombat.Domain.Identity;
 using Wombat.Domain.Invitations;
 
 namespace Wombat.Application.Features.Invitations;
@@ -40,10 +41,11 @@ public sealed class RevokeInvitationCommandHandler : IRequestHandler<RevokeInvit
                 InvitationIssueRefusal.CannotRevoke, InvitationIssueField.None, "The invitation was not found.");
         }
 
-        // CollegeAdmin invitations are college-scoped (Administrator-only); every other invitation
-        // is institution-scoped. (T093)
-        var canAccess = invitation is not null && (invitation.CollegeId.HasValue
-            ? request.Principal.CanAccessCollege(invitation.CollegeId.Value)
+        // A CollegeAdmin invitation is the Administrator's alone (T093), as the issue and the resend judge it (T283):
+        // CanAccessCollege would also admit that College's own CollegeAdmin, which the page never offers but the command
+        // accepted until T286. Every other invitation is institution-scoped.
+        var canAccess = invitation is not null && (invitation.CollegeId.HasValue || invitation.TargetRole == WombatRoles.CollegeAdmin
+            ? request.Principal.IsAdministrator()
             : invitation.InstitutionId.HasValue && request.Principal.CanAccessInstitution(invitation.InstitutionId.Value));
 
         if (invitation is null || !canAccess)

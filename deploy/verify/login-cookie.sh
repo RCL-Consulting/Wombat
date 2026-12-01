@@ -5,6 +5,8 @@
 # Verifies that the Identity.Application cookie is issued WITH the Secure flag when
 # the app sits behind Caddy. That depends on forwarded-headers handling: get it
 # wrong and the cookie goes out non-Secure over what the app thinks is plain HTTP.
+# Since T287 the cookie is __Host-Identity.Application and issued Secure always, whatever the app thinks of the
+# scheme, so a Secure flag here no longer proves the forwarded headers; it still proves the sign-in and the cookie.
 # Credentials are read from /opt/wombat/config/wombat.env at runtime.
 #
 # Run on the server, as root. Optional first argument overrides the base URL:

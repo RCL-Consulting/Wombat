@@ -36,10 +36,10 @@ namespace Wombat.Integration.Tests.Hosting;
 public sealed class ActingRoleFlowTests : IClassFixture<MsfRespondPageFlowTests.WebHost>
 {
     private const string Password = MsfRespondPageFlowTests.WebHost.SignInPassword;
-    private const string SignInCookie = ".AspNetCore.Identity.Application";
+    private const string SignInCookie = "__Host-Identity.Application";
     private const string OldCookie = "wombat_preferred_dashboard_role";
 
-    private static readonly Uri Origin = new("http://localhost");
+    private static readonly Uri Origin = new("https://localhost");
 
     private static int _nextSubnet;
 

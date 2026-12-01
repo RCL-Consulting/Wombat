@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Wombat.Application.Audit;
 using Wombat.Application.Common.Extensions;
+using Wombat.Application.Common.Security;
 
 namespace Wombat.Infrastructure.Audit;
 
@@ -25,8 +26,13 @@ public sealed class HttpAuditContextProvider : IAuditContextProvider
     public string? UserId =>
         _declaredActor?.UserId ?? _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+    /// <summary>
+    /// The person's name as sign-in issued it (<see cref="WombatClaimTypes.DisplayName" />), the name every sign-in row
+    /// carries, never <see cref="ClaimTypes.Name" />, which is the account's address (T286). Until T286 a command's row
+    /// named its actor by the address while their Login row named them, so one person read as two in the audit list.
+    /// </summary>
     public string? UserDisplay =>
-        _declaredActor?.Display ?? _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.Name);
+        _declaredActor?.Display ?? AuditActor.DisplayOf(_httpContextAccessor.HttpContext?.User);
 
     public string? IpAddress =>
         TruncateIp(_httpContextAccessor.HttpContext?.Connection.RemoteIpAddress);

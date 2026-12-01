@@ -134,6 +134,45 @@ public sealed class EmailWorkerOutcomeTests
         logger.Errors.Should().NotContain(line => line.Contains("nurse-"), "the log names a mail by its reference, never its address");
     }
 
+    /// <summary>
+    /// T286: a logger that throws, on every line, stops neither the retries nor the next mail. Until T286 a line written
+    /// after a failed attempt, or from the catch of a recording that failed, threw out of the worker and ended it.
+    /// </summary>
+    [Fact]
+    public async Task ALoggerThatThrows_StopsNeitherTheRetriesNorTheNextMail()
+    {
+        var smtp = new ScriptedSmtp(failures: 1);
+        var services = new ServiceCollection();
+        services.AddSingleton<ISmtpSender>(smtp);
+        var database = new Mock<IApplicationDbContext>();
+        database.Setup(db => db.Set<EmailOutcome>()).Throws(new InvalidOperationException("The database did not answer."));
+        services.AddSingleton(database.Object);
+        services.AddScoped<EmailOutcomeRecorder>();
+        var provider = services.BuildServiceProvider();
+        var queue = new EmailQueue();
+        var worker = new EmailWorker(queue, provider.GetRequiredService<IServiceScopeFactory>(), new ThrowingLogger(),
+            _ => TimeSpan.Zero, new FixedClock(Now));
+
+        await queue.Writer.WriteAsync(new QueuedEmail(Mail("nurse-1@example.test")));
+        await queue.Writer.WriteAsync(new QueuedEmail(Mail("nurse-2@example.test")));
+        queue.Writer.Complete();
+        await worker.ExecutePublicAsync(FiveSeconds());
+
+        smtp.Sent.Should().Equal("nurse-1@example.test", "nurse-2@example.test");
+        smtp.Attempts.Should().Be(3, "the first mail's failed attempt was retried, and the second sent");
+    }
+
+    private sealed class ThrowingLogger : ILogger<EmailWorker>
+    {
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter)
+            => throw new InvalidOperationException("The log sink has failed.");
+    }
+
     /// <summary>A host with no recorder registered (no mail server) records nothing, and says nothing of it.</summary>
     [Fact]
     public async Task WithNoRecorderRegistered_NothingIsRecorded_AndNothingIsLogged()

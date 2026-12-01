@@ -138,7 +138,12 @@ public sealed class AuditOverlongActorPostgresTests : IAsyncLifetime
         var httpContext = new DefaultHttpContext
         {
             User = new ClaimsPrincipal(new ClaimsIdentity(
-                [new Claim(ClaimTypes.NameIdentifier, ActorId), new Claim(ClaimTypes.Name, LongDisplay)],
+                // The display name sign-in issues, which the row names its actor by since T286; never the address.
+                [
+                    new Claim(ClaimTypes.NameIdentifier, ActorId),
+                    new Claim(ClaimTypes.Name, "actor@example.test"),
+                    new Claim(Wombat.Application.Common.Security.WombatClaimTypes.DisplayName, LongDisplay)
+                ],
                 "IntegrationTest"))
         };
         httpContext.Request.Headers.UserAgent = LongUserAgent;

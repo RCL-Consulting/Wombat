@@ -50,7 +50,7 @@ public sealed partial class SessionRevalidationFlowTests : IClassFixture<MsfResp
     /// <summary>The page a tab was on when its circuit's sign-in ended: where signing in again comes back to.</summary>
     private const string TabPage = "/committee/reviews?panel=1";
 
-    private static readonly Uri Origin = new("http://localhost");
+    private static readonly Uri Origin = new("https://localhost");
 
     private static int _nextSubnet;
 

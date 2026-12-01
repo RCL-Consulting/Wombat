@@ -43,10 +43,43 @@ public sealed class ExternalSignInCookieTests
         options.Cookie.Domain.Should().BeNull("a __Host- cookie names no domain");
         options.Cookie.HttpOnly.Should().BeTrue();
 
-        // The application cookie is not this one, and keeps its own name and sliding eight hours.
+        // The application cookie is not this one, and keeps its own sliding eight hours. Since T287 it is a __Host- cookie
+        // too, under a name of its own.
         var application = provider.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
             .Get(IdentityConstants.ApplicationScheme);
-        application.Cookie.Name.Should().NotStartWith("__Host-");
+        application.Cookie.Name.Should().Be("__Host-Identity.Application").And.NotBe(options.Cookie.Name);
         application.SlidingExpiration.Should().BeTrue();
+        application.ExpireTimeSpan.Should().Be(TimeSpan.FromHours(8));
+    }
+
+    /// <summary>
+    /// T287: the sign-in cookie takes the <c>__Host-</c> prefix, as the external cookie did in T156, so another
+    /// <c>rcl.co.za</c> subdomain cannot plant a sign-in under its name. A browser takes such a cookie only Secure, for
+    /// <c>Path=/</c>, with no <c>Domain</c>. The antiforgery cookie's is the Web host's (<c>AppCookieHostingTests</c>).
+    /// </summary>
+    [Fact]
+    public void TheHostsSignInCookie_IsAHostOnlySecureCookie()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:DefaultConnection"] = "Host=localhost;Database=t287_never_opened"
+            })
+            .Build();
+
+        using var provider = new ServiceCollection()
+            .AddLogging()
+            .AddInfrastructure(configuration)
+            .BuildServiceProvider();
+
+        var options = provider.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
+            .Get(IdentityConstants.ApplicationScheme);
+
+        options.Cookie.Name.Should().Be(AppCookies.SignIn).And.StartWith("__Host-");
+        options.Cookie.SecurePolicy.Should().Be(CookieSecurePolicy.Always, "a __Host- cookie must be Secure, or a browser drops it");
+        options.Cookie.Path.Should().Be("/");
+        options.Cookie.Domain.Should().BeNull();
+        options.Cookie.HttpOnly.Should().BeTrue();
+        options.Cookie.SameSite.Should().Be(SameSiteMode.Lax);
     }
 }

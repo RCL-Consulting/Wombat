@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Persistence;
 using Wombat.Application.Features.Invitations;
 using Wombat.Domain.Identity;
 using Wombat.Infrastructure.Persistence;
@@ -79,7 +80,21 @@ public sealed class InvitedUserProvisioner : IInvitedUserProvisioner
         // its own, and a description can quote the address ("Username '...' is already taken."), which the audit row this
         // message becomes would keep. A refusal of the address itself, which the check above makes first unless another
         // registration took the address in between, is refused as that check refuses it (T285).
-        var createResult = await _userManager.CreateAsync(user, password);
+        IdentityResult createResult;
+        try
+        {
+            createResult = await _userManager.CreateAsync(user, password);
+        }
+        catch (DbUpdateException exception) when (PostgresErrors.IsUniqueViolation(exception))
+        {
+            // Another registration, or any other writer, took the address after both passed Identity's checks, and the
+            // unique index on the email or the user name refused this one: the user store throws rather than returning a
+            // result. Until the T286 review it answered 500. Refused as the check refuses it. The account is taken out of
+            // the context first, so nothing sends it again; the accept's transaction rolls back the rest.
+            _dbContext.Entry(user).State = EntityState.Detached;
+            throw new InvitationRefusedException(InvitationRefusal.AccountExists);
+        }
+
         if (!createResult.Succeeded)
         {
             var codes = createResult.Errors.Select(error => error.Code).ToList();
@@ -94,10 +109,17 @@ public sealed class InvitedUserProvisioner : IInvitedUserProvisioner
                 codes);
         }
 
+        // A refused role is the account's refusal too (T286): the page says the account was not created, and the accept's
+        // transaction (InOneTransactionAsync) takes back the account CreateAsync saved, so no account is left without a
+        // role while its invitation stays unused. Until T286 it was a bare exception carrying Identity's descriptions.
         var roleResult = await _userManager.AddToRoleAsync(user, assignedRole);
         if (!roleResult.Succeeded)
         {
-            throw new InvalidOperationException(string.Join("; ", roleResult.Errors.Select(error => error.Description)));
+            var codes = roleResult.Errors.Select(error => error.Code).ToList();
+            throw new InvitationRefusedException(
+                InvitationRefusal.AccountNotCreated,
+                $"Identity refused the new account's role ({string.Join(", ", codes)}).",
+                codes);
         }
 
         if (specialityId.HasValue)

@@ -76,8 +76,15 @@ public static class DependencyInjection
 
         services.ConfigureApplicationCookie(options =>
         {
+            // A __Host- cookie (T287), as the external cookie is (ExternalSignInCookie): taken by a browser only from this
+            // host, over a secure connection, for the whole site, with no Domain, so another rcl.co.za subdomain cannot
+            // plant a sign-in under its name. The prefix requires Secure, so it is issued Secure always; behind Caddy the
+            // request is HTTPS (forwarded headers), and a browser treats http://localhost as a secure origin.
+            options.Cookie.Name = AppCookies.SignIn;
+            options.Cookie.Path = "/";
+            options.Cookie.Domain = null;
             options.Cookie.HttpOnly = true;
-            options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             options.Cookie.SameSite = SameSiteMode.Lax;
             options.LoginPath = "/account/login";
             options.AccessDeniedPath = "/access-denied";

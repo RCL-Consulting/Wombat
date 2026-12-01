@@ -99,7 +99,9 @@ wombat.example.com {
 (`ASPNETCORE_URLS=http://127.0.0.1:5080`) and names the client in `X-Forwarded-For` and the scheme in
 `X-Forwarded-Proto`. The app believes them from `127.0.0.1` and `::1` alone (`KnownProxies`; an IPv4 address mapped into
 IPv6 counts as the IPv4 one). From any other peer they are ignored, so binding Kestrel beyond loopback, or putting another
-proxy in front of it, needs `KnownProxies` changed in `Program.cs` too, or every client is counted as the proxy.
+proxy in front of it, needs `KnownProxies` changed too, or every client is counted as the proxy. Both hosts run the one
+setup, `LoopbackForwardedHeaders` (Infrastructure/Http): the API host since T287, before which its MSF respondent limits
+counted Caddy as every respondent.
 
 **The sign-in throttle (T097, T149, T265; T156).** Ten failed password checks in five minutes from one client address,
 shared by the sign-in page, the link-your-account page and the change-password page. An IPv4 client is its whole address,
@@ -535,15 +537,23 @@ The double-underscore `__` with array index `0` maps to `Sso:Providers[0]:Client
   page reads it: until T156 each read past the halfway mark issued it again, so a sign-in could be kept alive past its
   revocation at the provider. Its name is `__Host-Identity.External`, always `Secure`, `Path=/`, no `Domain`, so another
   `rcl.co.za` subdomain cannot plant one. A browser treats `http://localhost` as a secure origin, so development over
-  plain HTTP keeps working (observed in Chrome). The application and antiforgery cookies keep their names.
-- **A wrong password, an unknown address and an institutional account read the same (T156).** All three get "Invalid
-  email or password." (with a pointer at the institution's button where the page offers one) and the same unstamped
-  `LoginFailed` row; no password is checked for the institutional account. A first sign-in whose new account Identity
-  refuses is told so in Wombat's words, never Identity's, which quote the address: a taken address as the in-use check
-  says, anything else as "could not create". **The lockout reply still differs:** Identity answers a locked account
-  before it checks a password, so an account an administrator has deactivated gets "Too many failed sign-in attempts…"
-  at the first try, and an active local account gets it after five wrong guesses, while an unknown or institutional
-  address never does. That is left as it was: whether a locked-out person is told so is its own decision.
+  plain HTTP keeps working (observed in Chrome). Since T287 the sign-in cookie is a `__Host-` cookie too
+  (`__Host-Identity.Application`, `AppCookies`), Secure always: deploying T287 signed every user out once, since the old
+  name is no longer read. The antiforgery cookie keeps its name: ASP.NET Core's antiforgery throws on a plain-HTTP request
+  when its cookie is Secure always, and development and the replays run over `http://localhost:5080` (`AppCookies`).
+- **A wrong password, an unknown address, an institutional account and a locked account read the same (T156; the
+  locked account since T339).** All four get the one refusal (with a pointer at the institution's button where the page
+  offers one), each after one password check's time (`SignInTiming`). The unknown address and the institutional account
+  write the same unstamped `LoginFailed` row; a lockout writes its own stamped `LoginLockedOut` row; no password is
+  checked for the institutional account. A first sign-in whose new account Identity refuses is told so in Wombat's
+  words, never Identity's, which quote the address: a taken address as the in-use check says, anything else as "could
+  not create". Since T286 Wombat's describer never quotes an address in any Identity error (`WombatIdentityErrorDescriber`).
+- **Roles are read through the identity's `RoleClaimType` (T115).** Every role check, and every `role:` rule in an
+  activity type's workflow, is `ClaimsPrincipal.IsInRole`, which matches the claim type the identity names as its role
+  claim type. The sign-in cookie's identity is built by `WombatUserClaimsPrincipalFactory`, whose role claim type is
+  `ClaimTypes.Role`, the type Identity issues roles as; an SSO sign-in goes through the same factory, and its roles come
+  from the group mappings, never from the provider's own `roles` claim. **If a provider's principal is ever used for an
+  authorization decision directly, its `RoleClaimType` must map to `ClaimTypes.Role`, or no role matches.**
 - **Only a verified email is matched to an account for linking (T155).** A link outlives a password change, so matching
   an unverified email would let anyone who can set their own address at the provider, and has learnt the account's
   password once, keep a way in. The callback offers no link for an unverified email (it is refused as above), and the

@@ -21,6 +21,7 @@ using Wombat.Application.Features.Invitations;
 using Wombat.Domain.Audit;
 using Wombat.Domain.Identity;
 using Wombat.Infrastructure;
+using Wombat.Infrastructure.Http;
 using Wombat.Infrastructure.Identity;
 using Wombat.Infrastructure.MultiSourceFeedback;
 using Wombat.Infrastructure.Persistence;
@@ -158,15 +159,8 @@ var app = builder.Build();
 // client could name the address the sign-in throttle counts, and the scheme the cookies are issued for. From any other
 // peer they are ignored, and the peer's own address and scheme stand. The middleware reads an IPv4 address mapped into
 // IPv6 as the IPv4 one, so a dual-stack socket's ::ffff:127.0.0.1 is loopback too.
-var forwardedHeadersOptions = new ForwardedHeadersOptions
-{
-    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
-};
-forwardedHeadersOptions.KnownIPNetworks.Clear();
-forwardedHeadersOptions.KnownProxies.Clear();
-forwardedHeadersOptions.KnownProxies.Add(System.Net.IPAddress.Loopback);
-forwardedHeadersOptions.KnownProxies.Add(System.Net.IPAddress.IPv6Loopback);
-app.UseForwardedHeaders(forwardedHeadersOptions);
+// The API host runs the same setup (LoopbackForwardedHeaders, T287).
+app.UseLoopbackForwardedHeaders();
 
 // A browser's failed page load is rerun as /Error, the app's own page, still answered 500, with the reference the log
 // holds; every other failed request keeps its bare 500 (T321; ErrorPages). Outside Development, whose developer exception
@@ -278,7 +272,7 @@ app.MapPost("/account/login/submit", async (
         attempt.Release();
 
         var user = loginUser;
-        var display = $"{user.FirstName} {user.LastName}".Trim();
+        var display = AuditActor.NameOf(user.FirstName, user.LastName);
 
         // Stamped so an InstitutionalAdmin keeps sight of their own users' sign-ins. T101 removed
         // the "null institution means everyone may read it" catch-all from the audit queries, so an
@@ -325,7 +319,7 @@ app.MapPost("/account/login/submit", async (
             action: "LoginLockedOut",
             success: false,
             actorUserId: loginUser.Id,
-            actorDisplay: $"{loginUser.FirstName} {loginUser.LastName}".Trim(),
+            actorDisplay: AuditActor.NameOf(loginUser.FirstName, loginUser.LastName),
             actorIpAddress: ip,
             actorUserAgent: ua,
             institutionId: loginUser.InstitutionId,
@@ -636,16 +630,28 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
     HttpContext httpContext,
     [FromForm] ChangePasswordRequest request) =>
 {
+    // Every outcome is recorded, as sign-in's are (T286; ChangePasswordAudit): the person as the request's sign-in names
+    // them, read before anything below can sign it out. A lockout writes its own row (PasswordCheckLockout).
+    var actor = ChangePasswordAudit.ActorOf(httpContext);
+    var auditLog = loggerFactory.CreateLogger(ChangePasswordOutcome.LogCategory);
+    async Task<IResult> Refused(IEnumerable<string> codes, IResult answer)
+    {
+        await ChangePasswordAudit.RefusedAsync(auditWriter, auditLog, actor, codes);
+        return answer;
+    }
+
     if (string.IsNullOrWhiteSpace(request.CurrentPassword)
         || string.IsNullOrWhiteSpace(request.NewPassword)
         || string.IsNullOrWhiteSpace(request.ConfirmPassword))
     {
-        return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.FieldsMissing]));
+        return await Refused([ChangePasswordOutcome.FieldsMissing],
+            outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.FieldsMissing])));
     }
 
     if (!string.Equals(request.NewPassword, request.ConfirmPassword, StringComparison.Ordinal))
     {
-        return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.ConfirmationMismatch]));
+        return await Refused([ChangePasswordOutcome.ConfirmationMismatch],
+            outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.ConfirmationMismatch])));
     }
 
     // Everything up to and including the change. A fault here (the database gone) has changed nothing, so the page says
@@ -659,7 +665,8 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
         if (current is null)
         {
             await signInManager.SignOutAsync();
-            return outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.SessionEnded), ChangePasswordOutcome.PagePath);
+            return await Refused([SignInOutcome.SessionEnded],
+                outcomes.Redirect(httpContext, AccountOutcome.SignIn(SignInOutcome.SessionEnded), ChangePasswordOutcome.PagePath));
         }
 
         user = current;
@@ -668,7 +675,8 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
         // towards a lockout, which would block its SSO sign-in too.
         if (!user.AllowLocalPassword)
         {
-            return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.InstitutionalSignIn]));
+            return await Refused([ChangePasswordOutcome.InstitutionalSignIn],
+                outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.InstitutionalSignIn])));
         }
 
         // An account locked already, by someone else's guesses at the sign-in page, say: Identity would answer the check
@@ -678,7 +686,8 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
         if (await PasswordCheckLockout.LockedForAsync(userManager, user, clock, identityOptions.Value.Lockout.DefaultLockoutTimeSpan)
             is { } lockedFor)
         {
-            return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.AccountLocked], lockedFor));
+            return await Refused([ChangePasswordOutcome.AccountLocked],
+                outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.AccountLocked], lockedFor)));
         }
 
         // The sign-in throttle, as the sign-in and link pages apply it: ten failed password checks in five minutes from one
@@ -687,7 +696,8 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
         if (attempt.Refused)
         {
             SignInThrottle.SetRetryAfter(httpContext.Response, attempt);
-            return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.TooManyAttempts]));
+            return await Refused([ChangePasswordOutcome.TooManyAttempts],
+                outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.TooManyAttempts])));
         }
 
         // The fifth wrong one locks the account.
@@ -713,9 +723,10 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
 
         if (!check.Succeeded)
         {
-            return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword(check.IsNotAllowed
+            string[] refusal = check.IsNotAllowed
                 ? [ChangePasswordOutcome.Failed]
-                : [nameof(IdentityErrorDescriber.PasswordMismatch)]));
+                : [nameof(IdentityErrorDescriber.PasswordMismatch)];
+            return await Refused(refusal, outcomes.Redirect(httpContext, AccountOutcome.ChangePassword(refusal)));
         }
 
         // Changes the password and the security stamp together, or changes nothing. A change made elsewhere since the
@@ -724,15 +735,19 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
         var result = await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
         if (!result.Succeeded)
         {
-            return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword(result.Errors.Select(error => error.Code)));
+            var codes = result.Errors.Select(error => error.Code).ToList();
+            return await Refused(codes, outcomes.Redirect(httpContext, AccountOutcome.ChangePassword(codes)));
         }
     }
     catch (Exception exception) when (exception is not OperationCanceledException)
     {
-        loggerFactory.CreateLogger(ChangePasswordOutcome.LogCategory)
-            .LogError(exception, "A password change failed before the password was changed.");
-        return outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.Failed]));
+        auditLog.LogError(exception, "A password change failed before the password was changed.");
+        return await Refused([ChangePasswordOutcome.Failed],
+            outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.Failed])));
     }
+
+    // Recorded once the password has changed, whatever becomes of the cookie below.
+    await ChangePasswordAudit.ChangedAsync(auditWriter, auditLog, actor);
 
     // The cookie again, with the new stamp, keeping the old one's "remember me" and how the user signed in. The password
     // has changed by now, so a fault here must not say it could not be: the old cookie's stamp is stale, so it is taken
@@ -894,7 +909,8 @@ app.MapPost(SignOutOutcome.SubmitPath, async (
     }
 
     var userId = httpContext.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-    var display = httpContext.User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value;
+    // The name every row names a person by, never the address (T286).
+    var display = AuditActor.DisplayOf(httpContext.User);
     // Read BEFORE SignOutAsync — afterwards the principal is gone and the row would be unstamped,
     // i.e. Administrator-only under T101's audit scoping.
     var institutionId = httpContext.User.GetInstitutionId();

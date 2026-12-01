@@ -363,15 +363,33 @@ public sealed class ExternalLoginHandler
             return new ExternalLoginResult { ErrorCode = ExternalLoginRefusal.LinkRefused };
         }
 
-        var addLoginResult = await _userManager.AddLoginAsync(user,
-            new UserLoginInfo(providerKey, externalSubjectId, providerConfig.DisplayName));
+        IdentityResult addLoginResult;
+        try
+        {
+            addLoginResult = await _userManager.AddLoginAsync(user,
+                new UserLoginInfo(providerKey, externalSubjectId, providerConfig.DisplayName));
+        }
+        catch (DbUpdateException exception) when (PostgresErrors.IsUniqueViolation(exception))
+        {
+            // Two requests that passed Identity's look-up together: the second one's write breaks the logins table's key,
+            // and the user store throws rather than returning a result. Until T286 that answered 500. It is the refusal
+            // Identity's look-up gives when it sees the link first, AlreadyLinked. The login is taken out of the context
+            // and the account read again, since its write carried a new concurrency stamp the save did not keep: the
+            // sign-in is not made, and nothing later in this request may send either again.
+            DiscardAddedLogins();
+            await _dbContext.Entry(user).ReloadAsync(cancellationToken);
+            _logger.LogWarning(
+                "Linking user {UserId} to an institutional sign-in through '{ProviderKey}' was refused by the database: " +
+                "another request linked the same sign-in at the same moment.",
+                user.Id, providerKey);
+            return new ExternalLoginResult { ErrorCode = ExternalLoginRefusal.AlreadyLinked };
+        }
 
         // Refused as a code, never Identity's description. LoginAlreadyAssociated is the one a person can meet: another
         // request linked this institutional sign-in after the check above (during the password check, say) and before
         // Identity's own look-up, which refuses before it adds anything; it reads as that check's refusal. Anything else is
-        // logged, and the page says linking failed (T285). Two requests that pass Identity's look-up together are not
-        // refused here: the second one's write breaks the logins table's key, and the user store throws rather than
-        // returning a result.
+        // logged, and the page says linking failed (T285). Two requests that pass Identity's look-up together meet the
+        // logins table's key instead, caught above (T286).
         if (!addLoginResult.Succeeded)
         {
             // A refusal of the account's write (a user validator's) comes after Identity's store has added the login to the
@@ -464,7 +482,7 @@ public sealed class ExternalLoginHandler
             action: action,
             success: success,
             actorUserId: user?.Id,
-            actorDisplay: user is null ? null : $"{user.FirstName} {user.LastName}".Trim(),
+            actorDisplay: user is null ? null : AuditActor.NameOf(user.FirstName, user.LastName),
             actorIpAddress: ipAddress,
             actorUserAgent: userAgent,
             institutionId: user?.InstitutionId,
@@ -564,7 +582,7 @@ public sealed class ExternalLoginHandler
             action: "SsoLogin",
             success: true,
             actorUserId: user.Id,
-            actorDisplay: $"{user.FirstName} {user.LastName}".Trim(),
+            actorDisplay: AuditActor.NameOf(user.FirstName, user.LastName),
             actorIpAddress: ipAddress,
             actorUserAgent: userAgent,
             institutionId: user.InstitutionId));
@@ -618,7 +636,26 @@ public sealed class ExternalLoginHandler
         user.Email = email;
         user.UserName = email;
         user.EmailConfirmed = true;
-        var updated = await _userManager.UpdateSecurityStampAsync(user);
+        IdentityResult updated;
+        try
+        {
+            updated = await _userManager.UpdateSecurityStampAsync(user);
+        }
+        catch (DbUpdateException exception) when (PostgresErrors.IsUniqueViolation(exception))
+        {
+            // Another account took the address after the look-up above and before this save, and the unique index on the
+            // email or user name refused it: the user store throws rather than returning a result. Until the T286 review it
+            // answered 500. Refused as the look-up refuses it, with the account put back as it was. (T286)
+            await DiscardChangesAsync(user, cancellationToken);
+            _logger.LogWarning(
+                "SSO sign-in of user {UserId} through '{ProviderKey}' asserted a verified email that another account took " +
+                "at the same moment. The email was not synced, and neither account was changed.",
+                user.Id, providerKey);
+            await WriteLinkAuditAsync("SsoEmailSyncRefused", success: false, user, ipAddress, userAgent,
+                EmailHeldByAnotherAccountReason);
+            return;
+        }
+
         if (!updated.Succeeded)
         {
             await DiscardChangesAsync(user, cancellationToken);
@@ -799,7 +836,7 @@ public sealed class ExternalLoginHandler
             action: "SsoFirstLogin",
             success: true,
             actorUserId: user.Id,
-            actorDisplay: $"{firstName} {lastName}".Trim(),
+            actorDisplay: AuditActor.NameOf(firstName, lastName),
             actorIpAddress: ipAddress,
             actorUserAgent: userAgent,
             institutionId: providerConfig.InstitutionId));

@@ -131,6 +131,35 @@ public sealed class WombatIdentityErrorDescriber : IdentityErrorDescriber
     public override IdentityError PasswordRequiresNonAlphanumeric()
         => new() { Code = nameof(PasswordRequiresNonAlphanumeric), Description = Symbol };
 
+    // T286: Identity's own descriptions of these quote the value refused ("Email 'x' is already taken."), and a refusal's
+    // description reaches exception text, audit rows and logs wherever a caller joins them (UserAdministrationService,
+    // InvitedUserProvisioner, the seeders). These never name the value, so no caller can leak an address through them,
+    // whatever it does with the description.
+
+    /// <summary>A taken user name, in words that do not quote it.</summary>
+    public const string DuplicateUserNameDescription = "That user name is already in use by another account.";
+
+    /// <summary>A taken email, in words that do not quote it.</summary>
+    public const string DuplicateEmailDescription = "That email address is already in use by another account.";
+
+    /// <summary>A user name Identity's rules refuse, in words that do not quote it.</summary>
+    public const string InvalidUserNameDescription = "That user name contains characters that are not allowed.";
+
+    /// <summary>An email Identity refuses, in words that do not quote it.</summary>
+    public const string InvalidEmailDescription = "That email address is not valid.";
+
+    public override IdentityError DuplicateUserName(string userName)
+        => new() { Code = nameof(DuplicateUserName), Description = DuplicateUserNameDescription };
+
+    public override IdentityError DuplicateEmail(string email)
+        => new() { Code = nameof(DuplicateEmail), Description = DuplicateEmailDescription };
+
+    public override IdentityError InvalidUserName(string? userName)
+        => new() { Code = nameof(InvalidUserName), Description = InvalidUserNameDescription };
+
+    public override IdentityError InvalidEmail(string? email)
+        => new() { Code = nameof(InvalidEmail), Description = InvalidEmailDescription };
+
     private static string TooShort(int length) => $"At least {length} characters.";
 
     private static string UniqueChars(int uniqueChars) => $"At least {uniqueChars} different characters.";
