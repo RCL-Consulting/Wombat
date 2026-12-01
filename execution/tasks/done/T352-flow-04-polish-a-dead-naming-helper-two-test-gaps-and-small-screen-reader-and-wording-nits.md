@@ -1,11 +1,12 @@
 ---
 id: T352
 title: Flow 04 polish: a dead naming helper, two test gaps, and small screen-reader and wording nits
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-30
+completed: 2026-12-01
 ---
 
 # T352 — Flow 04 polish: a dead naming helper, two test gaps, and small screen-reader and wording nits
@@ -56,10 +57,12 @@ G3, G4, G5, R6, A6, A7, A8, A9). Observed in the code at `b5c0e837`.
 
 ## Verification
 
-- [ ] 1–5: each by a unit or bUnit test that fails before the change (mutation-checked).
-- [ ] 6: a bUnit test that the status is empty in the first render's markup and filled after.
-- [ ] 7: the decision recorded in DESIGN.md § the request fold, with a test if the markup changes.
+- [x] 1–5: each by a unit or bUnit test that fails before the change (mutation-checked).
+- [x] 6: a bUnit test that the status is empty in the first render's markup and filled after.
+- [x] 7: the decision recorded in DESIGN.md § the request fold, with a test if the markup changes.
 
 ## Related
 
 T350 (flow 04), `design/flows/04-assessor-inbox/build-review.md`; T349 (flow 03's polish).
+
+- **2026-12-01, queue drain (one Opus, one Sonnet review, no must).** Items 1-6 built (FormerAccounts tells an erased or missing account from a nameless active one); 7 accepted and recorded in DESIGN.md (headings inside summary, for the operator to overrule); 8 no change, as the task says.

@@ -1,11 +1,12 @@
 ---
 id: T351
 title: Flow 04 reads: the waiting clock restarts on a save, the reads' cost, and no way on for a creator
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-30
+completed: 2026-12-01
 ---
 
 # T351 — Flow 04 reads: the waiting clock restarts on a save, the reads' cost, and no way on for a creator
@@ -54,13 +55,15 @@ R3, R4, G2, R5). Observed in the code at `b5c0e837`.
 
 ## Verification
 
-- [ ] 1: an Application test: a save by the assessor on a seven-day request keeps it overdue and first; the nudge and
+- [x] 1: an Application test: a save by the assessor on a seven-day request keeps it overdue and first; the nudge and
   the stall agree (their tests).
-- [ ] 2: an Integration (Postgres) test that the Home read is bounded whatever the number of decisions; the parity tests
+- [x] 2: an Integration (Postgres) test that the Home read is bounded whatever the number of decisions; the parity tests
   (inbox rows = Home's first five) stay green.
-- [ ] 3: a bUnit test: a creator who completes through the assessor arm gets "Nothing else waits for you." and the way
+- [x] 3: a bUnit test: a creator who completes through the assessor arm gets "Nothing else waits for you." and the way
   on; a creator who submits keeps flow 03's sentence.
 
 ## Related
 
 T350 (flow 04), `design/flows/04-assessor-inbox/build-review.md`; T297; T343 (My activities' cost, the same shape).
+
+- **2026-12-01, queue drain (one Opus, one Sonnet review, no must).** ActivityWaitClock (one clock; a save does not restart a wait); the decided read in SQL; the waiting read lists only what it shows, its candidates still read whole (stated in the comments; DashboardWaitingPostgresTests grows the set); a creator's way on from the matcher. Runbook 3.31, 3.32.
