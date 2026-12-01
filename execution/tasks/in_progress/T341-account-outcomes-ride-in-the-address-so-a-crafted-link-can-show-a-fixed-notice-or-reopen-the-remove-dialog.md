@@ -1,11 +1,12 @@
 ---
 id: T341
 title: Account outcomes ride in the address, so a crafted link can show a fixed notice or reopen the Remove dialog
-status: queued
+status: in_progress
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-09-28
+started: 2026-12-01
 ---
 
 # T341 — Account outcomes ride in the address, so a crafted link can show a fixed notice or reopen the Remove dialog
