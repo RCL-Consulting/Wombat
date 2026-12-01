@@ -31,6 +31,19 @@
     </Content>
   </ItemGroup>
 
+  <!--
+    The PDFs' faces (T405, flow 20; W-011): files shipped beside the application, never compiled into it. Each face is
+    copied with its OFL text to Reporting/Fonts/ in the build and publish output, where PdfFonts reads them at startup.
+    The mark is Wombat's own and stays embedded.
+  -->
+  <ItemGroup>
+    <Content Include="Reporting\Fonts\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <EmbeddedResource Include="Reporting\Brand\wombat-mark.svg" LogicalName="Wombat.Reporting.Brand.wombat-mark.svg" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>

@@ -11,6 +11,7 @@ namespace Wombat.Infrastructure.Tests.Reporting;
 /// <summary>
 /// T161, D28, T197: the portfolio PDF prints an undated activity's date as not recorded, with the day it was created, in
 /// the wording the lists use, and names it as the encounter date, so it cannot be read as the activity not being recorded.
+/// T405 (T12 b, cdS11): on the card's heading, "#n · ‹state› · encounter ‹date›".
 /// </summary>
 /// <remarks>
 /// The section is rendered through QuestPDF's SVG output, which keeps each run of text as a <c>&lt;text&gt;</c> element,
@@ -33,7 +34,7 @@ public sealed class ActivitiesSectionEncounterDateTests
         // A reflective note: its type declares no date field, so ObservationDateResolver fell back to the day it was created.
         var lines = RenderedLines(Reflection(ObservationDateSource.CreatedOn));
 
-        lines.Should().Contain("Encounter date: not recorded (created 2026-03-20)");
+        lines.Should().Contain(line => line.EndsWith("· encounter not recorded (created 2026-03-20)", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -41,7 +42,7 @@ public sealed class ActivitiesSectionEncounterDateTests
     {
         var lines = RenderedLines(Reflection(ObservationDateSource.Declared));
 
-        lines.Should().Contain("Encounter date: 2026-03-20");
+        lines.Should().Contain(line => line.EndsWith("· encounter 2026-03-20", StringComparison.Ordinal));
         lines.Should().NotContain(line => line.Contains("not recorded"));
     }
 
@@ -68,11 +69,8 @@ public sealed class ActivitiesSectionEncounterDateTests
             page.Size(PageSizes.A4);
             page.Content().Element(content => ActivitiesSectionComponent.Compose(
                 content,
-                new Dictionary<string, List<Activity>> { ["Reflective note"] = [activity] },
-                [],
-                new Dictionary<(int ActivityTypeId, int Version), Wombat.Domain.Activities.Workflow.Workflow?>(),
-                EntrustmentRungLookup.Empty,
-                PortfolioFieldReferences.Empty));
+                PortfolioDataFixture.Activities([activity], typeName: "Reflective note"),
+                PortfolioDataFixture.Frame));
         })).GenerateSvg();
 
         return pages

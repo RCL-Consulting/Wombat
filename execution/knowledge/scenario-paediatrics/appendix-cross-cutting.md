@@ -187,20 +187,35 @@ Actual (2026-11-29, T403 replay, wombat_scenario_t403): /account/data-rights/dow
   address, or start again from Home." and Go to Home; nothing names the request.
 Gap: none
 
-### Step A.1.5 — Dr Dlamini downloads her export
+### Step A.1.5 — Dr Dlamini downloads the export
 Role: Trainee — Dr Anele Dlamini
-Route: /account/data-rights → /account/data-rights/download/{id:guid}
-Do: Reload My data rights and download the completed request.
+Route: /account/data-rights → /account/data-rights/download/{id:guid} → /portfolio/verify
+Do: Reload My data rights and download the completed request. Then, signed out in a private window, compute the
+  SHA-256 of `portfolio-summary.pdf` from the zip and verify it at `/portfolio/verify`.
 Expect: The row reads Completed (the badge green) with its answer, "Approved on `D`: “Identity confirmed; export
   released to the data subject.”", and nothing names who decided (Q5, T319; R3-M04). It offers Download, named
   "Download the export of the Export request made ‹its time›" (N12); Withdraw is gone.
-  - The browser saves `data-export-<date>-<time>.zip`.
-  - It holds `data-export.json`: schema version 2, with her profile, every activity she is the subject or author of,
-    her committee reviews, the MSF campaigns about her, her progress by semester, her newest 500 audit entries and her
-    portfolio exports.
-  - It also holds `portfolio-summary.pdf`.
+  - The browser saves `data-export-<date>-<time>.zip`, its name on the South African clock (Q3).
+  - It holds `data-export.json`: schema version 3, with her profile, every activity she is the subject or author of,
+    her committee reviews, the MSF campaigns about her, her progress by semester, her newest 500 audit entries and the
+    files Wombat recorded about her, each with its kind (T405: a STAR certificate's download is recorded too, so Step
+    4.37's of her revoked PAED-002 certificate is listed as a StarCertificate).
+  - It also holds `portfolio-summary.pdf` (R3-D01), whose first page reads "PORTFOLIO · DATA EXPORT", Anele Dlamini,
+    "On <`D`>, Anele Dlamini is in training year 3 of the programme, which started on <`J−2y`>." and "Part of Anele
+    Dlamini's data export: the Export request made `D` hh:mm SAST. It is the data-export summary of the whole record,
+    with no period, beside data-export.json in the same download." (hh:mm the time of Step A.1.2's request), with
+    "Record as on `D`" first in its facts and Activities in this file "Every activity on record". Its contents read "4
+    Activities · 5, in 3 instruments" and "6 Audit trail · ‹n› moves on the 5 activities, and who made each" (the
+    replay records the counts the file has, M5); Mini-CEX #28 is not in it (Dr Dlamini files it at Step A.7.1, after).
+  - Verify portfolio export answers its hash, above the form and focused: "**Data-export summary verified.** Wombat
+    generated this PDF: its content is byte for byte a data-export summary Wombat recorded." (Q8, R3-V03), then
+    Request, the request's id; Data subject, Dr Dlamini's user id; Downloaded, `D` hh:mm SAST, the time of this
+    download; File, "portfolio-summary.pdf, in data-export-<date>-<time>.zip"; and "People are shown by their Wombat
+    user ids, never by name. The institution that issued the document can say whose they are." (M3 b). Never a name.
   - An email told Anele Dlamini of the decision at A.1.3; none is sent on download.
-Note: The audit section stops at 500 entries without saying so (T277).
+Note: The audit section stops at 500 entries without saying so (T277). Each time is named by the move it records
+  (csS7); the T403 replay's request was made at 08:43. The Actual below is the T403 replay's, before flow 20 (T405): its
+  zip's name was on UTC, its JSON version 2, and it verified nothing. The next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): My data rights: "2026-11-29 08:43 SAST | Export | Completed"
   (badge-completed) with "Approved on 2026-11-29: “Identity confirmed; export released to the data subject.”" (no
   decider), Download named "Download the export of the Export request made 2026-11-29 08:43 SAST"; no Withdraw. Fetched
@@ -1944,10 +1959,14 @@ Route: /account/login → /account/forgot-password → /portfolio/verify
 Do: At 390 px, open the sign-in page and the forgot-password page. Then verify Dr Molefe's second portfolio PDF, the
   file from Step 5.23, by its hash.
 Expect: The sign-in card fits the width. Every field, toggle, button and link on the sign-in and forgot pages is
-  44 px tall; Sign in is full width; the h1 is 1.5rem. The verify page's answer for Dr Molefe's newest export (Step
-  5.23) fits the width (T379, R3-V07 at 390): "Export verified." over its details in one column, First generated
-  `D` hh:mm SAST, the Trainee and First exported by ids wrapping in the answer, the hash kept on one line in its field
-  (a text field scrolls; it does not wrap).
+  44 px tall; Sign in is full width; the h1 is 1.5rem. The verify page reads "Check whether a portfolio, a certificate
+  or a data-export summary was produced by Wombat, without signing in." (T405, Q12). Its answer for Dr Molefe's newest
+  export (Step 5.23) fits the width (T379, R3-V07 at 390): "Export verified." over its details in one column, First
+  generated `D` hh:mm SAST, the Trainee and First exported by ids wrapping in the answer, then "People are shown by
+  their Wombat user ids, never by name. The institution that issued the document can say whose they are." (M3 b), the
+  hash kept on one line in its field (a text field scrolls; it does not wrap).
+Note: The Actual below is the T403 replay's, before flow 20's subtitle and note (T405); the next replay records its
+  own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px, signed out. Sign-in: Email, Password, Show, Sign in
   and "Forgotten your password?" each 44 px (41 to 349); Remember me's box 20 px; Sign in full width (41 to 349); the
   h1 24 px (1.5rem); 390 in 390. Forgotten password: h1 24 px, Back to sign in 44 px. Verify: Dr Molefe's newest export

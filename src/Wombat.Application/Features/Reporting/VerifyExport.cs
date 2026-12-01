@@ -1,7 +1,11 @@
 using System.Text;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Wombat.Application.Common.Email;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Features.EntrustmentDecisions;
+using Wombat.Domain.Curricula;
+using Wombat.Domain.EntrustmentDecisions;
 using Wombat.Domain.Reporting;
 
 namespace Wombat.Application.Features.Reporting;
@@ -11,6 +15,8 @@ namespace Wombat.Application.Features.Reporting;
 /// as the tools print it: every whitespace character is dropped, so certutil's older byte-by-byte form and a pasted line
 /// break verify, and it is lower-cased, so Get-FileHash's upper case verifies (the stored hash is lower case,
 /// <c>Convert.ToHexStringLower</c>). What cannot be a SHA-256 hash is refused with its reason before anything is looked up.
+/// Since T405 (flow 20, Q8) it answers for every PDF Wombat records: a portfolio, a STAR's certificate with the STAR's
+/// status now (Q11, Q16), and a data-export summary with its request.
 /// </summary>
 public sealed record VerifyExportQuery(string ContentHash) : IRequest<VerifyExportAnswer>;
 
@@ -59,10 +65,13 @@ public sealed class VerifyExportQueryHandler : IRequestHandler<VerifyExportQuery
     public const int FileNamePrefixLength = 12;
 
     private readonly IApplicationDbContext _dbContext;
+    private readonly TimeProvider _timeProvider;
 
-    public VerifyExportQueryHandler(IApplicationDbContext dbContext)
+    /// <param name="timeProvider">The clock a certificate's status now is read on (South African calendar).</param>
+    public VerifyExportQueryHandler(IApplicationDbContext dbContext, TimeProvider? timeProvider = null)
     {
         _dbContext = dbContext;
+        _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     public async Task<VerifyExportAnswer> Handle(VerifyExportQuery request, CancellationToken cancellationToken)
@@ -109,7 +118,9 @@ public sealed class VerifyExportQueryHandler : IRequestHandler<VerifyExportQuery
             return new VerifyExportAnswer();
         }
 
+        // One file is one kind of document: the first row's kind names it, and only rows of that kind are counted.
         var first = exports[0];
+        exports = exports.Where(export => export.Kind == first.Kind).ToList();
         return new VerifyExportAnswer
         {
             Export = new PortfolioExportRecordDto(
@@ -121,8 +132,60 @@ public sealed class VerifyExportQueryHandler : IRequestHandler<VerifyExportQuery
                 first.FilterFromDate,
                 first.FilterToDate,
                 first.ContentHash,
-                first.FileName)
+                first.FileName,
+                Kind: (VerifiedDocumentKind)first.Kind,
+                Star: first.Kind == ProducedDocumentKind.StarCertificate && first.EntrustmentDecisionId is { } decisionId
+                    ? await StarStatusNowAsync(decisionId, cancellationToken)
+                    : null,
+                DataRightsRequestId: first.DataRightsRequestId,
+                ArchiveFileName: first.ArchiveFileName)
         };
+    }
+
+    /// <summary>
+    /// A certificate's STAR as it stands today (Q11, Q16): in force, or what ended it, without the reason or a name. The
+    /// status is the effective one (cdS7): an Active STAR past its expiry date reads Expired before the job marks it.
+    /// </summary>
+    private async Task<StarStatusNowDto?> StarStatusNowAsync(int decisionId, CancellationToken cancellationToken)
+    {
+        var decision = await _dbContext.Set<EntrustmentDecision>()
+            .AsNoTracking()
+            .Where(d => d.Id == decisionId)
+            .Select(d => new { d.Id, d.Status, d.ExpiresOn, d.RevokedOn, d.SupersededByDecisionId })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (decision is null)
+        {
+            return null;
+        }
+
+        var today = ProgrammeCalendar.DateOf(_timeProvider.GetUtcNow().UtcDateTime);
+        var status = EntrustmentDecisionStatusRules.EffectiveOn(decision.Status, decision.ExpiresOn, today);
+        switch (status)
+        {
+            case EntrustmentDecisionStatus.Active:
+                return new StarStatusNowDto(decision.Id, InForce: true, Why: null);
+
+            case EntrustmentDecisionStatus.Superseded when decision.SupersededByDecisionId is { } successorId:
+                var successorIssuedOn = await _dbContext.Set<EntrustmentDecision>()
+                    .AsNoTracking()
+                    .Where(d => d.Id == successorId)
+                    .Select(d => (DateOnly?)d.IssuedOn)
+                    .FirstOrDefaultAsync(cancellationToken);
+                return new StarStatusNowDto(decision.Id, InForce: false, StarWording.Superseded(successorId, successorIssuedOn));
+
+            case EntrustmentDecisionStatus.Revoked:
+                return new StarStatusNowDto(
+                    decision.Id,
+                    InForce: false,
+                    decision.RevokedOn is { } revokedOn ? $"Revoked on {EmailWords.DayAtTime(revokedOn)}." : "Revoked.");
+
+            case EntrustmentDecisionStatus.Expired:
+                return new StarStatusNowDto(
+                    decision.Id, InForce: false, StarWording.Why(EntrustmentDecisionStatus.Expired, null, null, decision.ExpiresOn));
+
+            default:
+                return new StarStatusNowDto(decision.Id, InForce: false, $"{status}.");
+        }
     }
 
     private static string WithoutWhitespace(string text)

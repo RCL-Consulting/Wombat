@@ -62,8 +62,9 @@ public sealed partial class ExportPortfolioPageTests : WombatTestContext
 
         Field(cut, "export-from").Should().Be(("From date *required", "2023-01-15", "Your programme started on 2023-01-15."));
         Field(cut, "export-to").Should().Be(("To date *required", "2026-10-26", "Today, on the South African calendar."));
-        Text(cut.Find("form.form-container > p.export-note")).Should().Be(
-            "Exporting the same dates again gives the same file, until the record changes.");
+        // Q18 (T405, flow 20): the export carries its record day, so the same dates on another day give another file; the
+        // note that said otherwise is gone.
+        cut.FindAll("p.export-note").Should().BeEmpty();
         cut.Find(".export-page > form.form-container").Should().NotBeNull("A2: the form is a child of .export-page");
         Text(cut.Find(".form-actions button[type=submit].btn-primary")).Should().Be("Export PDF");
         cut.Find("#export-from").GetAttribute("aria-describedby").Should().Be("export-from-help");

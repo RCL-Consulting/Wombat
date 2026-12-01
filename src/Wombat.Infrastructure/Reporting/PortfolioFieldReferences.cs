@@ -21,8 +21,8 @@ namespace Wombat.Infrastructure.Reporting;
 /// Three kinds of field store an id:
 /// </para>
 /// <list type="bullet">
-/// <item>An <c>epa</c> field stores the EPA's id. It prints as the activity's EPA picker labels it:
-/// "PAED-003 — Title", with "(no longer in use)" after an EPA that is not in force (<see cref="EpaOptionLabel" />).
+/// <item>An <c>epa</c> field stores the EPA's id. It prints as "PAED-003 · Title" (T405, flow 20: the PDF's separator,
+/// R3-P06), with "(no longer in use)" after an EPA that is not in force (<see cref="EpaOptionLabel.NoLongerInUse" />).
 /// The export printed "EPA: 3".</item>
 /// <item>A <c>user</c> field stores the person's account id. It prints as their name, as the committee section names
 /// the people present (T142), and never their email address: the export is a document that leaves the application.</item>
@@ -42,11 +42,24 @@ namespace Wombat.Infrastructure.Reporting;
 /// the trainee's own.
 /// </para>
 /// </remarks>
+/// <param name="EpaCodes">
+/// Each EPA's code, by id: the EPAs the fields name and those a campaign's evidence record is evidence for
+/// (<see cref="Activity.EpaId" />), which section 4 prints as one line, "evidence for PAED-010" (T405, flow 20, R3-P09).
+/// </param>
 internal sealed record PortfolioFieldReferences(
     IReadOnlyDictionary<int, string> EpaLabels,
     IReadOnlyDictionary<string, string> PersonNames,
-    IReadOnlyDictionary<int, string> CampaignLabels)
+    IReadOnlyDictionary<int, string> CampaignLabels,
+    IReadOnlyDictionary<int, string>? EpaCodes = null)
 {
+    /// <summary>The code of the EPA with <paramref name="epaId" />, or null when the export did not find it.</summary>
+    public string? EpaCode(int? epaId)
+        => epaId is { } id && EpaCodes is { } codes && codes.TryGetValue(id, out var code) ? code : null;
+
+    /// <summary>An EPA as a PDF names it: "PAED-003 · Title", then "(no longer in use)" when it is not in force (T405).</summary>
+    public static string EpaLabel(string code, string title, bool inForce)
+        => inForce ? $"{code} · {title}" : $"{code} · {title} {EpaOptionLabel.NoLongerInUse}";
+
     /// <summary>What a person field prints when its account cannot be found. The nominee picker's words.</summary>
     public const string UnknownPerson = "Unknown person";
 
@@ -105,6 +118,7 @@ internal sealed record PortfolioFieldReferences(
         CancellationToken cancellationToken)
     {
         var epaIds = new HashSet<int>();
+        var evidenceEpaIds = new HashSet<int>();
         var userIds = new HashSet<string>(StringComparer.Ordinal);
         var campaignIds = new HashSet<int>();
 
@@ -116,6 +130,11 @@ internal sealed record PortfolioFieldReferences(
             }
 
             var typeKey = activity.ActivityType?.Key;
+            if (MsfEvidenceKinds.IsEvidenceType(typeKey) && activity.EpaId is { } evidenceEpaId)
+            {
+                evidenceEpaIds.Add(evidenceEpaId);
+            }
+
             var references = schema.Sections
                 .SelectMany(section => section.Fields)
                 .Where(field => IsReference(field, typeKey))
@@ -149,14 +168,18 @@ internal sealed record PortfolioFieldReferences(
             }
         }
 
-        var epaLabels = epaIds.Count == 0
-            ? new Dictionary<int, string>()
-            : (await dbContext.Set<Epa>()
+        var wantedEpaIds = epaIds.Union(evidenceEpaIds).ToArray();
+        var epas = wantedEpaIds.Length == 0
+            ? []
+            : await dbContext.Set<Epa>()
                 .AsNoTracking()
-                .Where(epa => epaIds.Contains(epa.Id))
+                .Where(epa => wantedEpaIds.Contains(epa.Id))
                 .Select(epa => new { epa.Id, epa.Code, epa.Title, epa.IsActive })
-                .ToListAsync(cancellationToken))
-                .ToDictionary(epa => epa.Id, epa => EpaOptionLabel.For(epa.Code, epa.Title, epa.IsActive));
+                .ToListAsync(cancellationToken);
+        var epaLabels = epas
+            .Where(epa => epaIds.Contains(epa.Id))
+            .ToDictionary(epa => epa.Id, epa => EpaLabel(epa.Code, epa.Title, epa.IsActive));
+        var epaCodes = epas.ToDictionary(epa => epa.Id, epa => epa.Code);
 
         var personNames = userIds.Count == 0
             ? new Dictionary<string, string>(StringComparer.Ordinal)
@@ -178,7 +201,7 @@ internal sealed record PortfolioFieldReferences(
                 .ToListAsync(cancellationToken))
                 .ToDictionary(campaign => campaign.Id, campaign => CampaignLabel(campaign.TemplateName, campaign.Id));
 
-        return new PortfolioFieldReferences(epaLabels, personNames, campaignLabels);
+        return new PortfolioFieldReferences(epaLabels, personNames, campaignLabels, epaCodes);
     }
 
     private static bool NamesCampaign(FormField field, string? activityTypeKey)

@@ -261,6 +261,21 @@ public sealed record DataRightsErasureRecordDto(
     DateTime ErasedOn,
     string RetentionReasonsJson);
 
+/// <summary>
+/// A data-export download (T405, flow 20): the zip, its name on the South African clock ("data-export-20261129-084446.zip",
+/// Q3), the moment it was built, and the SHA-256 of the data-export summary inside it, or null when the summary could not
+/// be made and the zip holds data-export.json alone. The download command records the summary by that hash (Q8), so
+/// Verify answers for it.
+/// </summary>
 public sealed record AccessExportResult(
     byte[] ZipBytes,
-    string FileName);
+    string FileName,
+    DateTime ProducedOnUtc,
+    string? SummaryContentHash)
+{
+    /// <summary>The summary's name inside the zip, and on its record.</summary>
+    public const string SummaryFileName = "portfolio-summary.pdf";
+
+    /// <summary>The machine-readable export's name inside the zip.</summary>
+    public const string JsonFileName = "data-export.json";
+}

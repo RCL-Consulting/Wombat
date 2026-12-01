@@ -1,8 +1,8 @@
-using System.Globalization;
 using System.Security.Claims;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Wombat.Application.Common.Email;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Users;
 using Wombat.Application.Features.Activities.Dtos;
@@ -200,9 +200,7 @@ internal static class CommitteeEvidenceSnapshot
             SourceType = CommitteeEvidenceSourceType.MsfCampaign,
             MsfCampaignId = campaign.Id,
             SourceLabel = $"{campaign.Template.Name} #{campaign.Id}",
-            Summary = $"{MsfEvidenceKinds.Describe(campaign.Template.Kind)}. State: {campaign.State}; " +
-                      $"responses {campaign.Responses.Count}{DescribeTeachingContexts(campaign)}; " +
-                      $"closed {campaign.ClosedOn:yyyy-MM-dd}.{DescribeCoverage(campaign, recorded[campaign.Id])}",
+            Summary = DescribeCampaign(campaign, recorded[campaign.Id]),
             SourceRecordedOn = campaign.ReleasedOn ?? campaign.ClosedOn ?? campaign.OpenedOn ?? campaign.CreatedOn,
             // A campaign is a report across the EPAs it covers, not evidence for one: it has no EPA, instrument, rating
             // or encounter of its own. Its per-EPA claims are ordinary activities above, each under its EPA. (T167)
@@ -328,17 +326,20 @@ internal static class CommitteeEvidenceSnapshot
             var stateLabel = PinnedWorkflows.StateLabel(
                 _workflows[(activity.ActivityTypeId, activity.SchemaVersion)], activity.CurrentState);
 
+            // T405 (flow 20, T26): "‹state› · EPA ‹code› · rated ‹label› · encounter ‹date› · last changed ‹date› ‹HH:mm›
+            // SAST", read after the source label ("Mini-CEX (Paediatrics) #12 · Completed · …") on the review page and on
+            // the STAR's certificate. The label names the type, so the instrument is not repeated; the last change is on the
+            // South African clock, never UTC.
             var summary = new List<string>
             {
-                $"State: {stateLabel}",
+                stateLabel,
                 epa is { } described ? $"EPA {described.Code}" : "about no EPA",
-                instrumentName,
                 ratingLabel is not null
                     ? $"rated {ratingLabel}"
                     : profile.IsRatedInstrument ? "no rating recorded" : "unrated",
                 // The one wording of an encounter date (T161, D28), so the summary says what the page's column does.
                 $"encounter {EncounterDate.Label(activity.ObservedOn, declared)}",
-                Invariant($"updated {activity.UpdatedOn:yyyy-MM-dd HH:mm} UTC")
+                $"last changed {LastChanged(activity.UpdatedOn)}"
             };
 
             return new CommitteeEvidence
@@ -346,7 +347,7 @@ internal static class CommitteeEvidenceSnapshot
                 SourceType = CommitteeEvidenceSourceType.Activity,
                 ActivityId = activity.Id,
                 SourceLabel = $"{activity.ActivityType.Name} #{activity.Id}",
-                Summary = string.Join("; ", summary) + ".",
+                Summary = string.Join(EvidenceSeparator, summary),
                 SourceRecordedOn = activity.UpdatedOn,
                 EpaId = epa is null ? null : activity.EpaId,
                 EpaCode = epa?.Code,
@@ -370,8 +371,42 @@ internal static class CommitteeEvidenceSnapshot
             };
         }
 
-        private static string Invariant(FormattableString value) => value.ToString(CultureInfo.InvariantCulture);
     }
+
+    /// <summary>The separator between an evidence line's parts, and between its source label and its summary.</summary>
+    internal const string EvidenceSeparator = " · ";
+
+    /// <summary>"2026-11-29 06:06 SAST": an instant's South African day and clock, as the evidence line prints it (T26).</summary>
+    internal static string LastChanged(DateTime utc)
+        => $"{EmailWords.Day(ProgrammeCalendar.DateOf(DateTime.SpecifyKind(utc, DateTimeKind.Utc)))} {EmailWords.Time(utc)}";
+
+    /// <summary>
+    /// A released campaign's line after its label (T405, flow 20, R3-C07): "Released · 8 responses · closed 2026-11-29 ·
+    /// evidence recorded for PAED-010 and PAED-012, one activity each". The closing day is South African. Learner
+    /// feedback says its kind first, and how many teaching contexts answered.
+    /// </summary>
+    private static string DescribeCampaign(MsfCampaign campaign, IEnumerable<MsfRecordedEpa> recorded)
+    {
+        var parts = new List<string>();
+        if (campaign.Template.Kind == MsfTemplateKind.LearnerFeedback)
+        {
+            parts.Add(MsfEvidenceKinds.Describe(campaign.Template.Kind));
+        }
+
+        parts.Add(campaign.State.ToString());
+        parts.Add(EmailWords.Count(campaign.Responses.Count, "response", "responses") + DescribeTeachingContexts(campaign));
+        if (campaign.ClosedOn is { } closedOn)
+        {
+            parts.Add($"closed {EmailWords.Day(ProgrammeCalendar.DateOf(DateTime.SpecifyKind(closedOn, DateTimeKind.Utc)))}");
+        }
+
+        parts.AddRange(DescribeCoverage(campaign, recorded));
+        return string.Join(EvidenceSeparator, parts);
+    }
+
+    /// <summary>"A", "A and B", "A, B and C".</summary>
+    private static string AndList(IReadOnlyList<string> items)
+        => items.Count <= 1 ? string.Concat(items) : $"{string.Join(", ", items.Take(items.Count - 1))} and {items[^1]}";
 
     /// <summary>
     /// For learner feedback, how many distinct teaching contexts the responses came from; nothing for multi-source
@@ -424,7 +459,7 @@ internal static class CommitteeEvidenceSnapshot
     /// curriculum, but a missing row does not show that that was the reason, so the sentence gives none.
     /// </para>
     /// </remarks>
-    private static string DescribeCoverage(MsfCampaign campaign, IEnumerable<MsfRecordedEpa> evidence)
+    private static IEnumerable<string> DescribeCoverage(MsfCampaign campaign, IEnumerable<MsfRecordedEpa> evidence)
     {
         var recorded = evidence.ToArray();
         var recordedEpaIds = recorded.Select(epa => epa.EpaId).ToHashSet();
@@ -442,15 +477,18 @@ internal static class CommitteeEvidenceSnapshot
 
         if (recorded.Length == 0 && notRecorded.Length == 0)
         {
-            return " Names no EPA, so it recorded no evidence.";
+            yield return "names no EPA, so it recorded no evidence";
+            yield break;
         }
 
-        var sentence = recorded.Length > 0
-            ? $" Evidence recorded for {string.Join(", ", recorded.Select(epa => epa.EpaCode))}, one activity each."
-            : string.Empty;
+        if (recorded.Length > 0)
+        {
+            yield return $"evidence recorded for {AndList(recorded.Select(epa => epa.EpaCode).ToArray())}, one activity each";
+        }
 
-        return notRecorded.Length > 0
-            ? sentence + $" Declared but not recorded: {string.Join(", ", notRecorded)}."
-            : sentence;
+        if (notRecorded.Length > 0)
+        {
+            yield return $"declared but not recorded: {AndList(notRecorded)}";
+        }
     }
 }

@@ -946,8 +946,16 @@ Expect:
   - **The menu:** Entrustment decisions is lit on its page, with no trail (T358, R2-Menus m5).
   - **Filtered:** Revoked leaves Dlamini's PAED-002, with its line "Revoked `D` at hh:mm SAST by Refilwe Mokoena: …";
     Active leaves four rows.
-  - **The revoked certificate** reads Status Revoked, with "REVOKED", "Revoked on `D` by Refilwe Mokoena" (the
-    South African day, ISO, T366 G6; who revoked it by name, T142, T324) and the reason.
+  - **The revoked certificate** (R3-C04, T405), `star-certificate-PAED-002-5-<8 hex digits>.pdf`, reads "STAR #5",
+    then its status box first: "Revoked · no longer in force" (the differing word first, dsS3 b), "Revoked on `D` at
+    hh:mm SAST by Refilwe Mokoena." (the time of Step 4.36's revocation on the South African clock, T366 G6; who
+    revoked it by name, T142, T324), "Reason: Staged on evidence about PAED-001, not PAED-002; to be decided again."
+    and "This statement no longer authorises anything." Its statement reads "This statement recorded the committee's
+    decision to entrust Anele Dlamini with PAED-002, Managing common paediatric presentations, at level 3b from `D`,
+    with no expiry; it was revoked on `D` and no longer authorises anything." (csS15), never "authorised to perform".
+    Ratified reads "`D` at hh:mm SAST by Thandi Zulu (chair)", the time of Step 4.29's ratification. Under the fields
+    stands its checking line, "To check that Wombat produced this certificate, enter its SHA-256 at
+    ‹base URL›/portfolio/verify, without an account." (A9). There is no "REVOKED" stamp.
   - **Decisions due:** Dlamini's PAED-002 reads "Revoked: re-decide". Its detail reads "STAR #n, issued for `<P>`, was
     revoked. Schedule a review to decide it again." Its one action is Schedule (C3).
   - **By EPA:** PAED-002 reads Decided 0, Not decided 4 and To schedule 1.

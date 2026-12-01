@@ -905,7 +905,7 @@ app.MapGet("/account/data-rights/download/{id:guid}", async (
     try
     {
         var result = await sender.Send(
-            new Wombat.Application.Features.DataRights.Queries.DownloadAccessReportQuery(id, httpContext.User));
+            new Wombat.Application.Features.DataRights.Commands.DownloadAccessReportCommand(id, httpContext.User));
         return Results.File(result.ZipBytes, "application/zip", result.FileName);
     }
     catch (Exception exception) when (

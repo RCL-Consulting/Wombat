@@ -29,9 +29,14 @@ namespace Wombat.Infrastructure.Reporting;
 /// the bytes change with the day only where the printed figures do.
 /// </param>
 /// <param name="Today">
-/// Today on the South African calendar. A period that has not ended by today is still running, and is printed as a
-/// count so far rather than as met or short: the counts are whole-period counts as they stand now, whatever
-/// <see cref="AsOf" /> is.
+/// The day a period is judged running or closed on. The loader passes <see cref="AsOf" /> (T405, Q21, cdS2): the section
+/// reads and prints against the export's last day, never the day the file was made, so a completed record's section
+/// reads alike whenever it is exported (build-plan B2). A period that has not ended by it is printed as a count so far.
+/// </param>
+/// <param name="Levels">The scales the section prints levels on, with their descriptions, for its key (Q23); null for none.</param>
+/// <param name="PrintedLevels">
+/// The levels the table prints, by scale id: each row's minimum and its latest rating, where the scale is known. The key
+/// lists only these (R3-P06: "the minimums it prints, 5 and 4").
 /// </param>
 /// <param name="FromDate">The export's first day, or null for the whole portfolio.</param>
 /// <param name="Programme">The programme the cover names, which is the one the targets are read from.</param>
@@ -43,8 +48,33 @@ internal sealed record PortfolioEpaProgress(
     DateOnly? FromDate,
     PortfolioProgramme Programme,
     TraineeCurriculumProgressSummaryDto? Targets,
-    IReadOnlyList<PortfolioEpaProgressRow> Rows)
+    IReadOnlyList<PortfolioEpaProgressRow> Rows,
+    PortfolioLevelScales? Levels = null,
+    IReadOnlyDictionary<int, IReadOnlyCollection<string>>? PrintedLevels = null)
 {
+    /// <summary>
+    /// The table's keys (Q23, T6): one per scale whose levels it prints, by the scale's name then id, each with only the
+    /// levels printed.
+    /// </summary>
+    public IReadOnlyList<(PortfolioLevelScale Scale, IReadOnlyCollection<string> Labels)> Keys()
+    {
+        if (Levels is not { } levels || PrintedLevels is not { } printed)
+        {
+            return [];
+        }
+
+        var keys = new List<(PortfolioLevelScale Scale, IReadOnlyCollection<string> Labels)>();
+        foreach (var (scaleId, labels) in printed)
+        {
+            if (labels.Count > 0 && levels.For(scaleId) is { } scale)
+            {
+                keys.Add((scale, labels));
+            }
+        }
+
+        return keys.OrderBy(key => key.Scale.Name, ReportOrder.Text).ThenBy(key => key.Scale.Id).ToList();
+    }
+
     /// <summary>
     /// The day the section reads the targets on: today, or the export's last day when that is earlier, or the day the
     /// programme ended (completed or deactivated) when that is earlier still. A graduate's or a withdrawn trainee's export
@@ -60,6 +90,11 @@ internal sealed record PortfolioEpaProgress(
     /// EPAs the programme holds a curriculum item for whose EPA is deactivated (T158): no target any more, and a row
     /// with rated evidence for one says so rather than claiming the EPA is not in the curriculum.
     /// </param>
+    /// <param name="itemScaleIds">
+    /// Each curriculum item's pinned scale, by item id (<c>CurriculumItem.ScaleId</c>): the scale its minimum is a level of.
+    /// An item missing from it, or unpinned, prints its minimum with no key row.
+    /// </param>
+    /// <param name="levels">The scales' levels with their descriptions (<see cref="PortfolioLevels" />), for the key.</param>
     public static PortfolioEpaProgress Build(
         DateOnly asOf,
         DateOnly today,
@@ -67,7 +102,9 @@ internal sealed record PortfolioEpaProgress(
         PortfolioProgramme programme,
         TraineeCurriculumProgressSummaryDto? targets,
         IReadOnlyList<EpaTrajectoryDto> trajectories,
-        IReadOnlySet<int> deactivatedEpaIds)
+        IReadOnlySet<int> deactivatedEpaIds,
+        IReadOnlyDictionary<int, int>? itemScaleIds = null,
+        PortfolioLevelScales? levels = null)
     {
         var trajectoryByEpa = trajectories.ToDictionary(trajectory => trajectory.EpaId);
         var items = targets?.Items ?? [];
@@ -88,7 +125,9 @@ internal sealed record PortfolioEpaProgress(
         var curriculumEpaIds = items.Select(item => item.EpaId).ToHashSet();
         rows.AddRange(trajectories
             .Where(trajectory => !curriculumEpaIds.Contains(trajectory.EpaId))
-            .OrderBy(trajectory => trajectory.EpaCode, StringComparer.Ordinal)
+            // The one comparer, ties by id (cdS5).
+            .OrderBy(trajectory => trajectory.EpaCode, ReportOrder.Text)
+            .ThenBy(trajectory => trajectory.EpaId)
             .Select(trajectory => new PortfolioEpaProgressRow(
                 trajectory.EpaId,
                 trajectory.EpaCode,
@@ -101,7 +140,48 @@ internal sealed record PortfolioEpaProgress(
                         : PortfolioNoTargetReason.NotInCurriculum,
                 PortfolioEpaRatings.From(trajectory))));
 
-        return new PortfolioEpaProgress(asOf, today, fromDate, programme, targets, rows);
+        // The levels the table prints (Q23): each target's minimum on its item's scale, and each latest rating on the
+        // trajectory's scale unless it was rated on another (an off-ladder point names no level of this one, T123 D30).
+        var printed = new Dictionary<int, HashSet<string>>();
+        void Add(int? scaleId, string? label)
+        {
+            if (scaleId is not { } id || string.IsNullOrWhiteSpace(label))
+            {
+                return;
+            }
+
+            if (!printed.TryGetValue(id, out var labels))
+            {
+                printed[id] = labels = new HashSet<string>(StringComparer.Ordinal);
+            }
+
+            labels.Add(label);
+        }
+
+        foreach (var row in rows)
+        {
+            var trajectory = trajectoryByEpa.GetValueOrDefault(row.EpaId);
+            if (row.Item is { } item)
+            {
+                Add(itemScaleIds?.GetValueOrDefault(item.CurriculumItemId) is { } itemScale and > 0 ? itemScale : null,
+                    item.EffectiveMinimumLevelLabel);
+            }
+
+            if (row.Ratings is { Observations: > 0, LatestOffLadder: false })
+            {
+                Add(trajectory?.ScaleId, row.Ratings.LatestLabel);
+            }
+        }
+
+        return new PortfolioEpaProgress(
+            asOf,
+            today,
+            fromDate,
+            programme,
+            targets,
+            rows,
+            levels,
+            printed.ToDictionary(pair => pair.Key, pair => (IReadOnlyCollection<string>)pair.Value));
     }
 }
 

@@ -1,148 +1,288 @@
+using System.Globalization;
 using QuestPDF.Fluent;
-using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using Wombat.Application.Common.Email;
 using Wombat.Application.Features.CommitteeDecisions;
+using Wombat.Domain.Curricula;
 using Wombat.Domain.CommitteeDecisions;
 
 namespace Wombat.Infrastructure.Reporting;
 
+/// <summary>
+/// Section 2, the committee's decisions. Lane A's (T405, flow 20; R3-P03, D02, U02, M01, M02, X05, X05b): a card per review,
+/// newest first (T25), kept whole (dsS1); a review an appeal touched in three parts, the committee's decision, the appeal
+/// and the appeal body's decision (T9), none struck through.
+/// </summary>
 internal static class CommitteeSectionComponent
 {
-    public static void Compose(
-        IContainer container,
-        List<CommitteeReview> reviews,
-        IReadOnlyDictionary<string, string> attendeeNames)
+    public const int Number = 2;
+    public const string Name = "committee";
+    public const string Heading = "Committee decisions";
+    public const string ContentsTitle = "Committee decisions";
+
+    /// <summary>The empty section's line (csS14, T19).</summary>
+    public const string NoneRatified = "No committee review of this record has been ratified.";
+
+    /// <summary>The lead, with the record day (A2): a review's status is a present-tense state.</summary>
+    public static string Lead(DateOnly recordDay)
+        => $"Each ratified review of this record, newest first, with its status on {EmailWords.Day(recordDay)} and any appeal against it.";
+
+    /// <summary>The contents line's count: "2 reviews", "1 review", "none ratified".</summary>
+    public static string ContentsCount(CommitteeSectionData data, PortfolioFrameData frame)
     {
-        container.Column(column =>
+        ArgumentNullException.ThrowIfNull(data);
+        _ = frame;
+        var count = data.Reviews.Count;
+        return count switch
         {
-            column.Spacing(8);
+            0 => "none ratified",
+            1 => "1 review",
+            _ => $"{count.ToString(CultureInfo.InvariantCulture)} reviews"
+        };
+    }
 
-            column.Item().Text("Committee Decisions").Bold().FontSize(14).FontColor(Colors.Blue.Darken3);
-            column.Item().LineHorizontal(0.5f).LineColor(Colors.Grey.Lighten2);
+    public static void Compose(IContainer container, CommitteeSectionData data, PortfolioFrameData frame)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(frame);
 
-            foreach (var review in reviews)
+        // The heading and the lead never end a page alone (R3-P02's note: section 2's heading moves with the first card):
+        // SectionHeading keeps them with the first card.
+        container.SectionHeading(Name, $"{Number} · {Heading}", Lead(frame.RecordDay), content => content.Column(column =>
+        {
+            if (data.Reviews.Count == 0)
             {
-                column.Item().Element(e => ComposeReview(e, review, attendeeNames));
+                column.Item().PaddingTop(PdfSpace.Sm).Text(NoneRatified).Style(PdfType.Body);
+                return;
             }
-        });
+
+            foreach (var review in data.Reviews)
+            {
+                column.Item().Element(e => ComposeReview(e, review, frame.RecordDay));
+            }
+        }));
     }
 
     /// <summary>
-    /// Who was recorded as present when the review's current decision was taken, chair first, each by name ("Thandi Zulu
-    /// (chair), Priya Naidoo"), or null when nobody was recorded. (T165)
+    /// Who was recorded as present when the review's current decision was taken, in T25's order, or null when nobody was
+    /// recorded (T165). <see cref="PresentLine(IEnumerable{CommitteeDecisionAttendee}, IReadOnlyDictionary{string, string})" />.
     /// </summary>
-    /// <remarks>
-    /// <para>
-    /// The current decision's own sitting, printed beside that decision: a decision an appeal remitted was taken by
-    /// whoever sat for the appeal, not by the review's first sitting.
-    /// </para>
-    /// <para>
-    /// A name the map does not hold prints as the id, which is what a reader is shown for a person with no name on record
-    /// elsewhere (T142); a blank would read as nobody.
-    /// </para>
-    /// </remarks>
     internal static string? PresentLine(CommitteeReview review, IReadOnlyDictionary<string, string> attendeeNames)
     {
-        var attendees = review.GetCurrentDecision()?.Attendees;
-        if (attendees is null || attendees.Count == 0)
-        {
-            return null;
-        }
-
-        return string.Join(", ", attendees
-            .OrderBy(attendee => attendee.Role)
-            .ThenBy(attendee => attendee.UserId, StringComparer.Ordinal)
-            .Select(attendee =>
-            {
-                var name = attendeeNames.TryGetValue(attendee.UserId, out var found) ? found : attendee.UserId;
-                return attendee.Role switch
-                {
-                    DecisionPanelMemberRole.Chair => $"{name} (chair)",
-                    DecisionPanelMemberRole.External => $"{name} (external)",
-                    _ => name
-                };
-            }));
+        ArgumentNullException.ThrowIfNull(review);
+        return review.GetCurrentDecision() is { } decision ? PresentLine(decision.Attendees, attendeeNames) : null;
     }
 
-    private static void ComposeReview(IContainer container, CommitteeReview review, IReadOnlyDictionary<string, string> attendeeNames)
+    /// <summary>
+    /// Who sat for one decision, by name (T165): the chair first, then the members by display name, then the external
+    /// members by display name (csS17, T25; T370's order), ties by user id: "Thandi Zulu (chair), David Naidoo, Sarah Botha,
+    /// John van Rensburg (external)". Null when nobody was recorded.
+    /// </summary>
+    /// <remarks>
+    /// A name the map does not hold prints as the id, which is what a reader is shown for a person with no name on record
+    /// elsewhere (T142); a blank would read as nobody.
+    /// </remarks>
+    internal static string? PresentLine(IEnumerable<CommitteeDecisionAttendee> attendees, IReadOnlyDictionary<string, string> attendeeNames)
     {
-        container.Border(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(10).Column(column =>
+        ArgumentNullException.ThrowIfNull(attendees);
+        ArgumentNullException.ThrowIfNull(attendeeNames);
+        var named = attendees
+            .Select(attendee => (attendee.Role, attendee.UserId, Name: attendeeNames.GetValueOrDefault(attendee.UserId, attendee.UserId)))
+            .OrderBy(attendee => RoleOrder(attendee.Role))
+            .ThenBy(attendee => attendee.Name, ReportOrder.Text)
+            .ThenBy(attendee => attendee.UserId, StringComparer.Ordinal)
+            .Select(attendee => attendee.Role switch
+            {
+                DecisionPanelMemberRole.Chair => $"{attendee.Name} (chair)",
+                DecisionPanelMemberRole.External => $"{attendee.Name} (external)",
+                _ => attendee.Name
+            })
+            .ToList();
+        return named.Count == 0 ? null : string.Join(", ", named);
+
+        static int RoleOrder(DecisionPanelMemberRole role) => role switch
         {
-            column.Spacing(4);
+            DecisionPanelMemberRole.Chair => 0,
+            DecisionPanelMemberRole.Member => 1,
+            _ => 2
+        };
+    }
 
-            column.Item().Text(text =>
-            {
-                text.Span("Review Period: ").FontSize(9).Bold();
-                text.Span($"{review.ReviewPeriodFrom:yyyy-MM-dd} to {review.ReviewPeriodTo:yyyy-MM-dd}").FontSize(9);
-            });
+    /// <summary>"13: STAR #6, #7, …, #18" (S4), or "None".</summary>
+    internal static string StarsIssuedLine(IReadOnlyList<int> stars)
+        => stars.Count == 0
+            ? "None"
+            : string.Create(CultureInfo.InvariantCulture, $"{stars.Count}: STAR {string.Join(", ", stars.Select(id => $"#{id}"))}");
 
-            column.Item().Text(text =>
-            {
-                text.Span("Scheduled: ").FontSize(9).Bold();
-                text.Span(review.ScheduledOn.ToString("yyyy-MM-dd")).FontSize(9);
-            });
+    /// <summary>"2026-11-29 at 08:02 SAST by Thandi Zulu (chair)" (S9).</summary>
+    internal static string RatifiedLine(DateTime ratifiedOnUtc, string? ratifiedBy)
+        => ratifiedBy is null ? EmailWords.DayAtTime(ratifiedOnUtc) : $"{EmailWords.DayAtTime(ratifiedOnUtc)} by {ratifiedBy}";
 
-            column.Item().Text(text =>
-            {
-                text.Span("Panel: ").FontSize(9).Bold();
-                text.Span(review.Panel.Name).FontSize(9);
-            });
+    /// <summary>
+    /// The appeal's lines, in order (T9, T10, csS6, cdN8): who lodged it and when, the reason as written, then what became
+    /// of it on the record day: undecided; dismissed; or remitted, with what replaced what and who resolved it.
+    /// </summary>
+    internal static IReadOnlyList<(string? Label, string Text)> AppealLines(
+        CommitteeAppealView appeal,
+        CommitteeDecisionView? committee,
+        CommitteeDecisionView? appealBody,
+        DateOnly recordDay)
+    {
+        ArgumentNullException.ThrowIfNull(appeal);
+        var lines = new List<(string? Label, string Text)>
+        {
+            (null, $"Lodged {EmailWords.DayAtTime(appeal.LodgedOnUtc)} by {appeal.LodgedBy}."),
+            ("Reason:", appeal.Reason)
+        };
 
-            column.Item().Text(text =>
-            {
-                text.Span("Type: ").FontSize(9).Bold();
-                text.Span(TypeLine(review)).FontSize(9);
-            });
-
-            column.Item().Text(text =>
-            {
-                text.Span("Status: ").FontSize(9).Bold();
-                text.Span(CommitteeDecisionWording.StateLabel(review.State)).FontSize(9);
-            });
-
-            var currentDecision = review.GetCurrentDecision();
-            if (currentDecision is not null)
-            {
-                column.Item().PaddingTop(4).Text(text =>
+        switch (appeal.Outcome)
+        {
+            case null:
+                lines.Add((null, $"The appeal body has not decided it on {EmailWords.Day(recordDay)}."));
+                break;
+            case CommitteeAppealOutcome.Remitted:
+                // AppealOutcomeLabel's words with the moment after the outcome's name (cdN8): "Remitted 2026-11-29 at 07:43
+                // SAST: the appeal body replaces the decision."
+                var name = CommitteeDecisionWording.AppealOutcomeName(CommitteeAppealOutcome.Remitted);
+                var rest = CommitteeDecisionWording.AppealOutcomeLabel(CommitteeAppealOutcome.Remitted)[name.Length..];
+                lines.Add((null, appeal.ResolvedOnUtc is { } resolvedOn
+                    ? $"{name} {EmailWords.DayAtTime(resolvedOn)}{rest}."
+                    : $"{name}{rest}."));
+                lines.Add((null, $"{CommitteeDecisionWording.Replaces(appealBody?.Category, committee?.Category)}."));
+                if (appeal.ResolvedBy is { } resolvedBy)
                 {
-                    text.Span("Decision: ").FontSize(9).Bold();
-                    text.Span(DecisionLine(currentDecision)).FontSize(9);
-                });
-
-                column.Item().Text(text =>
-                {
-                    text.Span("Rationale: ").FontSize(9).Bold();
-                    text.Span(currentDecision.Rationale).FontSize(9);
-                });
-
-                if (!string.IsNullOrWhiteSpace(currentDecision.Conditions))
-                {
-                    column.Item().Text(text =>
-                    {
-                        text.Span("Conditions: ").FontSize(9).Bold();
-                        text.Span(currentDecision.Conditions).FontSize(9);
-                    });
+                    lines.Add((null, $"Resolved by {resolvedBy}."));
                 }
+
+                break;
+            default:
+                lines.Add((null, $"{CommitteeDecisionWording.AppealOutcomeLabel(appeal.Outcome.Value)}."));
+                break;
+        }
+
+        return lines;
+    }
+
+    /// <summary>"Satisfactory with Observations, from the appeal body, 2026-11-29" (csS6): which decision stands.</summary>
+    internal static string StandingDecisionLine(CommitteeDecisionView appealBody, DateTime? resolvedOnUtc)
+    {
+        ArgumentNullException.ThrowIfNull(appealBody);
+        var outcome = CommitteeDecisionWording.OutcomeLabel(appealBody.Category);
+        return resolvedOnUtc is { } resolvedOn
+            ? $"{outcome}, from the appeal body, {EmailWords.Day(ProgrammeCalendar.DateOf(DateTime.SpecifyKind(resolvedOn, DateTimeKind.Utc)))}"
+            : $"{outcome}, from the appeal body";
+    }
+
+    private static void ComposeReview(IContainer container, CommitteeReviewView review, DateOnly recordDay)
+    {
+        container.Card().Column(column =>
+        {
+            column.Item().Text(string.Create(CultureInfo.InvariantCulture, $"{review.TypeLine} · review #{review.Id}")).Style(PdfType.H3);
+
+            var appeal = review.Appeal;
+            var head = new List<(string, string)> { ("Status", CommitteeDecisionWording.StateLabel(review.State)) };
+            if (appeal is null)
+            {
+                // A review no appeal touched: one block, its decision first (R3-P03).
+                head.AddRange(DecisionFields(review.Decision, present: false));
+                head.AddRange(SittingFields(review));
+                head.AddRange(RatificationFields(review, review.Decision));
+                column.Item().Element(e => RecordFields.Compose(e, head));
+                return;
             }
 
-            if (PresentLine(review, attendeeNames) is { } present)
+            if (review.AppealBodyDecision is { } standing)
             {
-                column.Item().Text(text =>
+                head.Add(("Standing decision", StandingDecisionLine(standing, appeal.ResolvedOnUtc)));
+            }
+
+            head.AddRange(SittingFields(review));
+            column.Item().Element(e => RecordFields.Compose(e, head));
+
+            column.Item().CardPart().Column(part =>
+            {
+                part.Item().Text("The committee’s decision").Style(PdfType.H4);
+                var fields = DecisionFields(review.Decision, present: false).Concat(RatificationFields(review, review.Decision)).ToList();
+                part.Item().Element(e => RecordFields.Compose(e, fields));
+            });
+
+            column.Item().CardPart().Column(part =>
+            {
+                part.Item().Text("The appeal").Style(PdfType.H4);
+                part.Item().PaddingTop(PdfSpace.Half).Column(lines =>
                 {
-                    text.Span("Present: ").FontSize(9).Bold();
-                    text.Span(present).FontSize(9);
+                    lines.Spacing(PdfSpace.Xs);
+                    foreach (var (label, text) in AppealLines(appeal, review.Decision, review.AppealBodyDecision, recordDay))
+                    {
+                        lines.Item().Text(line =>
+                        {
+                            line.DefaultTextStyle(PdfType.Body);
+                            if (label is not null)
+                            {
+                                line.Span(label).SemiBold();
+                                line.Span(" ");
+                            }
+
+                            line.Span(text);
+                        });
+                    }
                 });
-            }
+            });
 
-            if (review.RatifiedOn.HasValue)
+            if (review.AppealBodyDecision is { } appealBody)
             {
-                column.Item().Text(text =>
+                column.Item().CardPart().Column(part =>
                 {
-                    text.Span("Ratified: ").FontSize(9).Bold();
-                    text.Span(review.RatifiedOn.Value.ToString("yyyy-MM-dd")).FontSize(9);
+                    part.Item().Text("The appeal body’s decision").Style(PdfType.H4);
+                    var fields = DecisionFields(appealBody, present: true).ToList();
+                    part.Item().Element(e => RecordFields.Compose(e, fields));
                 });
             }
         });
+    }
+
+    /// <summary>Decision, Rationale, Conditions (when recorded), and Present with <paramref name="present" />.</summary>
+    private static IEnumerable<(string, string)> DecisionFields(CommitteeDecisionView? decision, bool present)
+    {
+        if (decision is null)
+        {
+            yield break;
+        }
+
+        yield return ("Decision", CommitteeDecisionWording.OutcomeLabel(decision.Category));
+        yield return ("Rationale", decision.Rationale);
+        if (!string.IsNullOrWhiteSpace(decision.Conditions))
+        {
+            yield return ("Conditions", decision.Conditions);
+        }
+
+        if (present && decision.Present is { } who)
+        {
+            yield return ("Present", who);
+        }
+    }
+
+    private static IEnumerable<(string, string)> SittingFields(CommitteeReviewView review)
+    {
+        yield return ("Panel", review.PanelName);
+        yield return ("Review period", $"{EmailWords.Day(review.ReviewPeriodFrom)} to {EmailWords.Day(review.ReviewPeriodTo)}");
+        yield return ("Scheduled", EmailWords.Day(review.ScheduledOn));
+    }
+
+    /// <summary>Present (the ratified decision's sitting), Ratified, STARs issued.</summary>
+    private static IEnumerable<(string, string)> RatificationFields(CommitteeReviewView review, CommitteeDecisionView? decision)
+    {
+        if (decision?.Present is { } present)
+        {
+            yield return ("Present", present);
+        }
+
+        if (review.RatifiedOnUtc is { } ratifiedOn)
+        {
+            yield return ("Ratified", RatifiedLine(ratifiedOn, review.RatifiedBy));
+        }
+
+        yield return ("STARs issued", StarsIssuedLine(review.StarsIssued));
     }
 
     /// <summary>

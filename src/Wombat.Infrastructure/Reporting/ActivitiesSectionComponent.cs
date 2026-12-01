@@ -1,211 +1,454 @@
 using System.Globalization;
 using System.Text.Json;
 using QuestPDF.Fluent;
-using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using Wombat.Application.Common.Email;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Services;
 using Wombat.Application.Features.Epas;
+using Wombat.Application.Features.MultiSourceFeedback;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Activities.Schema;
 using Wombat.Domain.Activities.Workflow;
 
 namespace Wombat.Infrastructure.Reporting;
 
+/// <summary>
+/// Section 4, the activities (T405, flow 20, lane B; R3-P06 to P09, D04, D05, U03, U04, X08, X09): every activity of the
+/// file by instrument, each a card kept whole, "#n · ‹state› · encounter ‹date›" over its form's sections; a campaign's
+/// evidence record as one line pointing to section 5; then one key per scale for the levels the cards print (T6, Q23).
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Kept whole</b> (cdS9, build-plan B4): a card is <see cref="PdfParts.Card" />, so it moves to the next page when it does
+/// not fit and splits only when taller than a page, its heading repeated with "(continued)". An instrument's heading moves
+/// with its first card, and repeats with "(continued)" atop a page its cards run onto (R3-P07, X09).
+/// </para>
+/// <para>
+/// <b>Order</b> (cdS5): the loader's, instrument by <see cref="ReportOrder" />, newest encounter first, then id; the groups
+/// by the same comparer.
+/// </para>
+/// </remarks>
 internal static class ActivitiesSectionComponent
 {
-    /// <param name="workflows">
-    /// Each activity's pinned workflow, by pin, or null where it has none that parses: what names its state (T220). A pin
-    /// missing from it is treated as null, so the state is printed by its key.
-    /// </param>
-    /// <param name="references">
-    /// What the activities' EPA, person and campaign fields name (T199). Required (T199 review): a caller that left it out
-    /// would print every person as "Unknown person" and every EPA by its id. <see cref="PortfolioFieldReferences.Empty" />
-    /// is for a caller that knows its activities hold none.
-    /// </param>
-    public static void Compose(
-        IContainer container,
-        Dictionary<string, List<Activity>> activitiesByType,
-        Dictionary<(int ActivityTypeId, int Version), ActivityTypeVersion> schemaVersions,
-        IReadOnlyDictionary<(int ActivityTypeId, int Version), Workflow?> workflows,
-        EntrustmentRungLookup rungLabels,
-        PortfolioFieldReferences references)
+    public const int Number = 4;
+    public const string Name = "activities";
+    public const string Heading = "Activities";
+    public const string ContentsTitle = "Activities";
+
+    /// <summary>The empty line for a file with no period (csS14, T19).</summary>
+    public const string NoneOnRecord = "No activity is on record.";
+
+    /// <summary>The empty line for a file with a period (csS14, T19).</summary>
+    public const string NoneInPeriod = "No activity has an encounter in this period.";
+
+    /// <summary>The contents line's count: "6, in 5 instruments" (R3-X01), or "none".</summary>
+    public static string ContentsCount(ActivitiesSectionData data, PortfolioFrameData frame)
     {
-        ArgumentNullException.ThrowIfNull(references);
-
-        container.Column(column =>
-        {
-            column.Spacing(8);
-
-            column.Item().Text("Activities").Bold().FontSize(14).FontColor(Colors.Blue.Darken3);
-            column.Item().LineHorizontal(0.5f).LineColor(Colors.Grey.Lighten2);
-
-            foreach (var (typeName, activities) in activitiesByType.OrderBy(pair => pair.Key))
-            {
-                column.Item().Element(e => ComposeTypeGroup(e, typeName, activities, schemaVersions, workflows, rungLabels, references));
-            }
-        });
+        ArgumentNullException.ThrowIfNull(data);
+        _ = frame;
+        var count = data.Activities.Count;
+        return count == 0
+            ? "none"
+            : $"{count.ToString(CultureInfo.InvariantCulture)}, in {EmailWords.Count(data.ActivitiesByType.Count, "instrument", "instruments")}";
     }
 
-    private static void ComposeTypeGroup(
-        IContainer container,
-        string typeName,
-        List<Activity> activities,
-        Dictionary<(int ActivityTypeId, int Version), ActivityTypeVersion> schemaVersions,
-        IReadOnlyDictionary<(int ActivityTypeId, int Version), Workflow?> workflows,
-        EntrustmentRungLookup rungLabels,
-        PortfolioFieldReferences references)
+    /// <summary>
+    /// The lead (A2): "Every activity with an encounter from ‹from› to ‹to›, by instrument, each in its state on ‹day›.", one
+    /// end alone, or "Every activity on record, …" with no period (the summary's).
+    /// </summary>
+    internal static string Lead(PortfolioFrameData frame)
     {
-        container.Column(column =>
+        ArgumentNullException.ThrowIfNull(frame);
+        var which = (frame.FromDate, frame.ToDate) switch
         {
-            column.Spacing(6);
-
-            column.Item().PaddingTop(6).Text(text =>
-            {
-                text.Span(typeName).Bold().FontSize(11);
-                text.Span($"  ({activities.Count})").FontSize(9).FontColor(Colors.Grey.Darken1);
-            });
-
-            foreach (var activity in activities)
-            {
-                column.Item().Element(e => ComposeActivity(e, activity, schemaVersions, workflows, rungLabels, references));
-            }
-        });
+            ({ } from, { } to) => $"Every activity with an encounter from {EmailWords.Day(from)} to {EmailWords.Day(to)}",
+            ({ } from, null) => $"Every activity with an encounter from {EmailWords.Day(from)}",
+            (null, { } to) => $"Every activity with an encounter up to {EmailWords.Day(to)}",
+            _ => "Every activity on record"
+        };
+        return $"{which}, by instrument, each in its state on {EmailWords.Day(frame.RecordDay)}.";
     }
 
-    private static void ComposeActivity(
-        IContainer container,
-        Activity activity,
-        Dictionary<(int ActivityTypeId, int Version), ActivityTypeVersion> schemaVersions,
-        IReadOnlyDictionary<(int ActivityTypeId, int Version), Workflow?> workflows,
-        EntrustmentRungLookup rungLabels,
-        PortfolioFieldReferences references)
+    /// <summary>The section's line when it holds no activity (T19): which depends on whether the file has a period.</summary>
+    internal static string EmptyLine(PortfolioFrameData frame)
+        => frame.FromDate is null && frame.ToDate is null ? NoneOnRecord : NoneInPeriod;
+
+    public static void Compose(IContainer container, ActivitiesSectionData data, PortfolioFrameData frame)
     {
-        // T220: the state as the activity's page names it, from the pinned workflow.
-        var stateLabel = PinnedWorkflows.StateLabel(
-            workflows.GetValueOrDefault((activity.ActivityTypeId, activity.SchemaVersion)), activity.CurrentState);
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(data.FieldReferences);
 
-        container.Border(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(8).Column(column =>
+        if (data.Activities.Count == 0)
         {
-            column.Spacing(3);
+            container.SectionHeading(Name, $"{Number} · {Heading}", null, content => content.Text(EmptyLine(frame)).Style(PdfType.Body));
+            return;
+        }
 
-            column.Item().Row(row =>
+        container.SectionHeading(Name, $"{Number} · {Heading}", Lead(frame), content => content.Column(column =>
+        {
+            foreach (var (typeName, activities) in data.ActivitiesByType.OrderBy(pair => pair.Key, ReportOrder.Text))
             {
-                row.RelativeItem().Text(text =>
+                column.Item().Element(group => ComposeGroup(group, typeName, activities, data));
+            }
+
+            foreach (var (scale, labels) in PrintedLevels(data))
+            {
+                column.Item().LevelKey(scale, labels);
+            }
+        }));
+    }
+
+    /// <summary>
+    /// One instrument: "‹instrument› · ‹n›" (h3, 12 pt above), repeated as "… (continued)" atop each later page its cards
+    /// run onto, then its cards, or for a campaign's evidence records their lines.
+    /// </summary>
+    private static void ComposeGroup(IContainer container, string typeName, List<Activity> activities, ActivitiesSectionData data)
+    {
+        var heading = $"{typeName} · {activities.Count.ToString(CultureInfo.InvariantCulture)}";
+        container.Decoration(decoration =>
+        {
+            // "(continued)" atop every page after the first the group draws on. The heading itself is not here: it is
+            // drawn with the first card, because a decoration draws its header on a page its content moves from, which
+            // left the heading alone at a page's foot (measured).
+            decoration.Before().SkipOnce().PaddingTop(PdfSpace.Md).Text($"{heading} (continued)").Style(PdfType.H3);
+            // The full width: a decoration draws its parts at its widest part's width, and a card of text alone measures
+            // only as wide as its longest line, so without this every card and line on a page shrank to the widest of
+            // them (T405 sweep).
+            decoration.Content().ExtendHorizontal().Column(items =>
+            {
+                for (var i = 0; i < activities.Count; i++)
                 {
-                    text.Span($"#{activity.Id}").FontSize(8).FontColor(Colors.Grey.Darken1);
-                    text.Span($"  State: {stateLabel}").FontSize(8);
-                });
-                // The encounter date, not the filing date — the column the PDF is also filtered and
-                // sorted on, so a reader cannot be shown a row whose printed date sits outside the
-                // period on the cover page. (T119)
-                //
-                // Where nobody stated one (ObservedOnSource.CreatedOn) the date is only the day it was created,
-                // and the line says so in the wording every other surface uses (T161, D28). Sized to its
-                // text: the qualified date does not fit the fixed 100pt the bare one did.
-                row.AutoItem().AlignRight().Text(EncounterDateText(activity))
-                    .FontSize(8).FontColor(Colors.Grey.Darken1);
+                    var activity = activities[i];
+                    if (i == 0)
+                    {
+                        items.Item().Element(block => FirstBlock(block, heading, activity, data)).Column(first =>
+                        {
+                            first.Item().PaddingTop(PdfSpace.Md).Text(heading).Style(PdfType.H3);
+                            first.Item().Element(item => ComposeItem(item, activity, data, first: true));
+                        });
+                    }
+                    else
+                    {
+                        items.Item().Element(item => ComposeItem(item, activity, data, first: false));
+                    }
+                }
             });
-
-            var key = (activity.ActivityTypeId, activity.SchemaVersion);
-            if (schemaVersions.TryGetValue(key, out var version))
-            {
-                RenderDataFromSchema(column, version.SchemaJson, activity.DataJson, rungLabels, references, activity.ActivityType?.Key);
-            }
-            else
-            {
-                RenderDataRaw(column, activity.DataJson);
-            }
         });
     }
 
     /// <summary>
-    /// The date printed on an activity's header line: its encounter date, marked when undated (T161), and named as the
-    /// encounter's (T197). Beside "#31  State: Completed", a bare "not recorded (created …)" reads as though the
-    /// activity were not recorded.
+    /// How the heading and the first card are held together. <c>ShowEntire</c> where the two surely fit on a page:
+    /// unlike <see cref="PdfParts.KeptWhole" /> (<c>PreventPageBreak</c>, which reports an empty render on the page it
+    /// leaves, so the group's decoration counted that page and printed "(continued)" over the first heading, measured), it
+    /// moves the group whole, decoration and all. <c>ShowEntire</c> throws on content taller than a page (§ 0's spike), so
+    /// a first card whose upper-bound height (<see cref="UpperBoundHeight" />) could exceed one is kept whole instead.
     /// </summary>
-    private static string EncounterDateText(Activity activity)
-        => "Encounter date: " +
-           EncounterDate.Label(activity.ObservedOn, activity.ObservedOnSource == ObservationDateSource.Declared);
+    private static IContainer FirstBlock(IContainer container, string heading, Activity activity, ActivitiesSectionData data)
+        => UpperBoundHeight(heading, activity, data) <= FitsOnAPage ? container.ShowEntire() : container.KeptWhole();
 
-    private static void RenderDataFromSchema(
-        ColumnDescriptor column,
-        string schemaJson,
-        string dataJson,
-        EntrustmentRungLookup rungLabels,
-        PortfolioFieldReferences references,
-        string? activityTypeKey)
+    /// <summary>
+    /// Below a page's body less the running header, the footer and two "(continued)" headings (about 640 pt of 756), with a
+    /// margin: what a first block may need and still be sure to fit on a fresh page.
+    /// </summary>
+    internal const float FitsOnAPage = 540;
+
+    /// <summary>
+    /// An upper bound, in pt, of the group heading and an activity's card or line: every text at no more than 40 characters a
+    /// line (Source Sans 3 at 9 pt sets 56 even of its widest letters in the card's 480 pt), each stored line break counted.
+    /// </summary>
+    internal static float UpperBoundHeight(string heading, Activity activity, ActivitiesSectionData data)
     {
-        FormSchema? schema;
-        try
-        {
-            schema = FormSchemaParser.Parse(schemaJson);
-        }
-        catch
-        {
-            RenderDataRaw(column, dataJson);
-            return;
-        }
+        const int perLine = 40;
+        static int Lines(string text, int perLine)
+            => text.Split('\n').Sum(line => Math.Max(1, (int)Math.Ceiling(line.Length / (double)perLine)));
 
-        JsonElement data;
-        try
+        float height = PdfSpace.Md + (14 * Lines(heading, perLine));
+        if (IsEvidenceRecord(activity))
         {
-            data = JsonDocument.Parse(dataJson).RootElement;
-        }
-        catch
-        {
-            return;
+            return height + PdfSpace.Sm + (2 * PdfSpace.Xs) + 1 + (12 * Lines(EvidenceLineStart(activity, data) + " · the campaign’s report is in section 5, page 99", perLine));
         }
 
-        foreach (var section in schema.Sections)
+        height += PdfSpace.Md + 2 + (2 * PdfSpace.BoxPadVertical) + (14 * Lines(CardHeading(activity, data), perLine));
+        foreach (var (title, lines) in Sections(activity, data))
         {
-            column.Item().PaddingTop(3).Text(section.Title).FontSize(9).Bold();
+            height += PdfSpace.Half + (14 * Lines(title ?? string.Empty, perLine)) + PdfSpace.Quarter;
+            height += lines.Count == 0
+                ? 14 * Lines(NothingRecorded(activity, data), perLine)
+                : lines.Sum(line => (12 * Lines($"{line.Label}: {line.Value}", perLine)) + 2);
+        }
 
-            foreach (var field in section.Fields)
-            {
-                var value = FieldValueText(field, data, rungLabels, references, activityTypeKey);
-                if (string.IsNullOrWhiteSpace(value))
-                {
-                    continue;
-                }
+        return height;
+    }
 
-                column.Item().PaddingLeft(8).Text(text =>
-                {
-                    text.Span($"{field.Label}: ").FontSize(8).Bold();
-                    text.Span(value).FontSize(8);
-                });
-            }
+    /// <summary>An activity's card, or for a campaign's evidence record its line (the first 6 pt under the heading, R3-P09).</summary>
+    private static void ComposeItem(IContainer container, Activity activity, ActivitiesSectionData data, bool first)
+    {
+        if (IsEvidenceRecord(activity))
+        {
+            ComposeEvidenceLine(container.PaddingTop(first ? PdfSpace.Sm : 0), activity, data);
+        }
+        else
+        {
+            ComposeCard(container, activity, data);
         }
     }
 
-    private static void RenderDataRaw(ColumnDescriptor column, string dataJson)
+    /// <summary>A campaign's evidence record (msf_cpsa, learner_feedback_cpsa): its report prints once, in section 5 (Q7).</summary>
+    private static bool IsEvidenceRecord(Activity activity) => MsfEvidenceKinds.IsEvidenceType(activity.ActivityType?.Key);
+
+    /// <summary>
+    /// "#22 · Recorded · encounter 2026-11-29 · evidence for PAED-010 · the campaign’s report is in section 5, page 9"
+    /// (R3-P09): one line, 3 pt above and below, over a 0.5 pt rule (Q15), kept whole.
+    /// </summary>
+    /// <remarks>
+    /// The page is section 5's first, which lies later in the document. QuestPDF lays a document out twice and knows no
+    /// later section's page on the first pass; its default placeholder there broke the layout (measured: sections 5 and 6
+    /// lost their headings and the pages disagreed on the page count). <see cref="SectionPage" /> formats the unknown
+    /// page as "0", one digit, which the second pass replaces.
+    /// </remarks>
+    private static void ComposeEvidenceLine(IContainer container, Activity activity, ActivitiesSectionData data)
+        => container
+            .KeptWhole()
+            .BorderBottom(0.5f)
+            .BorderColor(PdfPalette.InputBorder)
+            .PaddingVertical(PdfSpace.Xs)
+            .Text(text =>
+            {
+                text.DefaultTextStyle(PdfType.Small);
+                text.Span($"{EvidenceLineStart(activity, data)} · the campaign’s report is in section " +
+                          $"{MsfSectionComponent.Number.ToString(CultureInfo.InvariantCulture)}, page ");
+                text.BeginPageNumberOfSection(MsfSectionComponent.Name).Format(SectionPage);
+            });
+
+    /// <summary>A section's page as printed: the number, or "0" on the layout's first pass, before the page is known.</summary>
+    private static string SectionPage(int? page) => (page ?? 0).ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>The evidence line up to its pointer: "#22 · Recorded · encounter 2026-11-29 · evidence for PAED-010".</summary>
+    internal static string EvidenceLineStart(Activity activity, ActivitiesSectionData data)
     {
+        ArgumentNullException.ThrowIfNull(activity);
+        ArgumentNullException.ThrowIfNull(data);
+        var start = CardHeading(activity, data);
+        return data.FieldReferences.EpaCode(activity.EpaId) is { } code ? $"{start} · evidence for {code}" : start;
+    }
+
+    /// <summary>
+    /// The card's heading (T12 b, cdS11): "#16 · Completed · encounter 2026-11-24", or "… · encounter not recorded (created
+    /// ‹date›)" where nobody stated the date (<see cref="EncounterDate.Label" />, T161, D28). The state by the pinned
+    /// workflow's label (T220).
+    /// </summary>
+    internal static string CardHeading(Activity activity, ActivitiesSectionData data)
+    {
+        ArgumentNullException.ThrowIfNull(activity);
+        ArgumentNullException.ThrowIfNull(data);
+        return $"#{activity.Id.ToString(CultureInfo.InvariantCulture)} · {StateLabel(activity, data)} · encounter " +
+               EncounterDate.Label(activity.ObservedOn, activity.ObservedOnSource == ObservationDateSource.Declared);
+    }
+
+    private static string StateLabel(Activity activity, ActivitiesSectionData data)
+        => PinnedWorkflows.StateLabel(PinnedWorkflow(activity, data), activity.CurrentState);
+
+    private static Workflow? PinnedWorkflow(Activity activity, ActivitiesSectionData data)
+        => data.Workflows.GetValueOrDefault((activity.ActivityTypeId, activity.SchemaVersion));
+
+    /// <summary>
+    /// What a form section with nothing in it says (T12 a, csS4): "Nothing recorded: the activity is ‹state›." while the
+    /// activity is not in a finished state of its pinned workflow (D44), "Nothing recorded." once it is.
+    /// </summary>
+    internal static string NothingRecorded(Activity activity, ActivitiesSectionData data)
+    {
+        ArgumentNullException.ThrowIfNull(activity);
+        ArgumentNullException.ThrowIfNull(data);
+        return ActivityCompletion.FinishedStates(PinnedWorkflow(activity, data)).Contains(activity.CurrentState)
+            ? "Nothing recorded."
+            : $"Nothing recorded: the activity is {StateLabel(activity, data)}.";
+    }
+
+    /// <summary>
+    /// A card (R3-P06): its heading (h3), then each form section's title (h4, 4.5 pt above) and its fields as
+    /// "Label: value", the label SemiBold. Kept whole; a card taller than a page moves, then splits, its heading repeated
+    /// as "‹heading› (continued)" (cdS9).
+    /// </summary>
+    private static void ComposeCard(IContainer container, Activity activity, ActivitiesSectionData data)
+    {
+        var heading = CardHeading(activity, data);
+        var parts = Sections(activity, data);
+        container.Card().Decoration(decoration =>
+        {
+            decoration.Before().Column(head =>
+            {
+                head.Item().ShowOnce().Text(heading).Style(PdfType.H3);
+                head.Item().SkipOnce().Text($"{heading} (continued)").Style(PdfType.H3);
+            });
+            decoration.Content().Column(column =>
+            {
+                column.Item().Height(0);
+                foreach (var (title, lines) in parts)
+                {
+                    if (title is not null)
+                    {
+                        column.Item().PaddingTop(PdfSpace.Half).Text(title).Style(PdfType.H4);
+                    }
+
+                    column.Item().PaddingTop(PdfSpace.Quarter).Column(fields =>
+                    {
+                        fields.Spacing(2);
+                        if (lines.Count == 0)
+                        {
+                            fields.Item().Text(NothingRecorded(activity, data)).Style(PdfType.Small);
+                        }
+
+                        foreach (var (label, value) in lines)
+                        {
+                            fields.Item().Text(text =>
+                            {
+                                text.DefaultTextStyle(PdfType.Small);
+                                text.Span($"{label}:").SemiBold();
+                                text.Span($" {value}");
+                            });
+                        }
+                    });
+                }
+            });
+        });
+    }
+
+    /// <summary>
+    /// The card's parts: each section of the pinned schema with its fields that hold a value, as the page prints them (a
+    /// section with none says so, T12 a); or, where the pin has no schema that parses, one untitled part of the stored
+    /// data as stored, and none when nothing is stored.
+    /// </summary>
+    internal static IReadOnlyList<(string? Title, IReadOnlyList<(string Label, string Value)> Lines)> Sections(
+        Activity activity, ActivitiesSectionData data)
+    {
+        ArgumentNullException.ThrowIfNull(activity);
+        ArgumentNullException.ThrowIfNull(data);
+        var schema = Schema(activity, data);
+        var element = Data(activity.DataJson);
+        if (schema is null)
+        {
+            var raw = new List<(string Label, string Value)>();
+            if (element is { ValueKind: JsonValueKind.Object } stored)
+            {
+                foreach (var property in stored.EnumerateObject())
+                {
+                    if (FormatJsonValue(property.Value) is { } value && !string.IsNullOrWhiteSpace(value))
+                    {
+                        raw.Add((property.Name, value));
+                    }
+                }
+            }
+
+            return raw.Count == 0 ? [] : [(null, raw)];
+        }
+
+        var parts = new List<(string? Title, IReadOnlyList<(string Label, string Value)> Lines)>();
+        foreach (var section in schema.Sections)
+        {
+            var lines = new List<(string Label, string Value)>();
+            if (element is { ValueKind: JsonValueKind.Object } values)
+            {
+                foreach (var field in section.Fields)
+                {
+                    var value = FieldValueText(field, values, data.RungLabels, data.FieldReferences, activity.ActivityType?.Key);
+                    if (!string.IsNullOrWhiteSpace(value))
+                    {
+                        lines.Add((field.Label, value));
+                    }
+                }
+            }
+
+            parts.Add((section.Title, lines));
+        }
+
+        return parts;
+    }
+
+    /// <summary>
+    /// The levels the cards print, by scale (T6, Q23, csS2): each scale field's stored ordinal that names a rung of the
+    /// scale it resolves to. A campaign's evidence record prints none (its line carries no field). One key per scale,
+    /// ordered by its name, then its id.
+    /// </summary>
+    internal static IReadOnlyList<(PortfolioLevelScale Scale, IReadOnlyCollection<string> Labels)> PrintedLevels(
+        ActivitiesSectionData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (data.Levels is not { } levels)
+        {
+            return [];
+        }
+
+        var printed = new Dictionary<int, HashSet<string>>();
+        foreach (var activity in data.Activities.Where(activity => !IsEvidenceRecord(activity)))
+        {
+            if (Schema(activity, data) is not { } schema ||
+                Data(activity.DataJson) is not { ValueKind: JsonValueKind.Object } values)
+            {
+                continue;
+            }
+
+            foreach (var field in schema.Sections.SelectMany(section => section.Fields).Where(field => field.Type == FieldType.Scale))
+            {
+                if (values.TryGetProperty(field.Key, out var element) &&
+                    element.ValueKind is JsonValueKind.Number or JsonValueKind.String &&
+                    int.TryParse(FormatJsonValue(element), NumberStyles.Integer, CultureInfo.InvariantCulture, out var order) &&
+                    data.RungLabels.ResolveScaleKey(field.ScaleKey) is { } scaleId &&
+                    data.RungLabels.Find(scaleId, order) is { } label)
+                {
+                    if (!printed.TryGetValue(scaleId, out var labels))
+                    {
+                        printed[scaleId] = labels = new HashSet<string>(StringComparer.Ordinal);
+                    }
+
+                    labels.Add(label);
+                }
+            }
+        }
+
+        var keys = new List<(PortfolioLevelScale Scale, IReadOnlyCollection<string> Labels)>();
+        foreach (var (scaleId, labels) in printed)
+        {
+            if (levels.For(scaleId) is { } scale)
+            {
+                keys.Add((scale, labels));
+            }
+        }
+
+        return keys
+            .OrderBy(key => key.Scale.Name, ReportOrder.Text)
+            .ThenBy(key => key.Scale.Id)
+            .ToList();
+    }
+
+    private static FormSchema? Schema(Activity activity, ActivitiesSectionData data)
+    {
+        if (!data.SchemaVersions.TryGetValue((activity.ActivityTypeId, activity.SchemaVersion), out var version))
+        {
+            return null;
+        }
+
         try
         {
-            var data = JsonDocument.Parse(dataJson).RootElement;
-            if (data.ValueKind != JsonValueKind.Object)
-            {
-                return;
-            }
-
-            foreach (var property in data.EnumerateObject())
-            {
-                var value = FormatJsonValue(property.Value);
-                if (string.IsNullOrWhiteSpace(value))
-                {
-                    continue;
-                }
-
-                column.Item().PaddingLeft(8).Text(text =>
-                {
-                    text.Span($"{property.Name}: ").FontSize(8).Bold();
-                    text.Span(value).FontSize(8);
-                });
-            }
+            return FormSchemaParser.Parse(version.SchemaJson);
         }
         catch
         {
-            // Malformed JSON — skip
+            return null;
+        }
+    }
+
+    private static JsonElement? Data(string dataJson)
+    {
+        try
+        {
+            return JsonDocument.Parse(dataJson).RootElement;
+        }
+        catch
+        {
+            // Malformed JSON: nothing to print.
+            return null;
         }
     }
 

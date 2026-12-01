@@ -81,8 +81,9 @@ public sealed class CommitteeDecisionHandlersTests
         var msfEvidence = (await StartAsync(dbContext, review)).EvidenceItems
             .Should().ContainSingle(item => item.MsfCampaignId == 50).Subject;
 
+        // T405 (flow 20, T26): the campaign line's parts after its label, " · " apart.
         msfEvidence.Summary.Should().EndWith(
-            " Evidence recorded for PAED-010, one activity each. Declared but not recorded: PAED-011.");
+            " · evidence recorded for PAED-010, one activity each · declared but not recorded: PAED-011");
         msfEvidence.Summary.Should().NotContain("curriculum", "a missing row does not say why it is missing");
     }
 
@@ -107,7 +108,7 @@ public sealed class CommitteeDecisionHandlersTests
         var msfEvidence = (await StartAsync(dbContext, review)).EvidenceItems
             .Should().ContainSingle(item => item.MsfCampaignId == 50).Subject;
 
-        msfEvidence.Summary.Should().EndWith(" Evidence recorded for PAED-010, PAED-011, one activity each.");
+        msfEvidence.Summary.Should().EndWith(" · evidence recorded for PAED-010 and PAED-011, one activity each");
         msfEvidence.Summary.Should().NotContain("not recorded").And.NotContain("curriculum");
     }
 
@@ -131,8 +132,8 @@ public sealed class CommitteeDecisionHandlersTests
         var msfEvidence = (await StartAsync(dbContext, review)).EvidenceItems
             .Should().ContainSingle(item => item.MsfCampaignId == 50).Subject;
 
-        msfEvidence.Summary.Should().EndWith(" Declared but not recorded: PAED-010, PAED-011.");
-        msfEvidence.Summary.Should().NotContain("Evidence recorded");
+        msfEvidence.Summary.Should().EndWith(" · declared but not recorded: PAED-010 and PAED-011");
+        msfEvidence.Summary.Should().NotContain("evidence recorded");
     }
 
     /// <summary>
@@ -155,7 +156,7 @@ public sealed class CommitteeDecisionHandlersTests
         var lines = (await StartAsync(dbContext, review)).EvidenceItems;
 
         lines.Should().NotContain(item => item.MsfCampaignId == 51);
-        lines.Single(item => item.MsfCampaignId == 50).Summary.Should().EndWith(" Declared but not recorded: PAED-010.");
+        lines.Single(item => item.MsfCampaignId == 50).Summary.Should().EndWith(" · declared but not recorded: PAED-010");
     }
 
     /// <summary>
@@ -211,9 +212,29 @@ public sealed class CommitteeDecisionHandlersTests
 
         var msfEvidence = started.EvidenceItems.Should().ContainSingle(item => item.MsfCampaignId == 51).Subject;
         msfEvidence.SourceType.Should().Be(CommitteeEvidenceSourceType.MsfCampaign);
-        msfEvidence.Summary.Should().Contain("State: Released");
-        msfEvidence.Summary.Should().Contain("closed 2026-03-10.");
-        msfEvidence.Summary.Should().EndWith(" Names no EPA, so it recorded no evidence.");
+        msfEvidence.Summary.Should().StartWith("Released · ");
+        msfEvidence.Summary.Should().Contain(" · closed 2026-03-10 · ");
+        msfEvidence.Summary.Should().EndWith(" · names no EPA, so it recorded no evidence");
+    }
+
+    /// <summary>T405 (flow 20, R3-C07): the campaign's line counts its responses and says the South African day it closed.</summary>
+    [Fact]
+    public async Task StartReview_ACampaignsLine_SaysTheSouthAfricanDayItClosed()
+    {
+        await using var dbContext = CreateDbContext();
+        var review = await SeedReviewAsync(dbContext);
+        var campaign = CreateCampaignClosingInWindow(51, MsfCampaignState.Released);
+        campaign.ClosedOn = new DateTime(2026, 3, 9, 22, 30, 0, DateTimeKind.Utc);
+        dbContext.MsfCampaigns.Add(campaign);
+        await dbContext.SaveChangesAsync();
+
+        var started = await new StartCommitteeReviewCommandHandler(dbContext, FakeUserDirectory.PanelMembersOf(dbContext)).Handle(
+            new StartCommitteeReviewCommand(review.Id, CreatePrincipal("chair-1", [WombatRoles.CommitteeMember])),
+            CancellationToken.None);
+
+        started.EvidenceItems.Should().ContainSingle(item => item.MsfCampaignId == 51).Which.Summary.Should().Be(
+            "Released · 0 responses · closed 2026-03-10 · names no EPA, so it recorded no evidence",
+            "22:30 UTC on 9 March is 00:30 on 10 March in South Africa");
     }
 
     /// <summary>

@@ -16,7 +16,12 @@ public sealed class PortfolioExportConfiguration : IEntityTypeConfiguration<Port
         builder.Property(entity => entity.FilterFromDate).HasColumnType("date");
         builder.Property(entity => entity.FilterToDate).HasColumnType("date");
 
+        // T405 (flow 20, Q8, cdS14): every PDF Wombat produces is recorded here, by kind. Rows before T405 are portfolios.
+        builder.Property(entity => entity.Kind);
+        builder.Property(entity => entity.ArchiveFileName).HasMaxLength(200);
+
         builder.HasIndex(entity => entity.ContentHash);
         builder.HasIndex(entity => entity.TraineeUserId);
+        builder.HasIndex(entity => new { entity.ContentHash, entity.Kind });
     }
 }

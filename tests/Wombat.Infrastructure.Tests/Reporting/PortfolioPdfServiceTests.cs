@@ -39,8 +39,8 @@ public sealed class PortfolioPdfServiceTests
         // The per-EPA section prints the day it reads the targets on (T169), which for an open-ended export is today.
         // Pinned, so two exports that straddle midnight in South Africa are still the same data on the same day.
         var service = new PortfolioPdfService(
-            db, new ThrowingMsfAggregationService(), new FixedClock(new DateTimeOffset(2026, 9, 23, 8, 0, 0, TimeSpan.Zero)));
-        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"));
+            db, new ThrowingMsfAggregationService());
+        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23));
 
         var first = await service.GenerateAsync(request, CancellationToken.None);
         var second = await service.GenerateAsync(request, CancellationToken.None);
@@ -56,7 +56,7 @@ public sealed class PortfolioPdfServiceTests
     {
         await using var db = SeededDb();
         var service = new PortfolioPdfService(db, new ThrowingMsfAggregationService());
-        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"));
+        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23));
 
         var withStar = await service.GenerateAsync(request, CancellationToken.None);
 
@@ -88,7 +88,7 @@ public sealed class PortfolioPdfServiceTests
         SeedReleasedCampaign(db);
 
         var service = new PortfolioPdfService(db, new MsfAggregationService());
-        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"));
+        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23));
 
         var export = await service.GenerateAsync(request, CancellationToken.None);
 
@@ -108,17 +108,18 @@ public sealed class PortfolioPdfServiceTests
         SeedReleasedCampaign(db, MsfTemplateKind.LearnerFeedback);
 
         var service = new PortfolioPdfService(db, new MsfAggregationService());
-        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"));
+        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23));
 
         var data = await service.LoadPortfolioDataAsync(request, CancellationToken.None);
-        var report = data.MsfReports.Should().ContainSingle().Subject;
+        var report = data.Msf.Reports.Should().ContainSingle().Subject;
         report.Kind.Should().Be(MsfTemplateKind.LearnerFeedback);
         report.TeachingContextCount.Should().Be(2);
         report.TeachingContextsResponded.Should().BeNull("the portfolio names no teaching context");
 
         var text = string.Join("\f", PdfTextLayer.Pages((await service.GenerateAsync(request, CancellationToken.None)).PdfBytes));
-        text.Should().Contain("Teaching contexts that responded:")
-            .And.Contain("Learner feedback reports:")
+        // T405: the summary page's "Learner feedback reports: 1" went with the page (the title page replaced it).
+        // T405: a campaign's facts are label and value, "Teaching contexts  2" (the label fits its 96 pt column).
+        text.Should().MatchRegex(@"Teaching contexts\s+2\s")
             .And.NotContain("MSF reports:")
             .And.NotContain("Student tutorial")
             .And.NotContain("Ward round");
@@ -137,11 +138,11 @@ public sealed class PortfolioPdfServiceTests
             [MsfRespondentCategory.PeerDoctor, MsfRespondentCategory.PeerDoctor, MsfRespondentCategory.Ahp, MsfRespondentCategory.Ahp]);
 
         var service = new PortfolioPdfService(db, new MsfAggregationService());
-        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"));
+        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23));
 
         var text = string.Join("\f", PdfTextLayer.Pages((await service.GenerateAsync(request, CancellationToken.None)).PdfBytes));
-        text.Should().Contain("Peer doctor:")
-            .And.Contain("Allied health professional:")
+        text.Should().Contain("Peer doctor · 2 responses")
+            .And.Contain("Allied health professional · 2 responses")
             .And.NotContain("PeerDoctor")
             .And.NotContain("Ahp:");
     }
@@ -172,12 +173,13 @@ public sealed class PortfolioPdfServiceTests
 
         var lines = await FeedbackSectionLinesAsync(db);
 
-        // Each span of a line is its own line of the text layer: "Consultant:", then "3 responses".
-        lines.Should().ContainInConsecutiveOrder("Total responses:", "9")
-            .And.ContainInConsecutiveOrder("Consultant:", "3 responses")
-            .And.ContainInConsecutiveOrder("Peer doctor:", "3 responses");
+        // Each span of a line is its own line of the text layer; a campaign's facts are label, then value (T405).
+        lines.Should().ContainInConsecutiveOrder("Responses", "9")
+            .And.Contain("Consultant · 3 responses")
+            .And.Contain("Peer doctor · 3 responses");
         lines.Where(line => line.EndsWith(" response", StringComparison.Ordinal) || line.EndsWith(" responses", StringComparison.Ordinal))
-            .Should().Equal(new[] { "3 responses", "3 responses" }, "the printed groups' counts are the only group counts printed");
+            .Should().Equal(new[] { "Peer doctor · 3 responses", "Consultant · 3 responses" },
+                "the printed groups' counts are the only group counts printed");
         string.Join("\n", lines).Should().NotContain("Nurse")
             .And.NotContain("Allied health professional")
             .And.NotContain("Below minimum threshold")
@@ -216,15 +218,16 @@ public sealed class PortfolioPdfServiceTests
             System.Globalization.CultureInfo.CurrentCulture = culture;
         }
 
-        lines.Should().ContainInConsecutiveOrder("Consultant:", "1 response", "Professional performance:", "Avg 4.0", " (1 rating)")
-            .And.ContainInConsecutiveOrder("Nurse:", "2 responses", "Professional performance:", "Avg 4.0", " (2 ratings)")
+        // T405 (A3): the average names its scale's top.
+        lines.Should().ContainInConsecutiveOrder("Consultant · 1 response", "Professional performance:", "Average 4.0 of 5", " (1 rating)")
+            .And.ContainInConsecutiveOrder("Nurse · 2 responses", "Professional performance:", "Average 4.0 of 5", " (2 ratings)")
             .And.NotContain("1 responses")
             .And.NotContain(" (1 ratings)");
         string.Join("\n", lines).Should().NotContain("are not shown");
     }
 
     private static string SuppressedGroupsLine(int minimumCategoryResponses) =>
-        $"Respondent groups with fewer than {minimumCategoryResponses} responses are not shown, to protect the respondents' anonymity.";
+        $"Respondent groups with fewer than {minimumCategoryResponses} responses are not shown, to protect the respondents’ anonymity.";
 
     /// <summary>
     /// The lines of the exported portfolio's feedback section, from its heading to the end of the document. The text layer
@@ -234,13 +237,14 @@ public sealed class PortfolioPdfServiceTests
     private static async Task<IReadOnlyList<string>> FeedbackSectionLinesAsync(ApplicationDbContext db)
     {
         var service = new PortfolioPdfService(db, new MsfAggregationService());
-        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"));
+        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23));
         var lines = PdfTextLayer.Pages((await service.GenerateAsync(request, CancellationToken.None)).PdfBytes)
             .SelectMany(page => page.Split('\n'))
             .Select(line => line.TrimEnd())
             .ToList();
 
-        var start = lines.IndexOf("Multi-Source Feedback");
+        // The section's h2, "5 · Multi-Source Feedback" (or its learner-feedback title), since T405 numbered.
+        var start = lines.FindIndex(line => line.StartsWith("5 · ", StringComparison.Ordinal));
         start.Should().BeGreaterThanOrEqualTo(0, "the export prints the feedback section");
         return lines[start..];
     }
@@ -261,10 +265,10 @@ public sealed class PortfolioPdfServiceTests
         await db.SaveChangesAsync();
 
         var data = await new PortfolioPdfService(db, new MsfAggregationService()).LoadPortfolioDataAsync(
-            new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1")),
+            new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23)),
             CancellationToken.None);
 
-        data.MsfReports.Should().ContainSingle().Which.CoveredEpas
+        data.Msf.Reports.Should().ContainSingle().Which.CoveredEpas
             .Select(covered => (covered.Code, covered.Recorded))
             .Should().Equal(("PAED-001", true), ("PAED-002", false));
     }
@@ -280,7 +284,7 @@ public sealed class PortfolioPdfServiceTests
         SeedReleasedCampaign(db, MsfTemplateKind.LearnerFeedback);
 
         var export = await new Wombat.Infrastructure.DataRights.AccessReportBuilder(db, new PortfolioPdfService(db, new MsfAggregationService()))
-            .BuildAsync("trainee-1", CancellationToken.None);
+            .BuildAsync("trainee-1", PortfolioDataFixture.SummaryRequest, CancellationToken.None);
 
         using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(export.ZipBytes), System.IO.Compression.ZipArchiveMode.Read);
         await using var json = zip.GetEntry("data-export.json")!.Open();
@@ -312,7 +316,7 @@ public sealed class PortfolioPdfServiceTests
         await db.SaveChangesAsync();
 
         var export = await new Wombat.Infrastructure.DataRights.AccessReportBuilder(db, new PortfolioPdfService(db, new MsfAggregationService()))
-            .BuildAsync("trainee-1", CancellationToken.None);
+            .BuildAsync("trainee-1", PortfolioDataFixture.SummaryRequest, CancellationToken.None);
 
         using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(export.ZipBytes), System.IO.Compression.ZipArchiveMode.Read);
         await using var json = zip.GetEntry("data-export.json")!.Open();
@@ -367,10 +371,10 @@ public sealed class PortfolioPdfServiceTests
         await db.SaveChangesAsync();
 
         var data = await new PortfolioPdfService(db, new MsfAggregationService()).LoadPortfolioDataAsync(
-            new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1")),
+            new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23)),
             CancellationToken.None);
 
-        data.MsfReports.Should().ContainSingle().Which.CoveredEpas
+        data.Msf.Reports.Should().ContainSingle().Which.CoveredEpas
             .Select(covered => (covered.Code, covered.Recorded))
             .Should().Equal(("PAED-001", true), ("PAED-002", false));
     }
@@ -421,14 +425,14 @@ public sealed class PortfolioPdfServiceTests
         await db.SaveChangesAsync();
 
         var service = new PortfolioPdfService(db, new MsfAggregationService());
-        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"));
+        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23));
         var campaignLabel = $"Annual MSF (Campaign #{campaign.Id})";
 
-        var references = (await service.LoadPortfolioDataAsync(request, CancellationToken.None)).FieldReferences;
+        var references = (await service.LoadPortfolioDataAsync(request, CancellationToken.None)).Activities.FieldReferences;
         references.EpaLabels.Should().BeEquivalentTo(new Dictionary<int, string>
         {
-            [1] = "PAED-001 — Acute admission",
-            [3] = "PAED-003 — Resuscitation (no longer in use)"
+            [1] = "PAED-001 · Acute admission",
+            [3] = "PAED-003 · Resuscitation (no longer in use)"
         });
         references.PersonNames.Should().BeEquivalentTo(new Dictionary<string, string> { ["assessor-1"] = "Thandi Zulu" });
         references.CampaignLabels.Should().BeEquivalentTo(new Dictionary<int, string> { [campaign.Id] = campaignLabel });
@@ -438,9 +442,9 @@ public sealed class PortfolioPdfServiceTests
             string.Join(" ", PdfTextLayer.Pages((await service.GenerateAsync(request, CancellationToken.None)).PdfBytes)),
             @"\s+",
             " ");
-        text.Should().Contain("EPA: PAED-001 — Acute admission")
-            .And.Contain("EPA: PAED-003 — Resuscitation (no longer in use)")
-            .And.Contain($"MSF campaign: {campaignLabel}", "as the MSF section heads the same campaign")
+        // T405 (Q7, R3-P09): the campaign's evidence record is one line pointing to section 5, where its report prints once.
+        text.Should().Contain("EPA: PAED-003 · Resuscitation (no longer in use)")
+            .And.Contain("· evidence for PAED-001 · the campaign’s report is in section 5, page")
             .And.Contain("Assessor: Thandi Zulu");
         text.Should().NotContain("EPA: 1").And.NotContain("EPA: 3")
             .And.NotContain($"MSF campaign: {campaign.Id}")
@@ -491,8 +495,8 @@ public sealed class PortfolioPdfServiceTests
         await db.SaveChangesAsync();
 
         var references = (await new PortfolioPdfService(db, new MsfAggregationService()).LoadPortfolioDataAsync(
-            new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1")),
-            CancellationToken.None)).FieldReferences;
+            new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23)),
+            CancellationToken.None)).Activities.FieldReferences;
 
         references.CampaignLabels.Should().BeEquivalentTo(new Dictionary<int, string>
         {
@@ -559,14 +563,14 @@ public sealed class PortfolioPdfServiceTests
         await db.SaveChangesAsync();
 
         var service = new PortfolioPdfService(db, new ThrowingMsfAggregationService());
-        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"));
+        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23));
 
         var data = await service.LoadPortfolioDataAsync(request, CancellationToken.None);
-        data.AuditEntries.Select(entry => (entry.TransitionLabel, entry.FromStateLabel, entry.ToStateLabel))
+        data.Audit.Entries.Select(entry => (entry.TransitionLabel, entry.FromStateLabel, entry.ToStateLabel))
             .Should().Equal(("Create", "Draft", "Draft"), ("Submit", "Draft", "Awaiting supervisor"));
 
         var text = string.Join("\f", PdfTextLayer.Pages((await service.GenerateAsync(request, CancellationToken.None)).PdfBytes));
-        text.Should().Contain("State: Awaiting supervisor").And.NotContain("State: submitted");
+        text.Should().Contain("· Awaiting supervisor · encounter 2026-03-10").And.NotContain("· submitted ·");
     }
 
     /// <summary>
@@ -589,7 +593,7 @@ public sealed class PortfolioPdfServiceTests
 
         var data = await LoadAsync(db);
 
-        data.InstitutionName.Should().Be(OtherInstitutionName);
+        data.Frame.InstitutionName.Should().Be(OtherInstitutionName);
     }
 
     [Fact]
@@ -602,7 +606,28 @@ public sealed class PortfolioPdfServiceTests
 
         var data = await LoadAsync(db);
 
-        data.InstitutionName.Should().Be(HostInstitutionName);
+        data.Frame.InstitutionName.Should().Be(HostInstitutionName);
+    }
+
+    /// <summary>
+    /// T405's render sweep (R3-P01, D01, U01): the programme line names the curriculum with its version, "Paediatric EPA
+    /// Curriculum (11.1)", and the facts the College with its short code, "College of Paediatricians of South Africa (CPSA)",
+    /// as the certificate does; the frame printed both bare.
+    /// </summary>
+    [Fact]
+    public async Task TheFrame_NamesTheCurriculumWithItsVersion_AndTheCollegeWithItsShortCode()
+    {
+        await using var db = SeededDb();
+        db.Set<College>().Add(new College { Id = 1, Name = "College of Paediatricians of South Africa", ShortCode = "CPSA" });
+        SeedProgramme(db);
+        AddProfile(db, id: 10, HostInstitutionId, isActive: true);
+
+        var data = await LoadAsync(db);
+
+        data.Frame.ProgrammeName.Should().Be("CPSA Paediatrics (11.1)");
+        data.Frame.CollegeName.Should().Be("College of Paediatricians of South Africa (CPSA)");
+        PortfolioPdfService.ProgrammeNameOf(new Curriculum { Name = "CPSA Paediatrics", Version = " " })
+            .Should().Be("CPSA Paediatrics", "no version, no brackets");
     }
 
     /// <summary>
@@ -617,9 +642,8 @@ public sealed class PortfolioPdfServiceTests
 
         var data = await LoadAsync(db);
 
-        var review = data.CommitteeReviews.Should().ContainSingle().Subject;
-        CommitteeSectionComponent.PresentLine(review, data.CommitteeAttendeeNames)
-            .Should().Be("Thandi Zulu (chair), Priya Naidoo, Anna Botha (external)");
+        var review = data.Committee.Reviews.Should().ContainSingle().Subject;
+        review.Decision!.Present.Should().Be("Thandi Zulu (chair), Priya Naidoo, Anna Botha (external)");
     }
 
     [Fact]
@@ -629,7 +653,7 @@ public sealed class PortfolioPdfServiceTests
         await using var db = SeededDb();
         SeedRatifiedReview(db);
         var service = new PortfolioPdfService(db, new ThrowingMsfAggregationService());
-        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"));
+        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23));
 
         var withThree = await service.GenerateAsync(request, CancellationToken.None);
 
@@ -675,8 +699,10 @@ public sealed class PortfolioPdfServiceTests
 
         var data = await LoadAsync(db);
 
-        CommitteeSectionComponent.PresentLine(data.CommitteeReviews.Single(), data.CommitteeAttendeeNames)
-            .Should().Be("Thandi Zulu (chair), Anna Botha (external)");
+        // T405 (T9): the card prints both sittings, each beside its own decision.
+        var printed = data.Committee.Reviews.Single();
+        printed.AppealBodyDecision!.Present.Should().Be("Thandi Zulu (chair), Anna Botha (external)");
+        printed.Decision!.Present.Should().Be("Thandi Zulu (chair), Priya Naidoo, Anna Botha (external)");
     }
 
     /// <summary>
@@ -689,14 +715,15 @@ public sealed class PortfolioPdfServiceTests
         await using var db = SeededDb();
         SeedRatifiedReview(db, CommitteeReviewType.EntrustmentOnly);
         var service = new PortfolioPdfService(db, new ThrowingMsfAggregationService());
-        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"));
+        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23));
 
         var data = await LoadAsync(db);
         var exported = await service.GenerateAsync(request, CancellationToken.None);
 
-        var decision = data.CommitteeReviews.Should().ContainSingle().Subject.GetCurrentDecision()!;
+        var decision = data.Committee.Reviews.Should().ContainSingle().Subject.Decision!;
         decision.Category.Should().BeNull();
-        CommitteeSectionComponent.DecisionLine(decision).Should().Be("Entrustment decisions only");
+        Wombat.Application.Features.CommitteeDecisions.CommitteeDecisionWording.OutcomeLabel(decision.Category)
+            .Should().Be("Entrustment decisions only");
         exported.PdfBytes.Should().NotBeEmpty();
     }
 
@@ -710,7 +737,7 @@ public sealed class PortfolioPdfServiceTests
         await using var db = SeededDb();
         var review = SeedRatifiedReview(db);
         var service = new PortfolioPdfService(db, new ThrowingMsfAggregationService());
-        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"));
+        var request = new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23));
 
         var ratified = string.Join("\f", PdfTextLayer.Pages((await service.GenerateAsync(request, CancellationToken.None)).PdfBytes));
 
@@ -721,8 +748,8 @@ public sealed class PortfolioPdfServiceTests
         var closed = string.Join("\f", PdfTextLayer.Pages((await service.GenerateAsync(request, CancellationToken.None)).PdfBytes));
 
         // The label and its value are two spans, and the text layer reads each on its own line.
-        ratified.Should().MatchRegex(@"Status:\s*Ratified\s");
-        closed.Should().MatchRegex(@"Status:\s*Closed\s").And.NotMatchRegex(@"Status:\s*Final");
+        ratified.Should().MatchRegex(@"Status\s*Ratified\s");
+        closed.Should().MatchRegex(@"Status\s*Closed\s").And.NotMatchRegex(@"Status\s*Final");
     }
 
     private static CommitteeReview SeedRatifiedReview(
@@ -781,7 +808,7 @@ public sealed class PortfolioPdfServiceTests
 
     private static Task<PortfolioData> LoadAsync(ApplicationDbContext db)
         => new PortfolioPdfService(db, new ThrowingMsfAggregationService()).LoadPortfolioDataAsync(
-            new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1")),
+            new PortfolioExportRequest("trainee-1", null, null, SubjectPrincipal("trainee-1"), new DateOnly(2026, 9, 23)),
             CancellationToken.None);
 
     private static void SeedProgramme(ApplicationDbContext db)

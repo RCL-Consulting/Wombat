@@ -197,6 +197,18 @@ public sealed record MsfCampaignAggregateReportDto(
     public DateTime? ReleasedOn { get; init; }
 
     /// <summary>
+    /// Who released the report (<see cref="Wombat.Domain.MultiSourceFeedback.MsfCampaign.ReviewedByUserId" />), or null
+    /// while it is not released (T405, flow 20, cdS12): the portfolio's "Released ‹moment› by ‹name›".
+    /// </summary>
+    public string? ReleasedByUserId { get; init; }
+
+    /// <summary>
+    /// <see cref="ReleasedByUserId" /> by name, or null. Filled by the portfolio's read (T405, cdS12), which has the name map;
+    /// null from the aggregation service, which reads no user.
+    /// </summary>
+    public string? ReleasedByName { get; init; }
+
+    /// <summary>
     /// Whether the trainee is current (<see cref="MsfSubjectStanding.IsCurrent" />, T369): once not, the report says she
     /// would have read it, and the release sends no mail (F4).
     /// </summary>

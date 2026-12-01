@@ -1,0 +1,11 @@
+Fraunces-SemiBold-opsz9.ttf is a Modified Version of Fraunces, as the SIL Open Font License 1.1 defines the term.
+
+It was cut by Wombat (T405, flow 20) from the Fraunces variable font that Wombat serves as
+wwwroot/fonts/fraunces-var.woff2, with design/tools/fraunces_pdf_instance.py: a static instance at wght 600, opsz 9,
+SOFT 0, WONK 1; the always-on "rvrn" substitution that the instancer kept for WONK (h m n s & n-tilde to their .alt
+glyphs) is folded into the cmap and the feature dropped, so the same glyphs are drawn and a PDF's text layer reads them
+as their characters.
+
+The modified file remains under the SIL Open Font License 1.1, whose full text, with the Fraunces Project Authors'
+copyright, is OFL-Fraunces.txt beside it. Fraunces declares no Reserved Font Name. The file is distributed as a separate
+file beside the application and is not compiled into it (W-011).

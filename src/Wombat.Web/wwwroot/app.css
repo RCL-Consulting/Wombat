@@ -7165,10 +7165,20 @@ a.dashboard-metric:hover .dashboard-metric-label {
   margin: 0;
 }
 
+/* A STAR no longer in force (T405, R3-V02): the success alert, then the warning, 12px apart; the list and the ids note
+   follow the result in the page's column, so the column's 24px spaces them. */
+.verify-page .action-result .alert + .alert {
+  margin-top: 0.75rem;
+}
+
 /* S21: the details list's values wrap inside their column, a 36-character id or a long file name included. */
 .verify-page .detail-list {
   grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
-  margin-top: var(--space-sm);
+}
+
+/* In the alert the list sits 8px under the sentences and 8px over the ids note. */
+.verify-page .alert > .detail-list {
+  margin: var(--space-sm) 0;
 }
 
 .verify-page .detail-list dd {
@@ -7176,10 +7186,12 @@ a.dashboard-metric:hover .dashboard-metric-label {
   overflow-wrap: anywhere;
 }
 
-.verify-page .action-result .alert > .verify-ids-note {
+/* The ids note (R3-V01 to V04), in the alert or in the page's column below the result: one style in every branch, with
+   no margin of its own (the list's, or the column's gap, spaces it). */
+.verify-page .verify-ids-note {
   color: var(--muted-text);
   font-size: 0.875rem;
-  margin-top: var(--space-sm);
+  margin: 0;
 }
 
 /* A hash or a user id: monospaced, breaking anywhere, in a cell or in the field. */

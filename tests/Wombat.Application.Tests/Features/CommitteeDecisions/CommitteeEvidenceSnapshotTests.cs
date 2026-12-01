@@ -60,9 +60,28 @@ public sealed class CommitteeEvidenceSnapshotTests
         line.SourceState.Should().Be("completed");
         line.SourceStateLabel.Should().Be("Completed");
         // T220: the summary names the state as the page does, by its label.
-        line.Summary.Should().Contain("EPA PAED-001").And.Contain("CCA").And.Contain("rated 3a")
-            .And.Contain("encounter 2026-02-10;").And.Contain("State: Completed")
-            .And.NotContain("not recorded");
+        // T405 (flow 20, T26): "‹state› · EPA ‹code› · rated ‹label› · encounter ‹date› · last changed ‹date› ‹HH:mm› SAST";
+        // the label before it names the type, so the instrument is not repeated.
+        line.Summary.Should().Be("Completed · EPA PAED-001 · rated 3a · encounter 2026-02-10 · last changed 2026-02-10 11:00 SAST");
+    }
+
+    /// <summary>
+    /// T405 (flow 20, T26): the last change is on the South African clock and day, never UTC: a move at 22:30 UTC was made
+    /// at 00:30 SAST the next day.
+    /// </summary>
+    [Fact]
+    public async Task ALine_SaysItsLastChange_OnTheSouthAfricanClock()
+    {
+        await using var db = CreateDb();
+        await SeedAsync(db);
+        var cca = await SeedTypeAsync(db, "cca_cpsa", "cca");
+        var activity = AddActivity(db, cca, "completed", Rated(3), Paed001);
+        activity.UpdatedOn = new DateTime(2026, 2, 10, 22, 30, 0, DateTimeKind.Utc);
+        await db.SaveChangesAsync();
+
+        var line = (await StartAsync(db)).EvidenceItems.Single(item => item.ActivityId == activity.Id);
+
+        line.Summary.Should().EndWith(" · last changed 2026-02-11 00:30 SAST").And.NotContain("UTC");
     }
 
     /// <summary>
@@ -82,7 +101,7 @@ public sealed class CommitteeEvidenceSnapshotTests
 
         line.SourceState.Should().Be("submitted");
         line.SourceStateLabel.Should().Be("Awaiting supervisor");
-        line.Summary.Should().Contain("State: Awaiting supervisor").And.NotContain("submitted");
+        line.Summary.Should().StartWith("Awaiting supervisor · ").And.NotContain("submitted");
 
         var stored = await db.Set<CommitteeEvidence>().AsNoTracking().SingleAsync(item => item.ActivityId == activity.Id);
         stored.SourceStateLabel.Should().Be("Awaiting supervisor", "the label is frozen with the line");
@@ -183,8 +202,8 @@ public sealed class CommitteeEvidenceSnapshotTests
         line.ObservedOn.Should().Be(EncounterDay);
         line.ObservedOnDeclared.Should().BeFalse();
         // The one wording of an undated encounter (T161, D28): the page's Encounter column and the trajectory say the same.
-        line.Summary.Should().Contain("encounter not recorded (created 2026-02-10);")
-            .And.NotContain("encounter 2026-02-10;");
+        line.Summary.Should().Contain(" · encounter not recorded (created 2026-02-10) · ")
+            .And.NotContain("encounter 2026-02-10 ·");
     }
 
     [Fact]
@@ -356,14 +375,15 @@ public sealed class CommitteeEvidenceSnapshotTests
             line.EpaCode == "PAED-001" && line.InstrumentName == "Learner feedback" && line.RatingLabel == null);
 
         var campaignLine = lines.Should().ContainSingle(item => item.MsfCampaignId == 51).Subject;
-        campaignLine.Summary.Should().StartWith("Learner feedback.")
-            .And.Contain("responses 3 from 2 teaching contexts;")
-            .And.Contain("Evidence recorded for PAED-001, one activity each.")
+        campaignLine.Summary.Should().StartWith("Learner feedback · Released · ")
+            .And.Contain(" · 3 responses from 2 teaching contexts · ")
+            .And.Contain(" · evidence recorded for PAED-001, one activity each")
             .And.NotContain("Ward round").And.NotContain("Student tutorial");
 
+        // T405 (R3-C07): a multi-source feedback campaign's line starts at its state; only learner feedback names its kind.
         lines.Should().ContainSingle(item => item.MsfCampaignId == 50).Which.Summary.Should()
-            .StartWith("Multi-source feedback.")
-            .And.Contain("Evidence recorded for PAED-002, one activity each.")
+            .StartWith("Released · ")
+            .And.Contain(" · evidence recorded for PAED-002, one activity each")
             .And.NotContain("teaching context");
     }
 
@@ -384,7 +404,7 @@ public sealed class CommitteeEvidenceSnapshotTests
 
         var campaignLine = (await StartAsync(db)).EvidenceItems.Should().ContainSingle(item => item.MsfCampaignId == 51).Subject;
 
-        campaignLine.Summary.Should().Contain("Declared but not recorded: PAED-001.").And.NotContain("Evidence recorded for");
+        campaignLine.Summary.Should().Contain("declared but not recorded: PAED-001").And.NotContain("evidence recorded for");
     }
     /// <summary>
     /// The rating is read by the profile of the version the activity is PINNED to (T135's reader), not the type's

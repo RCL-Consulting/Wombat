@@ -144,6 +144,13 @@ public sealed class EntrustmentDecision
         RevocationReason = reason.Trim();
     }
 
+    /// <summary>
+    /// This STAR's status on <paramref name="today" /> (South African calendar): Expired once its expiry date has passed,
+    /// before the job marks it (T405, cdS7). <see cref="EntrustmentDecisionStatusRules.EffectiveOn" />.
+    /// </summary>
+    public EntrustmentDecisionStatus EffectiveStatusOn(DateOnly today)
+        => EntrustmentDecisionStatusRules.EffectiveOn(Status, ExpiresOn, today);
+
     public void MarkExpired(DateTime utcNow)
     {
         if (Status != EntrustmentDecisionStatus.Active)

@@ -52,9 +52,6 @@ public static class ExportWords
     /// <summary>An emptied To (R3-E12, PROPOSED).</summary>
     public const string ChooseTo = "Choose the to date.";
 
-    /// <summary>The note under the dates (Spec 3's Hint row): the same dates give the same file, so Verify finds it.</summary>
-    public const string SameFileNote = "Exporting the same dates again gives the same file, until the record changes.";
-
     /// <summary>To's hint while the programme runs: To opens on today on the South African calendar (T325).</summary>
     public const string ToToday = "Today, on the South African calendar.";
 

@@ -108,6 +108,10 @@ an erased one), F-1.6a and F-A.6.1a (T326: the Institutions subtitle promises no
 (T286: the person by name, never an email), F-3.56b (T277: the trail returns to the rows the entry was opened from),
 F-A.2.10a (T324: Ran by a name), F-A.2.10b (T327: Job a select of the keys) and F-A.2.10c (T325: From a South African
 day); and the flow's halves of T324, T325, T326, T327 and T329.
+T405 (flow 20, 2026-12-01) redrew the portfolio, the STAR certificate and the data-export summary, and recorded every
+certificate and summary download, so Verify answers for all three kinds (Q8): Step 5.14a verifies a certificate no
+longer in force, and A.1.5 now verifies the summary. 333 steps, 80 page files and 90 templates; the Not built row for
+verifying a STAR certificate goes. The replay records the PDFs' page counts and contents' page numbers (M4).
 
 ## Pages
 
@@ -192,7 +196,7 @@ institution, speciality or the record's own people; where that decides what a pe
 | `/portfolio/export/{TraineeUserId}` | Portfolio/ExportTraineePortfolio.razor | Any signed-in user; staff who oversee the registrar (the export command's own check, `MayExport`), reached from "Export ‹name›'s portfolio" in the header of the trainee profile, the committee review and the registrar's programme page (T379, F1); anyone else, an unknown id or an erased person "Portfolio unavailable" (Q19) | 5.10, 5.12 |
 | `/portfolio/progress/{EpaId:int}` | Portfolio/EpaProgress.razor | Trainee, or a former trainee (trainee record); the caller's own curriculum's EPAs only, any other id "Page not found". Reached from My progress's index, Home's Furthest short and My authorisations rows, My activities' Credit links, a completed activity's Open My progress, and an ended record's EPA codes (T355) | 3.6, 3.7, 3.48, 5.26, 6.15, 6.19, 6.21, 6.24, 6.27, A.7.3 |
 | `/portfolio/progress` | Portfolio/MyProgress.razor | Trainee, or a former trainee (trainee record) | 2.19, 2.39, 2.40, 3.7, 3.48, 4.40, 5.15, 5.19, 5.20, 5.26, 5.28, 6.15, 6.19, 6.21, 6.24, 6.27, 6.35, 6.37, 6.39, 6.40, 6.41, A.7.3, A.7.4 |
-| `/portfolio/verify` | Portfolio/VerifyExport.razor | Anyone, signed in or not (a static page) | 5.13, 5.14, 5.23, A.7.12 |
+| `/portfolio/verify` | Portfolio/VerifyExport.razor | Anyone, signed in or not (a static page) | 5.13, 5.14, 5.14a, 5.23, A.1.5, A.7.12 |
 | `/programme/trainees` | Programme/ProgrammeTrainees.razor | CommitteeMember, SpecialityAdmin, SubSpecialityAdmin, Coordinator; read as one role, scoped by it (T358, E4) | 3.54a, 3.54b, A.5.16, A.7.8a |
 | `/programme/trainees/{ProfileId:int}` | Programme/ProgrammeTraineeDetail.razor | CommitteeMember, SpecialityAdmin, SubSpecialityAdmin, Coordinator; one registrar in the scope of the role read as (T358, C2) | 3.54b, A.5.14, A.7.8a |
 | `/programme/waiting` | Programme/WaitingForAssessors.razor | SpecialityAdmin, SubSpecialityAdmin, Coordinator; read as one role, scoped by it (T358, E4) | 3.31, 3.54c, A.5.10, A.5.15, A.7.8a |
@@ -250,7 +254,7 @@ state, `states.md` is where it belongs.
 | The review page's sitting sentence (`#sitting-sentence`) for a chair who can no longer act, with Start refused then (T256, E2), and for a trainee now elsewhere (T182, T213) | Nobody in the story loses the role, moves or is deactivated mid-review. | `states.md` |
 | The Administrator on Decisions due and on a review (no ratify or appeal bypass, D46) | The Administrator acts only in Act 1, Act 6 and the appendix. | `states.md` |
 | A graduate filing an activity about herself | Undecided. 5.22 opens the page, which admits her, and files nothing. | A decision first |
-| Verifying a STAR certificate | `/portfolio/verify` checks portfolio exports only; a certificate's hash is recorded nowhere. | Not built |
+| Verify's answers for a STAR certificate in force, revoked or past its expiry (R3-V01, V02) | 5.14a plays one superseded certificate; no step verifies another. | A later replay |
 | A graduate appealing her final review | 5.8 reads the form; Act 4 plays an appeal. | — |
 | Mark complete or Deactivate refused for a day before the programme started | Only the after-today refusal is played (5.16). | `states.md` |
 | "Run now" refused while the same job is running | Depends on timing (`ScheduledJobDispatcher.AlreadyRunning`). | `states.md` |
@@ -520,7 +524,7 @@ and Assessor) appears under each role for the jobs done in it.
 | See an EPA paused and restored in my progress and pickers | 6.15, 6.16, 6.19, 6.20, 6.24 | `/portfolio/progress`, `/portfolio/progress/{EpaId:int}`, `/activities/new`, `/activities/{ActivityId:int}`, `/activities/mine` |
 | See my institution's own EPA among my targets | 6.27 | `/portfolio/progress`, `/portfolio/progress/{EpaId:int}`, `/activities/new` |
 | Read my progress after moving to a new curriculum version | 6.35, 6.37, 6.39 | `/portfolio/progress`, `/activities/new` |
-| Read my data rights, and ask for and download a copy of my data | A.1.1, A.1.2, A.1.5 | `/`, `/account/data-rights`, `/account/data-rights/download/{id:guid}` |
+| Read my data rights, ask for and download a copy of my data, and verify its summary | A.1.1, A.1.2, A.1.5 | `/`, `/account/data-rights`, `/account/data-rights/download/{id:guid}`, `/portfolio/verify` |
 | Ask for access and withdraw it; ask for a correction and read the decision | A.1.6, A.1.7, A.1.9 | `/account/data-rights` |
 | Correct my name on My account, and have a correction request carried through and read it Completed | A.1.8a, A.1.9 | `/account/profile`, `/account/profile/submit`, `/account/data-rights` |
 | Ask for my personal data to be erased | A.1.11, A.1.13 | `/account/data-rights`, `/account/session-ended`, `/account/login` |
@@ -557,7 +561,7 @@ and Assessor) appears under each role for the jobs done in it.
 | (Invitee) Open a link that was used, revoked or replaced | 1.9, 2.11, 2.17, 2.27 | `/account/register/start`, `/account/register` |
 | (MSF respondent) Give anonymous feedback on a registrar from my emailed link | 3.39, 3.42 | `/msf/respond` |
 | (MSF respondent) Open my link after I answered, or after the campaign closed | 3.40, 3.45 | `/msf/respond` |
-| (Verifier) Check that a portfolio PDF is one Wombat produced, and spot a tampered copy | 5.13, 5.14, A.7.12 | `/portfolio/verify` |
+| (Verifier) Check that a portfolio PDF or a STAR certificate is one Wombat produced, read whether the STAR is still in force, and spot a tampered copy | 5.13, 5.14, 5.14a, A.7.12 | `/portfolio/verify` |
 | (Anyone) Look for an institutional sign-in, and open its pages with none in progress | A.3.2, A.3.3 | `/account/login`, `/account/sso-challenge/{providerKey}`, `/account/sso-callback`, `/account/link-external` |
 | (Anyone) Get back in after forgetting my password | A.4.4 | `/account/login`, `/account/forgot-password` |
 | (Anyone) Sign in and verify on a phone | A.7.12 | `/account/login`, `/account/forgot-password`, `/portfolio/verify` |

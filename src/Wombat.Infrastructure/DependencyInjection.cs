@@ -145,6 +145,8 @@ public static class DependencyInjection
         services.AddScoped<ITraineeCreditLock, TraineeCreditLock>();
 
         QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+        // The PDFs draw only the faces shipped in Reporting/Fonts, host fonts off; a missing file stops startup (T405, W-011).
+        Reporting.PdfFonts.EnsureRegistered();
         services.AddScoped<IPortfolioPdfService, PortfolioPdfService>();
         services.AddScoped<IEntrustmentCertificatePdfService, EntrustmentCertificatePdfService>();
         services.AddScoped<IErasureExecutor, ErasureExecutor>();

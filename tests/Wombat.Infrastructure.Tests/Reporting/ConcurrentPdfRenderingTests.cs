@@ -81,24 +81,26 @@ public sealed class ConcurrentPdfRenderingTests
 
         var portfolioText = Text(portfolio);
         portfolioText.Should().ContainAll(
-            "Portfolio Export", "Lerato Molefe", "Statements of Awarded Responsibility (STARs)", "PAED-001", "Acute admission");
+            "PORTFOLIO", "Lerato Molefe", "Statements of Awarded Responsibility (STARs)", "PAED-001", "Acute admission");
         var certificateText = Text(certificate);
         certificateText.Should().ContainAll(
-            "Statement of Awarded Responsibility", "This certifies that", "Lerato Molefe", "Chair: Thandi Nkosi");
-        foreach (var reference in new[] { portfolioText, certificateText })
+            "Statement of Awarded Responsibility", "certifies that", "Lerato Molefe", "Thandi Nkosi");
+        var accessReportText = Text(accessReport);
+        foreach (var reference in new[] { portfolioText, certificateText, accessReportText })
         {
             reference.Should().NotContain("\0", "a glyph mapped to U+0000 reads as nothing");
             reference.Should().NotContain("\uFFFD", "every glyph shown has a ToUnicode entry");
         }
 
-        // The access report's PDF is the subject's own portfolio, rendered by the same service.
-        accessReport.Should().Equal(portfolio);
+        // The access report's PDF is the subject's own portfolio in its data-export form, rendered by the same service: the
+        // same record under the summary's eyebrow and request box (T405, cdS4).
+        accessReportText.Should().ContainAll("PORTFOLIO · DATA EXPORT", "Lerato Molefe", "PAED-001", "Acute admission");
 
         var expected = new Dictionary<Export, (byte[] Bytes, string Text)>
         {
             [Export.Portfolio] = (portfolio, portfolioText),
             [Export.Certificate] = (certificate, certificateText),
-            [Export.AccessReport] = (portfolio, portfolioText)
+            [Export.AccessReport] = (accessReport, accessReportText)
         };
 
         var failures = new List<string>();
@@ -281,15 +283,15 @@ public sealed class ConcurrentPdfRenderingTests
         {
             case Export.Portfolio:
                 return (await Portfolio(db).GenerateAsync(
-                    new PortfolioExportRequest(Trainee, null, null, SubjectPrincipal()),
+                    new PortfolioExportRequest(Trainee, null, null, SubjectPrincipal(), new DateOnly(2026, 9, 23)),
                     CancellationToken.None)).PdfBytes;
             case Export.Certificate:
                 var decisionId = await db.Set<EntrustmentDecision>().Select(decision => decision.Id).SingleAsync();
                 return (await new EntrustmentCertificatePdfService(db).GenerateAsync(
-                    new EntrustmentCertificateRequest(decisionId),
+                    new EntrustmentCertificateRequest(decisionId, new DateOnly(2026, 9, 23)),
                     CancellationToken.None)).PdfBytes;
             default:
-                var report = await new AccessReportBuilder(db, Portfolio(db)).BuildAsync(Trainee, CancellationToken.None);
+                var report = await new AccessReportBuilder(db, Portfolio(db), new FixedClock(new DateTimeOffset(2026, 9, 23, 8, 0, 0, TimeSpan.Zero))).BuildAsync(Trainee, PortfolioDataFixture.SummaryRequest, CancellationToken.None);
                 using (var zip = new ZipArchive(new MemoryStream(report.ZipBytes), ZipArchiveMode.Read))
                 {
                     var entry = zip.GetEntry("portfolio-summary.pdf")
@@ -302,9 +304,9 @@ public sealed class ConcurrentPdfRenderingTests
         }
     }
 
-    /// <summary>The per-EPA section prints "today" for an open-ended export (T169), so the clock is pinned.</summary>
+    /// <summary>The portfolio service; the record day is the request's (T405, A1).</summary>
     private static PortfolioPdfService Portfolio(ApplicationDbContext db)
-        => new(db, new MsfAggregationService(), new FixedClock(new DateTimeOffset(2026, 9, 23, 8, 0, 0, TimeSpan.Zero)));
+        => new(db, new MsfAggregationService());
 
     private static ClaimsPrincipal SubjectPrincipal()
         => new(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, Trainee)], "test"));

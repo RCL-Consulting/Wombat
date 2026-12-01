@@ -181,7 +181,10 @@ public sealed class AuditEntryOrderPostgresTests : IAsyncLifetime
             await using var provider = services.BuildServiceProvider();
             await using var scope = provider.CreateAsyncScope();
             var export = await scope.ServiceProvider.GetRequiredService<IAccessReportBuilder>()
-                .BuildAsync(Actor, CancellationToken.None);
+                .BuildAsync(
+                    Actor,
+                    new DataExportRequestRef(Guid.NewGuid(), Wombat.Domain.DataRights.DataRightsRequestType.Access, DateTime.UtcNow),
+                    CancellationToken.None);
 
             using var zip = new ZipArchive(new MemoryStream(export.ZipBytes), ZipArchiveMode.Read);
             await using var json = zip.GetEntry("data-export.json")!.Open();

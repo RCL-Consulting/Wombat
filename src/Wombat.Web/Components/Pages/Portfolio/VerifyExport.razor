@@ -19,6 +19,12 @@
   T379 (flow 13, R3-V01–V10): the answer sits above the form in .verify-page, one Alert with its first sentence bold and,
   for a verified file, the details list in it (F9, S20, S21); what cannot be a hash is refused under the field, named
   first by it (N15), from the query's typed reason (S10). Times are SAST (T325); no h3 and no inline style (T280).
+
+  T405 (flow 20, R3-V01–V04): the answer names the file's kind (Q8): a portfolio as before; a STAR's certificate with the
+  STAR's status now, bold (Q11, dsS5); a data-export summary with its request and data subject by id. A STAR no longer in
+  force keeps the success alert (the file is genuine) and a warning alert follows it with the status now, its first
+  sentence bold, never a reason or a name (Q16). Only the two alerts are in the focused result, 12px apart; the list and the
+  ids note follow it in .verify-page's column, 24px apart, as R3-V02 draws.
 *@
 
 <PageTitle>Verify portfolio export · Wombat</PageTitle>
@@ -33,27 +39,24 @@
       {
         <Alert Kind="danger"><strong>@VerifyExportWords.Failed</strong> @VerifyExportWords.FailedRest</Alert>
       }
+      else if (_answer!.Export is { Star: { InForce: false } star } notInForce)
+      {
+        <Alert Kind="success">
+          <p><strong>@VerifyExportWords.VerifiedFor(notInForce.Kind)</strong> @VerifyExportWords.VerifiedRestFor(notInForce.Kind)</p>
+        </Alert>
+        <Alert Kind="warning">
+          <p><strong>@VerifyExportWords.NoLongerInForce(star.DecisionId)</strong> @star.Why</p>
+        </Alert>
+      }
       else if (_answer!.Export is { } export)
       {
         <Alert Kind="success">
-          <p><strong>@VerifyExportWords.Verified</strong> @VerifyExportWords.VerifiedRest</p>
-          <dl class="detail-list">
-            <dt>First generated</dt>
-            <dd>@VerifyExportWords.When(export.FirstExportedOn)</dd>
-            <dt>Exported</dt>
-            <dd>@VerifyExportWords.Exported(export)</dd>
-            <dt>Trainee</dt>
-            <dd class="hash-value">@export.TraineeUserId</dd>
-            <dt>First exported by</dt>
-            <dd class="hash-value">@export.FirstExportedByUserId</dd>
-            @if (export.FilterFromDate.HasValue || export.FilterToDate.HasValue)
-            {
-              <dt>Filter</dt>
-              <dd>@VerifyExportWords.Filter(export.FilterFromDate, export.FilterToDate)</dd>
-            }
-            <dt>File</dt>
-            <dd>@export.FileName</dd>
-          </dl>
+          <p><strong>@VerifyExportWords.VerifiedFor(export.Kind)</strong> @VerifyExportWords.VerifiedRestFor(export.Kind)</p>
+          @if (export.Star is { InForce: true } inForce)
+          {
+            <p><strong>@VerifyExportWords.InForceToday(inForce.DecisionId)</strong></p>
+          }
+          @Details(export)
           <p class="verify-ids-note">@VerifyExportWords.IdsNote</p>
         </Alert>
       }
@@ -62,6 +65,13 @@
         <Alert Kind="danger"><strong>@VerifyExportWords.NotFound</strong> @VerifyExportWords.NotFoundRest</Alert>
       }
     </ActionResult>
+
+    @* R3-V02: below the two alerts, in the page's column, the list and the ids note, 24px apart. *@
+    @if (!_fault && _answer!.Export is { Star: { InForce: false } } listed)
+    {
+      @Details(listed)
+      <p class="verify-ids-note">@VerifyExportWords.IdsNote</p>
+    }
   }
 
   <form class="form-container" method="get" action="/portfolio/verify">
@@ -93,6 +103,70 @@
 </div>
 
 @code {
+  /// <summary>The details list for the file's kind (R3-V01, V03, V04): people and requests by id, times SAST.</summary>
+  private static RenderFragment Details(PortfolioExportRecordDto export) => @<dl class="detail-list">
+    @switch (export.Kind)
+    {
+      case VerifiedDocumentKind.StarCertificate:
+        @if (export.Star is { } star)
+        {
+          <dt>STAR</dt>
+          <dd>@VerifyExportWords.Star(star.DecisionId)</dd>
+        }
+        <dt>Trainee</dt>
+        <dd class="hash-value">@export.TraineeUserId</dd>
+        <dt>First downloaded</dt>
+        <dd>@VerifyExportWords.When(export.FirstExportedOn)</dd>
+        <dt>Downloaded</dt>
+        <dd>@VerifyExportWords.Exported(export)</dd>
+        <dt>File</dt>
+        <dd>@export.FileName</dd>
+        break;
+
+      case VerifiedDocumentKind.DataExportSummary:
+        @if (export.DataRightsRequestId is { } requestId)
+        {
+          <dt>Request</dt>
+          <dd class="hash-value">@requestId</dd>
+        }
+        <dt>Data subject</dt>
+        <dd class="hash-value">@export.TraineeUserId</dd>
+        @if (export.Count == 1)
+        {
+          <dt>Downloaded</dt>
+          <dd>@VerifyExportWords.When(export.FirstExportedOn)</dd>
+        }
+        else
+        {
+          <dt>First downloaded</dt>
+          <dd>@VerifyExportWords.When(export.FirstExportedOn)</dd>
+          <dt>Downloaded</dt>
+          <dd>@VerifyExportWords.Exported(export)</dd>
+        }
+        <dt>File</dt>
+        <dd>@VerifyExportWords.SummaryFile(export)</dd>
+        break;
+
+      default:
+        <dt>First generated</dt>
+        <dd>@VerifyExportWords.When(export.FirstExportedOn)</dd>
+        <dt>Exported</dt>
+        <dd>@VerifyExportWords.Exported(export)</dd>
+        <dt>Trainee</dt>
+        <dd class="hash-value">@export.TraineeUserId</dd>
+        <dt>First exported by</dt>
+        <dd class="hash-value">@export.FirstExportedByUserId</dd>
+        @if (export.FilterFromDate.HasValue || export.FilterToDate.HasValue)
+        {
+          <dt>Filter</dt>
+          <dd>@VerifyExportWords.Filter(export.FilterFromDate, export.FilterToDate)</dd>
+        }
+        <dt>File</dt>
+        <dd>@export.FileName</dd>
+        break;
+    }
+  </dl>;
+
   /// <summary>The query parameter Verify sends, and only Verify: its presence says the page is the answer to a press.</summary>
   public const string PressedParameter = "check";
 

@@ -1,62 +1,230 @@
+using System.Globalization;
 using QuestPDF.Fluent;
-using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using Wombat.Application.Common.Email;
+using Wombat.Application.Features.EntrustmentDecisions;
 using Wombat.Domain.EntrustmentDecisions;
 
 namespace Wombat.Infrastructure.Reporting;
 
 /// <summary>
-/// Renders the trainee's active Statements of Awarded Responsibility (STARs) — the entrustment
-/// decisions issued by committee reviews. This is the headline outcome of a graduation portfolio
-/// and was previously omitted from the export entirely (F-5-2 / T077).
+/// Section 1, the trainee's Statements of Awarded Responsibility (STARs): the entrustment decisions issued by committee
+/// reviews, the headline outcome of a graduation portfolio (F-5-2 / T077). Lane A's (T405, flow 20; R3-P02, D02, U02, X05,
+/// X07b): two tables, "In force on ‹day› (n)" and "No longer in force (n)", each with a STAR column (T7, csS1) and a level
+/// key per scale (Q23), by the status on the record day (cdS7).
 /// </summary>
 internal static class EntrustmentSummaryComponent
 {
-    public static void Compose(IContainer container, List<EntrustmentDecision> decisions)
+    public const int Number = 1;
+    public const string Name = "stars";
+    public const string Heading = "Statements of Awarded Responsibility";
+    public const string ContentsTitle = "Statements of Awarded Responsibility (STARs)";
+
+    /// <summary>The section's lead, which defines the term (csS10).</summary>
+    public const string Lead =
+        "Statements of Awarded Responsibility (STARs) are the committee’s decisions about what the registrar is entrusted with. Each has its own certificate.";
+
+    /// <summary>The lead of the second table (T7).</summary>
+    public const string NoLongerInForceLead =
+        "STARs that were superseded, revoked or passed their expiry stay on the record. None of them authorises anything.";
+
+    /// <summary>
+    /// The contents line's count (M1, T2): "15 in force on 2026-11-29, 1 no longer in force"; "none issued" for a record with
+    /// no STAR. The in-force count carries the record day, a present-tense state; the other never returns, so it has none.
+    /// </summary>
+    public static string ContentsCount(StarsSectionData data, PortfolioFrameData frame)
     {
-        container.Column(column =>
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(frame);
+        if (data.Stars.Count == 0)
         {
-            column.Spacing(8);
+            return "none issued";
+        }
 
-            column.Item().Text("Statements of Awarded Responsibility (STARs)").Bold().FontSize(14).FontColor(Colors.Blue.Darken3);
-            column.Item().LineHorizontal(0.5f).LineColor(Colors.Grey.Lighten2);
-            column.Item().Text($"{decisions.Count} active entrustment decision{(decisions.Count == 1 ? string.Empty : "s")} on record.")
-                .FontSize(9).FontColor(Colors.Grey.Darken1);
+        var inForce = $"{Count(data.InForce.Count)} in force on {EmailWords.Day(frame.RecordDay)}";
+        var gone = data.NoLongerInForce.Count;
+        return gone == 0 ? inForce : $"{inForce}, {Count(gone)} no longer in force";
+    }
 
-            column.Item().Table(table =>
+    /// <summary>"In force on 2026-11-29 (15)" (M1).</summary>
+    public static string InForceHeading(int count, DateOnly recordDay)
+        => $"In force on {EmailWords.Day(recordDay)} ({Count(count)})";
+
+    /// <summary>"No longer in force (1)": no day, since a STAR no longer in force never returns.</summary>
+    public static string NoLongerInForceHeading(int count) => $"No longer in force ({Count(count)})";
+
+    /// <summary>The empty section's line (csS14, T19).</summary>
+    public static string NoneIssued(string traineeName) => $"No Statement of Awarded Responsibility has been issued to {traineeName}.";
+
+    /// <summary>
+    /// A superseded STAR's "What happened" (T7, cdS10): StarWording's "Superseded by STAR #18, issued 2026-11-29, at level 5."
+    /// then, since this table has no Issued or Decided at column, where it came from and how long it would have run:
+    /// "Issued 2026-11-29 at review #1; it would have expired on 2026-12-19." The second clause only when the successor was
+    /// issued on or before its last day (cdN12's rule); with no expiry, "Issued 2026-11-29 at review #1."
+    /// </summary>
+    public static string SupersededLine(
+        int? successorId,
+        DateOnly? successorIssuedOn,
+        string? successorLevel,
+        DateOnly issuedOn,
+        int reviewId,
+        DateOnly? expiresOn)
+    {
+        var superseded = successorId is { } id
+            ? StarWording.Superseded(id, successorIssuedOn, successorLevel)
+            : "Superseded.";
+        var issued = string.Create(CultureInfo.InvariantCulture, $"Issued {EmailWords.Day(issuedOn)} at review #{reviewId}");
+        var expiry = expiresOn is { } lastDay && (successorIssuedOn is null || successorIssuedOn <= lastDay)
+            ? $"; it would have expired on {EmailWords.Day(lastDay)}."
+            : ".";
+        return $"{superseded} {issued}{expiry}";
+    }
+
+    public static void Compose(IContainer container, StarsSectionData data, PortfolioFrameData frame)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(frame);
+
+        container.SectionHeading(Name, $"{Number} · {Heading}", Lead, content => content.Column(column =>
+        {
+            if (data.Stars.Count == 0)
             {
-                table.ColumnsDefinition(columns =>
-                {
-                    columns.ConstantColumn(65);   // EPA code
-                    columns.RelativeColumn();      // EPA title
-                    columns.ConstantColumn(120);   // Authorised level
-                    columns.ConstantColumn(70);    // Issued
-                    columns.ConstantColumn(70);    // Expires
-                });
+                column.Item().PaddingTop(PdfSpace.Sm).Text(NoneIssued(frame.TraineeName)).Style(PdfType.Body);
+                return;
+            }
 
-                table.Header(header =>
-                {
-                    var headerStyle = TextStyle.Default.FontSize(8).Bold();
-                    header.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten1).Padding(3).Text("EPA").Style(headerStyle);
-                    header.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten1).Padding(3).Text("Title").Style(headerStyle);
-                    header.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten1).Padding(3).Text("Authorised level").Style(headerStyle);
-                    header.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten1).Padding(3).Text("Issued").Style(headerStyle);
-                    header.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten1).Padding(3).Text("Expires").Style(headerStyle);
-                });
+            var inForce = data.InForce;
+            column.Item().PaddingTop(PdfSpace.Md).Text(InForceHeading(inForce.Count, frame.RecordDay)).Style(PdfType.H3);
+            if (inForce.Count > 0)
+            {
+                column.Item().PaddingTop(PdfSpace.Sm).Element(e => InForceTable(e, inForce));
+                Keys(column, inForce, data.Levels);
+            }
 
-                var cellStyle = TextStyle.Default.FontSize(8);
+            var gone = data.NoLongerInForce;
+            if (gone.Count > 0)
+            {
+                column.Item().PaddingTop(PdfSpace.Lg).Text(NoLongerInForceHeading(gone.Count)).Style(PdfType.H3);
+                column.Item().PaddingTop(PdfSpace.Sm).Text(NoLongerInForceLead).Style(PdfType.SmallMuted);
+                column.Item().PaddingTop(PdfSpace.Sm).Element(e => NoLongerInForceTable(e, gone));
+                Keys(column, gone, data.Levels);
+            }
+        }));
+    }
 
-                foreach (var decision in decisions)
+    private static void InForceTable(IContainer container, IReadOnlyList<StarRow> stars)
+        => container.Table(table =>
+        {
+            InForceColumns(table);
+
+            table.Header(header =>
+            {
+                foreach (var label in new[] { "STAR", "EPA", "Title", "Level", "Issued", "Expires", "Decided at" })
                 {
-                    table.Cell().BorderBottom(0.25f).BorderColor(Colors.Grey.Lighten3).Padding(2).Text(decision.Epa.Code).Style(cellStyle);
-                    table.Cell().BorderBottom(0.25f).BorderColor(Colors.Grey.Lighten3).Padding(2).Text(decision.Epa.Title).Style(cellStyle);
-                    table.Cell().BorderBottom(0.25f).BorderColor(Colors.Grey.Lighten3).Padding(2)
-                        .Text(decision.AuthorisedLevel.Label).Style(cellStyle);
-                    table.Cell().BorderBottom(0.25f).BorderColor(Colors.Grey.Lighten3).Padding(2).Text(decision.IssuedOn.ToString("yyyy-MM-dd")).Style(cellStyle);
-                    table.Cell().BorderBottom(0.25f).BorderColor(Colors.Grey.Lighten3).Padding(2)
-                        .Text(decision.ExpiresOn.HasValue ? decision.ExpiresOn.Value.ToString("yyyy-MM-dd") : "—").Style(cellStyle);
+                    header.Cell().TableHeaderCell().Text(label);
                 }
             });
+
+            // Each row kept whole: a title on two lines never leaves its STAR's other cells behind (T405 sweep).
+            foreach (var star in stars)
+            {
+                table.KeptRow(7, InForceColumns, row =>
+                {
+                    row.Cell().TableCell().Text(StarNumber(star.Id));
+                    row.Cell().TableCell().Text(star.EpaCode).Style(PdfType.Label);
+                    row.Cell().TableCell().Text(star.EpaTitle);
+                    row.Cell().TableCell().Text(star.Level);
+                    row.Cell().TableCell().Text(EmailWords.Day(star.IssuedOn));
+                    row.Cell().TableCell().Text(star.ExpiresOn is { } expires ? EmailWords.Day(expires) : "No expiry");
+                    row.Cell().TableCell().Text(string.Create(CultureInfo.InvariantCulture, $"review #{star.ReviewId}"));
+                });
+            }
         });
+
+    /// <summary>R3-P02's columns (T7: the STAR column 33 pt).</summary>
+    private static void InForceColumns(TableDescriptor table)
+        => table.ColumnsDefinition(columns =>
+        {
+            columns.ConstantColumn(PdfSpace.ColumnStar);
+            columns.ConstantColumn(54);
+            columns.RelativeColumn();
+            columns.ConstantColumn(30);
+            columns.ConstantColumn(54);
+            columns.ConstantColumn(48);
+            columns.ConstantColumn(54);
+        });
+
+    private static void NoLongerInForceTable(IContainer container, IReadOnlyList<StarRow> stars)
+        => container.Table(table =>
+        {
+            NoLongerInForceColumns(table);
+
+            table.Header(header =>
+            {
+                foreach (var label in new[] { "STAR", "EPA", "Level", "Status", "Since", "What happened" })
+                {
+                    header.Cell().TableHeaderCell().Text(label);
+                }
+            });
+
+            foreach (var star in stars)
+            {
+                table.KeptRow(6, NoLongerInForceColumns, row =>
+                {
+                    row.Cell().TableCell().Text(StarNumber(star.Id));
+                    row.Cell().TableCell().Text(star.EpaCode).Style(PdfType.Label);
+                    row.Cell().TableCell().Text(star.Level);
+                    row.Cell().TableCell().Text(StatusWord(star.Status));
+                    row.Cell().TableCell().Text(star.Since is { } since ? EmailWords.Day(since) : "—");
+                    row.Cell().TableCell().Text(star.WhatHappened);
+                });
+            }
+        });
+
+    private static void NoLongerInForceColumns(TableDescriptor table)
+        => table.ColumnsDefinition(columns =>
+        {
+            columns.ConstantColumn(PdfSpace.ColumnStar);
+            columns.ConstantColumn(54);
+            columns.ConstantColumn(30);
+            columns.ConstantColumn(60);
+            columns.ConstantColumn(54);
+            columns.RelativeColumn();
+        });
+
+    /// <summary>One key per scale the table prints (Q23), each listing only the levels it prints, highest first (T6).</summary>
+    private static void Keys(ColumnDescriptor column, IReadOnlyList<StarRow> stars, PortfolioLevelScales? levels)
+    {
+        if (levels is null)
+        {
+            return;
+        }
+
+        var scales = stars
+            .Select(star => star.ScaleId)
+            .Distinct()
+            .Select(levels.For)
+            .OfType<PortfolioLevelScale>()
+            .OrderBy(scale => scale.Name, ReportOrder.Text)
+            .ThenBy(scale => scale.Id);
+        foreach (var scale in scales)
+        {
+            var printed = stars.Where(star => star.ScaleId == scale.Id).Select(star => star.Level).ToHashSet(StringComparer.Ordinal);
+            column.Item().LevelKey(scale, printed);
+        }
     }
+
+    /// <summary>A status as the table names it: "Superseded", "Revoked", "Expired".</summary>
+    private static string StatusWord(EntrustmentDecisionStatus status) => status switch
+    {
+        EntrustmentDecisionStatus.Active => "Active",
+        EntrustmentDecisionStatus.Superseded => "Superseded",
+        EntrustmentDecisionStatus.Revoked => "Revoked",
+        EntrustmentDecisionStatus.Expired => "Expired",
+        _ => status.ToString()
+    };
+
+    private static string StarNumber(int id) => string.Create(CultureInfo.InvariantCulture, $"#{id}");
+
+    private static string Count(int n) => n.ToString(CultureInfo.InvariantCulture);
 }

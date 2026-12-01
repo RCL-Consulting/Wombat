@@ -68,7 +68,7 @@ public sealed class VerifyExportPageTests : TestContext
 
         cut.Find("h1").TextContent.Trim().Should().Be("Verify portfolio export");
         cut.Find(".page-subtitle").TextContent.Trim()
-            .Should().Be("Check whether a PDF was produced by Wombat, without signing in.");
+            .Should().Be("Check whether a portfolio, a certificate or a data-export summary was produced by Wombat, without signing in.");
 
         var form = cut.Find(".verify-page > form.form-container");
         form.GetAttribute("method").Should().Be("get");
@@ -138,7 +138,7 @@ public sealed class VerifyExportPageTests : TestContext
         cut.FindAll(".detail-list dd.hash-value").Should().HaveCount(2, "the two ids wrap in their cells");
         cut.Markup.Should().NotContain("UTC", "a time is SAST on a page (T325)");
         alert.QuerySelector(".verify-ids-note")!.TextContent.Trim().Should().Be(
-            "People are shown by their Wombat user ids, never by name. The institution that issued the portfolio can say " +
+            "People are shown by their Wombat user ids, never by name. The institution that issued the document can say " +
             "whose they are.");
 
         cut.Find("#hash").GetAttribute("value").Should().Be(Hash, "the field keeps what was checked");
@@ -203,6 +203,114 @@ public sealed class VerifyExportPageTests : TestContext
         FocusCalls().Should().BeEmpty();
     }
 
+    // ─── T405 (flow 20, R3-V01–V04): the answer by kind ────────────────────────
+
+    private const string IdsNote =
+        "People are shown by their Wombat user ids, never by name. The institution that issued the document can say whose they are.";
+
+    /// <summary>A STAR's certificate downloaded twice, first at 07:40 SAST, last at 08:44.</summary>
+    private static PortfolioExportRecordDto Certificate(StarStatusNowDto star) => new(
+        Lerato, Lerato, new DateTime(2026, 11, 29, 5, 40, 0, DateTimeKind.Utc),
+        new DateTime(2026, 11, 29, 6, 44, 0, DateTimeKind.Utc), 2,
+        null, null, Hash, "star-certificate-PAED-001-1-aba6ce79.pdf",
+        Kind: VerifiedDocumentKind.StarCertificate, Star: star);
+
+    /// <summary>R3-V01: "Certificate verified.", the STAR in force today, bold; its list and the ids note in the one alert.</summary>
+    [Fact]
+    public void V01_ACertificateInForce_SaysSo_InTheSuccessAlert()
+    {
+        var answer = new VerifyExportAnswer { Export = Certificate(new StarStatusNowDto(1, InForce: true, Why: null)) };
+        var cut = Render($"/portfolio/verify?hash={Hash}&check=1", new VerifySender(answer));
+
+        var result = cut.Find(".action-result");
+        result.QuerySelectorAll(".alert").Should().ContainSingle("in force: one alert holds the answer");
+        var alert = result.QuerySelector(".alert.alert-success")!;
+        var sentences = alert.QuerySelectorAll(":scope > p").Select(p => p.TextContent.Trim()).ToList();
+        sentences.Should().Equal(
+            "Certificate verified. Wombat generated this PDF: its content is byte for byte a certificate Wombat recorded.",
+            "STAR #1 is in force today.",
+            IdsNote);
+        alert.QuerySelectorAll("p strong").Select(strong => strong.TextContent).Should().Equal(
+            "Certificate verified.", "STAR #1 is in force today.");
+        Details(cut).Should().Equal(
+            ("STAR", "#1"),
+            ("Trainee", Lerato),
+            ("First downloaded", "2026-11-29 07:40 SAST"),
+            ("Downloaded", "2 times, the last on 2026-11-29 08:44 SAST"),
+            ("File", "star-certificate-PAED-001-1-aba6ce79.pdf"));
+        result.HasAttribute("autofocus").Should().BeTrue();
+        FocusCalls().Should().ContainSingle();
+        IdReferences.Broken(cut).Should().BeEmpty();
+        NoInlineStyleNorH3(cut);
+    }
+
+    /// <summary>
+    /// R3-V02, Q16: a certificate no longer in force is still genuine, so the success alert stays; a warning alert under it
+    /// says the status now, its first sentence bold, never a reason or a name; then the list and the ids note.
+    /// </summary>
+    [Theory]
+    [InlineData(2, "Superseded by STAR #18, issued 2026-11-29.")]
+    [InlineData(5, "Revoked on 2026-11-29 at 07:39 SAST.")]
+    [InlineData(2, "Its expiry date, 2026-12-19, passed.")]
+    public void V02_ACertificateNoLongerInForce_KeepsTheSuccessAlert_AndAWarningSaysItsStatusNow(int star, string why)
+    {
+        var answer = new VerifyExportAnswer { Export = Certificate(new StarStatusNowDto(star, InForce: false, Why: why)) };
+        var cut = Render($"/portfolio/verify?hash={Hash}&check=1", new VerifySender(answer));
+
+        var result = cut.Find(".action-result");
+        var alerts = result.QuerySelectorAll(".alert");
+        alerts.Should().HaveCount(2);
+        alerts[0].ClassList.Should().Contain("alert-success");
+        alerts[0].TextContent.Trim().Should().Be(
+            "Certificate verified. Wombat generated this PDF: its content is byte for byte a certificate Wombat recorded.");
+        alerts[1].ClassList.Should().Contain("alert-warning");
+        alerts[1].GetAttribute("role").Should().Be("status");
+        alerts[1].QuerySelector("strong")!.TextContent.Should().Be($"STAR #{star} is no longer in force.");
+        alerts[1].TextContent.Trim().Should().Be($"STAR #{star} is no longer in force. {why}");
+        alerts[1].TextContent.Should().NotContain("Refilwe").And.NotContain("Reason");
+
+        Details(cut).Select(detail => detail.Term).Should().Equal("STAR", "Trainee", "First downloaded", "Downloaded", "File");
+        // PR-2: only the two alerts are in the focused result; the list, then the ids note, follow it in the page's column.
+        result.Children.Should().HaveCount(2).And.OnlyContain(child => child.ClassList.Contains("alert"));
+        var column = cut.Find(".verify-page").Children.Select(child => child.ClassName).ToList();
+        column.Should().Equal("action-result", "detail-list", "verify-ids-note", "form-container");
+        cut.Find(".verify-page > .verify-ids-note").TextContent.Trim().Should().Be(IdsNote);
+        cut.Find(".verify-page > .verify-ids-note").ClassList.Should().NotContain("field-help", "one ids-note style (PR-3)");
+        FocusCalls().Should().ContainSingle();
+        IdReferences.Broken(cut).Should().BeEmpty();
+        NoInlineStyleNorH3(cut);
+    }
+
+    /// <summary>R3-V03: "Data-export summary verified.", the request and the data subject by id, the file in its zip.</summary>
+    [Fact]
+    public void V03_ADataExportSummary_NamesItsRequestAndSubject_ById()
+    {
+        var request = Guid.Parse("01a2260b-d271-7f6c-bf65-c3fac7e704e8");
+        var answer = new VerifyExportAnswer
+        {
+            Export = new PortfolioExportRecordDto(
+                Lerato, Lerato, new DateTime(2026, 11, 29, 6, 44, 0, DateTimeKind.Utc),
+                new DateTime(2026, 11, 29, 6, 44, 0, DateTimeKind.Utc), 1,
+                null, null, Hash, "portfolio-summary.pdf",
+                Kind: VerifiedDocumentKind.DataExportSummary,
+                DataRightsRequestId: request,
+                ArchiveFileName: "data-export-20261129-084446.zip")
+        };
+        var cut = Render($"/portfolio/verify?hash={Hash}&check=1", new VerifySender(answer));
+
+        var alert = cut.Find(".action-result .alert.alert-success");
+        alert.QuerySelector("p")!.TextContent.Trim().Should().Be(
+            "Data-export summary verified. Wombat generated this PDF: its content is byte for byte a data-export summary Wombat recorded.");
+        Details(cut).Should().Equal(
+            ("Request", request.ToString()),
+            ("Data subject", Lerato),
+            ("Downloaded", "2026-11-29 08:44 SAST"),
+            ("File", "portfolio-summary.pdf, in data-export-20261129-084446.zip"));
+        cut.FindAll(".detail-list dd.hash-value").Should().HaveCount(2);
+        alert.QuerySelector(".verify-ids-note")!.TextContent.Trim().Should().Be(IdsNote);
+        cut.FindAll(".alert").Should().ContainSingle();
+    }
+
     /// <summary>V04: the built two sentences, the first bold, and the NEW third; a danger Alert that takes the focus.</summary>
     [Fact]
     public void AHashNoExportHas_IsSaidToMatchNothing_WithWhatToCheck()
@@ -211,9 +319,9 @@ public sealed class VerifyExportPageTests : TestContext
 
         var alert = cut.Find(".action-result .alert.alert-danger");
         alert.GetAttribute("role").Should().Be("alert");
-        alert.QuerySelector("strong")!.TextContent.Should().Be("No matching export found.");
+        alert.QuerySelector("strong")!.TextContent.Should().Be("No matching file found.");
         alert.TextContent.Trim().Should().Be(
-            "No matching export found. This hash does not correspond to any PDF generated by this system. One changed byte " +
+            "No matching file found. This hash does not correspond to any PDF generated by this system. One changed byte " +
             "changes the whole hash: check that it was computed from the file you were sent.");
         cut.FindAll(".detail-list, .validation-message").Should().BeEmpty();
         FocusCalls().Should().ContainSingle();
@@ -298,7 +406,7 @@ public sealed class VerifyExportPageTests : TestContext
     }
 
     private static List<(string Term, string Value)> Details(IRenderedComponent<VerifyExport> cut)
-        => cut.FindAll(".action-result .detail-list dt")
+        => cut.FindAll(".verify-page .detail-list dt")
             .Select(term => (term.TextContent.Trim(), term.NextElementSibling!.TextContent.Trim()))
             .ToList();
 

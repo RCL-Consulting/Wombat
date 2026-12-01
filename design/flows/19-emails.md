@@ -992,7 +992,7 @@ Expect:
     healthcare teams: level 5", in EPA-code order; "Read the decision on your review’s page. Each STAR is on My
     authorisations."; Read your review, linking `/committee/my-reviews/1`. It holds no rationale (T101, D58).
 
-Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs (act-4-annual-review.md:1076)
+Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs (act-4-annual-review.md:1095)
 Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: /admin/entrustment-decisions
 Do: Open Entrustment decisions from the menu. Choose Revoke on Dr Dlamini's PAED-002 decision. Press Revoke the STAR
@@ -1019,7 +1019,7 @@ Expect:
     paediatric presentations", Level 3b, and Open My authorisations (`/portfolio/authorisations`), without the reason
     (T367). The blank press mails nobody.
 
-Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1303)
+Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1339)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /committee/my-reviews
 Do: View her ratified review and read it. Press Lodge appeal with the reason blank. Then give the reason "The single
@@ -1051,7 +1051,7 @@ Expect:
     `/committee/reviews/4`. It carries no word of the reason (T403, Q17; T101). Nobody else is emailed; the blank
     press mails nobody.
 
-Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1427)
+Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1463)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Keep Remitted, Satisfactory with Observations, and the rationale "The stalled Mini-CEX was the assessor's delay;
@@ -1076,7 +1076,7 @@ Expect:
     your review’s page.", with Read your review, linking `/committee/my-reviews/4`. It holds neither the rationale nor
     the conditions (T101, D58).
 
-Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1470)
+Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1506)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: Open My committee reviews and view the review.
@@ -1094,7 +1094,7 @@ Expect: The row reads State Closed and Decision Satisfactory with Observations, 
   this sitting" with "Not enough observed evidence yet this year.": the replacement carries the first decision's
   sentence (T361, E5).
 
-Step 5.17 — Prof Mbatha marks Dr Molefe's programme complete on `D` (act-5-graduation.md:578)
+Step 5.17 — Prof Mbatha marks Dr Molefe's programme complete on `D` (act-5-graduation.md:653)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees/edit → /admin/trainees → /admin/users → /admin/users/{UserId}
 Do: Set the last day to `D`, press Mark complete… and, in its dialog, Mark complete. Then open Trainees from the menu,
@@ -1125,7 +1125,7 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
     or withdrawn registrar keeps an account and its records."
   - No credit is taken back, because nothing of hers is observed after `D` (T281; Step 5.27 shows a take-back).
 
-Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:637)
+Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:712)
 Role: System — the graduation email sent by Mark complete
 Route: n/a
 Do: Read the SMTP sink for the mail sent in Step 5.17.
@@ -1139,7 +1139,7 @@ Expect: There is one email to `molefe@kgk.wombat.local` with the subject "Congra
   line under it). It does not say that the committee has ratified the final entrustment decisions, which Mark complete
   never checks (Q12, Q13).
 
-Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:803)
+Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:882)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics) on PAED-002 with:
@@ -1153,7 +1153,7 @@ Expect: The EPA list offers PAED-002, because its tool list includes the Mini-CE
   Mini-CEX (Paediatrics) · PAED-002" (R3-A01's shape), linking the activity (`/activities/24` in the T400 replay's
   numbering; T320, D58).
 
-Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:884)
+Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:963)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/edit → /admin/trainees
 Do: Open Dr du Plessis's profile from Current trainees (Edit Pieter du Plessis's profile) and set the last day in the
@@ -1215,7 +1215,7 @@ Expect: The queue holds only KGK's requests (T112): the subtitle "Requests from 
     data, on My data rights.", with Open My data rights (`/account/data-rights`). It names neither the note nor the
     decider (T403, T18).
 
-Step A.1.8 — Mr Smit reads the queue and rejects the correction (appendix-cross-cutting.md:252)
+Step A.1.8 — Mr Smit reads the queue and rejects the correction (appendix-cross-cutting.md:267)
 Role: Coordinator — Mr Pieter Smit
 Route: /admin/data-rights → /admin/data-rights/{Id:guid} → /admin/data-rights/{Id:guid}
 Do: Open Data rights requests from the menu, set both filters to All and press Show. Open Dr du Plessis's withdrawn
@@ -1237,7 +1237,7 @@ Expect: "Requests (3)" takes the focus, with no Clear filters (no filter is appl
     rejected": "Your Rectification request was rejected on `D`." and "Read the answer on My data rights.", with Open My
     data rights; no note, no decider.
 
-Step A.1.8a — Dr Mahlangu has a misspelt last name corrected through a Rectification (appendix-cross-cutting.md:289)
+Step A.1.8a — Dr Mahlangu has a misspelt last name corrected through a Rectification (appendix-cross-cutting.md:304)
 Role: Trainee and Coordinator — Dr Nomsa Mahlangu and Mr Pieter Smit
 Route: /account/profile → /account/profile/submit → /account/data-rights → /admin/data-rights → /admin/data-rights/{Id:guid} → /account/data-rights → /account/profile → /account/profile/submit → /admin/data-rights/{Id:guid} → /account/data-rights
 Do: Dr Mahlangu opens My account from the name in the top bar, sets Last name to "Mahlngu" and presses Save name.
@@ -1284,7 +1284,7 @@ Expect: The misspelling is saved: "Name saved." takes the focus and the top bar 
     data rights."
   - Dr Mahlangu's row reads Completed (green), "Completed on `D`. Corrected: Account › Last name." (R3-M09).
 
-Step A.1.12 — devadmin approves the erasure (appendix-cross-cutting.md:423)
+Step A.1.12 — devadmin approves the erasure (appendix-cross-cutting.md:438)
 Role: Administrator — devadmin
 Route: /admin/data-rights → /admin/data-rights/{Id:guid} → /admin/data-rights
 Do: Open Data rights requests, choose type Erasure and press Show, and review Dr Ndlovu's request. Type the note
@@ -1325,7 +1325,7 @@ Expect: The Administrator's queue holds every institution's requests: the subtit
     request from deleted_user_0ae1d64b, ‹its time›" (N5, R3-Q07). The filter is not kept across pages, so all five rows
     show.
 
-Step A.2.3 — Mr Smit opts out of digest emails (appendix-cross-cutting.md:604)
+Step A.2.3 — Mr Smit opts out of digest emails (appendix-cross-cutting.md:619)
 Role: Coordinator — Mr Pieter Smit
 Route: /account/data-rights
 Do: Open My data rights from the menu. Under Reminder emails, tick "Stop the regular reminder emails" and press Save.
@@ -1338,7 +1338,7 @@ Expect: The box is clear as the page opens. Its help names only mail that is sen
   and the box stays ticked (T387, Q24; R3-M11). Saving it again unchanged would say "Nothing changed: reminder emails
   are still stopped." (N3).
 
-Step A.2.4 — devadmin runs the weekly digest, and Mr Smit is skipped (appendix-cross-cutting.md:629)
+Step A.2.4 — devadmin runs the weekly digest, and Mr Smit is skipped (appendix-cross-cutting.md:644)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run weekly-coordinator-digest now, then read the application log and the SMTP sink.
@@ -1348,7 +1348,7 @@ Expect: "Ran weekly-coordinator-digest: Succeeded at ‹YYYY-MM-DD hh:mm› SAST
   digest emails", and ending " Sends failed 0." (T403, T274). No "Weekly digest: Kgosi Kgari Teaching Hospital, …" mail
   reaches smit@kgk.wombat.local.
 
-Step A.2.6 — devadmin runs the digest again, and Mr Smit gets it (appendix-cross-cutting.md:660)
+Step A.2.6 — devadmin runs the digest again, and Mr Smit gets it (appendix-cross-cutting.md:675)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run weekly-coordinator-digest now, then read the log.
@@ -1365,7 +1365,7 @@ Expect: smit@kgk.wombat.local is emailed "Weekly digest: Kgosi Kgari Teaching Ho
   Its footer reads "You get this digest on Mondays at 10:00 SAST because you are a Coordinator at Kgosi Kgari Teaching
   Hospital." and the opt-out sentence linking My data rights.
 
-Step A.2.7 — Dr Mahlangu leaves a draft and a request waiting (appendix-cross-cutting.md:696)
+Step A.2.7 — Dr Mahlangu leaves a draft and a request waiting (appendix-cross-cutting.md:711)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int} → /activities/new →
   /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int} → /activities/mine
@@ -1379,7 +1379,7 @@ Expect: The first reads "Draft saved. It has not been submitted. It is in nobody
   Mini-CEX (Paediatrics) · ‹EPA›" (R3-A01's shape), linking it (T320, D58), where ‹EPA› is the code of the EPA chosen,
   which this step leaves to the replay (no title); the draft mails nobody.
 
-Step A.2.8 — devadmin runs the two reminders against aged work (appendix-cross-cutting.md:727)
+Step A.2.8 — devadmin runs the two reminders against aged work (appendix-cross-cutting.md:742)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Age the draft by 15 days and the request by 6 (see the Note). Then run activity-draft-nudge and
@@ -1398,7 +1398,7 @@ Expect: mahlangu@kgk.wombat.local is emailed "1 draft waits for you to submit or
   subjects name none. Each job logs one line counting whom it reminded and whom it skipped, and why (T151, T240),
   ending " Sends failed 0." (T274); assessor-pending-nudge's counts "assessors nudged 2 (activities 2)".
 
-Step A.2.9 — devadmin runs the other five jobs (appendix-cross-cutting.md:774)
+Step A.2.9 — devadmin runs the other five jobs (appendix-cross-cutting.md:789)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run each of the remaining jobs now, one at a time, and read each one's log line.
@@ -1413,7 +1413,7 @@ Expect: Each run reads Succeeded, and each job logs one line:
   - audit-log-retention: "complete. Total archived: 0.", since nothing is two years old.
   - scheduled-job-run-retention: "no old runs or mail outcomes to delete."
 
-Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:977)
+Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:992)
 Role: Anonymous — Dr Pieter du Plessis
 Route: /account/login → /account/forgot-password → /account/login
 Do: Follow "Forgotten your password?" from the sign-in page.
@@ -1423,7 +1423,7 @@ Expect: A "Forgotten password" page: "A Wombat administrator can set a new passw
   it." "Choose your own password on My account, under Change password."), and Back to sign in. There is no field, and
   no email is sent.
 
-Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1295)
+Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1310)
 Role: Coordinator and Administrator — Mr Pieter Smit and devadmin
 Route: /programme/waiting → /admin/users/{UserId} → /programme/waiting → /admin/users/{UserId} → /programme/waiting
 Do: On a scratch database (the Note), Mr Smit opens Waiting for assessors and leaves it open. devadmin locks Dr Khumalo
@@ -1440,7 +1440,7 @@ Expect: The first answer stands above the table and takes the focus: "Not sent. 
   Neither request moves: each keeps its state and its wait, and no "Reminded …" line is recorded. The log gains no
   reminder mail. A reminder is never refused because an assessor opted out of digest emails (E1).
 
-Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1624)
+Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1639)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: At 390 px, open Dr Dlamini's Mini-CEX from Activity inbox. Rate the supervision at `3b`, write the three

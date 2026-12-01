@@ -594,14 +594,16 @@ A flow is done when BRIEF.md § 9's four checks hold. For this flow:
 These are pasted from `execution/knowledge/scenario-paediatrics/` (`act-4-annual-review.md`, `act-5-graduation.md`,
 `appendix-cross-cutting.md`; Role, Route, Do and Expect only), as the T403 replay left them (2026-11-29). `D` is the
 replay day and `J` the latest 15 January on or before it (README § How to play). Where a step quotes today's header,
-footer or certificate lines, that is today's document (§ 1, STEPS).
+footer or certificate lines, that is today's document (§ 1, STEPS). Since T405's lane W (2026-12-01) the Expects are as
+built, re-pasted by `design/tools/sync_verbatim_steps.py`, and Step 5.14a is new; the Actual lines stay the T403
+replay's until step 6.
 
 ```text
 Step 4.35 — Prof Mbatha reads the issued STARs (act-4-annual-review.md:1036)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: / → /admin/entrustment-decisions
-Do: Open Entrustment decisions from the menu, under Reviews. Download Dr Molefe's PAED-010 certificate. Filter by
-  trainee "Molefe" and press Show.
+Do: Open Entrustment decisions from the menu, under Reviews. Download Dr Molefe's PAED-010 certificate, and keep the
+  file: Step 5.14a verifies it. Filter by trainee "Molefe" and press Show.
 Expect:
   - **The page:** lit in her menu, with no trail: a list her menu offers since T376 (flow 12, F10; Home's Quick links,
     its only way in until then, are gone). Its subtitle reads "Issued Statements of Awarded Responsibility across the
@@ -615,15 +617,31 @@ Expect:
     - Each Issued carries "review #n" under its date, a link to the review named "Open review #n" (T366, S7, M9).
     - Each row offers Download and Revoke, named by the decision: "Download the certificate of Lerato Molefe's PAED-010
       decision, issued `D`" (T239).
-  - **The certificate PDF** names:
-    - Kgosi Kgari Teaching Hospital, "Statement of Awarded Responsibility", Lerato Molefe, PAED-010 and level `4`;
-    - Issued on `D` and Expires on `D+20`, Status Active;
-    - the rationale, and the evidence summary of the two snapshot lines;
-    - Panel Paed Annual Review Panel, the review number, and Chair Thandi Zulu.
+  - **The certificate PDF** (R3-C02, T405), `star-certificate-PAED-010-2-<8 hex digits>.pdf`, one page, reads Kgosi
+    Kgari Teaching Hospital, "Statement of Awarded Responsibility" and "STAR #2" (never "Decision #"):
+    - its status box first: "Active", "In force from `D` until `D+20`, its last day, as issued." and "Later changes are
+      not shown here; check the file to see its status now." (Q17);
+    - under "What this statement says": "As issued on `D`, Kgosi Kgari Teaching Hospital certifies that Lerato Molefe
+      is entrusted with PAED-010, Leading and operating within a clinical team, at level 4, until `D+20`, its last
+      day." (M2, csN9);
+    - the fields: Trainee Lerato Molefe; EPA "PAED-010 · Leading and operating within a clinical team"; Level `4` with
+      its description under it; "EPAs and entrustment scale" reading "College of Paediatricians of South Africa (CPSA)
+      · Paediatric EPA Curriculum (11.1) · CPSA Paediatric Entrustment Scale v11.1" (csN3: her own curriculum);
+      Issued `D`; Expires `D+20`; Issued by "Kgosi Kgari Teaching Hospital · Paed Annual Review Panel · committee
+      review #1"; Ratified "`D` at hh:mm SAST by Thandi Zulu (chair)", the time of Step 4.27's ratification; the
+      rationale as stored;
+    - Evidence, two lines (T26): "Direct Observation (Paediatrics) #17 · Completed · EPA PAED-010 · rated 5 ·
+      encounter `D−4` · last changed `D` hh:mm SAST", the time of Direct Observation #17's last move, and "Multi-Source
+      Feedback (Paediatrics) #22 · Recorded · EPA PAED-010 · no rating recorded · encounter `D` · last changed `D`
+      hh:mm SAST", the time of the MSF record's last move (Step 3.46's release);
+    - no checking line under the fields (T18), and the footer "Page 1 of 1 · Check this file at
+      ‹base URL›/portfolio/verify with its SHA-256" with the Wombat mark;
+    - no "This certifies", no "is authorised to perform" and no "Chair signature on file". Its title in the file's
+      properties is "Lerato Molefe · STAR #2 · PAED-010 at level 4" (T21).
   - **The filter** applies on Show (T366, F9) and leaves Molefe's three rows: the caption "… · 3 shown", a status line
     "3 shown" for a screen reader (S11), and Clear filters beside Show.
 
-Step 4.37 — Dr Sithole reads the list and what must be decided again (act-4-annual-review.md:1126)
+Step 4.37 — Dr Sithole reads the list and what must be decided again (act-4-annual-review.md:1145)
 Role: SubSpecialityAdmin — Dr Kabelo Sithole
 Route: /admin/entrustment-decisions → /committee/decisions-due
 Do: Open Entrustment decisions from the menu. Set Status to Revoked and press Show, then to Active and press Show.
@@ -633,14 +651,22 @@ Expect:
   - **The menu:** Entrustment decisions is lit on its page, with no trail (T358, R2-Menus m5).
   - **Filtered:** Revoked leaves Dlamini's PAED-002, with its line "Revoked `D` at hh:mm SAST by Refilwe Mokoena: …";
     Active leaves four rows.
-  - **The revoked certificate** reads Status Revoked, with "REVOKED", "Revoked on `D` by Refilwe Mokoena" (the
-    South African day, ISO, T366 G6; who revoked it by name, T142, T324) and the reason.
+  - **The revoked certificate** (R3-C04, T405), `star-certificate-PAED-002-5-<8 hex digits>.pdf`, reads "STAR #5",
+    then its status box first: "Revoked · no longer in force" (the differing word first, dsS3 b), "Revoked on `D` at
+    hh:mm SAST by Refilwe Mokoena." (the time of Step 4.36's revocation on the South African clock, T366 G6; who
+    revoked it by name, T142, T324), "Reason: Staged on evidence about PAED-001, not PAED-002; to be decided again."
+    and "This statement no longer authorises anything." Its statement reads "This statement recorded the committee's
+    decision to entrust Anele Dlamini with PAED-002, Managing common paediatric presentations, at level 3b from `D`,
+    with no expiry; it was revoked on `D` and no longer authorises anything." (csS15), never "authorised to perform".
+    Ratified reads "`D` at hh:mm SAST by Thandi Zulu (chair)", the time of Step 4.29's ratification. Under the fields
+    stands its checking line, "To check that Wombat produced this certificate, enter its SHA-256 at
+    ‹base URL›/portfolio/verify, without an account." (A9). There is no "REVOKED" stamp.
   - **Decisions due:** Dlamini's PAED-002 reads "Revoked: re-decide". Its detail reads "STAR #n, issued for `<P>`, was
     revoked. Schedule a review to decide it again." Its one action is Schedule (C3).
   - **By EPA:** PAED-002 reads Decided 0, Not decided 4 and To schedule 1.
   - **Count, default filter:** "71 of 75 decisions due in `<P>` shown."
 
-Step 4.39 — Dr Molefe reads her STARs and downloads a certificate (act-4-annual-review.md:1189)
+Step 4.39 — Dr Molefe reads her STARs and downloads a certificate (act-4-annual-review.md:1219)
 Role: Trainee — Dr Lerato Molefe
 Route: / → /portfolio/authorisations
 Do: From her Home's My authorisations card, Open My authorisations. Download the PAED-001 certificate.
@@ -653,10 +679,13 @@ Expect: Home's My authorisations card reads "2 at or above · 1 below · 12 with
   - PAED-001 and 012 read "No expiry".
   - PAED-010 reads the date `D+20`, with the badge "Expires in 20 days", counted on the South African calendar (T325).
   Each Download certificate is named by its EPA: "Download certificate for PAED-001", "… PAED-010" and "… PAED-012"
-  (F4). There is no "No longer in force" section. The PAED-001 certificate downloads with Status Active and its
-  evidence summary.
+  (F4). There is no "No longer in force" section. The PAED-001 certificate (R3-C01, T405) reads "STAR #1" and its
+  status box "Active", "In force from `D`, with no expiry, as issued." and "Later changes are not shown here; check the
+  file to see its status now."; Ratified "`D` at hh:mm SAST by Thandi Zulu (chair)", the time of Step 4.27's
+  ratification; and its two evidence lines, Mini-CEX (Paediatrics) #12 and Case-Based Discussion (Paediatrics) #13,
+  each "… · last changed `D` hh:mm SAST", the time of that activity's last move on the South African clock (T26).
 
-Step 4.42 — Dr Dlamini reads what stands after the revocation (act-4-annual-review.md:1279)
+Step 4.42 — Dr Dlamini reads what stands after the revocation (act-4-annual-review.md:1315)
 Role: Trainee — Dr Anele Dlamini
 Route: / → /portfolio/authorisations → /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: From her Home's My authorisations card, Open My authorisations. Then open My committee reviews and view her review.
@@ -692,14 +721,16 @@ Expect: Export portfolio is lit in her menu and the page draws no trail (F4). It
   "A PDF of your portfolio for the dates you choose: your progress, your STARs, your committee's decisions and your
   activities.", and opens with the dates already set:
   - From date `J−3y`, with "Your programme started on `J−3y`.";
-  - To date `D`, with "Today, on the South African calendar." (T325: never the server's date);
-  - under them, "Exporting the same dates again gives the same file, until the record changes."
+  - To date `D`, with "Today, on the South African calendar." (T325: never the server's date).
+  Nothing under the dates says that the same dates give the same file (T405, Q18: the sentence is gone).
   After Export PDF the result stands above the form and takes the focus: "**Your portfolio exported:
   portfolio-<12 hex digits>.pdf.** The download should start automatically. Anyone holding the file can check it on
   Verify portfolio export.", where Verify portfolio export is a plain link to `/portfolio/verify`. The file downloads
-  under that name. Record it: Steps 5.10 and 5.12 must produce the same one.
+  under that name. Its first page (R3-P01, the running form) reads "On <`D`>, Lerato Molefe is in training year 4 of
+  the programme, which started on <`J−3y`>." (M1, the days written long), and "Record as on `D`" first in its facts
+  (A1). Record it: Steps 5.10 and 5.12 must produce the same one.
 
-Step 5.10 — Prof Mbatha exports Dr Molefe's portfolio from her programme (act-5-graduation.md:376)
+Step 5.10 — Prof Mbatha exports Dr Molefe's portfolio from her programme (act-5-graduation.md:380)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/edit → /portfolio/export/{TraineeUserId}
 Do: Open Trainees and Dr Molefe's profile from Current trainees (its Edit, named "Edit Lerato Molefe's profile"). Press
@@ -716,26 +747,66 @@ Expect: The profile, "Lerato Molefe's programme", offers "Export Lerato Molefe's
   automatically. Anyone holding the file can check it on Verify portfolio export.", focused. The file has the same name
   as Dr Molefe's and is identical to it byte for byte. Compare the two with `fc /b`, or by their SHA-256.
 
-Step 5.11 — Prof Mbatha reads the portfolio (act-5-graduation.md:406)
+Step 5.11 — Prof Mbatha reads the portfolio (act-5-graduation.md:410)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: n/a
 Do: Open the PDF from Step 5.10 and read it through.
-Expect: Every page carries the same header and footer:
-  - header: Kgosi Kgari Teaching Hospital, "Portfolio Export", Lerato Molefe, Paediatric EPA Curriculum, "Paediatrics —
-    Paediatrics" (speciality and sub-speciality), and "Period: `J−3y` to `D`";
-  - footer: "Page n of m | Generated by Wombat", with no generation time.
-  The sections follow in this order:
-  - a Summary, with activities by type and the number of committee reviews;
-  - "Statements of Awarded Responsibility (STARs)", reading "15 active entrustment decisions on record." and giving each
-    EPA's rung by its label;
-  - "Progress per EPA", read on `D` in training year 4;
-  - "Committee Decisions", listing each ratified review. The final one reads Pre-graduation review, Ratified, "Graduate
-    (programme complete)", with its rationale and the four members present by name;
-  - her activities by type, with rungs shown by their labels and people by their names;
-  - the MSF campaign;
-  - "Appendix — Audit Trail".
+Expect: Page 1 is the title page (R3-P01, the running form), with no running header:
+  - Kgosi Kgari Teaching Hospital, "PORTFOLIO", Lerato Molefe and "Paediatric EPA Curriculum (11.1) · Paediatrics /
+    Paediatrics";
+  - the running sentence "On <`D`>, Lerato Molefe is in training year 4 of the programme, which started on
+    <`J−3y`>." (M1);
+  - the facts, "Record as on `D`" first (A1), then Programme dates "From `J−3y` · Running · training year 4",
+    Activities in this file "Encounters from `J−3y` to `D`", Not limited by the period "STARs, committee decisions and
+    Multi-Source Feedback" (csN1), EPAs and entrustment scale "College of Paediatricians of South Africa (CPSA) · CPSA
+    Paediatric Entrustment Scale v11.1", and Issued by Kgosi Kgari Teaching Hospital;
+  - Contents, six sections, each with its count and its page: "1 Statements of Awarded Responsibility (STARs) · 15 in
+    force on `D`, 1 no longer in force", "2 Committee decisions · 2 reviews", "3 Progress per EPA · 15 EPAs, as on `D`",
+    "4 Activities · 8, in 5 instruments", "5 Multi-Source Feedback · 1 campaign, 8 responses" and "6 Audit trail · 22
+    moves on the 8 activities, and who made each";
+  - "Checking this file", with the commands for Windows, macOS and Linux, "Every copy of this file checks the same way.
+    A later export may be a different file, and checks on its own." and "Wombat's Verify page names people by their
+    user ids, not by name; Kgosi Kgari Teaching Hospital can say whose they are." (M3 a).
+  Every later page carries one running header, "Lerato Molefe · Portfolio · Kgosi Kgari Teaching Hospital", with
+  "Activities `J−3y` to `D`" at its right. Every footer reads "Page n of m · Check this file at
+  ‹base URL›/portfolio/verify with its SHA-256", with the Wombat mark and no generation time. The sections, in order:
+  - "1 · Statements of Awarded Responsibility", its lead "Statements of Awarded Responsibility (STARs) are the
+    committee's decisions about what the registrar is entrusted with. Each has its own certificate."; "In force on `D`
+    (15)", a row per STAR (#1, #3 and #6 to #18) with its EPA, title, level by its label, Issued `D`, "No expiry" and
+    "Decided at" review #1 or #7, then the key "Levels (CPSA Paediatric Entrustment Scale v11.1)" with levels 5 and 4;
+    "No longer in force (1)", its lead "STARs that were superseded, revoked or passed their expiry stay on the record.
+    None of them authorises anything.": STAR #2, PAED-010, 4, Superseded, since `D`, "Superseded by STAR #18, issued
+    `D`, at level 5. Issued `D` at review #1; it would have expired on `D+20`.", then its own key "Levels (CPSA
+    Paediatric Entrustment Scale v11.1)" with level 4 only.
+  - "2 · Committee decisions", "Each ratified review of this record, newest first, with its status on `D` and any
+    appeal against it." (A2): "Pre-graduation review · review #7", Ratified, "Graduate (programme complete)", its
+    rationale, Panel, Review period, Scheduled, Present "Thandi Zulu (chair), David Naidoo, Sarah Botha, John van
+    Rensburg (external)" (the chair, the members by name, the external member: T25), Ratified "`D` at hh:mm SAST by
+    Thandi Zulu (chair)", the time of Step 5.6's ratification, and "STARs issued 13: STAR #6, #7, …, #18"; then
+    "Annual progression review · review #1", Satisfactory Progress, the same Present line, Ratified "`D` at hh:mm SAST
+    by Thandi Zulu (chair)", the time of Step 4.27's ratification, and "STARs issued 3: STAR #1, #2, #3".
+  - "3 · Progress per EPA", its lead the running paragraph, "Targets as on the trainee's progress page on <`D`>
+    (training year 4). Each period's count is every encounter credited in that whole semester or academic year, newest
+    period first, back to the one containing <`J−3y`>, …"; each EPA with its target and its periods, newest first, a
+    current period not yet met reading "… so far; ‹n› more by `<Y>`-11-30" (ISO, M4); the levels' key at the end.
+  - "4 · Activities", "Every activity with an encounter from `J−3y` to `D`, by instrument, each in its state on `D`."
+    (A2): each instrument "‹name› · ‹n›", each card "#n · Completed · encounter ‹date›" with its form's sections and
+    people by name; the two MSF records one line each, "#22 · Recorded · encounter `D` · evidence for PAED-010 · the
+    campaign's report is in section 5, page ‹p›" and #23 for PAED-012; the levels' key at the end (T6).
+  - "5 · Multi-Source Feedback", once: the lead "This section holds aggregate reports only. No respondent is named;
+    comments are listed without attribution." (M2), "Default MSF · campaign #1" with its window, Closed, Released by
+    Pieter Smit, Responses 8 and Evidence for PAED-010, PAED-012, the coordinator narrative, then Consultant and Nurse,
+    each "Average ‹x› of 5 (3 ratings)" (A3), and "Respondent groups with fewer than 3 responses are not shown, to
+    protect the respondents' anonymity."
+  - "6 · Audit trail", "Every move on the activities in this file, in the order made, and who made it.": Activity, #,
+    From, To, Action, By (a name) and When (`D` hh:mm SAST); then the end box, "End of the portfolio", "This is the
+    portfolio of Lerato Molefe, issued by Kgosi Kgari Teaching Hospital: the activities with encounters from `J−3y` to
+    `D`, and the whole record of STARs, committee decisions and Multi-Source Feedback. This file has ‹m› pages.",
+    "Every copy of this file checks the same way at ‹base URL›/portfolio/verify." and "A later export may be a
+    different file, and checks on its own."
+  The replay records the page count and the contents' page numbers (M4): no board gives them.
 
-Step 5.12 — Mr Smit reproduces the export (act-5-graduation.md:437)
+Step 5.12 — Mr Smit reproduces the export (act-5-graduation.md:484)
 Role: Coordinator — Mr Pieter Smit
 Route: /committee/reviews → /committee/reviews/{ReviewId:int} → /portfolio/export/{TraineeUserId}
 Do: Open Committee reviews and Dr Molefe's pre-graduation review ("Lerato Molefe · 2026 S2", Pre-graduation). Press
@@ -747,7 +818,7 @@ Expect: The review page offers "Export Lerato Molefe's portfolio" in its header,
   h1 "Export Lerato Molefe's portfolio", the subtitle and dates as in Step 5.10. The result names the file as there: the
   same name as those from Steps 5.9 and 5.10, identical to both byte for byte.
 
-Step 5.13 — A verifier checks the genuine PDF (act-5-graduation.md:460)
+Step 5.13 — A verifier checks the genuine PDF (act-5-graduation.md:507)
 Role: Anonymous — a credentialing officer at Dr Molefe's new hospital
 Route: /portfolio/verify
 Do: In a private window, without signing in, open the verification page. Compute the SHA-256 of the PDF that Dr Molefe
@@ -755,7 +826,8 @@ Do: In a private window, without signing in, open the verification page. Compute
   Verify. Do the same for Mr Smit's copy. Then verify the same hash in upper case, as PowerShell's `Get-FileHash`
   prints it.
 Expect: The page works signed out, as a static page, under the signed-out bar: the brand and Sign in, and no menu. It
-  reads "Check whether a PDF was produced by Wombat, without signing in."; its field, "Content hash (SHA-256)", has no
+  reads "Check whether a portfolio, a certificate or a data-export summary was produced by Wombat, without signing
+  in." (Q12); its field, "Content hash (SHA-256)", has no
   placeholder and the help "The file's SHA-256: 64 hexadecimal digits, computed on your computer from the PDF you were
   sent. Upper or lower case, and spaces or line breaks in it, are accepted.", over the commands for Windows, macOS and
   Linux. Verifying loads the page's own address with the hash in it (`?hash=…&check=1`). The answer stands above the
@@ -765,24 +837,44 @@ Expect: The page works signed out, as a static page, under the signed-out bar: t
   - Exported "3 times, the last on `D` hh:mm SAST" (Steps 5.9, 5.10 and 5.12 made the same file);
   - Trainee and First exported by, both Dr Molefe's user id, never a name (DESIGN: the anonymous page must not disclose
     a name), under "People are shown by their Wombat user ids, never by name. The institution that issued the
-    portfolio can say whose they are.";
+    document can say whose they are." (M3 b: one note for every kind);
   - Filter `J−3y` to `D`;
   - File, the name that all three downloads carry.
   Mr Smit's copy has the same SHA-256 and gets the same answer. So does the hash in upper case, kept in the field as
   typed (T313).
 
-Step 5.14 — The verifier checks a tampered copy (act-5-graduation.md:502)
+Step 5.14 — The verifier checks a tampered copy (act-5-graduation.md:551)
 Role: Anonymous — a credentialing officer at Dr Molefe's new hospital
 Route: /portfolio/verify
 Do: Change one byte in a copy of the PDF, compute the copy's SHA-256 and verify it. Then press Verify with only spaces
   in the field.
-Expect: The tampered copy gets, above the form and focused, "**No matching export found.** This hash does not
+Expect: The tampered copy gets, above the form and focused, "**No matching file found.** This hash does not
   correspond to any PDF generated by this system. One changed byte changes the whole hash: check that it was computed
-  from the file you were sent." The press with only spaces gets no answer: "Enter the content hash to check." stands
-  under the field, which is marked invalid, names the refusal first and takes the focus (`autofocus`, N4, N15).
-  Neither leads to an error page.
+  from the file you were sent." (csS11: the same words for every kind of file). The press with only spaces gets no
+  answer: "Enter the content hash to check." stands under the field, which is marked invalid, names the refusal first
+  and takes the focus (`autofocus`, N4, N15). Neither leads to an error page.
 
-Step 5.22 — What a graduate can no longer open (act-5-graduation.md:740)
+Step 5.14a — The verifier checks a STAR certificate that is no longer in force (act-5-graduation.md:570)
+Role: Anonymous — the credentialing officer of Step 5.13
+Route: /portfolio/verify
+Do: In a private window, without signing in, compute the SHA-256 of the PAED-010 certificate that Prof Mbatha
+  downloaded at Step 4.35 (`star-certificate-PAED-010-2-<8 hex digits>.pdf`, the file the replay keeps), enter it and
+  press Verify.
+Expect: The answer stands above the form and takes the focus: "**Certificate verified.** Wombat generated this PDF: its
+  content is byte for byte a certificate Wombat recorded." Under it a warning alert: "**STAR #2 is no longer in
+  force.** Superseded by STAR #18, issued `D`." (Q11, Q16: the file is genuine, and its STAR's status is today's, not
+  the file's). Then:
+  - STAR, "#2";
+  - Trainee, Dr Molefe's user id;
+  - First downloaded, `D` hh:mm SAST, the time of Step 4.35's download on the South African clock (T325);
+  - Downloaded, "Once", or "‹n› times, the last on `D` hh:mm SAST" if a later step downloaded the same file (the
+    replay records which);
+  - File, `star-certificate-PAED-010-2-<8 hex digits>.pdf`;
+  - under them, "People are shown by their Wombat user ids, never by name. The institution that issued the document can
+    say whose they are." (M3 b).
+  Never a name, and never a reason. The page's subtitle reads as in Step 5.13.
+
+Step 5.22 — What a graduate can no longer open (act-5-graduation.md:815)
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /portfolio/authorisations → /msf/my-reports → /access-denied → /activities/new → /access-denied
 Do: Open My committee reviews from her menu, and View the pre-graduation review. Then type the addresses of My
@@ -802,7 +894,7 @@ Expect: My committee reviews opens (T403, Q18: its policy is `TraineeOrFormerTra
   page reads the same "You cannot open this page" when its address is typed. Only a registrar whose programme is running
   files (D55); the create refuses anyone else too.
 
-Step 5.23 — Dr Molefe exports her portfolio as a graduate (act-5-graduation.md:774)
+Step 5.23 — Dr Molefe exports her portfolio as a graduate (act-5-graduation.md:849)
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
 Route: / → /portfolio/export → /portfolio/verify
 Do: Open Export portfolio from her menu (or Home's card), check that the dates read `J−3y` and `D`, and export. Then
@@ -810,22 +902,38 @@ Do: Open Export portfolio from her menu (or Home's card), check that the dates r
 Expect: Export portfolio is in her menu and lit on the page, which draws no trail (Q2, F4). It admits her, because the
   portfolio is her own (`MayReadAsync`). From reads `J−3y` with "Your programme started on `J−3y`.", and To her last
   day, `D`, with "Your last day in the programme.". The result reads "**Your portfolio exported:
-  portfolio-<12 hex digits>.pdf.** …" with a new name. Its "Progress per EPA" now says "The trainee completed the
-  programme on <`D`>", so the content differs from Steps 5.9 to 5.12. The new file verifies: First generated `D`
-  hh:mm SAST, Exported "Once", the same Trainee and First exported by (her user id), Filter `J−3y` to `D`, and its own
-  file name. The earlier file still verifies too.
+  portfolio-<12 hex digits>.pdf.** …" with a new name. Its first page (R3-P01, the completed form) reads "Lerato
+  Molefe completed the programme on <`D`>, in training year 4.", with "Record as on `D`" and Programme dates "`J−3y`
+  to `D` · Completed · training year 4" in its facts, and its "Progress per EPA" says "The trainee completed the
+  programme on <`D`>.", so the content differs from Steps 5.9 to 5.12. The rest reads as in Step 5.11, but that a
+  current period not met reads "… so far", with no "more by" (the programme has ended). The new
+  file verifies: First generated `D` hh:mm SAST, Exported "Once", the same Trainee and First exported by (her user
+  id), Filter `J−3y` to `D`, and its own file name. The earlier file still verifies too.
 
-Step A.1.5 — Dr Dlamini downloads her export (appendix-cross-cutting.md:190)
+Step A.1.5 — Dr Dlamini downloads the export (appendix-cross-cutting.md:190)
 Role: Trainee — Dr Anele Dlamini
-Route: /account/data-rights → /account/data-rights/download/{id:guid}
-Do: Reload My data rights and download the completed request.
+Route: /account/data-rights → /account/data-rights/download/{id:guid} → /portfolio/verify
+Do: Reload My data rights and download the completed request. Then, signed out in a private window, compute the
+  SHA-256 of `portfolio-summary.pdf` from the zip and verify it at `/portfolio/verify`.
 Expect: The row reads Completed (the badge green) with its answer, "Approved on `D`: “Identity confirmed; export
   released to the data subject.”", and nothing names who decided (Q5, T319; R3-M04). It offers Download, named
   "Download the export of the Export request made ‹its time›" (N12); Withdraw is gone.
-  - The browser saves `data-export-<date>-<time>.zip`.
-  - It holds `data-export.json`: schema version 2, with her profile, every activity she is the subject or author of,
-    her committee reviews, the MSF campaigns about her, her progress by semester, her newest 500 audit entries and her
-    portfolio exports.
-  - It also holds `portfolio-summary.pdf`.
+  - The browser saves `data-export-<date>-<time>.zip`, its name on the South African clock (Q3).
+  - It holds `data-export.json`: schema version 3, with her profile, every activity she is the subject or author of,
+    her committee reviews, the MSF campaigns about her, her progress by semester, her newest 500 audit entries and the
+    files Wombat recorded about her, each with its kind (T405: a STAR certificate's download is recorded too, so Step
+    4.37's of her revoked PAED-002 certificate is listed as a StarCertificate).
+  - It also holds `portfolio-summary.pdf` (R3-D01), whose first page reads "PORTFOLIO · DATA EXPORT", Anele Dlamini,
+    "On <`D`>, Anele Dlamini is in training year 3 of the programme, which started on <`J−2y`>." and "Part of Anele
+    Dlamini's data export: the Export request made `D` hh:mm SAST. It is the data-export summary of the whole record,
+    with no period, beside data-export.json in the same download." (hh:mm the time of Step A.1.2's request), with
+    "Record as on `D`" first in its facts and Activities in this file "Every activity on record". Its contents read "4
+    Activities · 5, in 3 instruments" and "6 Audit trail · ‹n› moves on the 5 activities, and who made each" (the
+    replay records the counts the file has, M5); Mini-CEX #28 is not in it (Dr Dlamini files it at Step A.7.1, after).
+  - Verify portfolio export answers its hash, above the form and focused: "**Data-export summary verified.** Wombat
+    generated this PDF: its content is byte for byte a data-export summary Wombat recorded." (Q8, R3-V03), then
+    Request, the request's id; Data subject, Dr Dlamini's user id; Downloaded, `D` hh:mm SAST, the time of this
+    download; File, "portfolio-summary.pdf, in data-export-<date>-<time>.zip"; and "People are shown by their Wombat
+    user ids, never by name. The institution that issued the document can say whose they are." (M3 b). Never a name.
   - An email told Anele Dlamini of the decision at A.1.3; none is sent on download.
 ```

@@ -158,11 +158,11 @@ public sealed class ActivitiesSectionOptionLabelTests
             page.Size(PageSizes.A4);
             page.Content().Element(content => ActivitiesSectionComponent.Compose(
                 content,
-                new Dictionary<string, List<Activity>> { ["Case analysis"] = [activity] },
-                new Dictionary<(int ActivityTypeId, int Version), ActivityTypeVersion> { [(1, 1)] = version },
-                new Dictionary<(int ActivityTypeId, int Version), Wombat.Domain.Activities.Workflow.Workflow?>(),
-                EntrustmentRungLookup.Empty,
-                PortfolioFieldReferences.Empty));
+                PortfolioDataFixture.Activities(
+                    [activity],
+                    new Dictionary<(int ActivityTypeId, int Version), ActivityTypeVersion> { [(1, 1)] = version },
+                    typeName: "Case analysis"),
+                PortfolioDataFixture.Frame));
         })).GenerateSvg();
 
         return pages

@@ -1,6 +1,6 @@
 using QuestPDF.Fluent;
-using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using Wombat.Application.Common.Email;
 using Wombat.Application.Features.Curricula.Quota;
 using Wombat.Application.Features.Epas;
 using Wombat.Domain.Curricula;
@@ -15,22 +15,43 @@ namespace Wombat.Infrastructure.Reporting;
 /// part-way through it (D14, D49), or it is outside the programme.
 /// </summary>
 /// <remarks>
+/// <para>
 /// One row per EPA, with the figures as labelled lines in the right-hand cell. [T166]'s entrustment standing and
 /// [T168]'s MSF coverage are each one more line in <see cref="ComposeDetails" />.
+/// </para>
+/// <para>
+/// T405 (flow 20, lane B; R3-P03 to P06, D02, D03, U03): read and printed against <see cref="PortfolioEpaProgress.AsOf" />,
+/// the export's last day, never the day the file was made (Q21, cdS2); the paragraph is the section's lead; days in the
+/// lines are ISO as My progress prints them, long dates only in the paragraph; each row is kept whole with its code
+/// (P05); the table ends with one key per scale for the levels it prints (Q23).
+/// </para>
 /// </remarks>
 internal static class EpaProgressSectionComponent
 {
-    public static void Compose(IContainer container, PortfolioEpaProgress progress)
+    public const int Number = 3;
+    public const string Name = "progress";
+    public const string Heading = "Progress per EPA";
+    public const string ContentsTitle = "Progress per EPA";
+
+    /// <summary>The contents line's count. § 0's stub: the EPAs listed and the day they are read on (lane B completes it).</summary>
+    public static string ContentsCount(PortfolioEpaProgress progress, PortfolioFrameData frame)
     {
-        container.Column(column =>
+        if (!frame.HasProgramme)
         {
-            column.Spacing(8);
+            return "The trainee has no training programme, so no targets apply.";
+        }
 
-            column.Item().Text("Progress per EPA").Bold().FontSize(14).FontColor(Colors.Blue.Darken3);
-            column.Item().LineHorizontal(0.5f).LineColor(Colors.Grey.Lighten2);
+        var count = progress.Rows.Count;
+        var epas = count == 1 ? "1 EPA" : $"{count.ToString(System.Globalization.CultureInfo.InvariantCulture)} EPAs";
+        return $"{epas}, as on {Wombat.Application.Common.Email.EmailWords.Day(progress.AsOf)}";
+    }
 
-            column.Item().Text(Introduction(progress)).FontSize(8).FontColor(Colors.Grey.Darken1);
-
+    public static void Compose(IContainer container, PortfolioEpaProgress progress, PortfolioFrameData frame)
+    {
+        ArgumentNullException.ThrowIfNull(progress);
+        _ = frame;
+        container.SectionHeading(Name, $"{Number} · {Heading}", Introduction(progress), content => content.Column(column =>
+        {
             if (progress.Rows.Count == 0)
             {
                 return;
@@ -38,46 +59,59 @@ internal static class EpaProgressSectionComponent
 
             column.Item().Table(table =>
             {
-                table.ColumnsDefinition(columns =>
-                {
-                    columns.ConstantColumn(130);   // EPA
-                    columns.RelativeColumn();      // Targets and evidence
-                });
+                Columns(table);
 
                 table.Header(header =>
                 {
-                    var headerStyle = TextStyle.Default.FontSize(8).Bold();
-                    header.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten1).Padding(3).Text("EPA").Style(headerStyle);
-                    header.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten1).Padding(3).Text("Targets and evidence").Style(headerStyle);
+                    header.Cell().TableHeaderCell().Text("EPA");
+                    header.Cell().TableHeaderCell().Text("Targets and evidence");
                 });
 
                 foreach (var row in progress.Rows)
                 {
-                    table.Cell().BorderBottom(0.25f).BorderColor(Colors.Grey.Lighten3).Padding(3).Column(epa =>
+                    // The row kept whole, its code and title with its targets (Spec-2 § 6; T405 sweep).
+                    table.KeptRow(2, Columns, cells =>
                     {
-                        epa.Item().Text(Heading(row)).FontSize(8).Bold();
-                        epa.Item().Text(row.EpaTitle).FontSize(7).FontColor(Colors.Grey.Darken1);
-                    });
+                        cells.Cell().TableCell().Column(epa =>
+                        {
+                            epa.Item().Text(RowHeading(row)).Style(PdfType.Label);
+                            epa.Item().Text(row.EpaTitle).Style(PdfType.SmallMuted);
+                        });
 
-                    table.Cell().BorderBottom(0.25f).BorderColor(Colors.Grey.Lighten3).Padding(3)
-                        .Element(cell => ComposeDetails(cell, row, progress));
+                        cells.Cell().TableCell().Element(cell => ComposeDetails(cell, row, progress));
+                    });
                 }
             });
-        });
+
+            foreach (var (scale, labels) in progress.Keys())
+            {
+                column.Item().LevelKey(scale, labels);
+            }
+        }));
     }
+
+    /// <summary>The EPA column's width (R3-P04's colgroup, a print-only column as dsN3's).</summary>
+    private const float EpaColumn = 128;
+
+    private static void Columns(TableDescriptor table)
+        => table.ColumnsDefinition(columns =>
+        {
+            columns.ConstantColumn(EpaColumn);
+            columns.RelativeColumn();      // Targets and evidence
+        });
 
     /// <summary>
     /// The row's EPA code, and "(no longer in use)" after it for an item whose EPA is paused now: one an ended programme's
     /// record still holds, since it was in force on the last day (T312, T255), as the progress page heads it.
     /// </summary>
-    internal static string Heading(PortfolioEpaProgressRow row)
+    internal static string RowHeading(PortfolioEpaProgressRow row)
         => row.Item is { EpaInForce: false } ? $"{row.EpaCode} {EpaOptionLabel.NoLongerInUse}" : row.EpaCode;
 
     /// <summary>What the section reads, for which programme and on which day, before any figure.</summary>
     internal static string Introduction(PortfolioEpaProgress progress)
     {
-        const string ratings = "Rated observations are those the trainee's entrustment trajectory draws within this " +
-                               "export's dates: finished, and rated by a named assessor.";
+        const string ratings = "Rated observations are those the trainee’s entrustment trajectory draws within this " +
+                               "export’s dates: finished, and rated by a named assessor.";
 
         if (progress.Targets is null)
         {
@@ -91,7 +125,7 @@ internal static class EpaProgressSectionComponent
         // The section is read as on the last day (PortfolioEpaProgress.ReadOn), so a period that began after it is not
         // listed at all, even with encounters credited in it; the second sentence says so rather than leaving a reader
         // to wonder where they went (T209 review).
-        const string endRule = "A period the programme ended in before that period's last month has no target. " +
+        const string endRule = "A period the programme ended in before that period’s last month has no target. " +
                                "No period that began after the programme ended is listed: it is outside the programme.";
         var programme = progress.Programme switch
         {
@@ -99,12 +133,12 @@ internal static class EpaProgressSectionComponent
                 $"The trainee completed the programme on {QuotaText.LongDate(completedOn)}. Targets as on {day}{stage}. " +
                 endRule,
             { State: PortfolioProgrammeState.Inactive, EndedOn: { } deactivatedOn } =>
-                $"The trainee's programme was ended without being completed, on {QuotaText.LongDate(deactivatedOn)}. " +
+                $"The trainee’s programme was ended without being completed, on {QuotaText.LongDate(deactivatedOn)}. " +
                 $"Targets as on {day}{stage}. {endRule}",
             { State: PortfolioProgrammeState.Inactive } =>
-                $"The trainee's programme is inactive: it was ended without being completed, on a day Wombat does not " +
+                $"The trainee’s programme is inactive: it was ended without being completed, on a day Wombat does not " +
                 $"record. Targets as on {day}{stage}, so periods after it ended are listed too.",
-            _ => $"Targets as on the trainee's progress page on {day}{stage}."
+            _ => $"Targets as on the trainee’s progress page on {day}{stage}."
         };
         var reach = progress.FromDate is { } from
             ? $"back to the one containing {QuotaText.LongDate(from)}"
@@ -114,23 +148,22 @@ internal static class EpaProgressSectionComponent
         // activity list below is cut on this export's dates and on the reader's scope, so the two can differ, and the
         // sentence says so rather than leaving a reader to find the gap. The counts are as they stand today, so a period
         // that has not ended is a count so far, not a result.
-        return $"{programme} Each period's count is every encounter credited in that whole semester or academic year, " +
+        return $"{programme} Each period’s count is every encounter credited in that whole semester or academic year, " +
                $"newest period first, {reach}, so it can include encounters this export does not list. A period that " +
-               $"has not ended by {QuotaText.LongDate(progress.Today)} shows its count so far. {ratings}";
+               $"has not ended by {day} shows its count so far. {ratings}";
     }
 
     private static void ComposeDetails(IContainer container, PortfolioEpaProgressRow row, PortfolioEpaProgress progress)
     {
         container.Column(lines =>
         {
-            lines.Spacing(1);
-
             foreach (var (label, text) in DetailLines(row, progress))
             {
                 lines.Item().Text(span =>
                 {
-                    span.Span($"{label}: ").FontSize(8).Bold();
-                    span.Span(text).FontSize(8);
+                    span.DefaultTextStyle(PdfType.Small);
+                    span.Span($"{label}:").SemiBold();
+                    span.Span($" {text}");
                 });
             }
         });
@@ -150,7 +183,7 @@ internal static class EpaProgressSectionComponent
             lines.Add(("Target", TargetLine(item, progress.Targets?.TraineeStage)));
             if (row.Periods.Count == 0)
             {
-                lines.Add(("Periods", "none within this export's dates"));
+                lines.Add(("Periods", "none within this export’s dates"));
             }
 
             lines.AddRange(row.Periods.Select(period =>
@@ -178,7 +211,7 @@ internal static class EpaProgressSectionComponent
     {
         PortfolioNoTargetReason.NoProgramme => "none: the trainee has no training programme",
         PortfolioNoTargetReason.EpaDeactivated => "none: this EPA has been deactivated, so it is no longer a target",
-        _ => "none: this EPA is not in the trainee's curriculum"
+        _ => "none: this EPA is not in the trainee’s curriculum"
     };
 
     /// <summary>
@@ -240,7 +273,8 @@ internal static class EpaProgressSectionComponent
 
         return today > period.NominalEnd
             ? $" so far; {period.Shortfall} more, and encounters in December still count towards {period.Name}"
-            : $" so far; {period.Shortfall} more by {QuotaText.LongDate(period.NominalEnd)}";
+            // ISO in a line, as My progress prints it (R3-D02, D03; M4).
+            : $" so far; {period.Shortfall} more by {EmailWords.Day(period.NominalEnd)}";
     }
 
     /// <summary>

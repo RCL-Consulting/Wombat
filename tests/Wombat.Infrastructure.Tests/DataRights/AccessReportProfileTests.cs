@@ -6,6 +6,7 @@ using Wombat.Application.Features.Reporting;
 using Wombat.Infrastructure.DataRights;
 using Wombat.Infrastructure.Identity;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Infrastructure.Tests.Reporting;
 
 namespace Wombat.Infrastructure.Tests.DataRights;
 
@@ -30,7 +31,7 @@ public sealed class AccessReportProfileTests
         });
         await db.SaveChangesAsync();
 
-        var export = await new AccessReportBuilder(db, new NoPortfolio()).BuildAsync("t335-subject", CancellationToken.None);
+        var export = await new AccessReportBuilder(db, new NoPortfolio()).BuildAsync("t335-subject", PortfolioDataFixture.SummaryRequest, CancellationToken.None);
 
         using var zip = new ZipArchive(new MemoryStream(export.ZipBytes), ZipArchiveMode.Read);
         await using var json = zip.GetEntry("data-export.json")!.Open();

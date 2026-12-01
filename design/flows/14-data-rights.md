@@ -774,18 +774,31 @@ Do: Open the download address of the request he has just approved. Its id is in 
 Expect: Page not found, with status 404. Nothing on the page says that the request exists. The reviewer approves; only
   the data subject, or a global Administrator, collects the bundle (T112).
 
-Step A.1.5 — Dr Dlamini downloads her export (appendix-cross-cutting.md)
+Step A.1.5 — Dr Dlamini downloads the export (appendix-cross-cutting.md)
 Role: Trainee — Dr Anele Dlamini
-Route: /account/data-rights → /account/data-rights/download/{id:guid}
-Do: Reload My data rights and download the completed request.
+Route: /account/data-rights → /account/data-rights/download/{id:guid} → /portfolio/verify
+Do: Reload My data rights and download the completed request. Then, signed out in a private window, compute the
+  SHA-256 of `portfolio-summary.pdf` from the zip and verify it at `/portfolio/verify`.
 Expect: The row reads Completed (the badge green) with its answer, "Approved on `D`: “Identity confirmed; export
   released to the data subject.”", and nothing names who decided (Q5, T319; R3-M04). It offers Download, named
   "Download the export of the Export request made ‹its time›" (N12); Withdraw is gone.
-  - The browser saves `data-export-<date>-<time>.zip`.
-  - It holds `data-export.json`: schema version 2, with her profile, every activity she is the subject or author of,
-    her committee reviews, the MSF campaigns about her, her progress by semester, her newest 500 audit entries and her
-    portfolio exports.
-  - It also holds `portfolio-summary.pdf`.
+  - The browser saves `data-export-<date>-<time>.zip`, its name on the South African clock (Q3).
+  - It holds `data-export.json`: schema version 3, with her profile, every activity she is the subject or author of,
+    her committee reviews, the MSF campaigns about her, her progress by semester, her newest 500 audit entries and the
+    files Wombat recorded about her, each with its kind (T405: a STAR certificate's download is recorded too, so Step
+    4.37's of her revoked PAED-002 certificate is listed as a StarCertificate).
+  - It also holds `portfolio-summary.pdf` (R3-D01), whose first page reads "PORTFOLIO · DATA EXPORT", Anele Dlamini,
+    "On <`D`>, Anele Dlamini is in training year 3 of the programme, which started on <`J−2y`>." and "Part of Anele
+    Dlamini's data export: the Export request made `D` hh:mm SAST. It is the data-export summary of the whole record,
+    with no period, beside data-export.json in the same download." (hh:mm the time of Step A.1.2's request), with
+    "Record as on `D`" first in its facts and Activities in this file "Every activity on record". Its contents read "4
+    Activities · 5, in 3 instruments" and "6 Audit trail · ‹n› moves on the 5 activities, and who made each" (the
+    replay records the counts the file has, M5); Mini-CEX #28 is not in it (Dr Dlamini files it at Step A.7.1, after).
+  - Verify portfolio export answers its hash, above the form and focused: "**Data-export summary verified.** Wombat
+    generated this PDF: its content is byte for byte a data-export summary Wombat recorded." (Q8, R3-V03), then
+    Request, the request's id; Data subject, Dr Dlamini's user id; Downloaded, `D` hh:mm SAST, the time of this
+    download; File, "portfolio-summary.pdf, in data-export-<date>-<time>.zip"; and "People are shown by their Wombat
+    user ids, never by name. The institution that issued the document can say whose they are." (M3 b). Never a name.
   - An email told Anele Dlamini of the decision at A.1.3; none is sent on download.
 
 Step A.1.6 — Dr du Plessis asks for access, then withdraws the request (appendix-cross-cutting.md)

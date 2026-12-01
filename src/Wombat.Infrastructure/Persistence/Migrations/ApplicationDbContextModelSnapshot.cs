@@ -2655,10 +2655,20 @@ namespace Wombat.Infrastructure.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ArchiveFileName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<string>("ContentHash")
                         .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
+
+                    b.Property<Guid?>("DataRightsRequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("EntrustmentDecisionId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("ExportedByUserId")
                         .IsRequired()
@@ -2679,6 +2689,9 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly?>("FilterToDate")
                         .HasColumnType("date");
 
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
                     b.Property<string>("TraineeUserId")
                         .IsRequired()
                         .HasMaxLength(450)
@@ -2689,6 +2702,8 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.HasIndex("ContentHash");
 
                     b.HasIndex("TraineeUserId");
+
+                    b.HasIndex("ContentHash", "Kind");
 
                     b.ToTable("PortfolioExports", (string)null);
                 });

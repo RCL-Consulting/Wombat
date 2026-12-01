@@ -1,65 +1,52 @@
 using System.Security.Cryptography;
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Options;
 using Wombat.Application.Common.Security;
+using Wombat.Application.Features.Activities.Queries;
+using Wombat.Application.Features.Activities.Services;
+using Wombat.Application.Features.Epas;
 using Wombat.Application.Features.MultiSourceFeedback;
 using Wombat.Application.Features.Reporting;
-using Wombat.Application.Features.Epas;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Activities.Schema;
 using Wombat.Domain.Activities.Workflow;
-using Wombat.Domain.CommitteeDecisions;
-using Wombat.Domain.EntrustmentDecisions;
-using Wombat.Domain.Institutions;
-using Wombat.Domain.MultiSourceFeedback;
-using Wombat.Application.Features.Activities.Queries;
-using Wombat.Application.Features.Activities.Queries.GetEpaTrajectoryForTrainee;
-using Wombat.Application.Features.Activities.Services;
-using Wombat.Application.Features.Curricula;
-using Wombat.Application.Features.Curricula.Quota;
-using Wombat.Domain.Curricula;
 using Wombat.Domain.Identity;
 
 namespace Wombat.Infrastructure.Reporting;
 
-internal sealed class PortfolioPdfService : IPortfolioPdfService
+/// <summary>
+/// The portfolio and the data-export summary (T405, flow 20): the frame (title page, running header, footer, metadata) and
+/// the six sections in their order (T1). Each section's data is loaded by its own partial file
+/// (<c>PortfolioPdfService.Stars.cs</c> and the rest) and composed by its own component, so each lane edits only its own
+/// files (build-contracts § 0.4).
+/// </summary>
+/// <remarks>
+/// Nothing here reads a clock: the record day is the request's (<see cref="PortfolioExportRequest.RecordDay" />, A1), so
+/// the same data on the same day gives the same bytes (T078). Only the faces <see cref="PdfFonts" /> registers are drawn.
+/// </remarks>
+internal sealed partial class PortfolioPdfService : IPortfolioPdfService
 {
-    // F-5-3 / T078: a fixed timestamp keeps the PDF metadata (and therefore the bytes) deterministic,
-    // so the same data always produces the same content hash. Provenance is the content hash itself
-    // (the file name + the /portfolio/verify surface), not a wall-clock generation time.
-    internal static readonly DateTime DeterministicTimestamp = new(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-
-    internal static DocumentMetadata DeterministicMetadata { get; } = new()
-    {
-        Title = "Portfolio Export",
-        Author = "Wombat",
-        Subject = "Trainee portfolio",
-        Creator = "Wombat",
-        Producer = "Wombat",
-        CreationDate = DeterministicTimestamp,
-        ModifiedDate = DeterministicTimestamp
-    };
+    /// <summary>The fixed metadata moment (F-5-3, T078). <see cref="PdfMetadata.DeterministicTimestamp" />.</summary>
+    internal static readonly DateTime DeterministicTimestamp = PdfMetadata.DeterministicTimestamp;
 
     private readonly IApplicationDbContext _dbContext;
     private readonly IMsfAggregationService _msfAggregationService;
-    private readonly TimeProvider _timeProvider;
+    private readonly string? _baseUrl;
 
-    /// <param name="timeProvider">
-    /// "Today" for the per-EPA section of an open-ended export (T169), on the South African calendar. Defaults to the
-    /// system clock; a test pins it.
-    /// </param>
+    /// <param name="options"><c>Wombat:BaseUrl</c>, for the footer's and the checking box's Verify address.</param>
     public PortfolioPdfService(
         IApplicationDbContext dbContext,
         IMsfAggregationService msfAggregationService,
-        TimeProvider? timeProvider = null)
+        IOptions<WombatOptions>? options = null)
     {
         _dbContext = dbContext;
         _msfAggregationService = msfAggregationService;
-        _timeProvider = timeProvider ?? TimeProvider.System;
+        _baseUrl = options?.Value.BaseUrl;
     }
 
     public async Task<PortfolioExportResult> GenerateAsync(PortfolioExportRequest request, CancellationToken cancellationToken)
@@ -81,68 +68,93 @@ internal sealed class PortfolioPdfService : IPortfolioPdfService
     /// are what a reader of the page reads (as <c>ActivitiesSectionEncounterDateTests</c> does, T161); the PDF's bytes
     /// carry the text only inside compressed font-encoded streams.
     /// </summary>
-    internal static Document ComposeDocument(PortfolioData data)
-        => Document.Create(container =>
+    internal static QuestPDF.Fluent.Document ComposeDocument(PortfolioData data)
+    {
+        PdfFonts.EnsureRegistered();
+        var frame = data.Frame;
+
+        return QuestPDF.Fluent.Document.Create(container =>
         {
             container.Page(page =>
             {
                 page.Size(PageSizes.A4);
-                page.MarginHorizontal(40);
-                page.MarginVertical(35);
-                page.DefaultTextStyle(style => style.FontSize(9));
+                page.Margin(PdfSpace.PageMargin);
+                page.PageColor(PdfPalette.Surface);
+                page.DefaultTextStyle(PdfType.Body);
 
-                page.Header().Element(header => CoverPageComponent.Compose(header, data));
+                // No running header on the title page (T4).
+                page.Header().SkipOnce().Element(header => RunningHeaderComponent.Compose(header, frame));
                 page.Content().Element(content => ComposeContent(content, data));
-                page.Footer().Element(footer => IntegrityFooterComponent.Compose(footer));
+                page.Footer().Element(footer => PdfFooterComponent.Compose(footer, frame.BaseUrl));
             });
-        }).WithMetadata(DeterministicMetadata);
+        }).WithMetadata(PdfMetadata.For(
+            TitlePageComponent.MetadataTitle(frame),
+            frame.IsSummary ? "Data-export summary" : "Trainee portfolio"));
+    }
 
+    /// <summary>The title page's contents, one line per section, each from its own component (T1's order).</summary>
+    internal static IReadOnlyList<ContentsEntry> Contents(PortfolioData data) =>
+    [
+        new(EntrustmentSummaryComponent.Number, EntrustmentSummaryComponent.Name, EntrustmentSummaryComponent.ContentsTitle,
+            EntrustmentSummaryComponent.ContentsCount(data.Stars, data.Frame)),
+        new(CommitteeSectionComponent.Number, CommitteeSectionComponent.Name, CommitteeSectionComponent.ContentsTitle,
+            CommitteeSectionComponent.ContentsCount(data.Committee, data.Frame)),
+        new(EpaProgressSectionComponent.Number, EpaProgressSectionComponent.Name, EpaProgressSectionComponent.ContentsTitle,
+            EpaProgressSectionComponent.ContentsCount(data.Progress, data.Frame)),
+        new(ActivitiesSectionComponent.Number, ActivitiesSectionComponent.Name, ActivitiesSectionComponent.ContentsTitle,
+            ActivitiesSectionComponent.ContentsCount(data.Activities, data.Frame)),
+        new(MsfSectionComponent.Number, MsfSectionComponent.Name, MsfSectionComponent.ContentsTitle,
+            MsfSectionComponent.ContentsCount(data.Msf, data.Frame)),
+        new(AuditAppendixComponent.Number, AuditAppendixComponent.Name, AuditAppendixComponent.ContentsTitle,
+            AuditAppendixComponent.ContentsCount(data.Audit, data.Frame)),
+    ];
+
+    /// <summary>The title page, then the six sections in their order (T1), 24 pt apart; every section prints (T19).</summary>
     private static void ComposeContent(IContainer container, PortfolioData data)
     {
+        var frame = data.Frame;
+        // The 24 pt between sections is the column's spacing, not a section's top padding: QuestPDF applies spacing only
+        // between items on one page, where a padding is drawn again atop every page its section runs onto (and atop the page
+        // a section moves to), 24 pt below the 12 pt the running header already leaves (T405 sweep).
         container.Column(column =>
         {
-            column.Spacing(10);
+            column.Spacing(PdfSpace.Xl);
+            column.Item().Element(title => TitlePageComponent.Compose(title, frame, Contents(data)));
 
-            column.Item().Element(e => SummaryPageComponent.Compose(e, data));
-
-            if (data.EntrustmentDecisions.Count > 0)
-            {
-                column.Item().Element(e => EntrustmentSummaryComponent.Compose(e, data.EntrustmentDecisions));
-            }
-
-            // After the STARs, which [T166] will set against each EPA's year target in this same section. (T169)
-            column.Item().Element(e => EpaProgressSectionComponent.Compose(e, data.EpaProgress));
-
-            if (data.CommitteeReviews.Count > 0)
-            {
-                column.Item().Element(e => CommitteeSectionComponent.Compose(e, data.CommitteeReviews, data.CommitteeAttendeeNames));
-            }
-
-            if (data.ActivitiesByType.Count > 0)
-            {
-                column.Item().Element(e => ActivitiesSectionComponent.Compose(e, data.ActivitiesByType, data.SchemaVersions, data.Workflows, data.RungLabels, data.FieldReferences));
-            }
-
-            if (data.MsfReports.Count > 0)
-            {
-                column.Item().Element(e => MsfSectionComponent.Compose(e, data.MsfReports));
-            }
-
-            if (data.AuditEntries.Count > 0)
-            {
-                column.Item().Element(e => AuditAppendixComponent.Compose(e, data.AuditEntries));
-            }
+            column.Item().Element(e => EntrustmentSummaryComponent.Compose(e, data.Stars, frame));
+            column.Item().Element(e => CommitteeSectionComponent.Compose(e, data.Committee, frame));
+            column.Item().Element(e => EpaProgressSectionComponent.Compose(e, data.Progress, frame));
+            column.Item().Element(e => ActivitiesSectionComponent.Compose(e, data.Activities, frame));
+            column.Item().Element(e => MsfSectionComponent.Compose(e, data.Msf, frame));
+            column.Item().Element(e => AuditAppendixComponent.Compose(e, data.Audit, frame));
         });
     }
 
     // Internal so the tests can see WHICH profile headed the portfolio, which the rendered bytes do not show. (T113)
     internal async Task<PortfolioData> LoadPortfolioDataAsync(PortfolioExportRequest request, CancellationToken cancellationToken)
     {
-        // The profile TraineeScopeResolver resolves, which is the one ExportPortfolio authorised the export
-        // against and the one each activity's scope stamp was read from. Unordered, this picked an arbitrary
-        // profile, so a trainee with two could get a PDF branded and headed by the institution that did NOT
-        // grant the access. (T101; one definition since T113)
-        var traineeProfile = await TraineeScopeResolver.PreferredProfiles(_dbContext)
+        var traineeProfile = await LoadProfileAsync(request, cancellationToken);
+        var read = await ReadActivitiesAsync(request, cancellationToken);
+
+        var frame = await LoadFrameAsync(request, traineeProfile, cancellationToken);
+        var stars = await LoadStarsAsync(request, frame, cancellationToken);
+        var committee = await LoadCommitteeAsync(request, frame, cancellationToken);
+        var progress = await LoadEpaProgressAsync(request, traineeProfile, cancellationToken);
+        var activities = await LoadActivitiesAsync(request, read, cancellationToken);
+        var msf = await LoadMsfAsync(request, frame, cancellationToken);
+        var audit = await LoadAuditAsync(request, read, cancellationToken);
+
+        return new PortfolioData(frame, stars, committee, progress, activities, msf, audit);
+    }
+
+    /// <summary>
+    /// The profile TraineeScopeResolver resolves, which is the one ExportPortfolio authorised the export against and the
+    /// one each activity's scope stamp was read from. Unordered, this picked an arbitrary profile, so a trainee with two
+    /// could get a PDF branded and headed by the institution that did NOT grant the access. (T101; one definition since
+    /// T113.) With its curriculum and field for the title page; the College and the default scale are read by the frame.
+    /// </summary>
+    private Task<TraineeProfile?> LoadProfileAsync(PortfolioExportRequest request, CancellationToken cancellationToken)
+        => TraineeScopeResolver.PreferredProfiles(_dbContext)
             .AsNoTracking()
             .Include(profile => profile.Curriculum)
                 .ThenInclude(curriculum => curriculum.SubSpeciality)
@@ -150,18 +162,13 @@ internal sealed class PortfolioPdfService : IPortfolioPdfService
             .Where(profile => profile.UserId == request.TraineeUserId)
             .FirstOrDefaultAsync(cancellationToken);
 
-        // The curriculum is national now (T091); the trainee's institution is held directly on the profile.
-        var institution = traineeProfile is not null
-            ? await _dbContext.Set<Domain.Institutions.Institution>()
-                .AsNoTracking()
-                .FirstOrDefaultAsync(i => i.Id == traineeProfile.InstitutionId, cancellationToken)
-            : null;
-        var brand = institution is not null
-            ? await _dbContext.Set<InstitutionBrand>()
-                .AsNoTracking()
-                .FirstOrDefaultAsync(b => b.InstitutionId == institution.Id, cancellationToken)
-            : null;
-
+    /// <summary>
+    /// The activities this file holds and what reads them: the query, the pinned schemas and workflows, the rung labels and
+    /// which states finish each workflow. Shared by section 4 and the audit trail (section 6). In no order: each section
+    /// orders its own lines in memory (cdS5).
+    /// </summary>
+    private async Task<PortfolioActivityRead> ReadActivitiesAsync(PortfolioExportRequest request, CancellationToken cancellationToken)
+    {
         // WhereReadableBy makes the bundle exactly the union of the rows the caller could open one at a
         // time. Authorising the export from the trainee's CURRENT profile while selecting on subject
         // alone let the two disagree in both directions — see PortfolioExportRequest. (T101)
@@ -190,11 +197,7 @@ internal sealed class PortfolioPdfService : IPortfolioPdfService
             activitiesQuery = activitiesQuery.Where(activity => activity.ObservedOn <= toDate);
         }
 
-        var activities = await activitiesQuery
-            .OrderBy(activity => activity.ActivityType.Name)
-            // Newest encounter first, to agree with the date the PDF prints beside each activity. (T119)
-            .ThenByDescending(activity => activity.ObservedOn)
-            .ToListAsync(cancellationToken);
+        var activities = await activitiesQuery.ToListAsync(cancellationToken);
 
         var schemaVersionIds = activities
             .Select(activity => new { activity.ActivityTypeId, activity.SchemaVersion })
@@ -244,15 +247,6 @@ internal sealed class PortfolioPdfService : IPortfolioPdfService
         var rungLabels = await EntrustmentRungLabels.LoadForScaleKeysAsync(
             _dbContext, scaleKeys, cancellationToken);
 
-        // T199: an EPA, person or campaign field stores an id, which the export printed ("EPA: 3"). Each is named here,
-        // once per kind, and handed to the composer, which has no database.
-        var fieldReferences = await PortfolioFieldReferences.LoadAsync(
-            _dbContext, activities, parsedSchemas, request.TraineeUserId, cancellationToken);
-
-        var activitiesByType = activities
-            .GroupBy(activity => activity.ActivityType.Name)
-            .ToDictionary(group => group.Key, group => group.ToList());
-
         // Each activity's PINNED workflow: the version row the activity was filed against, else the type's own columns
         // for a type whose version rows were never written, as RatedEvidenceProfiles resolves it. Parsed once per pin,
         // and null where there is none or it no longer parses.
@@ -272,261 +266,21 @@ internal sealed class PortfolioPdfService : IPortfolioPdfService
         // as the sampling report and the trajectory already read it. The literal "completed" printed a trainee's
         // discussed reflective exercises, recorded MSF rows and logged procedures as never finished.
         var finishedStatesByPin = workflows.ToDictionary(pair => pair.Key, pair => ActivityCompletion.FinishedStates(pair.Value));
-        bool IsComplete(Activity activity)
-            => finishedStatesByPin[(activity.ActivityTypeId, activity.SchemaVersion)].Contains(activity.CurrentState);
 
-        var typeSummaries = activitiesByType
-            // The order the activities section prints the same groups in.
-            .OrderBy(pair => pair.Key)
-            .Select(pair => new PortfolioTypeSummary(pair.Key, pair.Value.Count, pair.Value.Count(IsComplete)))
-            .ToList();
-
-        var epaProgress = await LoadEpaProgressAsync(request, traineeProfile, cancellationToken);
-
-        var committeeReviews = await _dbContext.Set<CommitteeReview>()
-            .AsNoTracking()
-            // T165: each decision says who took it.
-            .Include(review => review.Decisions)
-                .ThenInclude(decision => decision.Attendees)
-            .Include(review => review.Panel)
-            .Where(review => review.TraineeUserId == request.TraineeUserId)
-            .Where(review => review.State == CommitteeReviewState.Ratified || review.State == CommitteeReviewState.Final)
-            .OrderByDescending(review => review.ScheduledOn)
-            .ToListAsync(cancellationToken);
-
-        // The people recorded as present, by name, in one read (T142's rule: a person is named, not shown by id). The
-        // composer has no database, so it is handed the map.
-        var attendeeIds = committeeReviews
-            .SelectMany(review => review.Decisions.SelectMany(decision => decision.Attendees))
-            .Select(attendee => attendee.UserId)
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
-        var committeeAttendeeNames = attendeeIds.Length == 0
-            ? new Dictionary<string, string>(StringComparer.Ordinal)
-            : (await _dbContext.Set<Infrastructure.Identity.WombatIdentityUser>()
-                .AsNoTracking()
-                .Where(user => attendeeIds.Contains(user.Id))
-                .Select(user => new { user.Id, user.FirstName, user.LastName })
-                .ToListAsync(cancellationToken))
-                .Select(user => (user.Id, Name: $"{user.FirstName} {user.LastName}".Trim()))
-                .Where(user => user.Name.Length > 0)
-                .ToDictionary(user => user.Id, user => user.Name, StringComparer.Ordinal);
-
-        // F-5-2 / T077: the trainee's active STARs (entrustment authorisations). These are current
-        // standing authorisations, so they are not constrained by the activity date filter.
-        var entrustmentDecisions = await _dbContext.Set<EntrustmentDecision>()
-            .AsNoTracking()
-            .Include(decision => decision.Epa)
-            .Include(decision => decision.AuthorisedLevel)
-            .Where(decision => decision.TraineeUserId == request.TraineeUserId)
-            .Where(decision => decision.Status == EntrustmentDecisionStatus.Active)
-            .OrderBy(decision => decision.Epa.Code)
-            .ToListAsync(cancellationToken);
-
-        var msfCampaigns = await _dbContext.Set<MsfCampaign>()
-            .AsNoTracking()
-            .Include(campaign => campaign.Template)
-                .ThenInclude(template => template.Questions)
-            .Include(campaign => campaign.Invitations)
-            .Include(campaign => campaign.Responses)
-                .ThenInclude(response => response.Answers)
-            // MsfAggregationService's very first act is to group responses by
-            // `response.Invitation.RespondentCategory`, and this second Responses chain is what makes
-            // that navigation non-null. It was missing, and the export threw a NullReferenceException
-            // for any trainee with a released campaign — invisible until now only because no released
-            // campaign existed on a database anyone exported from. Found browser-verifying T121; the
-            // campaign a release creates is the first one most portfolios will ever hold.
-            .Include(campaign => campaign.Responses)
-                .ThenInclude(response => response.Invitation)
-            // T121: MsfAggregationService reads the coverage to report what the campaign was evidence
-            // for. Without this Include the navigation comes back empty and the printed portfolio
-            // silently drops the EPA list while the activities section prints the per-EPA records.
-            .Include(campaign => campaign.CoveredEpas)
-                .ThenInclude(covered => covered.Epa)
-            .Where(campaign => campaign.SubjectUserId == request.TraineeUserId)
-            .Where(campaign => campaign.State == MsfCampaignState.Released)
-            .OrderByDescending(campaign => campaign.ReleasedOn)
-            .ToListAsync(cancellationToken);
-
-        // Which declared EPAs each campaign recorded, from its evidence rows, as every other reader of coverage has it
-        // (T186). Not the per-EPA stamp, which a campaign released before it existed does not carry. Each campaign is read
-        // from the type its own kind's release writes, so learner feedback from its learner_feedback_cpsa rows (T164).
-        var recordedMsfEpas = await MsfCampaignCoverage.RecordedEpasAsync(
-            _dbContext,
-            request.TraineeUserId,
-            msfCampaigns.Select(campaign => (campaign.Id, campaign.State, campaign.Template.Kind)),
-            cancellationToken);
-
-        var msfReports = msfCampaigns
-            .Select(campaign => _msfAggregationService.BuildReport(campaign, recordedMsfEpas[campaign.Id]))
-            .ToList();
-
-        // T220: the appendix names each state and move as the activity's page does, from the pinned workflow.
-        var auditEntries = activities
-            .SelectMany(activity =>
-            {
-                var workflow = workflows[(activity.ActivityTypeId, activity.SchemaVersion)];
-                return activity.Transitions.Select(transition => new AuditEntry(
-                    activity.ActivityType.Name,
-                    activity.Id,
-                    PinnedWorkflows.StateLabel(workflow, transition.FromState),
-                    PinnedWorkflows.StateLabel(workflow, transition.ToState),
-                    PinnedWorkflows.TransitionLabel(workflow, transition.TransitionKey),
-                    transition.ActorUserId,
-                    transition.OccurredOn));
-            })
-            .OrderBy(entry => entry.OccurredOn)
-            .ToList();
-
-        var traineeName = traineeProfile is not null
-            ? $"Trainee {request.TraineeUserId}"
-            : request.TraineeUserId;
-
-        // Try to load the user's name
-        var user = await _dbContext.Set<Infrastructure.Identity.WombatIdentityUser>()
-            .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Id == request.TraineeUserId, cancellationToken);
-
-        if (user is not null)
-        {
-            traineeName = $"{user.FirstName} {user.LastName}".Trim();
-        }
-
-        return new PortfolioData(
-            TraineeName: traineeName,
-            InstitutionName: institution?.Name ?? "Unknown Institution",
-            ProgrammeName: traineeProfile?.Curriculum.Name ?? "Unknown Programme",
-            SubSpecialityName: traineeProfile?.Curriculum.SubSpeciality.Name,
-            SpecialityName: traineeProfile?.Curriculum.SubSpeciality.Speciality.Name,
-            FromDate: request.FromDate,
-            ToDate: request.ToDate,
-            Brand: brand,
-            Activities: activities,
-            ActivitiesByType: activitiesByType,
-            TypeSummaries: typeSummaries,
-            SchemaVersions: schemaVersions,
-            Workflows: workflows,
-            RungLabels: rungLabels,
-            FieldReferences: fieldReferences,
-            EpaProgress: epaProgress,
-            CommitteeReviews: committeeReviews,
-            CommitteeAttendeeNames: committeeAttendeeNames,
-            EntrustmentDecisions: entrustmentDecisions,
-            MsfReports: msfReports,
-            AuditEntries: auditEntries);
-    }
-
-    /// <summary>
-    /// The per-EPA section's data (T169), from the two reads behind the trainee's progress page: the quota reader for the
-    /// targets and the trajectory for the rated observations. Neither is re-derived here.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// <b>Which programme.</b> <paramref name="profile" />, the one the cover names: <c>TraineeScopeResolver</c>'s
-    /// preferred profile, which the export was authorised against: the programme the trainee's progress page reads too,
-    /// a completed or deactivated one included (T252). A graduation export is exactly the one that must show its targets,
-    /// so the section reads the cover's profile whatever its state, and says what that state is.
-    /// </para>
-    /// <para>
-    /// <b>Which day.</b> <see cref="PortfolioEpaProgress.ReadOn" />: the export's last day, or today on the South African
-    /// calendar when the export is open-ended or ends in the future (a future day would read a period that has not
-    /// happened), and never after the day a completed or deactivated programme ended. Every window from that day's back
-    /// to the one containing the export's first day is listed (the whole programme when there is none), so an annual export
-    /// shows both of that year's semesters and a graduation export every one. The window the programme ended in holds no
-    /// target unless it ended in that window's last month (D49, T209), which the quota reader applies.
-    /// </para>
-    /// <para>
-    /// <b>Scope.</b> The export was authorised for this trainee before this runs (<c>ExportPortfolio</c>, or the data
-    /// subject's own access request). The quota reader reads progress rows, never an activity, and every figure on it is
-    /// about this trainee, as on the progress page and the committee's dashboards. The trajectory reads activities
-    /// through the caller's read scope and the export's dates, the same cut as the activity list below it, so every
-    /// rated observation counted here is one the PDF lists.
-    /// </para>
-    /// </remarks>
-    private async Task<PortfolioEpaProgress> LoadEpaProgressAsync(
-        PortfolioExportRequest request,
-        TraineeProfile? profile,
-        CancellationToken cancellationToken)
-    {
-        var today = ProgrammeCalendar.DateOf(_timeProvider.GetUtcNow().UtcDateTime);
-        var programme = PortfolioProgramme.Of(profile);
-        var asOf = PortfolioEpaProgress.ReadOn(today, request.ToDate, programme);
-
-        var targets = profile is null
-            ? null
-            : await TraineeQuotaProgressReader.ReadForProfileAsync(
-                _dbContext,
-                profile,
-                asOf,
-                periodsFrom: request.FromDate ?? DateOnly.MinValue,
-                cancellationToken);
-
-        // The handler itself, not a copy of it: the chart on the progress page and this section cannot disagree.
-        var trajectories = await new GetEpaTrajectoryForTraineeQueryHandler(_dbContext).Handle(
-            new GetEpaTrajectoryForTraineeQuery(request.TraineeUserId, request.Principal, request.FromDate, request.ToDate),
-            cancellationToken);
-
-        // Of the EPAs with rated evidence and no target, the ones this programme holds the trainee's item for whose EPA
-        // is deactivated (T158). The reader's owner predicate: another institution's local item is not this trainee's.
-        // An ended programme's targets are the list it ended with (T312), which holds every item in force on the last day,
-        // an EPA paused since included: so an untargeted item of its curriculum was paused when the programme ended. One
-        // paused then and reactivated since is not NotInForce now, so it prints as an EPA with evidence and no target, not
-        // with the paused note (review B7): the catalogue keeps only an EPA's current pause, and neither says anything false.
-        var targeted = targets?.Items.Select(item => item.EpaId).ToHashSet() ?? [];
-        var untargeted = trajectories
-            .Select(trajectory => trajectory.EpaId)
-            .Where(epaId => !targeted.Contains(epaId))
-            .ToArray();
-        var deactivated = profile is null || untargeted.Length == 0
-            ? []
-            : await ProgrammeItems.OfCurriculum(_dbContext, profile)
-                .NotInForce()
-                .Where(item => untargeted.Contains(item.EpaId))
-                .Select(item => item.EpaId)
-                .ToListAsync(cancellationToken);
-
-        return PortfolioEpaProgress.Build(
-            asOf,
-            today,
-            request.FromDate,
-            programme,
-            targets,
-            trajectories,
-            deactivated.ToHashSet());
+        return new PortfolioActivityRead(activities, schemaVersions, parsedSchemas, rungLabels, workflows, finishedStatesByPin);
     }
 }
 
-internal sealed record PortfolioData(
-    string TraineeName,
-    string InstitutionName,
-    string ProgrammeName,
-    string? SubSpecialityName,
-    string? SpecialityName,
-    DateOnly? FromDate,
-    DateOnly? ToDate,
-    InstitutionBrand? Brand,
+/// <summary>The activities a file holds and what reads them (<see cref="PortfolioPdfService" />'s shared read).</summary>
+internal sealed record PortfolioActivityRead(
     List<Activity> Activities,
-    Dictionary<string, List<Activity>> ActivitiesByType,
-    IReadOnlyList<PortfolioTypeSummary> TypeSummaries,
     Dictionary<(int ActivityTypeId, int Version), ActivityTypeVersion> SchemaVersions,
-    // Each activity's pinned workflow, or null where it has none that parses: what names its state (T220).
-    IReadOnlyDictionary<(int ActivityTypeId, int Version), Workflow?> Workflows,
+    Dictionary<(int ActivityTypeId, int Version), FormSchema> ParsedSchemas,
     EntrustmentRungLookup RungLabels,
-    // What the activities' EPA, person and campaign fields name, so none prints as an id (T199).
-    PortfolioFieldReferences FieldReferences,
-    PortfolioEpaProgress EpaProgress,
-    List<CommitteeReview> CommitteeReviews,
-    IReadOnlyDictionary<string, string> CommitteeAttendeeNames,
-    List<EntrustmentDecision> EntrustmentDecisions,
-    List<MsfCampaignAggregateReportDto> MsfReports,
-    List<AuditEntry> AuditEntries);
-
-/// <summary>One recorded move in the audit appendix, its states and the move named as the activity's page names them (T220).</summary>
-internal sealed record AuditEntry(
-    string ActivityTypeName,
-    int ActivityId,
-    string FromStateLabel,
-    string ToStateLabel,
-    string TransitionLabel,
-    string ActorUserId,
-    DateTime OccurredOn);
+    Dictionary<(int ActivityTypeId, int Version), Workflow?> Workflows,
+    Dictionary<(int ActivityTypeId, int Version), IReadOnlySet<string>> FinishedStatesByPin)
+{
+    /// <summary>Whether the activity is in a terminal state of its pinned workflow (T169, D44).</summary>
+    public bool IsComplete(Activity activity)
+        => FinishedStatesByPin[(activity.ActivityTypeId, activity.SchemaVersion)].Contains(activity.CurrentState);
+}

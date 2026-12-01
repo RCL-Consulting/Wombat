@@ -52,6 +52,40 @@ public sealed class ExportPortfolioCommandHandlerTests
         record.FileName.Should().Be(expectedFileName);
     }
 
+    /// <summary>
+    /// T405 (flow 20, A1, Q8): the export passes the day it ran on the South African calendar (22:30 UTC is already the next
+    /// day there) as the file's record day, and records the file as a portfolio at that moment.
+    /// </summary>
+    [Fact]
+    public async Task Handle_PassesTheSouthAfricanDay_AndRecordsAPortfolio()
+    {
+        await using var db = CreateDb();
+        PortfolioExportRequest? passed = null;
+        var pdfService = new Mock<IPortfolioPdfService>();
+        pdfService
+            .Setup(s => s.GenerateAsync(It.IsAny<PortfolioExportRequest>(), It.IsAny<CancellationToken>()))
+            .Callback<PortfolioExportRequest, CancellationToken>((request, _) => passed = request)
+            .ReturnsAsync(new PortfolioExportResult([1], "portfolio-abc.pdf", "abc"));
+        var now = new DateTimeOffset(2026, 11, 28, 22, 30, 0, TimeSpan.Zero);
+
+        await new ExportPortfolioCommandHandler(db, pdfService.Object, new FixedClock(now)).Handle(
+            new ExportPortfolioCommand("trainee-1", null, null, CreatePrincipal("user-1", WombatRoles.Administrator)),
+            CancellationToken.None);
+
+        passed!.RecordDay.Should().Be(new DateOnly(2026, 11, 29));
+        passed.DataExportRequest.Should().BeNull();
+        var record = await db.Set<PortfolioExport>().SingleAsync();
+        record.Kind.Should().Be(ProducedDocumentKind.Portfolio);
+        record.ExportedOn.Should().Be(now.UtcDateTime);
+        record.EntrustmentDecisionId.Should().BeNull();
+        record.DataRightsRequestId.Should().BeNull();
+    }
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
     [Fact]
     public async Task Handle_TraineeCanExportOwnPortfolio()
     {

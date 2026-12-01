@@ -64,7 +64,7 @@ public sealed class PortfolioEpaProgressTests
 
         var data = await LoadAsync(db);
 
-        data.TypeSummaries.Should().Equal(
+        data.Activities.TypeSummaries.Should().Equal(
             new PortfolioTypeSummary("mini_cex_cpsa", Total: 4, Complete: 3),
             new PortfolioTypeSummary("msf_cpsa", Total: 1, Complete: 1),
             new PortfolioTypeSummary("procedure_log", Total: 1, Complete: 1),
@@ -91,8 +91,8 @@ public sealed class PortfolioEpaProgressTests
 
         var data = await LoadAsync(db);
 
-        data.TypeSummaries.Should().Contain(new PortfolioTypeSummary("ward_review", Total: 2, Complete: 1));
-        data.TypeSummaries.Should().Contain(new PortfolioTypeSummary("legacy_log", Total: 2, Complete: 1));
+        data.Activities.TypeSummaries.Should().Contain(new PortfolioTypeSummary("ward_review", Total: 2, Complete: 1));
+        data.Activities.TypeSummaries.Should().Contain(new PortfolioTypeSummary("legacy_log", Total: 2, Complete: 1));
     }
 
     // ─── The per-EPA section: targets ────────────────────────────────────────
@@ -102,7 +102,7 @@ public sealed class PortfolioEpaProgressTests
     {
         await using var db = SeededDb();
 
-        var progress = (await LoadAsync(db)).EpaProgress;
+        var progress = (await LoadAsync(db)).Progress;
         var page = await new GetCurriculumProgressForTraineeQueryHandler(db).Handle(
             new GetCurriculumProgressForTraineeQuery(Trainee, SubjectPrincipal(), Today), CancellationToken.None);
 
@@ -134,7 +134,7 @@ public sealed class PortfolioEpaProgressTests
         await using var db = SeededDb();
 
         // The whole portfolio: back to the programme's first semester, 2025.
-        var whole = (await LoadAsync(db)).EpaProgress;
+        var whole = (await LoadAsync(db)).Progress;
         var paed001 = whole.Rows.Single(row => row.EpaCode == "PAED-001");
         paed001.Periods.Select(period => period.Name).Should().Equal(
             "Semester 2, 2026", "Semester 1, 2026", "Semester 2, 2025", "Semester 1, 2025");
@@ -144,7 +144,7 @@ public sealed class PortfolioEpaProgressTests
             .Should().Equal(("2026 academic year", 0), ("2025 academic year", 1));
 
         // An annual export: that year's two semesters and that year, nothing before.
-        var annual = (await LoadAsync(db, new DateOnly(2026, 1, 1), new DateOnly(2026, 11, 30))).EpaProgress;
+        var annual = (await LoadAsync(db, new DateOnly(2026, 1, 1), new DateOnly(2026, 11, 30))).Progress;
         annual.Rows.Single(row => row.EpaCode == "PAED-001").Periods.Select(period => period.Name)
             .Should().Equal("Semester 2, 2026", "Semester 1, 2026");
         annual.Rows.Single(row => row.EpaCode == "PAED-002").Periods.Select(period => period.Name)
@@ -156,14 +156,14 @@ public sealed class PortfolioEpaProgressTests
     {
         await using var db = SeededDb();
 
-        var lastYear = (await LoadAsync(db, toDate: new DateOnly(2025, 12, 31))).EpaProgress;
+        var lastYear = (await LoadAsync(db, toDate: new DateOnly(2025, 12, 31))).Progress;
         lastYear.AsOf.Should().Be(new DateOnly(2025, 12, 31));
         var paed001 = lastYear.Rows.Single(row => row.EpaCode == "PAED-001");
         paed001.Item!.Current.Name.Should().Be("Semester 2, 2025");
         paed001.Periods.Select(period => period.Name).Should().Equal("Semester 2, 2025", "Semester 1, 2025");
 
         // A period that has not happened has nothing to report, so a future end reads today.
-        (await LoadAsync(db, toDate: new DateOnly(2027, 6, 30))).EpaProgress.AsOf.Should().Be(Today);
+        (await LoadAsync(db, toDate: new DateOnly(2027, 6, 30))).Progress.AsOf.Should().Be(Today);
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public sealed class PortfolioEpaProgressTests
         db.TraineeProfiles.Single().Complete(new DateOnly(2026, 5, 15), Today);
         Save(db);
 
-        var progress = (await LoadAsync(db)).EpaProgress;
+        var progress = (await LoadAsync(db)).Progress;
 
         progress.Programme.Should().Be(new PortfolioProgramme(PortfolioProgrammeState.Completed, new DateOnly(2026, 5, 15)));
         progress.AsOf.Should().Be(new DateOnly(2026, 5, 15));
@@ -191,7 +191,7 @@ public sealed class PortfolioEpaProgressTests
             "The trainee completed the programme on 15 May 2026. Targets as on 15 May 2026 (training year 2).");
 
         // Read on the export's last day when that is earlier still.
-        (await LoadAsync(db, toDate: new DateOnly(2025, 12, 31))).EpaProgress.AsOf.Should().Be(new DateOnly(2025, 12, 31));
+        (await LoadAsync(db, toDate: new DateOnly(2025, 12, 31))).Progress.AsOf.Should().Be(new DateOnly(2025, 12, 31));
     }
 
     [Fact]
@@ -204,7 +204,7 @@ public sealed class PortfolioEpaProgressTests
         Save(db);
 
         var data = await LoadAsync(db);
-        var progress = data.EpaProgress;
+        var progress = data.Progress;
 
         var semester = progress.Rows.Single(row => row.EpaCode == "PAED-001");
         semester.Periods.Select(period => (period.Name, period.Status)).Should().Equal(
@@ -225,7 +225,7 @@ public sealed class PortfolioEpaProgressTests
 
         EpaProgressSectionComponent.Introduction(progress).Should().StartWith(
             "The trainee completed the programme on 15 May 2026. Targets as on 15 May 2026 (training year 2). " +
-            "A period the programme ended in before that period's last month has no target. " +
+            "A period the programme ended in before that period’s last month has no target. " +
             "No period that began after the programme ended is listed: it is outside the programme.");
 
         RenderedText(data).Should().ContainInConsecutiveOrder(
@@ -237,17 +237,20 @@ public sealed class PortfolioEpaProgressTests
     [Fact]
     public async Task TheEpaSection_ForAGraduateWhoFinishedInTheLastMonth_HoldsThatPeriodToItsTarget()
     {
-        // D49: an end in June leaves semester 1 whole. It is short, and says so.
+        // D49: an end in June leaves semester 1 whole: it is held to its target. Read as on the last day (Q21, T405), the
+        // period has not ended by it, so it is a count so far, as R3-P03 prints a graduate's last period; it owes nothing
+        // more, so no "more by".
         await using var db = SeededDb();
         db.TraineeProfiles.Single().Complete(new DateOnly(2026, 6, 1), Today);
         Save(db);
 
-        var progress = (await LoadAsync(db)).EpaProgress;
+        var progress = (await LoadAsync(db)).Progress;
 
         var last = progress.Rows.Single(row => row.EpaCode == "PAED-001").Periods[0];
         last.Status.Should().Be(QuotaWindowStatus.Counting);
         EpaProgressSectionComponent.PeriodLine(last, progress.Today, progress.Programme.IsActive)
-            .Should().Be("2 of 3, 1 short; 2 at the minimum level when observed");
+            .Should().Be("2 of 3 so far; 2 at the minimum level when observed");
+        last.Target.Should().Be(3, "the period the programme ended in its last month is held to its target (D49)");
     }
 
     [Fact]
@@ -260,7 +263,7 @@ public sealed class PortfolioEpaProgressTests
         db.TraineeProfiles.Single().Deactivate(new DateOnly(2026, 8, 20), Today);
         Save(db);
 
-        var progress = (await LoadAsync(db)).EpaProgress;
+        var progress = (await LoadAsync(db)).Progress;
 
         progress.Programme.Should().Be(new PortfolioProgramme(PortfolioProgrammeState.Inactive, new DateOnly(2026, 8, 20)));
         progress.AsOf.Should().Be(new DateOnly(2026, 8, 20));
@@ -273,12 +276,12 @@ public sealed class PortfolioEpaProgressTests
         EpaProgressSectionComponent.PeriodLine(semester.Periods[0], progress.Today, progress.Programme.IsActive)
             .Should().Be("no target (the programme ended part-way through), 1 recorded");
         EpaProgressSectionComponent.Introduction(progress).Should().StartWith(
-            "The trainee's programme was ended without being completed, on 20 August 2026. Targets as on 20 August 2026 " +
-            "(training year 2). A period the programme ended in before that period's last month has no target. " +
+            "The trainee’s programme was ended without being completed, on 20 August 2026. Targets as on 20 August 2026 " +
+            "(training year 2). A period the programme ended in before that period’s last month has no target. " +
             "No period that began after the programme ended is listed: it is outside the programme.");
 
         // A later export window still reads the last day, never a period after it.
-        (await LoadAsync(db, toDate: new DateOnly(2027, 3, 1))).EpaProgress.AsOf.Should().Be(new DateOnly(2026, 8, 20));
+        (await LoadAsync(db, toDate: new DateOnly(2027, 3, 1))).Progress.AsOf.Should().Be(new DateOnly(2026, 8, 20));
     }
 
     [Fact]
@@ -298,14 +301,14 @@ public sealed class PortfolioEpaProgressTests
         await new RebuildCurriculumProgressCommandHandler(db, new CreditApplier(db))
             .Handle(new RebuildCurriculumProgressCommand(Administrator(), Trainee), CancellationToken.None);
         db.ChangeTracker.Clear();
-        (await LoadAsync(db)).EpaProgress.Rows.Single(row => row.EpaCode == "PAED-001").Periods[0].Count
+        (await LoadAsync(db)).Progress.Rows.Single(row => row.EpaCode == "PAED-001").Periods[0].Count
             .Should().Be(3, "guard: while the programme runs, the Mini-CEXes of 5 August, 12 August and 10 September count");
 
         await new DeactivateTraineeProfileCommandHandler(db, new Wombat.Tests.Shared.FakeUserDirectory().AllowingRoleRemoval(), new CreditApplier(db), new TraineeCreditLock(db), new FixedClock(Now))
             .Handle(new DeactivateTraineeProfileCommand(1, new DateOnly(2026, 8, 8), Administrator()), CancellationToken.None);
         db.ChangeTracker.Clear();
 
-        var progress = (await LoadAsync(db)).EpaProgress;
+        var progress = (await LoadAsync(db)).Progress;
         progress.AsOf.Should().Be(new DateOnly(2026, 8, 8));
         var semester = progress.Rows.Single(row => row.EpaCode == "PAED-001").Periods[0];
         semester.Name.Should().Be("Semester 2, 2026");
@@ -324,13 +327,13 @@ public sealed class PortfolioEpaProgressTests
         db.TraineeProfiles.Single().IsActive = false;
         Save(db);
 
-        var progress = (await LoadAsync(db)).EpaProgress;
+        var progress = (await LoadAsync(db)).Progress;
 
         progress.Programme.State.Should().Be(PortfolioProgrammeState.Inactive);
         progress.AsOf.Should().Be(Today);
         progress.Rows.Select(row => row.EpaCode).Should().Equal("PAED-001", "PAED-002", "PAED-009");
         EpaProgressSectionComponent.Introduction(progress).Should().StartWith(
-            "The trainee's programme is inactive: it was ended without being completed");
+            "The trainee’s programme is inactive: it was ended without being completed");
         EpaProgressSectionComponent.PeriodLine(progress.Rows[0].Periods[0], progress.Today, progress.Programme.IsActive)
             .Should().Be("1 of 3 so far; 1 at the minimum level when observed");
     }
@@ -342,7 +345,7 @@ public sealed class PortfolioEpaProgressTests
         db.TraineeProfiles.Remove(db.TraineeProfiles.Single());
         Save(db);
 
-        var progress = (await LoadAsync(db)).EpaProgress;
+        var progress = (await LoadAsync(db)).Progress;
 
         progress.Programme.State.Should().Be(PortfolioProgrammeState.None);
         progress.Targets.Should().BeNull();
@@ -366,7 +369,7 @@ public sealed class PortfolioEpaProgressTests
         db.Epas.Single(epa => epa.Id == 3).Deactivate(DateTime.MinValue);
         Save(db);
 
-        var progress = (await LoadAsync(db)).EpaProgress;
+        var progress = (await LoadAsync(db)).Progress;
 
         progress.Rows.Select(row => (row.EpaCode, row.NoTarget)).Should().Equal(
             ("PAED-001", (PortfolioNoTargetReason?)null),
@@ -394,12 +397,12 @@ public sealed class PortfolioEpaProgressTests
             .Handle(new CompleteTraineeProfileCommand(1, new DateOnly(2026, 8, 20), Administrator()), CancellationToken.None);
         db.ChangeTracker.Clear();
 
-        var before = (await LoadAsync(db)).EpaProgress;
+        var before = (await LoadAsync(db)).Progress;
 
         db.Epas.Single(epa => epa.Id == 1).Deactivate(new DateTime(2026, 9, 1, 8, 0, 0, DateTimeKind.Utc));
         Save(db);
 
-        var after = (await LoadAsync(db)).EpaProgress;
+        var after = (await LoadAsync(db)).Progress;
 
         after.Rows.Select(row => (row.EpaCode, row.NoTarget)).Should().Equal(
             ("PAED-001", (PortfolioNoTargetReason?)null),
@@ -413,8 +416,8 @@ public sealed class PortfolioEpaProgressTests
         after.Rows[0].Periods.Select(period => period.Name).Should().Equal(
             "Semester 2, 2026", "Semester 1, 2026", "Semester 2, 2025", "Semester 1, 2025");
 
-        EpaProgressSectionComponent.Heading(before.Rows[0]).Should().Be("PAED-001");
-        EpaProgressSectionComponent.Heading(after.Rows[0]).Should().Be("PAED-001 (no longer in use)");
+        EpaProgressSectionComponent.RowHeading(before.Rows[0]).Should().Be("PAED-001");
+        EpaProgressSectionComponent.RowHeading(after.Rows[0]).Should().Be("PAED-001 (no longer in use)");
         RenderedText(await LoadAsync(db)).Should().Contain("PAED-001 (no longer in use)");
     }
 
@@ -451,9 +454,9 @@ public sealed class PortfolioEpaProgressTests
 
         var data = await LoadAsync(db);
 
-        data.ProgrammeName.Should().Be("Older programme");
-        data.EpaProgress.Targets!.ProgrammeStartDate.Should().Be(new DateOnly(2024, 1, 1));
-        data.EpaProgress.Rows.Where(row => row.Item is not null).Select(row => row.EpaCode).Should().Equal("PAED-009");
+        data.Frame.ProgrammeName.Should().Be("Older programme (10.0)");
+        data.Progress.Targets!.ProgrammeStartDate.Should().Be(new DateOnly(2024, 1, 1));
+        data.Progress.Rows.Where(row => row.Item is not null).Select(row => row.EpaCode).Should().Equal("PAED-009");
     }
 
     [Fact]
@@ -463,14 +466,14 @@ public sealed class PortfolioEpaProgressTests
         // listed semester 2 of 2026.
         await using var db = SeededDb();
 
-        var progress = (await LoadAsync(db, fromDate: new DateOnly(2027, 1, 1))).EpaProgress;
+        var progress = (await LoadAsync(db, fromDate: new DateOnly(2027, 1, 1))).Progress;
 
         progress.AsOf.Should().Be(Today);
         var targeted = progress.Rows.Where(row => row.Item is not null).ToList();
         targeted.Should().HaveCount(2).And.OnlyContain(row => row.Periods.Count == 0);
         EpaProgressSectionComponent.DetailLines(targeted[0], progress).Should().Equal(
             ("Target", "3 per semester (6 a year), minimum 3a in training year 2"),
-            ("Periods", "none within this export's dates"),
+            ("Periods", "none within this export’s dates"),
             ("Rated observations", "none in this export"));
     }
 
@@ -480,12 +483,12 @@ public sealed class PortfolioEpaProgressTests
         // The whole portfolio, read on 23 September 2026: semester 2 of 2026 is still running, so it is a count so far
         // and what is still to do; every earlier semester is closed, so it is met or short.
         await using var db = SeededDb();
-        var progress = (await LoadAsync(db)).EpaProgress;
+        var progress = (await LoadAsync(db)).Progress;
 
         EpaProgressSectionComponent.DetailLines(progress.Rows.Single(row => row.EpaCode == "PAED-001"), progress)
             .Should().Equal(
                 ("Target", "3 per semester (6 a year), minimum 3a in training year 2"),
-                ("Semester 2, 2026", "1 of 3 so far; 2 more by 30 November 2026; 1 at the minimum level when observed"),
+                ("Semester 2, 2026", "1 of 3 so far; 2 more by 2026-11-30; 1 at the minimum level when observed"),
                 ("Semester 1, 2026", "2 of 3, 1 short; 2 at the minimum level when observed"),
                 ("Semester 2, 2025", "3 of 3, met; 3 at the minimum level when observed"),
                 ("Semester 1, 2025", "1 of 3, 2 short; 1 at the minimum level when observed"),
@@ -494,7 +497,7 @@ public sealed class PortfolioEpaProgressTests
         // No curriculum item, so no pinned ladder: the rating is the bare ordinal, as the progress page's chart draws it.
         EpaProgressSectionComponent.DetailLines(progress.Rows.Single(row => row.EpaCode == "PAED-009"), progress)
             .Should().Equal(
-                ("Target", "none: this EPA is not in the trainee's curriculum"),
+                ("Target", "none: this EPA is not in the trainee’s curriculum"),
                 ("Rated observations", "1 from 1 assessor; latest 3, encounter 2026-05-05"));
     }
 
@@ -505,7 +508,7 @@ public sealed class PortfolioEpaProgressTests
     {
         await using var db = SeededDb();
 
-        var progress = (await LoadAsync(db)).EpaProgress;
+        var progress = (await LoadAsync(db)).Progress;
         var trajectories = await new GetEpaTrajectoryForTraineeQueryHandler(db).Handle(
             new GetEpaTrajectoryForTraineeQuery(Trainee, SubjectPrincipal()), CancellationToken.None);
 
@@ -535,7 +538,7 @@ public sealed class PortfolioEpaProgressTests
     {
         await using var db = SeededDb();
 
-        var paed001 = (await LoadAsync(db, new DateOnly(2026, 6, 1), new DateOnly(2026, 12, 31))).EpaProgress
+        var paed001 = (await LoadAsync(db, new DateOnly(2026, 6, 1), new DateOnly(2026, 12, 31))).Progress
             .Rows.Single(row => row.EpaCode == "PAED-001").Ratings;
 
         paed001.Observations.Should().Be(1, "the March observation is before the export's first day");
@@ -550,7 +553,7 @@ public sealed class PortfolioEpaProgressTests
         db.Activities.Single(activity => activity.Id == 101).ObservedOnSource = ObservationDateSource.CreatedOn;
         Save(db);
 
-        var paed001 = (await LoadAsync(db)).EpaProgress.Rows.Single(row => row.EpaCode == "PAED-001").Ratings;
+        var paed001 = (await LoadAsync(db)).Progress.Rows.Single(row => row.EpaCode == "PAED-001").Ratings;
 
         paed001.LatestObservedOn.Should().Be("not recorded (created 2026-08-12)");
     }
@@ -616,12 +619,24 @@ public sealed class PortfolioEpaProgressTests
         pinned.WorkflowJson = pinned.WorkflowJson.Replace(
             "\"label\": \"Cancelled\"", "\"label\": \"Cancelled\", \"terminal\": true", StringComparison.Ordinal);
         Save(db);
-        (await LoadAsync(db)).TypeSummaries.Should().Contain(
+        (await LoadAsync(db)).Activities.TypeSummaries.Should().Contain(
             new PortfolioTypeSummary("reflective_exercise_cpsa", Total: 3, Complete: 2));
         var after = await service.GenerateAsync(Request(), CancellationToken.None);
 
-        after.ContentHash.Should().NotBe(before.ContentHash);
+        // T405: the summary page that printed this count is gone (the title page replaced it). What finishing changes on the
+        // page is the cancelled exercise's empty sections (T12 a): "Nothing recorded: the activity is Cancelled." while it
+        // is unfinished, "Nothing recorded." once its pinned workflow makes it terminal.
+        var beforeText = Flat(PdfTextLayer.Pages(before.PdfBytes));
+        var afterText = Flat(PdfTextLayer.Pages(after.PdfBytes));
+        beforeText.Should().Contain("#107 · Cancelled · encounter 2026-04-01")
+            .And.Contain("Nothing recorded: the activity is Cancelled.");
+        afterText.Should().Contain("#107 · Cancelled · encounter 2026-04-01")
+            .And.NotContain("Nothing recorded: the activity is Cancelled.");
+        afterText.Should().Contain("Nothing recorded.");
     }
+
+    private static string Flat(IEnumerable<string> pages)
+        => System.Text.RegularExpressions.Regex.Replace(string.Join(" ", pages), @"\s+", " ");
 
     [Fact]
     public async Task ThePrintedSummary_ShowsTheDiscussedRecordedAndLoggedEvidenceAsComplete()
@@ -630,13 +645,13 @@ public sealed class PortfolioEpaProgressTests
         // count was asserted on the data only, and a constant "0 complete" passed every test).
         await using var db = SeededDb();
 
-        var text = RenderedText(await LoadAsync(db));
-
-        text.Should().ContainInConsecutiveOrder(
-            "mini_cex_cpsa: 4 total,", "3 complete",
-            "msf_cpsa: 1 total,", "1 complete",
-            "procedure_log: 1 total,", "1 complete",
-            "reflective_exercise_cpsa: 3 total,", "1 complete");
+        // T405: the summary page that printed these lines is gone (the title page replaced it); the counts are the data
+        // section 4 reads (lane B), in the one order (cdS5).
+        (await LoadAsync(db)).Activities.TypeSummaries.Should().Equal(
+            new PortfolioTypeSummary("mini_cex_cpsa", 4, 3),
+            new PortfolioTypeSummary("msf_cpsa", 1, 1),
+            new PortfolioTypeSummary("procedure_log", 1, 1),
+            new PortfolioTypeSummary("reflective_exercise_cpsa", 3, 1));
     }
 
     [Fact]
@@ -647,15 +662,15 @@ public sealed class PortfolioEpaProgressTests
 
         var text = RenderedText(await LoadAsync(db));
 
-        text.Should().Contain("Progress per EPA");
+        text.Should().Contain("3 · Progress per EPA");
         text.Should().ContainInConsecutiveOrder(
             "PAED-001", "Acute admission",
             "Target:", "3 per semester (6 a year), minimum 3a in training year 2",
-            "Semester 2, 2026:", "1 of 3 so far; 2 more by 30 November 2026; 1 at the minimum level when observed",
+            "Semester 2, 2026:", "1 of 3 so far; 2 more by 2026-11-30; 1 at the minimum level when observed",
             "Semester 1, 2026:", "2 of 3, 1 short; 2 at the minimum level when observed");
         text.Should().ContainInConsecutiveOrder(
             "PAED-009", "Not in this curriculum",
-            "Target:", "none: this EPA is not in the trainee's curriculum",
+            "Target:", "none: this EPA is not in the trainee’s curriculum",
             "Rated observations:", "1 from 1 assessor; latest 3, encounter 2026-05-05");
     }
 
@@ -669,9 +684,9 @@ public sealed class PortfolioEpaProgressTests
     [InlineData("2026-01-01", "2026-09-23", 3, 3, 1, true, "3 of 3, met; 1 at the minimum level when observed")]
     [InlineData("2026-01-01", "2026-07-01", 2, 3, 2, true, "2 of 3, 1 short; 2 at the minimum level when observed")]
     // A running period is a count so far, and what is still to do by the College's last day. Never "short".
-    [InlineData("2026-07-01", "2026-09-23", 1, 3, 0, true, "1 of 3 so far; 2 more by 30 November 2026; 0 at the minimum level when observed")]
-    [InlineData("2026-07-01", "2026-09-23", 0, 3, 0, true, "0 of 3 so far; 3 more by 30 November 2026")]
-    [InlineData("2026-01-01", "2026-06-30", 2, 3, 2, true, "2 of 3 so far; 1 more by 30 June 2026; 2 at the minimum level when observed")]
+    [InlineData("2026-07-01", "2026-09-23", 1, 3, 0, true, "1 of 3 so far; 2 more by 2026-11-30; 0 at the minimum level when observed")]
+    [InlineData("2026-07-01", "2026-09-23", 0, 3, 0, true, "0 of 3 so far; 3 more by 2026-11-30")]
+    [InlineData("2026-01-01", "2026-06-30", 2, 3, 2, true, "2 of 3 so far; 1 more by 2026-06-30; 2 at the minimum level when observed")]
     [InlineData("2026-07-01", "2026-09-23", 3, 3, 3, true, "3 of 3 so far, met; 3 at the minimum level when observed")]
     // December: the College's year is over, but December encounters still count (D40), up to and including the 31st.
     [InlineData("2026-07-01", "2026-12-10", 1, 3, 1, true, "1 of 3 so far; 2 more, and encounters in December still count towards Semester 2, 2026; 1 at the minimum level when observed")]
@@ -693,7 +708,7 @@ public sealed class PortfolioEpaProgressTests
         var year = Period(QuotaPeriod.AcademicYear, new DateOnly(2026, 3, 1), ProgrammeStart, count: 0, target: 1, reached: 0);
 
         EpaProgressSectionComponent.PeriodLine(year, new DateOnly(2026, 9, 23), programmeActive: true)
-            .Should().Be("0 of 1 so far; 1 more by 30 November 2026");
+            .Should().Be("0 of 1 so far; 1 more by 2026-11-30");
         EpaProgressSectionComponent.PeriodLine(year, new DateOnly(2027, 1, 1), programmeActive: true)
             .Should().Be("0 of 1, 1 short");
     }
@@ -757,7 +772,7 @@ public sealed class PortfolioEpaProgressTests
         EpaProgressSectionComponent.NoTargetLine(PortfolioNoTargetReason.NoProgramme)
             .Should().Be("none: the trainee has no training programme");
         EpaProgressSectionComponent.NoTargetLine(PortfolioNoTargetReason.NotInCurriculum)
-            .Should().Be("none: this EPA is not in the trainee's curriculum");
+            .Should().Be("none: this EPA is not in the trainee’s curriculum");
         EpaProgressSectionComponent.NoTargetLine(PortfolioNoTargetReason.EpaDeactivated)
             .Should().Be("none: this EPA has been deactivated, so it is no longer a target");
     }
@@ -767,17 +782,94 @@ public sealed class PortfolioEpaProgressTests
     {
         await using var db = SeededDb();
 
-        var whole = EpaProgressSectionComponent.Introduction((await LoadAsync(db)).EpaProgress);
-        whole.Should().StartWith("Targets as on the trainee's progress page on 23 September 2026 (training year 2).");
+        var whole = EpaProgressSectionComponent.Introduction((await LoadAsync(db)).Progress);
+        whole.Should().StartWith("Targets as on the trainee’s progress page on 23 September 2026 (training year 2).");
         whole.Should().Contain("back to the start of the programme");
         whole.Should().Contain("A period that has not ended by 23 September 2026 shows its count so far.");
 
         var annual = EpaProgressSectionComponent.Introduction(
-            (await LoadAsync(db, new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30))).EpaProgress);
-        annual.Should().StartWith("Targets as on the trainee's progress page on 30 June 2026 (training year 2).");
+            (await LoadAsync(db, new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30))).Progress);
+        annual.Should().StartWith("Targets as on the trainee’s progress page on 30 June 2026 (training year 2).");
         annual.Should().Contain("back to the one containing 1 January 2026");
-        annual.Should().Contain("A period that has not ended by 23 September 2026 shows its count so far.");
+        // Q21 (T405): the paragraph names one day, the export's last, never the day the file was made.
+        annual.Should().Contain("A period that has not ended by 30 June 2026 shows its count so far.");
     }
+
+    // ─── T405, flow 20, lane B ───────────────────────────────────────────────
+
+    /// <summary>
+    /// Q21, cdS2, build-plan B2: a completed record exported on two record days prints section 3 alike, read against the
+    /// export's last day; the two files differ only where the title page says "Record as on".
+    /// </summary>
+    [Fact]
+    public async Task ACompletedRecord_OnTwoRecordDays_PrintsSectionThreeAlike()
+    {
+        await using var db = SeededDb();
+        db.TraineeProfiles.Single().Complete(new DateOnly(2026, 6, 1), Today);
+        Save(db);
+        var service = Service(db);
+
+        var onDay = await service.GenerateAsync(RequestOn(Today), CancellationToken.None);
+        var later = await service.GenerateAsync(RequestOn(new DateOnly(2027, 2, 10)), CancellationToken.None);
+
+        var onDayText = Flat(PdfTextLayer.Pages(onDay.PdfBytes));
+        var laterText = Flat(PdfTextLayer.Pages(later.PdfBytes));
+        SectionThree(laterText).Should().Be(SectionThree(onDayText));
+        SectionThree(onDayText).Should().Contain("A period that has not ended by 1 June 2026 shows its count so far.");
+        onDayText.Should().Contain("Record as on 2026-09-23");
+        laterText.Should().Contain("Record as on 2027-02-10");
+        later.ContentHash.Should().NotBe(onDay.ContentHash, "A1: the record day is on page 1, so the two files differ there");
+
+        static string SectionThree(string text)
+        {
+            var start = text.IndexOf("3 · Progress per EPA", StringComparison.Ordinal);
+            var end = text.IndexOf("4 · Activities", start, StringComparison.Ordinal);
+            start.Should().BeGreaterThanOrEqualTo(0);
+            return text[start..end];
+        }
+    }
+
+    /// <summary>
+    /// Q23, T6: the table ends with one key, titled by its scale, listing exactly the levels the table prints: each row's
+    /// minimum and each latest rating on the item's scale.
+    /// </summary>
+    [Fact]
+    public async Task TheTablesKey_ListsTheLevelsItPrints()
+    {
+        await using var db = SeededDb();
+        var data = await LoadAsync(db);
+        var progress = data.Progress;
+
+        // Every minimum the table prints is on the pinned scale; so is each latest rating of an EPA the curriculum holds.
+        // PAED-009's latest rating is on no scale the trainee's curriculum pins (it holds no item for it), so its "3" names
+        // no level of a scale and is not keyed.
+        var minimums = progress.Rows.Where(row => row.Item is not null).Select(row => row.Item!.EffectiveMinimumLevelLabel);
+        var latest = progress.Rows.Where(row => row.Item is not null && row.Ratings.Observations > 0).Select(row => row.Ratings.LatestLabel!);
+        var printed = minimums.Concat(latest).ToHashSet(StringComparer.Ordinal);
+        printed.Should().NotBeEmpty("guard: the table prints levels");
+
+        var key = progress.Keys().Should().ContainSingle().Subject;
+        key.Scale.Name.Should().Be("CPSA Paediatric Entrustment Scale v11.1");
+        key.Labels.Should().BeEquivalentTo(printed);
+        progress.Rows.Single(row => row.EpaCode == "PAED-009").Ratings.LatestLabel.Should().Be("3");
+
+        var text = Flat(PdfTextLayer.Pages((await Service(db).GenerateAsync(Request(), CancellationToken.None)).PdfBytes));
+        var section = text[text.IndexOf("3 · Progress per EPA", StringComparison.Ordinal)..text.IndexOf("4 · Activities", StringComparison.Ordinal)];
+        section.Should().Contain("Levels (CPSA Paediatric Entrustment Scale v11.1)");
+    }
+
+    /// <summary>M4, R3-D03: a running period's "more by" names its last day in ISO, as My progress prints it.</summary>
+    [Fact]
+    public async Task ARunningPeriodsMoreBy_IsIso()
+    {
+        await using var db = SeededDb();
+        var text = Flat(PdfTextLayer.Pages((await Service(db).GenerateAsync(Request(), CancellationToken.None)).PdfBytes));
+
+        text.Should().Contain("more by 2026-11-30").And.NotContain("more by 30 November");
+    }
+
+    private static PortfolioExportRequest RequestOn(DateOnly recordDay)
+        => new(Trainee, null, null, SubjectPrincipal(), recordDay);
 
     private static DateOnly Day(string iso) => DateOnly.ParseExact(iso, "yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -809,10 +901,10 @@ public sealed class PortfolioEpaProgressTests
     private const int PinnedScaleId = 42;
 
     private static PortfolioPdfService Service(ApplicationDbContext db)
-        => new(db, new MsfAggregationService(), new FixedClock(Now));
+        => new(db, new MsfAggregationService());
 
     private static PortfolioExportRequest Request(DateOnly? fromDate = null, DateOnly? toDate = null)
-        => new(Trainee, fromDate, toDate, SubjectPrincipal());
+        => new(Trainee, fromDate, toDate, SubjectPrincipal(), ProgrammeCalendar.DateOf(Now.UtcDateTime));
 
     private static Task<PortfolioData> LoadAsync(ApplicationDbContext db, DateOnly? fromDate = null, DateOnly? toDate = null)
         => Service(db).LoadPortfolioDataAsync(Request(fromDate, toDate), CancellationToken.None);

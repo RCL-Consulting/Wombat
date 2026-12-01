@@ -1,7 +1,10 @@
 using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.Audit;
 using Wombat.Application.Features.DataRights;
@@ -19,8 +22,13 @@ namespace Wombat.Infrastructure.DataRights;
 
 internal sealed class AccessReportBuilder : IAccessReportBuilder
 {
+    /// <summary>South Africa's offset from UTC, all year (as <see cref="ProgrammeCalendar" />): the zip's name (Q3).</summary>
+    private static readonly TimeSpan SouthAfricanOffset = TimeSpan.FromHours(2);
+
     private readonly ApplicationDbContext _dbContext;
     private readonly IPortfolioPdfService _pdfService;
+    private readonly TimeProvider _timeProvider;
+    private readonly ILogger<AccessReportBuilder> _logger;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -29,17 +37,37 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
-    public AccessReportBuilder(ApplicationDbContext dbContext, IPortfolioPdfService pdfService)
+    /// <param name="timeProvider">
+    /// The download's moment, read once (T405): the JSON's <c>generatedOn</c>, the summary's "Record as on" day on the South
+    /// African calendar (A1), the zip's name on the South African clock (Q3) and the summary's record. Defaults to the
+    /// system clock; a test pins it.
+    /// </param>
+    /// <param name="logger">Where a summary that could not be made is reported (brief § 5, Q8); never with a name.</param>
+    public AccessReportBuilder(
+        ApplicationDbContext dbContext,
+        IPortfolioPdfService pdfService,
+        TimeProvider? timeProvider = null,
+        ILogger<AccessReportBuilder>? logger = null)
     {
         _dbContext = dbContext;
         _pdfService = pdfService;
+        _timeProvider = timeProvider ?? TimeProvider.System;
+        _logger = logger ?? NullLogger<AccessReportBuilder>.Instance;
     }
 
-    public async Task<AccessExportResult> BuildAsync(string userId, CancellationToken cancellationToken)
+    public async Task<AccessExportResult> BuildAsync(
+        string userId,
+        DataExportRequestRef request,
+        CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(request);
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
+
         // Version 2 (T130): a curriculum-progress entry became one semester's tally rather than a lifetime one,
         // so the same item now appears once per semester and each entry says which semester it is.
-        var report = new AccessReport { SchemaVersion = 2, GeneratedOn = DateTime.UtcNow };
+        // Version 3 (T405): a portfolio export entry says which document it was (Portfolio, StarCertificate or
+        // DataExportSummary), since every kind Wombat produces is recorded in the one table.
+        var report = new AccessReport { SchemaVersion = 3, GeneratedOn = now };
 
         // Profile
         var user = await _dbContext.Users
@@ -153,7 +181,8 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
                 Id = e.Id,
                 ExportedOn = e.ExportedOn,
                 FileName = e.FileName,
-                ContentHash = e.ContentHash
+                ContentHash = e.ContentHash,
+                Kind = e.Kind.ToString()
             })
             .ToListAsync(cancellationToken);
 
@@ -162,6 +191,7 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
 
         // Generate PDF via portfolio service
         byte[]? pdfBytes = null;
+        string? pdfHash = null;
         try
         {
             // T101 made the portfolio's CONTENTS obey the caller's read scope. The caller here is not
@@ -174,21 +204,33 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
                 "data-subject-access-request"));
 
             var pdfResult = await _pdfService.GenerateAsync(
-                new PortfolioExportRequest(userId, null, null, subjectPrincipal),
+                new PortfolioExportRequest(
+                    userId,
+                    null,
+                    null,
+                    subjectPrincipal,
+                    RecordDay: ProgrammeCalendar.DateOf(now),
+                    DataExportRequest: request),
                 cancellationToken);
             pdfBytes = pdfResult.PdfBytes;
+            pdfHash = pdfResult.ContentHash;
         }
-        catch
+        catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            // PDF generation is best-effort for access reports;
-            // the JSON is the authoritative machine-readable export.
+            // The summary is best-effort: the JSON is the authoritative machine-readable export, and the person still gets
+            // it. But a zip without its summary is a fault to look at, never dropped silently (T405, brief § 5, Q8). The
+            // line names the request and the exception's type only: an exception's message can carry a name.
+            _logger.LogError(
+                "The data-export summary for data-rights request {RequestId} could not be made ({ExceptionType}); the download holds data-export.json alone.",
+                request.Id,
+                exception.GetType().FullName);
         }
 
         // Bundle into ZIP
         using var memoryStream = new MemoryStream();
         using (var archive = new ZipArchive(memoryStream, ZipArchiveMode.Create, leaveOpen: true))
         {
-            var jsonEntry = archive.CreateEntry("data-export.json", CompressionLevel.Optimal);
+            var jsonEntry = archive.CreateEntry(AccessExportResult.JsonFileName, CompressionLevel.Optimal);
             using (var jsonStream = jsonEntry.Open())
             {
                 jsonStream.Write(jsonBytes);
@@ -196,16 +238,24 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
 
             if (pdfBytes is not null)
             {
-                var pdfEntry = archive.CreateEntry("portfolio-summary.pdf", CompressionLevel.Optimal);
+                var pdfEntry = archive.CreateEntry(AccessExportResult.SummaryFileName, CompressionLevel.Optimal);
                 using var pdfStream = pdfEntry.Open();
                 pdfStream.Write(pdfBytes);
             }
         }
 
         var zipBytes = memoryStream.ToArray();
-        var fileName = $"data-export-{DateTime.UtcNow:yyyyMMdd-HHmmss}.zip";
+        return new AccessExportResult(zipBytes, ArchiveFileName(now), now, pdfHash);
+    }
 
-        return new AccessExportResult(zipBytes, fileName);
+    /// <summary>
+    /// The zip's name on the South African clock (T405, Q3): "data-export-20261129-084446.zip". 22:30 UTC is already the
+    /// next day there, and the name says so.
+    /// </summary>
+    internal static string ArchiveFileName(DateTime utc)
+    {
+        var instant = utc.Kind == DateTimeKind.Utc ? utc : DateTime.SpecifyKind(utc, DateTimeKind.Utc);
+        return $"data-export-{(instant + SouthAfricanOffset).ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}.zip";
     }
 
     // --- Internal DTOs for the JSON export ---
@@ -305,5 +355,8 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
         public DateTime ExportedOn { get; set; }
         public string FileName { get; set; } = string.Empty;
         public string ContentHash { get; set; } = string.Empty;
+
+        /// <summary>Which document: Portfolio, StarCertificate or DataExportSummary (T405).</summary>
+        public string Kind { get; set; } = string.Empty;
     }
 }

@@ -142,7 +142,9 @@ public sealed class MsfAggregationService : IMsfAggregationService
             InvitedTotal = campaign.Invitations.Count,
             ClosedOn = campaign.ClosedOn,
             ClosedByUserId = campaign.ClosedByUserId,
-            ReleasedOn = campaign.ReleasedOn
+            ReleasedOn = campaign.ReleasedOn,
+            // T405 (cdS12): the reviewer who released it, for the portfolio's "Released … by ‹name›".
+            ReleasedByUserId = released ? campaign.ReviewedByUserId : null
         };
     }
 

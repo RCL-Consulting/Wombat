@@ -1036,8 +1036,8 @@ Gap: none
 ### Step 4.35 — Prof Mbatha reads the issued STARs
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: / → /admin/entrustment-decisions
-Do: Open Entrustment decisions from the menu, under Reviews. Download Dr Molefe's PAED-010 certificate. Filter by
-  trainee "Molefe" and press Show.
+Do: Open Entrustment decisions from the menu, under Reviews. Download Dr Molefe's PAED-010 certificate, and keep the
+  file: Step 5.14a verifies it. Filter by trainee "Molefe" and press Show.
 Expect:
   - **The page:** lit in her menu, with no trail: a list her menu offers since T376 (flow 12, F10; Home's Quick links,
     its only way in until then, are gone). Its subtitle reads "Issued Statements of Awarded Responsibility across the
@@ -1051,13 +1051,32 @@ Expect:
     - Each Issued carries "review #n" under its date, a link to the review named "Open review #n" (T366, S7, M9).
     - Each row offers Download and Revoke, named by the decision: "Download the certificate of Lerato Molefe's PAED-010
       decision, issued `D`" (T239).
-  - **The certificate PDF** names:
-    - Kgosi Kgari Teaching Hospital, "Statement of Awarded Responsibility", Lerato Molefe, PAED-010 and level `4`;
-    - Issued on `D` and Expires on `D+20`, Status Active;
-    - the rationale, and the evidence summary of the two snapshot lines;
-    - Panel Paed Annual Review Panel, the review number, and Chair Thandi Zulu.
+  - **The certificate PDF** (R3-C02, T405), `star-certificate-PAED-010-2-<8 hex digits>.pdf`, one page, reads Kgosi
+    Kgari Teaching Hospital, "Statement of Awarded Responsibility" and "STAR #2" (never "Decision #"):
+    - its status box first: "Active", "In force from `D` until `D+20`, its last day, as issued." and "Later changes are
+      not shown here; check the file to see its status now." (Q17);
+    - under "What this statement says": "As issued on `D`, Kgosi Kgari Teaching Hospital certifies that Lerato Molefe
+      is entrusted with PAED-010, Leading and operating within a clinical team, at level 4, until `D+20`, its last
+      day." (M2, csN9);
+    - the fields: Trainee Lerato Molefe; EPA "PAED-010 · Leading and operating within a clinical team"; Level `4` with
+      its description under it; "EPAs and entrustment scale" reading "College of Paediatricians of South Africa (CPSA)
+      · Paediatric EPA Curriculum (11.1) · CPSA Paediatric Entrustment Scale v11.1" (csN3: her own curriculum);
+      Issued `D`; Expires `D+20`; Issued by "Kgosi Kgari Teaching Hospital · Paed Annual Review Panel · committee
+      review #1"; Ratified "`D` at hh:mm SAST by Thandi Zulu (chair)", the time of Step 4.27's ratification; the
+      rationale as stored;
+    - Evidence, two lines (T26): "Direct Observation (Paediatrics) #17 · Completed · EPA PAED-010 · rated 5 ·
+      encounter `D−4` · last changed `D` hh:mm SAST", the time of Direct Observation #17's last move, and "Multi-Source
+      Feedback (Paediatrics) #22 · Recorded · EPA PAED-010 · no rating recorded · encounter `D` · last changed `D`
+      hh:mm SAST", the time of the MSF record's last move (Step 3.46's release);
+    - no checking line under the fields (T18), and the footer "Page 1 of 1 · Check this file at
+      ‹base URL›/portfolio/verify with its SHA-256" with the Wombat mark;
+    - no "This certifies", no "is authorised to perform" and no "Chair signature on file". Its title in the file's
+      properties is "Lerato Molefe · STAR #2 · PAED-010 at level 4" (T21).
   - **The filter** applies on Show (T366, F9) and leaves Molefe's three rows: the caption "… · 3 shown", a status line
     "3 shown" for a screen reader (S11), and Clear filters beside Show.
+Note: Each time is named by the move it records (csS7); the T403 replay's were 07:33 (Step 4.27's ratification), 06:06
+  (Direct Observation #17's last move) and 07:17 (the MSF record's). The certificate is the T405 one (flow 20); the
+  Actual below is the T403 replay's, before it, and quotes the old certificate. The next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Mbatha's Home holds People, Curriculum and Your institution, no
   Quick links and no link to Entrustment decisions. Her menu -> Entrustment decisions, lit, no trail, tab "Entrustment
   decisions · Wombat", subtitle "Issued Statements of Awarded Responsibility across the programme." Caption "Issued
@@ -1133,12 +1152,23 @@ Expect:
   - **The menu:** Entrustment decisions is lit on its page, with no trail (T358, R2-Menus m5).
   - **Filtered:** Revoked leaves Dlamini's PAED-002, with its line "Revoked `D` at hh:mm SAST by Refilwe Mokoena: …";
     Active leaves four rows.
-  - **The revoked certificate** reads Status Revoked, with "REVOKED", "Revoked on `D` by Refilwe Mokoena" (the
-    South African day, ISO, T366 G6; who revoked it by name, T142, T324) and the reason.
+  - **The revoked certificate** (R3-C04, T405), `star-certificate-PAED-002-5-<8 hex digits>.pdf`, reads "STAR #5",
+    then its status box first: "Revoked · no longer in force" (the differing word first, dsS3 b), "Revoked on `D` at
+    hh:mm SAST by Refilwe Mokoena." (the time of Step 4.36's revocation on the South African clock, T366 G6; who
+    revoked it by name, T142, T324), "Reason: Staged on evidence about PAED-001, not PAED-002; to be decided again."
+    and "This statement no longer authorises anything." Its statement reads "This statement recorded the committee's
+    decision to entrust Anele Dlamini with PAED-002, Managing common paediatric presentations, at level 3b from `D`,
+    with no expiry; it was revoked on `D` and no longer authorises anything." (csS15), never "authorised to perform".
+    Ratified reads "`D` at hh:mm SAST by Thandi Zulu (chair)", the time of Step 4.29's ratification. Under the fields
+    stands its checking line, "To check that Wombat produced this certificate, enter its SHA-256 at
+    ‹base URL›/portfolio/verify, without an account." (A9). There is no "REVOKED" stamp.
   - **Decisions due:** Dlamini's PAED-002 reads "Revoked: re-decide". Its detail reads "STAR #n, issued for `<P>`, was
     revoked. Schedule a review to decide it again." Its one action is Schedule (C3).
   - **By EPA:** PAED-002 reads Decided 0, Not decided 4 and To schedule 1.
   - **Count, default filter:** "71 of 75 decisions due in `<P>` shown."
+Note: Each time is named by the move it records (csS7); the T403 replay's were 07:39 (Step 4.36's revocation) and 07:35
+  (Step 4.29's ratification). The Actual below is the T403 replay's, before flow 20's certificate (T405), and quotes the
+  old one ("REVOKED"); the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): From the menu's Entrustment decisions: lit, no trail. Status
   options All, Active, Expired, Revoked, Superseded. Revoked + Show: Dlamini's PAED-002 with "Revoked 2026-11-29 at
   07:39 SAST by Refilwe Mokoena: Staged on evidence about PAED-001, not PAED-002; to be decided again."; Active + Show:
@@ -1199,8 +1229,14 @@ Expect: Home's My authorisations card reads "2 at or above · 1 below · 12 with
   - PAED-001 and 012 read "No expiry".
   - PAED-010 reads the date `D+20`, with the badge "Expires in 20 days", counted on the South African calendar (T325).
   Each Download certificate is named by its EPA: "Download certificate for PAED-001", "… PAED-010" and "… PAED-012"
-  (F4). There is no "No longer in force" section. The PAED-001 certificate downloads with Status Active and its
-  evidence summary.
+  (F4). There is no "No longer in force" section. The PAED-001 certificate (R3-C01, T405) reads "STAR #1" and its
+  status box "Active", "In force from `D`, with no expiry, as issued." and "Later changes are not shown here; check the
+  file to see its status now."; Ratified "`D` at hh:mm SAST by Thandi Zulu (chair)", the time of Step 4.27's
+  ratification; and its two evidence lines, Mini-CEX (Paediatrics) #12 and Case-Based Discussion (Paediatrics) #13,
+  each "… · last changed `D` hh:mm SAST", the time of that activity's last move on the South African clock (T26).
+Note: Each time is named by the move it records (csS7); the T403 replay's were 07:33 (Step 4.27's ratification) and
+  06:06 (each activity's last move). The Actual below is the T403 replay's, before flow 20's certificate (T405); the
+  next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 07:41 SAST. Home's My authorisations card: "2 at or above ·
   1 below · 12 with no decision, of 15 EPAs", one STAR "PAED-010 — Leading and operating within a clinical team" (link
   /portfolio/progress/11), "4, below training year 4's level of 5 · expires 2026-12-19", footer "Open My

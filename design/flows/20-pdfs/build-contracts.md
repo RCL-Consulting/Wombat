@@ -146,3 +146,69 @@ Empty at § 0 but for these, which § 0 writes:
   document.
 
 Lanes append each word they ship that no board draws, with what it replaces; the fix pass merges them here.
+
+Merged by the fix pass (2026-12-01) from `build-lane-{a,b,c,d,w}-notes.md` § 4–6, `sweep.md` § 4 and the fix pass's own.
+"—" in Replaces means the case printed nothing, or nothing distinct, before.
+
+**§ 0 (the frame; `build-s0-notes.md` § 5 D10):** a running programme before its first day, "On ‹long date›, ‹name›’s
+programme has not started; it starts on ‹long date›."; a completed or withdrawn programme with no recorded day,
+"‹name› completed the programme." / "‹name›’s programme was ended without being completed."; the header and facts with
+one end of the period, "Activities from ‹day›" / "Activities up to ‹day›" (and the facts' "Encounters from …" / "… up
+to …", X01's note). None replaces a word: the title page is new.
+
+**Lane A (the portfolio's sections 1, 2, 5; the frame):**
+
+| Words | When | Replaces |
+|---|---|---|
+| "In force on ‹day› (0)", no table under it | STARs on record, none in force | — |
+| Contents "0 in force on ‹day›, ‹n› no longer in force" | the same | — |
+| "Issued ‹date› at review #n." (no expiry clause) | a superseded STAR with no expiry, or whose successor was issued after its last day | — |
+| "Superseded." and Since "—" | a superseded STAR whose successor is not on record (a data fault) | — |
+| "Learner feedback" (muted, under the campaign's heading) | a learner-feedback campaign | the built kind line, printed for every campaign |
+| "Teaching contexts" ‹n› | a learner-feedback campaign | "Teaching contexts that responded: ‹n›" |
+| Section 5's h2 "Learner Feedback" / "Multi-Source and Learner Feedback" | learner feedback only / both (built, T164) | — |
+| "Released ‹moment›" / "Ratified ‹moment›" with no "by" | no releaser or ratifier on record | — |
+| The Closed fact left out | a campaign with no close moment | — |
+
+**Lane B (sections 3, 4, 6; the end box):**
+
+| Words | When | Replaces |
+|---|---|---|
+| "No activity is in this file, so no move is listed." | section 6 with no move | an empty table |
+| "End of the data-export summary"; "This is the data-export summary of ‹name›, issued by ‹institution›: every activity on record, and the whole record of STARs, committee decisions and Multi-Source Feedback. This file has ‹n› pages." | the summary's end box (D01–D05 draw no last page) | — |
+| "… the activities with encounters from ‹day›" / "… up to ‹day›" / "… every activity on record" | the end box with one end of the period, or none | — |
+| no ", issued by ‹institution›" | the end box with no programme (X02's case) | — |
+| "Every activity with an encounter from ‹day›, …" / "… up to ‹day›, …"; "Every activity on record, …" | section 4's lead with one end of the period, or none | — |
+| "#n · ‹state› · encounter ‹date› · the campaign’s report is in section 5, page ‹p›" (no "evidence for") | an evidence record with no EPA | — |
+
+**Lane C (the certificate; Verify):**
+
+| Words | When | Replaces |
+|---|---|---|
+| "Superseded by a later STAR." | a superseded STAR whose successor is not held | — |
+| "Revoked by ‹name›." / "Revoked." | a revoked STAR with no recorded moment | — |
+| "… at level ‹l› from ‹date›, with no expiry. It was superseded and …" | a superseded STAR with no expiry | — |
+| "… from ‹date› until ‹date›, its last day; it was revoked on ‹date› and …" | a revoked STAR with an expiry | — |
+| "Chair · ‹name›" (field row) | a STAR whose review records no ratification | "Ratified" |
+| "Learner feedback · Released · ‹n› responses from ‹k› teaching contexts · …" | a learner-feedback campaign's evidence line | "Learner feedback. State: Released; responses …" |
+| "declared but not recorded: A and B"; "names no EPA, so it recorded no evidence"; "1 response"; "about no EPA"; "unrated" | evidence lines | the sentence forms ("Declared but not recorded: …." etc.) |
+| Verify: "Downloaded · Once" | a certificate downloaded once | — |
+| Verify: "First downloaded" + "Downloaded · ‹n› times, the last on …" | a summary downloaded more than once | — |
+| Verify: no status sentence and no STAR row | a certificate whose STAR is no longer held | — |
+
+**Lane D (the data-export summary):** the log line above, "The data-export summary for data-rights request {RequestId}
+could not be made ({ExceptionType}); the download holds data-export.json alone." (no document prints it); and the JSON's
+`kind` values, the enum's names `Portfolio`, `StarCertificate`, `DataExportSummary` (they replace nothing: new in
+schema v3).
+
+**Lane W (the runbook):** none; its step wording is the runbook's description, not product text.
+
+**The render sweep (`sweep.md` § 4):** no new word. Two removals: section 5's lead is left out when no report is released
+(R3-D05, U04 draw the line alone; it was printed with nothing under it); and the stored MSF prompt's straight apostrophe
+stays (data, not a word the build writes).
+
+**The fix pass:**
+
+| Words | When | Replaces |
+|---|---|---|
+| "Expired." (Verify's status "why", and wherever `StarWording.Why` prints: My authorisations, the register, the portfolio's "What happened", the certificate's status lines) | an Expired STAR with no expiry date held (CR-1; `MarkExpired` never makes one) | "" (an empty why) |

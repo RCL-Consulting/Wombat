@@ -6,11 +6,14 @@ namespace Wombat.Web.Components.Pages.Portfolio;
 
 /// <summary>
 /// Verify portfolio export's words (T379, flow 13; boards R3-V01–V10, Spec 3's messages). The refusals are worded from the
-/// query's typed reason (S10), never from a message's text.
+/// query's typed reason (S10), never from a message's text. Since T405 (flow 20, R3-V01–V04) it answers for a portfolio, a
+/// STAR's certificate with the STAR's status now (Q11, Q16), and a data-export summary.
 /// </summary>
 public static class VerifyExportWords
 {
-    public const string Subtitle = "Check whether a PDF was produced by Wombat, without signing in.";
+    /// <summary>Q12: the three kinds of PDF Verify answers for.</summary>
+    public const string Subtitle =
+        "Check whether a portfolio, a certificate or a data-export summary was produced by Wombat, without signing in.";
 
     public const string FieldLabel = "Content hash (SHA-256)";
 
@@ -26,12 +29,25 @@ public static class VerifyExportWords
 
     public const string VerifiedRest = "Wombat generated this PDF: its content is byte for byte an export Wombat recorded.";
 
+    /// <summary>A certificate's answer (Q8, R3-V01), bold; <see cref="CertificateVerifiedRest" /> follows it.</summary>
+    public const string CertificateVerified = "Certificate verified.";
+
+    public const string CertificateVerifiedRest =
+        "Wombat generated this PDF: its content is byte for byte a certificate Wombat recorded.";
+
+    /// <summary>A data-export summary's answer (Q8, R3-V03), bold; <see cref="SummaryVerifiedRest" /> follows it.</summary>
+    public const string SummaryVerified = "Data-export summary verified.";
+
+    public const string SummaryVerifiedRest =
+        "Wombat generated this PDF: its content is byte for byte a data-export summary Wombat recorded.";
+
+    /// <summary>M3 (b): every kind, so "the document", not "the portfolio".</summary>
     public const string IdsNote =
-        "People are shown by their Wombat user ids, never by name. The institution that issued the portfolio can say whose " +
+        "People are shown by their Wombat user ids, never by name. The institution that issued the document can say whose " +
         "they are.";
 
-    /// <summary>The built sentence's first half, bold, then <see cref="NotFoundRest" /> (V04).</summary>
-    public const string NotFound = "No matching export found.";
+    /// <summary>csS11: the built sentence's first half, bold, then <see cref="NotFoundRest" /> (V04).</summary>
+    public const string NotFound = "No matching file found.";
 
     /// <summary>The built second sentence and the NEW third (V04).</summary>
     public const string NotFoundRest =
@@ -63,12 +79,45 @@ public static class VerifyExportWords
         _ => throw new ArgumentOutOfRangeException(nameof(answer), answer.Refusal, "Not a refusal.")
     };
 
+    // ─── The answer by kind (T405, flow 20, Q8) ─────────────────────────────────
+
+    /// <summary>The answer's first sentence, bold, for the file's kind.</summary>
+    public static string VerifiedFor(VerifiedDocumentKind kind) => kind switch
+    {
+        VerifiedDocumentKind.StarCertificate => CertificateVerified,
+        VerifiedDocumentKind.DataExportSummary => SummaryVerified,
+        _ => Verified
+    };
+
+    /// <summary>The answer's second sentence for the file's kind.</summary>
+    public static string VerifiedRestFor(VerifiedDocumentKind kind) => kind switch
+    {
+        VerifiedDocumentKind.StarCertificate => CertificateVerifiedRest,
+        VerifiedDocumentKind.DataExportSummary => SummaryVerifiedRest,
+        _ => VerifiedRest
+    };
+
+    /// <summary>Q11, dsS5: an Active STAR's status now, bold in the success alert: "STAR #1 is in force today."</summary>
+    public static string InForceToday(int decisionId)
+        => string.Create(CultureInfo.InvariantCulture, $"STAR #{decisionId} is in force today.");
+
+    /// <summary>Q16: the warning alert's first sentence, bold: "STAR #2 is no longer in force."; what ended it follows.</summary>
+    public static string NoLongerInForce(int decisionId)
+        => string.Create(CultureInfo.InvariantCulture, $"STAR #{decisionId} is no longer in force.");
+
+    /// <summary>A certificate's STAR row: "#1".</summary>
+    public static string Star(int decisionId) => string.Create(CultureInfo.InvariantCulture, $"#{decisionId}");
+
+    /// <summary>A summary's File row: "portfolio-summary.pdf, in data-export-20261129-084446.zip" (R3-V03).</summary>
+    public static string SummaryFile(PortfolioExportRecordDto export)
+        => string.IsNullOrWhiteSpace(export.ArchiveFileName) ? export.FileName : $"{export.FileName}, in {export.ArchiveFileName}";
+
     // ─── The details list ───────────────────────────────────────────────────────
 
     /// <summary>"2026-10-26 22:51 SAST": a moment on the South African clock, never UTC (T325).</summary>
     public static string When(DateTime utc) => ActivityMoments.When(utc);
 
-    /// <summary>"Once", or "3 times, the last on 2026-10-26 22:52 SAST" (V02, V07).</summary>
+    /// <summary>"Once", or "3 times, the last on 2026-10-26 22:52 SAST" (V02, V07); a certificate's Downloaded too.</summary>
     public static string Exported(PortfolioExportRecordDto export) => export.Count == 1
         ? "Once"
         : $"{export.Count.ToString(CultureInfo.InvariantCulture)} times, the last on {When(export.LastExportedOn)}";

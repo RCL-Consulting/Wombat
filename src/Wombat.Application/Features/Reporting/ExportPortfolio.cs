@@ -3,6 +3,7 @@ using FluentValidation;
 using MediatR;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Security;
+using Wombat.Domain.Curricula;
 using Wombat.Domain.Reporting;
 
 namespace Wombat.Application.Features.Reporting;
@@ -38,19 +39,34 @@ public sealed class ExportPortfolioCommandHandler : IRequestHandler<ExportPortfo
 
     private readonly IApplicationDbContext _dbContext;
     private readonly IPortfolioPdfService _pdfService;
+    private readonly TimeProvider _timeProvider;
 
-    public ExportPortfolioCommandHandler(IApplicationDbContext dbContext, IPortfolioPdfService pdfService)
+    /// <param name="timeProvider">
+    /// The export's moment: its record and, on the South African calendar, the file's "Record as on" day (T405, A1).
+    /// Defaults to the system clock; a test pins it.
+    /// </param>
+    public ExportPortfolioCommandHandler(
+        IApplicationDbContext dbContext,
+        IPortfolioPdfService pdfService,
+        TimeProvider? timeProvider = null)
     {
         _dbContext = dbContext;
         _pdfService = pdfService;
+        _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     public async Task<PortfolioExportResult> Handle(ExportPortfolioCommand request, CancellationToken cancellationToken)
     {
         await DemandExportAccessAsync(request.Principal, request.TraineeUserId, cancellationToken);
 
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
         var result = await _pdfService.GenerateAsync(
-            new PortfolioExportRequest(request.TraineeUserId, request.FromDate, request.ToDate, request.Principal),
+            new PortfolioExportRequest(
+                request.TraineeUserId,
+                request.FromDate,
+                request.ToDate,
+                request.Principal,
+                RecordDay: ProgrammeCalendar.DateOf(now)),
             cancellationToken);
 
         var userId = request.Principal.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty;
@@ -59,11 +75,12 @@ public sealed class ExportPortfolioCommandHandler : IRequestHandler<ExportPortfo
         {
             TraineeUserId = request.TraineeUserId,
             ExportedByUserId = userId,
-            ExportedOn = DateTime.UtcNow,
+            ExportedOn = now,
             FilterFromDate = request.FromDate,
             FilterToDate = request.ToDate,
             ContentHash = result.ContentHash,
-            FileName = result.FileName
+            FileName = result.FileName,
+            Kind = ProducedDocumentKind.Portfolio
         });
 
         await _dbContext.SaveChangesAsync(cancellationToken);

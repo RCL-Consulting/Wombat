@@ -31,8 +31,8 @@ public sealed class ActivitiesSectionStateLabelTests
     {
         var lines = RenderedLines(Audit("submitted"), new() { [(1, 1)] = ClinicalAudit });
 
-        lines.Should().Contain(line => line.Contains("State: Awaiting supervisor"));
-        lines.Should().NotContain(line => line.Contains("State: submitted"));
+        lines.Should().Contain(line => line.Contains("#5 · Awaiting supervisor · encounter 2026-03-20"));
+        lines.Should().NotContain(line => line.Contains("· submitted ·"));
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class ActivitiesSectionStateLabelTests
     {
         var lines = RenderedLines(Audit("archived"), new() { [(1, 1)] = ClinicalAudit });
 
-        lines.Should().Contain(line => line.Contains("State: archived"));
+        lines.Should().Contain(line => line.Contains("#5 · archived · encounter 2026-03-20"));
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class ActivitiesSectionStateLabelTests
     {
         var lines = RenderedLines(Audit("submitted"), new() { [(1, 1)] = null });
 
-        lines.Should().Contain(line => line.Contains("State: submitted"));
+        lines.Should().Contain(line => line.Contains("#5 · submitted · encounter 2026-03-20"));
     }
 
     private static Activity Audit(string state) => new()
@@ -76,11 +76,8 @@ public sealed class ActivitiesSectionStateLabelTests
             page.Size(PageSizes.A4);
             page.Content().Element(content => ActivitiesSectionComponent.Compose(
                 content,
-                new Dictionary<string, List<Activity>> { ["Clinical audit"] = [activity] },
-                [],
-                workflows,
-                EntrustmentRungLookup.Empty,
-                PortfolioFieldReferences.Empty));
+                PortfolioDataFixture.Activities([activity], workflows: workflows, typeName: "Clinical audit"),
+                PortfolioDataFixture.Frame));
         })).GenerateSvg();
 
         return pages

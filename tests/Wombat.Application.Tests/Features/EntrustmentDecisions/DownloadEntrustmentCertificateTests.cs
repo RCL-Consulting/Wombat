@@ -10,6 +10,7 @@ using Wombat.Domain.EntrustmentDecisions;
 using Wombat.Domain.Epas;
 using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
+using Wombat.Domain.Reporting;
 using Wombat.Infrastructure.Persistence;
 using Wombat.Tests.Shared;
 
@@ -54,6 +55,60 @@ public sealed class DownloadEntrustmentCertificateTests
         own!.FileName.Should().NotBeNullOrWhiteSpace();
         another.Should().BeNull();
         pdf.Calls.Should().Be(1);
+    }
+
+    /// <summary>
+    /// T405 (flow 20, Q8, cdS14): each download is recorded, a row per download, so Verify can answer for the file: its
+    /// kind, the STAR, the trainee, who downloaded it and when, the hash and the file's name. The day passed to the
+    /// document is the South African one (22:30 UTC is tomorrow there).
+    /// </summary>
+    [Fact]
+    public async Task EachDownload_IsRecorded_AsAStarCertificate()
+    {
+        await using var dbContext = CreateDbContext();
+        var decisionId = await SeedIssuedDecisionAsync(dbContext);
+        var pdf = new FakePdfService();
+        var at = new DateTimeOffset(2026, 11, 29, 22, 30, 0, TimeSpan.Zero);
+        var handler = new DownloadEntrustmentCertificateCommandHandler(dbContext, pdf, new FixedClock(at));
+
+        await handler.Handle(new DownloadEntrustmentCertificateCommand(decisionId, CreatePrincipal("trainee-1", [WombatRoles.Trainee])), CancellationToken.None);
+        await handler.Handle(new DownloadEntrustmentCertificateCommand(decisionId, CreatePrincipal("chair-1", [WombatRoles.CommitteeMember])), CancellationToken.None);
+
+        pdf.Today.Should().Be(new DateOnly(2026, 11, 30));
+        var rows = await dbContext.Set<PortfolioExport>().OrderBy(row => row.Id).ToListAsync();
+        rows.Should().HaveCount(2, "a row per download");
+        rows.Should().AllSatisfy(row =>
+        {
+            row.Kind.Should().Be(ProducedDocumentKind.StarCertificate);
+            row.EntrustmentDecisionId.Should().Be(decisionId);
+            row.TraineeUserId.Should().Be("trainee-1");
+            row.ContentHash.Should().Be("fakehash");
+            row.FileName.Should().Be($"certificate-{decisionId}.pdf");
+            row.ExportedOn.Should().Be(at.UtcDateTime);
+            row.FilterFromDate.Should().BeNull();
+            row.DataRightsRequestId.Should().BeNull();
+        });
+        rows.Select(row => row.ExportedByUserId).Should().Equal("trainee-1", "chair-1");
+    }
+
+    /// <summary>A refused download renders nothing and records nothing.</summary>
+    [Fact]
+    public async Task ARefusedDownload_RecordsNothing()
+    {
+        await using var dbContext = CreateDbContext();
+        var decisionId = await SeedIssuedDecisionAsync(dbContext);
+
+        var result = await new DownloadEntrustmentCertificateCommandHandler(dbContext, new FakePdfService()).Handle(
+            new DownloadEntrustmentCertificateCommand(decisionId, CreatePrincipal("other-trainee", [WombatRoles.Trainee])),
+            CancellationToken.None);
+
+        result.Should().BeNull();
+        (await dbContext.Set<PortfolioExport>().CountAsync()).Should().Be(0);
+    }
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
     }
 
     private static ClaimsPrincipal FormerTrainee(string userId)
@@ -279,9 +334,12 @@ public sealed class DownloadEntrustmentCertificateTests
     {
         public int Calls { get; private set; }
 
+        public DateOnly? Today { get; private set; }
+
         public Task<EntrustmentCertificateResult> GenerateAsync(EntrustmentCertificateRequest request, CancellationToken cancellationToken)
         {
             Calls++;
+            Today = request.Today;
             var pdfBytes = new byte[] { 0x25, 0x50, 0x44, 0x46 };
             return Task.FromResult(new EntrustmentCertificateResult(pdfBytes, $"certificate-{request.DecisionId}.pdf", "fakehash"));
         }
