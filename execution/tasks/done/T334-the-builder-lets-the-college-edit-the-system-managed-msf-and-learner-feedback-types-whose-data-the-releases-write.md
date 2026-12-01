@@ -1,11 +1,13 @@
 ---
 id: T334
 title: The builder lets the College edit the system-managed MSF and learner-feedback types, whose data the releases write
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-09-26
+started: 2026-12-01
+completed: 2026-12-01
 ---
 
 # T334 — The builder lets the College edit the system-managed MSF and learner-feedback types, whose data the releases write
@@ -42,11 +44,24 @@ by the builder or its commands. Before T300 the College could not reach the buil
 
 ## Verification
 
-- [ ] Application test: Save draft, Discard draft and Publish on `msf_cpsa` and `learner_feedback_cpsa` are refused for
-  the Administrator and the owning CollegeAdmin, and nothing is written after the audit pipeline's save.
-- [ ] bUnit: the builder opens either read-only, and the list offers View, for every caller.
-- [ ] Browser: as Dr Kruger, `msf_cpsa` opens read-only (a runbook step in Act 6).
+- [x] Application test: Save draft and Publish refused to everyone
+  (`SystemManagedActivityTypeTests.SavingAndPublishingASystemManagedTypeInTheBuilder_IsRefused_ToEveryone`;
+  `ActivityTypeScopeGuardTests.TheGuard_RefusesASystemManagedType_BeforeTheScope`, `ASystemManagedType_IsWrittenByNobodyHere_…`).
+  **Discard departs, by design (T398, flow 17, Q9):** a draft the type already holds may be discarded by whoever its
+  scope admits (`ADraftASystemManagedTypeHolds_MayBeDiscarded_…`), since discarding restores the release's version.
+  68/68 (2026-12-01).
+- [x] bUnit: `ActivityTypeReaderTests.ASystemManagedType_IsReadOnly_WithTheReleasesNotice`,
+  `ActivityTypesListPageTests.ASystemManagedRow_CarriesItsReleaseLine_AndOffersView`, `ActivityTypeDiscardTests`'
+  two; 31/31 (2026-12-01).
+- [x] Browser: Act 6's step before 6.14a, "A system-managed type. Multi-Source Feedback (Paediatrics) opens
+  read-only": the T403 replay (2026-11-29) opened it at /admin/activity-types/21, read-only; Gap: none.
 
 ## Related
 
 T300 (D52), T162, T164, T091.
+
+## Notes
+
+- **2026-12-01.** Started as the next ready P2, and found done by T398 (flow 17, Q9): `ActivityTypeAdminScope.MayWrite`
+  takes `systemManaged` and its doc comment names T334. Closed with the evidence above; no code change. The discard is
+  the one departure from "What to build", decided in flow 17.
