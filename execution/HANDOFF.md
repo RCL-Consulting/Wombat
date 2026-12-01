@@ -78,4 +78,3 @@ The operator asked "what is next?", then "do T320 together with flow 19".
   appeal" against MyReview's Trainee-only lodge, for one who graduates first; `PasswordResetEmail` uncalled (T340's).
 - **Environment:** flow 19's scratch DBs (`wombat_scenario_t403_{st1,st2,st3,s515,sweep}`) dropped 11-29 on the operator's
   word; `wombat_scenario_t403` and the dumps `recovery/scenario-t403-post-act*` kept.
-- **Next:** flow 20 (the PDFs) on the operator's word, or a P2. **Pushed** to `119a78b6` ("push", 11-29).
