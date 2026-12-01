@@ -163,3 +163,6 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   (`4d03a313`). A.1 + A.7.12 16/16, 5 mails, the summary 8 pages (no act 6: 4 activities), verified with no name
   (`370d0488`). **No regression-t405.** Dumps `scenario-t405-post-act{4,5,A}`; app and sink stopped. Cast passwords
   carried over from g403 (two stale values corrected by act 5). Baseline re-capture: one Sonnet agent.
+- **2026-12-01, step 6 done.** Baseline re-captured (one Sonnet agent, `2d0dd1d9`, `replay-baseline.md`): 10 PDFs, no
+  defect, `check_baseline_paths.py` missing 0; differences are D, BaseUrl, act 6 not played (PAED-006's title, the
+  summary 8 pages, not the sweep's 9), and the known items. Step 7 started: one Opus re-sync, then a Sonnet review.

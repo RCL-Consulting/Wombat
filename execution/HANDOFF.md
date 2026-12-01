@@ -22,11 +22,10 @@ The operator asked "what is next", then "Lets do flow 20"; every question since 
 2. **Done 2026-12-01:** sweep on `t405` → `28a14cde` (`sweep.md`; 8 faults fixed; suites 940/4932/1252/52/5021/548);
    `t405-sweep-wip` deleted. Lane W done (`4650ce5d`), merged into `t405` (`a3de7ef6`). Reviews (no must) and the fix pass
    done; **squashed onto master `9eb68678`** (suites 940/4933/1253/52/5021/548). T406 proposed (PDF/UA-1).
-   **Step 6 replay running** (operator: "yes"): brief `design/flows/20-pdfs/replay-brief.md` (`74b25b72`); app :5186
-   on `wombat_scenario_t405` (from `scenario-t403-post-act3`), `smtp=keep`; sink and prompts in this session's
-   scratchpad `g405` (`make_prompts.py`). Acts 4 → 5 → A (A.1, A.7.12), one Opus each; then a Sonnet baseline.
-   Acts done, no regression-t405 (task notes); app and sink stopped. **Baseline agent running** (Sonnet,
-   `g405/baseline.txt`; writes `design/flows/20-pdfs/replay-baseline.md`). Then steps 7, 8.
+   **Step 6 done** (operator: "yes"): `replay-brief.md`; acts 4, 5, A.1+A.7.12 on `wombat_scenario_t405`, no
+   regression-t405 (task notes); baseline re-captured, no defect (`replay-baseline.md`, `2d0dd1d9`).
+   **Step 7 running:** one Opus agent re-syncs `design/system/` (a PDF group), commits, does NOT publish; then one
+   Sonnet review, the fixes and the publish (uploads, `project/` files, index last). Then step 8 (BRIEF § 11).
    Was: rerun the render sweep (build-plan § 5 "The render sweep") on `t405` with one Opus agent, also: the SectionHeading
    fix (may reuse `t405-sweep-wip`'s diff after reading it), the contents' forward page numbers (lane B), and Verify of a
    real recorded summary row (R3-V03; lane C tested seeded rows only). Then delete `t405-sweep-wip`.
