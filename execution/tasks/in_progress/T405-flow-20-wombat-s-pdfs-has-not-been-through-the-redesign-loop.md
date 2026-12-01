@@ -114,3 +114,5 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
   54 redrawn (Q14/Q15 touch every footer and rule), 3 new (X05b, X07d, G11; P12 if needed), ~8 Spec/Steps/check; canvas
   ~142 boards. 10 PROPOSED (A1, A2, A3, A9, dsS1, dsS2, dsS3b, cdN9, dsN2, dsN8); declined csS3's date, csS13, csN2, dsN4,
   dsN6. Source Code Pro not on the canvas: fallback mono unless copied in. Checks exit 0. Waiting: the operator draws it.
+- **2026-12-01, round 3 drawn** ("done"; 64 boards on "Round 3", canvas 141; saved `5183837c`). No R3-P12; Source Code
+  Pro drawn in a fallback mono. Item-by-item check: one Sonnet (running).
