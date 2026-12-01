@@ -15,7 +15,8 @@ The operator asked "what is next", then "Lets do flow 20".
   assessed (`1aba9fd5`): pick A's portfolio with B's certificate; M1–M4; Q10–Q13. **Pick and Q10–Q13 taken as recommended** ("yes"); round 2's ask written
   (`cb07f178`, 870 lines, 54 boards, T1–T27 PROPOSED). Round 2 drawn (58 boards, `f7f3670d`),
   reviewed by three Sonnets, merged `076821a4`: M1–M6, Q14–Q23, T1–T27. **Q14–Q23 and T1–T27 taken as recommended** ("yes", 12-01,
-  `2b202a3f`); round 3's ask with one Opus agent (running).
+  `2b202a3f`); round 3's ask written (`3a73198f`, 674 lines,
+  ~57 boards on a "Round 3" page, 10 PROPOSED). **Waiting:** the operator draws round 3 in "Wombat 20".
 
 ## Session 2026-11-28 to 29 (Opus): T403, flow 19 (the emails), with T320, designed, built, replayed and synced; both done
 
