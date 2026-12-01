@@ -21,7 +21,7 @@ The operator asked "what is next", then "Lets do flow 20".
   (§ 0, lanes A–D, W; nine agents). **P1, P2 taken as recommended** ("yes");
   § 0 done on `t405` (worktree beside the repo; `7803db22`, `238dda0a`), suites
   940/4917/1131/52/5016/548. W-011 honoured (fonts as files, lane C);
-  lanes A–D running.
+  lanes A–D merged (`6bf289ae`, suites 940/4932/1245/52/5021/548); render sweep running.
 
 ## Session 2026-11-28 to 29 (Opus): T403, flow 19 (the emails), with T320, designed, built, replayed and synced; both done
 

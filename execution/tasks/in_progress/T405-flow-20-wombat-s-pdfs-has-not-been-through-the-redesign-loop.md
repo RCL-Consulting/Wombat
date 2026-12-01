@@ -136,3 +136,5 @@ T403 (flow 19), T387 (flow 14), T379 (flow 13), T310, T312, T313, T324, T325, T2
 - **2026-12-01, lanes D, A, C merged** into `t405` (D `1185545d`→`4025e051`; A `d392174d`→`bfc1b605`; C fonts `d5205023`,
   `6a106418`→`0c244067`, one test conflict resolved): fonts now files in `Reporting/Fonts` with OFL texts, publish carries
   them, missing file stops startup. Build 0 warnings; Infrastructure 1218 on the merge. Lane B running.
+- **2026-12-01, lane B merged** (`8bcdeadf`→`6bf289ae`): all four lanes in `t405`; suites 940/4932/1245/52/5021/548, 0
+  warnings. Render sweep with one Opus agent (running), with § 0's SectionHeading fix and Verify of a real summary row.
