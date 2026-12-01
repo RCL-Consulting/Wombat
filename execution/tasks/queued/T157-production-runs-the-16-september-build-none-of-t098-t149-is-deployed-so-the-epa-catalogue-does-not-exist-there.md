@@ -64,3 +64,5 @@ each mail's subject (which names the trainee) and its full body. That body inclu
 links. `DependencyInjection.cs` falls back silently, and `Program.cs` does not refuse to start in Production. Make
 startup refuse in Production without an SMTP host, or check `wombat.env` on the box
 (`deploy/verify/drift-check.sh`), before the first real mail.
+
+- **2026-12-01 (queue drain).** Deploy notes added since: T340's Caddy log filter (`deploy/Caddyfile.wombat`) was written from the docs, untested here: run `caddy validate` and check an access-log line reads `code=REDACTED`; the drift check shows DRIFT until it is deployed. T287's __Host- sign-in cookie signs everyone out once. Migrations since: T286_UniqueNormalizedEmail and q6's three.

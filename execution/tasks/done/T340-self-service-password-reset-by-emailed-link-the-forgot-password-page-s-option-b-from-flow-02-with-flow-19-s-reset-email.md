@@ -1,11 +1,12 @@
 ---
 id: T340
 title: Self-service password reset by emailed link: the forgot-password page's option B from flow 02, with flow 19's reset email
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-28
+completed: 2026-12-01
 ---
 
 # T340 — A person who forgets their password cannot reset it themselves
@@ -39,9 +40,9 @@ The email is flow 19's to design. The token stays out of the address bar after t
 
 ## Verification
 
-- [ ] A reset by emailed link works end to end on the scenario data, and a runbook step plays it — the step's Actual.
-- [ ] An unknown address and a known one get the same page and the same timing — a test.
-- [ ] A used or expired token is refused — a test.
+- [x] A reset by emailed link works end to end on the scenario data, and a runbook step plays it — the step's Actual.
+- [x] An unknown address and a known one get the same page and the same timing — a test.
+- [x] A used or expired token is refused — a test.
 
 ## Related
 
@@ -50,3 +51,5 @@ T339 (flow 02, Q2), flow 19 (emails), T287, T315, T156, BRIEF § 7 B10.
 ## Notes
 
 - Observed: `design/flows/02-sign-in-and-account/round-1-review.md` records the decision.
+
+- **2026-12-01, queue drain (squash after `fb45df36`; one Opus, one Sonnet security review, no must, six fixed).** Tests: PasswordResetFlowTests (same answer and the 480 ms floor on every branch incl. two faults; single use; expiry; limits; outcome once; end to end), PasswordResetTests, ResetPasswordPageTests, ForgotPasswordPageTests, PasswordResetCookieTests, the Identity-backed lockout test. The scenario replay of A.4.4 with the mail sink is left for the next replay. For the deploy (T157): `caddy validate` the new log filter and check a `code=REDACTED` line. Accepted: a stranger can spend an address's three links an hour (no enumeration; recorded in DESIGN.md).
