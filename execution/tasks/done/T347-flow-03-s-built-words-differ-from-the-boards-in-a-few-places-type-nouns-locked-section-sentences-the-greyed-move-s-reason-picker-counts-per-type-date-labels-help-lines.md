@@ -1,11 +1,12 @@
 ---
 id: T347
 title: Flow 03's built words differ from the boards in a few places (type nouns, locked-section sentences, the greyed move's reason, picker counts, per-type date labels, help lines)
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-29
+completed: 2026-12-01
 ---
 
 # T347 — Flow 03's built words differ from the boards in a few places (type nouns, locked-section sentences, the greyed move's reason, picker counts, per-type date labels, help lines)
@@ -32,7 +33,7 @@ Decide per item: take the board's words (a short noun per type, the locked sente
 
 ## Verification
 
-- [ ] Each item decided and, where changed, pinned by a test and quoted by the runbook — checked by the Web suite and `check_verbatim_steps.py`
+- [x] Each item decided and, where changed, pinned by a test and quoted by the runbook — checked by the Web suite and `check_verbatim_steps.py`
 
 ## Related
 
@@ -41,3 +42,5 @@ T342 (flow 03), `design/flows/03-trainee-files-activity/build-review.md`.
 ## Notes
 
 Observed by the T342 build review (code read at `t342`, 2026-09-29); not yet replayed.
+
+- **2026-12-01, queue drain (`8f2ad07d`; one Opus, one Sonnet review, no must).** About's date row takes the form's label; closed records' locked sections say why; ActivityPageTests. Kept, recorded in the component READMEs for the operator to confirm: nouns built from the type name, the pre-filing locked sentences and 'It holds', 'which you cannot fill in here', '7 types', the pickers' help lines (the boards' nouns need a short-noun property on activity types).

@@ -1,11 +1,12 @@
 ---
 id: T345
 title: An activity's E7 name can differ by viewer; an assessor may not see the nominee suffix
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-29
+completed: 2026-12-01
 ---
 
 # T345 — An activity's E7 name can differ by viewer; an assessor may not see the nominee suffix
@@ -32,7 +33,7 @@ Count siblings for the name by the subject's own activities (the names reveal on
 
 ## Verification
 
-- [ ] The same activity's h1 reads the same for its registrar and its assessor on a collision — checked by an Application test
+- [x] The same activity's h1 reads the same for its registrar and its assessor on a collision — checked by an Application test
 
 ## Related
 
@@ -41,3 +42,5 @@ T342 (flow 03), `design/flows/03-trainee-files-activity/build-review.md`.
 ## Notes
 
 Observed by the T342 build review (code read at `t342`, 2026-09-29); not yet replayed.
+
+- **2026-12-01, queue drain (`8f2ad07d`; one Opus, one Sonnet review, no must).** Same name for every viewer; the collision judged past the read scope (exemption with its inference stated); NeedsYouAndMyActivitiesTests.TheActivitysName_IsTheSameForItsRegistrarAndItsAssessor.

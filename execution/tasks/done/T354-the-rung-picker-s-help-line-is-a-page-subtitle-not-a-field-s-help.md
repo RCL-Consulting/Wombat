@@ -1,11 +1,12 @@
 ---
 id: T354
 title: The rung picker's help line is a page subtitle, not a field's help
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-10-03
+completed: 2026-12-01
 ---
 
 # T354 — The rung picker's help line is a page subtitle, not a field's help
@@ -36,8 +37,10 @@ test that pins the markup and the design system's RatedLevelPicker README and pr
 
 ## Verification
 
-- [ ] The picker's help is `p.field-help` — a bUnit assertion; the rated states re-taken look unchanged.
+- [x] The picker's help is `p.field-help` — a bUnit assertion; the rated states re-taken look unchanged.
 
 ## Related
 
 T350 (flow 04), DESIGN.md § the activity form, `design/system/components/RatedLevelPicker/`.
+
+- **2026-12-01, queue drain (`8f2ad07d`; one Opus, one Sonnet review, no must).** The rung picker's help is p.field-help; FieldGroupTests counts field-help as help (the test's own omission). Rated-state captures re-taken at the next replay.

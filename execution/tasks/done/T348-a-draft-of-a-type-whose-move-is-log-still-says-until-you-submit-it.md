@@ -1,11 +1,12 @@
 ---
 id: T348
 title: A draft of a type whose move is Log still says until you submit it
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-30
+completed: 2026-12-01
 ---
 
 # T348 — A draft of a type whose move is Log still says "until you submit it"
@@ -38,9 +39,11 @@ voice). Use it on every surface listed above so they cannot disagree.
 
 ## Verification
 
-- [ ] A teaching-log draft reads the move's word on Log an activity, its page, My activities and Needs you — bUnit tests.
-- [ ] A Mini-CEX draft is unchanged — the existing tests stay green.
+- [x] A teaching-log draft reads the move's word on Log an activity, its page, My activities and Needs you — bUnit tests.
+- [x] A Mini-CEX draft is unchanged — the existing tests stay green.
 
 ## Related
 
 T342 (flow 03), E4 (button labels), C2 (the draft result).
+
+- **2026-12-01, queue drain (`8f2ad07d`; one Opus, one Sonnet review, no must).** DraftWords from the author's own move, irregulars included; LogAnActivityTests, ActivityPageTests, MyActivitiesTests, NeedsYouCardTests, ActivityListWordsTests; runbook 3.18.

@@ -1,11 +1,12 @@
 ---
 id: T349
 title: Flow 03 polish: developer text, Please, and small mismatches found re-syncing the design system
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-30
+completed: 2026-12-01
 ---
 
 # T349 — Flow 03 polish: developer text, "Please", and small mismatches found re-syncing the design system
@@ -41,8 +42,10 @@ note it there.
 
 ## Verification
 
-- [ ] Each item's new text or class asserted in a bUnit test where the page has one; DESIGN.md and comments by diff.
+- [x] Each item's new text or class asserted in a bUnit test where the page has one; DESIGN.md and comments by diff.
 
 ## Related
 
 T342 (flow 03), T343–T348; `design/system/README.md` § Flow 03.
+
+- **2026-12-01, queue drain (`8f2ad07d`; one Opus, one Sonnet review, no must).** Items 1, 2, 6, 7, 8 built; 3, 4, 5, 9 found done; ActivityForm's load failure in fixed words and logged (ActivityFormLabelTests).
