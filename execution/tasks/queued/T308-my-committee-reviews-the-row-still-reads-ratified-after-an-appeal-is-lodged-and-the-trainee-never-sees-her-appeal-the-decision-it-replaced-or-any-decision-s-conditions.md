@@ -49,7 +49,11 @@ created: 2026-09-26
   - Evidence (2026-12-01): `MyReviewPageTests` :328 ('Conditions: Two observed Mini-CEX and one DOPS before the next review.'); `Review/DecisionHistory.razor`.
 - [x] Browser, replaying Steps 4.43 and 4.48 as Dr Mahlangu: 4.43's row reads Under appeal at once; 4.48 shows her appeal as Remitted and the replaced Inadequate Progress decision. New baseline screenshots replace my-reviews--appealed.png and my-reviews--remitted.png.
   - Evidence (2026-12-01): Runbook act-4-annual-review.md Step 4.43 (:1345) and Step 4.48 (:1508); T405 replay 2026-12-01, Gap: none. New baseline screenshots not checked.
-- [ ] The default is recorded in EPA-PROGRAMME § 3 and DESIGN.md.
+- [x] The default is recorded in EPA-PROGRAMME § 3 and DESIGN.md.
+  - Evidence (2026-12-01, batch q9): EPA-PROGRAMME § 3D row **D60** (adopted on recommendation; the operator may
+    overrule): the appellant sees every decision, its Conditions, the replaced one marked, and her appeals with their
+    outcome, as the committee does. DESIGN.md "The decision history and the appeal entry, on both review pages" (about
+    line 3092) already records the wording.
 
 ## Related
 

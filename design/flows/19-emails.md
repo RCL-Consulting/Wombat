@@ -1095,7 +1095,7 @@ Expect: The row reads State Closed and Decision Satisfactory with Observations, 
   this sitting" with "Not enough observed evidence yet this year.": the replacement carries the first decision's
   sentence (T361, E5).
 
-Step 5.17 — Prof Mbatha marks Dr Molefe's programme complete on `D` (act-5-graduation.md:702)
+Step 5.17 — Prof Mbatha marks Dr Molefe's programme complete on `D` (act-5-graduation.md:705)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees/edit → /admin/trainees → /admin/users → /admin/users/{UserId}
 Do: Set the last day to `D`, press Mark complete… and, in its dialog, Mark complete. Then open Trainees from the menu,
@@ -1109,8 +1109,8 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
   - "**Trainee marked complete.** The Trainee role has been removed and a graduation email sent." stands at the top
     and takes the focus, with no count sentence, since nothing was taken back (M2).
   - The page keeps its h1, "Lerato Molefe's programme", and its header action; its subtitle reads "The record of a
-    programme that has ended.". The summary has one Status row, the badge Completed and `D`, then Email; no "Name:"
-    row and no "Trainee summary" heading (T6).
+    programme that has ended.". The summary has one Status row, the badge Completed and `D`, then Training year
+    "Training year 4 when it ended" (T306), then Email; no "Name:" row and no "Trainee summary" heading (T6).
   - End this programme is gone. Profile details read as a list under "This programme has ended, so its record is
     archived and cannot be changed.": Curriculum Paediatric EPA Curriculum (11.1), Programme start date `J−3y`,
     Expected completion date `J+1y−1d`. There are no inputs, no Save profile and no Back to trainees (T305).
@@ -1126,7 +1126,7 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
     or withdrawn registrar keeps an account and its records."
   - No credit is taken back, because nothing of hers is observed after `D` (T281; Step 5.27 shows a take-back).
 
-Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:758)
+Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:761)
 Role: System — the graduation email sent by Mark complete
 Route: n/a
 Do: Read the SMTP sink for the mail sent in Step 5.17.
@@ -1140,7 +1140,7 @@ Expect: There is one email to `molefe@kgk.wombat.local` with the subject "Congra
   line under it). It does not say that the committee has ratified the final entrustment decisions, which Mark complete
   never checks (Q12, Q13).
 
-Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:932)
+Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:935)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics) on PAED-002 with:
@@ -1154,7 +1154,7 @@ Expect: The EPA list offers PAED-002, because its tool list includes the Mini-CE
   Mini-CEX (Paediatrics) · PAED-002" (R3-A01's shape), linking the activity (`/activities/24` in the T400 replay's
   numbering; T320, D58).
 
-Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1015)
+Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1018)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/edit → /admin/trainees
 Do: Open Dr du Plessis's profile from Current trainees (Edit Pieter du Plessis's profile) and set the last day in the

@@ -27,7 +27,7 @@ public sealed class GetTraineeProfileByIdQueryHandler : IRequestHandler<GetTrain
     private readonly IUserAdministrationService _userAdministrationService;
     private readonly TimeProvider _clock;
 
-    /// <param name="clock">"Today" on the South African calendar, which the record's STARs are read as of; the system clock unless a test pins it.</param>
+    /// <param name="clock">"Today" on the South African calendar, which a running programme's training year and the record's STARs are read as of; the system clock unless a test pins it.</param>
     public GetTraineeProfileByIdQueryHandler(
         IApplicationDbContext dbContext,
         IUserAdministrationService userAdministrationService,
@@ -88,9 +88,11 @@ public sealed class GetTraineeProfileByIdQueryHandler : IRequestHandler<GetTrain
 
         if (profile.IsActive)
         {
-            // Q13: named by End this programme, gating nothing.
+            // Q13: named by End this programme, gating nothing. T306: the summary's training year, today on the South
+            // African calendar; null before the programme starts. An ended record reads Ended.TrainingYearAtEnd instead.
             return dto with
             {
+                TrainingYear = TraineeProfile.StageOn(profile.ProgrammeStartDate, QuotaCalendar.Today(_clock)),
                 LastRatifiedDecision = await LastRatifiedDecision.ReadAsync(_dbContext, profile.UserId, cancellationToken)
             };
         }

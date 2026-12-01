@@ -49,7 +49,17 @@ If the operator instead decides My Progress is the one place, record that in T06
 
 - [x] Query test: the list, profile and dashboard DTOs carry the training year at GetStage's boundaries (day one, the 365th day, a start in the future), and the year an ended profile ended in.
   - Evidence (2026-12-01): `AdmissionFlow11Tests` (41 pass) :350 Theory (2026-10-19 gives year 1; 2023-01-15 gives 4; 2022-01-15 gives 5) and :366 (a future start has no year); `ProgrammeTraineesTests` (12) :40, :118; `TraineeProfileEndReadTests` (13) :107, :175 (TrainingYearAtEnd).
-- [ ] bUnit: Active profiles has the column, the profile page shows the line (and on the admit form it updates as the start date changes), and the dashboard card names the year.
+- [x] bUnit: Active profiles has the column, the profile page shows the line (and on the admit form it updates as the start date changes), and the dashboard card names the year.
+  - Evidence (2026-12-01, batch q9): the profile page had no year; its summary now has a Training year row
+    (`TraineeProfileEdit.razor`, `TrainingYearLine`: "Training year 4", "Not started: the programme starts on ‹day›", an
+    ended one's "Training year 4 when it ended"), and `GetTraineeProfileByIdQuery` fills `TrainingYear` for a running
+    programme. `TraineeProfilePageTests` (49 pass) `TheSummary_IsStatusTrainingYearAndEmail_…`,
+    `BeforeItsStart_TheSummarySaysTheProgrammeHasNotStarted`, `AnEndedRecord_NamesTheTrainingYearItEndedIn`;
+    `TraineeProfileEndReadTests.ARunningProgramme_CarriesItsTrainingYearToday_AndAnEndedOneNone`. Already held:
+    Active profiles `AdmissionPagesTests.T02_…` :105-106 ("2023-01-15 Training year 4"); the admit form
+    `AdmissionPagesTests.M01_…` :299 and `M02_AChangeOfStart_AsksTheDatesAgain_AndTheOutputFollows` :328; the dashboard
+    card `TraineeHomeTests.Typical_YourTargets_NamesTheTrainingYear_…` :103. Runbook Steps 5.16 and 5.17's Expect name
+    the row. The dead `ComputeTraineeStage` is deleted; `TraineeStageOverrideTests` holds its boundaries on `TraineeProfile.StageOn`.
 - [x] Browser, runbook Step 2.29: Active profiles reads 4, 3, 2, 1 for Molefe, Dlamini, du Plessis and Mahlangu. Step 2.39: Molefe's Home reads 'Training year 4'.
   - Evidence (2026-12-01): Runbook act-2-onboarding.md Step 2.29 (:839; 'Training year N' over each start, Gap: none) and Step 2.39 (:1110; Molefe's Home 'Training year 4', Gap: none); T403 replay 2026-11-29.
 

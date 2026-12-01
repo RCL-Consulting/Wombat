@@ -670,8 +670,9 @@ Do: Open Dr Molefe's profile from Current trainees (Edit Lerato Molefe's profile
   the story's graduation day, `J+1y−1d`, and press Mark complete….
 Expect: The page is "Lerato Molefe's programme" (h1, tab and last crumb, under Trainees), with "Update curriculum and
   completion details for this trainee." under it and "Export Lerato Molefe's portfolio" in its header; there is no
-  Back to trainees (Q7). Its summary reads Status Active and Email molefe@kgk.wombat.local, with no "Name:" row; then
-  Profile details with Save profile; then the section "End this programme":
+  Back to trainees (Q7). Its summary reads Status Active, Training year "Training year 4" (T306) and Email
+  molefe@kgk.wombat.local, with no "Name:" row; then Profile details with Save profile; then the section "End this
+  programme":
   - "The last committee decision: Graduate (programme complete), Pre-graduation review, ratified `D`." (Q13; it gates
     nothing);
   - "Last day in the programme", required, opening on `D`, with the help "The graduation day, or the last day of a
@@ -684,6 +685,8 @@ Expect: The page is "Lerato Molefe's programme" (h1, tab and last crumb, under T
   Mark complete… with `J+1y−1d` opens no dialog (Q21): "The last day cannot be after today (`D`)." (`D` as yyyy-MM-dd)
   stands under the field, read at once (`role="alert"`), the field marked invalid with the focus in it and
   `J+1y−1d` kept. Nothing is sent; the profile is still Active.
+Note: The summary's Training year is T306's, in Current trainees' words. The Actual below predates T306; the next
+  replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Trainees: "Waiting to be admitted" ("Nobody is waiting to be
   admitted.") and "Current trainees", "5 current"; "Completed and closed": "No programme has ended yet." "Edit Lerato
   Molefe's profile" (/admin/trainees/edit?id=2): h1 and tab "Lerato Molefe's programme", crumbs Home, Trainees, Lerato
@@ -713,8 +716,8 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
   - "**Trainee marked complete.** The Trainee role has been removed and a graduation email sent." stands at the top
     and takes the focus, with no count sentence, since nothing was taken back (M2).
   - The page keeps its h1, "Lerato Molefe's programme", and its header action; its subtitle reads "The record of a
-    programme that has ended.". The summary has one Status row, the badge Completed and `D`, then Email; no "Name:"
-    row and no "Trainee summary" heading (T6).
+    programme that has ended.". The summary has one Status row, the badge Completed and `D`, then Training year
+    "Training year 4 when it ended" (T306), then Email; no "Name:" row and no "Trainee summary" heading (T6).
   - End this programme is gone. Profile details read as a list under "This programme has ended, so its record is
     archived and cannot be changed.": Curriculum Paediatric EPA Curriculum (11.1), Programme start date `J−3y`,
     Expected completion date `J+1y−1d`. There are no inputs, no Save profile and no Back to trainees (T305).
@@ -730,7 +733,7 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
     or withdrawn registrar keeps an account and its records."
   - No credit is taken back, because nothing of hers is observed after `D` (T281; Step 5.27 shows a take-back).
 Note: The completion runs under the trainee credit lock (T281), so any completion of hers that is in flight is waited
-  for first. Marking complete is 4 presses and no field at 1280 (Trainees, Edit Lerato Molefe's profile, Mark
+  for first. The Actual below predates T306; the next replay records its own. Marking complete is 4 presses and no field at 1280 (Trainees, Edit Lerato Molefe's profile, Mark
   complete…, Mark complete), 5 at 390.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Last day 2026-12-01, Mark complete…: "Mark Lerato Molefe's
   programme complete?": "Record 2026-12-01 as Lerato Molefe's graduation day? The profile is archived, the Trainee role

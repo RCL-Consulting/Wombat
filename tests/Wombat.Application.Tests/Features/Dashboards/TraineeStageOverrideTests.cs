@@ -57,21 +57,21 @@ public sealed class TraineeStageOverrideTests
     [InlineData(364, 1)]
     [InlineData(365, 2)]
     [InlineData(730, 3)]
-    public void ComputeTraineeStage_ReturnsExpectedYear(int daysSinceStart, int expectedStage)
+    public void StageOn_ReturnsExpectedYear(int daysSinceStart, int expectedStage)
     {
         var start = new DateOnly(2026, 1, 1);
         var today = start.AddDays(daysSinceStart);
 
-        GetTraineeDashboardSummaryQueryHandler.ComputeTraineeStage(start, today).Should().Be(expectedStage);
+        TraineeProfile.StageOn(start, today).Should().Be(expectedStage);
     }
 
     [Fact]
-    public void ComputeTraineeStage_ReturnsNull_WhenStartInFuture()
+    public void StageOn_ReturnsNull_WhenStartInFuture()
     {
         var start = new DateOnly(2026, 6, 1);
         var today = new DateOnly(2026, 1, 1);
 
-        GetTraineeDashboardSummaryQueryHandler.ComputeTraineeStage(start, today).Should().BeNull();
+        TraineeProfile.StageOn(start, today).Should().BeNull();
     }
 
     private static ApplicationDbContext CreateDb()

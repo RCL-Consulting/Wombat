@@ -31,7 +31,8 @@ public sealed record TraineeProfileDto(
     /// <summary>
     /// The training year on today's South African calendar (T373, flow 11; T306's admission half): Current trainees'
     /// "Training year 4" under the programme start, from <see cref="TraineeProfile.StageOn" />. Null before the programme
-    /// starts, and where the reader that built the DTO does not say.
+    /// starts, and where the reader that built the DTO does not say. <c>GetTraineeProfileByIdQuery</c> fills it for a running
+    /// programme, which the profile's summary shows (T306); an ended one reads <see cref="EndedProgrammeDto.TrainingYearAtEnd" />.
     /// </summary>
     public int? TrainingYear { get; init; }
 

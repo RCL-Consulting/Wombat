@@ -78,16 +78,35 @@ public sealed class TraineeProfilePageTests : TestContext
     }
 
     [Fact]
-    public void TheSummary_IsStatusAndEmail_WithNoNameRow_AndActiveAPlainWord()
+    public void TheSummary_IsStatusTrainingYearAndEmail_WithNoNameRow_AndActiveAPlainWord()
     {
         var cut = Render(new FakeSender());
 
         var summary = cut.Find("dl.detail-list[aria-label='Trainee summary']");
-        summary.QuerySelectorAll("dt").Select(Text).Should().Equal("Status", "Email");
+        summary.QuerySelectorAll("dt").Select(Text).Should().Equal("Status", "Training year", "Email");
         Text(summary.QuerySelectorAll("dd")[0]).Should().Be("Active");
         summary.QuerySelectorAll("dd")[0].QuerySelector(".badge").Should().BeNull();
-        summary.QuerySelectorAll("dd")[1].InnerHtml.Should().Be("molefe@<wbr>kgk.wombat.local");
+        Text(summary.QuerySelectorAll("dd")[1]).Should().Be("Training year 4", "T306: the year the query derived, in Current trainees' words");
+        summary.QuerySelectorAll("dd")[2].InnerHtml.Should().Be("molefe@<wbr>kgk.wombat.local");
         cut.FindAll("h2, h3").Select(Text).Should().NotContain("Trainee summary");
+    }
+
+    [Fact]
+    public void BeforeItsStart_TheSummarySaysTheProgrammeHasNotStarted()
+    {
+        var cut = Render(new FakeSender { TrainingYear = null });
+
+        Text(cut.Find("#profile-training-year")).Should().Be("Not started: the programme starts on 2023-01-15",
+            "T306: the query answers no year before the start, as Admit's output says it (M06)");
+    }
+
+    [Fact]
+    public void AnEndedRecord_NamesTheTrainingYearItEndedIn()
+    {
+        var cut = Render(new FakeSender { Ended = true, TrainingYear = 9, Account = new TraineeAccountDto([], false, false) });
+
+        Text(cut.Find("#profile-training-year")).Should().Be("Training year 4 when it ended",
+            "T306, T252: the year at the end, never today's");
     }
 
     [Fact]
@@ -349,7 +368,7 @@ public sealed class TraineeProfilePageTests : TestContext
 
         Text(cut.Find("h1")).Should().Be("deleted_user_1a2b3c4d's programme");
         cut.FindAll("h2").Select(Text).Should().NotContain("The account");
-        cut.Find("dl.detail-list[aria-label='Trainee summary']").QuerySelectorAll("dt").Select(Text).Should().Equal("Status");
+        cut.Find("dl.detail-list[aria-label='Trainee summary']").QuerySelectorAll("dt").Select(Text).Should().Equal("Status", "Training year");
         cut.FindAll(".header-container .actions-cell").Should().BeEmpty();
     }
 
@@ -762,6 +781,9 @@ public sealed class TraineeProfilePageTests : TestContext
     {
         public bool MayExport { get; init; } = true;
         public bool Ended { get; init; }
+
+        /// <summary>What the query derives for a running programme (T306); an ended one reads its year at the end.</summary>
+        public int? TrainingYear { get; init; } = 4;
         public bool Erased { get; init; }
         public bool Missing { get; init; }
         public bool Hang { get; init; }
@@ -883,6 +905,7 @@ public sealed class TraineeProfilePageTests : TestContext
             {
                 MayExport = MayExport,
                 IsErased = Erased,
+                TrainingYear = TrainingYear,
                 Ended = active ? null : new EndedProgrammeDto((completedOn ?? deactivatedOn)!.Value, completedOn is not null) { TrainingYearAtEnd = 4 },
                 LastRatifiedDecision = active ? LastDecision : null,
                 Account = active || Erased ? null : Account ?? new TraineeAccountDto([], false, true)

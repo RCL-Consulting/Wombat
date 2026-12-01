@@ -43,7 +43,12 @@ created: 2026-09-26
   - Evidence (2026-12-01): `AdoptCurriculumTests` (11 pass) `Handle_AHeldBackVersion_IsRefused_WithNothingWritten` :155-175 (AdoptionRefusal.HeldBack, nothing tracked, the active adoption stays active); code `AdoptCurriculum.cs:108-111`. The mutation check was not re-run.
 - [x] Domain test: `CloneAsNewVersion` returns a closed version. Application test: `CreateCurriculumCommand` creates a closed one, and neither is in `GetAdoptableCurricula` until it is opened.
   - Evidence (2026-12-01): `CurriculumStartsHeldBackTests` (2 pass) `A_CreatedVersion_StartsHeldBack`, `A_ClonedVersion_StartsHeldBack_...` (clone `Curriculum.cs:37`, create `CreateCurriculum.cs:128`); `CreateAndCloneCurriculumTests` (7) :63; `GetAdoptableCurriculaTests` (6) :37 (held back is not offered).
-- [ ] Application test: closing a version an institution has adopted leaves that adoption active, and still admits a trainee into it.
+- [x] Application test: closing a version an institution has adopted leaves that adoption active, and still admits a trainee into it.
+  - Evidence (2026-12-01, batch q9): `AdoptCurriculumTests.ClosingAnAdoptedVersion_LeavesItsAdoptionActive_AndStillAdmitsATrainee`
+    (passes): adopts through `AdoptCurriculumCommand`, closes through `UpdateCurriculumCommand` as the CollegeAdmin, the
+    adoption stays active, and `AdmitTraineeCommand` admits a registrar pinned to it. Mutation-checked: making
+    `TraineeAdoptionResolver.ActiveAdoptions` also require `Curriculum.IsActive` fails it (NothingAdopted). No code change
+    was needed.
 - [x] bUnit: the curriculum edit page labels the box "Open for adoption", with its help text, and the list shows Open or Held back.
   - Evidence (2026-12-01): `CurriculumPageTests` (24) :52, :60, :169 ('Open for adoption', 'A new version starts held back'); `CurriculaAdoptionPageTests` (23) :327/:348 (Status column Open / Held back).
 - [x] Browser, runbook Steps 6.13, 6.29, 6.31 and 6.32: the new Neonatology curriculum and the clone 11.2 read Held back from creation, with no untick needed. Prof Mbatha's picker does not offer 11.2 until Dr Kruger opens it at Step 6.31, and then does.

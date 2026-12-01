@@ -62,6 +62,22 @@ public sealed class TraineeProfileEndReadTests
     }
 
     [Fact]
+    public async Task ARunningProgramme_CarriesItsTrainingYearToday_AndAnEndedOneNone()
+    {
+        await using var db = SeededDb();
+        End(db, 2, completed: false, new DateOnly(2026, 10, 20));
+        await db.SaveChangesAsync();
+        var handler = Handler(db, Users());
+
+        var running = await handler.Handle(new GetTraineeProfileByIdQuery(1, TestPrincipals.InstitutionalAdmin(KgkId)), CancellationToken.None);
+        var ended = await handler.Handle(new GetTraineeProfileByIdQuery(2, TestPrincipals.InstitutionalAdmin(KgkId)), CancellationToken.None);
+
+        running!.TrainingYear.Should().Be(4, "T306: started 2023-01-15, read on 2026-10-27, the summary's year");
+        ended!.TrainingYear.Should().BeNull("an ended record names the year it ended in instead");
+        ended.Ended!.TrainingYearAtEnd.Should().Be(2);
+    }
+
+    [Fact]
     public async Task AnEntrustmentOnlyReview_IsNamedByItsType_AndAnUnratifiedOneNotAtAll()
     {
         await using var db = SeededDb();

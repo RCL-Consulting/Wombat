@@ -3650,7 +3650,9 @@ flow 01). Its nav label, its heading, its breadcrumb and its tab are the same wo
   id it cannot open. No Back to trainees: the trail returns. Its header's one action is "Export ‹name›'s portfolio" where
   the export would not be refused (`ExportPortfolioAction`, `MayExport`). The summary is a `dl.detail-list` named "Trainee
   summary" (no visible heading, no "Name:" row): Status in one row, Active a plain word, Completed the green badge and the
-  day, Inactive the grey badge and "Left the programme: ‹day›" (§ Badges). An ended record shows the outcome first: the
+  day, Inactive the grey badge and "Left the programme: ‹day›" (§ Badges). Training year in the next row, in Current
+  trainees' and Admit's words: "Training year 4" today, "Not started: the programme starts on ‹day›" before the start, and
+  an ended record's "Training year 4 when it ended" (T306). An ended record shows the outcome first: the
   result at its top when it has just ended, the details read-only under "This programme has ended, …", then The account
   (the person's roles now, or what holding none still allows; only the user page's link when the account is locked;
   nothing for an erased person, whose record is read under the pseudonym).

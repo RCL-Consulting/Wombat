@@ -1,11 +1,16 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using Moq;
+using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.Adoptions;
+using Wombat.Application.Features.Curricula;
+using Wombat.Application.Features.Trainees;
 using Wombat.Application.Tests.TestHelpers;
 using Wombat.Domain.Curricula;
 using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Tests.Shared;
 
 namespace Wombat.Application.Tests.Features.Adoptions;
 
@@ -171,6 +176,45 @@ public sealed class AdoptCurriculumTests
             "nothing is staged before the refusal, so the audit pipeline commits nothing of it (T201)");
         (await dbContext.Set<InstitutionCurriculumAdoption>().AsNoTracking().SingleAsync())
             .Should().Match<InstitutionCurriculumAdoption>(adoption => adoption.CurriculumId == 3000 && adoption.IsActive);
+    }
+
+    // T301 (item 3): closing a version holds it back from new adoptions only. An institution that adopted it while it was
+    // open keeps that adoption active, and still admits registrars into it: TraineeAdoptionResolver reads the adoption,
+    // never the curriculum's flag.
+    [Fact]
+    public async Task ClosingAnAdoptedVersion_LeavesItsAdoptionActive_AndStillAdmitsATrainee()
+    {
+        await using var dbContext = CreateDbContext();
+        Seed(dbContext);
+        var adopted = await new AdoptCurriculumCommandHandler(dbContext)
+            .Handle(new AdoptCurriculumCommand(10, 3000, null, TestPrincipals.InstitutionalAdmin(10)), CancellationToken.None);
+
+        // The College closes the version, as its edit page's "Open for adoption" box does.
+        var closed = await new UpdateCurriculumCommandHandler(dbContext).Handle(
+            new UpdateCurriculumCommand(3000, 1000, "Cardiology Registrar", "2026", new DateOnly(2026, 1, 1), null,
+                IsActive: false, TestPrincipals.CollegeAdmin(5)),
+            CancellationToken.None);
+        closed.IsActive.Should().BeFalse();
+        dbContext.ChangeTracker.Clear();
+
+        (await dbContext.Set<InstitutionCurriculumAdoption>().AsNoTracking().SingleAsync())
+            .Should().Match<InstitutionCurriculumAdoption>(adoption =>
+                adoption.Id == adopted.Id && adoption.CurriculumId == 3000 && adoption.IsActive,
+                "closing does not affect an institution that has already adopted the version");
+
+        var users = new Mock<IUserAdministrationService>().RunsTransactions();
+        users.Setup(service => service.GetByIdAsync("pending-1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserIdentityDetails(
+                "pending-1", "pending@example.test", "Pending", "Registrar", 10, [100], [1000], [WombatRoles.PendingTrainee]));
+
+        var admitted = await new AdmitTraineeCommandHandler(dbContext, users.Object, TestNotices.None(users.Object)).Handle(
+            new AdmitTraineeCommand("pending-1", 3000, new DateOnly(2026, 1, 15), new DateOnly(2030, 1, 15), TestPrincipals.InstitutionalAdmin(10)),
+            CancellationToken.None);
+
+        admitted.CurriculumId.Should().Be(3000);
+        var profile = await dbContext.TraineeProfiles.AsNoTracking().SingleAsync(entity => entity.UserId == "pending-1");
+        profile.AdoptionId.Should().Be(adopted.Id, "the registrar is pinned to the institution's adoption of the closed version");
+        profile.IsActive.Should().BeTrue();
     }
 
     // T325 (T392): 22:30 UTC is already the next day in South Africa, and the adoption is dated it.

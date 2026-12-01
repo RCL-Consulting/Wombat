@@ -878,7 +878,7 @@ Expect: The answer stands above the form and takes the focus: "**Certificate ver
     say whose they are." (M3 b).
   Never a name, and never a reason. The page's subtitle reads as in Step 5.13.
 
-Step 5.22 — What a graduate can no longer open (act-5-graduation.md:862)
+Step 5.22 — What a graduate can no longer open (act-5-graduation.md:865)
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /portfolio/authorisations → /msf/my-reports → /access-denied → /activities/new → /access-denied
 Do: Open My committee reviews from her menu, and View the pre-graduation review. Then type the addresses of My
@@ -898,7 +898,7 @@ Expect: My committee reviews opens (T403, Q18: its policy is `TraineeOrFormerTra
   page reads the same "You cannot open this page" when its address is typed. Only a registrar whose programme is running
   files (D55); the create refuses anyone else too.
 
-Step 5.23 — Dr Molefe exports her portfolio as a graduate (act-5-graduation.md:895)
+Step 5.23 — Dr Molefe exports her portfolio as a graduate (act-5-graduation.md:898)
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
 Route: / → /portfolio/export → /portfolio/verify
 Do: Open Export portfolio from her menu (or Home's card), check that the dates read `J−3y` and `D`, and export. Then

@@ -14,7 +14,7 @@
 
 @*
   A trainee's programme (T379, flow 13; boards P01–P25): "‹name›'s programme", in flow 12's column of sections (.user-page).
-  A running programme: the summary (Status, Email), Profile details with Save profile, and End this programme, where the
+  A running programme: the summary (Status, Training year, Email; T306), Profile details with Save profile, and End this programme, where the
   last day is checked when Mark complete… or Deactivate… is pressed, before any dialog (Q21, S19), and each dialog names the
   day, the address and what the end would take back (M2, F8). An ended one: the outcome first, the details read-only (T305)
   and the account it belongs to now (F5). Every action's result shows where its focus goes (A5), one at a time. Until T379
@@ -351,6 +351,13 @@ else
           }
         }
       </dd>
+      @if (TrainingYearLine(profile) is { } trainingYear)
+      {
+        @* T306: the year the start date gives, in the words Current trainees and Admit use ("Training year 4", or "Not
+           started: …"); an ended programme's is the year it ended in (T252). *@
+        <dt>Training year</dt>
+        <dd id="profile-training-year">@trainingYear</dd>
+      }
       @if (!profile.IsErased)
       {
         <dt>Email</dt>
@@ -358,6 +365,20 @@ else
       }
     </dl>
   };
+
+  /// <summary>
+  /// The summary's Training year (T306): a running programme's on today's South African calendar, or "Not started: …" before
+  /// its start; an ended one's "Training year 4 when it ended". None for an end before the start (an erasure before it began).
+  /// </summary>
+  private static string? TrainingYearLine(TraineeProfileDto profile)
+  {
+    if (profile.IsActive)
+    {
+      return AdmissionText.TrainingYearOutput(profile.TrainingYear, profile.ProgrammeStartDate);
+    }
+
+    return profile.Ended?.TrainingYearAtEnd is { } year ? AdmissionText.TrainingYearWhenEnded(year) : null;
+  }
 
   /// <summary>An address with a break after its @ (flow 11's M7), in markup, never in a stored string.</summary>
   private static RenderFragment Address(string email) => __builder =>

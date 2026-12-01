@@ -102,9 +102,6 @@ public sealed class GetTraineeDashboardSummaryQueryHandler
             standing,
             IsPendingTrainee: false);
     }
-
-    public static int? ComputeTraineeStage(DateOnly programmeStart, DateOnly today)
-        => new TraineeProfile { ProgrammeStartDate = programmeStart }.GetStage(today);
 }
 
 /// <summary>
