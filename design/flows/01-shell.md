@@ -531,7 +531,7 @@ Expect: Under the header an info alert reads "You are now acting as Assessor." a
   member · Semester N, YYYY" under Home's heading, and the alert "You are now acting as Committee member.", the
   role Step 3.33 starts from.
 
-Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX (act-3-operations.md:988)
+Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX (act-3-operations.md:990)
 Role: Assessor — Dr Thandi Zulu
 Route: / → /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int}
 Do: Dr Zulu's sessions open acting as a Committee member; choose Switch to Assessor in the sidebar. From "Waiting for you",
@@ -539,10 +539,10 @@ Do: Dr Zulu's sessions open acting as a Committee member; choose Switch to Asses
 Expect: The sidebar first reads "Acting as Committee member", with "Switch to Assessor" under it, and Home "Committee
   member · Semester N, YYYY" under its heading. Under the header, above the committee cards (Registrars and Targets by
   EPA), a warning line reads "1 activity waits for you in the Activity inbox, and it is overdue: Mini-CEX (Paediatrics)
-  · PAED-004 · `D−3`, from Nomsa Mahlangu, waiting 8 days.", with Open it (T350). After the switch Home reads "You are
+  · PAED-004 · `D−10`, from Nomsa Mahlangu, waiting 8 days.", with Open it (T350). After the switch Home reads "You are
   now acting as Assessor." in an info alert under the header, and "Assessor · Semester N, YYYY", with no such line; the
   sidebar reads "Acting as Assessor" over Home and Activity inbox, and "Waiting for you", in the warning stripe, is
-  badged "1 waiting, 1 overdue": this Mini-CEX, "Mini-CEX (Paediatrics) · PAED-004 · `D−3`", from Nomsa Mahlangu,
+  badged "1 waiting, 1 overdue": this Mini-CEX, "Mini-CEX (Paediatrics) · PAED-004 · `D−10`", from Nomsa Mahlangu,
   Requested with Overdue beside it, "Waiting 8 days": it has waited past the assessor's seven days since Step 3.30 aged
   it. The inbox lists it with "8 days" over "since `D−8` … SAST"; the page's status card reads "Your move. Nomsa
   Mahlangu asked you on `D−8` … SAST.", the same moment. Step 3.31's reminder has not moved it. Dr Zulu rates it on the
@@ -552,7 +552,7 @@ Expect: The sidebar first reads "Acting as Committee member", with "Switch to As
   Home card. mahlangu@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-004 moved to Completed" (R3-A02's
   shape), "Thandi Zulu chose Complete on …", linking the Mini-CEX (T320, D58).
 
-Step 3.52 — Dr Zulu's committee dashboard, and Programme Trainees (act-3-operations.md:1562)
+Step 3.52 — Dr Zulu's committee dashboard, and Programme Trainees (act-3-operations.md:1566)
 Role: CommitteeMember — Dr Thandi Zulu
 Route: / → /dashboard/switch/{role} → /
 Do: Choose Switch to Committee member in the sidebar and read the dashboard and the menu.
@@ -584,16 +584,16 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   order, each Waiting cell "8 days" or "Less than a day" over "since … SAST", then Send a reminder.
   On the Mini-CEX's row Send a reminder opens a dialog titled "Send Thandi Zulu a reminder?", which says "Thandi Zulu
   gets one email, “Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”, about this request:
-  Mini-CEX (Paediatrics) · PAED-004 · `D−3`, waiting 8 days. It moves nothing: the request stays Requested, its wait is
+  Mini-CEX (Paediatrics) · PAED-004 · `D−10`, waiting 8 days. It moves nothing: the request stays Requested, its wait is
   not restarted, and Nomsa Mahlangu is not told." and opens on Don't send (C4; T403, K9). After Send the reminder,
-  above the table and with the focus: "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · `D−3`,
+  above the table and with the focus: "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · `D−10`,
   from Nomsa Mahlangu, waiting 8 days. The request is still Requested; its wait is unchanged." The list is read again: the Mini-CEX's row reads
   "Reminded `D` by Pieter Smit" where its button was, still Requested, Overdue and "8 days"; the other two keep their
   buttons.
   zulu@kgk.wombat.local is emailed "Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu"
   (R3-N03; tags reminder, assessor-reminder), headed "A reminder from Pieter Smit": "Hi Thandi,", "Pieter Smit,
   Coordinator at Kgosi Kgari Teaching Hospital, sent you a reminder about a request that waits for you: Mini-CEX
-  (Paediatrics) · PAED-004 · `D−3`, from Nomsa Mahlangu, waiting 8 days." and "The reminder moves nothing: the request
+  (Paediatrics) · PAED-004 · `D−10`, from Nomsa Mahlangu, waiting 8 days." and "The reminder moves nothing: the request
   is still Requested.", then Open the request, linking the Mini-CEX (`/activities/21` in the T400 replay's numbering),
   and "Questions about it: ask Pieter Smit." Nomsa Mahlangu is sent nothing. No page offers
   Reassign (C5). The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,

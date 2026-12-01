@@ -1,10 +1,10 @@
-using System.Data.Common;
 using System.Security.Claims;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Audit;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Persistence;
 using Wombat.Application.Features.CommitteeDecisions;
 using Wombat.Domain.CommitteeDecisions;
 using Wombat.Domain.EntrustmentDecisions;
@@ -74,9 +74,6 @@ public sealed class StagePendingEntrustmentDecisionCommandHandler
     public const string ReviewChanged =
         "This review changed while the decision was being staged: " + CommitteeReviewChanged.WhatChanges + ". Nothing " +
         "was staged. Reload the review; if it is still in progress, stage the decision again.";
-
-    /// <summary>PostgreSQL's unique_violation, which the (review, EPA) index raises.</summary>
-    private const string UniqueViolation = "23505";
 
     private readonly IApplicationDbContext _dbContext;
     private readonly IUserAdministrationService _users;
@@ -219,7 +216,7 @@ public sealed class StagePendingEntrustmentDecisionCommandHandler
             // (T201).
             throw new InvalidOperationException(ReviewChanged, exception);
         }
-        catch (DbUpdateException exception) when (exception.InnerException is DbException { SqlState: UniqueViolation })
+        catch (DbUpdateException exception) when (PostgresErrors.IsUniqueViolation(exception))
         {
             // Check 7's race: another decision on this EPA was staged after the check read the table, and the unique
             // index on (review, EPA) refused this one.

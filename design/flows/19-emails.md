@@ -875,22 +875,22 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   order, each Waiting cell "8 days" or "Less than a day" over "since … SAST", then Send a reminder.
   On the Mini-CEX's row Send a reminder opens a dialog titled "Send Thandi Zulu a reminder?", which says "Thandi Zulu
   gets one email, “Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”, about this request:
-  Mini-CEX (Paediatrics) · PAED-004 · `D−3`, waiting 8 days. It moves nothing: the request stays Requested, its wait is
+  Mini-CEX (Paediatrics) · PAED-004 · `D−10`, waiting 8 days. It moves nothing: the request stays Requested, its wait is
   not restarted, and Nomsa Mahlangu is not told." and opens on Don't send (C4; T403, K9). After Send the reminder,
-  above the table and with the focus: "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · `D−3`,
+  above the table and with the focus: "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · `D−10`,
   from Nomsa Mahlangu, waiting 8 days. The request is still Requested; its wait is unchanged." The list is read again: the Mini-CEX's row reads
   "Reminded `D` by Pieter Smit" where its button was, still Requested, Overdue and "8 days"; the other two keep their
   buttons.
   zulu@kgk.wombat.local is emailed "Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu"
   (R3-N03; tags reminder, assessor-reminder), headed "A reminder from Pieter Smit": "Hi Thandi,", "Pieter Smit,
   Coordinator at Kgosi Kgari Teaching Hospital, sent you a reminder about a request that waits for you: Mini-CEX
-  (Paediatrics) · PAED-004 · `D−3`, from Nomsa Mahlangu, waiting 8 days." and "The reminder moves nothing: the request
+  (Paediatrics) · PAED-004 · `D−10`, from Nomsa Mahlangu, waiting 8 days." and "The reminder moves nothing: the request
   is still Requested.", then Open the request, linking the Mini-CEX (`/activities/21` in the T400 replay's numbering),
   and "Questions about it: ask Pieter Smit." Nomsa Mahlangu is sent nothing. No page offers
   Reassign (C5). The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
   flow 01).
 
-Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md:952)
+Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md:953)
 Role: Administrator — devadmin@wombat.local
 Route: /admin/jobs
 Do: Run `assessor-pending-nudge` now.
@@ -899,7 +899,7 @@ Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nu
   linked to the activity, with Open your Activity inbox and the footer "You get this email each day at 11:00 SAST while
   a request that names you has waited more than 5 days.":
   - zulu@kgk.wombat.local, "1 request waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu", "Hi Thandi,", the
-    item "Mini-CEX (Paediatrics) · PAED-004 · `D−3`" from Nomsa Mahlangu, waiting 8 days;
+    item "Mini-CEX (Paediatrics) · PAED-004 · `D−10`" from Nomsa Mahlangu, waiting 8 days;
   - patel@kgk.wombat.local, "1 request waits for you: Portfolio and Logbook Review (Paediatrics) from Pieter du
     Plessis", "Hi Mohammed,", the item "Portfolio and Logbook Review (Paediatrics) · PAED-015 · `D−1`" from Pieter du
     Plessis, waiting 8 days.
@@ -907,7 +907,7 @@ Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nu
   "assessors nudged 2 (activities 2)" and skips nobody. Nothing else has waited five days, so nobody else is nudged: Dr
   du Plessis's CBD has waited less than a day.
 
-Step 3.37 — Mr Smit opens the campaign (act-3-operations.md:1143)
+Step 3.37 — Mr Smit opens the campaign (act-3-operations.md:1147)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/campaigns/{CampaignId:int}
 Do: Open the campaign.
@@ -924,7 +924,7 @@ Expect: The page reads "Campaign opened; links are being sent.", focused. The st
   window `D` to `D+14`, Give feedback with its own `/msf/respond` link, and "Questions about this request: ask Pieter
   Smit at Kgosi Kgari Teaching Hospital." (T403, K15).
 
-Step 3.43 — Mr Smit resends the undelivered link (act-3-operations.md:1281)
+Step 3.43 — Mr Smit resends the undelivered link (act-3-operations.md:1285)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/campaigns/{CampaignId:int}
 Do: At least an hour after the open, open the campaign and resend.
@@ -939,7 +939,7 @@ Expect: The status card reads "8 of 9 invitees have responded." The counts read 
   MSF), due by `D+14`" (R3-M03), with "This is a new link to the same request. Use this one: an earlier link may no
   longer work." and the new `/msf/respond` link.
 
-Step 3.46 — Mr Smit releases the report to Dr Molefe (act-3-operations.md:1372)
+Step 3.46 — Mr Smit releases the report to Dr Molefe (act-3-operations.md:1376)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/reports/{CampaignId:int} → /msf/campaigns
 Do: Write the narrative "Consistently strong feedback from nursing and consultant colleagues; keep documenting

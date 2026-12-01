@@ -760,7 +760,7 @@ Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nu
   linked to the activity, with Open your Activity inbox and the footer "You get this email each day at 11:00 SAST while
   a request that names you has waited more than 5 days.":
   - zulu@kgk.wombat.local, "1 request waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu", "Hi Thandi,", the
-    item "Mini-CEX (Paediatrics) · PAED-004 · `D−3`" from Nomsa Mahlangu, waiting 8 days;
+    item "Mini-CEX (Paediatrics) · PAED-004 · `D−10`" from Nomsa Mahlangu, waiting 8 days;
   - patel@kgk.wombat.local, "1 request waits for you: Portfolio and Logbook Review (Paediatrics) from Pieter du
     Plessis", "Hi Mohammed,", the item "Portfolio and Logbook Review (Paediatrics) · PAED-015 · `D−1`" from Pieter du
     Plessis, waiting 8 days.

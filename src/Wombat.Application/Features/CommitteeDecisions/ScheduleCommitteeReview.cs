@@ -1,4 +1,3 @@
-using System.Data.Common;
 using System.Globalization;
 using System.Security.Claims;
 using FluentValidation;
@@ -6,6 +5,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Persistence;
 using Wombat.Application.Common.Users;
 using Wombat.Domain.CommitteeDecisions;
 using Wombat.Domain.Curricula;
@@ -73,9 +73,6 @@ public sealed class ScheduleCommitteeReviewCommandValidator : AbstractValidator<
 
 public sealed class ScheduleCommitteeReviewCommandHandler : IRequestHandler<ScheduleCommitteeReviewCommand, CommitteeReviewListItemDto>
 {
-    /// <summary>PostgreSQL's unique_violation, which the one-open-binding-review index raises.</summary>
-    private const string UniqueViolation = "23505";
-
     private readonly IApplicationDbContext _dbContext;
     private readonly IUserAdministrationService _users;
 
@@ -169,7 +166,7 @@ public sealed class ScheduleCommitteeReviewCommandHandler : IRequestHandler<Sche
         {
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException exception) when (exception.InnerException is DbException { SqlState: UniqueViolation })
+        catch (DbUpdateException exception) when (PostgresErrors.IsUniqueViolation(exception))
         {
             // The race: another binding review of this trainee before this panel for this period was scheduled after the
             // check above read the table. Named, with the database's refusal kept underneath so the audit pipeline writes

@@ -789,7 +789,7 @@ Expect: Each ends Requested, its result adding its assessor's inbox: Thandi Zulu
 Step 3.29 — Dr Mahlangu asks Dr Zulu for a Mini-CEX, which is left unrated (act-3-operations.md:830)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
-Do: File a Mini-CEX (Paediatrics): PAED-004, Dr Zulu, `D−3`, Neonatal unit, "Term neonate with jaundice on day three",
+Do: File a Mini-CEX (Paediatrics): PAED-004, Dr Zulu, `D−10`, Neonatal unit, "Term neonate with jaundice on day three",
   complexity Low. Submit. Dr Zulu does not act on it.
 Expect: Submit to Thandi Zulu reads "Submitted. It is now Requested. It is in Thandi Zulu's Activity inbox."
   zulu@kgk.wombat.local is emailed "Nomsa Mahlangu asks you: Mini-CEX (Paediatrics) · PAED-004" (R3-A01's shape),

@@ -57,8 +57,8 @@ committee decides on.
   - Outside the window, read the semester names off the page, and record a Gap only where a count differs.
 - **Two waits are real:**
   - The MSF campaign page counts a link as not delivered one hour after it was sent (Step 3.43).
-  - Stalled work needs a request left untouched for more than seven days. Step 3.30 says how to age it in SQL when the
-    act is played in one sitting.
+  - Stalled work needs a request left untouched for more than seven days. When the act is played in one sitting,
+    Step 3.30 ages it with `tools\scenario-replay.ps1 age` (T337).
 - **The nudge job also runs on its own**, daily at 09:00 UTC. If the sitting crosses that time, its mail may arrive
   before Step 3.32.
 
@@ -77,7 +77,7 @@ committee decides on.
 | R11 | Mahlangu | DOPS | PAED-002 | Patel | D−8 | 3.23–3.24 | Completed, 3a |
 | R12–R17 | Molefe | six WBAs | PAED-001 ×3, 012 ×2, 010 | five consultants | D−12 to D−4 | 3.25–3.26 | Completed |
 | R18–R20 | Dlamini | CBD, CCA, Mini-CEX | PAED-001 ×2, 004 | Zulu, Botha, Khumalo | D−9, D−6, D−2 | 3.27–3.28 | Completed |
-| R21 | Mahlangu | Mini-CEX | PAED-004 | Zulu | D−3 | 3.29–3.33 | Completed, 3a, after a stall |
+| R21 | Mahlangu | Mini-CEX | PAED-004 | Zulu | D−10 | 3.29–3.33 | Completed, 3a, after a stall |
 | R22–R23 | Molefe | Multi-Source Feedback (system) | PAED-010, 012 | — | D (the close) | 3.46 | Recorded |
 
 ## Phase 3.A — Dr Dlamini's Mini-CEX, from draft to credit
@@ -830,11 +830,14 @@ Gap: none
 ### Step 3.29 — Dr Mahlangu asks Dr Zulu for a Mini-CEX, which is left unrated
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
-Do: File a Mini-CEX (Paediatrics): PAED-004, Dr Zulu, `D−3`, Neonatal unit, "Term neonate with jaundice on day three",
+Do: File a Mini-CEX (Paediatrics): PAED-004, Dr Zulu, `D−10`, Neonatal unit, "Term neonate with jaundice on day three",
   complexity Low. Submit. Dr Zulu does not act on it.
 Expect: Submit to Thandi Zulu reads "Submitted. It is now Requested. It is in Thandi Zulu's Activity inbox."
   zulu@kgk.wombat.local is emailed "Nomsa Mahlangu asks you: Mini-CEX (Paediatrics) · PAED-004" (R3-A01's shape),
   linking it (T320, D58). The Mini-CEX ends Requested.
+Note: The encounter is `D−10`, not a nearer day, so that Step 3.30's eight days' ageing leaves the request filed on
+  `D−8`, after the encounter it records (T353). `D−10` is inside the 14-day late-filing window, so no lateness warning
+  shows. The Actual below predates T353; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Mini-CEX EPA picker the nine Mini-CEX EPAs (PAED-001 to 004,
   006 to 008, 012, 013). Activity 21 (R21, PAED-004, Zulu, 2026-11-26, Neonatal unit, Low): the focused "Submitted. It
   is now Requested. It is in Thandi Zulu's Activity inbox." Mail 56 (only mail) → zulu@, "Nomsa Mahlangu asks you:
@@ -853,7 +856,7 @@ Expect: Home's "Waiting for assessors" is in the warning stripe, badged "3 waiti
   state's badge with Overdue beside it, "With <assessor>" on its own line, then the wait (E6):
   - "Portfolio and Logbook Review (Paediatrics) · PAED-015 · `D−1`", from Pieter du Plessis: Awaiting review, Overdue,
     "With Mohammed Patel", "Waiting 8 days";
-  - "Mini-CEX (Paediatrics) · PAED-004 · `D−3`", from Nomsa Mahlangu: Requested, Overdue, "With Thandi Zulu", "Waiting 8
+  - "Mini-CEX (Paediatrics) · PAED-004 · `D−10`", from Nomsa Mahlangu: Requested, Overdue, "With Thandi Zulu", "Waiting 8
     days";
   - "Case-Based Discussion (Paediatrics) · PAED-002 · `D−5`", from Pieter du Plessis: Requested, "With Fatima Khumalo",
     "Waiting less than a day" (filed in this sitting, Step 3.21, and not aged).
@@ -861,20 +864,17 @@ Expect: Home's "Waiting for assessors" is in the warning stripe, badged "3 waiti
   Its foot is Open Waiting for assessors. "Nothing filed in 30 days" reads "Every current registrar has filed something
   in the last 30 days." and "Invitations nearing expiry" "No invitations expiring soon.". "Start an MSF campaign" is
   Home's header action; there is no Quick action card.
-Note: To play this in one sitting, age both requests by eight days (the statement touches 2 rows):
-  `UPDATE "Activities" a SET "UpdatedOn" = a."UpdatedOn" - interval '8 days' FROM "ActivityTypes" t, "AspNetUsers" u
-  WHERE t."Id" = a."ActivityTypeId" AND u."Id" = a."SubjectUserId" AND ((t."Key" = 'mini_cex_cpsa' AND u."Email" =
-  'mahlangu@kgk.wombat.local' AND a."CurrentState" = 'requested') OR (t."Key" = 'portfolio_review_cpsa' AND u."Email" =
-  'duplessis@kgk.wombat.local'));`
-  Then age their history rows, each one's Create and Submit, by the same eight days (4 rows), so the status card's
-  "asked you on …", read from the last move, agrees with the inbox row's "since …", read from `UpdatedOn` (T350, E5):
-  `UPDATE "ActivityTransitions" h SET "OccurredOn" = h."OccurredOn" - interval '8 days' FROM "Activities" a,
-  "ActivityTypes" t, "AspNetUsers" u WHERE h."ActivityId" = a."Id" AND t."Id" = a."ActivityTypeId" AND u."Id" =
-  a."SubjectUserId" AND ((t."Key" = 'mini_cex_cpsa' AND u."Email" = 'mahlangu@kgk.wombat.local' AND a."CurrentState" =
-  'requested') OR (t."Key" = 'portfolio_review_cpsa' AND u."Email" = 'duplessis@kgk.wombat.local'));`
-  The ageing leaves each Submit dated before its encounter (the Mini-CEX submitted `D−8` for a `D−3` encounter, the
-  review filed `D−8` for a period to `D−1`), and the review's Review request then reads "Filled in by Pieter du Plessis,
-  `D−8`". Both follow from the ageing, not from the product.
+Note: To play this in one sitting, age both requests by eight days with `tools\scenario-replay.ps1 age <db> 8` (T337).
+  Without ids it ages exactly Step 3.30's two: Dr Mahlangu's Mini-CEX while it is Requested, and Dr du Plessis's
+  portfolio review. It moves each one's `UpdatedOn` and its history rows, its Create and Submit, by the same eight days
+  in one statement, so the status card's "asked you on …", read from the last move, agrees with the inbox row's
+  "since …", read from `UpdatedOn` (T350, E5). It prints "Aged 2 activities and 4 history rows", then each activity
+  with its state and new `UpdatedOn`, and refuses a database whose name does not start `wombat_scenario`. The Actual
+  below ran the two UPDATEs the command now runs.
+  The Mini-CEX's encounter is `D−10` (Step 3.29), so the ageing leaves it filed on `D−8`, after its encounter (T353).
+  The review is still left filed `D−8` for a period to `D−1`, and its Review request then reads "Filled in by Pieter du
+  Plessis, `D−8`": that follows from the ageing, not from the product. The Actual below predates T353; the next replay
+  records its own.
   The card is Waiting for assessors' first five, read from each activity's pinned workflow (`ActivityWaiting`, T297),
   the predicate the nudge of Step 3.32 reads too, and held by one named person (a `field:` nominee, E3): the Mini-CEX
   waits in `requested`, the portfolio review in `submitted`. A request is listed from its first moment and is Overdue
@@ -910,20 +910,21 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   order, each Waiting cell "8 days" or "Less than a day" over "since … SAST", then Send a reminder.
   On the Mini-CEX's row Send a reminder opens a dialog titled "Send Thandi Zulu a reminder?", which says "Thandi Zulu
   gets one email, “Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu”, about this request:
-  Mini-CEX (Paediatrics) · PAED-004 · `D−3`, waiting 8 days. It moves nothing: the request stays Requested, its wait is
+  Mini-CEX (Paediatrics) · PAED-004 · `D−10`, waiting 8 days. It moves nothing: the request stays Requested, its wait is
   not restarted, and Nomsa Mahlangu is not told." and opens on Don't send (C4; T403, K9). After Send the reminder,
-  above the table and with the focus: "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · `D−3`,
+  above the table and with the focus: "Reminder sent to Thandi Zulu. It named Mini-CEX (Paediatrics) · PAED-004 · `D−10`,
   from Nomsa Mahlangu, waiting 8 days. The request is still Requested; its wait is unchanged." The list is read again: the Mini-CEX's row reads
   "Reminded `D` by Pieter Smit" where its button was, still Requested, Overdue and "8 days"; the other two keep their
   buttons.
   zulu@kgk.wombat.local is emailed "Pieter Smit sent you a reminder: Mini-CEX (Paediatrics) from Nomsa Mahlangu"
   (R3-N03; tags reminder, assessor-reminder), headed "A reminder from Pieter Smit": "Hi Thandi,", "Pieter Smit,
   Coordinator at Kgosi Kgari Teaching Hospital, sent you a reminder about a request that waits for you: Mini-CEX
-  (Paediatrics) · PAED-004 · `D−3`, from Nomsa Mahlangu, waiting 8 days." and "The reminder moves nothing: the request
+  (Paediatrics) · PAED-004 · `D−10`, from Nomsa Mahlangu, waiting 8 days." and "The reminder moves nothing: the request
   is still Requested.", then Open the request, linking the Mini-CEX (`/activities/21` in the T400 replay's numbering),
   and "Questions about it: ask Pieter Smit." Nomsa Mahlangu is sent nothing. No page offers
   Reassign (C5). The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
   flow 01).
+Note: The Mini-CEX's encounter is `D−10` since T353. The Actual below predates T353; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Menu as above, Waiting for assessors lit (aria-current);
   /programme/waiting, h1 focused: subtitle "Requests at Kgosi Kgari Teaching Hospital whose next move names an
   assessor, supervisor or reviewer, read as Coordinator. Your own requests are not listed."; filters Waiting (All /
@@ -958,7 +959,7 @@ Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nu
   linked to the activity, with Open your Activity inbox and the footer "You get this email each day at 11:00 SAST while
   a request that names you has waited more than 5 days.":
   - zulu@kgk.wombat.local, "1 request waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu", "Hi Thandi,", the
-    item "Mini-CEX (Paediatrics) · PAED-004 · `D−3`" from Nomsa Mahlangu, waiting 8 days;
+    item "Mini-CEX (Paediatrics) · PAED-004 · `D−10`" from Nomsa Mahlangu, waiting 8 days;
   - patel@kgk.wombat.local, "1 request waits for you: Portfolio and Logbook Review (Paediatrics) from Pieter du
     Plessis", "Hi Mohammed,", the item "Portfolio and Logbook Review (Paediatrics) · PAED-015 · `D−1`" from Pieter du
     Plessis, waiting 8 days.
@@ -966,7 +967,8 @@ Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nu
   "assessors nudged 2 (activities 2)" and skips nobody. Nothing else has waited five days, so nobody else is nudged: Dr
   du Plessis's CBD has waited less than a day.
 Note: The job reads each activity's pinned workflow and nudges on anything untouched for five days in a state whose
-  next move belongs to a `field:` nominee (`AssessorPendingNudgeJob`). D50 decides whom it skips.
+  next move belongs to a `field:` nominee (`AssessorPendingNudgeJob`). D50 decides whom it skips. The Mini-CEX's
+  encounter is `D−10` since T353. The Actual below predates T353; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): /admin/jobs lists eight jobs; assessor-pending-nudge "Nudges
   assessors about activities waiting for their assessment for more than 5 days.", "Daily at 11:00 SAST" over "cron 0 9
   * * *, UTC", Last run 2026-11-29 03:50 SAST Succeeded (the host's start-up run, before this act), Next run 2026-11-29
@@ -993,10 +995,10 @@ Do: Dr Zulu's sessions open acting as a Committee member; choose Switch to Asses
 Expect: The sidebar first reads "Acting as Committee member", with "Switch to Assessor" under it, and Home "Committee
   member · Semester N, YYYY" under its heading. Under the header, above the committee cards (Registrars and Targets by
   EPA), a warning line reads "1 activity waits for you in the Activity inbox, and it is overdue: Mini-CEX (Paediatrics)
-  · PAED-004 · `D−3`, from Nomsa Mahlangu, waiting 8 days.", with Open it (T350). After the switch Home reads "You are
+  · PAED-004 · `D−10`, from Nomsa Mahlangu, waiting 8 days.", with Open it (T350). After the switch Home reads "You are
   now acting as Assessor." in an info alert under the header, and "Assessor · Semester N, YYYY", with no such line; the
   sidebar reads "Acting as Assessor" over Home and Activity inbox, and "Waiting for you", in the warning stripe, is
-  badged "1 waiting, 1 overdue": this Mini-CEX, "Mini-CEX (Paediatrics) · PAED-004 · `D−3`", from Nomsa Mahlangu,
+  badged "1 waiting, 1 overdue": this Mini-CEX, "Mini-CEX (Paediatrics) · PAED-004 · `D−10`", from Nomsa Mahlangu,
   Requested with Overdue beside it, "Waiting 8 days": it has waited past the assessor's seven days since Step 3.30 aged
   it. The inbox lists it with "8 days" over "since `D−8` … SAST"; the page's status card reads "Your move. Nomsa
   Mahlangu asked you on `D−8` … SAST.", the same moment. Step 3.31's reminder has not moved it. Dr Zulu rates it on the
@@ -1008,7 +1010,9 @@ Expect: The sidebar first reads "Acting as Committee member", with "Switch to As
 Note: The card and the line count what her inbox lists, less her own portfolio (`ActivityWaiting`, T297), so neither
   can read 0 beside an inbox holding one; if one does, that is a Gap. The line's Open it is a second way in: it opens
   the activity with no switch, the trail Home › the activity with nothing lit in the menu (T350). The step keeps the
-  switch, which later steps' frames depend on.
+  switch, which later steps' frames depend on. The Mini-CEX's encounter is `D−10` since T353. The Actual below predates
+  T353; the next replay records its own. In one sitting, what made it wait is Step 3.30's
+  `tools\scenario-replay.ps1 age <db> 8` (T337), which moved its `UpdatedOn` and its history together.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Home first "Committee member · Semester 2, 2026", sidebar
   "Acting as Committee member" with Switch to Assessor; above Registrars the warning line (alert-warning
   other-role-line) "1 activity waits for you in the Activity inbox, and it is overdue: Mini-CEX (Paediatrics) ·
@@ -1667,7 +1671,7 @@ Expect: The registrar page's h1 reads "Nomsa Mahlangu", its tab "Nomsa Mahlangu 
     ends on <its last day>. Training year 1 sets the minimum level each encounter is judged against.";
   - EPAs: the index, in code order, each EPA's name as text, not a link (review 7), among them PAED-001 "0 of 3 this
     semester", and PAED-002 and PAED-004 "1 of 3 this semester";
-  - Entrustment against Annexure A: the standing panel, PAED-004's latest rating "3a · Encounter `D−3`" and PAED-002's
+  - Entrustment against Annexure A: the standing panel, PAED-004's latest rating "3a · Encounter `D−10`" and PAED-002's
     "3a · Encounter `D−8`"; each EPA charted on this page names a link to its chart below;
   - Rating trajectories: a chart for each EPA rated in the YYYY academic year (PAED-002's DOPS and PAED-004's Mini-CEX,
     both 3a), each headed by its own h3, with no Today rule (D8);
@@ -1675,6 +1679,8 @@ Expect: The registrar page's h1 reads "Nomsa Mahlangu", its tab "Nomsa Mahlangu 
   - Committee reviews: "No review is scheduled for Nomsa Mahlangu."
   Dr Zulu, a Committee member, is offered no Send a reminder; the header offers "Export Nomsa Mahlangu's portfolio"
   (T379). No word on the page names Nomsa Mahlangu by a pronoun (round-3-check 1).
+Note: PAED-004's Mini-CEX (Step 3.29) is encountered on `D−10` since T353. The Actual below predates T353; the next
+  replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played in the hour. /programme/trainees/5: h1 "Nomsa Mahlangu"
   (focused), tab "Nomsa Mahlangu · Wombat", "Training year 1 · Semester 2, 2026 · Kgosi Kgari Teaching Hospital,
   Paediatrics"; trail Home › Programme trainees › Nomsa Mahlangu, Programme trainees lit; header link "Export Nomsa

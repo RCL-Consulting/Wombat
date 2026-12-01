@@ -1,10 +1,10 @@
-using System.Data.Common;
 using System.Security.Claims;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Audit;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Persistence;
 using Wombat.Application.Common.Security;
 using Wombat.Domain.MultiSourceFeedback;
 
@@ -153,7 +153,7 @@ public sealed class AddMsfInvitationCommandHandler : IRequestHandler<AddMsfInvit
             // (T201).
             throw new MsfRefusedException(CampaignChanged, exception);
         }
-        catch (DbUpdateException exception) when (exception.InnerException is DbException { SqlState: UniqueViolation })
+        catch (DbUpdateException exception) when (PostgresErrors.IsUniqueViolation(exception))
         {
             // The address was stored after the check above read the table (T228). Another add racing this one moved the
             // campaign's xmin token too, but the save sends the campaign's update and this insert as one batch, and it is
@@ -166,9 +166,6 @@ public sealed class AddMsfInvitationCommandHandler : IRequestHandler<AddMsfInvit
 
         return invitation.Id;
     }
-
-    /// <summary>PostgreSQL's unique_violation, which the index on the campaign and the address raises. (T228)</summary>
-    private const string UniqueViolation = "23505";
 
     /// <summary>
     /// The refusal of an address the campaign already invites, in any capitals. It names no address: the audit row keeps

@@ -33,10 +33,17 @@ public class ForeignKeyErrorCodeTests
     /// <summary>The two codes a foreign-key refusal can carry: <c>foreign_key_violation</c> and <c>restrict_violation</c>.</summary>
     private static readonly string[] ForeignKeyCodes = ["23503", "23001"];
 
+    /// <summary>
+    /// The other refusals a handler translates: <c>unique_violation</c> and <c>exclusion_violation</c>. One code each on
+    /// every version, but named once, in <c>PostgresErrors</c>, so no handler keeps a private copy (T275).
+    /// </summary>
+    private static readonly string[] ConstraintCodes = ["23505", "23P01"];
+
     /// <summary>Top-level types that may name a foreign-key code, each with its reason.</summary>
     private static readonly Dictionary<string, string> Exempt = new(StringComparer.Ordinal)
     {
-        [Helper] = "The one place the codes are named: IsForeignKeyViolation and ForeignKeyViolationStates accept both."
+        [Helper] = "The one place the codes are named: IsForeignKeyViolation and ForeignKeyViolationStates accept both, " +
+            "and IsUniqueViolation and IsExclusionViolation read the chain."
     };
 
     private static readonly Assembly[] Assemblies =
@@ -51,7 +58,7 @@ public class ForeignKeyErrorCodeTests
     [Fact]
     public void Only_PostgresErrors_names_a_foreign_key_code()
     {
-        var namings = Namings()
+        var namings = Namings(ForeignKeyCodes)
             .Where(naming => !Exempt.ContainsKey(naming.TopLevelType))
             .Select(naming => $"{naming.Where} {naming.How} {naming.Code}")
             .Distinct(StringComparer.Ordinal)
@@ -66,6 +73,33 @@ public class ForeignKeyErrorCodeTests
             string.Join("; ", namings));
     }
 
+    [Fact]
+    public void Only_PostgresErrors_names_a_unique_or_exclusion_code()
+    {
+        var namings = Namings(ConstraintCodes)
+            .Where(naming => !Exempt.ContainsKey(naming.TopLevelType))
+            .Select(naming => $"{naming.Where} {naming.How} {naming.Code}")
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        namings.Should().BeEmpty(
+            "a refused save is recognised through PostgresErrors.IsUniqueViolation or IsExclusionViolation, which read " +
+            "the whole InnerException chain, never by a handler's own copy of the code (T275). Found: {0}",
+            string.Join("; ", namings));
+    }
+
+    [Theory]
+    [InlineData(Loads)]
+    [InlineData(Declares)]
+    public void The_scan_still_sees_the_helper_name_both_unique_and_exclusion_codes(string how)
+        => Namings(ConstraintCodes)
+            .Where(naming => string.Equals(naming.TopLevelType, Helper, StringComparison.Ordinal))
+            .Where(naming => string.Equals(naming.How, how, StringComparison.Ordinal))
+            .Select(naming => naming.Code)
+            .Distinct(StringComparer.Ordinal)
+            .Should().BeEquivalentTo(ConstraintCodes, $"guard: the scan must see PostgresErrors {how} both codes");
+
     [Theory]
     [InlineData(Loads)]
     [InlineData(Declares)]
@@ -74,7 +108,7 @@ public class ForeignKeyErrorCodeTests
         // The guard for the test above: if either half of the scan found nothing anywhere, it would pass for the wrong
         // reason. PostgresErrors declares both codes as constants and loads both in IsForeignKeyViolation, so each half
         // must see both there.
-        Namings()
+        Namings(ForeignKeyCodes)
             .Where(naming => string.Equals(naming.TopLevelType, Helper, StringComparison.Ordinal))
             .Where(naming => string.Equals(naming.How, how, StringComparison.Ordinal))
             .Select(naming => naming.Code)
@@ -94,10 +128,10 @@ public class ForeignKeyErrorCodeTests
     /// <summary>A type declaring the code as a string constant.</summary>
     private const string Declares = "declares";
 
-    private static List<(string TopLevelType, string Where, string How, string Code)> Namings()
-        => Assemblies.SelectMany(NamingsIn).ToList();
+    private static List<(string TopLevelType, string Where, string How, string Code)> Namings(string[] codes)
+        => Assemblies.SelectMany(assembly => NamingsIn(assembly, codes)).ToList();
 
-    private static List<(string TopLevelType, string Where, string How, string Code)> NamingsIn(Assembly assembly)
+    private static List<(string TopLevelType, string Where, string How, string Code)> NamingsIn(Assembly assembly, string[] codes)
     {
         using var module = ModuleDefinition.ReadModule(assembly.Location);
 
@@ -106,7 +140,7 @@ public class ForeignKeyErrorCodeTests
         return module.Types
             .SelectMany(topLevel => Flatten(topLevel).Select(type => (TopLevel: topLevel, Type: type)))
             .SelectMany(pair => Literals(pair.Type)
-                .Where(literal => ForeignKeyCodes.Contains(literal.Code, StringComparer.Ordinal))
+                .Where(literal => codes.Contains(literal.Code, StringComparer.Ordinal))
                 .Select(literal => (pair.TopLevel.FullName, $"{pair.Type.FullName}::{literal.Member}", literal.How, literal.Code)))
             .ToList();
     }

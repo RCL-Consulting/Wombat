@@ -1,4 +1,3 @@
-using System.Data.Common;
 using System.Security.Claims;
 using FluentValidation;
 using MediatR;
@@ -6,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Persistence;
 using Wombat.Application.Features.Activities.Services;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Epas;
@@ -69,9 +69,6 @@ public sealed class UpdateEpaCommandHandler : IRequestHandler<UpdateEpaCommand, 
         _traineeCreditLock = traineeCreditLock;
         _timeProvider = timeProvider ?? TimeProvider.System;
     }
-
-    /// <summary>PostgreSQL's unique_violation.</summary>
-    private const string UniqueViolation = "23505";
 
     private const string ProgressChanged =
         "Curriculum progress changed while this EPA was being reactivated, so nothing was saved. Save again.";
@@ -192,7 +189,7 @@ public sealed class UpdateEpaCommandHandler : IRequestHandler<UpdateEpaCommand, 
             // The audit pipeline discards a refused save (T201), so nothing was written.
             throw new InvalidOperationException(ProgressChanged, exception);
         }
-        catch (DbUpdateException exception) when (exception.InnerException is DbException { SqlState: UniqueViolation })
+        catch (DbUpdateException exception) when (PostgresErrors.IsUniqueViolation(exception))
         {
             // Two unique indexes can refuse this save: the EPA's code within its sub-speciality, and, on a reactivation, a
             // progress row's (item, trainee, semester), when another save opened the same row after this one read the table

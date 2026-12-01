@@ -44,7 +44,11 @@ Rewritten 2026-09-26 (T293) from the single file that T091 and T159 had re-basel
   The Demo College, the Demo Institution and their dev accounts are ignored throughout.
 - **`tools/scenario-replay.ps1`** does all of this beside the dev app without printing the database password: `create`
   an empty `wombat_scenario*` database, `publish` the app away from the dev app's locked output, `start` it on its own
-  port (5180 by default), run `sql` checks, and `dump` or `restore` a snapshot.
+  port (5180 by default), run `sql` checks, and `dump` or `restore` a snapshot. `age <db> <days> [ids]` stands in for
+  elapsed time: it moves activities' `UpdatedOn` and their history rows back together, on a `wombat_scenario*` database
+  only (Step 3.30). `start <db> <port> env=Staging` starts the app outside Development, where a failed page load reaches
+  the app's own error page (`states.md`'s "/Error, after a failure"); the user secrets then go to the app as
+  environment variables (T337).
 - **Mail.** `appsettings.Development.json` sends mail to an SMTP server on `localhost:25` and builds every emailed link
   from `Wombat:BaseUrl`, `http://localhost:5080`. `start` overrides `Wombat:BaseUrl` with the replay's own address. The
   replay runs against an SMTP sink on port 25 (`start <db> <port> smtp=keep`, T403 step 7): each email lands there with

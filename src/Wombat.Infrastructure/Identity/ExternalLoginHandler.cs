@@ -1,4 +1,3 @@
-using System.Data.Common;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Wombat.Application.Audit;
 using Wombat.Application.Common.Options;
+using Wombat.Application.Common.Persistence;
 using Wombat.Domain.Audit;
 using Wombat.Domain.Identity;
 using Wombat.Infrastructure.Persistence;
@@ -110,9 +110,6 @@ public sealed class ExternalLoginHandler
 
     /// <summary>The audit reason when a first sign-in is refused because another account holds the email. (T155)</summary>
     internal const string EmailInUseReason = "Another account holds the provider's verified email.";
-
-    /// <summary><c>unique_violation</c>: the new account's user name was inserted by another request first.</summary>
-    private const string UniqueViolation = "23505";
 
     internal const string EmailInUseMessage =
         "A Wombat account already uses this email address, so a new one cannot be created. Contact your administrator.";
@@ -741,7 +738,7 @@ public sealed class ExternalLoginHandler
         {
             createResult = await _userManager.CreateAsync(user);
         }
-        catch (DbUpdateException exception) when (exception.InnerException is DbException { SqlState: UniqueViolation })
+        catch (DbUpdateException exception) when (PostgresErrors.IsUniqueViolation(exception))
         {
             // Another first sign-in with the same address created its account after both had passed Identity's user-name
             // check, so the unique index on the normalised user name refuses this one, and the user store throws that

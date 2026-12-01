@@ -1,4 +1,3 @@
-using System.Data.Common;
 using System.Security.Claims;
 using FluentValidation;
 using MediatR;
@@ -6,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Persistence;
 using Wombat.Domain.Epas;
 
 namespace Wombat.Application.Features.Epas;
@@ -77,9 +77,6 @@ public sealed class CreateEpaCommandValidator : AbstractValidator<CreateEpaComma
 
 public sealed class CreateEpaCommandHandler : IRequestHandler<CreateEpaCommand, EpaDto>
 {
-    /// <summary>PostgreSQL's unique_violation.</summary>
-    private const string UniqueViolation = "23505";
-
     private readonly IApplicationDbContext _dbContext;
 
     public CreateEpaCommandHandler(IApplicationDbContext dbContext)
@@ -149,7 +146,7 @@ public sealed class CreateEpaCommandHandler : IRequestHandler<CreateEpaCommand, 
         {
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException exception) when (exception.InnerException is DbException { SqlState: UniqueViolation })
+        catch (DbUpdateException exception) when (PostgresErrors.IsUniqueViolation(exception))
         {
             // T272: a duplicate only when the code's unique index refused the save (EpaConfiguration: the sub-speciality's
             // namespace for a national EPA, the sub-speciality and institution's for an own one), the only unique indexes an

@@ -44,6 +44,26 @@ public static class PostgresErrors
     /// <summary>Whether <paramref name="sqlState" /> is a unique index refusing a write.</summary>
     public static bool IsUniqueViolation(string? sqlState) => sqlState is UniqueViolation;
 
+    /// <summary><c>exclusion_violation</c>: an exclusion constraint refusing an insert or update (T223).</summary>
+    public const string ExclusionViolation = "23P01";
+
+    /// <summary>
+    /// Whether <paramref name="exception" /> is an exclusion constraint refusing a write: the provider's exception at any
+    /// depth of the chain, as <see cref="IsUniqueViolation(Exception?)" /> reads it.
+    /// </summary>
+    public static bool IsExclusionViolation(Exception? exception)
+    {
+        for (var current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is DbException { SqlState: ExclusionViolation })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>
     /// Whether <paramref name="exception" /> is a unique index refusing a write: the provider's exception itself, or any
     /// exception carrying it at any depth, as <see cref="IsForeignKeyViolation(Exception?)" /> reads the chain. The

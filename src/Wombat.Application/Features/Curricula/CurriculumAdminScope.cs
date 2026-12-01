@@ -1,10 +1,10 @@
-using System.Data.Common;
 using System.Linq.Expressions;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Persistence;
 using Wombat.Domain.Curricula;
 using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
@@ -270,12 +270,6 @@ public static class CurriculumAdminScope
     /// <summary>The refusal of an item whose EPA an item of the same kind holds: another national item, or another of the same institution's own.</summary>
     internal const string AlreadyContains = "This curriculum already contains the selected EPA.";
 
-    /// <summary>PostgreSQL's unique_violation: a second national item on an EPA, or a second of one institution's own.</summary>
-    private const string UniqueViolation = "23505";
-
-    /// <summary>PostgreSQL's exclusion_violation: a national item beside an institution's own on one EPA (T223).</summary>
-    private const string ExclusionViolation = "23P01";
-
     /// <summary>
     /// Whether the database refused an item's save because another item holds its EPA: one of the two unique indexes, or
     /// the exclusion constraint (<c>CurriculumItemConfiguration</c>). Reached only by a write that raced the command's own
@@ -283,7 +277,7 @@ public static class CurriculumAdminScope
     /// own, say. Apart from the generated primary key, those three are the table's only unique or exclusion constraints.
     /// </summary>
     internal static bool IsEpaHeldRefusal(DbUpdateException exception)
-        => exception.InnerException is DbException { SqlState: UniqueViolation or ExclusionViolation };
+        => PostgresErrors.IsUniqueViolation(exception) || PostgresErrors.IsExclusionViolation(exception);
 
     /// <summary>
     /// The refusal a racing write gets, in the words <see cref="EnsureEpaNotYetOn" /> would have used had the other item
