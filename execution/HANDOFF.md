@@ -42,7 +42,6 @@ The operator asked "what is next?", then "do T320 together with flow 19".
 - **Q16–Q20 and T1–T19 taken as recommended** ("yes"); Q16 and Q17 refine D58 (EPA-PROGRAMME § 3). Round 3's canvas
   "Wombat 19 · Round 3" https://claude.ai/artifact/WhfADqi49cHd1r4xSUfBQb (v55, round 2 as `project/r2/*.ref.html`, the
   baseline, the mark `/_blob/48e51db9c80faa9cd1c2ab685384bf03`); round 3's ask written (`77005a88`, 641 lines, ~134 boards, 7 PROPOSED).
-- **For review:** T404 proposed (the MSF report pages refuse a graduate; "file it").
 - **Round 3 drawn** ("done"; 135 boards, `8452e64b`) and checked item by item (one Sonnet, `a63d2826`,
   `round-3-check.md`): 66 rows, done 63, partly 3 (K12/C9 the one- and two-list sentences missing from Spec § 13; A9
   twelve Steps rows cite R2 ids), not done 0; no regression; pixel figures not rendered.
