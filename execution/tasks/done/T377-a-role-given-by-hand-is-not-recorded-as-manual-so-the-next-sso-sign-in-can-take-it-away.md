@@ -1,12 +1,13 @@
 ---
 id: T377
 title: A role given by hand is not recorded as manual, so the next SSO sign-in can take it away
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-23
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T377 — A role given by hand is not recorded as manual, so the next SSO sign-in can take it away
@@ -49,3 +50,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, second queue drain (`f84a4909`; one Opus, one Sonnet review: one must and one should, both fixed).** AddRoleAsync writes a Manual assignment row after Identity accepts; SsoGroupMapper records an Sso row only for a role it gave; RemoveRoleAsync clears every source. Tests: ManualRoleAssignmentTests (Infrastructure, real Identity). A role removed by hand returns at the next SSO sign-in while the group still grants it.

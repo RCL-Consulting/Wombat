@@ -1,12 +1,13 @@
 ---
 id: T374
 title: An existing account cannot be invited or admitted as a trainee
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-19
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T374 — An existing account cannot be invited or admitted as a trainee
@@ -51,3 +52,5 @@ T373 (flow 11), T286, T303, D54, D55, T305.
 - Inferred from the code paths named above; not replayed. Flow 11's round 2 ask marks the Trainee case PROPOSED.
 
 - **2026-12-02, the operator decided: staff may admit an existing account with no active trainee profile; it gets the Trainee role and a new profile, keeping its other roles and any archived record. Record as a D-row in EPA-PROGRAMME § 3.**
+
+- **2026-12-02, second queue drain (`f84a4909`; one Opus, one Sonnet review: one must and one should, both fixed).** D61: staff may admit an account with no Trainee role and no active profile (a former trainee keeps the archived record; staff keep their scope); own and Administrator accounts guarded first; a late erasure is caught by a re-read under the hold. Tests: ExistingAccountAdmissionTests (incl. the erasure race), AdmissionPagesTests, UserDetailPageTests, AdmissionFlow11Tests (a case repointed under D61). Steps 2.13, 5.17 updated; new A.8.1-A.8.2 (unreplayed). Integration suite confirmed on master after the drain.
