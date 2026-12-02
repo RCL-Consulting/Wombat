@@ -1,0 +1,414 @@
+ROUND 3: the one correction round on round 2 as drawn (R2-A a condition, R2-B Move to section, R2-C Repeat, R2-D the
+workflow editor, R2-E the credit editor, R2-F a copy, R2-G the frame). Three reviews read every board against the code,
+the seeds, the runbook and the design system; the merged list is design/flows/21-builder-editors/round-2-review.md (its
+M1–M11, S1–S38, N1–N27 and the operator's Q15–Q22). THIS ROUND DRAWS ABOUT 148 BOARDS: 67 boards redrawn at 1280 with
+their 67 twins at 390, R3-G03 at 390 only, 3 new states at 1280 and 390 (6), and about 7 check, Spec and Steps boards.
+The canvas "Wombat 21" already holds 187 (round 1's 20, round 2's 167); 187 + 148 is past a canvas's ceiling of about
+200, so ROUND 3 IS DRAWN ON A NEW CANVAS, "Wombat 21 · Round 3", on a page "Round 3", every board named R3-… after its R2
+name (R3-D07-390 for R2-D07-390). Round 2's boards are NOT on this canvas: draw each R3 board FRESH from its round 2 file,
+copied into this canvas's project as project/r2/R2-….ref.html (a .ref.html, so it does not show as a board): R3-D07
+from project/r2/R2-D07.ref.html, R3-D07-390 from project/r2/R2-D07-390.ref.html. Carry everything no item below changes
+exactly as that file has it, markup and words. Read the R2 files; never link or embed them. A new board starts from the
+R2 file its item names. Redraw ONLY the boards listed under BOARDS ROUND 3 DRAWS, each at every width round 2 drew it;
+then the new boards; then the check, Spec and Steps boards WHOLE. R2 boards not listed stand on "Wombat 21": the reviews
+found them right, and the Spec says which they are.
+The design system is Wombat version 62 (namespace wombat) as installed on this canvas (ds/wombat/tokens.css,
+ds/wombat/components/bundle.css, its fonts): keep the files in the project so the saved round renders. The brand mark
+is at the URL on the next line (this canvas's own copy): use it, never a drawn disc, and never round 2's /_blob/ address.
+  {{MARK_URL}}
+Every person, institution, College, type, key, label, option, state, move, version, date, id, count and order stays as
+round 2 drew it unless an item below changes it: three reviews checked them against the code, the seeds and the T403
+replay. Use round 2's FIXTURES (restated where a board needs them) and invent nothing; where a value is not given, write
+a bracket ‹…›, and never as a control's value. Never draw on one board two states that cannot hold at once. NO GENDERED
+PRONOUN ANYWHERE, the notes, captions, Spec and Steps included: the person's name, "the author", "the registrar", or
+they / them / their. Words marked NEW are this message's own: draw them as given and list them on the Spec beside the
+words they replace. Choices marked PROPOSED (THIS ASK) are this message's settlement of a review row that the operator
+has not seen: draw them, chip the board that shows one (.cv-chip--prop, "PROPOSED"), and list them on the Spec under
+that heading. Lines marked "(RECOMMENDED, pending the operator)" draw the review's recommendation on a question the
+operator has not yet answered (Q15–Q22): draw each as settled, chip its board .cv-chip--prop with the words "Q‹n›,
+pending", and list them on the Spec apart, each with the alternatives the review gives, so a later round can flip one.
+
+THE ITEM IDS. Each item carries the id round-2-review.md gave it, so a checker can tie it back: M1–M11, S1–S38, N1–N27,
+Q15–Q22; A1–A12 this message's own settlements; T1–T20 round 2's choices (decided except where an item changes one).
+Never a bare number. Where this message names a stylesheet row it writes "f21r3.css R1", never a bare R.
+Merged rows, marked done by another on the check board: S37 (by S34), N24 (by S35), N25 (by M6), S24 (by M3 with its own
+part), N26 (Q21), N27 (Q22).
+
+THE OPERATOR'S DECISIONS. The brief's § 6 Q1–Q14 and round 2's § DECISIONS (the pick, T2, T13, T14, T18) stand as round 2
+  drew them, with round 2's T1–T20 as drawn but where an item below changes one: T5 by A5 (S20), T10 by A1 (M3), T8 by
+  A2 (S5). Q15–Q22 are PENDING: every line marked "(RECOMMENDED, pending the operator)" below draws the review's
+  recommendation. A board that argues against a decided item is a must-fix in the check.
+
+THE STYLESHEET. Round 2 saved f21r2.css as a project file, rightly. Round 3 has ONE stylesheet, f21r3.css, a PROJECT FILE
+  at project/f21r3.css (a file of the project, NOT an asset): f21r2.css copied whole (from project/r2/f21r2.css), its
+  canvas rules (.cv-*, K1–K8) kept as they are, its shipped rules S1–S4 kept but where these items change them, and
+  these rows added, each quoted in full on the Spec beside its class-table row:
+  R1 (NEW, M4): the refused row and card stripe. Write it exactly:
+    /* R1 (M4): a refused table row and a refused credit card carry the danger stripe, as .field-row.is-refused does
+       (bundle.css 8001-8003); an open row's stripe reaches a th row header; a refused open row shows danger. */
+    .clinic-table tbody tr.is-refused > :first-child { box-shadow: inset 4px 0 0 var(--danger-color); }
+    .clinic-table tbody tr.is-editing > th:first-child { box-shadow: inset 4px 0 0 var(--secondary-color); }
+    .clinic-table tbody tr.is-editing.is-refused > :first-child { box-shadow: inset 4px 0 0 var(--danger-color); }
+    .detail-card.is-refused { box-shadow: inset 4px 0 0 var(--danger-color), var(--shadow-raised); }
+    @media (max-width: 1150px) {
+      .workflow-readout .clinic-table--stack-wide tbody tr.is-refused { box-shadow: inset 4px 0 0 var(--danger-color); }
+      .workflow-readout .clinic-table--stack-wide tbody tr.is-refused > :first-child,
+      .workflow-readout .clinic-table--stack-wide tbody tr.is-editing > :first-child { box-shadow: none; }
+      .workflow-readout .clinic-table--stack-wide tbody tr.is-editing:not(.is-refused) { box-shadow: inset 4px 0 0 var(--secondary-color); }
+    }
+    @media (forced-colors: active) {
+      .clinic-table tbody tr.is-refused > :first-child { border-left: 4px solid CanvasText; box-shadow: none;
+        padding-left: calc(var(--space-md) - 4px); }
+      .detail-card.is-refused { border-left: 4px solid CanvasText; box-shadow: none;
+        padding-left: calc(var(--space-lg) - 3px); }
+    }
+    (Stacked, the row is display:grid with its cells unpadded (f21r3.css S3), so the stripe moves to the row.) The class
+    goes on: the move row and its editor row (R3-D06, D10, D12, D21, D22), the state row (R3-D11), the credit card
+    (R3-E08, E09). Draw each with it.
+  R2 (NEW, S16): the condition row.
+    /* R2 (S16): each condition a named group: a fieldset with its legend "Condition n", a hairline between rows. */
+    .condition-row { border: 0; margin: 0; min-width: 0; padding: 0; }
+    .condition-row + .condition-row { border-top: 1px solid var(--border-color); margin-top: var(--space-sm);
+      padding-top: var(--space-sm); }
+    .condition-row > legend { color: var(--muted-text); font-size: 0.875rem; font-weight: 600; padding: 0; }
+    Measure the row's height at 1280 (the editor 361 px), 768 and 390 and put it on the check board; then try Test and
+    Value on one line from 361 px (inside .form-grid, as shipped) and say on the Spec whether they fit.
+  S2 (CHANGED, M3, S24): .wd-scroll and its overflow rule go (nothing scrolls: A1); ".workflow-diagram svg" keeps
+    display:block and max-width:none (never scaled: N14). No other S2 rule changes.
+  No other rule changes. If a board will not render without a change, change the file, say so on the Spec and quote the
+  rule. Every R3 board's head links ds/wombat/tokens.css, ds/wombat/components/bundle.css, then f21r3.css, in that order,
+  and no /_blob/ stylesheet; a board's <style> holds body{margin:0} at most; no inline style=.
+
+THE REFERENCE FILES. This canvas's project holds, copied by the operator: round 2's 167 board files under project/r2/ as
+  R2-….ref.html, with project/r2/f21r2.css; the 23 captures under project/ref/baseline/ (the names round 2's ask
+  listed); the nine seed files under project/ref/seeds/ (mini_cex_cpsa/, procedure_log/, qi_project/, each schema.json,
+  workflow.json, credit.json) and a tenth, project/ref/seeds/msf_cpsa/workflow.json (for R3-D20, M7). SAY ON THE CHECK
+  BOARD, FIRST, which arrived and opened (list them), which you could not read, and draw nothing from memory in place of
+  one that did not open. If project/r2/ or f21r2.css is missing, say so first and stop: every R3 board starts from its
+  R2 file. For the boards named, open and view these captures (today's pages, defects included; read them to check a
+  board, never to draw from): act-1/1.26-3-metadata-filled.png (R3-F05 to F09, F13, F14: This tool is and its help, as
+  the page was before T179's words); act-6/6.14a-3-new-type-scope.png (R3-F13: the Scope radios); act-1/1.30-3-publish-tab.png
+  (R3-B04, G02: the Publish tab's built lines); act-1/1.28-1-field-rule-refused.png (R3-D06: the move refusal's words).
+
+FIXTURES: round 2's, unchanged (the T403 replay, D = 2026-11-29). Restated only where a board this round draws needs them:
+  People: Nolwazi Mbatha (Institutional admin, KGK; "Prof Mbatha" in notes); Anton Kruger (College admin, CPSA; "Dr
+    Kruger" in notes); devadmin "Demo Administrator"; Pieter du Plessis (Trainee; Steps only). No one else.
+  Dr Kruger's drafts on Mini-CEX (Paediatrics) (R3-A08b, D15, E03 to E06, E08 to E10): no step saves one, so the strip
+    reads Draft "Saved ‹date› by Anton Kruger" (M6). Published stays "Version 1, 2026-11-29, Wombat's catalogue".
+  Multi-Source Feedback (Paediatrics)'s workflow, from project/ref/seeds/msf_cpsa/workflow.json (M7): initial_state
+    draft; states Draft (draft) and Recorded (recorded, terminal); one move, record, from draft to recorded, actor
+    role:Coordinator|role:Administrator, validation all; no requires_note, no requires_fields. Its reads (built,
+    ActorRuleWords: roles alone join with "or" and no comma): the states line "Draft, where a new one starts · Recorded,
+    final"; States, as saved: Draft, "Where a new one starts", "The registrar, or whoever filed it (the usual)."; Recorded,
+    "Final", "Nobody: it is final."; Moves, as saved: Record, Draft, Recorded, "A Coordinator or an Administrator",
+    "The whole form", No.
+  "This tool is" help, as the code holds it today (ActivityTypeEditWords.ToolHelp, M5): "Choosing an instrument lets each
+    curriculum item's tool list decide which EPAs this form can be filed against. 'Not a WBA instrument' leaves it
+    unrestricted. Takes effect when you publish, for what is filed on the new version; activities already filed keep the
+    instrument they were filed as. On a seeded type, publish or discard the draft afterwards, or seed updates stop
+    reaching the type." The code's sentence carries "(T179)" after "filed as"; the build drops it (N19): draw it
+    without, and say so in the board's notes.
+  The Publish tab's pinned line (built, ActivityTypeEditWords.PinnedLine, with no field removed): "Activities already
+    filed stay on version 1. Only activities filed after the publish use version 2." (S28).
+
+THE CHECKLIST. Each item names its boards (every width the board is drawn at unless it says otherwise), or says "Spec"
+or "Steps"; the check board takes each by its id and says done or not done from the board's text and markup.
+
+ON EVERY BOARD THIS ROUND DRAWS (G1–G6; the check board counts each):
+  G1 (M8) No gendered pronoun: every "she", "he", "her", "his", "him" in a note, caption or Steps row becomes the name,
+     "the author", or they/them/their. Round 2's were on A04, C01, C02, C04, D02, D03, D04, D05, D09, E05, F01, F06,
+     F07, F10, F11 and R2-0-steps ("she typed 3" becomes "Prof Mbatha typed 3"; "his header" becomes "Dr Kruger's
+     header"; "her own Edit rows" becomes "Prof Mbatha's own Edit rows"; E05's "she chose" is Dr Kruger's: "Dr Kruger
+     chose"). Search every R3 board's text for the five words before stopping.
+  G2 (S18) Every open editor's Done or Close carries aria-expanded="true" AND aria-controls naming its editor's
+     container, which carries that id: a field's li "fe-‹key›" (as drawn), a section's group "sx-‹key›", a state's
+     editor row "se-‹key›", a move's "me-‹key›", a credit rule's "re-‹n›", the Repeat panel "rp-‹section key›", Edit as
+     JSON's region "wf-json-region" or "cr-json-region", a kept rule's box "kj-‹field key›". Its heading takes "h4-…" of
+     the same name. A closed button carries aria-expanded="false" alone. No id holds a space or a bracket.
+  G3 (S16, N11) Every condition row is a fieldset.condition-row (f21r3.css R2) with its legend "Condition ‹n›" (NEW),
+     its Field, Test and Value labelled as now; Remove keeps its name. The inner legend "Show this field" / "Show this
+     section" becomes visually hidden (the shipped .visually-hidden), so the part reads "Shown" once.
+  G4 (S17) An aria-describedby names only an element that exists. A Shown part on Always draws its read, "Shown always."
+     (T5's words, now on every closed part), as p.muted with the id the fieldset names (shown‹nn›-read).
+  G5 (S26) The focus marker (.cv-focus) on the element the ask says takes the focus after the board's action.
+  G6 (M6, N22, S36) The Illustration chip by round 2's one rule: a state no step reaches, in its title and as a chip.
+
+MUST FIX:
+  M1. (code M3; Q15) Repeat refuses what it would leave dangling. (RECOMMENDED, pending the operator) Before anything is
+      written, under "How many times" (FieldRefusal, first in its aria-describedby, the panel open, the number kept, the
+      focus on the input, no summary, no tab count), one line per reference that names a key the repeat removes:
+      "Repeat would give ‹field label› a new key in each copy, but ‹place› names it. Change that first." (NEW), where
+      ‹place› is one of: "move ‹label›'s Fields required", "the condition on ‹label›", "who makes move ‹label›", "who
+      fills in ‹section or field› ‹label›", "who may write the form in state ‹label›", "credit rule ‹n›'s Level from";
+      and one line per field key the copy would write that another section holds: "Repeat would write ‹key›, which
+      ‹section title› already holds. Change this section's key, or that field's." (NEW).
+      - NEW board R3-C07 (from R2-C02; Illustration; Prof Mbatha on KGK QI Project): the workflow's one move Submit
+        with Fields required Plan ticked (Illustration); Repeat 3 pressed; the line "Repeat would give Plan a new key in
+        each copy, but move Submit's Fields required names it. Change that first." (Q15, pending; chip it).
+      - R3-C02, C04, C05: the panel's last sentence becomes "The first copy keeps each field's Required; the others are
+        optional, as QI Project holds them. A condition inside this section that names one of its fields names that
+        copy's field." (NEW, replaces "… A condition naming a field of this section names the same field in each copy.").
+      - Spec: both refusals; the alternatives (b) offer to repoint each to the first copy, (c) repoint silently.
+  M2. (code M2; Q16) Publish's move line. (RECOMMENDED, pending the operator) R3-B04 and R3-G02 keep "Field 'Supervising
+      consultant' moves from 'Teaching session' to 'Section 2'." (chip "Q16, pending"), and gain S28's pinned line.
+      Spec § code: GetPublishWarnings and RemovedFieldLabels match a field by key across sections, so a moved field is
+      never "removed" (needed whatever Q16 says); the alternative (b) drops the line.
+  M3. (ds M1, with S24) The diagram fits, by A1. Every diagram is redrawn: R3-D01 to D18, D21 and each -390 twin, and
+      R3-G03. A1, PROPOSED (THIS ASK), amends T10: the drawing runs LEFT TO RIGHT when its columns fit the card at 1:1
+      (columns by the fewest moves from the start, the start alone in the first; states in a column in the States table's
+      order; a move back to an earlier column below the boxes in its own lane), else TOP TO BOTTOM (the same rule turned:
+      rows by the fewest moves from the start, the start alone at the top; states in a row left to right in the table's
+      order, a row that does not fit splitting into two rows of the same distance; a move back to an earlier row to the
+      right of the boxes in its own lane; each move's name beside its arrow, once per arrow). Never scaled, never
+      scrolled (.wd-scroll goes: f21r3.css S2). The choice is made by width, not by a breakpoint: state on the Spec the box
+      size and the column and row pitch you draw with, and the card width at which each drawing turns.
+      - R3-D07 and D07-390 (KGK: Draft to Logged and to Cancelled), R3-D15 and D15-390 (Mini-CEX: Cancel's two arrows,
+        from Draft and from Requested), R3-D16 and D16-390 (the 12-state, 20-move Illustration), R3-D17 (procedure_log's
+        one box) are the four shapes: each at 1280 in whichever form fits its card, each at 390 top to bottom.
+      - The SVG gets a short name of its own (S24): role="img" with aria-label "Workflow: Draft to Logged or Cancelled"
+        (KGK; NEW pattern "Workflow: ‹start› to ‹the final and end states, joined›"), the figcaption kept as the note and
+        no longer the SVG's name.
+      - The check board measures each diagram's SVG width against its card at 1280, 1100, 900, 768 and 390: 0 overflow.
+  M4. (ds M2) The stripe: f21r3.css R1, drawn on R3-D06, D10, D11, D12, D21, D22 (the move or state row and its editor
+      row) and R3-E08, E09 (the card). R3-D06's open-and-refused row shows the danger stripe, not the blue one.
+  M5. (cast M1) "This tool is" help as built (FIXTURES), on R3-F05, F06, F07, F08, F09, F13, F14. The copy's own lead
+      before it stays ("Not copied: choose what this type is. KGK Teaching Session Log is not a WBA instrument.").
+  M6. (cast M2) Dr Kruger on Mini-CEX (Paediatrics) is an Illustration everywhere: R3-E03, E04, E10 gain the chip and
+      "· Illustration" in the title, and Spec 2 § 6's list gains them (and R3-D13, F11, by S36 and N22). The strip on
+      R3-A08b, D15, E03, E04, E05, E06, E08, E09, E10 reads Draft "Saved ‹date› by Anton Kruger" (FIXTURES).
+  M7. (cast M3) R3-D20 and twin draw MSF's real workflow (FIXTURES) as a reader's: the states line, "States, as saved"
+      (two rows) and "Moves, as saved" (one row), no bracket left. The note: "From msf_cpsa/workflow.json." Spec 2 § 7's
+      "in no reference file" goes.
+  M8. (cast M4) G1.
+  M9. (cast M5) R3-C04: the panel's title "Repeat Section 4" (the open section's title; T-rule "the title follows the
+      section"). Its h5 under the editor's h4 as now.
+  M10. (code S6; Q17) "is not" holds while the field is blank. (RECOMMENDED, pending the operator) A read of an "is not"
+      row adds ", or is blank" (NEW): R3-A15's closed row "Shown when Complication is not None, or is blank."; its View
+      row "When Complication is not None, or is blank"; the kept rule's nested list on R3-A11 to A14 "Complication is not
+      None, or is blank". R3-A15's preview (Complication blank) SHOWS Complication details and has no hidden line; its note
+      says why (ShowIf: "is not" holds on an unset value). Chip "Q17, pending". Spec: the rule for every read, and the
+      alternatives (b) change the evaluator so an unset value fails "is not", (c) keep the words as drawn.
+  M11. (code M1) Spec only: the never-all-hold warning fires on two "is" rows naming one field, or "is X" beside "is not
+      X", on Choice, Text, Number, Date, Scale, Likert and EPA; never on Multi-choice "includes" rows, which can all hold.
+      R3-A05's note says "a Choice field" as now.
+
+SHOULD FIX:
+  S1. R3-B01, B02: the Section help becomes "It goes to the end of that section. Its key, label and rules stay as they
+      are, and so does every condition, move and setting that names it. A field with no rule of its own takes its new
+      section's rule and condition." (NEW). Spec: a Publish warning when the destination section's who or condition
+      differs: "Field '‹label›' moves into '‹section›', whose ‹rule | condition› it now follows." (NEW, PROPOSED).
+  S2. Spec (A10, PROPOSED): a field alone in its section offers no Move; the part reads "‹label› is the only field in
+      ‹section›, and a section needs at least one. Add another field to ‹section› first." (NEW). No board.
+  S3. Spec: replace "a hidden field is not filled in" with "a condition reads the stored value, hidden or not".
+  S4. (Q18) Spec, under the copy: (RECOMMENDED, pending the operator) /new?from=‹id› copies exactly what the chooser
+      offers (a published, not system-managed type the caller's list shows); any other id reads as flow 17's
+      Unavailable. No board changes: R3-F11 keeps Dr Kruger's 20. The alternative (b) lets the editor's wider read rule
+      decide.
+  S5. (A2, PROPOSED) Spec, and R3-D02's note: ticking Final on a state holding a rule removes it, said under Final until
+      the next change: "Final removes its rule, ‹rule›: nobody writes the form in a final state. Untick Final before you
+      save to keep it." (NEW). R3-D02's Submitted holds none, so the board draws no line; the note says so.
+  S6. Spec: the kept cards are four (a fixed level; a literal item; a match through a curriculum-item field; a rule with
+      both a level field and a fixed level), each with its sentence where Wombat has one, else "Kept as written: ‹the
+      property›."; Counts below 1 refused, "Credit, rule ‹n›: Counts must be a whole number from 1." and at Counts "Write
+      a whole number from 1." (NEW, PROPOSED); Level from lists a Scale field with no entrustment scale as "‹label›
+      (‹key›), no scale" with the help "‹label› has no entrustment scale, so Wombat cannot check its rating against the
+      item's scale." (NEW, PROPOSED).
+  S7. Spec: a field of a type the builder does not offer (DateTime, Checkbox, Rating, Markdown; only a typed schema holds
+      one) is offered "is filled in" and "is not filled in" only.
+  S8. (A3, PROPOSED) New refusals, words NEW, each placed as the others: a duplicate move key, summary "Workflow: Move key
+      '‹key›' is used by 2 moves; give each move its own key." and at each move's Key "Key '‹key›' is also the key of
+      another move. Give each move its own key."; the same for states ("State key …", "… of another state …"); a blank
+      key, at Key "Give this ‹state | move› a key.", summary "Workflow, ‹state | move› in row ‹n›: It has no key."; no
+      From, "Workflow, move ‹label›: It leaves no state. Tick at least one state in From." and at From "Tick at least one
+      state this move leaves."; no To, "Workflow, move ‹label›: It goes to no state. Choose one in To." and at To "Choose
+      the state this move goes to.".
+      - NEW board R3-D22 (from R2-D05; Illustration; Prof Mbatha on KGK at 1.28): Add move, its key typed log (Log's
+        own), Save draft refused: the summary focused, "Workflow 1 problem", both Log rows .is-refused (R1), the words at
+        each Key, the focus marker on the summary.
+  S9. Spec § code: one shared "who may write the form in this state" on Workflow, used by the reader's States table and
+      the writer's model.
+  S10. Spec § DESIGN.md: T407's paragraph reads "reads Shown as text; offers none of the Shown part, Section, Repeat this
+      section…, the workflow editor, the credit editor, Edit as JSON or Copy to a new type." § code: every new part tests
+      editor.CanWrite, not the page's CanWrite (true in wording mode).
+  S11. Spec: the Publish warnings list gains "Field '‹label›' is the form's rating field, and its condition can now hide
+      it: an activity may be completed without it." (NEW, PROPOSED), for a condition on the rating field or its section,
+      or a move of it into a section with a condition; DATA: the published workflow and credit beside the schema.
+  S12. Spec § code: the copy's five build points (the page refuses a system-managed or unpublished source; only the
+      published JSON; "Choose…" apart from "Not a WBA instrument"; a guard on leaving with unsaved edits; a reload when
+      ?from changes).
+  S13. Spec: T18's limit, "A type the caller cannot read may share the name; the rule covers the types the caller can
+      read." Trim, case-insensitive, the type itself excluded.
+  S14. (A4, PROPOSED) Spec: a group of one saves as a bare condition; an empty group (JSON only) refused, "Form, field
+      ‹label›: Its condition has an empty group. Remove the group, or put a condition in it." (NEW); a condition that
+      reads itself (JSON only), "Form, field ‹label›: Its condition reads its own value. Choose another field." (NEW); a
+      cycle, "Form, field ‹label›: Its condition reads ‹label 2›, and ‹label 2›'s condition reads ‹label›. A condition
+      cannot depend on itself: remove one of them." (NEW), at the Field select of each; the depth is counted by one
+      function for the read and the editor's cut-off.
+  S15. Spec 3 § 8's F2 list adds refusal 7 (a credit Level from that is not a Scale field, or no field of the form) and
+      the places RefusalPlace gains (a state; a rule's number; a condition's field and row); "lane work, not built" said
+      of refusals 1, 2, 3, 7, 10, 11 and A3, A4's.
+  S16. G3.
+  S17. G4; and R3-A11, A12, A13: the kept rule's block carries the id its fieldset names ("kr-complication_details").
+  S18. G2.
+  S19. The summary's line targets, each the control (the editor opened first), listed on the Spec: refusal 1 the row's
+      Field select (R3-A16); refusal 2 its Test select (R3-A17); the kept rule's parse error its box (R3-A13, "#kj-
+      complication_details", in place of the dead "#kj"); refusal 3 the Fields required checkbox (R3-D12); refusal 4 the
+      To select (R3-D10); refusal 5 the state's Edit button, "Edit state Cancelled" (R3-D11, in place of the dead
+      "#se-cancelled"); refusal 6 Who moves it (R3-D06); refusal 10 the ticked From checkbox of each move (R3-D21); the
+      Workflow JSON's parse error the textarea (R3-D14, "#wf-json", in place of the dead "#jr"); refusal 7 Level from
+      (R3-E08); refusal 8 the card's "Edit credit rule 1" (R3-E09); Details' lines Key, This tool is, Name (R3-F08, F09,
+      F14); S8's lines the Key, From or To (R3-D22). Every href names an id on its board.
+  S20. (A5, PROPOSED; T5 changed) "Always" on a field holding conditions HIDES the rows and keeps them until Save draft;
+      the read says "Shown always."; under the radios, a line "Your ‹n› conditions are kept until you save the draft:
+      choose Only when… to bring them back." (NEW); "Only when…" brings them back as they were, the focus on the first
+      row's Field. NEW board R3-A05b (from R2-A05): Supervising consultant's two rows (all of), Always chosen by the arrow
+      key: no rows, the read, the line, the focus on "Always".
+  S21. (A6, PROPOSED) The Repeat panel follows DESIGN.md's form in a note panel: div.detail-card.note-panel.note-panel--form,
+      Cancel .btn-quiet (was btn-outline). R3-C02 to C07.
+  S22. R3-B02 and R3-C03: the focused heading (B02's h4 "Field Supervising consultant", C03's h3 "PDSA cycle 1") names
+      the status line in its aria-describedby; the line keeps role="status".
+  S23. R3-D11: the refusal sentence leaves the row header; it stands in the row's "Who may write the form in it" cell,
+      after the cell's words, and the row's Edit and Delete name it in aria-describedby. The row .is-refused (R1).
+  S24. M3 (the region goes; the SVG's own name).
+  S25. R3-A11 to A14: "Edit this rule as JSON" takes aria-label "Edit this rule as JSON: Complication details", "Replace
+      it" "Replace it: the rule on Complication details", "Put back the kept rule" "Put back the kept rule on Complication
+      details" (each beginning with its visible words, WCAG 2.5.3).
+  S26. G5, on R3-A02, A04, A05, D02, D05, D10, D12, D21 at least.
+  S27. R3-F13: Dr Kruger's Scope as 6.14a's built markup: fieldset.choice-group role="radiogroup" aria-required="true",
+      legend "Scope" with its mark, the two radios, the target (the read-out "Paediatrics") inside the fieldset.
+  S28. R3-B04 and R3-G02: the pinned line (FIXTURES) under the warnings, as the built Publish tab places it.
+  S29. (Q19) Every move editor's "Who moves it" help: (RECOMMENDED, pending the operator) the sentence "The workflow's
+      state can narrow it further." is dropped, the help ending "… + for both.". R3-D04, D05, D06, D09, D10, D12, D15,
+      D18, D21, D22. The state's own last sentence (round 2's NEW) and the section and field help (built) unchanged. The
+      alternative (b) ends it "Who may make this move is this rule alone." (NEW).
+  S30. R3-A08b: a row naming Assessor (a User field): Test "is filled in" (offering "is filled in" and "is not filled in"
+      only), no Value, "No value: this test needs none.".
+  S31. Spec 2 gains "Kept as written and the edge cases", one line each: "Kept as written: ‹property›." (NEW; a property
+      Wombat may add later); a condition on its own field (refused, S14); a condition naming a field in a hidden section
+      (it reads the stored value, S3); a copy whose credit names a literal item of another curriculum (kept as written;
+      DATA: the item's name); a College copy of an institution's type (not offered: Q18); Move on a one-section form
+      (R3-B03); Workflow's kept row (a move whose Who Wombat cannot word: its row reads the built "Wombat cannot put this
+      rule in words; it is saved as written." with the rule as code, and the row is edited as any other).
+  S32. (Q20) (RECOMMENDED, pending the operator) A read adds the field's section in brackets only when another field of
+      the form has the same label: R3-A07's "Act (PDSA cycle 1) is filled in" stands; KGK's reads stay "Audience is
+      Registrars". Spec; the alternatives (b) always, (c) never.
+  S33. R3-F05 to F09, F13, F14: This tool is offers "Choose…" (on the copy), "Not a WBA instrument", Mini-CEX, DOPS, CBD,
+      and "‹the other nine instruments›" as its last option.
+  S34. (A7, PROPOSED) R3-C05: one sentence naming every setting the copy would carry: "Repeat would copy Date delivered,
+      the form's encounter date field, and EPA, the form's EPA field. A form setting names one field, so a copy cannot be
+      one. Move them to another section first." (NEW, replaces round 2's one-field sentence).
+  S35. (A8, PROPOSED) One text at both places: a refused row and its control carry the same words (round 2's control
+      text, both sentences). R3-D10, D11 (in its cell, S23), D12, D21, D22.
+  S36. R3-D13 and R3-E10 (Edit as JSON open): the Illustration chip (no rewritten step opens it).
+  S38. (A9, PROPOSED) "Hidden now by its condition: ‹labels›." joins as the Repeat line does: "A and B", "A, B and C".
+      Spec.
+
+WHILE YOU'RE THERE (nits; on the boards this round draws, or a Spec or Steps line):
+  N3. Spec: the unreachable refusal is one line and one place per state (lane C). R3-D11 shows one state.
+  N5. Spec: a renamed state key changes nothing already filed (history rows and pinned activities keep their version).
+  N7. Spec: an EPA condition stores the EPA's id, a Scale condition a level number of its scale; a copy into another scope
+      or a changed scale keeps them as written.
+  N8. R3-A11 to A14: role="list" on .kept-rule's lists and role="listitem" on their items.
+  N9. R3-D04, D05, D09, D15, D18: the Fill with group aria-labelledby its visible span; no aria-label.
+  N10. Spec (PROPOSED): the never-all-hold Alert and the hidden line are standing text, no role, read where they stand.
+  N12. Spec: one editor open at a time on the Workflow tab (a state, a move or Edit as JSON), and one on Credit.
+  N13. Optional, drawn only if it costs nothing: R2-E02's reason with "Form tab" as a text link. E02 is not redrawn.
+  N14. Spec: the diagram is drawn at 1:1, never scaled (its 12 and 13 px words stay legible).
+  N15. R3-A08: the EPA value "PAED-001 — ‹title›".
+  N16. R3-A08b rows 2 to 4: the Field select's value bracketed with the read (‹a Number field› and the like).
+  N17. R3-D16: a note "The bracketed states' Who and Checks are the defaults a new state and move take."
+  N18. R3-C05, C06, C07: the button reads "Repeat" while the number is refused or empty, "Repeat ‹n› times" once
+      accepted.
+  N19. M5 (the board drops "(T179)"; the notes say the build drops it from the constant).
+  N20. Steps 1.31: no backticks; the key as <code>.
+  N21. Spec § 1: the design system's revision read, by its version string.
+  N22. R3-F11: the dialog drawn open at 6.14a is an Illustration (chip and title); the note: "6.14a's step reads the
+      header only."
+  N23. "Choose…" with its noun where one exists: Value "Choose a value", This tool is "Choose what this type is" (the
+      refusal's own words).
+  N26. (Q21) (RECOMMENDED, pending the operator) R3-F11's dialog body: "Its published version is copied into a new
+      draft in the College of Paediatricians of South Africa: the form, the workflow and the credit rules. Nothing is
+      saved until you press Save draft." (NEW, adds "the"); Steps 6.14a: the list's subtitle "You can change the types the
+      College of Paediatricians of South Africa sets; the others you can read." (a built-word change, ActivityTypesListWords.cs:51).
+      The alternative (b) keeps the built subtitle and drops "the" from the dialog.
+  N27. (Q22) (RECOMMENDED, pending the operator) Spec: a condition typed under "Edit this rule as JSON" with an
+      operator Wombat does not know is refused in ShowIf.Create's built words, "The condition on 'complication_details'
+      uses the operator 'between', which Wombat does not know. Use one of: equals, not_equals, is_set, is_not_set,
+      greater_than, less_than." (replaces round 2's quoted "Shown only when: 'between' is not a condition Wombat
+      knows. …"); the summary line "Form, field Complication details: " before it. No board draws it. The alternative
+      (b) a builder sentence naming the tests' words.
+
+BOARDS ROUND 3 DRAWS (each R3 board from the R2 file of the same id in project/r2/; at every width round 2 drew it; every
+board also takes G1–G6 where they apply):
+  Redrawn, 67 at 1280 with their 67 twins at 390, and R3-G03 at 390 only (135 screens):
+    R3-A01 (G2, G4), A02 (G3, G5, S38), A03 (G2), A04 (G1, G3, G5), A05 (G3, G5, M11's note), A07 (G3, S32), A08 (G3,
+      N15), A08b (G3, M6, S30, N16), A09 (G3), A10 (G3), A10b (G2, G4), A11 (M10, S17, S25, N8), A12 (M10, S17, S25, N8),
+      A13 (M10, S17, S19, S25, N8), A14 (G3, M10, S25, N8), A15 (M10), A16 (G3, S19), A17 (G3, S19), A18 (G2);   [19]
+    R3-B01 (S1), B02 (S1, S22), B03 (G4), B04 (M2, S28);   [4]
+    R3-C01 (G1, G4), C02 (G1, G4, M1, S21), C03 (S22), C04 (G1, G4, M1, M9, S21), C05 (G4, M1, S21, S34, N18), C06 (G4,
+      S21, N18);   [6]
+    R3-D01 (M3), D02 (G1, G5, M3, S5's note), D03 (G1, M3), D04 (G1, M3, S29, N9), D05 (G1, G5, M3, S29, N9), D06 (M3,
+      M4, S19, S29), D07 (M3), D08 (M3), D09 (G1, M3, S29, N9), D10 (G5, M3, M4, S19, S29, S35), D11 (M3, M4, S19, S23,
+      S35, N3), D12 (G5, M3, M4, S19, S29, S35), D13 (M3, S36), D14 (M3, S19), D15 (M3, M6, S29, N9), D16 (M3, N17),
+      D17 (M3), D18 (M3, S29, N9), D20 (M7), D21 (G5, M3, M4, S19, S29, S35);   [20]
+    R3-E03 (M6), E04 (M6), E05 (G1, M6), E06 (M6), E08 (M4, M6, S19), E09 (M4, M6, S19), E10 (M6, S36);   [7]
+    R3-F01 (G1), F05 (M5, S33, N23), F06 (G1, M5, S33), F07 (G1, M5, S33), F08 (M5, S19, S33), F09 (M5, S19, S33, N23),
+      F10 (G1), F11 (G1, N22, N26), F13 (M5, S27, S33), F14 (M5, S19, S33);   [10]
+    R3-G02 (M2, S28), G03 (390 only: M3; the Workflow tab's tables stacked, a move's editor open, 44 px).   [2]
+  New, 3 at 1280 with their 3 twins at 390 (6 screens):
+    R3-A05b (S20; from R2-A05), R3-C07 (M1; from R2-C02; Illustration), R3-D22 (S8; from R2-D05; Illustration).
+  The check (R3-0-check, -check-2 if long), the Spec (R3-0-spec, -spec-2, -spec-3, -spec-4 if long) and the Steps
+    (R3-0-steps), drawn WHOLE: about 7. Total about 148.
+  Stand as drawn, on "Wombat 21" (not redrawn; 14 boards and their 14 twins): R2-A06, D19, E01, E02, E07, E11, E11b,
+    F02, F03, F04, F06b, F11b, F12, G01.
+
+CHECK BOARD, "R3-0-check", FIRST on the page (more boards "R3-0-check-2", … if long): FIRST, the reference files (which
+  arrived and opened, project/r2/, f21r2.css and msf_cpsa/workflow.json included; which captures were viewed; any word a
+  capture shows that a board contradicts). Then, item by item, every id of this message (G1–G6, M1–M11, S1–S36, S38, N3,
+  N5, N7–N10, N12–N23, N26, N27, A1–A12, Q15–Q22): done or not done, the boards it was drawn on (or "Spec" / "Steps"),
+  and for "not done" why. Then: the diagram table (M3: each diagram board, its form at each width, the SVG's width
+  against its card at 1280, 1100, 900, 768 and 390, overflow 0); the condition row's height (R2); the pronoun search
+  (G1: the five words, 0 hits on every R3 board, notes included); every href and aria-controls resolved (G2, S19: 0
+  dangling); every 390 control 44 px; nothing sideways at 1280, 768 or 390; the counts of boards redrawn, new and standing
+  against this message's (67 + 67 + 1, 6, 14 standing). Say what was checked by rendering and what by reading the markup;
+  a number that was not measured says so.
+
+SPEC BOARD, "R3-0-spec" (-spec-2, …): round 2's three Spec boards restated WHOLE (from project/r2/), with these:
+  - § 1 the reference files as the check board says them; that round 3 is on its own canvas; which R2 boards stand on
+    "Wombat 21" (the list above); the design system's version string (N21).
+  - § 2 the decisions: Q1–Q14 and round 2's T1–T20 with T5, T8, T10 as changed here (S20, S5, M3); then "PENDING THE
+    OPERATOR", apart, Q15–Q22, each with the recommendation drawn, its boards and its alternatives (round-2-review.md);
+    then PROPOSED (THIS ASK), apart: A1 (M3's layout by fit), A2 (S5), A3 (S8), A4 (S14), A5 (S20), A6 (S21), A7 (S34),
+    A8 (S35), A9 (S38), A10 (S2), A11 (S1's and S11's Publish warnings, S6's words), A12 (N10); then every NEW sentence
+    of this message beside what it replaces; the Illustration list by G6 (round 2's 44 with E03, E04, E10, D13, F11, and
+    the new C07, D22).
+  - § 3 the code changes: round 2's rows, each amended by round-2-review.md's Build notes 1–18 (quote them by number),
+    with M11, S3, S7, S9, S10, S12, S13, S14, S15, N3, N5, N7, N12 and N14; DATA as round 2 said, plus the published
+    workflow and credit for Publish (S11).
+  - § 4 the class table: every class a board uses, "reuses .x" or CHANGED or NEW: R1 and R2 (NEW, quoted in full), S2
+    (CHANGED: .wd-scroll gone), S1, S3, S4 as round 2; the K rows apart.
+  - § 5 the DESIGN.md text: round-2-review.md § "DESIGN.md changes" 1–12, each written out as the text the build carries.
+  - § 6 tokens and contrast as round 2, plus the stripe (--danger-color on white 5.95, a 4 px band) and the condition
+    row's hairline (--border-color, decorative: the legend carries the grouping).
+  - § 7 accessibility: round 2's, with G2–G5, S19's target table, S22, S23, S24, S25, N8, N9.
+  - § 8 the sweep: round 2's, with the diagram table (M3) and the condition row (R2) re-measured.
+  - § 9 later, not built: round 2's list, plus "a canvas workflow editor" unchanged and "repointing a reference on Repeat"
+    (Q15's alternative (b), if not taken).
+
+STEPS BOARD, "R3-0-steps": round 2's Steps restated WHOLE, with: G1 (every pronoun gone: "Prof Mbatha's own, first, by
+  name"; "Dr Kruger's header offers New from an existing type…"); N20 (no backticks); 6.14a's Expect gains N26's subtitle
+  (RECOMMENDED, pending the operator); 1.28's Do does not open Edit as JSON (S36: R3-D13 is an Illustration); 1.25's
+  Expect, T20's "States, as saved" and the header's "Copy to a new type", unchanged; the counts unchanged (no item here
+  changes a press or a field; S20's kept rows add none, since "Always" was not in a counted task). Say so in one line.
+
+CHECK BEFORE YOU STOP: the check board first, saying which reference files opened; every board's head linking
+  tokens.css, bundle.css, f21r3.css in that order; one h1 a board; no inline style; no undefined class; no raw colour;
+  no .wf-*, no .wd-scroll; no fifth row action; no dialog for Move or Repeat; no delete that asks; every condition row a
+  fieldset.condition-row with its legend; every open editor's Done or Close with aria-controls to an id that exists;
+  every aria-describedby and every summary href resolving; every refused row and card carrying .is-refused, painted by
+  f21r3.css R1; no diagram wider than its card at any width, and every 390 diagram top to bottom; "This tool is" help as
+  built, without "(T179)"; no "Saved 2026-11-29 by Anton Kruger"; R3-D20 with no bracket; R3-C04 titled "Repeat Section
+  4"; R3-A15's preview showing Complication details; every line of Q15–Q22 chipped "Q‹n›, pending" and listed on the
+  Spec with its alternatives; NO GENDERED PRONOUN on any board, notes, captions, Spec and Steps included; every bracket
+  ‹…› still a bracket and never a control's value; every 390 twin carrying its 1280 board's words, every control 44 px,
+  nothing sideways; f21r3.css saved as a project file; the mark from this canvas's own /_blob/ address.
