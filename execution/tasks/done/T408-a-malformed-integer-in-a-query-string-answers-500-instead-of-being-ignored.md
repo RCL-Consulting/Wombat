@@ -1,12 +1,13 @@
 ---
 id: T408
 title: A malformed integer in a query string answers 500 instead of being ignored
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-01
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -46,3 +47,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, second queue drain (`dd648a95`; one Opus, one Sonnet review, no must).** 17 query parameters on 12 pages read as strings and parse through QueryValue; malformed is absent. Tests: QueryParameterTypeTests (framework throw reproduced; a guard that every query parameter is a string), UsersListSmokeTests.T408.

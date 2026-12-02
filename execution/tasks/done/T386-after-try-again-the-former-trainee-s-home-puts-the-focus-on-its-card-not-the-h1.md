@@ -1,12 +1,13 @@
 ---
 id: T386
 title: After Try again, the former trainee's Home puts the focus on its card, not the h1
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-28
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T386 — After Try again, the former trainee's Home puts the focus on its card, not the h1
@@ -48,3 +49,5 @@ T379 (flow 13, lane R), R3-H06, `states.md` row `home--former-trainee-load-error
 ## Notes
 
 - **2026-12-02, adopted on recommendation (the operator may overrule): keep DashboardFrame's rule (the answer takes the focus, every Home alike); correct board row R3-H06 in states.md.**
+
+- **2026-12-02, second queue drain (`dd648a95`; one Opus, one Sonnet review, no must).** Kept DashboardFrame's rule (decided); the R3-H06 board text, FormerTraineeHome README and the design system's gap line corrected. Test: FormerTraineeHomeTests (the focus goes to the result region after Try again).

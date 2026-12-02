@@ -1,12 +1,13 @@
 ---
 id: T401
 title: The College, speciality and sub-speciality records keep an Active box where flow 18's institution record reads Status out with dialogs
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-11-11
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T401 — The College, speciality and sub-speciality records keep an Active box where the institution record does not
@@ -52,3 +53,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, second queue drain (`dd648a95`; one Opus, one Sonnet review, no must).** Status sections with Deactivate/Reactivate dialogs on the College, speciality and sub-speciality records; three Reactivate commands with the Deactivate commands' scope; Save never changes the state. Tests: CatalogueStateCommandTests, the three record page tests, ActionFocusTests. Steps 1.3, 1.14, 6.11 Expects updated. preview.html files and screenshots wait for the next re-sync and replay.

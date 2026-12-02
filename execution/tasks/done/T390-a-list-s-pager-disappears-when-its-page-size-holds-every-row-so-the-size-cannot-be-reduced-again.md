@@ -1,12 +1,13 @@
 ---
 id: T390
 title: A list's pager disappears when its page size holds every row, so the size cannot be reduced again
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-30
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T390 — A list's pager disappears when its page size holds every row
@@ -56,3 +57,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, second queue drain (`dd648a95`; one Opus, one Sonnet review, no must).** PagerControls.Drawn: the pager shows whenever rows exceed the smallest size (10), on six lists. Tests: PagerControlsTests, DataRightsQueuePageTests, UsersListSmokeTests F9 (its old expectation asserted the defect). The EPA list's screenshot is stale until the next replay.
