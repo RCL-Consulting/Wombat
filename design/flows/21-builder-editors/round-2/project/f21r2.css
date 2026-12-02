@@ -1,0 +1,100 @@
+/* f21r2.css — flow 21, round 2. Linked after ds/wombat/tokens.css and ds/wombat/components/bundle.css.
+   Two kinds of rule and nothing else; each names its row on R2-0-spec's class table (§ 8).
+   - K rows: canvas only, .cv-*. The board's frame and caption, the chips, the focus marker, the notes card, the dialog's
+     stage, the Spec's and Steps' tables. Never shipped.
+   - S rows: the shipped rules this round adds (NEW). Every colour an existing token; no new token, badge or icon. */
+
+/* ---------- K1 the board ---------- */
+.cv-board { background: var(--background-color); min-width: 0; }
+/* K2 the caption over the page: the board's name, its title, an Illustration chip */
+.cv-caption { background: var(--primary-color); color: var(--on-fill); padding: var(--space-sm) var(--space-md);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-md); }
+.cv-caption p { margin: 0; }
+.cv-caption-name { font-family: var(--font-mono); font-weight: 700; }
+.cv-caption-title { font-weight: 600; }
+/* K3 the chips: Illustration, NEW, PROPOSED, DATA. Body text on a tint, the kind's colour as the edge (as .badge) */
+.cv-chip { display: inline-block; border: 1px solid; border-radius: var(--radius-pill); padding: 0 0.45rem; font-size: 0.75rem;
+  font-weight: 700; line-height: 1.35rem; letter-spacing: 0.02em; text-transform: uppercase; vertical-align: 0.1em;
+  color: var(--text-color); white-space: nowrap; font-family: var(--font-body); }
+.cv-chip--ill { background: var(--header-bg); border-color: var(--input-border); }
+.cv-chip--new { background: var(--info-bg); border-color: var(--secondary-color); }
+.cv-chip--prop { background: var(--warning-bg); border-color: var(--warning-color); }
+.cv-chip--data { background: var(--success-bg); border-color: var(--success-color); }
+.cv-chip--built { background: var(--surface-color); border-color: var(--border-color); }
+/* K4 the focus marker: the system's own ring, drawn standing */
+.cv-focus { outline: 3px solid var(--focus-ring) !important; outline-offset: 2px; }
+/* K5 the caption and notes card under the page, inside the main column */
+.cv-foot { margin-top: var(--space-2xl); border-radius: var(--radius-lg); overflow: hidden; border: 1px dashed var(--input-border); }
+.cv-foot .cv-notes { margin: 0; border: 0; border-radius: 0; }
+.cv-notes { margin: var(--space-lg) var(--space-md) var(--space-xl); padding: var(--space-md) var(--space-lg);
+  background: var(--surface-color); border: 1px dashed var(--input-border); border-radius: var(--radius-lg); font-size: 0.9375rem; }
+.cv-notes ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: var(--space-xs); }
+/* K6 a dialog drawn open in the page (the native <dialog> is modal in the app) */
+.cv-stage { background: var(--scrim); border-radius: var(--radius-lg); padding: var(--space-xl) var(--space-md);
+  display: flex; justify-content: center; }
+.cv-stage dialog { position: static; display: block; margin: 0; max-width: 34rem; width: 100%; }
+/* K7 a select drawn open (its native list) */
+.cv-open-select { height: auto; background-image: none; padding: var(--space-xs); }
+/* K8 the Spec's and Steps' sheets */
+.cv-doc { padding: var(--space-xl); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--space-xl); }
+.cv-doc > section { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
+.cv-doc > .cv-wide { grid-column: 1 / -1; }
+.cv-doc h1 { margin: 0; font-size: 2rem; color: var(--primary-color); }
+.cv-doc h2 { margin: var(--space-sm) 0 0; font-size: 1.3rem; color: var(--primary-color); border-bottom: 1px solid var(--border-color); padding-bottom: var(--space-xs); }
+.cv-doc h3 { margin: var(--space-sm) 0 0; font-size: 1.05rem; }
+.cv-doc p, .cv-doc ul, .cv-doc ol { margin: 0; }
+.cv-doc ul, .cv-doc ol { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 3px; font-size: 0.9375rem; }
+.cv-tbl { width: 100%; border-collapse: collapse; font-size: 0.875rem; background: var(--surface-color); }
+.cv-tbl caption { text-align: left; font-weight: 700; padding: var(--space-xs) 0; color: var(--primary-color); }
+.cv-tbl th, .cv-tbl td { border: 1px solid var(--border-color); padding: 4px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.cv-tbl thead th { background: var(--header-bg); }
+.cv-tbl td.cv-n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------- S rows: shipped, NEW ---------- */
+/* S1 .kept-rule (Q12, R2-A11): a rule kept as written, read as a nested list. Each level indented by --space-md with a
+   hairline down its left, so the nesting is seen as well as heard (list semantics carry it to a screen reader). */
+.kept-rule .kept-rule { border-left: 1px solid var(--border-color); margin-top: var(--space-xs); padding-left: var(--space-md); }
+.kept-rule li + li { margin-top: var(--space-xs); }
+
+/* S2 .workflow-diagram (Q2, T10): a <figure> holding Wombat's derived SVG (role="img", aria-labelledby its figcaption).
+   Strokes and words by token; the start and final states say so in words as well as marks. It scrolls in its own box,
+   never the page, where a 12-state drawing is wider than the column. */
+.workflow-diagram { margin: 0; display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
+.workflow-diagram figcaption { color: var(--muted-text); font-size: 0.875rem; }
+.workflow-diagram .wd-scroll { overflow-x: auto; }
+.workflow-diagram svg { display: block; max-width: none; }
+.workflow-diagram .wd-box { fill: var(--surface-color); stroke: var(--input-border); stroke-width: 1.5; }
+.workflow-diagram .wd-box--final { stroke: var(--primary-color); stroke-width: 1.5; }
+.workflow-diagram .wd-box--apart { stroke-dasharray: 6 4; }
+.workflow-diagram .wd-label { fill: var(--text-color); font: 600 14px var(--font-body); }
+.workflow-diagram .wd-tag { fill: var(--muted-text); font: 12px var(--font-body); }
+.workflow-diagram .wd-edge { fill: none; stroke: var(--primary-color); stroke-width: 1.5; }
+.workflow-diagram .wd-head { fill: var(--primary-color); }
+.workflow-diagram .wd-move { fill: var(--text-color); font: 13px var(--font-body); paint-order: stroke; stroke: var(--surface-color); stroke-width: 4px; }
+
+/* S3 CHANGED (§ Table system's stacking; this round's sweep, R2-0-spec § 9): the builder's workflow tables
+   (.workflow-readout: the reader's "States, as saved" and "Moves, as saved", and now the writer's States and Moves)
+   stack from 1150px down, the query the items and Curricula use, in place of 1024px. Measured: Mini-CEX (Paediatrics)'s
+   Moves, eight columns with the writer's Fields required and row actions, need 760px; the builder's card gives 692px
+   at 1050 and 742px at 1100, and 862px at 1150 is the first that holds it. And a stacked table holding an editor row
+   (T176's spanning cell) is laid out fixed to its container: the hidden header's eight columns otherwise widened it
+   23px past its 306px box at 390. */
+@media (max-width: 1150px) {
+  .workflow-readout .clinic-table--stack-wide thead { border: 0; clip: rect(0, 0, 0, 0); height: 1px; margin: -1px; overflow: hidden;
+    padding: 0; position: absolute; white-space: nowrap; width: 1px; }
+  .workflow-readout .clinic-table--stack-wide tbody tr { border-bottom: 1px solid var(--border-color); display: grid; gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md); }
+  .workflow-readout .clinic-table--stack-wide tbody tr:last-child { border-bottom: 0; }
+  .workflow-readout .clinic-table--stack-wide td,
+  .workflow-readout .clinic-table--stack-wide tbody th { border: 0; padding: 0; width: auto; }
+  .workflow-readout .clinic-table--stack-wide th[scope="row"] { display: block; }
+  .workflow-readout .clinic-table--stack-wide td[data-label]::before { color: var(--muted-text); content: attr(data-label) ": ";
+    content: attr(data-label) ": " / ""; font-weight: 600; }
+  .workflow-readout .clinic-table--stack-wide .btn { min-height: 2.75rem; }
+  .workflow-readout .clinic-table--stack-wide { table-layout: fixed; width: 100%; }
+}
+
+/* S4 NEW (scoped, the precedent at app.css's people-page rule): a state's or move's key under its name breaks only where
+   it would overflow (break-word), not anywhere: .person-cell's anywhere let the table starve the row-header column, so
+   "cancel" split "cance / l" at 1280 (measured on R2-D07). A 100-character key still breaks inside its cell. */
+.workflow-readout th[scope="row"] .person-cell span { overflow-wrap: break-word; }
