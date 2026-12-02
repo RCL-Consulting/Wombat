@@ -1,12 +1,13 @@
 ---
 id: T370
 title: The review's Present list and its panel members have no stable order
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-19
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T370 — The review's Present list and its panel members have no stable order
@@ -50,3 +51,5 @@ T369 (the replay that found it), T366, T361 (flow 07, the review sitting).
 ## Notes
 
 - Observed: T369 replay, act-4-annual-review.md, Steps 4.25, 4.41, 4.42 (Gap: runbook: order).
+
+- **2026-12-02, second queue drain (`03a5d6f4`; one Opus, one Sonnet review, no must; two shoulds fixed).** PanelOrder: chair, members by name, externals; on the review page, panel page and Decision panels. Tests: PanelOrderTests, DecisionPanelPagesReadTests (stored out of order, exact order asserted).

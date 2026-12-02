@@ -1,12 +1,13 @@
 ---
 id: T365
 title: An agenda line labels an as-opportunity-allows EPA Due by year end at a semester 1 sitting
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-13
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -60,3 +61,5 @@ T131 (O7, slice 4), T364 (flow 08; step 4.2 of `act-4-annual-review.md`), D53.
 
 - Observed in the T364 replay (`wombat_scenario_t364`, 2026-10-13). That the review page's agenda shows it too is
   inferred from the shared `StatusOf`, not yet seen.
+
+- **2026-12-02, second queue drain (`03a5d6f4`; one Opus, one Sonnet review, no must; two shoulds fixed).** The agenda line freezes IsOpportunistic at planning (migration 20261202061354_T365_AgendaLineIsOpportunistic, backfilled from the item); StatusOf reads it before Due by year end. Tests: AgendaLineStatusTests, CommitteeAgendaTests; two tests that asserted the defect corrected. The replay browser check is left for the next replay.

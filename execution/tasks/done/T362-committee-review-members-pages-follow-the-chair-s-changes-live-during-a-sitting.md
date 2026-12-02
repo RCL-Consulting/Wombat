@@ -1,12 +1,13 @@
 ---
 id: T362
 title: Committee review: members' pages follow the chair's changes live during a sitting
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-12
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T362 — Committee review: members' pages follow the chair's changes live during a sitting
@@ -43,3 +44,5 @@ administrator's views.
 ## Related
 
 T361 (flow 07), `design/flows/07-review-sitting/round-2-ask.txt` (C4).
+
+- **2026-12-02, second queue drain (`03a5d6f4`; one Opus, one Sonnet review, no must; two shoulds fixed).** A review-id keyed change notifier raised after eight review commands succeed; the review page re-reads in place, re-reads once more when a change lands mid-read, follows only once loaded. Tests: CommitteeReviewChangeTests, ReviewPageLiveFollowingTests. Two-browser check left for the next replay.

@@ -1,12 +1,13 @@
 ---
 id: T363
 title: The committee review page leaves gaps where it has no data: the graduation summary, a line's earlier STAR, a decided line's level and expiry, and who may start when the chair cannot
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-12
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -52,3 +53,5 @@ T361 (flow 07), `design/flows/07-review-sitting/round-3-check.md`, T362 (live fo
 ## Notes
 
 - **2026-12-02, the operator decided: build all four (graduation summary, earlier STAR, decided level and expiry, who may start).**
+
+- **2026-12-02, second queue drain (`03a5d6f4`; one Opus, one Sonnet review, no must; two shoulds fixed).** All four built: graduation summary, a chair line s earlier STAR, a decided line s level and expiry, who may start (Administrator included). Tests: ReviewPageGapsTests, CommitteeAgendaHandlerTests. Steps 4.27, 4.29, 4.41, 5.4, 5.6, 5.8 Expects updated; replay check left for the next replay.
