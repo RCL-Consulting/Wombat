@@ -1,9 +1,11 @@
 ---
 id: T106
 title: "Activity platform backlog: smaller gaps found while mapping the transition pipeline"
-status: queued
+status: done
 priority: P3
 created: 2026-09-17
+started: 2026-12-02
+completed: 2026-12-02
 ---
 # T106 — Activity platform backlog: smaller gaps found while mapping the transition pipeline
 
@@ -245,3 +247,10 @@ Triaged against `431e69e`. Each item's heading above carries its pointer.
   - **7.** Values are still written as strings (`ActivityForm.razor:359`).
   - **11.** There is still no `editable_by` editor. `BuilderModels.cs:347-380` carries the value through, with no input.
   - **13's residue.**
+
+## Split 2026-12-02 (the list is empty; T106 closes)
+
+- **1.** Closed: flow 03 (T342) added `SaveDraftAsync` (`ActivityService.cs:654`), gated by state, author and writable fields.
+- **2.** Proposed as T419 (a product decision for the operator).
+- **5.** Moved into T019-c's notes (only nested sections need a deep merge).
+- **7.** T417. **11.** T418. **13 (residue).** T416.

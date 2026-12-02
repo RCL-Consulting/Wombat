@@ -93,3 +93,7 @@ Extend the schema DSL and the builder and renderer to support one additional lev
 - Credit rules with `for_each` must be idempotent over re-submissions — the credit applier is called on state transitions, and an activity with five instances must not credit 5× on every transition.
 - The T020 QI seed should be updated to use repeatable PDSA sections once this task ships, replacing the three pre-numbered sub-section workaround.
 - Backwards compatibility: the v1 `show_if` single-condition DSL still parses. Do not take this task as an excuse to expand `show_if` — that is T019-f.
+
+## Notes
+
+- **2026-12-02, from T106 item 5:** `ActivityService.MergeWritableKeys` (`ActivityService.cs:1916`) merges top-level keys only: a nested object in a patch replaces the whole stored subtree, and a JSON null sets the key rather than removing it. Nested or repeatable sections must define a deep merge (and deletion) here.
