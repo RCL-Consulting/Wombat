@@ -47,3 +47,5 @@ T387 (flow 14, F6), T155, `design/flows/14-data-rights/round-2-review.md` S7.
 ## Why
 
 Surfaced 2026-10-30 by flow 14's round-2 code review; the operator took the review's recommendation to propose it as its own task ("as recommended").
+
+- **2026-12-02, the operator decided: the institution wins. For an institution-linked account My account shows the name read-only and says the institution manages it; the correction form says so.**

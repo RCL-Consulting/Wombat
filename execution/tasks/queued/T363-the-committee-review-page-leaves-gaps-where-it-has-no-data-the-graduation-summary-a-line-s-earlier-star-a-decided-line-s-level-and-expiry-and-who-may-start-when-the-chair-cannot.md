@@ -50,3 +50,5 @@ Decide each with the operator (some may be dropped), then add the read and the w
 T361 (flow 07), `design/flows/07-review-sitting/round-3-check.md`, T362 (live following).
 
 ## Notes
+
+- **2026-12-02, the operator decided: build all four (graduation summary, earlier STAR, decided level and expiry, who may start).**

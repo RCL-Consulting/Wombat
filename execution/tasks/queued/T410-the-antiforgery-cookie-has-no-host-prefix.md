@@ -46,3 +46,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, adopted on recommendation (the operator may overrule): the __Host- prefix and SecurePolicy Always outside Development only; dev and replays keep the plain name over http.**

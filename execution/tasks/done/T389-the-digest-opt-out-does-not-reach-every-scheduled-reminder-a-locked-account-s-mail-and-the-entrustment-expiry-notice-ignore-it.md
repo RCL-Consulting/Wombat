@@ -1,12 +1,13 @@
 ---
 id: T389
 title: A locked trainee is still emailed by the entrustment decision expiry job
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-30
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -47,3 +48,5 @@ T387 (flow 14, F7), T240, `design/flows/14-data-rights/round-2-review.md` S9.
 ## Why
 
 Surfaced 2026-10-30 by flow 14's round-2 code review; the operator took the review's recommendation to propose it as its own task ("as recommended").
+
+- **2026-12-02, found done** in the second drain's triage: EntrustmentDecisionExpiryJob skips a deactivated or address-less trainee (`ADeactivatedTrainee_IsSkipped_AndTheStageIsNotRecorded`); flows 14 and 19 (`e8eea1d2`, `921a8c6c`). A stale "known gap" comment at ReminderRecipientPolicy.cs:43-49 goes with the next touch.

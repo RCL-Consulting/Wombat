@@ -49,3 +49,5 @@ T373 (flow 11), T286, T303, D54, D55, T305.
 ## Notes
 
 - Inferred from the code paths named above; not replayed. Flow 11's round 2 ask marks the Trainee case PROPOSED.
+
+- **2026-12-02, the operator decided: staff may admit an existing account with no active trainee profile; it gets the Trainee role and a new profile, keeping its other roles and any archived record. Record as a D-row in EPA-PROGRAMME § 3.**

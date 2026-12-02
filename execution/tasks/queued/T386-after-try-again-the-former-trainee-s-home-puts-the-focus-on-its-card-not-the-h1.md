@@ -46,3 +46,5 @@ row is corrected if the card is the rule; decide from DESIGN.md.
 T379 (flow 13, lane R), R3-H06, `states.md` row `home--former-trainee-load-error`.
 
 ## Notes
+
+- **2026-12-02, adopted on recommendation (the operator may overrule): keep DashboardFrame's rule (the answer takes the focus, every Home alike); correct board row R3-H06 in states.md.**

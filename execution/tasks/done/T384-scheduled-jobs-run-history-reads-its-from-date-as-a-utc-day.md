@@ -1,12 +1,13 @@
 ---
 id: T384
 title: Scheduled jobs' run history reads its From date as a UTC day
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-28
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T384 — Scheduled jobs' run history reads its From date as a UTC day
@@ -44,3 +45,5 @@ Read From as the start of the day on the South African calendar, as the other da
 T379, T325.
 
 ## Notes
+
+- **2026-12-02, found done** in the second drain's triage: T400 (`34b5077e`) bounds From/To as South African days (`GetScheduledJobRunsQueryHandler.cs:44-58`); tests GetScheduledJobRunsQueryTests.FromAndTo_AreSouthAfricanDays, JobRunsPostgresTests, RunHistoryPageTests.

@@ -46,3 +46,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, the operator decided: wording only. Administrators may edit labels, help text, section titles and option labels; field keys, workflow and credit rules stay locked; the next release's refresh still applies over it.**

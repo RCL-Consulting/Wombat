@@ -46,3 +46,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, adopted on recommendation (the operator may overrule): claim PDF/UA-1, checked by veraPDF over the PDF baseline.**

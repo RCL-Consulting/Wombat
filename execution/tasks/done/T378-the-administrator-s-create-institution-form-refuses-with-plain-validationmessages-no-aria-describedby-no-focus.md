@@ -1,12 +1,13 @@
 ---
 id: T378
 title: The Administrator's Create institution form refuses with plain ValidationMessages: no aria-describedby, no focus
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-27
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T378 — The Administrator's Create institution form refuses in a way a screen reader cannot follow
@@ -54,3 +55,5 @@ T376 (flow 12), flow 18 (`design/flows/18-platform-operations.md`), T324, `Insti
 `InstitutionEdit.razor`.
 
 ## Notes
+
+- **2026-12-02, found done** in the second queue drain's triage: flow 18 (T400) rebuilt the create-institution form with focus, described errors and tests.

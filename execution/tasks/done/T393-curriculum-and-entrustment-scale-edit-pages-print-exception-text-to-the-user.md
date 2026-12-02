@@ -1,12 +1,13 @@
 ---
 id: T393
 title: Curriculum and entrustment scale edit pages print exception text to the user
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-11-02
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -46,3 +47,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, found done** in the second drain's triage: flow 16 (`703a1537`, `1d795130`): CurriculumEdit and EntrustmentScaleEdit show a fixed sentence and log the exception; design/system/README.md lists T393 under "No longer occur".
