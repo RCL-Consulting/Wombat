@@ -2,6 +2,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Wombat.Application.Audit;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.Invitations;
 using Wombat.Domain.Identity;
@@ -57,7 +58,7 @@ public sealed class InvitedUserProvisionerTests : IDisposable
     private UserManager<WombatIdentityUser> Users => _scope.ServiceProvider.GetRequiredService<UserManager<WombatIdentityUser>>();
 
     [Fact]
-    public async Task APasswordIdentityRefuses_IsRefusedWithIdentitysCodes_NeverItsWords()
+    public async Task APasswordIdentityRefuses_CarriesIdentitysCodes_AndThePagesWords()
     {
         var act = () => ProvisionAsync("invitee@kgk.test", "short");
 
@@ -69,9 +70,9 @@ public sealed class InvitedUserProvisionerTests : IDisposable
             nameof(IdentityErrorDescriber.PasswordRequiresDigit),
             nameof(IdentityErrorDescriber.PasswordRequiresUpper));
         refusal.Message.Should().Be(
-            "Identity refused the new account (PasswordTooShort, PasswordRequiresNonAlphanumeric, PasswordRequiresDigit, " +
-            "PasswordRequiresUpper).",
-            "the audit row keeps the codes, not Identity's descriptions");
+            "The new password needs: At least 12 characters. A digit (0 to 9). An upper-case letter. A symbol, such as ! or #.",
+            "T402: the audit row keeps the words the register page shows, the broken rules in the one order, never the codes");
+        AuditFailureText.Of(refusal).Should().Be(refusal.Message, "a refusal thrown by Wombat's code is stored as its words");
         (await AccountsAfterTheAuditRowsSaveAsync()).Should().Be(0, "no account was created, nor left for a save to commit");
     }
 
@@ -197,7 +198,7 @@ public sealed class InvitedUserProvisionerTests : IDisposable
         var refusal = (await act.Should().ThrowAsync<InvitationRefusedException>()).Which;
         refusal.Reason.Should().Be(InvitationRefusal.AccountNotCreated);
         refusal.ErrorCodes.Should().Equal(nameof(IdentityErrorDescriber.DuplicateEmail));
-        refusal.Message.Should().Be("Identity refused the new account's role (DuplicateEmail).")
+        refusal.Message.Should().Be("The account could not be created.", "T402: the register page's card, not Identity's code")
             .And.NotContain("invitee@kgk.test");
     }
 

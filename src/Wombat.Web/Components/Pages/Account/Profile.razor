@@ -11,7 +11,8 @@
 
 @*
   My account (T335, flow 01; T339, flow 02, R3-MA-*): three cards. Account, what the account is (a stacked details list:
-  the email as text, the institution when there is one, the roles one per line by label); Your name, the page's one form;
+  the email as text, the institution when there is one, the roles one per line by label); Your name, the page's one form,
+  or, for an account with an institutional sign-in, the name read-only and who manages it (T388);
   How you sign in, the password with Change password when the account has one, and each institutional sign-in with Remove,
   never the last way in's.
 
@@ -80,58 +81,83 @@
         <div class="my-account-column">
           <section class="detail-card my-account-card" aria-labelledby="name-heading">
             <h2 id="name-heading">Your name</h2>
-            @* data-submit-once (wombat.js): a second press while the post is on its way sends nothing. *@
-            <form method="post" action="@ProfileOutcome.SubmitPath" class="my-account-form" data-submit-once>
-              <AntiforgeryToken />
-
-              <div class="form-grid">
-                <FormField Label="First name" InputId="profile-first-name">
-                  <ChildContent>
-                    <input id="profile-first-name" name="FirstName" class="form-control" value="@(FirstNameRefusal is null ? _profile.FirstName : null)"
-                           required maxlength="@ProfileOutcome.MaxNameLength" autocomplete="given-name"
-                           aria-invalid="@(FirstNameRefusal is null ? null : "true")"
-                           aria-describedby="@(FirstNameRefusal is not null ? FirstNameErrorId : GeneralNameRefusalReference)" />
-                  </ChildContent>
-                  <ValidationContent>
-                    @if (FirstNameRefusal is not null)
-                    {
-                      <div class="validation-message" id="@FirstNameErrorId">@FirstNameRefusal</div>
-                    }
-                  </ValidationContent>
-                </FormField>
-
-                <FormField Label="Last name" InputId="profile-last-name">
-                  <ChildContent>
-                    <input id="profile-last-name" name="LastName" class="form-control" value="@(LastNameRefusal is null ? _profile.LastName : null)"
-                           required maxlength="@ProfileOutcome.MaxNameLength" autocomplete="family-name"
-                           aria-invalid="@(LastNameRefusal is null ? null : "true")"
-                           aria-describedby="@(LastNameRefusal is not null ? LastNameErrorId : GeneralNameRefusalReference)" />
-                  </ChildContent>
-                  <ValidationContent>
-                    @if (LastNameRefusal is not null)
-                    {
-                      <div class="validation-message" id="@LastNameErrorId">@LastNameRefusal</div>
-                    }
-                  </ValidationContent>
-                </FormField>
-              </div>
-
-              @* What Save name did (R3-MA-Saved, R3-MA-Refused): in the card, above its action row. *@
+            @if (_profile.NameManagedBy is { } managedBy)
+            {
+              @* T388: an institutional sign-in writes the name at every sign-in through it, so the institution manages
+                 it. The name is shown, not offered for editing, and the card says who corrects it. *@
+              <dl class="details-list details-list--stacked">
+                <div>
+                  <dt>First name</dt>
+                  <dd>@_profile.FirstName</dd>
+                </div>
+                <div>
+                  <dt>Last name</dt>
+                  <dd>@_profile.LastName</dd>
+                </div>
+              </dl>
+              <p id="name-managed">@ProfileOutcome.NameManagedHelp(managedBy)</p>
               <ActionResult @ref="_nameResult">
                 @if (NameRefusal is not null)
                 {
                   <Alert Kind="danger" Id="@RefusalId">@NameRefusal</Alert>
                 }
-                else if (IsSaved)
-                {
-                  <Alert Kind="success">@ProfileOutcome.SavedMessage</Alert>
-                }
               </ActionResult>
+            }
+            else
+            {
+              @* data-submit-once (wombat.js): a second press while the post is on its way sends nothing. *@
+              <form method="post" action="@ProfileOutcome.SubmitPath" class="my-account-form" data-submit-once>
+                <AntiforgeryToken />
 
-              <FormActions>
-                <button type="submit" class="btn btn-primary">Save name</button>
-              </FormActions>
-            </form>
+                <div class="form-grid">
+                  <FormField Label="First name" InputId="profile-first-name">
+                    <ChildContent>
+                      <input id="profile-first-name" name="FirstName" class="form-control" value="@(FirstNameRefusal is null ? _profile.FirstName : null)"
+                             required maxlength="@ProfileOutcome.MaxNameLength" autocomplete="given-name"
+                             aria-invalid="@(FirstNameRefusal is null ? null : "true")"
+                             aria-describedby="@(FirstNameRefusal is not null ? FirstNameErrorId : GeneralNameRefusalReference)" />
+                    </ChildContent>
+                    <ValidationContent>
+                      @if (FirstNameRefusal is not null)
+                      {
+                        <div class="validation-message" id="@FirstNameErrorId">@FirstNameRefusal</div>
+                      }
+                    </ValidationContent>
+                  </FormField>
+
+                  <FormField Label="Last name" InputId="profile-last-name">
+                    <ChildContent>
+                      <input id="profile-last-name" name="LastName" class="form-control" value="@(LastNameRefusal is null ? _profile.LastName : null)"
+                             required maxlength="@ProfileOutcome.MaxNameLength" autocomplete="family-name"
+                             aria-invalid="@(LastNameRefusal is null ? null : "true")"
+                             aria-describedby="@(LastNameRefusal is not null ? LastNameErrorId : GeneralNameRefusalReference)" />
+                    </ChildContent>
+                    <ValidationContent>
+                      @if (LastNameRefusal is not null)
+                      {
+                        <div class="validation-message" id="@LastNameErrorId">@LastNameRefusal</div>
+                      }
+                    </ValidationContent>
+                  </FormField>
+                </div>
+
+                @* What Save name did (R3-MA-Saved, R3-MA-Refused): in the card, above its action row. *@
+                <ActionResult @ref="_nameResult">
+                  @if (NameRefusal is not null)
+                  {
+                    <Alert Kind="danger" Id="@RefusalId">@NameRefusal</Alert>
+                  }
+                  else if (IsSaved)
+                  {
+                    <Alert Kind="success">@ProfileOutcome.SavedMessage</Alert>
+                  }
+                </ActionResult>
+
+                <FormActions>
+                  <button type="submit" class="btn btn-primary">Save name</button>
+                </FormActions>
+              </form>
+            }
           </section>
 
           <section class="detail-card my-account-card" aria-labelledby="signin-heading">

@@ -59,6 +59,12 @@ public static class ProfileOutcome
     /// <summary>A name is longer than <see cref="MaxNameLength" /> characters.</summary>
     public const string NameTooLong = "NameTooLong";
 
+    /// <summary>
+    /// The account has an institutional sign-in, which manages its name (T388): a crafted post, or a sign-in linked in
+    /// another tab, since the page offers no form for such an account.
+    /// </summary>
+    public const string NameManaged = "NameManaged";
+
     /// <summary>A fault, or a code the page does not know.</summary>
     public const string Failed = "Failed";
 
@@ -140,8 +146,17 @@ public static class ProfileOutcome
         LastNameMissing => $"{NameNotSaved} {LastNameMissingMessage}",
         NameMissing => $"{NameNotSaved} Enter your first name and your last name.",
         NameTooLong => $"A first name or a last name can be at most {MaxNameLength} characters.",
+        NameManaged => $"{NameNotSaved} It comes from your institutional sign-in, so your institution corrects it.",
         _ => GeneralRefusal
     };
+
+    /// <summary>
+    /// What the Your name card says, under the name it shows read-only, for an account whose institution manages the name
+    /// (T388): which sign-in it comes from, and that the institution corrects it.
+    /// </summary>
+    public static string NameManagedHelp(string institution)
+        => $"Your institution manages your name: Wombat takes it from your {institution} sign-in each time you sign in that " +
+           "way. To correct it, ask your institution to change it there.";
 
     /// <summary>What the first name's field says after <paramref name="code" />; null when the field is not refused.</summary>
     public static string? FirstNameRefusal(string? code)

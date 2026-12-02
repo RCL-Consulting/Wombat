@@ -5168,12 +5168,12 @@ lane B: the auth card", with `.change-password`.
   bold, "No email within a few minutes? Check the address, or ask your Wombat administrator to set a new password for
   you."; then Back to sign in (outline, `arrow-left`). **Limits** (`PasswordResetThrottle`): five requests in 15 minutes from one client address, refused in the
   slot above the form ("Too many reset links have been asked for from this network. Wait a few minutes and try
-  again.", danger, focused, with `Retry-After`); three links an hour to one email address, whoever asks, past which the
-  answer is the same and no mail goes. **Accepted as designed** (T340 review): the address's limit counts anyone's
-  requests, so three from a stranger hold back that person's links for an hour while the page still says "Check your
-  email". Saying so would say whether the address had been asked about, and refusing only for an account would say which
-  addresses have accounts; so the answer stays the same, and its bold second line, the administrator's reset, is the way
-  round it. A blank address is said under the field ("Enter your email."). The mail is flow
+  again.", danger, focused, with `Retry-After`); three links an hour to one email address asked from one network, and
+  ten an hour to it whoever asks, past either of which the answer is the same and no mail goes (T414). Until T414 the
+  three counted anyone's requests, so three from a stranger held back that person's links for an hour; now the owner's
+  network has a count of its own, and only a stranger asking from enough networks to spend the ten still can. Saying so
+  would say whether the address had been asked about, and refusing only for an account would say which addresses have
+  accounts; so the answer stays the same, and its bold second line, the administrator's reset, is the way round it. A blank address is said under the field ("Enter your email."). The mail is flow
   19's `PasswordResetEmail`, to the account's own stored address. Only an account with a Wombat password it may use, not
   deactivated, is mailed; an Administrator may reset by email too.
 - **Reset password** (`/account/reset-password`, static for every visitor, `[ExcludeFromInteractiveRouting]`; T340,
@@ -5446,7 +5446,12 @@ under the page's h1 no level is skipped), 16px between its blocks:
   mark that field alone (`aria-invalid`, empty, its own `.validation-message`: "Enter your first name."), and the other
   keeps the stored name; the card says "Your name was not saved." with the same sentence. Both blank (a crafted post, or
   spaces) is `NameMissing`, and marks both. `NameTooLong` and `Failed` ("Your name could not be saved. Try again.") are
-  named by both fields.
+  named by both fields. **An account with an institutional sign-in** (T388, decided 2026-12-02: the institution wins)
+  has no form: the sign-in writes both names at every sign-in through it, so the card shows them read-only in a stacked
+  details list (First name, Last name) and under it (`#name-managed`) "Your institution manages your name: Wombat takes
+  it from your ‹first sign-in's name› sign-in each time you sign in that way. To correct it, ask your institution to
+  change it there."; the save refuses such an account (`NameManaged`: "Your name was not saved. It comes from your
+  institutional sign-in, so your institution corrects it.", in the card).
 - **How you sign in.** A `ul.signin-methods`, one `li.signin-method` a way in: its icon (`key-round`, `building-2`;
   muted, hidden below 641px), its name over what it is (`.signin-method-text`, `.signin-method-detail`), and its action.
   Password, "Your Wombat password.", with Change password, only when a password signs the account in

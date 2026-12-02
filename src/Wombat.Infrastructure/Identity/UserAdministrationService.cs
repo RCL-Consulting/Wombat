@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Options;
@@ -22,14 +23,18 @@ public sealed class UserAdministrationService : IUserAdministrationService
     /// The configured providers, whose names an institutional sign-in is shown by (T339). Optional, so the tests that make
     /// the service by hand need not pass it: without it a sign-in is named as it was stored when it was linked.
     /// </param>
+    private readonly ILogger<UserAdministrationService>? _logger;
+
     public UserAdministrationService(
         UserManager<WombatIdentityUser> userManager,
         ApplicationDbContext dbContext,
-        IOptions<SsoOptions>? ssoOptions = null)
+        IOptions<SsoOptions>? ssoOptions = null,
+        ILogger<UserAdministrationService>? logger = null)
     {
         _userManager = userManager;
         _dbContext = dbContext;
         _ssoOptions = ssoOptions;
+        _logger = logger;
     }
 
     public async Task<UserIdentityDetails?> GetByIdAsync(string userId, CancellationToken cancellationToken = default)
@@ -449,7 +454,7 @@ public sealed class UserAdministrationService : IUserAdministrationService
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)
         {
-            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(error => error.Description)));
+            throw IdentityRefusal.Of(IdentityRefusal.NameNotSaved, result, user.Id, _logger);
         }
     }
 
@@ -537,13 +542,13 @@ public sealed class UserAdministrationService : IUserAdministrationService
         var removeResult = await _userManager.RemoveFromRoleAsync(user, WombatRoles.PendingTrainee);
         if (!removeResult.Succeeded)
         {
-            throw new InvalidOperationException(string.Join("; ", removeResult.Errors.Select(error => error.Description)));
+            throw IdentityRefusal.Of(IdentityRefusal.NotAdmitted, removeResult, user.Id, _logger);
         }
 
         var addResult = await _userManager.AddToRoleAsync(user, WombatRoles.Trainee);
         if (!addResult.Succeeded)
         {
-            throw new InvalidOperationException(string.Join("; ", addResult.Errors.Select(error => error.Description)));
+            throw IdentityRefusal.Of(IdentityRefusal.NotAdmitted, addResult, user.Id, _logger);
         }
 
         await _userManager.UpdateSecurityStampAsync(user);
@@ -562,7 +567,7 @@ public sealed class UserAdministrationService : IUserAdministrationService
         var result = await _userManager.AddToRoleAsync(user, role);
         if (!result.Succeeded)
         {
-            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(error => error.Description)));
+            throw IdentityRefusal.Of(IdentityRefusal.RoleNotAdded, result, user.Id, _logger);
         }
 
         await _userManager.UpdateSecurityStampAsync(user);
@@ -581,7 +586,7 @@ public sealed class UserAdministrationService : IUserAdministrationService
         var result = await _userManager.RemoveFromRoleAsync(user, role);
         if (!result.Succeeded)
         {
-            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(error => error.Description)));
+            throw IdentityRefusal.Of(IdentityRefusal.RoleNotRemoved, result, user.Id, _logger);
         }
 
         await _userManager.UpdateSecurityStampAsync(user);
@@ -596,7 +601,7 @@ public sealed class UserAdministrationService : IUserAdministrationService
         var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
         if (!result.Succeeded)
         {
-            throw new InvalidOperationException(ResetRefusal(result.Errors));
+            throw IdentityRefusal.Of(ResetRefusal(result.Errors), result, user.Id, _logger);
         }
 
         await _userManager.UpdateSecurityStampAsync(user);
@@ -619,7 +624,7 @@ public sealed class UserAdministrationService : IUserAdministrationService
         var result = await _userManager.SetLockoutEndDateAsync(user, lockoutEnd);
         if (!result.Succeeded)
         {
-            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(error => error.Description)));
+            throw IdentityRefusal.Of(IdentityRefusal.LockoutNotChanged, result, user.Id, _logger);
         }
 
         await _userManager.UpdateSecurityStampAsync(user);
@@ -629,28 +634,29 @@ public sealed class UserAdministrationService : IUserAdministrationService
     /// What the administrator's reset card says when Identity refuses the new password: that it was not reset, then each
     /// rule broken, once, in the one order the rules are always listed in, under their one heading (T339, flow 02, E11).
     /// Until T339 it was Identity's descriptions joined with "; ", in the order Identity found them. The words are
-    /// <see cref="WombatIdentityErrorDescriber" />'s, which Identity's own errors carry; any other refusal reads as its
-    /// description.
+    /// <see cref="WombatIdentityErrorDescriber" />'s, which Identity's own errors carry; any other refusal reads as "Try
+    /// again." (T402), its code going to the log.
     /// </summary>
     internal static string ResetRefusal(IEnumerable<IdentityError> errors)
     {
         var all = errors.ToList();
-        var others = all
-            .Where(error => !WombatIdentityErrorDescriber.IsRule(error.Code))
-            .Select(error => error.Description)
-            .Distinct(StringComparer.Ordinal);
         var rules = WombatIdentityErrorDescriber.RuleOrder
             .Select(code => all.FirstOrDefault(error => string.Equals(error.Code, code, StringComparison.Ordinal)))
             .OfType<IdentityError>()
             .Select(error => error.Description)
             .ToList();
 
+        // Any other refusal reads as "Try again." (T402): Identity's own descriptions are written for a developer, and the
+        // audit row stores these words. Its codes go to the log (ResetPasswordAsync).
         var words = new List<string> { ResetRefusedMessage };
-        words.AddRange(others);
         if (rules.Count > 0)
         {
             words.Add(WombatIdentityErrorDescriber.Heading);
             words.AddRange(rules);
+        }
+        else
+        {
+            words.Add("Try again.");
         }
 
         return string.Join(" ", words);

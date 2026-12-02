@@ -170,7 +170,7 @@ public sealed class GetDataRightsRequestByIdQueryHandler : IRequestHandler<GetDa
     private async Task<string?> NameFromSignInAsync(string requesterUserId, CancellationToken cancellationToken)
     {
         var methods = await _users.GetSignInMethodsAsync(requesterUserId, cancellationToken);
-        return methods?.InstitutionalSignIns.FirstOrDefault()?.DisplayName;
+        return methods is null ? null : Accounts.NameManagedByInstitution.Of(methods.InstitutionalSignIns);
     }
 
     /// <summary>

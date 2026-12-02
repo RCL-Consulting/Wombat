@@ -249,9 +249,13 @@ Expect: Before anything is typed, the six rules stand under Password: "The new p
   password confirmation does not match. Type the password again in both fields." under Confirm password, both
   password fields empty and the focus on Password. The address bar reads `/account/register` throughout: the refusals
   travel in the register cookie, not the address (T341). The third registers him and lands on Home, "Assessor ·
-  Semester N, YYYY". Signing out lands on the sign-in page with "You have signed out."
+  Semester N, YYYY". Signing out lands on the sign-in page with "You have signed out." The first attempt's failed
+  `AcceptInvitationCommand` audit row stores the words the page showed, "The new password needs: At least 12
+  characters.", never Identity's code (T402); read by SQL (`"ErrorMessage"` of the row).
 Note: The Do's two refusals and then the success are 3 presses and 8 fields: the names are kept, so only the two
   passwords are typed again after each refusal (one refusal and then the success would be 2 presses and 6 fields).
+  Until T402 the audit row read "Identity refused the new account (PasswordTooShort)." The Actual below predates
+  T402; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Before typing, "The new password needs:" and the six rules
   word for word under Password; toggles "Show password" and "Show confirm password". 10 characters: back on
   /account/register with "The new password needs: At least 12 characters." under Password (aria-invalid,

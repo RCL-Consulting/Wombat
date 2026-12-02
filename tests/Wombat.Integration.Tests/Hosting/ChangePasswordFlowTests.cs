@@ -152,12 +152,13 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             Answer(submit).Should().Be($"{PagePath} | {code}");
             (await StampAsync(email)).Should().Be(stamp, "a refused change changes nothing");
 
-            // T286 (the T295 replay, A.4.2): each refusal is recorded with its code, never a password.
+            // T286 (the T295 replay, A.4.2): each refusal is recorded, never a password; since T402 in the page's own words,
+            // its code going to the log.
             var row = (await AuditRowsAsync(account.Id, ChangePasswordAudit.RefusedAction)).Should().ContainSingle().Subject;
             row.Success.Should().BeFalse();
             row.InstitutionId.Should().Be(account.InstitutionId);
             row.ActorDisplay.Should().Be("Signed Assessor");
-            row.ErrorMessage.Should().Contain(code);
+            row.ErrorMessage.Should().Be(sentence).And.NotContain(code);
             foreach (var typed in new[] { current, replacement, confirmation }.Where(value => value.Trim().Length > 0))
             {
                 (row.SummaryJson + row.ErrorMessage).Should().NotContain(typed, "never a password");
@@ -433,6 +434,14 @@ public sealed class ChangePasswordFlowTests : IClassFixture<MsfRespondPageFlowTe
             row.Category.Should().Be(AuditCategory.Authentication);
             row.InstitutionId.Should().Be(account.InstitutionId);
             (row.SummaryJson + row.ErrorMessage).Should().NotContain("Guess-5-Pa55word!", "never the password");
+
+            // T411: the lock is told to the account's own address, once: the sign-in refused during it sends nothing more.
+            var mail = _host.Factory.EmailSender.Messages
+                .Where(message => string.Equals(message.To, email, StringComparison.OrdinalIgnoreCase))
+                .Should().ContainSingle().Subject;
+            mail.Subject.Should().Be(Wombat.Application.Common.Email.Templates.AccountLockedEmail.WrongPasswordsSubject);
+            mail.TextBody.Should().Contain("after 5 wrong passwords in a row").And.Contain("15 minutes")
+                .And.NotContain("Guess-", "never a password");
         }
     }
 

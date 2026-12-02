@@ -77,6 +77,20 @@ if (ssoOptions?.Providers is { Count: > 0 } providers)
     }
 }
 
+// Outside Development the antiforgery cookie is a __Host- cookie, Secure always, as the sign-in cookie is (T410, AppCookies):
+// another rcl.co.za subdomain cannot plant one. Development and the scenario replays, served over http://localhost, keep
+// the framework's own name, since antiforgery throws on a plain-HTTP request when its cookie is Secure always.
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.AddAntiforgery(options =>
+    {
+        options.Cookie.Name = AppCookies.Antiforgery;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.Path = "/";
+        options.Cookie.Domain = null;
+    });
+}
+
 builder.Services.AddCascadingAuthenticationState();
 
 // A circuit's sign-in is checked against the account every minute, as the cookie's is between requests, so a lock, an
@@ -329,6 +343,14 @@ app.MapPost("/account/login/submit", async (
             actorUserAgent: ua,
             institutionId: loginUser.InstitutionId,
             errorMessage: "Account locked after repeated failed sign-in attempts."));
+
+        // This attempt tripped the lock (T411): the reply says nothing of it, so the account's own address is told. Queued,
+        // so the reply is not held up by the mail; a lock that was there already (another's guesses, an administrator's)
+        // sends nothing.
+        if (!lockedBefore)
+        {
+            await PasswordCheckLockout.TellAsync(httpContext.RequestServices, loginUser.Id);
+        }
 
         return outcomes.Redirect(httpContext, refused, request.ReturnUrl);
     }
@@ -639,9 +661,10 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
     // them, read before anything below can sign it out. A lockout writes its own row (PasswordCheckLockout).
     var actor = ChangePasswordAudit.ActorOf(httpContext);
     var auditLog = loggerFactory.CreateLogger(ChangePasswordOutcome.LogCategory);
-    async Task<IResult> Refused(IEnumerable<string> codes, IResult answer)
+    async Task<IResult> Refused(IEnumerable<string> codes, IResult answer, TimeSpan? lockedFor = null)
     {
-        await ChangePasswordAudit.RefusedAsync(auditWriter, auditLog, actor, codes);
+        await ChangePasswordAudit.RefusedAsync(auditWriter, auditLog, actor, codes,
+            userManager.ErrorDescriber, identityOptions.Value.Password, lockedFor);
         return answer;
     }
 
@@ -692,7 +715,8 @@ app.MapPost(ChangePasswordOutcome.SubmitPath, async (
             is { } lockedFor)
         {
             return await Refused([ChangePasswordOutcome.AccountLocked],
-                outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.AccountLocked], lockedFor)));
+                outcomes.Redirect(httpContext, AccountOutcome.ChangePassword([ChangePasswordOutcome.AccountLocked], lockedFor)),
+                lockedFor);
         }
 
         // The sign-in throttle, as the sign-in and link pages apply it: ten failed password checks in five minutes from one
@@ -824,6 +848,12 @@ app.MapPost(ProfileOutcome.SubmitPath, async (
         // The signed-in user, and nobody else: the command reads the id from the caller (T185).
         await sender.Send(new UpdateCurrentUserProfileCommand(httpContext.User, firstName, lastName));
         account = current;
+    }
+    catch (NameManagedByInstitution)
+    {
+        // The institution manages the name (T388): the page offers no form for it, so this is a crafted post or a sign-in
+        // linked in another tab since the page was drawn.
+        return outcomes.Redirect(httpContext, AccountOutcome.Profile(ProfileOutcome.NameManaged));
     }
     catch (Exception exception) when (exception is not OperationCanceledException)
     {

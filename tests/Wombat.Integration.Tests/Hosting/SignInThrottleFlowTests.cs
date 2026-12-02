@@ -77,6 +77,53 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
         Answer(signedIn).Should().Be("/", "a neighbour's failures are not theirs");
     }
 
+    /// <summary>
+    /// T411: the sign-in page refuses a locked account in a wrong password's words (T287, T339), so the lock is told to the
+    /// account's own address, once, by the attempt that tripped it. The refusals during the lock send nothing more, and
+    /// neither does a wrong password at an address no account holds.
+    /// </summary>
+    [Fact]
+    public async Task TheWrongPasswordThatLocksAnAccount_MailsItsOwnAddress_Once()
+    {
+        var email = NewEmail();
+        await _host.CreateAssessorAsync(email);
+        var unknown = NewEmail();
+        using var guesser = _host.NewBrowser($"10.237.{NextSubnet()}.7");
+
+        for (var guess = 1; guess <= 4; guess++)
+        {
+            using var refused = await SignInAsync(guesser, email, WrongPassword);
+        }
+
+        MailsTo(email).Should().BeEmpty("four wrong passwords lock nothing");
+
+        using (var fifth = await SignInAsync(guesser, email, WrongPassword))
+        {
+            Answer(fifth).Should().Be(Refused(SignInOutcome.Refused), "the reply says nothing of the lock");
+        }
+
+        using (var during = await SignInAsync(guesser, email, MsfRespondPageFlowTests.WebHost.SignInPassword))
+        {
+            Answer(during).Should().Be(Refused(SignInOutcome.Refused));
+        }
+
+        using (var nobody = await SignInAsync(guesser, unknown, WrongPassword))
+        {
+        }
+
+        var mail = MailsTo(email).Should().ContainSingle().Subject;
+        mail.Subject.Should().Be(Wombat.Application.Common.Email.Templates.AccountLockedEmail.WrongPasswordsSubject);
+        mail.TextBody.Should().Contain(email).And.Contain("after 5 wrong passwords in a row")
+            .And.Contain("Signing in works again after 15 minutes.").And.Contain("/account/forgot-password")
+            .And.NotContain(WrongPassword);
+        MailsTo(unknown).Should().BeEmpty();
+    }
+
+    private List<Wombat.Application.Common.Email.EmailMessage> MailsTo(string email)
+        => _host.Factory.EmailSender.Messages
+            .Where(message => string.Equals(message.To, email, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
     [Fact]
     public async Task SignInsThatSucceed_CostNothing_SoTenFailuresAreStillTen()
     {
@@ -268,6 +315,11 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
         new HtmlParser().ParseDocument(await after.Content.ReadAsStringAsync())
             .QuerySelector("form[action='/account/link-external/submit']")
             .Should().BeNull("the link page has no sign-in in progress to link");
+
+        // T411: the fifth guess tripped the lock, and the account's own address is told once; the guesses the lock refused
+        // send nothing more.
+        _host.Factory.EmailSender.Messages.Where(message => string.Equals(message.To, email, StringComparison.OrdinalIgnoreCase))
+            .Should().ContainSingle().Which.Subject.Should().Be(Wombat.Application.Common.Email.Templates.AccountLockedEmail.WrongPasswordsSubject);
     }
 
     /// <summary>
@@ -299,6 +351,9 @@ public sealed class SignInThrottleFlowTests : IClassFixture<MsfRespondPageFlowTe
         var answered = await _host.Factory.Server.SendAsync(context =>
         {
             context.Request.Method = HttpMethods.Post;
+            // Over HTTPS, as the browser's page was: outside Development the antiforgery cookie is Secure always, and its
+            // check refuses a plain-HTTP request (T410).
+            context.Request.Scheme = "https";
             context.Request.Path = "/account/login/submit";
             context.Connection.RemoteIpAddress = IPAddress.Parse(peer);
             context.Request.Headers["X-Forwarded-For"] = "198.51.100.7";

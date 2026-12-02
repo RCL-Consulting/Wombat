@@ -164,8 +164,9 @@ public sealed record DataRightsRequestDetailDto(
     /// The institution whose sign-in sets the requester's name (F6, S7: <c>GetSignInMethodsAsync</c>, the first
     /// institutional sign-in's display name); null when the person has none, for an erased requester, and for any request
     /// but a Rectification. When set, the two name radios are
-    /// drawn disabled with "This name comes from ‹institution›'s sign-in; the institution corrects it." (R3-C11, the
-    /// round's inference, PROPOSED), and such a correction records as Other.
+    /// drawn disabled with "This name comes from ‹institution›'s sign-in; the institution corrects it." (R3-C11; decided
+    /// 2026-12-02 with T388, the institution wins: My account shows such a name read-only), and such a correction records
+    /// as Other.
     /// </summary>
     public string? NameFromSignIn { get; init; }
 }

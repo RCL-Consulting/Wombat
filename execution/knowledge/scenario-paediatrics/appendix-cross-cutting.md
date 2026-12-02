@@ -986,14 +986,16 @@ Expect: The page, "Change password" with "Choose a new password for signing in t
   travel in a one-time cookie (T341), so a typed `?error=PasswordMismatch` shows the plain form, and a reload after a
   result shows the plain page.
   Each try writes an Authentication audit row (T286), named "Fatima Khumalo", never by her address, and stamped with
-  KGK: (a), (b) and (c) each a failed `ChangePasswordFailed`, whose error names the refusal's codes (`PasswordMismatch`;
-  `ConfirmationMismatch`; `PasswordTooShort, PasswordRequiresNonAlphanumeric, PasswordRequiresDigit,
-  PasswordRequiresUpper`) and never a password; (d) a successful `ChangePassword`.
+  KGK: (a), (b) and (c) each a failed `ChangePasswordFailed`, whose error is the page's words for the refusal (T402):
+  "Your password was not changed. Incorrect password."; "Your password was not changed. The password confirmation does
+  not match."; "Your password was not changed. The new password needs: At least 12 characters. A digit (0 to 9). An
+  upper-case letter. A symbol, such as ! or #."; never a code and never a password; (d) a successful `ChangePassword`.
 Note: Before this step, sign Dr Khumalo in on a second browser and leave it on her Activity inbox. Five wrong current
   passwords in a row would lock the account for 15 minutes and sign her out: the sign-in page would say "Your current
   password was entered incorrectly too many times, so your account is locked for 15 minutes and you have been signed
   out. Wait 15 minutes, then sign in again." (states.md, Account and sign-in). The Actual below is the T403 replay's,
   before T341; the next replay records its own. The Actual below predates T286; the next replay records its own.
+  Until T402 each failed row named the refusal's codes. The Actual below predates T402; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): A second browser was first signed in as Khumalo on her Activity
   inbox. Change password from My account (tab "Change password · Wombat", trail Home › My account › Change password):
   "Choose a new password for signing in to Wombat.", the six rules under New password before anything is typed, and
@@ -1532,7 +1534,13 @@ Expect: Before the lock, Lockout reads "Locking out the user prevents sign-in im
   - **Once locked**, in Lockout, focused: "**Mohammed Patel is locked out.** Any open session ends within a minute." His
     Status reads the Locked out badge, with its lock icon; Lockout reads "This user is currently locked out and cannot
     sign in." and offers Reactivate user. On Users his Status reads Locked out.
+  - **The mail** (T411): patel@kgk.wombat.local is emailed once, at the lock (Keep access sends nothing), "Your Wombat
+    account is locked": "An administrator locked the Wombat account for patel@kgk.wombat.local on `D`. You cannot sign in
+    until an administrator unlocks it, and every session you had open has ended." and "Your records are kept as they
+    are. If you think this is a mistake, ask your Wombat administrator.", with no button and no reason; tags account,
+    locked. Reactivating (A.6.7) sends nothing.
 Note: Locking out and reactivating is 3 presses (Lock out…, Lock out Mohammed Patel, Reactivate user), at 1280 and at 390.
+  The Actual below predates T411; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Dr Patel was first signed in on a second browser, on his
   Activity inbox. Users → "Manage Mohammed Patel": Status Active. Lockout: "Locking out the user prevents sign-in
   immediately. Until they are reactivated:", only "They are sent no activity reminders or weekly digests." and "They
@@ -2147,6 +2155,7 @@ KGK active, and no SSO mapping. Replace `<appendix start>` with the time noted b
 
 The SMTP sink holds, since the app's restart in Act 6, the three digests, the three nudges, and the five data-rights
 notices, one each at A.1.3 (approved), A.1.8 (rejected) and A.1.12 (erased), and two at A.1.8a (approved, completed).
+Since T411 it also holds Dr Patel's lock mail from A.6.4, "Your Wombat account is locked".
 
 It also holds the move mails (T320, D58): Step 6.16's request and 6.18's completion, A.2.7's request, A.7.1's request
 and A.7.2's completion.

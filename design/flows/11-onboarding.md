@@ -904,7 +904,9 @@ Expect: Before anything is typed, the six rules stand under Password: "The new p
   password confirmation does not match. Type the password again in both fields." under Confirm password, both
   password fields empty and the focus on Password. The address bar reads `/account/register` throughout: the refusals
   travel in the register cookie, not the address (T341). The third registers him and lands on Home, "Assessor ·
-  Semester N, YYYY". Signing out lands on the sign-in page with "You have signed out."
+  Semester N, YYYY". Signing out lands on the sign-in page with "You have signed out." The first attempt's failed
+  `AcceptInvitationCommand` audit row stores the words the page showed, "The new password needs: At least 12
+  characters.", never Identity's code (T402); read by SQL (`"ErrorMessage"` of the row).
 
 Step 2.10 — The other seven staff register
 Role: Anonymous — Dr Zulu, Dr Naidoo, Dr Botha, Dr Khumalo, Dr van Rensburg, Dr Mokoena and Dr Sithole

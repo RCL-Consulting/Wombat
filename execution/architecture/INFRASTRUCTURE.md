@@ -555,11 +555,16 @@ The double-underscore `__` with array index `0` maps to `Sso:Providers[0]:Client
   `rcl.co.za` subdomain cannot plant one. A browser treats `http://localhost` as a secure origin, so development over
   plain HTTP keeps working (observed in Chrome). Since T287 the sign-in cookie is a `__Host-` cookie too
   (`__Host-Identity.Application`, `AppCookies`), Secure always: deploying T287 signed every user out once, since the old
-  name is no longer read. The antiforgery cookie keeps its name: ASP.NET Core's antiforgery throws on a plain-HTTP request
-  when its cookie is Secure always, and development and the replays run over `http://localhost:5080` (`AppCookies`).
+  name is no longer read. Since T410 the antiforgery cookie is `__Host-Antiforgery`, Secure always, outside Development:
+  ASP.NET Core's antiforgery throws on a plain-HTTP request when its cookie is Secure always, so Development and the
+  replays, over `http://localhost:5080`, keep the framework's `.AspNetCore.Antiforgery.‹hash›` (`AppCookies`). Production
+  must therefore never be reached over plain HTTP but through Caddy (it is not: Kestrel listens on 127.0.0.1 only, and
+  `/health` renders no form). Deploying T410 refuses, once, a form posted from a page loaded before the deploy.
 - **A wrong password, an unknown address, an institutional account and a locked account read the same (T156; the
   locked account since T339).** All four get the one refusal (with a pointer at the institution's button where the page
-  offers one), each after one password check's time (`SignInTiming`). The unknown address and the institutional account
+  offers one), each after one password check's time (`SignInTiming`). Since T411 the lock is told by email instead, to
+  the account's own address (`AccountLockedEmail`, queued): once by the request whose wrong password trips it (sign-in,
+  change password, the Remove dialog, the link page), and once by an administrator's lock of an unlocked account. The unknown address and the institutional account
   write the same unstamped `LoginFailed` row; a lockout writes its own stamped `LoginLockedOut` row; no password is
   checked for the institutional account. A first sign-in whose new account Identity refuses is told so in Wombat's
   words, never Identity's, which quote the address: a taken address as the in-use check says, anything else as "could

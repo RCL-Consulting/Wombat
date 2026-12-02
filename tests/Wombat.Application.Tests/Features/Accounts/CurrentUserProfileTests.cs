@@ -64,6 +64,40 @@ public sealed class CurrentUserProfileTests
         users.Verify(service => service.UpdateNamesAsync(Caller, "Thandeka", "Nkosi", It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    /// <summary>
+    /// T388 (decided 2026-12-02: the institution wins): an account with an institutional sign-in has its name from the
+    /// institution, which writes it at every sign-in through it, so a rename is refused, in words the audit row keeps, and
+    /// nothing is renamed. The profile names the sign-in that manages it, for My account's read-only card.
+    /// </summary>
+    [Fact]
+    public async Task ARename_OfAnAccountWithAnInstitutionalSignIn_IsRefused_AndNothingIsRenamed()
+    {
+        var users = Users(methods: new AccountSignInMethods(true,
+            [new InstitutionalSignIn("kgk", "Kgosi Kgari SSO"), new InstitutionalSignIn("other", "Other SSO")]));
+
+        var rename = () => new UpdateCurrentUserProfileCommandHandler(users.Object).Handle(
+            new UpdateCurrentUserProfileCommand(SignedIn(), "Thandeka", "Nkosi"), CancellationToken.None);
+
+        var refusal = (await rename.Should().ThrowAsync<NameManagedByInstitution>()).Which;
+        refusal.Institution.Should().Be("Kgosi Kgari SSO", "the first sign-in, as How you sign in lists them");
+        refusal.Message.Should().Be("Your name was not saved. It comes from your Kgosi Kgari SSO sign-in, so your institution corrects it.");
+        Wombat.Application.Audit.AuditFailureText.Of(refusal).Should().Be(refusal.Message);
+        users.Verify(service => service.UpdateNamesAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+
+        var profile = await new GetCurrentUserProfileQueryHandler(users.Object, Db()).Handle(
+            new GetCurrentUserProfileQuery(SignedIn()), CancellationToken.None);
+        profile.NameManagedBy.Should().Be("Kgosi Kgari SSO");
+    }
+
+    [Fact]
+    public async Task AnAccountWithNoInstitutionalSignIn_ManagesItsOwnName()
+    {
+        var profile = await new GetCurrentUserProfileQueryHandler(Users().Object, Db()).Handle(
+            new GetCurrentUserProfileQuery(SignedIn()), CancellationToken.None);
+
+        profile.NameManagedBy.Should().BeNull();
+    }
+
     [Fact]
     public async Task ACallerWithNoUserId_IsRefused_AndNothingIsRenamedOrRemoved()
     {

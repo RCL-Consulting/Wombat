@@ -17,6 +17,7 @@ public sealed class MailRoutesTests
     public static TheoryData<string> EveryRoute() =>
     [
         MailRoutes.Login,
+        MailRoutes.ForgotPassword,
         MailRoutes.Activity(21),
         MailRoutes.ActivityInbox,
         MailRoutes.MyActivities,

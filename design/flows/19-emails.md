@@ -682,7 +682,7 @@ Expect: No role is chosen until one is picked: Institutional admin is chosen her
   (R3-I02's shape), tagged `invitation`, reading "You are invited to Wombat as Institutional admin at Kgosi
   Kgari Teaching Hospital."; it names no inviter (issued by the Administrator, T403, Q14).
 
-Step 2.16 — Mbatha invites the five registrars, one to a mistyped address (act-2-onboarding.md:486)
+Step 2.16 — Mbatha invites the five registrars, one to a mistyped address (act-2-onboarding.md:490)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: From Invitations, press Invite a person. Invite `molefe@`, `dlamini@`, `duplessis@` and `mahlangu@kgk.wombat.local`
@@ -698,7 +698,7 @@ Expect: A Trainee invitation needs both speciality and sub-speciality: Specialit
   and Delivery "Sent" within seconds against the SMTP sink, the mail worker having reported each send (README § Mail);
   with the log sender, "Being sent" for an hour, then "Not delivered" (Step 2.26).
 
-Step 2.17 — Mbatha revokes the mistyped invitation and issues the right one (act-2-onboarding.md:516)
+Step 2.17 — Mbatha revokes the mistyped invitation and issues the right one (act-2-onboarding.md:520)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations → /admin/invitations/new → /account/register/start → /account/register
 Do: Press Revoke… on the `ndlvou@` row and confirm. From the result, press Invite another address as Trainee,
@@ -720,7 +720,7 @@ Expect:
   - **The revoked link:** "Invitation revoked" (its tab too): "This invitation has been revoked." and "Ask the person
     who invited you for a new invitation."; no form.
 
-Step 2.26 — Mbatha resends Dr du Plessis's invitation (act-2-onboarding.md:736)
+Step 2.26 — Mbatha resends Dr du Plessis's invitation (act-2-onboarding.md:740)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations
 Do: At least an hour after Step 2.16, open Invitations and press Resend on du Plessis's row. Copy the new link.
@@ -738,7 +738,7 @@ Expect: Dr du Plessis's is the only row left. Its Delivery reads "Not delivered"
   a new link. It replaces the link in the earlier email, which no longer works. It is yours alone, and it works until
   `D+14`.", with the new link. It names Nolwazi Mbatha, the original issuer, never the presser (T403, Q14).
 
-Step 2.29 — Mbatha admits four registrars (act-2-onboarding.md:839)
+Step 2.29 — Mbatha admits four registrars (act-2-onboarding.md:843)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/admit → /admin/trainees
 Do: Admit each from its Admit…, with its programme start and expected completion. Molefe starts `J−3y` and completes
@@ -1415,7 +1415,7 @@ Expect: Each run reads Succeeded, and each job logs one line:
   - audit-log-retention: "complete. Total archived: 0.", since nothing is two years old.
   - scheduled-job-run-retention: "no old runs or mail outcomes to delete."
 
-Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:1029)
+Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:1031)
 Role: Anonymous — Dr Pieter du Plessis
 Route: /account/login → /account/forgot-password → /account/reset-password/start → /account/reset-password → /account/login
 Do: Follow "Forgotten your password?" from the sign-in page. Type his address and press Send reset link. Open the
@@ -1445,7 +1445,7 @@ Expect: "Reset your password" (h1 and tab): "Enter the email you sign in with. I
     ResetPasswordWithLinkCommand once false and once true, each naming him: never his address, the link's code or a
     password.
 
-Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1372)
+Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1374)
 Role: Coordinator and Administrator — Mr Pieter Smit and devadmin
 Route: /programme/waiting → /admin/users/{UserId} → /programme/waiting → /admin/users/{UserId} → /programme/waiting
 Do: On a scratch database (the Note), Mr Smit opens Waiting for assessors and leaves it open. devadmin locks Dr Khumalo
@@ -1462,7 +1462,7 @@ Expect: The first answer stands above the table and takes the focus: "Not sent. 
   Neither request moves: each keeps its state and its wait, and no "Reminded …" line is recorded. The log gains no
   reminder mail. A reminder is never refused because an assessor opted out of digest emails (E1).
 
-Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1704)
+Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1712)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: At 390 px, open Dr Dlamini's Mini-CEX from Activity inbox. Rate the supervision at `3b`, write the three

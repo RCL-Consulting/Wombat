@@ -424,7 +424,7 @@ Expect: The link's redirect leaves `/account/register` in the address bar, with 
   The register page's and the sign-in page's addresses carry no code: Sign out lands on the bare `/account/login`
   (T341).
 
-Step 2.31 — Dr Mahlangu's open session ends, and she signs back in as a Trainee (act-2-onboarding.md:930)
+Step 2.31 — Dr Mahlangu's open session ends, and she signs back in as a Trainee (act-2-onboarding.md:934)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: / → /account/session-ended → /account/login → /
 Do: Her tab from Step 2.18 has stayed open through her admission. Once it leaves Home, she signs in again.
@@ -435,7 +435,7 @@ Expect: Within a minute of her admission the tab moves to the sign-in page, whic
   The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
   (T341); a reload shows the plain page.
 
-Step 2.41 — Everyone reviews their account; Dr Khumalo corrects her name (act-2-onboarding.md:1160)
+Step 2.41 — Everyone reviews their account; Dr Khumalo corrects her name (act-2-onboarding.md:1164)
 Role: Every role in this act — each person onboarded here, signed in as themselves
 Route: /account/profile → /account/profile/submit → /account/profile
 Do: Each opens My account (the name in the top bar). Dr Khumalo changes her first name from "Fatma" to "Fatima" and
@@ -512,11 +512,12 @@ Expect: The page, "Change password" with "Choose a new password for signing in t
   travel in a one-time cookie (T341), so a typed `?error=PasswordMismatch` shows the plain form, and a reload after a
   result shows the plain page.
   Each try writes an Authentication audit row (T286), named "Fatima Khumalo", never by her address, and stamped with
-  KGK: (a), (b) and (c) each a failed `ChangePasswordFailed`, whose error names the refusal's codes (`PasswordMismatch`;
-  `ConfirmationMismatch`; `PasswordTooShort, PasswordRequiresNonAlphanumeric, PasswordRequiresDigit,
-  PasswordRequiresUpper`) and never a password; (d) a successful `ChangePassword`.
+  KGK: (a), (b) and (c) each a failed `ChangePasswordFailed`, whose error is the page's words for the refusal (T402):
+  "Your password was not changed. Incorrect password."; "Your password was not changed. The password confirmation does
+  not match."; "Your password was not changed. The new password needs: At least 12 characters. A digit (0 to 9). An
+  upper-case letter. A symbol, such as ! or #."; never a code and never a password; (d) a successful `ChangePassword`.
 
-Step A.4.3 — Dr Khumalo's other session ends (appendix-cross-cutting.md:1012)
+Step A.4.3 — Dr Khumalo's other session ends (appendix-cross-cutting.md:1014)
 Role: Assessor — Dr Fatima Khumalo (the second browser)
 Route: /activities/inbox → /account/session-ended → /account/login → /activities/inbox
 Do: Go back to the second browser and wait up to a minute. Sign in with the old password, then with the new one.
@@ -526,7 +527,7 @@ Expect: The tab leaves for the sign-in page by a full page load, which says "You
   The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
   (T341); a reload shows the plain page.
 
-Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:1029)
+Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:1031)
 Role: Anonymous — Dr Pieter du Plessis
 Route: /account/login → /account/forgot-password → /account/reset-password/start → /account/reset-password → /account/login
 Do: Follow "Forgotten your password?" from the sign-in page. Type his address and press Send reset link. Open the
@@ -556,7 +557,7 @@ Expect: "Reset your password" (h1 and tab): "Enter the email you sign in with. I
     ResetPasswordWithLinkCommand once false and once true, each naming him: never his address, the link's code or a
     password.
 
-Step A.4.5 — Prof Mbatha resets his password (appendix-cross-cutting.md:1067)
+Step A.4.5 — Prof Mbatha resets his password (appendix-cross-cutting.md:1069)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/users → /admin/users/{UserId}
 Do: Open Dr du Plessis's account. Under Sign-in and access, in Password, set a new password of 10 characters, then one
@@ -574,7 +575,7 @@ Expect: Roles and scope reads "**Pieter du Plessis holds no role: they left the 
     with Pieter du Plessis out-of-band." The field is cleared.
   - The audit log records the reset with the password redacted (T101).
 
-Step A.4.6 — Dr du Plessis signs in with it and chooses his own (appendix-cross-cutting.md:1099)
+Step A.4.6 — Dr du Plessis signs in with it and chooses his own (appendix-cross-cutting.md:1101)
 Role: Former trainee (no role; a trainee record) — Dr Pieter du Plessis
 Route: /account/login → / → /account/profile → /account/change-password → /account/profile
 Do: Sign in with the password Prof Mbatha set. Then change it, from My account (the name in the top bar), to one of
@@ -585,7 +586,7 @@ Expect: He lands on Home, with the former trainee's card "Your training record" 
   My committee reviews, Export portfolio and My data rights (T403, B1). The change lands on My account with "Password updated."
   The change lands on the bare `/account/profile`, with no `?status=` (T341).
 
-Step A.4.7 — Mr Smit signs out through the confirmation page (appendix-cross-cutting.md:1118)
+Step A.4.7 — Mr Smit signs out through the confirmation page (appendix-cross-cutting.md:1120)
 Role: Coordinator — Mr Pieter Smit
 Route: /account/logout-confirm → / → /account/logout → / → /account/logout-confirm → /account/logout/submit → /account/login → /msf/campaigns → /account/login → /msf/campaigns
 Do: Open the sign-out confirmation by its address and press Cancel. Type `/account/logout` and press Cancel. Open the
@@ -597,7 +598,7 @@ Expect: A "Sign out" page, with no nav: "You are signed in as Pieter Smit (smit@
   list as Step 3.46 left it (Pieter du Plessis's Withdrawn, Dr Molefe's Released). The audit log records a Logout.
   The sign-in page's address is the bare `/account/login` (T341).
 
-Step A.6.5 — Dr Patel's session ends, and he cannot sign in (appendix-cross-cutting.md:1554)
+Step A.6.5 — Dr Patel's session ends, and he cannot sign in (appendix-cross-cutting.md:1562)
 Role: Assessor — Dr Mohammed Patel
 Route: /account/session-ended → /account/login
 Do: Wait up to a minute on the page he had open, then sign in.
@@ -606,7 +607,7 @@ Expect: The tab leaves for the sign-in page, which says "Your session has ended.
   The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
   (T341); a reload shows the plain page.
 
-Step A.6.8 — Dr Patel signs in again (appendix-cross-cutting.md:1593)
+Step A.6.8 — Dr Patel signs in again (appendix-cross-cutting.md:1601)
 Role: Assessor — Dr Mohammed Patel
 Route: /account/login → /
 Do: Sign in with his own password.
@@ -625,7 +626,7 @@ Expect: The tab leaves for the sign-in page by itself, which says "Your session 
   The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
   (T341); a reload shows the plain page. The refusal's address carries no code either.
 
-Step A.7.12 — The anonymous pages on a phone (appendix-cross-cutting.md:2021)
+Step A.7.12 — The anonymous pages on a phone (appendix-cross-cutting.md:2029)
 Role: Anonymous — a verifier
 Route: /account/login → /account/forgot-password → /portfolio/verify
 Do: At 390 px, open the sign-in page and the forgot-password page. Then verify Dr Molefe's second portfolio PDF, the
@@ -638,7 +639,7 @@ Expect: The sign-in card fits the width. Every field, toggle, button and link on
   their Wombat user ids, never by name. The institution that issued the document can say whose they are." (M3 b), the
   hash kept on one line in its field (a text field scrolls; it does not wrap).
 
-Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2080)
+Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2088)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /account/login → / → /account/profile → /account/profile/submit → /account/profile → /account/change-password → /admin/users/{UserId} → /admin/activity-types/{ActivityTypeId:int} → /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: With a contrast checker (axe, or the browser's accessibility audit), check each pair below:

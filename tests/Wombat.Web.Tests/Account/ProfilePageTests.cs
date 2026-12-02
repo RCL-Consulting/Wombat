@@ -313,6 +313,45 @@ public sealed class ProfilePageTests : TestContext
         remove.HasAttribute("disabled").Should().BeFalse();
     }
 
+    /// <summary>
+    /// T388 (decided 2026-12-02: the institution wins): an institutional sign-in writes the name at every sign-in through
+    /// it, so an account with one is shown its name read-only, with who manages it, and no form or Save name.
+    /// </summary>
+    [Fact]
+    public void ALinkedAccount_ShowsItsNameReadOnly_SayingItsInstitutionManagesIt()
+    {
+        _sender.Profile = ProfileOf(signIns: [new InstitutionalSignIn("kgk", Kgk), new InstitutionalSignIn("marula", "Marula Test Hospital")]);
+
+        var cut = Render(ProfileOutcome.PagePath);
+
+        var card = cut.FindAll(".my-account-card").ElementAt(1);
+        card.QuerySelector("h2")!.TextContent.Trim().Should().Be("Your name");
+        card.QuerySelectorAll("form").Should().BeEmpty("the name is not offered for editing");
+        card.QuerySelectorAll("input").Should().BeEmpty();
+        card.TextContent.Should().NotContain("Save name");
+        card.QuerySelectorAll("dl > div").Select(row => (row.QuerySelector("dt")!.TextContent.Trim(), row.QuerySelector("dd")!.TextContent.Trim()))
+            .Should().Equal(("First name", "Thandi"), ("Last name", "Mokoena"));
+        card.QuerySelector("#name-managed")!.TextContent.Trim().Should().Be(
+            $"Your institution manages your name: Wombat takes it from your {Kgk} sign-in each time you sign in that way. " +
+            "To correct it, ask your institution to change it there.");
+        cut.FindAll(".alert").Should().BeEmpty();
+        IdReferences.Broken(cut).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ANameSaveRefusedBecauseTheInstitutionManagesIt_IsSaidInTheCard_AndTakesTheFocus()
+    {
+        _sender.Profile = ProfileOf(signIns: [new InstitutionalSignIn("kgk", Kgk)]);
+
+        var cut = RenderWith(AccountOutcome.Profile(ProfileOutcome.NameManaged));
+
+        var card = cut.FindAll(".my-account-card").ElementAt(1);
+        card.QuerySelector(".alert-danger")!.TextContent.Trim().Should().Be(
+            "Your name was not saved. It comes from your institutional sign-in, so your institution corrects it.");
+        FocusCalls().Should().ContainSingle();
+        TabTitle.Of(this, cut).Should().Be("Error: My account · Wombat");
+    }
+
     [Fact]
     public void AnInstitutionOnlyAccount_SaysSo_OffersNoPasswordChange_AndItsLastWayInHasNoLiveRemove_ButItsReason()
     {
@@ -466,7 +505,8 @@ public sealed class ProfilePageTests : TestContext
 
         cut.FindAll(".my-account-card").ElementAt(2).QuerySelector(".action-result .alert-danger")!.TextContent.Trim().Should().Be(expected);
         JSInterop.Invocations.Should().NotContain(invocation => invocation.Identifier == "wombatDialog.showModal");
-        cut.Find("#profile-first-name").HasAttribute("aria-invalid").Should().BeFalse("the name was not refused");
+        // A linked account's name is read-only (T388), so the Your name card has no field to mark, nor a refusal.
+        cut.FindAll(".my-account-card").ElementAt(1).QuerySelectorAll(".alert").Should().BeEmpty("the name was not refused");
         TabTitle.Of(this, cut).Should().Be("Error: My account · Wombat");
     }
 

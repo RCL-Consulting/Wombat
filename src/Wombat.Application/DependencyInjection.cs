@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddSingleton<IInvitationTokenService, InvitationTokenService>();
         services.AddScoped<IMsfAggregationService, MsfAggregationService>();
         services.AddScoped<AccountNotices>();
+        services.AddScoped<AccountLockNotices>();
         services.AddSingleton<ICommitteeReviewChangeNotifier, CommitteeReviewChangeNotifier>();
 
         return services;

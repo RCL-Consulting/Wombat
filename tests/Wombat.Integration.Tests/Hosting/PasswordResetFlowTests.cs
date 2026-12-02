@@ -172,8 +172,9 @@ public sealed class PasswordResetFlowTests : IClassFixture<MsfRespondPageFlowTes
             (await users.UpdateAsync(gone)).Succeeded.Should().BeTrue();
         }
 
-        // The throttled address's own links, each from a client of its own; the one timed below is past its limit.
-        for (var attempt = 1; attempt <= PasswordResetThrottle.AddressLimit; attempt++)
+        // The throttled address's own links, each from a client of its own, up to its total over every network (T414); the
+        // one timed below, from yet another client, is past it.
+        for (var attempt = 1; attempt <= PasswordResetThrottle.AddressTotalLimit; attempt++)
         {
             var (spender, _) = NewBrowser(_host.Factory);
             using (spender)
@@ -206,7 +207,7 @@ public sealed class PasswordResetFlowTests : IClassFixture<MsfRespondPageFlowTes
         }
 
         MailsTo(known).Should().ContainSingle("the account is mailed");
-        MailsTo(throttled).Should().HaveCount(PasswordResetThrottle.AddressLimit, "past its limit, nothing more is sent");
+        MailsTo(throttled).Should().HaveCount(PasswordResetThrottle.AddressTotalLimit, "past its total, nothing more is sent");
         foreach (var address in new[] { unknown, deactivated, institutional, erased })
         {
             MailsTo(address).Should().BeEmpty($"{address} is sent no link");
@@ -418,18 +419,28 @@ public sealed class PasswordResetFlowTests : IClassFixture<MsfRespondPageFlowTes
             shown.QuerySelector($"form[action='{ForgotSubmit}']").Should().NotBeNull("the form is offered again");
         }
 
-        // One address, from many clients: three mails, then the same answer and none.
-        for (var attempt = 1; attempt <= PasswordResetThrottle.AddressLimit + 1; attempt++)
+        // One address, from one client: three mails, then the same answer and none.
+        var (stranger, _) = NewBrowser(_host.Factory);
+        using (stranger)
         {
-            var (client, _) = NewBrowser(_host.Factory);
-            using (client)
+            for (var attempt = 1; attempt <= PasswordResetThrottle.AddressLimit + 1; attempt++)
             {
-                using var ask = await AskAsync(client, email);
+                using var ask = await AskAsync(stranger, email);
                 Answer(ask).Should().Be($"{ForgotPath} | Sent", "an address past its limit is answered as every other");
             }
         }
 
         MailsTo(email).Should().HaveCount(PasswordResetThrottle.AddressLimit);
+
+        // T414: the owner, asking from a network of their own, is still sent a link.
+        var (owner, _) = NewBrowser(_host.Factory);
+        using (owner)
+        using (var ask = await AskAsync(owner, email))
+        {
+            Answer(ask).Should().Be($"{ForgotPath} | Sent");
+        }
+
+        MailsTo(email).Should().HaveCount(PasswordResetThrottle.AddressLimit + 1, "a stranger's three do not hold back the owner's");
     }
 
     [Fact]

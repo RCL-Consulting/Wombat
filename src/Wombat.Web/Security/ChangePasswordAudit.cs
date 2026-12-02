@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
 using Wombat.Application.Audit;
 using Wombat.Application.Common.Extensions;
 using Wombat.Domain.Audit;
@@ -20,7 +21,7 @@ namespace Wombat.Web.Security;
 /// <para>
 /// The person is the signed-in one, named as every row names them (<see cref="AuditActor" />), and stamped with the
 /// institution their sign-in carries, read before anything can sign the request out, so their InstitutionalAdmin reads the
-/// row (T101). A refusal records its codes (<c>ChangePasswordOutcome</c>'s), never a password, nor Identity's words. A row
+/// row (T101). A refusal records the page's words for it (T402), never a password; its codes go to the log. A row
 /// that cannot be written is logged and changes nothing the person is told: the change, or the refusal, stands.
 /// </para>
 /// </remarks>
@@ -51,13 +52,41 @@ public static class ChangePasswordAudit
         => WriteAsync(auditWriter, logger, actor, ChangedAction, success: true, errorMessage: null, discardPending: false);
 
     /// <summary>
-    /// Records a change refused, with the codes the page was sent. Written alone, with whatever the request still tracks
-    /// discarded (the audit trap): a change Identity refused after setting the new hash on the account it tracks (a user
-    /// validator's refusal) would otherwise be committed by this row's save.
+    /// Records a change refused, in the words the page shows for the codes it was sent (T402, <see cref="Words" />); the
+    /// codes go to the log. Written alone, with whatever the request still tracks discarded (the audit trap): a change
+    /// Identity refused after setting the new hash on the account it tracks (a user validator's refusal) would otherwise be
+    /// committed by this row's save.
     /// </summary>
-    internal static Task RefusedAsync(IAuditWriter auditWriter, ILogger logger, Actor actor, IEnumerable<string> codes)
-        => WriteAsync(auditWriter, logger, actor, RefusedAction, success: false,
-            errorMessage: $"The password was not changed ({string.Join(", ", codes)}).", discardPending: true);
+    internal static Task RefusedAsync(
+        IAuditWriter auditWriter,
+        ILogger logger,
+        Actor actor,
+        IEnumerable<string> codes,
+        IdentityErrorDescriber describer,
+        PasswordOptions rules,
+        TimeSpan? lockedFor = null)
+    {
+        var sent = codes.ToList();
+        logger.LogInformation("A password change by user {UserId} was refused ({Codes}).", actor.UserId, string.Join(", ", sent));
+        return WriteAsync(auditWriter, logger, actor, RefusedAction, success: false,
+            errorMessage: Words(sent, describer, rules, lockedFor), discardPending: true);
+    }
+
+    /// <summary>
+    /// What a refused change's row stores (T402): the sentences the page shows for <paramref name="codes" />, run together
+    /// (<see cref="ChangePasswordOutcome.Refusal" />), or for a session that had ended, what the sign-in page says. Until
+    /// T402 the row read "The password was not changed (PasswordMismatch).", Identity's and the page's codes.
+    /// </summary>
+    internal static string Words(IReadOnlyCollection<string> codes, IdentityErrorDescriber describer, PasswordOptions rules, TimeSpan? lockedFor = null)
+    {
+        if (codes.Contains(SignInOutcome.SessionEnded, StringComparer.Ordinal))
+        {
+            return ChangePasswordOutcome.SessionEndedMessage;
+        }
+
+        var flat = ChangePasswordOutcome.Refusal(codes, describer, rules, lockedFor).Flat;
+        return flat.Count == 0 ? ChangePasswordOutcome.GeneralRefusal : string.Join(" ", flat);
+    }
 
     private static async Task WriteAsync(
         IAuditWriter auditWriter,

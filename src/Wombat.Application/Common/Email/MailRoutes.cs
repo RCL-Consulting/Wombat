@@ -20,6 +20,9 @@ public static class MailRoutes
     public const string PasswordResetStart = "/account/reset-password/start";
 
     public const string Login = "/account/login";
+
+    /// <summary>The forgotten-password page, where a reset link is asked for (T340): the lockout mail's action (T411).</summary>
+    public const string ForgotPassword = "/account/forgot-password";
     public const string ActivityInbox = "/activities/inbox";
     public const string MyActivities = "/activities/mine";
     public const string CommitteeReviews = "/committee/reviews";

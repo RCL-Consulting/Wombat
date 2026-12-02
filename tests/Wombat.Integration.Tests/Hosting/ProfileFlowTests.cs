@@ -3,6 +3,7 @@ using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
 using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Wombat.Infrastructure.Identity;
 using Wombat.Integration.Tests.MultiSourceFeedback;
@@ -64,6 +65,46 @@ public sealed class ProfileFlowTests : IClassFixture<MsfRespondPageFlowTests.Web
         (await LoadAsync(browser, "/account/profile")).QuerySelectorAll(".alert").Should().BeEmpty("shown once: a reload is plain (T341)");
         AccountRowName(await LoadAsync(browser, "/")).Should().Be("Thandeka Zulu-Mokoena", "and on every page after it");
         (await StoredAsync(account.Id)).Should().Be(("Thandeka", "Zulu-Mokoena"));
+    }
+
+    /// <summary>
+    /// T388 (decided 2026-12-02: the institution wins): once the account has an institutional sign-in, which writes the name
+    /// at every sign-in through it, the page shows the name read-only and the save refuses a post (a form loaded before the
+    /// link, here), saving nothing, and its audit row keeps the refusal's words.
+    /// </summary>
+    [Fact]
+    public async Task ANameSave_ForAnAccountWithAnInstitutionalSignIn_IsRefused_AndTheNameIsShownReadOnly()
+    {
+        var account = await _host.CreateAssessorAsync(NewEmail());
+        using var browser = NewBrowser();
+        await SignInAsync(browser, account.Email!);
+        var before = await LoadAsync(browser, "/account/profile");
+
+        await using (var scope = _host.Factory.Services.CreateAsyncScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<WombatIdentityUser>>();
+            var stored = (await users.FindByIdAsync(account.Id))!;
+            (await users.AddLoginAsync(stored, new UserLoginInfo("kgk", $"kgk-{Guid.NewGuid():N}", "Kgosi Kgari SSO"))).Succeeded
+                .Should().BeTrue();
+        }
+
+        using var save = await PostAsync(browser, before, "Thandeka", "Zulu");
+
+        Answer(save).Should().Be("/account/profile | NameManaged");
+        var page = await LoadAsync(browser, save.Headers.Location!.ToString());
+        page.QuerySelector(".action-result .alert-danger")!.TextContent.Trim().Should().Be(
+            "Your name was not saved. It comes from your institutional sign-in, so your institution corrects it.");
+        page.QuerySelector("form[action='/account/profile/submit']").Should().BeNull("the name is read-only");
+        page.QuerySelector("#name-managed")!.TextContent.Should().Contain("Your institution manages your name");
+        (await StoredAsync(account.Id)).Should().Be(("Signed", "Assessor"));
+
+        await using var read = _host.Factory.Services.CreateAsyncScope();
+        var row = await read.ServiceProvider.GetRequiredService<Wombat.Infrastructure.Persistence.ApplicationDbContext>().AuditEntries
+            .AsNoTracking()
+            .Where(entry => entry.Action == "UpdateCurrentUserProfileCommand" && entry.ActorUserId == account.Id)
+            .SingleAsync();
+        row.Success.Should().BeFalse();
+        row.ErrorMessage.Should().StartWith("Your name was not saved. It comes from your ").And.EndWith(" sign-in, so your institution corrects it.");
     }
 
     // T339 (flow 02): the blank field by name, so the page marks it alone and keeps the other; both blank, both.

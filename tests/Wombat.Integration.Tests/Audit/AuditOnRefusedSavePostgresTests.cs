@@ -329,7 +329,7 @@ public sealed class AuditOnRefusedSavePostgresTests : IAsyncLifetime
             var thrown = (await update.Should().ThrowAsync<InvalidOperationException>()).Which;
             race.Ran.Should().BeTrue("the competing edit must have committed inside the request's save");
             thrown.Should().BeSameAs(outcome.Thrown, "the caller must see Identity's error, not the audit write's");
-            thrown.Message.Should().Be("Optimistic concurrency failure, object has been modified.");
+            thrown.Message.Should().Be("The name could not be saved. Try again.", "T402: fixed words, Identity's code to the log");
             thrown.InnerException.Should().BeNull("Identity swallowed the DbUpdateConcurrencyException: nothing says a save was refused");
 
             await using var read = NewContext(schema);

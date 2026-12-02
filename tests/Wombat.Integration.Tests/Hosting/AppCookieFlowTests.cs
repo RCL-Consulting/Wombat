@@ -9,7 +9,8 @@ namespace Wombat.Integration.Tests.Hosting;
 /// <summary>
 /// T287: the sign-in cookie, as the whole Web host issues it, carries the <c>__Host-</c> prefix and what it requires
 /// (Secure, <c>Path=/</c>, no <c>Domain</c>), as the external cookie has since T156. Renaming it signed every user out once;
-/// nothing was live. The antiforgery cookie keeps its name (<c>AppCookies</c>).
+/// nothing was live. Since T410 the antiforgery cookie carries the prefix too, outside Development, which this host is not
+/// ("IntegrationTest"); Development keeps the framework's name, since it is served over plain HTTP (<c>AppCookies</c>).
 /// </summary>
 public sealed class AppCookieFlowTests : IClassFixture<MsfRespondPageFlowTests.WebHost>
 {
@@ -34,8 +35,9 @@ public sealed class AppCookieFlowTests : IClassFixture<MsfRespondPageFlowTests.W
 
         using var page = await browser.GetAsync("/account/login");
         page.StatusCode.Should().Be(HttpStatusCode.OK);
-        // The antiforgery cookie keeps its name: its framework refuses a Secure-always cookie on plain HTTP (AppCookies).
-        SetCookies(page).Should().Contain(cookie => cookie.StartsWith(".AspNetCore.Antiforgery", StringComparison.Ordinal));
+        // T410: outside Development the antiforgery cookie is a __Host- cookie too, and the framework's name is not issued.
+        ShouldBeHostOnly(SetCookies(page).Should().ContainSingle(cookie => cookie.StartsWith("__Host-Antiforgery=", StringComparison.Ordinal)).Which);
+        SetCookies(page).Should().NotContain(cookie => cookie.StartsWith(".AspNetCore.Antiforgery", StringComparison.Ordinal));
 
         var form = new HtmlParser().ParseDocument(await page.Content.ReadAsStringAsync())
             .QuerySelector("form[action='/account/login/submit']")!;

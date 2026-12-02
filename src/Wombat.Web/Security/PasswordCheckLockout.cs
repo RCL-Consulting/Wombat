@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Wombat.Application.Audit;
+using Wombat.Application.Common.Email;
 using Wombat.Domain.Audit;
 using Wombat.Infrastructure.Identity;
 using Wombat.Infrastructure.Persistence;
@@ -98,6 +99,21 @@ internal static class PasswordCheckLockout
             // The sessions have ended; a missing row must not undo that, or tell the person something else happened.
             logger.LogError(exception, "The lockout of user {UserId} could not be written to the audit log.", user.Id);
         }
+
+        await TellAsync(httpContext.RequestServices, user.Id);
+    }
+
+    /// <summary>
+    /// Mails the account whose password check this request has just locked (T411): the sign-in page refuses a locked
+    /// account in a wrong password's words, so the lock is told to the account's own address. Call it only for a lock the
+    /// request's own check tripped (the account read as not locked before it). Queued, never failing the request: a failed
+    /// send is logged (<see cref="AccountLockNotices" />).
+    /// </summary>
+    public static async Task TellAsync(IServiceProvider services, string userId)
+    {
+        var lockout = services.GetRequiredService<Microsoft.Extensions.Options.IOptions<IdentityOptions>>().Value.Lockout;
+        await services.GetRequiredService<AccountLockNotices>()
+            .LockedAfterWrongPasswordsAsync(userId, lockout.MaxFailedAccessAttempts, lockout.DefaultLockoutTimeSpan);
     }
 
     /// <summary>

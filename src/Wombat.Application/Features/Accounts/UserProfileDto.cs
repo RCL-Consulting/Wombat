@@ -30,6 +30,15 @@ public sealed record UserProfileDto(
     public IReadOnlyList<InstitutionalSignIn> InstitutionalSignIns { get; init; } = [];
 
     /// <summary>
+    /// The institutional sign-in that manages the person's name, by its provider's name; null for an account with none
+    /// (T388, decided 2026-12-02: the institution wins). <c>ExternalLoginHandler</c> writes both names from the provider at
+    /// every sign-in through it, so My account shows the name read-only, saying so, and the name's save refuses it
+    /// (<see cref="NameManagedByInstitution" />). The first sign-in in How you sign in's order, as a Rectification's
+    /// Correction section names it (<c>DataRightsRequestDetailDto.NameFromSignIn</c>).
+    /// </summary>
+    public string? NameManagedBy => NameManagedByInstitution.Of(InstitutionalSignIns);
+
+    /// <summary>
     /// The roles held, by label ("Pending trainee", never "PendingTrainee"), in the order <see cref="WombatRoles.All" />
     /// lists them; a key that names no role last, as it is (<see cref="WombatRoleLabels.For" />). The page reads these, so
     /// it names no Domain type (T339, flow 02; T190).

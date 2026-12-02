@@ -98,18 +98,85 @@ public sealed class PasswordResetCookieTests
     }
 
     [Fact]
-    public void OneAddress_IsSentThreeLinksAnHour_WhateverItsCase()
+    public void OneAddress_IsSentThreeLinksAnHour_FromOneNetwork_WhateverItsCase()
     {
         var throttle = new PasswordResetThrottle(_clock);
+        var network = From("203.0.113.7");
 
-        throttle.AllowsAddress("duplessis@kgk.test").Should().BeTrue();
-        throttle.AllowsAddress(" DuPlessis@KGK.test ").Should().BeTrue();
-        throttle.AllowsAddress("duplessis@kgk.test").Should().BeTrue();
-        throttle.AllowsAddress("DUPLESSIS@kgk.test").Should().BeFalse("the fourth in the hour");
-        throttle.AllowsAddress("someone-else@kgk.test").Should().BeTrue();
+        throttle.AllowsAddress(network, "duplessis@kgk.test").Should().BeTrue();
+        throttle.AllowsAddress(network, " DuPlessis@KGK.test ").Should().BeTrue();
+        throttle.AllowsAddress(network, "duplessis@kgk.test").Should().BeTrue();
+        throttle.AllowsAddress(network, "DUPLESSIS@kgk.test").Should().BeFalse("the fourth in the hour from this network");
+        throttle.AllowsAddress(network, "someone-else@kgk.test").Should().BeTrue();
 
         _clock.Now = Now + PasswordResetThrottle.AddressWindow;
-        throttle.AllowsAddress("duplessis@kgk.test").Should().BeTrue();
+        throttle.AllowsAddress(network, "duplessis@kgk.test").Should().BeTrue();
+    }
+
+    /// <summary>T414: a stranger who spends an address's three links from their own network leaves the owner's network its own three.</summary>
+    [Fact]
+    public void AStrangersThreeLinks_DoNotStarveTheOwnersNetwork()
+    {
+        var throttle = new PasswordResetThrottle(_clock);
+        var stranger = From("198.51.100.20");
+        var owner = From("203.0.113.7");
+
+        Enumerable.Range(0, PasswordResetThrottle.AddressLimit)
+            .Select(_ => throttle.AllowsAddress(stranger, "duplessis@kgk.test")).Should().OnlyContain(allowed => allowed);
+        throttle.AllowsAddress(stranger, "duplessis@kgk.test").Should().BeFalse("the stranger's network is past its three");
+
+        throttle.AllowsAddress(owner, "duplessis@kgk.test").Should().BeTrue("the owner's own request still sends a link");
+    }
+
+    /// <summary>
+    /// T414: however many networks ask, one address is sent at most <see cref="PasswordResetThrottle.AddressTotalLimit" />
+    /// links an hour; a network past its own limit spends nothing of that total.
+    /// </summary>
+    [Fact]
+    public void OneAddress_IsSentAtMostTheTotal_WhoeverAsks()
+    {
+        var throttle = new PasswordResetThrottle(_clock);
+        var sent = 0;
+        for (var network = 1; network <= 10; network++)
+        {
+            var client = From($"198.51.100.{network}");
+            for (var attempt = 0; attempt < PasswordResetThrottle.AddressLimit + 1; attempt++)
+            {
+                if (throttle.AllowsAddress(client, "duplessis@kgk.test"))
+                {
+                    sent++;
+                }
+            }
+        }
+
+        sent.Should().Be(PasswordResetThrottle.AddressTotalLimit, "the total holds over every network");
+        throttle.AllowsAddress(From("203.0.113.7"), "duplessis@kgk.test").Should().BeFalse("a fresh network finds the total spent");
+        throttle.AllowsAddress(From("203.0.113.7"), "someone-else@kgk.test").Should().BeTrue();
+
+        _clock.Now = Now + PasswordResetThrottle.AddressWindow;
+        throttle.AllowsAddress(From("203.0.113.7"), "duplessis@kgk.test").Should().BeTrue("a new window");
+    }
+
+    [Fact]
+    public void ANetworkPastItsOwnLimit_SpendsNothingOfTheTotal()
+    {
+        var throttle = new PasswordResetThrottle(_clock);
+        var stranger = From("198.51.100.20");
+        for (var attempt = 0; attempt < 50; attempt++)
+        {
+            throttle.AllowsAddress(stranger, "duplessis@kgk.test");
+        }
+
+        var others = Enumerable.Range(1, 10).Select(network => From($"203.0.113.{network}"))
+            .Count(client => throttle.AllowsAddress(client, "duplessis@kgk.test"));
+        others.Should().Be(PasswordResetThrottle.AddressTotalLimit - PasswordResetThrottle.AddressLimit);
+    }
+
+    private static DefaultHttpContext From(string address)
+    {
+        var context = new DefaultHttpContext();
+        context.Connection.RemoteIpAddress = System.Net.IPAddress.Parse(address);
+        return context;
     }
 
     private static DefaultHttpContext Returned(string setCookie)

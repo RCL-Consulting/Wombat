@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Persistence;
 using Wombat.Application.Features.Invitations;
@@ -12,11 +13,16 @@ public sealed class InvitedUserProvisioner : IInvitedUserProvisioner
 {
     private readonly UserManager<WombatIdentityUser> _userManager;
     private readonly ApplicationDbContext _dbContext;
+    private readonly ILogger<InvitedUserProvisioner> _logger;
 
-    public InvitedUserProvisioner(UserManager<WombatIdentityUser> userManager, ApplicationDbContext dbContext)
+    public InvitedUserProvisioner(
+        UserManager<WombatIdentityUser> userManager,
+        ApplicationDbContext dbContext,
+        ILogger<InvitedUserProvisioner> logger)
     {
         _userManager = userManager;
         _dbContext = dbContext;
+        _logger = logger;
     }
 
     /// <summary>
@@ -103,10 +109,8 @@ public sealed class InvitedUserProvisioner : IInvitedUserProvisioner
                 throw new InvitationRefusedException(refusal);
             }
 
-            throw new InvitationRefusedException(
-                InvitationRefusal.AccountNotCreated,
-                $"Identity refused the new account ({string.Join(", ", codes)}).",
-                codes);
+            _logger.LogInformation("Identity refused an invited account ({Codes}).", string.Join(", ", codes));
+            throw new InvitationRefusedException(InvitationRefusal.AccountNotCreated, RefusalWords(codes), codes);
         }
 
         // A refused role is the account's refusal too (T286): the page says the account was not created, and the accept's
@@ -116,10 +120,8 @@ public sealed class InvitedUserProvisioner : IInvitedUserProvisioner
         if (!roleResult.Succeeded)
         {
             var codes = roleResult.Errors.Select(error => error.Code).ToList();
-            throw new InvitationRefusedException(
-                InvitationRefusal.AccountNotCreated,
-                $"Identity refused the new account's role ({string.Join(", ", codes)}).",
-                codes);
+            _logger.LogWarning("Identity refused an invited account's role ({Codes}).", string.Join(", ", codes));
+            throw new InvitationRefusedException(InvitationRefusal.AccountNotCreated, RefusalWords(codes), codes);
         }
 
         if (specialityId.HasValue)
@@ -153,6 +155,21 @@ public sealed class InvitedUserProvisioner : IInvitedUserProvisioner
     /// </summary>
     public Task<T> InOneTransactionAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken = default)
         => IdentityTransaction.RunAsync(_dbContext, work, cancellationToken);
+
+    /// <summary>
+    /// What the audit row of a refused registration stores (T402): the words the register page shows the person. A broken
+    /// password rule reads as the rules' heading and each rule broken, in the one order ("The new password needs: At least
+    /// 12 characters."), as Password says it (<c>RegisterOutcome.PasswordRulesMessage</c>) and as the administrator's reset
+    /// stores it; anything else as the page's card, "The account could not be created.". Until T402 the row read "Identity
+    /// refused the new account (PasswordTooShort).", Identity's codes, which the log now keeps instead.
+    /// </summary>
+    private string RefusalWords(IReadOnlyCollection<string> codes)
+    {
+        var broken = WombatIdentityErrorDescriber.Broken(codes, _userManager.Options.Password);
+        return broken.Count > 0
+            ? $"{WombatIdentityErrorDescriber.Heading} {string.Join(" ", broken)}"
+            : InvitationRefusals.Describe(InvitationRefusal.AccountNotCreated);
+    }
 
     /// <summary>What Identity's refusal of an account says about its address; <see cref="InvitedAddressStatus.Available" /> when nothing.</summary>
     private static InvitedAddressStatus StatusOf(IReadOnlyCollection<string> codes)

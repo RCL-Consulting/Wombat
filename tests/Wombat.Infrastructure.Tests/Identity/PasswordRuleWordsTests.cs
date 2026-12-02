@@ -127,9 +127,9 @@ public sealed class PasswordRuleWordsTests
     }
 
     [Fact]
-    public void ARefusedResetForAnythingButARule_SaysItWasNotReset_AndWhy()
+    public void ARefusedResetForAnythingButARule_SaysItWasNotReset_InWordsForAPerson()
         => UserAdministrationService.ResetRefusal([new IdentityErrorDescriber().ConcurrencyFailure()])
-            .Should().Be("The password was not reset. Optimistic concurrency failure, object has been modified.");
+            .Should().Be("The password was not reset. Try again.", "T402: Identity's description is a developer's, and goes to the log");
 
     private static UserManager<WombatIdentityUser> UserManagerWith(PasswordOptions rules)
     {

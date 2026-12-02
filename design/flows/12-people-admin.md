@@ -942,6 +942,11 @@ Expect: Before the lock, Lockout reads "Locking out the user prevents sign-in im
   - **Once locked**, in Lockout, focused: "**Mohammed Patel is locked out.** Any open session ends within a minute." His
     Status reads the Locked out badge, with its lock icon; Lockout reads "This user is currently locked out and cannot
     sign in." and offers Reactivate user. On Users his Status reads Locked out.
+  - **The mail** (T411): patel@kgk.wombat.local is emailed once, at the lock (Keep access sends nothing), "Your Wombat
+    account is locked": "An administrator locked the Wombat account for patel@kgk.wombat.local on `D`. You cannot sign in
+    until an administrator unlocks it, and every session you had open has ended." and "Your records are kept as they
+    are. If you think this is a mistake, ask your Wombat administrator.", with no button and no reason; tags account,
+    locked. Reactivating (A.6.7) sends nothing.
 
 Step A.6.7 — Prof Mbatha reactivates Dr Patel
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha

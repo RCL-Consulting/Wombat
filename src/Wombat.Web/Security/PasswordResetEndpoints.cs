@@ -70,8 +70,8 @@ public static class PasswordResetEndpoints
         var started = clock.GetTimestamp();
         try
         {
-            // An address past its own limit, or longer than any account's, is answered as every other, with no mail.
-            if (email.Length <= RequestPasswordResetCommandValidator.LongestEmail && throttle.AllowsAddress(email))
+            // An address past its limits (T414: per network, and in all), or longer than any account's, is answered as every other, with no mail.
+            if (email.Length <= RequestPasswordResetCommandValidator.LongestEmail && throttle.AllowsAddress(httpContext, email))
             {
                 await sender.Send(new RequestPasswordResetCommand(email), httpContext.RequestAborted);
             }

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Wombat.Application.Audit;
+using Wombat.Application.Common.Email;
 using Wombat.Application.Common.Options;
 using Wombat.Application.Common.Persistence;
 using Wombat.Domain.Audit;
@@ -26,7 +27,9 @@ public sealed class ExternalLoginHandler
     private readonly IOptions<SsoOptions> _ssoOptions;
     private readonly SignInTiming _timing;
     private readonly ILogger<ExternalLoginHandler> _logger;
+    private readonly AccountLockNotices? _lockNotices;
 
+    /// <param name="lockNotices">The lockout's mail (T411); the container always gives it. Without it, none is sent.</param>
     public ExternalLoginHandler(
         UserManager<WombatIdentityUser> userManager,
         SignInManager<WombatIdentityUser> signInManager,
@@ -35,7 +38,8 @@ public sealed class ExternalLoginHandler
         IAuditWriter auditWriter,
         IOptions<SsoOptions> ssoOptions,
         SignInTiming timing,
-        ILogger<ExternalLoginHandler> logger)
+        ILogger<ExternalLoginHandler> logger,
+        AccountLockNotices? lockNotices = null)
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -45,6 +49,7 @@ public sealed class ExternalLoginHandler
         _ssoOptions = ssoOptions;
         _timing = timing;
         _logger = logger;
+        _lockNotices = lockNotices;
     }
 
     /// <summary>
@@ -351,6 +356,14 @@ public sealed class ExternalLoginHandler
             // the page is sent to says nothing about the account (T287 in T339, flow 02; the round 2 review's A1, A2).
             await WriteLinkAuditAsync("SsoAccountLinkLockedOut", success: false, user, ipAddress, userAgent,
                 "Account locked; the link was refused.");
+
+            // This check tripped the lock (T411): the account's own address is told, as at the sign-in page.
+            if (!lockedBefore && _lockNotices is not null)
+            {
+                await _lockNotices.LockedAfterWrongPasswordsAsync(
+                    user.Id, _userManager.Options.Lockout.MaxFailedAccessAttempts, _userManager.Options.Lockout.DefaultLockoutTimeSpan);
+            }
+
             return new ExternalLoginResult { ErrorCode = ExternalLoginRefusal.LinkRefused };
         }
 

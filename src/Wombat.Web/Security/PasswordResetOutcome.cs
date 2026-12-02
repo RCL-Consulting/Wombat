@@ -98,8 +98,9 @@ public static class PasswordResetOutcome
     /// <summary>The next step when no mail comes.</summary>
     /// <remarks>
     /// Shown in the answer itself, not as a muted note: anyone may ask for links to any address, and past
-    /// <see cref="PasswordResetThrottle.AddressLimit" /> in an hour no mail goes, while the page still says the same. So a
-    /// stranger can hold back a person's links for an hour, and this line is the way round it (T340 review; DESIGN.md).
+    /// <see cref="PasswordResetThrottle.AddressTotalLimit" /> in an hour, from any networks together, no mail goes, while the
+    /// page still says the same. So a stranger asking from enough networks can still hold back a person's links for an
+    /// hour, and this line is the way round it (T340 review, T414; DESIGN.md).
     /// </remarks>
     public const string NoEmailNextStep =
         "No email within a few minutes? Check the address, or ask your Wombat administrator to set a new password for you.";
