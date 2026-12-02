@@ -2,6 +2,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Moq;
+using Wombat.Application.Common;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.Curricula;
 using Wombat.Application.Features.Curricula.Quota;
@@ -379,6 +380,46 @@ public sealed class EndedCurriculumListTests
             new RemoveCurriculumItemCommand(CurriculumId, 109, TestPrincipals.Administrator()), CancellationToken.None);
         removed.Items.Should().NotContain(item => item.Id == 109, "KGK-001 was added after the end: no ended list names it");
     }
+
+    [Fact]
+    public async Task AnItemOnTheListAProgrammeEndedWith_CannotChangeItsEpa_ButKeepsItsTargetsEditable_AndAnotherCanChange()
+    {
+        // T381: the closed record names the item with the EPA it ended with, and the item's progress rows would follow a
+        // new one. Refused under the EPA field, before anything changes; its targets may still change (T312 reads the
+        // list it ended with), and an item no ended list names changes its EPA as before.
+        await using var db = CreateDb();
+        await SeedAsync(db);
+        await CompleteAsync(db);
+        db.Epas.Add(new Epa { Id = 5, SubSpecialityId = 1, Code = "PAED-005", Title = "Teach a junior" });
+        db.Epas.Add(new Epa { Id = 6, SubSpecialityId = 1, Code = "PAED-006", Title = "Run a clinic" });
+        db.CurriculumItems.Add(Item(105, 5, exitOrder: 5, stageMap: null, cadence: null));
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var change = () => UpdateAsync(db, itemId: 102, epaId: 6, requiredCount: 3);
+
+        var refusal = (await change.Should().ThrowAsync<FieldRefusalException>()
+            .WithMessage(UpdateCurriculumItemCommandHandler.EndedRecordsHoldTheEpa(1))).Which;
+        refusal.Field.Should().Be(nameof(UpdateCurriculumItemCommand.EpaId));
+        refusal.KeepsChoice.Should().BeTrue();
+        db.ChangeTracker.Clear();
+        (await db.CurriculumItems.SingleAsync(item => item.Id == 102)).EpaId.Should().Be(2);
+
+        var retargeted = await UpdateAsync(db, itemId: 102, epaId: 2, requiredCount: 5);
+        retargeted.Items.Single(item => item.Id == 102).RequiredCount.Should().Be(5, "a target is not what the closed record reads");
+        db.ChangeTracker.Clear();
+
+        var moved = await UpdateAsync(db, itemId: 105, epaId: 6, requiredCount: 3);
+        moved.Items.Single(item => item.Id == 105).EpaId.Should().Be(6, "PAED-005 was added after the end: no ended list names it");
+    }
+
+    private static Task<CurriculumDto> UpdateAsync(ApplicationDbContext db, int itemId, int epaId, int requiredCount)
+        => new UpdateCurriculumItemCommandHandler(db).Handle(
+            new UpdateCurriculumItemCommand(CurriculumId, itemId, epaId, requiredCount, QuotaPeriod.Semester,
+                MinimumLevelOrder: 5, WindowMonths: 12, Weight: null, MinimumLevelByStageJson: null, PermittedToolKeys: null,
+                DecisionCadence: null, DecisionBodyKey: null, DecisionIsOpportunistic: false, TestPrincipals.Administrator(),
+                ScaleId: Cpsa),
+            CancellationToken.None);
 
     [Fact]
     public async Task AScaleOnlyTheListAProgrammeEndedWith_Pins_CannotBeDeleted_NorTheRungItsMinimaNameRemoved()

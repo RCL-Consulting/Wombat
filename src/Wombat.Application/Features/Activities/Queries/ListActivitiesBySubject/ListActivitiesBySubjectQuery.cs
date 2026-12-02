@@ -252,7 +252,9 @@ public sealed class ListActivitiesBySubjectQueryHandler : IRequestHandler<ListAc
                     AuthorMoveKey = detail.AuthorMoveKey,
                     AuthorMoveFinishes = detail.AuthorMoveFinishes,
                     EpaPageOpens = row.EpaId is int rowEpaId && epaPages.Contains(rowEpaId),
-                    ObservedAfterEnd = TraineeProfile.IsAfterEnd(endedOn, row.ObservedOn)
+                    // T382: only a row with an encounter date says it was observed after the last day. An undated one's
+                    // ObservedOn is the day it was created, which the row does not show ("no date").
+                    ObservedAfterEnd = row.ObservedOnDeclared && TraineeProfile.IsAfterEnd(endedOn, row.ObservedOn)
                 };
             })
             .ToList();

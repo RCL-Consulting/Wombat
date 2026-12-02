@@ -1082,11 +1082,13 @@ Expect: Each page records that his programme ended on `D−2`, every date ISO (T
     can be filed.", and its table carries the caption "Every activity filed by you or about you, with who has it now
     and its credit.". It still lists the `D−1` Mini-CEX as Completed, its Credit now "None": the take-back's replay
     re-stamped its completion (`ProgrammeEndCredit`). The filing is kept, but it counts towards nothing. A note row
-    stands under every activity observed after his last day, whatever its state: the Mini-CEX (`D−1`), the cancelled
-    DOPS (listed "no date": it has no encounter date, and its stored day is the day it was created, `D`) and the
-    submitted Portfolio and Logbook Review (`D−1`), each reading
-    "Observed after your last day in the programme, `D−2`, so it counts towards nothing." The Case-Based Discussion
-    (`D−5`) and the Teaching Session Logs carry none.
+    stands under every activity with an encounter date after his last day, whatever its state: the Mini-CEX (`D−1`)
+    and the submitted Portfolio and Logbook Review (`D−1`), each reading
+    "Observed after your last day in the programme, `D−2`, so it counts towards nothing." The cancelled DOPS (listed
+    "no date": it has no encounter date, and its stored day is only the day it was created) carries none (T382), nor
+    do the Case-Based Discussion (`D−5`) and the Teaching Session Logs.
+Note: The note row reads the encounter date the row shows, never an undated activity's creation day (T382). The Actual
+  below predates T382; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Signed in: Home, no "Acting as" (at 390 the bar reads Wombat
   and Menu; nothing sideways, no control under 44 px); menu Home, My progress, My committee reviews, Export portfolio
   and My data rights (B1). Home's card "Your training record": "Your programme ended on 2026-11-29." and "Your record

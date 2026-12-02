@@ -742,7 +742,7 @@ public sealed record ActivitySummaryDto(
     /// counts towards nothing (T281): My activities' note row under it, "Observed after your last day in the programme,
     /// 2026-10-24, so it counts towards nothing." (T379, flow 13, R3-R07; DATA "My activities' note row's reason"). Set by
     /// <c>ListActivitiesBySubjectQuery</c> on the caller's own list, against <see cref="ActivityListPageDto.SubjectEndedOn" />;
-    /// false elsewhere.
+    /// false elsewhere, and false for a row with no encounter date, whose stored day is only the day it was created (T382).
     /// </summary>
     public bool ObservedAfterEnd { get; init; }
 

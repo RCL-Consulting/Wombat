@@ -204,6 +204,24 @@ public sealed class ActivityListProjectionTests
         Row(page.Items, 4).ObservedAfterEnd.Should().BeFalse("observed on the last day, inside the programme");
     }
 
+    /// <summary>
+    /// T382 (Step 5.28): an activity with no encounter date stores the day it was created, which the row does not show
+    /// ("no date"); one created after the last day carries no "Observed after your last day" note. A dated one does.
+    /// </summary>
+    [Fact]
+    public async Task SubjectList_AfterTheProgrammeEnded_AnUndatedRowCreatedAfterIt_IsNotSaidToBeObservedAfterIt()
+    {
+        await using var db = await SeededAsync();
+        db.Activities.Add(Activity(9, "requested", null, new DateOnly(2026, 3, 20), declared: false));
+        db.TraineeProfiles.Add(Profile(1, active: false, deactivatedOn: new DateOnly(2026, 3, 13)));
+        await db.SaveChangesAsync();
+
+        var page = await SubjectPageAsync(db, Principal(TraineeId));
+
+        Row(page.Items, 9).ObservedAfterEnd.Should().BeFalse("it has no encounter date; 20 March is only the day it was created");
+        Row(page.Items, 8).ObservedAfterEnd.Should().BeTrue("observed on 16 March, after the last day");
+    }
+
     [Fact]
     public async Task SubjectList_WhileTheProgrammeRuns_HasNoLastDay_AndNoRowAfterIt()
     {

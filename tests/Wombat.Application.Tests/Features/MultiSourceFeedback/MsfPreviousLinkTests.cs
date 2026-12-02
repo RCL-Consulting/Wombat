@@ -2,6 +2,8 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Security;
 using Wombat.Application.Features.MultiSourceFeedback;
+using Wombat.Application.Tests.TestHelpers;
+using Wombat.Domain.Curricula;
 using Wombat.Domain.MultiSourceFeedback;
 using Wombat.Infrastructure.Persistence;
 using Wombat.Tests.Shared;
@@ -22,20 +24,38 @@ public sealed class MsfPreviousLinkTests
 {
     private const string SubjectUserId = "trainee-1";
 
-    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
+    /// <summary>Midday UTC (14:00 in South Africa): the UTC and South African dates agree.</summary>
+    private static readonly DateTime Midday = new(2026, 10, 27, 12, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>22:30 UTC, already 00:30 the next day in South Africa, the calendar the last day to respond is given in (T383).</summary>
+    private static readonly DateTime LateEvening = new(2026, 10, 27, 22, 30, 0, DateTimeKind.Utc);
+
+    /// <summary>The handlers' clock, pinned: the real one made the last-day cases fail between SAST and UTC midnight (T383).</summary>
+    private TimeProvider _clock = new AssessorReads.FixedClock(Midday);
+
+    private DateTime UtcNow => _clock.GetUtcNow().UtcDateTime;
+
+    /// <summary>Today on the South African calendar, as the rule reads it (<see cref="ProgrammeCalendar.DateOf" />).</summary>
+    private DateOnly Today => ProgrammeCalendar.DateOf(UtcNow);
 
     private readonly InvitationTokenService _tokens = new();
 
     /// <summary>
     /// The last day to respond is the day the window closes; the campaign stays open until the auto-close job runs the day
-    /// after. The previous link is refused from that day, as expired, while the current link still works.
+    /// after. The previous link is refused from the day after, as expired, while the current link still works. Judged on
+    /// the South African calendar at midday and at 22:30 UTC, when the UTC date is still the day before (T383).
     /// </summary>
     [Theory]
-    [InlineData(2, true)]
-    [InlineData(0, true)]
-    [InlineData(-1, false)]
-    public async Task ThePreviousLink_OpensTheQuestionnaire_UntilTheLastDayToRespond(int closesInDays, bool opens)
+    [InlineData(2, true, false)]
+    [InlineData(0, true, false)]
+    [InlineData(-1, false, false)]
+    [InlineData(2, true, true)]
+    [InlineData(0, true, true)]
+    [InlineData(-1, false, true)]
+    public async Task ThePreviousLink_OpensTheQuestionnaire_UntilTheLastDayToRespond(int closesInDays, bool opens, bool lateEvening)
     {
+        _clock = new AssessorReads.FixedClock(lateEvening ? LateEvening : Midday);
+        Today.Should().Be(new DateOnly(2026, 10, lateEvening ? 28 : 27), "guard: today is South Africa's date");
         await using var dbContext = CreateDbContext();
         var (previous, current, _) = await SeedRemindedInvitationAsync(dbContext, Today.AddDays(closesInDays));
 
@@ -133,11 +153,11 @@ public sealed class MsfPreviousLinkTests
     }
 
     private Task<MsfResponseFormDto> QueryAsync(ApplicationDbContext dbContext, string token)
-        => new GetMsfResponseFormQueryHandler(dbContext, _tokens, new FakeUserDirectory((SubjectUserId, "Thandi Nkosi")))
+        => new GetMsfResponseFormQueryHandler(dbContext, _tokens, new FakeUserDirectory((SubjectUserId, "Thandi Nkosi")), _clock)
             .Handle(new GetMsfResponseFormQuery(token), CancellationToken.None);
 
     private Task SubmitAsync(ApplicationDbContext dbContext, string token, int questionId)
-        => new SubmitMsfResponseCommandHandler(dbContext, _tokens)
+        => new SubmitMsfResponseCommandHandler(dbContext, _tokens, _clock)
             .Handle(new SubmitMsfResponseCommand(token, [new(questionId, null, "Calm with parents.")]), CancellationToken.None);
 
     /// <summary>
@@ -157,7 +177,7 @@ public sealed class MsfPreviousLinkTests
             {
                 SubjectUserId = SubjectUserId,
                 CreatedByUserId = "coord-1",
-                CreatedOn = DateTime.UtcNow,
+                CreatedOn = UtcNow,
                 OpensOn = closesOn.AddDays(-14),
                 ClosesOn = closesOn,
                 State = MsfCampaignState.Open,
@@ -166,11 +186,11 @@ public sealed class MsfPreviousLinkTests
             RespondentEmail = "respondent@example.test",
             RespondentCategory = MsfRespondentCategory.Nurse,
             TokenHash = "added-hash",
-            IssuedOn = DateTime.UtcNow.AddDays(-14),
+            IssuedOn = UtcNow.AddDays(-14),
             ExpiresOn = closesOn.AddDays(7)
         };
-        invitation.IssueLink(opening.Selector, opening.Hash, DateTime.UtcNow.AddDays(-14));
-        invitation.ReplaceLink(reminder.Selector, reminder.Hash, DateTime.UtcNow.AddDays(-1));
+        invitation.IssueLink(opening.Selector, opening.Hash, UtcNow.AddDays(-14));
+        invitation.ReplaceLink(reminder.Selector, reminder.Hash, UtcNow.AddDays(-1));
         dbContext.MsfInvitations.Add(invitation);
 
         await dbContext.SaveChangesAsync();

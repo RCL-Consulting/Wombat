@@ -2,6 +2,7 @@ using System.Security.Claims;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Wombat.Application.Common;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Domain.Curricula;
@@ -250,6 +251,14 @@ public sealed class AddCurriculumItemCommandHandler : IRequestHandler<AddCurricu
 
 public sealed class UpdateCurriculumItemCommandHandler : IRequestHandler<UpdateCurriculumItemCommand, CurriculumDto>
 {
+    /// <summary>The refusal for changing the EPA of an item on the list a programme ended with (T381).</summary>
+    public static string EndedRecordsHoldTheEpa(int records)
+        => (records == 1
+               ? "This item is on the record of a programme that has ended, "
+               : $"This item is on the records of {records} programmes that have ended, ") +
+           "which keeps the EPA it ended with and the progress counted against it, so its EPA cannot be changed. " +
+           "Add an item for the other EPA instead.";
+
     private readonly IApplicationDbContext _dbContext;
 
     public UpdateCurriculumItemCommandHandler(IApplicationDbContext dbContext)
@@ -289,6 +298,21 @@ public sealed class UpdateCurriculumItemCommandHandler : IRequestHandler<UpdateC
         await CurriculumItemEpas.EnsureNameableAsync(_dbContext, curriculum, item.OwningInstitutionId, request.EpaId, cancellationToken);
 
         await CurriculumAdminScope.EnsureEpaNotYetOnAsync(_dbContext, curriculum, request.EpaId, request.ItemId, item.OwningInstitutionId, cancellationToken);
+
+        // T381: an ended programme's record names the item with the EPA it ended with, and the item's progress rows would
+        // follow a new one, so the closed record's card and its rows would disagree. Refused under the EPA, as removing
+        // such an item is (T312, B1); its targets may still change, which no closed record reads.
+        if (request.EpaId != item.EpaId)
+        {
+            var held = await ProgrammeItems.EndedRecordsNamingAsync(_dbContext, item.CurriculumId, item.Id, cancellationToken);
+            if (held > 0)
+            {
+                throw new FieldRefusalException(nameof(UpdateCurriculumItemCommand.EpaId), EndedRecordsHoldTheEpa(held))
+                {
+                    KeepsChoice = true
+                };
+            }
+        }
 
         // Before the first mutation (the audit pipeline commits a half-finished one), and judged on the REQUESTED
         // values: a save that changes the scale, the flat minimum and the stage minima together is re-pinning the

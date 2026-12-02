@@ -4220,7 +4220,8 @@ user page's "User unavailable" with Go to Users, under Users (Home › Users ›
   `.state-panel-copy` for an empty body). A Trainee keeps the built card. My activities: the built subtitle and,
   where the caller's own programme has ended and they may not file, "Read-only: your programme ended on 2026-10-24, so
   nothing new can be filed."; the table's caption "Every activity filed by you or about you, with who has it now and its
-  credit." (for everyone, S18); and under a row observed after the last day, flow 03's note row (`tr.has-note`, then
+  credit." (for everyone, S18); and under a row whose encounter date is after the last day (never an undated row, T382),
+  flow 03's note row (`tr.has-note`, then
   `td.history-note` across the row) "Observed after your last day in the programme, 2026-10-24, so it counts towards
   nothing." (`ActivitySummaryDto.ObservedAfterEnd`, `ActivityListPageDto.SubjectEndedOn`, read on the caller's own list
   only).

@@ -1113,11 +1113,11 @@ Expect: Each page records that his programme ended on `D−2`, every date ISO (T
     can be filed.", and its table carries the caption "Every activity filed by you or about you, with who has it now
     and its credit.". It still lists the `D−1` Mini-CEX as Completed, its Credit now "None": the take-back's replay
     re-stamped its completion (`ProgrammeEndCredit`). The filing is kept, but it counts towards nothing. A note row
-    stands under every activity observed after his last day, whatever its state: the Mini-CEX (`D−1`), the cancelled
-    DOPS (listed "no date": it has no encounter date, and its stored day is the day it was created, `D`) and the
-    submitted Portfolio and Logbook Review (`D−1`), each reading
-    "Observed after your last day in the programme, `D−2`, so it counts towards nothing." The Case-Based Discussion
-    (`D−5`) and the Teaching Session Logs carry none.
+    stands under every activity with an encounter date after his last day, whatever its state: the Mini-CEX (`D−1`)
+    and the submitted Portfolio and Logbook Review (`D−1`), each reading
+    "Observed after your last day in the programme, `D−2`, so it counts towards nothing." The cancelled DOPS (listed
+    "no date": it has no encounter date, and its stored day is only the day it was created) carries none (T382), nor
+    do the Case-Based Discussion (`D−5`) and the Teaching Session Logs.
 
 Step 5.29 — Neither ended programme can be put before the panel
 Role: Coordinator — Mr Pieter Smit
@@ -1169,8 +1169,9 @@ Expect:
   - No KGK-001 card has appeared on his record either, as on Dr Molefe's: his standing still counts the 15 EPAs his
     programme ended with, "… 15 with no decision, of 15 EPAs" (T312).
   - My activities lists that Mini-CEX as Completed, its Credit None. A note row "Observed after your last day in the
-    programme, <that day>, so it counts towards nothing." stands under it, under the cancelled DOPS and under the open
-    Portfolio and Logbook Review, each observed after his last day, and under no other row (T379, as in Step 5.28).
+    programme, <that day>, so it counts towards nothing." stands under it and under the open Portfolio and Logbook
+    Review, each observed after his last day, and under no other row: not under the cancelled DOPS, which has no
+    encounter date (T382; T379, as in Step 5.28).
 
 Step A.7.4 — Dr Molefe's record on her phone
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe

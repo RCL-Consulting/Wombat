@@ -1280,10 +1280,11 @@ Expect:
   - No KGK-001 card has appeared on his record either, as on Dr Molefe's: his standing still counts the 15 EPAs his
     programme ended with, "… 15 with no decision, of 15 EPAs" (T312).
   - My activities lists that Mini-CEX as Completed, its Credit None. A note row "Observed after your last day in the
-    programme, <that day>, so it counts towards nothing." stands under it, under the cancelled DOPS and under the open
-    Portfolio and Logbook Review, each observed after his last day, and under no other row (T379, as in Step 5.28).
+    programme, <that day>, so it counts towards nothing." stands under it and under the open Portfolio and Logbook
+    Review, each observed after his last day, and under no other row: not under the cancelled DOPS, which has no
+    encounter date (T382; T379, as in Step 5.28).
 Note: Withdrawal took his Trainee role away (Act 5, T290); he reads his own record through the trainee record, as Dr
-  Molefe does.
+  Molefe does. The Actual below predates T382; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): My progress opens "Your programme ended on 2026-11-27. This
   page is your record of it and is read-only: …", "Your record:" with My activities under it. PAED-002's "Semester 2,
   2026" reads "0 of 3 so far", as Step 5.28 read: 2026-11-27 is in November, Semester 2's last month, so the period
