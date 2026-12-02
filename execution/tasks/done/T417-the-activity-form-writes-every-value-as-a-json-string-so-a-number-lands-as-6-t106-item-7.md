@@ -1,11 +1,12 @@
 ---
-id: T416
-title: Readers of an activity type's live form or workflow where the activity's pinned version is meant (T106 item 13)
-status: queued
+id: T417
+title: The activity form writes every value as a JSON string, so a number lands as "6" (T106 item 7)
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -45,3 +46,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, built (`acaf2d6a`; one Opus, one Sonnet review: one must and three shoulds, fixed).** FormDataTypes stores each value in its field's type at create, move, save and both sides of the unchanged check; SchemaValidator is strict; the page's action check normalises too (review must). Older rows are retyped on their next move or save (no migration, accepted). Tests: FormDataTypesTests, SchemaValidatorTests, ActivityFieldPermissionTests (incl. a legacy text row: action enabled, move retypes it).

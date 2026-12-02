@@ -1,11 +1,12 @@
 ---
 id: T418
 title: The activity-type builder has no input for who may edit a section, field or state (editable_by) (T106 item 11)
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -45,3 +46,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, built (`acaf2d6a`; one Opus, one Sonnet review: one must and three shoulds, fixed).** A Who fills in input on section and field editors (editable_by, shown in words); unknown role, scope, unparsable rule or non-person field: refused on the page and by the save (ActorFieldRules.PublishProblems, UnknownActorName); one scope list, ActorRuleNames. Tests: ActivityTypeEditableByTests (14), ActorRuleNamesTests. Workflow states have no input (no state editor; T019-d). Step 1.27 Expect updated.

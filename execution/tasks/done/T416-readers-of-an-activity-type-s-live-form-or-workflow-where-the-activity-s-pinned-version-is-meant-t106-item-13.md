@@ -1,11 +1,12 @@
 ---
-id: T417
-title: The activity form writes every value as a JSON string, so a number lands as "6" (T106 item 7)
-status: queued
+id: T416
+title: Readers of an activity type's live form or workflow where the activity's pinned version is meant (T106 item 13)
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -45,3 +46,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, built (`acaf2d6a`; one Opus, one Sonnet review: one must and three shoulds, fixed).** Every reader judging an existing activity reads its pinned version: RatedActivityTypes (per pinned version), RatedEvidenceProfile, PinnedWorkflows, PinnedForms, DecidedOnYours, the portfolio PDF, LoadSourceBucketsAsync; the readers and verdicts are listed in CUSTOMIZATION.md. Tests: GetEpaTrajectoryForTraineeTests (a republish that stops rating keeps earlier ratings; a pin that rates nothing is not charted), ActivityCompletionLoadTests (a renamed state reads per pin); fixtures get version rows (tests/Shared/PublishedPins.cs).
