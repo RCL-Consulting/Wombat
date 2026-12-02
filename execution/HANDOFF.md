@@ -2,6 +2,28 @@
 
 Cap: 80 lines. The most recent session only; `harness.py trim` archives the rest into `log/`.
 
+## Session 2026-12-02 (Opus): the second queue drain
+
+The operator: T359 yes; T347, T352 accepted as built; T340's lockout clear kept and T414 filed; "promote all the
+proposals"; "drain the queue again"; T388 institution wins; T374 admit an existing account (D61); T407 wording only;
+T363 all four; T406 held back; drop the leaked test schemas. Triage (two Sonnet), then q10–q19, one Opus and one Sonnet
+review each; squashed `7d690b79`, `81914646`, `03a5d6f4`, `dd648a95`, `3128c73c`, `d1285c82`, `edd4c2d4`, `f84a4909`,
+`1206c409`, `d675ffd5`. 35 closed (T378, T384, T389, T393 found done). Migrations: T365_AgendaLineIsOpportunistic,
+T359_ReminderPerAssessor. Final: 0 warnings; 975/5063/1294/58/5255/604. **Not pushed.**
+- **For review (the operator's):** T411's mail wording, no mail on unlock, not listed on My data rights; T404 whether a
+  graduate's menu shows MSF reports; T407 CollegeAdmin may edit words, name and description locked, a release discards
+  a words draft; T374 the Admit link on every staff page, Trainee comes first; T377 a hand-removed role returns at SSO
+  while the group grants it; T359 institutional admins and Administrators cannot reassign; T414 ten networks can send
+  ten mails an hour; T411 one lock mail per lock cycle; adopted on recommendation: T386, T410.
+- **For the deploy (T157):** two more migrations; forms open at the deploy are refused once (`__Host-Antiforgery`);
+  `Email__SmtpHost` needed (lock mails). Possible follow-ups not filed: an admin's name change on an SSO account reverts.
+- **T406 / T415:** branch `q19` holds the tagged build (`9ec5d218`); veraPDF install pending (operator: do it next).
+- **Lesson:** parallel batches ran Integration at once on one dev DB: 2 h runs, 152 leaked `it_` schemas (dropped).
+  Builders now skip Integration; it runs once on master (memory saved). `wombat_scenario_q19` left in PostgreSQL.
+- **The next replay:** A.5.15a–b, A.8.1–2 new; many Expects carry "predates T…"; PDF and EPA-list screenshots stale.
+
+**Next:** the operator asked for T415 (QuestPDF upgrade) and the veraPDF install; then T157.
+
 ## Session 2026-11-30 to 12-01 (Opus): T405, flow 20 (the PDFs), with T310: done
 
 The operator said "Lets do flow 20"; every question was taken as recommended; "stop it safely" mid-sweep, then

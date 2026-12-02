@@ -19,10 +19,10 @@ Left: the deploy, the College's, T019's features. On GitHub (RCL-Consulting/Womb
 
 - **The runbook** (`knowledge/scenario-paediatrics/`): replayed whole against flow 19 and an SMTP sink (T403,
   2026-11-29); acts 4, 5, A.1 and A.7.12 against flow 20 (T405, `wombat_scenario_t405`, 2026-12-01): no regression.
-- **Open: 49 queued; none in progress; 2 blocked; 0 proposed (all 34 promoted 2026-12-02).**
-  - **The queue was drained 2026-12-01** (operator: "drain the queue and then publish"): 44 closed (21 found done by
-    the flows, 23 built in nine batches q1–q9, each reviewed), T116 dropped. Left queued: T157; T019's six features and
-    T106 (holding files); T359 (reassign: the operator said yes, ready); the College-gated below.
+- **Open: 14 queued; none in progress; 3 blocked (T128, T275, T406); 1 proposed (T415).**
+  - **Two drains:** 2026-12-01 (44 closed, q1–q9) and 2026-12-02 (operator: "drain the queue again"; every proposal
+    promoted first): 35 closed (4 found done) in batches q10–q19, each reviewed. Left queued: T157; T019's six features,
+    T106; the College-gated below. T406 held back (QuestPDF corrupts tagged output under GC); T415 the upgrade.
 - **Gated on the College or the operator:** T139, T170, T146, T152, T153, T171 (`knowledge/college-message-2026-09.md`).
 
 ## Blockers
@@ -54,6 +54,6 @@ Left: the deploy, the College's, T019's features. On GitHub (RCL-Consulting/Womb
 
 ## Recent
 
-- **2026-12-01:** the queue drained: 44 tasks closed in nine batches (`b8785b63` … `e802e599`), five migrations, incl.
-  T340 (self-service reset), T276 (erasure), T344 (concurrency); pushed to GitHub. T405, flow 20, `9eb68678`.
-- **12-01 and before:** T341, T405 (flow 20, v62), T403 (flow 19, v58), T398 (flow 17, v52), T394 (flow 16, v49), T400 (flow 18, v55), T392 (flow 15, v45), T387 (flow 14, v41), T312 and T379 (flow 13, design system v37), T376 (flow 12), T373 (flow 11), T369 (flow 10); T290 (D54, D55); T366 (flow 09), T364, T361, T358, T355, T350, T342, T339, T335 (flows 08 to 01); the repo moved to GitHub. Earlier: `git log`.
+- **2026-12-02:** the second drain: 35 closed in q10–q19 (`81914646` … `d675ffd5`), incl. T359 (reassign), T374
+  (D61), T407, T414; suites 975/5063/1294/58/5255/604.
+- **12-01 and before:** the first drain (q1–q9, T340, T276, T344), T341, T405 (flow 20, v62), T403 (flow 19, v58), T398 (flow 17, v52), T394 (flow 16, v49), T400 (flow 18, v55), T392 (flow 15, v45), T387 (flow 14, v41), T312 and T379 (flow 13, design system v37), T376 (flow 12), T373 (flow 11), T369 (flow 10); T290 (D54, D55); T366 (flow 09), T364, T361, T358, T355, T350, T342, T339, T335 (flows 08 to 01); the repo moved to GitHub. Earlier: `git log`.
