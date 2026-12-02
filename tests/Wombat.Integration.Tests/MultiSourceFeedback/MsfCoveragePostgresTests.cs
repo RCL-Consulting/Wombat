@@ -99,12 +99,14 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
                     ScopeId = host,
                     Version = 1,
                     // The shipped workflow: its terminal state is the rows' `recorded`, and evidence is a finished
-                    // activity (D44). No version row, so the type's own column is the pin's workflow.
+                    // activity (D44). Given the version row a publish writes, since every reader judges by the pin (T416).
+                    SchemaJson = File.ReadAllText(
+                        Path.Combine(AppContext.BaseDirectory, "Activities", "Seeds", "msf_cpsa", "schema.json")),
                     WorkflowJson = File.ReadAllText(
                         Path.Combine(AppContext.BaseDirectory, "Activities", "Seeds", "msf_cpsa", "workflow.json")),
                     OwnerUserId = "seed-system",
                     CreatedOn = DateTime.UtcNow
-                });
+                }.WithPinnedVersion());
                 await db.SaveChangesAsync();
 
                 // Semester 1's last instant, declaring both and with a row for the first only. The second's per-EPA stamp
@@ -233,11 +235,13 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
                     Scope = ActivityScope.Institution,
                     ScopeId = host,
                     Version = 1,
+                    SchemaJson = File.ReadAllText(
+                        Path.Combine(AppContext.BaseDirectory, "Activities", "Seeds", "msf_cpsa", "schema.json")),
                     WorkflowJson = File.ReadAllText(
                         Path.Combine(AppContext.BaseDirectory, "Activities", "Seeds", "msf_cpsa", "workflow.json")),
                     OwnerUserId = "seed-system",
                     CreatedOn = DateTime.UtcNow
-                });
+                }.WithPinnedVersion());
                 await db.SaveChangesAsync();
 
                 // Ada: semester 1's last instant, the first EPA. Ben: semester 2's first instant, both, though only the
@@ -351,11 +355,13 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
                     Scope = ActivityScope.Institution,
                     ScopeId = host,
                     Version = 1,
+                    SchemaJson = File.ReadAllText(
+                        Path.Combine(AppContext.BaseDirectory, "Activities", "Seeds", "msf_cpsa", "schema.json")),
                     WorkflowJson = File.ReadAllText(
                         Path.Combine(AppContext.BaseDirectory, "Activities", "Seeds", "msf_cpsa", "workflow.json")),
                     OwnerUserId = "seed-system",
                     CreatedOn = DateTime.UtcNow
-                });
+                }.WithPinnedVersion());
                 await db.SaveChangesAsync();
 
                 foreach (var (userId, completed) in ended)
