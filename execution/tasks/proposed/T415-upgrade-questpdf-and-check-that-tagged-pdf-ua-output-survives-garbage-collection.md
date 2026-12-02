@@ -1,12 +1,11 @@
 ---
-id: T406
-title: The PDFs are not tagged PDF/UA-1
-status: queued
-priority: P2
+id: T415
+title: Upgrade QuestPDF and check that tagged (PDF/UA) output survives garbage collection
+status: proposed
+priority:
 owner: agent
 depends_on: []
-created: 2026-12-01
-promoted: 2026-12-02
+created: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -46,5 +45,3 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
-
-- **2026-12-02, adopted on recommendation (the operator may overrule): claim PDF/UA-1, checked by veraPDF over the PDF baseline.**

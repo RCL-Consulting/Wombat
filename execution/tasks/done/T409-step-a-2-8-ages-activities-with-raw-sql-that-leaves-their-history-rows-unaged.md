@@ -1,12 +1,13 @@
 ---
 id: T409
 title: Step A.2.8 ages activities with raw SQL that leaves their history rows unaged
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-01
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -46,3 +47,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, second queue drain (`1206c409`).** The age command already moved history rows (T337); step A.2.8 now uses it and warns against a bare UPDATE; its Expect checks history and the mail agree. Verbatim and completeness checks pass; the next replay records its Actual.

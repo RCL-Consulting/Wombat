@@ -1,12 +1,13 @@
 ---
 id: T391
 title: scenario-replay.ps1 stop says nothing listens while the replay app is up
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-30
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T391 — scenario-replay.ps1 stop says nothing listens while the replay app is up
@@ -54,3 +55,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, second queue drain (`1206c409`).** stop now finds the app by its dotnet command line (Wombat.Web.dll and the BaseUrl port), then Get-NetTCPConnection, then netstat; it refuses a non-numeric port. Checked against a real replay app on 5193 and stand-ins (5197 stopped, 51970 kept; an IPv6 listener). Tooling only; no automated test. The original miss was not reproduced.
