@@ -19,10 +19,10 @@ Left: the deploy, the College's, T019's features. On GitHub (RCL-Consulting/Womb
 
 - **The runbook** (`knowledge/scenario-paediatrics/`): replayed whole against flow 19 and an SMTP sink (T403,
   2026-11-29); acts 4, 5, A.1 and A.7.12 against flow 20 (T405, `wombat_scenario_t405`, 2026-12-01): no regression.
-- **Open: 15 queued; none in progress; 2 blocked; 34 proposed (see `tasks/proposed/`, T406–T413 new).**
+- **Open: 49 queued; none in progress; 2 blocked; 0 proposed (all 34 promoted 2026-12-02).**
   - **The queue was drained 2026-12-01** (operator: "drain the queue and then publish"): 44 closed (21 found done by
     the flows, 23 built in nine batches q1–q9, each reviewed), T116 dropped. Left queued: T157; T019's six features and
-    T106 (holding files); T359 (the operator: may staff reassign a waiting request?); the College-gated below.
+    T106 (holding files); T359 (reassign: the operator said yes, ready); the College-gated below.
 - **Gated on the College or the operator:** T139, T170, T146, T152, T153, T171 (`knowledge/college-message-2026-09.md`).
 
 ## Blockers
@@ -35,7 +35,7 @@ Left: the deploy, the College's, T019's features. On GitHub (RCL-Consulting/Womb
   - Take a `pg_dump` first. The migrations since the 16 September build are many, and T130, T219 and T281 empty the
     progress table for the bootstrapper to refill.
   - Check that production sets `Email__SmtpHost`; `caddy validate` the new log filter; the new cookie signs all out.
-- Send the College the § 3F questions; decide T128, T359 and T275 (dev to PG 18). Then the proposals, the operator's pick.
+- Send the College the § 3F questions; decide T128 and T275 (dev to PG 18). Then the proposals, the operator's pick.
 
 ## Open questions
 

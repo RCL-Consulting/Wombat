@@ -58,3 +58,5 @@ T358 (flow 06), D50 (whom the nudge skips), NomineeGate, `FieldPermissionEvaluat
 ## Notes
 
 - **From flow 06's build review (R1, 2026-10-05).** A reminder's history and the same-day block are keyed by request, not by the nominee it was sent to (`WaitingForAssessorsReader`: `LastReminder`, `RemindedToday`; `SendActivityReminderCommand`; the unique index `IX_ActivityReminders_ActivityId_SentOnDay`). Unreachable today, since nobody may change a waiting request's assessor. A reassignment makes it real: after one, the new assessor would read "Reminded … by …" for a mail the old one got, and could not be reminded until the next South African day. Scope both to the current holder (`ActivityReminder.AssessorUserId`), or decide the rule stays per request, when building this task.
+
+- **2026-12-02, the operator decided: yes**, staff may reassign a waiting request to another assessor. No longer gated; ready to build.
