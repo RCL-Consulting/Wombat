@@ -1,12 +1,13 @@
 ---
 id: T421
 title: show_if is evaluated in two places with different operators; one evaluator, refused unknown operators (F1, the builder plan)
-status: in_progress
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-02
 started: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T421 — show_if is evaluated in two places that disagree on its operators
@@ -63,3 +64,5 @@ Two private evaluators grew separately; the DSL never fixed the operator vocabul
 
 `knowledge/T019-builder-plan.md` (F1), `knowledge/T019-builder-audit-2026-12.md` § 0.2; T420 (flow 21) builds the
 conditions editor on it.
+
+- **2026-12-02, built (`dd021f27`; one Opus, one Sonnet review, no must; two shoulds fixed).** `ShowIf` (Domain) is the one evaluator: a closed set (equals, not_equals, is_set, is_not_set, greater_than, less_than), unknown operators refused at parse (RefusalKind.InvalidShowIf, placed at the field or section). SchemaValidator, ActivityForm, ActorCanHide (FieldsRead) and RatedEvidence (CanHide) all call it. Meanings now: equals on a multi-choice = the choices include it; set = present, not blank, not an empty list; numbers parsed invariant, no thousands separators; equals compares numerically only for a stored JSON number. Tests: ShowIfTests, SchemaValidatorShowIfTests, ActivityFormShowIfTests, BuilderShowIfTests, SeedShowIfTests, UnavailableActionTests. Every local database holds only procedure_log not_equals (scanned). Suites 1085/5104/1319/58/5298/604.

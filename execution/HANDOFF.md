@@ -28,7 +28,13 @@ T359_ReminderPerAssessor. Final: 0 warnings; 975/5063/1294/58/5255/604. **Not pu
 (`acaf2d6a`, review must fixed): readers judge by the pin, typed form values (older rows retyped on their next move),
 a Who fills in input. Suites 1030/5085/1314/58/5269/604.
 
-**Next:** the decisions above, then T157 (the deploy).
+**Then:** the College message (`knowledge/college-message-2026-12.md`, fifteen questions, ready to send); the T019 plan
+adopted ("proceed", all five recommendations): T019-b..g dropped for T420 (flow 21) and T421 (F1, built `dd021f27`:
+one show_if evaluator; equals on a multi-choice = includes, set = non-blank). Flow 21: brief and round 1 ask
+(`4471f469`, answers `d109b1c8`), canvas "Wombat 21" https://claude.ai/artifact/EHjQK7VWHXYoqprGFwXj5d with the design
+system, the mark and 32 references. Deploy (T157): also scan show_if operators (local DBs hold only not_equals).
+
+**Next:** the operator pastes round 1's ask into Wombat 21; review the boards; then T157 (the deploy).
 
 ## Session 2026-11-30 to 12-01 (Opus): T405, flow 20 (the PDFs), with T310: done
 
