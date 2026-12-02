@@ -610,7 +610,19 @@ the rest in its structures, and the operator picks.
    scope, per 1.26 and Q9; S1 to S12). The operators each field type offers follow T421's closed set as
    `D/Schema/ShowIf.cs` evaluates it (`equals` on a multi-choice means "the chosen values include it"; "set" means
    present, not blank and not an empty list; `greater_than` and `less_than` only on numbers).
-Round 2's ask (`21-builder-editors/round-2-ask.txt`) states these as settled.
+4. **Round 2's open choices, decided (the operator, 2026-12-02, all as recommended):** T14, a save **refuses** a move
+   from a final state, placed at the move (a WorkflowParser rule; the editor also offers no final state in From); T18,
+   a save **refuses** a name that another type the caller can read already holds, its words naming that type by key and
+   owner (fixes flow 20's CR-3); T2, Scale and Likert **do** offer "is more than" / "is less than" (stored as numbers,
+   T417); T13, the credit editor says **"rule"** ("Rule 1", "Credit, rule 1:").
+5. **Q14, the new steps' values** (from the scenario): **1.27b**, on KGK Teaching Session Log, Supervising consultant is
+   shown only when Audience equals `Registrars` (1.27 types the options one per line, so the stored value is the
+   label); **1.27c**, Prof Mbatha's draft KGK QI Project (`kgk_qi_project`), a section PDSA cycle (`pdsa`) of four
+   required Long text fields Plan, Do, Study, Act repeated 3 times into qi_project's shape (`pdsa_1`…`pdsa_3`,
+   `pdsa_N_plan/do/study/act`, cycle 1 required); **1.32**, Prof Mbatha copies KGK Teaching Session Log to
+   `kgk_case_presentation_log`, "KGK Case Presentation Log", Not a WBA instrument; **3.18b**, the condition on the
+   filing page. Move to section, a credit rule written through the editor and a College copy stay Illustrations.
+Round 2's ask (`21-builder-editors/round-2-ask.txt`) states these as settled; nothing in it is SAMPLE or pending.
 
 1. **Q1. (The operator's; before round 1) Where the JSON goes.** *Recommendation:* the forms and tables are the
    writer's editor; the JSON moves behind an "Edit as JSON" disclosure on Workflow and Credit, closed by default, one

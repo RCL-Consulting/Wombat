@@ -20,26 +20,25 @@ disc.
 Every person, institution, College, type, key, label, option, state, move, version, date, id and count comes from this
 message (§ FIXTURES), round 1's message (its CONTENT and the twelve steps pasted in it) and the files under
 project/ref/; invent none. Where a value is not given, write a bracket ‹…›. Round 1's "Supervision" section and
-"Supervisor's comments" field (A2) were invented: they go (§ SCREEN 2 uses the built Add section's own values). A value
-round 1 marked SAMPLE stays marked SAMPLE until I choose the new steps' values (Q14); a state the story never reaches is
+"Supervisor's comments" field (A2) were invented: they go (§ SCREEN 2 uses the built Add section's own values). Nothing
+on a board is SAMPLE any more: the new steps' values are chosen (Q14, § DECISIONS), and a state the story never reaches is
 an "Illustration", in its board title and as a chip on the board, and no board draws two states that cannot hold at
 once. Words marked NEW are this message's own (in neither the code, the brief nor round 1's boards): draw them as given
 and list them on the Spec as NEW, each beside the words it replaces, if any. Words and rules marked PROPOSED (THIS ASK,
 Tn) are choices this message makes that I have not yet seen: draw them as settled and list them on the Spec under that
 heading with their T number. A value a page does not read today is marked DATA.
 
-THE QUESTIONS ARE DECIDED. Q1, Q2, Q9 and Q10 were decided before round 1, and the pick, Q3–Q8 and Q11–Q13 with it
-  (2026-12-02, § DECISIONS). Each is a fact, never a question to reopen; a board that argues against one, or draws an
+THE QUESTIONS ARE DECIDED. Q1, Q2, Q9 and Q10 were decided before round 1, and the pick, Q3–Q8, Q11–Q14 and four of
+  this message's own choices (T2, T13, T14, T18) with it (2026-12-02, § DECISIONS). Each is a fact, never a question to reopen; a board that argues against one, or draws an
   alternative to one, is a must-fix in the review. Round 1's Spec § 10 asked ten questions: each is answered below
   (§ DECISIONS, § PROPOSED). Where you find a rule this message leaves open, decide it, draw one answer, and list it on
-  the Spec under "Settled on the canvas", one line each. Do not stop to ask. Q14 (the new runbook steps and their
-  values) is mine and comes after this round: draw the SAMPLE values as SAMPLE.
+  the Spec under "Settled on the canvas", one line each. Do not stop to ask.
 
 THE STYLESHEET: write the round's shared stylesheet as a PROJECT FILE, project/f21r2.css (a file of the project, NOT an
   asset, so the saved round holds it; round 1 did, f21r1.css). Every board's head links ds/wombat/tokens.css,
   ds/wombat/components/bundle.css, then f21r2.css, in that order, and no /_blob/ stylesheet; a board's <style> holds
   body{margin:0} at most. f21r2.css holds two kinds of rule and nothing else:
-  - canvas-only rules, named .cv-* (the board's frame and caption, the Illustration / NEW / PROPOSED / DATA / SAMPLE
+  - canvas-only rules, named .cv-* (the board's frame and caption, the Illustration / NEW / PROPOSED / DATA
     chips, the focus marker, the notes card, the Spec's and Steps' tables), listed apart on the Spec as K rows and kept
     off the components. No .wf-* rule: round 1's W1–W7 were the wireframe sheet and do not come forward. The shell is
     drawn with the design system's own shell (flow 01's sidebar, top bar and phone bar from bundle.css), never a
@@ -112,6 +111,18 @@ DECISIONS (the operator's: Q1, Q2, Q9, Q10 before round 1; the pick and the rest
     under Edit as JSON.
   Q13: F2's refusals in RefusalSummary's form, a prefix naming the tab and the place, then the sentence; the words at
     the place under the control; the tab's count. Words: § WORDS.
+  Q14 (the new steps' values, from the scenario): 1.27b, on KGK Teaching Session Log, Supervising consultant is shown
+    only when Audience is Registrars (equals; the stored value is "Registrars", since 1.27 types the options one per line
+    with no "value | Label"). 1.27c, on a draft type of Prof Mbatha's in KGK, key kgk_qi_project, name "KGK QI Project",
+    a section PDSA cycle (pdsa) of four required Long text fields, Plan (plan), Do (do), Study (study), Act (act),
+    repeated 3 times into qi_project's own shape (pdsa_1…pdsa_3, pdsa_N_plan/do/study/act, cycle 1 required). 1.32, Prof
+    Mbatha copies KGK Teaching Session Log (id 23) to key kgk_case_presentation_log, name "KGK Case Presentation Log".
+  T2 (decided): Scale and Likert DO offer "is more than" and "is less than" (both are stored as numbers, T417, and
+    ShowIf compares any stored number).
+  T13 (decided): the credit editor says "rule": "Rule 1" on its card, "Credit, rule 1:" in the summary.
+  T14 (decided): a save REFUSES a move from a final state, placed at the move (§ WORDS, refusal 10).
+  T18 (decided): a save REFUSES a name that another type the caller can read already holds, its words naming that type
+    (§ WORDS, refusal 11). It fixes flow 20's CR-3 (two types sharing a name merge in a portfolio).
 
 CORRECTIONS (round 1's assessment § 8 and its findings; round 2's review checks each by number, with the boards that
   fix it):
@@ -134,16 +145,16 @@ CORRECTIONS (round 1's assessment § 8 and its findings; round 2's review checks
   7 (S11): the tests per field type answered from ShowIf.cs, with their words (§ SCREEN 1).
   8: every state of § STATES TO DRAW.
   9 (§ 1 of the assessment): a move from a final state. The editor does not offer a final state in a move's From;
-    today's parser does not refuse one (WorkflowParser reads `terminal` and checks nothing else), so a JSON-typed move
-    from a final state saves. No refusal is added this round (T14; mine to decide).
+    today's parser does not refuse one (WorkflowParser reads `terminal` and checks nothing else). T14 (decided) adds
+    the refusal: a save refuses a move from a final state, at the move (refusal 10; R2-D21).
   10: the words round 1 bracketed are answered: a state's blank "who" (§ SCREEN 4); a removed state's warning (T11);
     today's duplicate-key words (built, § WORDS); what a copy carries (T17).
-  11 (S13): unmarked values marked SAMPLE or replaced: no "Supervision" section; "Date observed" in a refusal on a PDSA
+  11 (S13): unmarked values replaced by real ones (Q14) or by the built Add section's: no "Supervision" section; "Date observed" in a refusal on a PDSA
     draft goes (R2-C05 uses KGK's own "Date delivered"); C4's "Reviewed" is not drawn on a KGK board; the PDSA keys
     pdsa, plan, do, study, act are the brief's (SCREEN 3) and need no mark.
   12: the DESIGN.md text each change needs, written on the Spec (§ SPEC BOARD).
-  13: the runbook rows on the Steps board (§ STEPS BOARD): the Expects that change, and the new steps by number, their
-    values SAMPLE until I choose them.
+  13: the runbook rows on the Steps board (§ STEPS BOARD): the Expects that change, and the new steps by number, with
+    Q14's values.
   Also: S3 (Add unavailable with its reason, never refused when pressed); S4 (a reader's View and closed row of
   procedure_log's condition, R2-A15); S5 (the diagram, R2-D07, R2-D15, R2-D16, R2-D17); S6 (no chooser page); S7 (four
   row actions); S8 (Delete asks nothing); S14, S15 stand; S16 (the heavy cases drawn, R2-A10, R2-D16); S17 (a chip that
@@ -242,13 +253,13 @@ SCREEN 1 — FORM TAB: A CONDITION (Prof Mbatha on KGK Teaching Session Log; dev
   | Choice | is, is not, is filled in, is not filled in | a select of its options by label, storing the option's value ("Registrars"; procedure_log's "None" stores none) |
   | Multi-choice | includes (equals: the chosen values include it), does not include (not_equals), is filled in, is not filled in | a select of its options by label |
   | EPA | is, is not, is filled in, is not filled in | the type's own EPAs, "PAED-015 — Teaching and applying …", as the preview's picker (DATA: the EPA's id is stored; EpaOptions is read today for the preview) |
-  | Scale, Likert | is filled in, is not filled in | none |
+  | Scale | is, is not, is more than, is less than, is filled in, is not filled in | a select of its bound scale's levels by label, storing the level's number (DATA: the scale's levels, read today only for the preview's rating picker) |
+  | Likert | is, is not, is more than, is less than, is filled in, is not filled in | a number input (its stored number) |
   | User, Procedure reference, File, Signature | is filled in, is not filled in | none |
   "Filled in" is ShowIf's "set": present, not blank and not an empty list. "is more than" and "is less than" are offered
-  on Number alone. ShowIf would compare any value stored as a number (a Scale's or a Likert's rating is one, T417); I
-  have not chosen to offer them there (T2): say so on the Spec as the alternative.
-  Values in the reads: an option by its label ("Complication is not None"); a date ISO; an EPA as "PAED-015"; a number
-  as typed. A Multi-choice reads "‹label› includes ‹option›".
+  on the types stored as numbers, Number, Scale and Likert (T417; T2, decided), and on no other.
+  Values in the reads: an option by its label ("Complication is not None"); a scale's level by its label; a date ISO;
+  an EPA as "PAED-015"; a number as typed. A Multi-choice reads "‹label› includes ‹option›".
   procedure_log's condition (a reader, Prof Mbatha, on the Demo College's Procedure Log; Illustration: no step opens it):
   the closed row of Complication details reads "Shown when Complication is not None."; its View opens a dl.detail-list
   whose rows gain "Shown", "When Complication is not None" (NEW row; after T418's row "Who fills it in"). No editor, no
@@ -305,9 +316,11 @@ SCREEN 2 — FORM TAB: MOVE TO SECTION (Prof Mbatha on KGK Teaching Session Log;
   - At 390: the part's select and button stack full width, 44 px; after the move the page scrolls the moved editor's
     heading into view.
 
-SCREEN 3 — FORM TAB: REPEAT THIS SECTION N TIMES (Illustration: Prof Mbatha on a draft type of her own, its key and
-  name ‹…›, with one section "PDSA cycle" (pdsa) of four required Long text fields, Plan (plan), Do (do), Study
-  (study), Act (act); and KGK Teaching Session Log for one refusal)
+SCREEN 3 — FORM TAB: REPEAT THIS SECTION N TIMES (Step 1.27c, Q14: Prof Mbatha on her draft type KGK QI Project
+  (kgk_qi_project, Institution · Kgosi Kgari Teaching Hospital, Not published, Draft "Saved 2026-11-29 by Nolwazi
+  Mbatha"), whose form holds a section "PDSA cycle" (pdsa) of four required Long text fields, Plan (plan), Do (do),
+  Study (study), Act (act), qi_project's cycle shape; and KGK Teaching Session Log for one refusal. The h1 "Edit KGK QI
+  Project")
   - In a section's editor, after Shown: a button, btn-outline btn-sm, "Repeat this section…" (NEW; aria-expanded,
     aria-controls its panel; not offered in wording-only mode). It opens a .note-panel--form in place under it (flow
     12's form in a note panel), .note-panel-title "Repeat PDSA cycle" (NEW), holding:
@@ -459,35 +472,44 @@ SCREEN 6 — THE LIST AND A NEW TYPE: NEW FROM AN EXISTING TYPE (Prof Mbatha aft
     Hospital", "CPSA", "DEMO-C", each by name; help "The published types you can read. A type a Wombat release writes is
     not offered." NEW); Cancel and "Copy" (btn-primary). Copy pressed with no type: "Choose a type to copy." under the
     field (NEW), focused, the dialog open. Cancel or Escape: the focus back on "New from an existing type…". Copy goes to
-    /admin/activity-types/new?from=11.
+    /admin/activity-types/new?from=‹id›; at Step 1.32 she chooses KGK Teaching Session Log, so /new?from=23 (Q14).
     Prof Mbatha's 21 (after 1.30; § FIXTURES): KGK Teaching Session Log; the ten CPSA instruments the College writes;
-    the ten Demo types. Dr Kruger's 20: the ten CPSA and the ten Demo (his own draft is unpublished; the two
+    the ten Demo types (KGK QI Project is an unpublished draft, so it is not offered). Dr Kruger's 20: the ten CPSA and the ten Demo (his own draft is unpublished; the two
     system-managed never).
   - A type's own page: a header action "Copy to a new type" (a.btn.btn-outline, NEW, Q9) to anyone who may read it and
     create somewhere, on a published type that is not system-managed: Mini-CEX (Paediatrics) to Prof Mbatha (a reader:
-    her only header action); KGK Teaching Session Log to her (a writer: after Discard draft…). Not on Multi-Source
+    her only header action; Illustration); KGK Teaching Session Log to her (a writer: after Discard draft…; 1.32's other
+    way in). Not on Multi-Source
     Feedback (Paediatrics) (6.14a, wording-only), nor on CPSA Case Presentation Log (unpublished). No dialog: it goes
     straight to /new?from=‹id›.
-  - The new draft at /admin/activity-types/new?from=11: h1 "New activity type", the trail's last crumb the same; the
-    owner line "Kgosi Kgari Teaching Hospital · Institution"; the strip "Not published" / "None"; Publish off with its
-    reason; opens on Details. Under the strip, a standing Alert info (Role=""): "A copy of Mini-CEX (Paediatrics),
-    version 1. Nothing is saved until you press Save draft." (PROPOSED, round 1's). Details as built, Key * blank and
-    FOCUSED (help as built "Fixed once published."); Name * "Mini-CEX (Paediatrics) (copy)" (Q9); Scope, the read-out
-    "Institution · Kgosi Kgari Teaching Hospital" over "The one scope you can write in." (correction 1); This tool is *
-    starting on "Choose…" (required here, unlike a blank new type's "Not a WBA instrument"), help "Not copied: choose
-    what this type is. Mini-CEX (Paediatrics) is a Mini-CEX." (PROPOSED, round 1's) before the built help;
-    Description blank and Active ticked, as a new type opens (T17). Form, Workflow and Credit hold version 1's form,
-    workflow and credit rules, every property as written (each field's Who fills in, Mini-CEX's Requested state's
-    field:assessor_user_id, the Entrustment scale binding), editable as any draft.
-  - The first Save draft: as 1.26's, the page moves to /admin/activity-types/‹id›, still on Details, "Draft saved."
-    focused, h1 "Edit Mini-CEX (Paediatrics) (copy)", the strip "Not published" / "Saved 2026-11-29 by Nolwazi Mbatha";
-    the info line gone. Its key ‹key›: mine to choose (Q14).
-  - Refused, nothing saved, everything typed kept (RefusalSummary, "Details 1 problem"): a key another type holds,
-    "Details: An activity type with key 'kgk_teaching_log' already exists." (built, KeyTaken) with, at Key, the same
-    sentence (Illustration); This tool is left on Choose…, "Details: Choose what this type is." and at the select
-    "Choose what this type is." (NEW). A name another type holds is NOT refused today (no rule; T18): the second copy
-    of Mini-CEX (Paediatrics) saves as "Mini-CEX (Paediatrics) (copy)" beside the first (Illustration, words only on the
-    Spec).
+  - The new draft at /admin/activity-types/new?from=23 (Step 1.32, Q14): h1 "New activity type", the trail's last crumb
+    the same; the owner line "Kgosi Kgari Teaching Hospital · Institution"; the strip "Not published" / "None"; Publish
+    off with its reason; opens on Details. Under the strip, a standing Alert info (Role=""): "A copy of KGK Teaching
+    Session Log, version 1. Nothing is saved until you press Save draft." (PROPOSED, round 1's). Details as built, Key *
+    blank and FOCUSED (help as built "Fixed once published."); Name * "KGK Teaching Session Log (copy)" as it opens (Q9);
+    Scope, the read-out "Institution · Kgosi Kgari Teaching Hospital" over "The one scope you can write in."
+    (correction 1); This tool is * starting on "Choose…" (required here, unlike a blank new type's "Not a WBA
+    instrument"), help "Not copied: choose what this type is. KGK Teaching Session Log is not a WBA instrument."
+    (PROPOSED, round 1's pattern) before the built help; Description blank and Active ticked, as a new type opens (T17).
+    Form, Workflow and Credit hold version 1's form, workflow and credit rules, every property as written (KGK's one
+    section and six fields, Supervising consultant's condition (1.27b's, published in version 1), Draft, Logged and
+    Cancelled, Log and Cancel, "Credits nothing."), editable as any draft. She types Key kgk_case_presentation_log, Name
+    "KGK Case Presentation Log", and chooses This tool is "Not a WBA instrument".
+  - The first Save draft: as 1.26's, the page moves to /admin/activity-types/‹id› (the replay's next id), still on
+    Details, "Draft saved." focused, h1 "Edit KGK Case Presentation Log", the strip "Not published" / "Saved 2026-11-29
+    by Nolwazi Mbatha"; the info line gone. In the list, KGK Case Presentation Log stands among her own Edit rows, first,
+    with KGK QI Project (1.27c) and KGK Teaching Session Log, by name, under "25 activity types.".
+  - Refused, nothing saved, everything typed kept (RefusalSummary, "Details 1 problem", the summary focused):
+    a key another type holds, "Details: An activity type with key 'kgk_teaching_log' already exists." (built, KeyTaken),
+      with, at Key, the same sentence (Illustration: the key left as the source's);
+    This tool is left on Choose…, "Details: Choose what this type is." and at the select "Choose what this type is."
+      (NEW);
+    a name another type she can read already holds (T18, decided; Illustration: the name left as "KGK Teaching Session
+      Log (copy)" on a second copy): "Details: Another activity type, ‹key› (Kgosi Kgari Teaching Hospital), is already
+      named 'KGK Teaching Session Log (copy)'. Give this one another name." (NEW), and at
+      Name "Another activity type, ‹key› (Kgosi Kgari Teaching Hospital), already has this name. Give this one another
+      name." (NEW). The other type is named by its key and its owner, since its name is the same. The rule holds on every
+      save, not only a copy's (1.26 and 6.14a pass it: no two names collide in the replay).
   - Dr Kruger's copy (Illustration): Scope as 6.14a's radios, Speciality chosen, Paediatrics a read-out; the owner line
     "CPSA · Speciality · Paediatrics"; the body's institution words name the College.
   - At 390: the list header's two actions full width, 44 px; the dialog's select and actions full width, stacked, Copy
@@ -502,7 +524,9 @@ FIXTURES (the T403 replay, D = 2026-11-29; use these words; § CONTENT of round 
     (Paediatrics), system-managed; 23 kgk_teaching_log KGK Teaching Session Log (from 1.26: Not published / Saved
     2026-11-29 by Nolwazi Mbatha; from 1.30: Version 1, 2026-11-29, Nolwazi Mbatha / None); 24 cpsa_case_presentation_log
     CPSA Case Presentation Log (6.14a, unpublished); the Demo types Procedure Log (procedure_log) and QI Project
-    (qi_project), ids ‹…›.
+    (qi_project), ids ‹…›. New in this flow's steps (Q14), ids ‹…› as the replay gives them: kgk_qi_project KGK QI
+    Project (1.27c; Prof Mbatha's draft, Institution · Kgosi Kgari Teaching Hospital, unpublished); kgk_case_presentation_log
+    KGK Case Presentation Log (1.32; her copy of KGK Teaching Session Log, Not a WBA instrument, unpublished).
   KGK Teaching Session Log as 1.27–1.29 leave it: round 1's CONTENT (one section Teaching session (session); Topic
     (topic, Text, required); EPA (epa_id, EPA, required); Date delivered (delivered_on, Date, required); Audience
     (audience, Choice, required: Interns, Medical students, Nursing staff, Registrars); Learning objectives (objectives,
@@ -584,6 +608,13 @@ WORDS (every control and message by kind; built, round 1's PROPOSED, or NEW; dra
       EPA an activity is filed against and the EPA it credits must be the same field." (built); at the card: "Rule 1
       reads its EPA from 'epa_id', but this form's EPA field is '‹key›'. Use '‹key›'." (built).
     9 Repeat writing a key that exists: § SCREEN 3 (under its input; not a save).
+    10 a move from a final state (T14, decided; Illustration: Prof Mbatha ticks Final on Draft, which Log and Cancel
+      leave; or a move typed under Edit as JSON): "Workflow, move Log: Log moves on from Draft, which is a final state.
+      Nothing moves on from a final state." (NEW); at From, which keeps Draft ticked and shown as "Draft (final)", invalid:
+      "Draft is final, so Log cannot move on from it. Untick Draft, or make it not final." (NEW); each such move its own
+      line; "Workflow 2 problems" for Log and Cancel. A rule for WorkflowParser (lane C), so a typed JSON is refused too.
+    11 a name another type the caller can read already holds (T18, decided): § SCREEN 6's words, at Name, "Details 1
+      problem".
     Also: a parse error in an Edit as JSON box (built MalformedJson, § SCREEN 4); a start state deleted: "Workflow:
     Initial state 'draft' is not declared." (built) and at the select "Choose the state a new activity starts in."
     (NEW); the built guard sentence never reached from a page that offers nothing.
@@ -601,8 +632,7 @@ PROPOSED (THIS ASK: choices this message makes; list them on the Spec with their
     of every other input is unchanged.
   T2 The tests' words: "is", "is not", "is filled in", "is not filled in", "is more than", "is less than"; on a
     Multi-choice "includes", "does not include". They replace round 1's "is set" and "is greater than" (NEW beside
-    them). "is more than" / "is less than" on Number alone; Scale and Likert (stored as numbers, T417) could take them,
-    and do not (the alternative for the review).
+    them). "is more than" / "is less than" on Number, Scale and Likert, the types stored as numbers (decided).
   T3 The preview's line "Hidden now by its condition: ‹labels›." stands under h2 Live preview, outside ActivityForm, so
     the renderer stays flow 03's.
   T4 A field's own condition picker leaves out the field itself and, in a section's editor, the section's own fields.
@@ -621,18 +651,17 @@ PROPOSED (THIS ASK: choices this message makes; list them on the Spec with their
     (T416); nothing moves them.
   T12 Edit as JSON is a disclosure button (aria-expanded), not <details>: closing it reads the JSON on the server.
   T13 A credit rule is "Rule ‹n›" on its card and "Credit, rule ‹n›:" in the summary, the word the built sentences use
-    ("Credit rule 1 reads its EPA …"), in place of the brief's "Credit, directive ‹n›:" (the alternative for the
-    review).
-  T14 No new refusal for a move from a final state (correction 9): the editor does not offer one, and a typed one saves.
-    Mine to decide whether a save should refuse it.
+    ("Credit rule 1 reads its EPA …"), in place of the brief's "Credit, directive ‹n›:" (decided).
+  T14 A save refuses a move from a final state, at the move (decided; refusal 10); the editor does not offer a final
+    state in From either.
   T15 "New from an existing type…" is aria-disabled with its reason when nothing is published that the caller can copy,
     rather than absent.
   T16 "Copy to a new type" is an a.btn (it navigates), offered to a reader too, on a published, not system-managed type.
   T17 What a copy carries: the published version's form, workflow and credit rules, every property as written; not the
     instrument (asked), the key (blank), the scope (the caller's), the description (blank) or Active (ticked, as a new
     type opens). It does not copy the Demo or College types' seed ownership: a copy is the caller's own.
-  T18 A name another type holds is not refused (no rule today; flow 20's CR-3 records that two types sharing a name
-    merge in a portfolio). Mine to decide whether a copy's save should refuse it.
+  T18 A save refuses a name that another type the caller can read already holds, naming that type by its key and owner
+    (decided; refusal 11; it fixes flow 20's CR-3, two types sharing a name merging in a portfolio).
   T19 Add state's "New state" (state_‹n›) and Add move's move_‹n› ("Move ‹n›"), each opening its editor with Key focused,
     as Add field's "New field" (field_‹n›).
   T20 A reader's Workflow read gains a States table, captioned "States, as saved" (State, Kind, Who may write the form
@@ -642,14 +671,15 @@ PROPOSED (THIS ASK: choices this message makes; list them on the Spec with their
 STATES TO DRAW (each at 1280 and 390, with the role's menu and the shell; R2-…-390 twins carry the same words; about
   70 states, some 140 boards with their twins, the Spec and the Steps):
   R2-A. Screen 1, a condition:
-    R2-A01 1.27b SAMPLE: Supervising consultant's editor open, Shown on Always (the part as it opens). R2-A02 "Only
-    when…": one row, Audience, is, Registrars (SAMPLE), the read; the preview with Audience blank, the field absent, the
+    R2-A01 1.27b: Supervising consultant's editor open, Shown on Always (the part as it opens). R2-A02 1.27b "Only
+    when…": one row, Audience, is, Registrars (Q14), the read; the preview with Audience blank, the field absent, the
     hidden line (T3). R2-A03 the preview's Audience on Registrars: the field present, no hidden line (at 390 with
-    Preview chosen). R2-A04 a second row, any of (focus on its Field after Add). R2-A05 the same, all of, with the
+    Preview chosen). R2-A04 a second row, Audience is Interns, any of (Illustration; focus on its Field after Add). R2-A05 the same, all of, with the
     warning. R2-A06 Done: the closed row's read, the focus on Edit. R2-A07 a section's condition (Illustration,
     devadmin on QI Project: PDSA cycle 2 shown when Act (PDSA cycle 1) is filled in; the Field picker's optgroups make
     Act's section plain). R2-A08 the tests and value inputs: one editor per type row of § SCREEN 1's table (Choice,
-    Number with "is more than", Text, Date, Multi-choice "includes", EPA, a set-only type), Illustration where KGK has no
+    Number with "is more than", Scale with its levels (Mini-CEX's Supervision required for this encounter, Dr Kruger),
+    Text, Date, Multi-choice "includes", EPA, a set-only type), Illustration where KGK has no
     such field. R2-A09 Test on "is filled in": the Value absent, its line. R2-A10 heavy: four rows, any of (Audience is
     Interns, Medical students, Nursing staff, Registrars; Illustration), and the 6-section, 40-field form's Field
     select open, grouped (Illustration, h1 "Edit ‹a type of 6 sections and 40 fields›", Hide fields on the heads).
@@ -664,8 +694,8 @@ STATES TO DRAW (each at 1280 and 390, with the role's menu and the shell; R2-…
     move: the row at Section 2's end, its editor open, the focus on its h4, the line. R2-B03 one section: the part's
     sentence (the 1.27 form). R2-B04 the Publish tab after Save draft: the move's warning.
   R2-C. Screen 3, Repeat:
-    R2-C01 the PDSA cycle section's editor with "Repeat this section…". R2-C02 the panel open, 3, the list. R2-C03 after:
-    three sections, the focus on PDSA cycle 1's h3, the line. R2-C04 the key collision. R2-C05 KGK's Teaching session:
+    R2-C01 1.27c, KGK QI Project: the PDSA cycle section's editor with "Repeat this section…". R2-C02 the panel open, 3, the list. R2-C03 after:
+    three sections, the focus on PDSA cycle 1's h3, the line. R2-C04 the key collision (Illustration). R2-C05 KGK's Teaching session:
     the form-setting refusal. R2-C06 11: out of range.
   R2-D. Screen 4, the workflow:
     R2-D01 1.28 start: the default draft as tables (Draft, Submitted; Submit), the diagram (two boxes). R2-D02 Submitted's
@@ -681,7 +711,8 @@ STATES TO DRAW (each at 1280 and 390, with the role's menu and the shell; R2-…
     the diagram. R2-D16 the 12-state, 20-move Illustration. R2-D17 procedure_log, devadmin: one state, no move, the
     diagram's one box. R2-D18 QI Project's Review, devadmin (Illustration): its Who read "A Speciality admin of the
     activity's speciality". R2-D19 a reader: Prof Mbatha on Mini-CEX (Paediatrics): "States, as saved" (T20) and "Moves,
-    as saved", no diagram, no JSON. R2-D20 wording-only: MSF's Workflow, a reader's.
+    as saved", no diagram, no JSON. R2-D20 wording-only: MSF's Workflow, a reader's. R2-D21 refusal 10 (Final ticked
+    on Draft: Log and Cancel refused at From, "Workflow 2 problems").
   R2-E. Screen 5, credit:
     R2-E01 1.29: KGK, "Credits nothing." with Add a credit rule offered. R2-E02 a new type's default draft: Add
     unavailable with its reason. R2-E03 Mini-CEX (Paediatrics), Dr Kruger: Rule 1's card. R2-E04 its editor open.
@@ -691,16 +722,18 @@ STATES TO DRAW (each at 1280 and 390, with the role's menu and the shell; R2-…
     Mini-CEX (Paediatrics)): the sentence; and MSF's Credit to Dr Kruger, "Credits nothing.", a reader's.
   R2-F. Screen 6, a copy:
     R2-F01 1.31's list with "New from an existing type…". R2-F02 the dialog, the select focused. R2-F03 the select open,
-    its three groups (21). R2-F04 Copy pressed with no type: its refusal in the dialog. R2-F05 the new draft at
-    /new?from=11, Details, Key focused, the info line, Scope a read-out, This tool is on Choose…. R2-F06 its Form tab
-    (Mini-CEX's form copied). R2-F07 the first Save draft. R2-F08 the key refused. R2-F09 This tool is refused. R2-F10
-    Mini-CEX (Paediatrics) to Prof Mbatha, a reader, "Copy to a new type" in the header. R2-F11 Dr Kruger's dialog (20)
+    its three groups (21). R2-F04 Copy pressed with no type: its refusal in the dialog. R2-F05 1.32's new draft at
+    /new?from=23, Details, Key focused, the info line, Name "KGK Teaching Session Log (copy)", Scope a read-out, This
+    tool is on Choose…. R2-F06 the same, filled: kgk_case_presentation_log, "KGK Case Presentation Log", Not a WBA
+    instrument; and its Form tab (KGK's form copied). R2-F07 1.32's first Save draft, "Edit KGK Case Presentation Log".
+    R2-F08 the key refused. R2-F09 This tool is refused. R2-F10 Mini-CEX (Paediatrics) to Prof Mbatha, a reader, "Copy
+    to a new type" in the header (Illustration). R2-F14 refusal 11, the name another type holds (Illustration). R2-F11 Dr Kruger's dialog (20)
     and the MSF page offering no Copy. R2-F12 the action unavailable, nothing to copy (Illustration). R2-F13 Dr Kruger's
     copy's Details, Scope radios (Illustration).
   R2-G. The frame:
     R2-G01 the Publish tab with unsaved edits ("Save draft to see what publishing changes."). R2-G02 the Publish tab
     after a draft that moves a field, adds a condition and removes a state (Illustration on KGK after 1.30): the
-    warnings. R2-G03 A.7.9: KGK's builder at 390 (390 only), the Workflow tab, both tables stacked, a move's editor
+    warnings. R2-G04 R2-A08's Scale and Likert tests at 390 need no board of their own: the twin of R2-A08 holds them. R2-G03 A.7.9: KGK's builder at 390 (390 only), the Workflow tab, both tables stacked, a move's editor
     open, every control 44 px.
 
 ALSO, as flows 12–20's round 2 did:
@@ -792,9 +825,10 @@ STEPS BOARD, "R2-0-steps":
       place of the chips: 7 + 10. Today: Workflow, Save draft; the JSON pasted: 2 + 1.
     6 Mini-CEX's credit rule, from the Credit tab with no rule: Add a credit rule; Level from (Counts arrives 1, Matches
       through fixed): 1 + 1.
-    7 copy Mini-CEX (Paediatrics) to a new KGK type and save, from the list: New from an existing type…, Copy, Save
-      draft; the type, Key, This tool is: 3 + 3 (the name kept). From its own page: Copy to a new type, Save draft; Key,
-      This tool is: 2 + 2.
+    7 copy KGK Teaching Session Log to KGK Case Presentation Log and save (1.32, Q14), from the list: New from an
+      existing type…, Copy, Save draft; the type, Key, Name, This tool is: 3 + 4. From its own page: Copy to a new type,
+      Save draft; Key, Name, This tool is: 2 + 3. (The brief's task named Mini-CEX (Paediatrics); Q14 chose KGK's own
+      type: say so.)
   - Each of the 12 steps, its board, and what its Expect will say once built ("unchanged" where so): 1.24 (the header
     offers New from an existing type… beside New activity type); 1.25 (Workflow's read gains "States, as saved" with
     Requested's "The person Assessor names", T20; a header action "Copy to a new type"; no condition on Mini-CEX, so
@@ -802,15 +836,24 @@ STEPS BOARD, "R2-0-steps":
     section editors end with Shown, a field's with Section, a section's with Repeat this section…; the Actual since
     T418); 1.28 (rewritten as editor interactions, the slip typed in Cancel's Who and refused with today's words at the
     move, then fixed with a chip); 1.29 ("Credits nothing." with Add a credit rule offered: KGK has an EPA field
-    setting); 1.30 (unchanged; a first publish has no warnings); 1.31 (the header's second action); 6.14a (the MSF type
-    offers none of the new parts; its page no Copy; his list's header offers New from an existing type…); A.7.9 (the
+    setting); 1.30 (unchanged; a first publish has no warnings; version 1 carries 1.27b's condition); 1.31 ("24 activity
+    types.": KGK QI Project (1.27c) and KGK Teaching Session Log her own, first, by name; `KGK` leaves both, "2 of 24
+    activity types match “KGK”."; the header's second action); 6.14a (the MSF type
+    offers none of the new parts; its page no Copy; his list's header offers New from an existing type…; Prof Mbatha's
+    list, checked at its end, reads her count after 1.32, "25 activity types."); A.7.9 (the
     Workflow tab's tables stacked at 390, 44 px; the outline's rows unchanged); A.7.14 (unchanged, unless the chips or
-    the diagram add a pair to check: say which); 3.18 (unchanged, unless 1.27b's condition hides Supervising consultant
-    for Interns: then the form shows five fields, and 3.18b says so).
-  - The new steps by number, their values SAMPLE until I choose them (Q14): 1.27b (a condition on KGK's log), 1.27c
-    (Move to section and Repeat on a scratch type of Prof Mbatha's), 1.28 rewritten, 1.28b (a state's Who), 1.29b (a
-    credit rule on a scratch type), 1.32 (a copy of Mini-CEX (Paediatrics) into KGK), 6.14b (Dr Kruger's copy), 3.18b
-    (the condition on the filing page). One row each: Role, Route, Do in outline, the boards it uses.
+    the diagram add a pair to check: say which); 3.18 (1.27b's condition is in version 1: the form opens with five
+    fields, Supervising consultant absent while Audience is blank, and stays so when Dr du Plessis chooses Interns;
+    "six fields" becomes "five fields, a sixth, Supervising consultant, shown only for Registrars").
+  - The new steps by number, with Q14's values: 1.27b (Prof Mbatha, on KGK Teaching Session Log: Supervising
+    consultant shown only when Audience is Registrars; Save draft); 1.27c (Prof Mbatha creates KGK QI Project,
+    kgk_qi_project, with a section PDSA cycle (pdsa) of Plan, Do, Study, Act, all Long text and required, and repeats it
+    3 times into pdsa_1…pdsa_3; Save draft; nothing published); 1.28 rewritten (the workflow through the editor, the slip
+    in Cancel's Who, Draft's Who read as the usual); 1.32 (after 1.31, Prof Mbatha copies KGK Teaching Session Log to
+    kgk_case_presentation_log, "KGK Case Presentation Log", Not a WBA instrument; Save draft); 3.18b (Dr du Plessis
+    chooses Registrars on the filing form and Supervising consultant appears; he logs with Interns as 3.18 does, so it is
+    absent). Move to section, a credit rule written through the editor and a College copy stay Illustrations: no new
+    step plays them. One row each: Role, Route, Do in outline, the boards it uses.
   - Search the runbook for the words that change, found by this message: "replace the Workflow JSON" (1.28 Do), "Workflow
     JSON" and "laid out by Wombat" (1.28 Expect), "Credit rules JSON" (1.29), "a state's editable_by stays in the
     Workflow JSON" (DESIGN.md, and 1.27's Expect if it quotes it), "New activity type is still offered" (1.24), "New
@@ -819,7 +862,7 @@ STEPS BOARD, "R2-0-steps":
 CHECK BEFORE YOU STOP: one h1 a board; no inline style; no undefined class; no raw colour; no .wf-*; no fifth row
   action; no list-and-panel; no dialog for Move or Repeat; no Scope select for Prof Mbatha; no chooser page; no delete
   that asks; no invented section, field, option or person (Section 2 and New field are the built Add section's); every
-  test in § SCREEN 1's table and no other; "is more than" on a Number only; every row action by its built name, Up and
+  test in § SCREEN 1's table and no other; "is more than" on Number, Scale and Likert only; every row action by its built name, Up and
   Down disabled at the ends; the preview drawn as ActivityForm with the hidden field absent; the diagram drawing
   exactly its tables, the start state once; Edit as JSON closed as a tab opens and its six states drawn; every refusal
   with its summary line, its words at the place, its tab count and aria-describedby; every kept rule saying what it
