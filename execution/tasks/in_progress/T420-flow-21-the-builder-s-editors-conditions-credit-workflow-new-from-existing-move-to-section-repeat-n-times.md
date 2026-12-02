@@ -1,11 +1,12 @@
 ---
 id: T420
 title: Flow 21: the builder's editors (conditions, credit, workflow, new-from-existing; Move to section; Repeat N times)
-status: queued
+status: in_progress
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-02
+started: 2026-12-02
 ---
 
 # T420 — Flow 21: the builder's editors
