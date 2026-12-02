@@ -1921,7 +1921,8 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   a reader's the name alone, "Activity type" while loading or after a failed read, "Activity type unavailable".
 - **One result region** (`ActionResult`) under the header and above the tabs at every width: a result, a failure, the
   guard's sentence or the refusal summary. A result stays until the next save, publish or discard; a tab press is none of
-  them (E02b). Then a reader's standing notice (T300's words, or a system-managed type's release notice: no role), the
+  them (E02b). Then a reader's standing notice (T300's words, or a system-managed type's release notice, or its words
+  notice to whoever may change them, T407: no role), the
   version strip (`dl.detail-list.builder-strip`, no `aria-label`: "Versions" is a heading on the Publish tab and a
   reader's Details; Published "Version 1, 2026-11-05, Nolwazi Mbatha" or "Not published"; Draft "Saved 2026-11-05 by
   Nolwazi Mbatha" or "None"), and T18's note on a seed-owned type with a draft. People are named only to a caller the
@@ -1991,7 +1992,14 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   Save draft, Discard draft… or Publish, no Add, Up, Down or Delete, no dialog; each section and field offers View, its
   settings opening in place as text. **One exception (the operator's F1, 2026-11-10):** a system-managed type that holds
   a draft from before T334 offers Discard draft… alone (`CanDiscardDraft`), with its question, to whoever its scope
-  admits; it drops staged work and never changes what is published. Save draft and Publish stay refused. An unknown id, or one the caller may not read, is the page's own Unavailable.
+  admits; it drops staged work and never changes what is published. **And its words (T407, the operator's "wording
+  only", 2026-12-02):** to whoever its scope admits (`CanEditWording`; `CanWrite` stays false) a system-managed type
+  offers Save draft, Publish and Discard draft…, under the standing notice "Written by ‹the release›. Only its words can
+  be changed here: …" (`#activity-type-wording`) in place of the release notice. Details, Workflow and Credit stay a
+  reader's, and on Form the settings read as text, there is no Add, Up, Down or Delete, and each section and field offers
+  Edit alone: a section's editor its title as an input, a field's its label, help text and (where it has options) the
+  Options box, with "Change only the label after the bar", every key and other setting as text. The server holds the
+  rest (`SystemManagedWording`); `ActivityTypeWordingTests` holds the page to it. An unknown id, or one the caller may not read, is the page's own Unavailable.
   `ActivityTypeBuilderAccessTests`, `ActivityTypeTabsTests`, `ActivityTypeOutlineTests` and `ActivityTypeReaderTests` hold
   the page to it.
 - New builder affordances reuse the shared button, card, form, alert and validation classes; the builder has no design
@@ -4007,12 +4015,12 @@ write." New activity type is the header action only where the caller may create 
 - **No match is not empty.** No match is the card 'No activity types match "zzz".' / "The search is kept above. Clear it
   to see all 23." with "Clear the search", the card taking the focus; the empty catalogue is "No activity types" with
   "Create the first activity type to start the builder." for a creator, "No activity type is open to you yet." otherwise.
-- **The rows**: the caller's own (those they may write) first, then the rest, each part by name (ordinal, ignoring
+- **The rows**: the caller's own (those they may write, or whose words they may change, T407) first, then the rest, each part by name (ordinal, ignoring
   case); the Administrator's by name alone. A `DataTable StackWide` captioned "Activity types you can read or change",
   the row header the name over its key in `.person-cell` (a system-managed type's release line, "Written by the MSF
   release.", between them), then Set by (the College by its short code, the institution by name, "The platform", over
   the scope in words), Published ("Version 1" or "Not published"), Draft ("Saved ‹day›" or "None"), Status, and one
-  action, Edit where the caller may write the type, else View (never Edit on a system-managed one), named for its row, in
+  action, Edit where the caller may write the type or, on a system-managed one, change its words (T407), else View, named for its row, in
   a `col-actions col-actions--single` column as wide as its one button. No pager; it stacks from 1150px down (1024px until the replay, `277e4a78`).
 - **Loading** is the header, "Loading the activity types." and skeletons; a **load error** `StatePanel`'s alert with
   Try again, "Could not load the activity types. Nothing has changed. Try again, or come back in a few minutes.", never

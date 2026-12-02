@@ -78,49 +78,206 @@ public sealed class SystemManagedActivityTypeTests
     }
 
     /// <summary>
-    /// T398 (flow 17, Q9, T334): a system-managed type is written by its release alone, so the builder's save and publish
-    /// are refused on msf_cpsa to an Administrator and to the College that owns its discipline, and nothing is staged.
-    /// Inverted on purpose: until T334 this test saved and published msf_cpsa as an Administrator and checked only that
-    /// the flag survived, and a save in the builder handed a release's type over. A draft it already holds may still be
-    /// discarded (the operator's F1, below).
+    /// T407 (the operator's "wording only", 2026-12-02): whoever msf_cpsa's scope admits, an Administrator or the College
+    /// that owns its discipline, changes its words in the builder: a field's label and help text, a section's title and an
+    /// option's label. The save stages them, the publish makes version 2 by that person, and nothing else moves: the
+    /// workflow, the credit rules, the option values, the instrument, and the display fields, which the builder sends as
+    /// the form's first three fields and the save replaces with the published ones. Until T407 this test asserted that
+    /// both were refused to everyone (T334).
+    /// </summary>
+    [Theory]
+    [InlineData("administrator")]
+    [InlineData("college-admin")]
+    public async Task AWordsOnlySave_AndItsPublish_ChangeTheWords_AndNothingElse(string caller)
+    {
+        var databaseName = Guid.NewGuid().ToString();
+        var typeId = await AddMsfAsync(databaseName, withDraft: false);
+        var principal = caller == "administrator" ? TestPrincipals.Administrator() : TestPrincipals.CollegeAdmin(CollegeId);
+
+        var loaded = await EditorAsync(databaseName, typeId, principal);
+        loaded.CanWrite.Should().BeFalse("everything but the words stays a reader's");
+        loaded.CanEditWording.Should().BeTrue();
+
+        await using (var db = CreateDb(databaseName))
+        {
+            var saved = await new SaveActivityTypeDraftCommandHandler(db, FakeUserDirectory.Empty).Handle(
+                WordsCommand(loaded, typeId, principal, Reworded, displayFieldsJson: """["level","note"]"""),
+                CancellationToken.None);
+            saved.HasDraft.Should().BeTrue();
+            saved.CanEditWording.Should().BeTrue();
+        }
+
+        await using (var db = CreateDb(databaseName))
+        {
+            var published = await PublishHandler(db).Handle(
+                new Wombat.Application.Features.Activities.Commands.PublishActivityTypeDraft.PublishActivityTypeDraftCommand(typeId, "words-user", principal),
+                CancellationToken.None);
+            published.PublishedVersion.Should().Be(2);
+        }
+
+        await using var verify = CreateDb(databaseName);
+        var stored = await verify.ActivityTypes.Include(type => type.Versions).SingleAsync(type => type.Id == typeId);
+        var schema = Wombat.Domain.Activities.Schema.FormSchemaParser.Parse(stored.SchemaJson!);
+        schema.Sections[0].Title.Should().Be("The encounter");
+        var level = schema.Sections[0].Fields.Single(field => field.Key == "level");
+        level.Label.Should().Be("How it went");
+        level.HelpText.Should().Be("Pick one.");
+        level.Options.Select(option => (option.Value, option.Label)).Should().Equal(("1", "Poorly"), ("2", "Well"));
+        schema.Sections[0].Fields.Single(field => field.Key == "note").Label.Should().Be("Comments");
+
+        stored.HasDraft.Should().BeFalse();
+        stored.Version.Should().Be(2);
+        stored.Versions.Single(version => version.Version == 2).PublishedByUserId.Should().Be("words-user");
+        stored.WorkflowJson.Should().Be(stored.Versions.Single(version => version.Version == 1).WorkflowJson, "the workflow is the release's");
+        stored.CreditRulesJson.Should().Be(stored.Versions.Single(version => version.Version == 1).CreditRulesJson);
+        stored.DisplayFieldsJson.Should().Be("[]", "the display fields are the published ones, not the builder's");
+        stored.WbaToolKey.Should().Be("msf");
+        stored.Name.Should().Be("Multi-Source Feedback (Paediatrics)");
+        stored.SystemManaged.Should().BeTrue();
+    }
+
+    /// <summary>
+    /// T407: anything beyond words is refused, at its tab, before anything is staged: whatever the page sends, the server
+    /// holds the draft to the published version, canonical to canonical.
+    /// </summary>
+    [Theory]
+    [InlineData("field key", RefusalTab.Form)]
+    [InlineData("option value", RefusalTab.Form)]
+    [InlineData("required", RefusalTab.Form)]
+    [InlineData("field type", RefusalTab.Form)]
+    [InlineData("new field", RefusalTab.Form)]
+    [InlineData("setting", RefusalTab.Form)]
+    [InlineData("workflow", RefusalTab.Workflow)]
+    [InlineData("credit", RefusalTab.Credit)]
+    [InlineData("name", RefusalTab.Details)]
+    [InlineData("active", RefusalTab.Details)]
+    [InlineData("instrument", RefusalTab.Details)]
+    [InlineData("scope", RefusalTab.Details)]
+    public async Task ASaveBeyondWords_IsRefused_AtItsTab_AndStagesNothing(string change, RefusalTab tab)
+    {
+        var databaseName = Guid.NewGuid().ToString();
+        var typeId = await AddMsfAsync(databaseName, withDraft: false);
+        var principal = TestPrincipals.Administrator();
+        var loaded = await EditorAsync(databaseName, typeId, principal);
+
+        var command = WordsCommand(loaded, typeId, principal, Reworded);
+        command = change switch
+        {
+            "field key" => command with { DraftSchemaJson = Reworded.Replace("\"note\"", "\"remarks\"") },
+            "option value" => command with { DraftSchemaJson = Reworded.Replace("\"value\":\"2\"", "\"value\":\"3\"") },
+            "required" => command with { DraftSchemaJson = Reworded.Replace("\"required\":true", "\"required\":false") },
+            "field type" => command with { DraftSchemaJson = Reworded.Replace("\"type\":\"longtext\"", "\"type\":\"text\"") },
+            "new field" => command with { DraftSchemaJson = Reworded.Replace("]}]}", "]},{\"key\":\"extra\",\"title\":\"Extra\",\"fields\":[{\"key\":\"x\",\"type\":\"text\",\"label\":\"X\"}]}]}") },
+            "setting" => command with { DraftSchemaJson = Reworded.Replace("{\"version\":1,", "{\"version\":1,\"rated_level_field\":\"level\",") },
+            "workflow" => command with { DraftWorkflowJson = command.DraftWorkflowJson.Replace("\"Done\"", "\"Finished\"") },
+            "credit" => command with { DraftCreditRulesJson = """{"counts_for":[{"curriculum_item_match":{"epa_id":{"from_field":"level"}}}]}""" },
+            "name" => command with { Name = "MSF (renamed)" },
+            "active" => command with { IsActive = false },
+            "instrument" => command with { WbaToolKey = null },
+            "scope" => command with { Scope = ActivityScope.Institution, ScopeId = InstitutionId },
+            _ => throw new ArgumentOutOfRangeException(nameof(change))
+        };
+
+        await using var db = CreateDb(databaseName);
+        var save = () => new SaveActivityTypeDraftCommandHandler(db, FakeUserDirectory.Empty).Handle(command, CancellationToken.None);
+        var refused = await save.Should().ThrowAsync<ActivityTypeDraftRefusedException>();
+        refused.Which.Places.Should().Contain(place => place.Tab == tab, change);
+
+        db.ChangeTracker.Entries().Where(entry => entry.State != EntityState.Unchanged)
+            .Should().BeEmpty("a refusal stages nothing for the audit pipeline's save to commit");
+        var stored = await db.ActivityTypes.AsNoTracking().SingleAsync(type => type.Id == typeId);
+        stored.HasDraft.Should().BeFalse();
+        stored.Version.Should().Be(1);
+    }
+
+    /// <summary>
+    /// T407: an institution's admin, whom msf_cpsa's scope does not admit, may change none of its words: she reads the
+    /// active type, so she is told the release's words (N10), and her editor offers nothing.
     /// </summary>
     [Fact]
-    public async Task SavingAndPublishingASystemManagedTypeInTheBuilder_IsRefused_ToEveryone()
+    public async Task AnOutsider_MayChangeNoneOfItsWords()
     {
-        const string refusal =
-            "Nothing was saved. Multi-Source Feedback (Paediatrics) is written by the MSF release, so it cannot be changed here.";
         var databaseName = Guid.NewGuid().ToString();
-        var typeId = await AddMsfWithADraftAsync(databaseName);
+        var typeId = await AddMsfAsync(databaseName, withDraft: false);
+        var outsider = TestPrincipals.InstitutionalAdmin(InstitutionId);
 
-        foreach (var principal in new[] { TestPrincipals.Administrator(), TestPrincipals.CollegeAdmin(CollegeId) })
+        var loaded = await EditorAsync(databaseName, typeId, outsider);
+        loaded.CanEditWording.Should().BeFalse();
+        loaded.CanWrite.Should().BeFalse();
+
+        await using var db = CreateDb(databaseName);
+        var save = () => new SaveActivityTypeDraftCommandHandler(db, FakeUserDirectory.Empty).Handle(
+            WordsCommand(loaded, typeId, outsider, Reworded), CancellationToken.None);
+        await save.Should().ThrowAsync<UnauthorizedAccessException>().WithMessage(
+            "Nothing was saved. Multi-Source Feedback (Paediatrics) is written by the MSF release, so it cannot be changed here.");
+    }
+
+    /// <summary>
+    /// T407: Publish holds the STAGED draft to the version published now, so a draft that goes beyond words (one a builder
+    /// save left before T334, or one saved before a release republished the type) is refused, and the type is unchanged.
+    /// </summary>
+    [Fact]
+    public async Task APublish_HoldsTheStagedDraft_ToTheVersionPublishedNow()
+    {
+        var databaseName = Guid.NewGuid().ToString();
+        var typeId = await AddMsfAsync(databaseName, withDraft: false);
+        await using (var db = CreateDb(databaseName))
         {
-            var loaded = await EditorAsync(databaseName, typeId, principal);
-            loaded.CanWrite.Should().BeFalse("the builder offers nothing to save on a release's type");
+            var type = await db.ActivityTypes.SingleAsync(entity => entity.Id == typeId);
+            type.SaveDraft(Reworded.Replace("\"note\"", "\"remarks\""), type.WorkflowJson!, type.CreditRulesJson!, "[]", "admin-user");
+            await db.SaveChangesAsync();
+        }
 
-            await using var db = CreateDb(databaseName);
-            var save = () => new SaveActivityTypeDraftCommandHandler(db, FakeUserDirectory.Empty).Handle(
-                SaveCommand(loaded, typeId, loaded.Key, "Multi-Source Feedback (renamed)", principal, ActivityScope.Speciality, SpecialityId),
+        await using (var db = CreateDb(databaseName))
+        {
+            var publish = () => PublishHandler(db).Handle(
+                new Wombat.Application.Features.Activities.Commands.PublishActivityTypeDraft.PublishActivityTypeDraftCommand(typeId, "admin-user", TestPrincipals.Administrator()),
                 CancellationToken.None);
-            await save.Should().ThrowAsync<UnauthorizedAccessException>().WithMessage(refusal);
-
-            var publish = () => new Wombat.Application.Features.Activities.Commands.PublishActivityTypeDraft.PublishActivityTypeDraftCommandHandler(db, FakeUserDirectory.Empty, new Wombat.Infrastructure.Activities.EntrustmentScaleLock(db))
-                .Handle(
-                    new Wombat.Application.Features.Activities.Commands.PublishActivityTypeDraft.PublishActivityTypeDraftCommand(
-                        typeId, "admin-user", principal),
-                    CancellationToken.None);
-            await publish.Should().ThrowAsync<UnauthorizedAccessException>().WithMessage(refusal);
-
-            db.ChangeTracker.Entries().Where(entry => entry.State != EntityState.Unchanged)
-                .Should().BeEmpty("a refusal stages nothing for the audit pipeline's save to commit");
+            (await publish.Should().ThrowAsync<ActivityTypeDraftRefusedException>()).Which.Places
+                .Should().ContainSingle().Which.Sentence.Should().Be(SystemManagedWording.FormShapeChanged);
         }
 
         await using var verify = CreateDb(databaseName);
         var stored = await verify.ActivityTypes.SingleAsync(type => type.Id == typeId);
-        stored.Name.Should().Be("Multi-Source Feedback (Paediatrics)", "the save was refused");
         stored.Version.Should().Be(1, "the publish was refused");
-        stored.HasDraft.Should().BeTrue();
-        stored.SystemManaged.Should().BeTrue();
+        stored.HasDraft.Should().BeTrue("the draft is left for its author to discard");
     }
+
+    /// <summary>The msf-like schema the T407 tests reword: a section, a choice field with options and help, a note.</summary>
+    private const string MsfSchema = """
+        {"version":1,"sections":[{"key":"evidence","title":"Evidence","fields":[{"key":"level","type":"choice","label":"Level","required":true,"options":["1",{"value":"2","label":"Two"}]},{"key":"note","type":"longtext","label":"Note","help_text":"Anything else."}]}]}
+        """;
+
+    /// <summary><see cref="MsfSchema" /> with every kind of word changed, and nothing else.</summary>
+    private const string Reworded = """
+        {"version":1,"sections":[{"key":"evidence","title":"The encounter","fields":[{"key":"level","type":"choice","label":"How it went","help_text":"Pick one.","required":true,"options":[{"value":"1","label":"Poorly"},{"value":"2","label":"Well"}]},{"key":"note","type":"longtext","label":"Comments"}]}]}
+        """;
+
+    private static Wombat.Application.Features.Activities.Commands.PublishActivityTypeDraft.PublishActivityTypeDraftCommandHandler PublishHandler(ApplicationDbContext db)
+        => new(db, FakeUserDirectory.Empty, new Wombat.Infrastructure.Activities.EntrustmentScaleLock(db));
+
+    /// <summary>The command the builder sends on msf_cpsa: everything as loaded, the schema as given.</summary>
+    private static SaveActivityTypeDraftCommand WordsCommand(
+        ActivityTypeEditorDto loaded,
+        int typeId,
+        ClaimsPrincipal principal,
+        string schemaJson,
+        string? displayFieldsJson = null)
+        => new(
+            typeId,
+            loaded.Key,
+            loaded.Name,
+            loaded.Description,
+            loaded.Scope,
+            loaded.ScopeId,
+            loaded.IsActive,
+            loaded.WbaToolKey,
+            schemaJson,
+            loaded.DraftWorkflowJson,
+            loaded.DraftCreditRulesJson,
+            displayFieldsJson ?? loaded.DraftDisplayFieldsJson,
+            "admin-user",
+            principal);
 
     /// <summary>
     /// T398, the operator's F1 (2026-11-10): a draft a system-managed type holds from a builder save before T334 may be
@@ -148,8 +305,10 @@ public sealed class SystemManagedActivityTypeTests
                 .Handle(
                     new Wombat.Application.Features.Activities.Commands.DiscardActivityTypeDraft.DiscardActivityTypeDraftCommand(typeId, outsider),
                     CancellationToken.None);
+            // T407: refused as her save and publish are, in the release's words (N10), since she reads the active type;
+            // before T407 a discard alone was judged by the scope first and refused in the scope's words.
             await refused.Should().ThrowAsync<UnauthorizedAccessException>()
-                .WithMessage("You do not have permission to modify activity types in that speciality.");
+                .WithMessage("Nothing was saved. Multi-Source Feedback (Paediatrics) is written by the MSF release, so it cannot be changed here.");
         }
 
         await using (var db = CreateDb(databaseName))
@@ -171,14 +330,22 @@ public sealed class SystemManagedActivityTypeTests
     }
 
     /// <summary>msf_cpsa, published by the release, with a draft staged on it as a builder save before T334 left one.</summary>
-    private static async Task<int> AddMsfWithADraftAsync(string databaseName)
+    private static Task<int> AddMsfWithADraftAsync(string databaseName) => AddMsfAsync(databaseName, withDraft: true);
+
+    /// <summary>msf_cpsa, published by the release (the msf-like schema, the instrument "msf"), with or without a draft.</summary>
+    private static async Task<int> AddMsfAsync(string databaseName, bool withDraft)
     {
         await using var db = CreateDb(databaseName);
         db.Colleges.Add(new College { Id = CollegeId, Name = "College of Paediatricians", ShortCode = "CPSA" });
         db.Specialities.Add(new Speciality { Id = SpecialityId, CollegeId = CollegeId, Name = "Paediatrics" });
-        var type = AddType(db, 0, "msf_cpsa", systemManaged: true, ActivityScope.Speciality, SpecialityId);
+        db.Set<Wombat.Domain.Epas.WbaTool>().Add(new Wombat.Domain.Epas.WbaTool { Key = "msf", Name = "Multi-source feedback" });
+        var type = AddType(db, 0, "msf_cpsa", systemManaged: true, ActivityScope.Speciality, SpecialityId, MsfSchema, wbaToolKey: "msf");
         type.Name = "Multi-Source Feedback (Paediatrics)";
-        type.SaveDraft(type.SchemaJson!, type.WorkflowJson!, type.CreditRulesJson!, "[]", "admin-user");
+        if (withDraft)
+        {
+            type.SaveDraft(type.SchemaJson!, type.WorkflowJson!, type.CreditRulesJson!, "[]", "admin-user");
+        }
+
         await db.SaveChangesAsync();
         return type.Id;
     }
@@ -221,9 +388,11 @@ public sealed class SystemManagedActivityTypeTests
         string key,
         bool systemManaged,
         ActivityScope scope = ActivityScope.Institution,
-        int? scopeId = InstitutionId)
+        int? scopeId = InstitutionId,
+        string? schema = null,
+        string? wbaToolKey = null)
     {
-        const string schemaJson = """
+        var schemaJson = schema ?? """
             {"version":1,"sections":[{"key":"d","title":"D","fields":[{"key":"note","type":"longtext","label":"Note"}]}]}
             """;
         const string workflowJson = """
@@ -241,7 +410,8 @@ public sealed class SystemManagedActivityTypeTests
             CreatedOn = DateTime.UtcNow,
             Scope = scope,
             ScopeId = scopeId,
-            SystemManaged = systemManaged
+            SystemManaged = systemManaged,
+            WbaToolKey = wbaToolKey
         };
 
         type.SaveDraft(schemaJson, workflowJson, creditRulesJson, "[]", "seed-system");

@@ -371,6 +371,119 @@ public sealed class ActivityTypeSeedRefresherTests
         results.Should().HaveCount(ActivityTypeSeedCatalogue.Entries.Count, "one bad type must not stop the other thirteen");
     }
 
+    /// <summary>
+    /// T407: a system-managed type whose newest version only rewords the release's, from a seed folder the release has not
+    /// changed since, keeps the words: the refresher compares the seed with the newest version the SEEDER published.
+    /// </summary>
+    [Fact]
+    public async Task Refresh_KeepsTheWordsOfASystemManagedType_WhileItsReleaseHasNothingNew()
+    {
+        await using var dbContext = CreateDbContext();
+        var desired = await ActivityTypeSeedCatalogue.ReadCanonicalAsync(Entry("msf_cpsa"), CancellationToken.None);
+        var msf = CreateSystemManagedType(desired.SchemaJson, desired.WorkflowJson, desired.CreditRulesJson, desired.DisplayFieldsJson);
+        msf.SaveDraft(Reword(desired.SchemaJson), desired.WorkflowJson, desired.CreditRulesJson, desired.DisplayFieldsJson, OperatorActor);
+        msf.PublishDraft(OperatorActor);
+        dbContext.ActivityTypes.Add(msf);
+        await dbContext.SaveChangesAsync();
+
+        var results = await CreateRefresher(dbContext).RefreshAsync();
+
+        var stored = await LoadAsync(dbContext, "msf_cpsa");
+        stored.Version.Should().Be(2, "the release has nothing new for it");
+        stored.SchemaJson.Should().Contain("Reworded by the College");
+        Outcome(results, "msf_cpsa").Should().Be(ActivityTypeSeedRefreshOutcome.KeptWording);
+        Detail(results, "msf_cpsa").Should().Be("words of v1 kept");
+    }
+
+    /// <summary>
+    /// T407: once the release changes a system-managed type (its seed folder differs from the newest version the seeder
+    /// published), the refresher publishes it over the words someone published on top, where for any other seeded type a
+    /// version someone else published stops it (SkippedOperatorPublished).
+    /// </summary>
+    [Fact]
+    public async Task Refresh_PublishesTheReleaseOverTheWords_OnceTheReleaseChangesTheType()
+    {
+        await using var dbContext = CreateDbContext();
+        var msf = CreateSystemManagedType(StaleSchemaJson, StaleWorkflowJson, StaleCreditJson, "[]");
+        msf.SaveDraft(Reword(StaleSchemaJson), StaleWorkflowJson, StaleCreditJson, "[]", OperatorActor);
+        msf.PublishDraft(OperatorActor);
+        dbContext.ActivityTypes.Add(msf);
+        await dbContext.SaveChangesAsync();
+
+        var results = await CreateRefresher(dbContext).RefreshAsync();
+
+        var stored = await LoadAsync(dbContext, "msf_cpsa");
+        var desired = await ActivityTypeSeedCatalogue.ReadCanonicalAsync(Entry("msf_cpsa"), CancellationToken.None);
+        stored.Version.Should().Be(3);
+        stored.SchemaJson.Should().Be(desired.SchemaJson, "the release writes over the words");
+        stored.Versions.Single(version => version.Version == 3).PublishedByUserId.Should().Be(SeedActor);
+        stored.Versions.Single(version => version.Version == 2).SchemaJson.Should().Contain("Reworded by the College", "the worded version stays for what is pinned to it");
+        Outcome(results, "msf_cpsa").Should().Be(ActivityTypeSeedRefreshOutcome.Republished);
+    }
+
+    /// <summary>
+    /// T407: a words-only draft in flight on a system-managed type does not hold the release back: once the release
+    /// changes the type, the draft is discarded and the seed published. With the refresh off, it is only reported, and
+    /// the draft is kept.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Refresh_DiscardsAWordsDraft_OnlyToPublishTheRelease(bool refreshEnabled)
+    {
+        await using var dbContext = CreateDbContext();
+        var msf = CreateSystemManagedType(StaleSchemaJson, StaleWorkflowJson, StaleCreditJson, "[]");
+        msf.SaveDraft(Reword(StaleSchemaJson), StaleWorkflowJson, StaleCreditJson, "[]", OperatorActor);
+        dbContext.ActivityTypes.Add(msf);
+        await dbContext.SaveChangesAsync();
+
+        var results = await CreateRefresher(dbContext, refreshEnabled).RefreshAsync();
+
+        var stored = await LoadAsync(dbContext, "msf_cpsa");
+        if (refreshEnabled)
+        {
+            stored.Version.Should().Be(2);
+            stored.HasDraft.Should().BeFalse("the release applies over a words-only draft");
+            Outcome(results, "msf_cpsa").Should().Be(ActivityTypeSeedRefreshOutcome.Republished);
+            dbContext.AuditEntries.Single().SummaryJson.Should().Contain(OperatorActor, "the audit row names whose draft was discarded");
+        }
+        else
+        {
+            stored.Version.Should().Be(1);
+            stored.HasDraft.Should().BeTrue("a report-only boot discards nothing");
+            stored.StagingSchemaJson.Should().Contain("Reworded by the College");
+            Outcome(results, "msf_cpsa").Should().Be(ActivityTypeSeedRefreshOutcome.ReportedOnly);
+        }
+    }
+
+    /// <summary>The schema with its first section's title reworded, and nothing else.</summary>
+    private static string Reword(string schemaJson)
+    {
+        var schema = Wombat.Domain.Activities.Schema.FormSchemaParser.Parse(schemaJson);
+        var sections = schema.Sections.ToList();
+        sections[0] = sections[0] with { Title = "Reworded by the College" };
+        return Wombat.Domain.Activities.Schema.FormSchemaParser.Serialize(schema with { Sections = sections });
+    }
+
+    private static ActivityType CreateSystemManagedType(string schemaJson, string workflowJson, string creditJson, string displayFieldsJson)
+    {
+        var activityType = new ActivityType
+        {
+            Key = "msf_cpsa",
+            Name = "Multi-Source Feedback (Paediatrics)",
+            Scope = ActivityScope.Speciality,
+            ScopeId = 1,
+            OwnerUserId = SeedActor,
+            CreatedOn = DateTime.UtcNow,
+            IsActive = true,
+            SystemManaged = true
+        };
+
+        activityType.SaveDraft(schemaJson, workflowJson, creditJson, displayFieldsJson, SeedActor);
+        activityType.PublishDraft(SeedActor);
+        return activityType;
+    }
+
     private static ActivityTypeSeedEntry Entry(string key)
         => ActivityTypeSeedCatalogue.Entries.Single(entry => entry.Key == key);
 

@@ -70,6 +70,14 @@ public static class ActivityTypeWords
     public static string ReleaseNotice(string writtenBy)
         => $"{WrittenByLine(writtenBy)} Its form changes only with a release of Wombat. Nobody is offered it when filing an activity.";
 
+    /// <summary>
+    /// NEW (T407): the builder's standing notice on a system-managed type to whoever may change its words: what they may
+    /// change, and that the release's next change of the form replaces them.
+    /// </summary>
+    public static string WordingNotice(string writtenBy)
+        => $"{WrittenByLine(writtenBy)} Only its words can be changed here: field labels, help text, section titles and option labels. "
+           + $"When {writtenBy} next changes this form, its words replace yours. Nobody is offered it when filing an activity.";
+
     /// <summary>The builder's Unavailable (R2-B09): an id that names no type, or one the caller may not open.</summary>
     public static class Unavailable
     {

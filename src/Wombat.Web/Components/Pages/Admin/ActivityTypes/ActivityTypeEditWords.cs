@@ -90,6 +90,14 @@ public static class ActivityTypeEditWords
     /// <summary>T18's line on the Publish tab of a seed-owned type with a draft (R2-E15).</summary>
     public const string SeedPublishNote = "Once you publish it, updates from Wombat's catalogue no longer reach this type.";
 
+    /// <summary>NEW (T407): the Publish tab's line on a system-managed type, in place of the seed's.</summary>
+    public static string WordingPublishNote(string writtenBy)
+        => $"Publishing changes only the words registrars and staff see on new records. When {writtenBy} next changes this form, its words replace these.";
+
+    /// <summary>NEW (T407): the Options box's help on a system-managed type, where only an option's label may change.</summary>
+    public const string WordingOptionsHelp =
+        "One option per line, as value | Label. Change only the label after the bar: the values stay as the release wrote them.";
+
     /// <summary>The owner line under the subtitle: "Kgosi Kgari Teaching Hospital · Institution" (R3-C01, R3-C07).</summary>
     public static string OwnerLine(string setBy, string scopeDetail) => $"{setBy} · {scopeDetail}";
 

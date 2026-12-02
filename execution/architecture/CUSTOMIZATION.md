@@ -61,6 +61,42 @@ Admin-defined catalogue entry.
   neither shows nor writes it, so a builder-made type is never system-managed and a builder save keeps the flag a type
   already has.
 
+#### A system-managed type's words (T407)
+
+The operator's decision of 2026-12-02: "wording only". In the builder a system-managed type (`msf_cpsa`,
+`learner_feedback_cpsa`) takes a change of its **words** and nothing else; its release still writes everything else, and
+the next release that changes it writes over the words.
+
+- **What counts as words.** A field's `label` and `help_text`, a section's `title`, and an option's `label` (never its
+  `value`). Nothing else: field and section keys, their order, types, `required`, `validation`, `show_if`,
+  `editable_by`, `scale_key`, `catalogue_key`, `role`, option values, the three form pointers, the workflow (its labels
+  included), the credit rules, the display fields, the instrument, and the type's name, description, scope and Active.
+- **Who.** Whoever the type's scope admits to write it were it not system-managed (`ActivityTypeAdminScope`'s scope
+  rule): an Administrator, and for a College's Speciality type that College's CollegeAdmin, the College being the
+  author of its disciplines' instruments (T300). `ActivityTypeAdminScope.MayEditWording` is that rule, and the editor's
+  `CanEditWording` carries it. `CanWrite` stays false on a system-managed type for everyone, so every control that is
+  not a word stays a reader's.
+- **Enforced on the server, canonical to canonical.** `ActivityTypeScopeGuard` answers `WordingOnly` for such a caller
+  (it refused every save and publish before T407). Save draft and Publish then hold the draft to the **published**
+  version by `SystemManagedWording.Problems` (Domain): each schema is parsed, its words replaced by fixed stand-ins
+  (`WithoutWording`: a label and a title become the key, help text none, an option's label its value), re-serialised and
+  compared as text; the workflow and the credit rules are compared as their parsers serialise them; the name,
+  description, scope, Active and instrument as stored. Any difference is refused before anything is staged, at its tab,
+  every problem at once (`ActivityTypeDraftRefusedException`). The display fields are not the caller's to send: the
+  save stages the published ones. Publish asks the same question of the staged draft, so a draft saved before a release
+  republished the type cannot publish the old structure back over the release's.
+- **Versioning and pinning.** A words-only publish is an ordinary publish: version N+1, published by the person. A row
+  the release writes afterwards pins to N+1 and reads its words; every activity already written stays pinned to its own
+  version and keeps the words it was written under. Nothing a release writes or reads changes: the release fills fields
+  by key (`ReleaseMsfCampaign.BuildEvidenceDataJson`), and validation, workflow and credit read only what a words-only
+  change cannot touch.
+- **The refresher still applies the release's changes** (`ActivityTypeSeedRefresher`). On a system-managed type it does
+  not stop at a version someone else published, as it does for a seeded type an administrator has customised. It
+  compares the seed folder with the newest version **the seeder** published: equal means the release has nothing new,
+  so the person's words stay (outcome `KeptWording`); different means the release changed the type, so it publishes the
+  seed over the words, discarding a draft in flight first with a warning naming who saved it (outcome `Republished`).
+  With the refresh switched off it only reports, and discards nothing.
+
 ### `Activity`
 
 One instance of an activity type. This is what trainees, assessors, and admins actually create.

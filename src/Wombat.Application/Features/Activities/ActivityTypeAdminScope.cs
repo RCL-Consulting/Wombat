@@ -46,6 +46,12 @@ namespace Wombat.Application.Features.Activities;
 /// release writes into. Reading is untouched (Q19): <see cref="MayRead" /> judges the scope rule alone, ignoring the
 /// flag, so an inactive system-managed type stays readable to whoever read it before.
 /// </para>
+/// <para>
+/// <b>Except its words (T407, the operator's "wording only", 2026-12-02).</b> Whoever the scope rule admits may change a
+/// system-managed type's words, and only them (<see cref="MayEditWording" />): <see cref="ActivityTypeScopeGuard" />
+/// answers <see cref="ActivityTypeWriteMode.WordingOnly" />, and Save draft and Publish then hold the draft to the published
+/// version by <c>SystemManagedWording</c>. <see cref="MayWrite" /> stays false, so nothing else is offered.
+/// </para>
 /// </remarks>
 public static class ActivityTypeAdminScope
 {
@@ -57,6 +63,28 @@ public static class ActivityTypeAdminScope
     /// </summary>
     public static bool MayWrite(ClaimsPrincipal principal, ActivityScope scope, int? scopeId, int? owningCollegeId, bool systemManaged)
         => !systemManaged && ScopeAdmits(principal, scope, scopeId, owningCollegeId);
+
+    /// <summary>
+    /// Whether the caller may change a system-managed type's words (T407): the scope rule, on a system-managed type only.
+    /// False on any other type, whose writer <see cref="MayWrite" /> admits to everything.
+    /// </summary>
+    public static bool MayEditWording(ClaimsPrincipal principal, ActivityScope scope, int? scopeId, int? owningCollegeId, bool systemManaged)
+        => systemManaged && ScopeAdmits(principal, scope, scopeId, owningCollegeId);
+
+    /// <summary>
+    /// <see cref="MayEditWording" />, with the College that owns a speciality or sub-speciality read from the store only
+    /// when the answer turns on it.
+    /// </summary>
+    public static async Task<bool> MayEditWordingAsync(
+        IApplicationDbContext dbContext,
+        ClaimsPrincipal principal,
+        ActivityScope scope,
+        int? scopeId,
+        bool systemManaged,
+        CancellationToken cancellationToken)
+        => systemManaged
+           && (principal.IsAdministrator()
+               || ScopeAdmits(principal, scope, scopeId, await OwningCollegeIdAsync(dbContext, scope, scopeId, cancellationToken)));
 
     /// <summary>
     /// Whether the caller may open the type in the builder or see it listed (T300, T211; T398, Q19): a published, active
@@ -338,59 +366,79 @@ public static class ActivityTypeAdminScope
 /// </summary>
 internal readonly record struct ScopeTarget(string? Name, int? OwningCollegeId, string? OwningCollegeShortCode);
 
+/// <summary>What a caller the guard admits may change (T407).</summary>
+public enum ActivityTypeWriteMode
+{
+    /// <summary>Everything the builder writes: any type that is not system-managed.</summary>
+    Full,
+
+    /// <summary>
+    /// A system-managed type's words alone: labels, help text, section titles and option labels, held to the published
+    /// version by <c>SystemManagedWording</c>. Discard draft needs nothing more.
+    /// </summary>
+    WordingOnly
+}
+
 /// <summary>
 /// Refuses a save, discard or publish the caller may not make: <see cref="ActivityTypeAdminScope.MayWriteAsync" />, thrown
-/// on false (T300). A read only, so every command asks it before its first mutation: the audit pipeline's catch saves the
-/// request's context (T201).
+/// on false (T300); on a system-managed type, <see cref="ActivityTypeAdminScope.MayEditWordingAsync" /> (T407), answering
+/// <see cref="ActivityTypeWriteMode.WordingOnly" />. A read only, so every command asks it before its first mutation: the
+/// audit pipeline's catch saves the request's context (T201).
 /// </summary>
 internal static class ActivityTypeScopeGuard
 {
     /// <param name="activityType">
-    /// The stored type the command acts on, or null for a new one. A system-managed type is refused to everyone, in its
-    /// own words (T398, Q9, T334, N10), before the scope is judged; but only to a caller who may read it, so an outsider
-    /// sent the id of an inactive one learns nothing of it, not even its name, and is told the scope's words (T398 fix,
-    /// code review N-2).
+    /// The stored type the command acts on, or null for a new one. A system-managed type is judged by its own scope alone,
+    /// whatever <paramref name="scope" /> asks for (a words-only save refuses a change of scope itself). Whoever that scope
+    /// admits may change its words (T407); anyone else who may read it is refused in the release's words (T398, Q9, T334,
+    /// N10), and an outsider sent the id of an inactive one learns nothing of it, not even its name, and is told the
+    /// scope's words (T398 fix, code review N-2).
     /// </param>
-    /// <param name="discard">
-    /// Whether the command is Discard draft. A system-managed type that holds a draft may have it discarded by whoever the
-    /// scope admits (T398, the operator's F1, 2026-11-10): such a draft could only come from a builder save before T334,
-    /// the seed refresher skips a type with a draft in flight, and a discard drops staged work without changing what is
-    /// published. Save and Publish stay refused.
-    /// </param>
-    public static async Task EnsureCallerCanWriteAsync(
+    /// <returns>
+    /// <see cref="ActivityTypeWriteMode.WordingOnly" /> on a system-managed type, which the save and the publish then hold to
+    /// its words; <see cref="ActivityTypeWriteMode.Full" /> otherwise. A discard needs no more than the answer.
+    /// </returns>
+    public static async Task<ActivityTypeWriteMode> EnsureCallerCanWriteAsync(
         IApplicationDbContext dbContext,
         ClaimsPrincipal principal,
         ActivityType? activityType,
         ActivityScope scope,
         int? scopeId,
-        CancellationToken cancellationToken,
-        bool discard = false)
+        CancellationToken cancellationToken)
     {
-        var releaseOnly = activityType is { SystemManaged: true } && !(discard && activityType.HasDraft);
-        if (releaseOnly
-            && await ActivityTypeAdminScope.MayReadAsync(
-                dbContext, principal, activityType!.Scope, activityType.ScopeId, activityType.IsActive, activityType.Version, cancellationToken))
+        if (activityType is { SystemManaged: true })
         {
-            var writtenBy = SystemManagedReleases.WrittenBy(activityType.Key) ?? "a release of Wombat";
-            throw new UnauthorizedAccessException(
-                $"Nothing was saved. {activityType.Name} is written by {writtenBy}, so it cannot be changed here.");
+            if (await ActivityTypeAdminScope.MayEditWordingAsync(
+                    dbContext, principal, activityType.Scope, activityType.ScopeId, systemManaged: true, cancellationToken))
+            {
+                return ActivityTypeWriteMode.WordingOnly;
+            }
+
+            if (await ActivityTypeAdminScope.MayReadAsync(
+                    dbContext, principal, activityType.Scope, activityType.ScopeId, activityType.IsActive, activityType.Version, cancellationToken))
+            {
+                var writtenBy = SystemManagedReleases.WrittenBy(activityType.Key) ?? "a release of Wombat";
+                throw new UnauthorizedAccessException(
+                    $"Nothing was saved. {activityType.Name} is written by {writtenBy}, so it cannot be changed here.");
+            }
+
+            throw ScopeRefusal(activityType.Scope);
         }
 
-        // The scope's rule alone (a release-only type that reaches here is one the caller may not read, so the scope
-        // refuses it too: whoever the scope admits may read the type).
-        if (!releaseOnly
-            && await ActivityTypeAdminScope.MayWriteAsync(dbContext, principal, scope, scopeId, systemManaged: false, cancellationToken))
+        if (await ActivityTypeAdminScope.MayWriteAsync(dbContext, principal, scope, scopeId, systemManaged: false, cancellationToken))
         {
-            return;
+            return ActivityTypeWriteMode.Full;
         }
 
-        throw new UnauthorizedAccessException(scope switch
-        {
-            ActivityScope.Global => "Only global administrators may edit a globally-scoped activity type.",
-            ActivityScope.Institution => "You do not have permission to modify activity types in that institution.",
-            ActivityScope.Speciality => "You do not have permission to modify activity types in that speciality.",
-            ActivityScope.SubSpeciality => "You do not have permission to modify activity types in that sub-speciality.",
-            _ => "Unknown activity-type scope."
-        });
+        throw ScopeRefusal(scope);
     }
+
+    private static UnauthorizedAccessException ScopeRefusal(ActivityScope scope) => new(scope switch
+    {
+        ActivityScope.Global => "Only global administrators may edit a globally-scoped activity type.",
+        ActivityScope.Institution => "You do not have permission to modify activity types in that institution.",
+        ActivityScope.Speciality => "You do not have permission to modify activity types in that speciality.",
+        ActivityScope.SubSpeciality => "You do not have permission to modify activity types in that sub-speciality.",
+        _ => "Unknown activity-type scope."
+    });
 }

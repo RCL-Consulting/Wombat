@@ -128,6 +128,12 @@ public sealed record ActivityTypeAdminListItemDto(
     /// any other. Filled by lane B.
     /// </summary>
     public string? WrittenBy { get; init; }
+
+    /// <summary>
+    /// Whether the caller may change the words of this system-managed type (T407: <c>ActivityTypeAdminScope.MayEditWording</c>);
+    /// false on any other type.
+    /// </summary>
+    public bool CanEditWording { get; init; }
 }
 
 /// <summary>
@@ -208,6 +214,13 @@ public sealed record ActivityTypeEditorDto(
 
     /// <summary>The release that writes a system-managed type ("the MSF release"); null for any other.</summary>
     public string? WrittenBy { get; init; }
+
+    /// <summary>
+    /// Whether the caller may change this system-managed type's words, and only them (T407, the operator's "wording only":
+    /// labels, help text, section titles, option labels): whoever its scope admits. <c>CanWrite</c> stays false, so every
+    /// other control is a reader's; Save draft, Publish and Discard draft are offered. False on any other type.
+    /// </summary>
+    public bool CanEditWording { get; init; }
 
     /// <summary>
     /// Who saved the draft, by display name (Q3: "Saved 2026-11-05 by Nolwazi Mbatha"); null without a draft, and null to a

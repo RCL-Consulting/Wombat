@@ -161,8 +161,17 @@ public partial class ActivityTypeEdit
     /// <summary>An id that names no type, or one the caller may not read (N3): the page's own Unavailable (R2-B09).</summary>
     private bool IsUnavailable => !IsNewRoute && _read && !_loading && _loadError is null && _editor is null;
 
-    /// <summary>Whether the caller may save, discard and publish (T300, T334): false until the editor has loaded.</summary>
-    private bool CanWrite => _editor?.CanWrite == true;
+    /// <summary>
+    /// Whether the caller may save, discard and publish (T300, T334): false until the editor has loaded. On a system-managed
+    /// type, whoever may change its words (T407, <see cref="Wording" />).
+    /// </summary>
+    private bool CanWrite => _editor?.CanWrite == true || Wording;
+
+    /// <summary>
+    /// Whether the caller may change this system-managed type's words alone (T407): the form's labels, help text, section
+    /// titles and option labels are theirs to edit; every other control stays a reader's (the editor's own CanWrite).
+    /// </summary>
+    private bool Wording => _editor?.CanEditWording == true;
 
     private bool IsPublished => (_editor?.PublishedVersion ?? 0) > 0;
 
@@ -412,7 +421,7 @@ public partial class ActivityTypeEdit
 
         // A reader reads what registrars file: the published version where there is one (Q2's "the published version for a
         // reader"); a writer the draft.
-        var schemaJson = editor.CanWrite ? editor.DraftSchemaJson : editor.PublishedSchemaJson ?? editor.DraftSchemaJson;
+        var schemaJson = editor.CanWrite || editor.CanEditWording ? editor.DraftSchemaJson : editor.PublishedSchemaJson ?? editor.DraftSchemaJson;
         _builderSchema = BuilderSchemaModel.Parse(schemaJson);
         _workflowJson = editor.DraftWorkflowJson;
         _creditRulesJson = editor.DraftCreditRulesJson;
@@ -673,7 +682,7 @@ public partial class ActivityTypeEdit
         _openSection = null;
         _openField = field;
         _folded.Remove(section);
-        _focusId = CanWrite ? "field-key" : null;
+        _focusId = CanWrite ? (Wording ? "field-label" : "field-key") : null;
     }
 
     private void ToggleSection(BuilderSectionModel section)
@@ -688,7 +697,7 @@ public partial class ActivityTypeEdit
 
         _openField = null;
         _openSection = section;
-        _focusId = CanWrite ? "section-key" : null;
+        _focusId = CanWrite ? (Wording ? "section-title" : "section-key") : null;
     }
 
     private void ToggleFold(BuilderSectionModel section)
@@ -960,10 +969,11 @@ public partial class ActivityTypeEdit
         _focusSummary = true;
     }
 
-    private static string TargetIdOf(BuilderGoTo goTo)
+    /// <remarks>On a system-managed type the key is no input (T407), so a field's line lands on its label, a section's on its title.</remarks>
+    private string TargetIdOf(BuilderGoTo goTo)
         => goTo.DetailsInputId
-           ?? (goTo.Field is not null ? "field-key"
-               : goTo.Section is not null ? "section-key"
+           ?? (goTo.Field is not null ? (Wording ? "field-label" : "field-key")
+               : goTo.Section is not null ? (Wording ? "section-title" : "section-key")
                : goTo.Json ? (goTo.Tab == BuilderTab.Workflow ? WorkflowJsonId : CreditJsonId)
                : TabId(goTo.Tab));
 

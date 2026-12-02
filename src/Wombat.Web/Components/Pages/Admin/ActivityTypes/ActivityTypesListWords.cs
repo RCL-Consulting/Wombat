@@ -120,14 +120,14 @@ public static class ActivityTypesListWords
         => ActivityTypeWords.Draft(item.HasDraft ? item.DraftUpdatedOn : null);
 
     /// <summary>
-    /// The rows in the list's order (Q11, N13): the caller's own (<c>CanWrite</c>) first, each part by name, compared
-    /// ordinally ignoring case ("DOPS" after "Direct Observation"); the Administrator's by name alone (R2-A08), since every
-    /// type but the releases' is theirs.
+    /// The rows in the list's order (Q11, N13): the caller's own (<c>CanWrite</c>, or since T407 a system-managed type whose
+    /// words they may change, <c>CanEditWording</c>) first, each part by name, compared ordinally ignoring case ("DOPS"
+    /// after "Direct Observation"); the Administrator's by name alone (R2-A08), since every type is theirs.
     /// </summary>
     public static IReadOnlyList<ActivityTypeAdminListItemDto> Ordered(IEnumerable<ActivityTypeAdminListItemDto> items, bool byNameAlone)
     {
         return items
-            .OrderBy(item => byNameAlone || item.CanWrite ? 0 : 1)
+            .OrderBy(item => byNameAlone || item.CanWrite || item.CanEditWording ? 0 : 1)
             .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }

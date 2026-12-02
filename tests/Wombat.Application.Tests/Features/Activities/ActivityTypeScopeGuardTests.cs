@@ -538,47 +538,52 @@ public sealed class ActivityTypeScopeGuardTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// T398 (flow 17, Q9, T334, N10): a system-managed type is its release's alone. The rule, the editor and the list say
-    /// so to every caller, the Administrator included, and the guard refuses it first, in its own words, before the scope.
+    /// T398 (flow 17, Q9, T334, N10), changed by T407 (the operator's "wording only", 2026-12-02): a system-managed type is
+    /// its release's, but whoever its scope admits may change its words, and only them. The rule's MayWrite stays false to
+    /// everyone, so the editor and the list offer nothing else; MayEditWording, the editor's and the list's
+    /// CanEditWording, admit the Administrator and the College that owns its discipline; a rename is refused on Details.
     /// </summary>
     [Theory]
     [InlineData(Administrator)]
     [InlineData(CollegeAdminOfCpsa)]
-    public async Task ASystemManagedType_IsWrittenByNobodyHere_InTheReleasesWords(string caller)
+    public async Task ASystemManagedType_TakesOnlyItsWords_FromWhoeverItsScopeAdmits(string caller)
     {
         var msf = await AddSystemManagedAsync(isActive: true);
         var principal = PrincipalOf(caller);
 
         ActivityTypeAdminScope.MayWrite(principal, ActivityScope.Speciality, CpsaSpeciality, Cpsa, systemManaged: true)
-            .Should().BeFalse("the rule refuses a system-managed type to everyone");
+            .Should().BeFalse("the rule refuses everything but words on a system-managed type to everyone");
         ActivityTypeAdminScope.MayWrite(principal, ActivityScope.Speciality, CpsaSpeciality, Cpsa, systemManaged: false)
             .Should().BeTrue("guard: the scope alone admits the caller");
+        ActivityTypeAdminScope.MayEditWording(principal, ActivityScope.Speciality, CpsaSpeciality, Cpsa, systemManaged: true)
+            .Should().BeTrue("T407: the scope admits the caller to its words");
+        ActivityTypeAdminScope.MayEditWording(principal, ActivityScope.Speciality, CpsaSpeciality, Cpsa, systemManaged: false)
+            .Should().BeFalse("only a system-managed type is written words-only");
         (await ActivityTypeAdminScope.MayWriteAsync(_db, principal, ActivityScope.Speciality, CpsaSpeciality, systemManaged: true, CancellationToken.None))
             .Should().BeFalse();
 
         var editor = (await new GetActivityTypeEditorQueryHandler(_db, FakeUserDirectory.Empty).Handle(new GetActivityTypeEditorQuery(msf.Id, principal), CancellationToken.None))!;
-        editor.CanWrite.Should().BeFalse("the builder offers nothing to save");
+        editor.CanWrite.Should().BeFalse("the builder offers nothing but the words");
+        editor.CanEditWording.Should().BeTrue();
         editor.WritableScopes.Should().BeEmpty();
 
         var list = await new ListActivityTypesAdminQueryHandler(_db).Handle(new ListActivityTypesAdminQuery(principal), CancellationToken.None);
-        list.Items.Should().ContainSingle(item => item.Id == msf.Id).Which.CanWrite.Should().BeFalse("the list offers View, not Edit");
+        var row = list.Items.Should().ContainSingle(item => item.Id == msf.Id).Which;
+        row.CanWrite.Should().BeFalse();
+        row.CanEditWording.Should().BeTrue("the list offers Edit for its words");
 
         var save = () => new SaveActivityTypeDraftCommandHandler(_db, FakeUserDirectory.Empty).Handle(
             SaveInPlace(msf.Id, msf.Key, "Renamed", ActivityScope.Speciality, CpsaSpeciality, principal), CancellationToken.None);
-        await save.Should().ThrowAsync<UnauthorizedAccessException>().WithMessage(
-            "Nothing was saved. Multi-Source Feedback (Paediatrics) is written by the MSF release, so it cannot be changed here.");
-
-        var discard = () => new DiscardActivityTypeDraftCommandHandler(_db, FakeUserDirectory.Empty).Handle(
-            new DiscardActivityTypeDraftCommand(msf.Id, principal), CancellationToken.None);
-        await discard.Should().ThrowAsync<UnauthorizedAccessException>().WithMessage(
-            "Nothing was saved. Multi-Source Feedback (Paediatrics) is written by the MSF release, so it cannot be changed here.");
+        (await save.Should().ThrowAsync<ActivityTypeDraftRefusedException>()).Which.Places
+            .Should().ContainSingle(place => place.Tab == RefusalTab.Details)
+            .Which.Sentence.Should().Be(ActivityTypeFieldMessages.WordingOnlyDetails);
 
         _db.ChangeTracker.Entries().Where(entry => entry.State != EntityState.Unchanged).Should().BeEmpty("nothing is staged");
     }
 
     /// <summary>
-    /// The guard asks the flag before the scope (N10): an institution's admin, whom the scope refuses too, is told the
-    /// release's words, not the scope's.
+    /// The guard asks the flag before the scope (N10): an institution's admin, whom the scope refuses too and who may read
+    /// the active type, is told the release's words, not the scope's; T407 admits her to none of its words.
     /// </summary>
     [Fact]
     public async Task TheGuard_RefusesASystemManagedType_BeforeTheScope()

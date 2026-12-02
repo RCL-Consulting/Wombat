@@ -197,6 +197,10 @@ public sealed class GetActivityTypeEditorQueryHandler : IRequestHandler<GetActiv
                 && await ActivityTypeAdminScope.MayWriteAsync(
                     dbContext, principal, activityType.Scope, activityType.ScopeId, systemManaged: false, cancellationToken));
 
+        // T407: whoever the scope admits may change a system-managed type's words, so sees its draft as a writer does.
+        var canEditWording = activityType.SystemManaged && inScope;
+        var seesDraft = canWrite || canEditWording;
+
         var target = await ActivityTypeAdminScope.ScopeTargetAsync(dbContext, activityType.Scope, activityType.ScopeId, cancellationToken);
 
         // People by name only to a caller the scope admits (S-2): an outsider reads the versions' days, the seeder's
@@ -217,11 +221,11 @@ public sealed class GetActivityTypeEditorQueryHandler : IRequestHandler<GetActiv
         // What the page shows and the reads read (Q2): a writer the saved draft, as the page edits it; a reader the version
         // registrars file, never a draft only its writers may see, or the draft of a type nobody has published yet (a
         // Global one any reader may open).
-        var schemaJson = canWrite ? editor.DraftSchemaJson : activityType.SchemaJson ?? editor.DraftSchemaJson;
-        var workflowJson = canWrite ? editor.DraftWorkflowJson : activityType.WorkflowJson ?? editor.DraftWorkflowJson;
-        var creditRulesJson = canWrite ? editor.DraftCreditRulesJson : activityType.CreditRulesJson ?? editor.DraftCreditRulesJson;
+        var schemaJson = seesDraft ? editor.DraftSchemaJson : activityType.SchemaJson ?? editor.DraftSchemaJson;
+        var workflowJson = seesDraft ? editor.DraftWorkflowJson : activityType.WorkflowJson ?? editor.DraftWorkflowJson;
+        var creditRulesJson = seesDraft ? editor.DraftCreditRulesJson : activityType.CreditRulesJson ?? editor.DraftCreditRulesJson;
         // The display fields beside them, so a reader's DTO holds no part of the draft (S-2).
-        var displayFieldsJson = canWrite || activityType.SchemaJson is null ? editor.DraftDisplayFieldsJson : activityType.DisplayFieldsJson;
+        var displayFieldsJson = seesDraft || activityType.SchemaJson is null ? editor.DraftDisplayFieldsJson : activityType.DisplayFieldsJson;
 
         // The preview's EPAs by the caller's scope (M-1): the type's own for a caller its scope admits; for an outsider
         // reading another institution's type, the caller's own institution stands in for it, so no institution's own
@@ -233,7 +237,7 @@ public sealed class GetActivityTypeEditorQueryHandler : IRequestHandler<GetActiv
         return editor with
         {
             // T179: the instrument beside the payloads it is staged with: a writer the draft's, a reader the published one.
-            WbaToolKey = canWrite && activityType.HasDraft ? activityType.StagingWbaToolKey : activityType.WbaToolKey,
+            WbaToolKey = seesDraft && activityType.HasDraft ? activityType.StagingWbaToolKey : activityType.WbaToolKey,
             DraftSchemaJson = ActivityTypeReadout.LaidOutSchema(schemaJson),
             DraftWorkflowJson = ActivityTypeReadout.LaidOutWorkflow(workflowJson),
             DraftCreditRulesJson = ActivityTypeReadout.LaidOutCreditRules(creditRulesJson),
@@ -241,6 +245,7 @@ public sealed class GetActivityTypeEditorQueryHandler : IRequestHandler<GetActiv
             StagingUpdatedByUserId = inScope ? activityType.StagingUpdatedByUserId : null,
             Owner = ActivityTypeAdminScope.OwnerOf(activityType.Scope, target),
             SystemManaged = activityType.SystemManaged,
+            CanEditWording = canEditWording,
             WrittenBy = activityType.SystemManaged
                 ? SystemManagedReleases.WrittenBy(activityType.Key) ?? "a release of Wombat"
                 : null,

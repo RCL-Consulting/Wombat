@@ -917,17 +917,24 @@ Expect:
     assessors complete. You can change the types College of Paediatricians of South Africa sets; the others you can
     read." (T398, Q12). "22 activity types.": the twelve `*_cpsa` instruments and the ten Demo types (Act 1's 22; KGK's
     own type is not his to read). His own come first, then the rest in one run by name, interleaved, not grouped
-    (Q11): the ten `*_cpsa` rows the College writes, each offering Edit, named for its row ("Edit Mini-CEX
-    (Paediatrics)"); among the rest, `msf_cpsa` and `learner_feedback_cpsa`, which offer View: the MSF and learner-feedback releases write them, and each row says so,
-    "Written by the MSF release." and "Written by the learner-feedback release." (T334, Q9). The Demo types belong to
+    (Q11): the twelve `*_cpsa` rows, each offering Edit, named for its row ("Edit Mini-CEX (Paediatrics)"); ten the
+    College writes, and `msf_cpsa` and `learner_feedback_cpsa`, whose words alone it may change (T407): the MSF and
+    learner-feedback releases write them, and each row says so, "Written by the MSF release." and "Written by the
+    learner-feedback release." (T334, Q9). The Demo types belong to
     the Demo College, so they offer View, set by "DEMO-C". The College's rows are set by "CPSA" over "Speciality ·
     Paediatrics". KGK Teaching Session Log is not listed, because it is an institution's own type. New activity type
     is offered.
-  - **A system-managed type.** Multi-Source Feedback (Paediatrics) opens read-only, headed by its name, under the
-    standing notice "Written by the MSF release. Its form changes only with a release of Wombat. Nobody is offered it
-    when filing an activity." (Q9, T334), with no Save draft, Discard draft… or Publish, and View in place of every
-    editor control. Any save sent would be refused, to everyone: "Nothing was saved. Multi-Source Feedback
-    (Paediatrics) is written by the MSF release, so it cannot be changed here." (N10).
+  - **A system-managed type.** Multi-Source Feedback (Paediatrics) opens for its words alone (T407, the operator's
+    "wording only"), headed "Edit Multi-Source Feedback (Paediatrics)", under the standing notice "Written by the MSF
+    release. Only its words can be changed here: field labels, help text, section titles and option labels. When the
+    MSF release next changes this form, its words replace yours. Nobody is offered it when filing an activity." Save
+    draft and Publish are offered (Publish unavailable, with no draft), Discard draft… is not. Details, Workflow and
+    Credit read as a reader's; on Form the settings read as text, no section or field may be added, moved or deleted,
+    and each offers Edit alone: a section's editor its title, a field's its label, help text and, where it has options,
+    their labels, the keys as text. A save that changes anything else would be refused at its tab, "Its sections and
+    fields stay as its release wrote them, in the same order: only their words can change here." and the like; to Prof
+    Mbatha, whose scope it is not, any save is refused: "Nothing was saved. Multi-Source Feedback (Paediatrics) is
+    written by the MSF release, so it cannot be changed here." (N10).
   - **The new type.** It opens headed "New activity type", on Details, with the default draft on Form. Scope is a
     required radio group offering Speciality and Sub-speciality only, never Global or Institution (M1). It starts on
     Speciality, read out as `Paediatrics`, the College's one speciality; CNSA's Neurology is not offered. Sub-speciality

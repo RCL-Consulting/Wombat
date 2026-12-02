@@ -116,7 +116,7 @@
   /// <summary>The h1, the tab and the crumb (build-lanes § How's titles, T21): the stored name, never the typed one.</summary>
   private string Heading => IsUnavailable
     ? "Activity type unavailable"
-    : IsNewRoute ? "New activity type" : _editor is null ? "Activity type" : _editor.CanWrite ? $"Edit {_editor.Name}" : _editor.Name;
+    : IsNewRoute ? "New activity type" : _editor is null ? "Activity type" : CanWrite ? $"Edit {_editor.Name}" : _editor.Name;
 
   private RenderFragment HeaderSubtitle => __builder =>
   {
@@ -182,7 +182,12 @@
       }
     </ActionResult>
 
-    @if (!editor.CanWrite)
+    @if (Wording)
+    {
+      @* T407: whoever may change a system-managed type's words is told which, and that the release's next change replaces them. *@
+      <Alert Kind="info" Role="" Id="activity-type-wording">@ActivityTypeWords.WordingNotice(editor.WrittenBy ?? "a release of Wombat")</Alert>
+    }
+    else if (!editor.CanWrite)
     {
       @* Standing content, there on every visit, so no role (DESIGN.md § Alerts): whose type it is (T300's words), or, on a
          system-managed type, the release that writes it (Q9, T22). *@
@@ -197,7 +202,7 @@
       <dt>@ActivityTypeEditWords.DraftTerm</dt>
       <dd>@DraftText</dd>
     </dl>
-    @if (CanWrite && editor.IsSeedOwned && editor.HasDraft)
+    @if (CanWrite && !Wording && editor.IsSeedOwned && editor.HasDraft)
     {
       <p class="muted">@ActivityTypeEditWords.SeedDraftNote</p>
     }
@@ -407,6 +412,8 @@
   private RenderFragment FormPanel(ActivityTypeEditorDto editor) => __builder =>
   {
     var writer = editor.CanWrite;
+    // T407: a system-managed type's words alone, to whoever may change them; every other control a reader's.
+    var wording = Wording;
     var sectionNames = SectionNames();
     var fieldNames = FieldNames();
     var folds = TotalFields > ActivityTypeEditWords.FoldAbove;
@@ -418,7 +425,7 @@
         <legend>@ActivityTypeEditWords.ShowLegend</legend>
         <div class="form-check">
           <input class="form-check-input" type="radio" name="builder-show" id="show-form" checked />
-          <label for="show-form">@(writer ? ActivityTypeEditWords.ShowFormWriter : ActivityTypeEditWords.ShowFormReader)</label>
+          <label for="show-form">@(writer || wording ? ActivityTypeEditWords.ShowFormWriter : ActivityTypeEditWords.ShowFormReader)</label>
         </div>
         <div class="form-check">
           <input class="form-check-input" type="radio" name="builder-show" id="show-preview" />
@@ -467,6 +474,14 @@
                       <button type="button" id="@SectionButtonId(s, "delete")" class="btn btn-outline btn-sm" aria-label="@ActivityTypeEditWords.DeleteSection(sectionName)"
                               @onclick="() => DeleteSection(section)">@ActivityTypeEditWords.Delete</button>
                     }
+                    else if (wording)
+                    {
+                      @* T407: its title is the one thing to change, so Edit alone: no move, no delete. *@
+                      <button type="button" id="@SectionButtonId(s, "edit")" class="btn btn-outline btn-sm"
+                              aria-label="@(sectionOpen ? ActivityTypeEditWords.DoneWithSection(sectionName) : ActivityTypeEditWords.EditSection(sectionName))"
+                              aria-expanded="@(sectionOpen ? "true" : "false")" aria-controls="@(sectionOpen ? SectionEditorId(s) : null)"
+                              @onclick="() => ToggleSection(section)">@(sectionOpen ? ActivityTypeEditWords.Done : ActivityTypeEditWords.Edit)</button>
+                    }
                     else
                     {
                       <button type="button" id="@SectionButtonId(s, "edit")" class="btn btn-outline btn-sm"
@@ -487,7 +502,7 @@
 
                 @if (sectionOpen)
                 {
-                  @SectionEditor(s, section, sectionName, writer)
+                  @SectionEditor(s, section, sectionName, writer, wording)
                 }
 
                 @if (folded)
@@ -529,6 +544,14 @@
                             <button type="button" id="@FieldButtonId(s, f, "delete")" class="btn btn-outline btn-sm" aria-label="@ActivityTypeEditWords.DeleteField(fieldName)"
                                     @onclick="() => DeleteField(section, field)">@ActivityTypeEditWords.Delete</button>
                           }
+                          else if (wording)
+                          {
+                            @* T407: its words are the one thing to change, so Edit alone: no move, no delete. *@
+                            <button type="button" id="@FieldButtonId(s, f, "edit")" class="btn btn-outline btn-sm"
+                                    aria-label="@(open ? ActivityTypeEditWords.DoneWithField(fieldName) : ActivityTypeEditWords.EditField(fieldName))"
+                                    aria-expanded="@(open ? "true" : "false")" aria-controls="@(open ? FieldEditorId(s, f) : null)"
+                                    @onclick="() => ToggleField(section, field)">@(open ? ActivityTypeEditWords.Done : ActivityTypeEditWords.Edit)</button>
+                          }
                           else
                           {
                             <button type="button" id="@FieldButtonId(s, f, "edit")" class="btn btn-outline btn-sm"
@@ -540,7 +563,7 @@
                       </li>
                       @if (open)
                       {
-                        @FieldEditor(s, f, field, fieldName, writer, fieldRefusal)
+                        @FieldEditor(s, f, field, fieldName, writer, wording, fieldRefusal)
                       }
                     }
                   </ul>
@@ -626,7 +649,7 @@
   };
 
   /// <summary>A section's editor in place, under its head (Q4, R3-C10): a group, since it is no list item.</summary>
-  private RenderFragment SectionEditor(int s, BuilderSectionModel section, string sectionName, bool writer) => __builder =>
+  private RenderFragment SectionEditor(int s, BuilderSectionModel section, string sectionName, bool writer, bool wording) => __builder =>
   {
     <div class="field-editor-inplace" id="@SectionEditorId(s)" role="group" aria-labelledby="@($"{SectionEditorId(s)}-h")">
       <h4 id="@($"{SectionEditorId(s)}-h")">@ActivityTypeEditWords.SectionHeading(sectionName)</h4>
@@ -648,6 +671,24 @@
           </FormField>
         </div>
       }
+      else if (wording)
+      {
+        @* T407: the key as text, the title to change. *@
+        var sectionRefused = _refusal is not null && _refusal.Sections.ContainsKey(section);
+        <p class="muted">@RequiredMark.Line</p>
+        <div class="form-grid">
+          <dl class="form-group">
+            <dt>@ActivityTypeEditWords.SectionKeyLabel</dt>
+            <dd><code>@section.Key</code></dd>
+          </dl>
+          <FormField Label="@ActivityTypeEditWords.TitleLabel" InputId="section-title" Required="true">
+            <input id="section-title" class="form-control" aria-required="true" autocomplete="off"
+                   aria-invalid="@Invalid(sectionRefused)"
+                   aria-describedby="@(sectionRefused ? $"{SectionDomId(s)}-refusal" : null)"
+                   @bind="section.Title" />
+          </FormField>
+        </div>
+      }
       else
       {
         <dl class="detail-list">
@@ -664,11 +705,15 @@
   /// A field's editor in place, directly after its row (Q4, R3-C11): an li with no role (round 3 check: the editor li), its
   /// h4 naming it. A reader's is its settings as text (R2-B02).
   /// </summary>
-  private RenderFragment FieldEditor(int s, int f, BuilderFieldModel field, string fieldName, bool writer, string? refusal) => __builder =>
+  private RenderFragment FieldEditor(int s, int f, BuilderFieldModel field, string fieldName, bool writer, bool wording, string? refusal) => __builder =>
   {
     <li class="field-editor-inplace" id="@FieldEditorId(s, f)">
       <h4>@ActivityTypeEditWords.FieldHeading(fieldName)</h4>
-      @if (!writer)
+      @if (wording)
+      {
+        @WordingFieldEditor(field, refusal)
+      }
+      else if (!writer)
       {
         <dl class="detail-list">
           <dt>@ActivityTypeEditWords.FieldKeyLabel</dt>
@@ -790,6 +835,42 @@
     </li>
   };
 
+  /// <summary>
+  /// A system-managed type's field to whoever may change its words (T407): its label, help text and option labels as
+  /// inputs, everything else as a reader reads it. The server holds the rest to the published version whatever is sent.
+  /// </summary>
+  private RenderFragment WordingFieldEditor(BuilderFieldModel field, string? refusal) => __builder =>
+  {
+    var hasOptions = field.Type != FieldType.User && OptionLines(field.OptionsText).Count > 0;
+    <p class="muted">@RequiredMark.Line</p>
+    <div class="form-grid">
+      <dl class="form-group">
+        <dt>@ActivityTypeEditWords.FieldKeyLabel</dt>
+        <dd><code>@field.Key</code></dd>
+        <dt>@ActivityTypeEditWords.TypeLabel</dt>
+        <dd>@ActivityTypeEditWords.FieldTypeLabel(field.Type)</dd>
+        <dt>@ActivityTypeEditWords.Required</dt>
+        <dd>@(field.Required ? ActivityTypeEditWords.Yes : ActivityTypeEditWords.No)</dd>
+      </dl>
+      <FormField Label="@ActivityTypeEditWords.LabelLabel" InputId="field-label" Required="true">
+        <input id="field-label" class="form-control" aria-required="true" autocomplete="off"
+               aria-invalid="@Invalid(refusal is not null)"
+               aria-describedby="@FieldRefusal.DescribedBy("field-label", refusal is not null, null)"
+               @bind="field.Label" />
+        @AtPlace("field-label", refusal)
+      </FormField>
+      <FormField Label="@ActivityTypeEditWords.HelpTextLabel" InputId="field-help" FullWidth="true">
+        <input id="field-help" class="form-control" autocomplete="off" @bind="field.HelpText" />
+      </FormField>
+      @if (hasOptions)
+      {
+        <FormField Label="@ActivityTypeEditWords.OptionsLabel" InputId="field-options" HelpText="@ActivityTypeEditWords.WordingOptionsHelp" FullWidth="true">
+          <textarea id="field-options" class="form-control" rows="4" aria-describedby="@FieldHelp.Id("field-options")" @bind="field.OptionsText"></textarea>
+        </FormField>
+      }
+    </div>
+  };
+
   // ---- Workflow and Credit ----
 
   private RenderFragment WorkflowPanel(ActivityTypeEditorDto editor) => __builder =>
@@ -907,7 +988,11 @@
             <p>@ActivityTypeEditWords.PinnedLine(editor.PublishedVersion, SavedRemovedLabels)</p>
           }
         }
-        @if (editor.IsSeedOwned)
+        @if (Wording)
+        {
+          <p>@ActivityTypeEditWords.WordingPublishNote(editor.WrittenBy ?? "a release of Wombat")</p>
+        }
+        else if (editor.IsSeedOwned)
         {
           <p>@ActivityTypeEditWords.SeedPublishNote</p>
         }

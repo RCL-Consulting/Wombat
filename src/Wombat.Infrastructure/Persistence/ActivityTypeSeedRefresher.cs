@@ -41,6 +41,12 @@ public enum ActivityTypeSeedRefreshOutcome
     /// <summary>The seed folder is missing or does not parse.</summary>
     SkippedSeedUnreadable,
 
+    /// <summary>
+    /// A system-managed type whose newest version changed only its words, from a seed folder that has not changed since
+    /// the seeder last published it (T407): the release has nothing new, so the words stay.
+    /// </summary>
+    KeptWording,
+
     /// <summary>The stored JSON does not parse, so no honest comparison is possible.</summary>
     SkippedStoredJsonUnreadable
 }
@@ -305,7 +311,37 @@ public sealed class ActivityTypeSeedRefresher
             return Skipped(entry.Key, activityType.Version, ActivityTypeSeedRefreshOutcome.SkippedOperatorOwned, $"owned by '{activityType.OwnerUserId}'");
         }
 
-        if (activityType.HasDraft)
+        // T407: a system-managed type takes a change of its words in the builder, and its release still applies over them.
+        // So it is judged against the newest version the SEEDER published, not the newest version: equal means the seed
+        // folder has nothing new since, and the words someone published on top stay; different means the release changed
+        // the type, which publishes over the words and over a words-only draft in flight. The builder lets nothing but
+        // words onto such a type (SystemManagedWording), so nothing else is overwritten.
+        var releaseOverrides = false;
+        if (activityType.SystemManaged
+            && activityType.Versions
+                .Where(version => string.Equals(version.PublishedByUserId, ActivityTypeSeedCatalogue.SeedActorUserId, StringComparison.Ordinal))
+                .MaxBy(version => version.Version) is { } seederVersion)
+        {
+            if (!ActivityTypeSeedOwnership.NewestPublishedBySeeder(activityType))
+            {
+                var released = ActivityTypeSeedCatalogue.Canonicalise(
+                    seederVersion.SchemaJson, seederVersion.WorkflowJson, seederVersion.CreditRulesJson, seederVersion.DisplayFieldsJson);
+                if (DescribeChanges(desired, released).Count == 0)
+                {
+                    _logger.LogInformation(
+                        "Activity type '{Key}': system-managed; published v{Version} changes the words of v{SeederVersion}, which the seed folder still matches. Kept — the release has nothing new for it.",
+                        entry.Key,
+                        activityType.Version,
+                        seederVersion.Version);
+
+                    return new ActivityTypeSeedRefreshResult(entry.Key, ActivityTypeSeedRefreshOutcome.KeptWording, activityType.Version, $"words of v{seederVersion.Version} kept");
+                }
+            }
+
+            releaseOverrides = true;
+        }
+
+        if (activityType.HasDraft && !releaseOverrides)
         {
             _logger.LogWarning(
                 "Activity type '{Key}': seed {Changed} differ from published v{Version}, but a draft saved by '{DraftUserId}' on {DraftUpdatedOn:u} is in flight. Skipped — publish or discard the draft, then restart.",
@@ -332,7 +368,7 @@ public sealed class ActivityTypeSeedRefresher
         }
 
         var newestVersion = activityType.Versions.OrderByDescending(version => version.Version).First();
-        if (!ActivityTypeSeedOwnership.NewestPublishedBySeeder(activityType))
+        if (!releaseOverrides && !ActivityTypeSeedOwnership.NewestPublishedBySeeder(activityType))
         {
             // OwnerUserId alone is not enough: the builder's edit path never reassigns it, so a
             // College or Institutional admin who customises a seeded type still reads as seed-owned.
@@ -360,6 +396,20 @@ public sealed class ActivityTypeSeedRefresher
 
         var previousVersion = activityType.Version;
 
+        // T407: the release applies over a words-only draft in flight on a system-managed type. Discarded only here, once
+        // the refresh is on and about to publish, so a report-only boot discards nothing.
+        var discardedDraftOf = releaseOverrides && activityType.HasDraft ? activityType.StagingUpdatedByUserId : null;
+        if (releaseOverrides && activityType.HasDraft)
+        {
+            _logger.LogWarning(
+                "Activity type '{Key}': system-managed, and its seed {Changed} changed; the draft of its words saved by '{DraftUserId}' on {DraftUpdatedOn:u} is discarded so the release can publish. Change the words again on the new version if they are still wanted.",
+                entry.Key,
+                changedList,
+                activityType.StagingUpdatedByUserId,
+                activityType.StagingUpdatedOn);
+            activityType.DiscardDraft();
+        }
+
         activityType.SaveDraft(
             desired.SchemaJson,
             desired.WorkflowJson,
@@ -383,7 +433,8 @@ public sealed class ActivityTypeSeedRefresher
                 key = entry.Key,
                 fromVersion = previousVersion,
                 toVersion = published.Version,
-                changed
+                changed,
+                discardedDraftOf
             })));
 
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -401,7 +452,8 @@ public sealed class ActivityTypeSeedRefresher
     private void LogSummary(IReadOnlyList<ActivityTypeSeedRefreshResult> results, bool refreshEnabled)
     {
         var republished = results.Count(result => result.Outcome == ActivityTypeSeedRefreshOutcome.Republished);
-        var unchanged = results.Count(result => result.Outcome == ActivityTypeSeedRefreshOutcome.Unchanged);
+        // A system-managed type whose words were kept (T407) is unchanged by this boot, as an in-sync one is.
+        var unchanged = results.Count(result => result.Outcome is ActivityTypeSeedRefreshOutcome.Unchanged or ActivityTypeSeedRefreshOutcome.KeptWording);
         var pending = results.Count(result => result.Outcome == ActivityTypeSeedRefreshOutcome.ReportedOnly);
         var skipped = results.Count(result =>
             result.Outcome is ActivityTypeSeedRefreshOutcome.SkippedOperatorOwned

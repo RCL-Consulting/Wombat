@@ -92,6 +92,8 @@ public sealed class ListActivityTypesAdminQueryHandler : IRequestHandler<ListAct
                 {
                     Owner = ActivityTypeAdminScope.OwnerOf(pair.Row.Scope, pair.Target),
                     SystemManaged = pair.Row.SystemManaged,
+                    CanEditWording = ActivityTypeAdminScope.MayEditWording(
+                        principal, pair.Row.Scope, pair.Row.ScopeId, pair.Target.OwningCollegeId, pair.Row.SystemManaged),
                     // A system-managed key the table does not know reads as the guard's refusal names it (N10).
                     WrittenBy = pair.Row.SystemManaged
                         ? SystemManagedReleases.WrittenBy(pair.Row.Key) ?? "a release of Wombat"

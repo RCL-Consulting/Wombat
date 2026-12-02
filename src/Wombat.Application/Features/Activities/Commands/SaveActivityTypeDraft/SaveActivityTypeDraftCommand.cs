@@ -65,6 +65,13 @@ public static class ActivityTypeFieldMessages
     /// <summary>NEW (the fix pass, code review N-1): the class S10 closes for Key and Name, under Description.</summary>
     public const string DescriptionTooLong = "A description is at most 2,000 characters.";
 
+    /// <summary>
+    /// NEW (T407): a system-managed type's words-only save that changes anything on Details. The page offers none of
+    /// them, so only a typed-around page reaches it.
+    /// </summary>
+    public const string WordingOnlyDetails =
+        "Its name, description, scope, Active and instrument stay as its release wrote them: only the words of its form can change here.";
+
     /// <summary>The built sentence (R3-C22), now under Key.</summary>
     public static string KeyTaken(string key) => $"An activity type with key '{key}' already exists.";
 }
@@ -123,6 +130,7 @@ public sealed class SaveActivityTypeDraftCommandHandler : IRequestHandler<SaveAc
     {
         ActivityType? existing = null;
         var normalizedKey = request.Key.Trim();
+        var mode = ActivityTypeWriteMode.Full;
 
         if (request.ActivityTypeId is > 0)
         {
@@ -131,13 +139,18 @@ public sealed class SaveActivityTypeDraftCommandHandler : IRequestHandler<SaveAc
                 .SingleOrDefaultAsync(entity => entity.Id == request.ActivityTypeId.Value, cancellationToken)
                 ?? throw new InvalidOperationException("The activity type could not be found.");
 
-            await ActivityTypeScopeGuard.EnsureCallerCanWriteAsync(_dbContext, request.Principal, existing, existing.Scope, existing.ScopeId, cancellationToken);
+            mode = await ActivityTypeScopeGuard.EnsureCallerCanWriteAsync(_dbContext, request.Principal, existing, existing.Scope, existing.ScopeId, cancellationToken);
         }
 
         // The requested new scope (which may differ from the existing) must also be within the
         // caller's reach — InstitutionalAdmin cannot retarget a type into another institution
-        // or up to Global.
+        // or up to Global. (A system-managed type is judged by its own scope; its words-only save refuses a new one.)
         await ActivityTypeScopeGuard.EnsureCallerCanWriteAsync(_dbContext, request.Principal, existing, request.Scope, request.ScopeId, cancellationToken);
+
+        if (mode == ActivityTypeWriteMode.WordingOnly)
+        {
+            return await SaveWordingAsync(request, existing!, normalizedKey, cancellationToken);
+        }
 
         if (existing is not null)
         {
@@ -188,6 +201,51 @@ public sealed class SaveActivityTypeDraftCommandHandler : IRequestHandler<SaveAc
         await _dbContext.SaveChangesAsync(cancellationToken);
         return await GetActivityTypeEditorQueryHandler.ForCallerAsync(_dbContext, _users, request.Principal, activityType, cancellationToken);
     }
+
+    /// <summary>
+    /// A system-managed type's words-only save (T407, the operator's "wording only"): the draft is held to the published
+    /// version, and anything beyond its words is refused, every place at once, before anything is staged. The display
+    /// fields and the instrument are the published ones, never the caller's: the builder derives display fields from the
+    /// form, which a release need not. See CUSTOMIZATION.md § "A system-managed type's words".
+    /// </summary>
+    private async Task<ActivityTypeEditorDto> SaveWordingAsync(
+        SaveActivityTypeDraftCommand request,
+        ActivityType existing,
+        string normalizedKey,
+        CancellationToken cancellationToken)
+    {
+        var places = new List<RefusalPlace>();
+        if (!string.Equals(normalizedKey, existing.Key, StringComparison.Ordinal) ||
+            !string.Equals(request.Name.Trim(), existing.Name, StringComparison.Ordinal) ||
+            !string.Equals(NullIfBlank(request.Description), NullIfBlank(existing.Description), StringComparison.Ordinal) ||
+            request.Scope != existing.Scope ||
+            request.ScopeId != existing.ScopeId ||
+            request.IsActive != existing.IsActive ||
+            !string.Equals(WbaTool.NormalizeKey(request.WbaToolKey), existing.WbaToolKey, StringComparison.Ordinal))
+        {
+            places.Add(new RefusalPlace(RefusalTab.Details, RefusalKind.Other, ActivityTypeFieldMessages.WordingOnlyDetails));
+        }
+
+        places.AddRange(SystemManagedWording.Problems(existing, request.DraftSchemaJson, request.DraftWorkflowJson, request.DraftCreditRulesJson));
+        if (places.Count > 0)
+        {
+            throw new ActivityTypeDraftRefusedException(places);
+        }
+
+        // Parses and stages as any save does: a payload that does not parse is refused here in its own words.
+        existing.SaveDraft(
+            request.DraftSchemaJson,
+            request.DraftWorkflowJson,
+            request.DraftCreditRulesJson,
+            existing.DisplayFieldsJson,
+            request.ActorUserId,
+            existing.WbaToolKey);
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return await GetActivityTypeEditorQueryHandler.ForCallerAsync(_dbContext, _users, request.Principal, existing, cancellationToken);
+    }
+
+    private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     /// <summary>
     /// The normalised key, or null for "Not a WBA instrument". A key the vocabulary does not hold is refused: a

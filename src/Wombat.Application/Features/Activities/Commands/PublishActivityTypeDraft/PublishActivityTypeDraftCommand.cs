@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Features.Activities.Commands.SaveActivityTypeDraft;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Queries.GetActivityTypeEditor;
 using Wombat.Application.Features.Epas;
@@ -44,7 +45,30 @@ public sealed class PublishActivityTypeDraftCommandHandler : IRequestHandler<Pub
             .SingleOrDefaultAsync(entity => entity.Id == request.ActivityTypeId, cancellationToken)
             ?? throw new InvalidOperationException("The activity type could not be found.");
 
-        await ActivityTypeScopeGuard.EnsureCallerCanWriteAsync(_dbContext, request.Principal, activityType, activityType.Scope, activityType.ScopeId, cancellationToken);
+        var mode = await ActivityTypeScopeGuard.EnsureCallerCanWriteAsync(_dbContext, request.Principal, activityType, activityType.Scope, activityType.ScopeId, cancellationToken);
+
+        // T407: a system-managed type publishes its words alone. Asked again of the staged draft, against the version
+        // published now, so a draft saved before a release republished the type cannot publish the old form back over it.
+        if (mode == ActivityTypeWriteMode.WordingOnly && activityType.HasDraft)
+        {
+            var places = SystemManagedWording.Problems(
+                activityType, activityType.StagingSchemaJson!, activityType.StagingWorkflowJson!, activityType.StagingCreditRulesJson!);
+            if (places.Count > 0)
+            {
+                throw new ActivityTypeDraftRefusedException(places);
+            }
+
+            // Canonical to canonical: both are jsonb, rendered by PostgreSQL (CLAUDE.md).
+            if (!string.Equals(
+                    ActivityType.NormalizeDisplayFieldsJson(activityType.StagingDisplayFieldsJson ?? "[]"),
+                    ActivityType.NormalizeDisplayFieldsJson(activityType.DisplayFieldsJson),
+                    StringComparison.Ordinal)
+                || !string.Equals(activityType.StagingWbaToolKey, activityType.WbaToolKey, StringComparison.Ordinal))
+            {
+                throw new ActivityTypeDraftRefusedException(
+                    [new RefusalPlace(RefusalTab.Details, RefusalKind.Other, ActivityTypeFieldMessages.WordingOnlyDetails)]);
+            }
+        }
 
         // T253 review: a draft may bind a scale deleted since it was saved (the delete asks only about published
         // versions), and publishing it would leave the new version's field with no ladder from its first activity on.

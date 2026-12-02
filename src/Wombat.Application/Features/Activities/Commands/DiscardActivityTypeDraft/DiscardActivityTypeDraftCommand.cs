@@ -31,9 +31,10 @@ public sealed class DiscardActivityTypeDraftCommandHandler : IRequestHandler<Dis
             .SingleOrDefaultAsync(entity => entity.Id == request.ActivityTypeId, cancellationToken)
             ?? throw new InvalidOperationException("The activity type could not be found.");
 
-        // A system-managed type's draft may be discarded by whoever its scope admits (T398, F1): nothing else of it may.
+        // A system-managed type's draft may be discarded by whoever its scope admits (T398, F1), who may also change its
+        // words (T407): a discard drops staged words and changes nothing published, so either answer admits it.
         await ActivityTypeScopeGuard.EnsureCallerCanWriteAsync(
-            _dbContext, request.Principal, activityType, activityType.Scope, activityType.ScopeId, cancellationToken, discard: true);
+            _dbContext, request.Principal, activityType, activityType.Scope, activityType.ScopeId, cancellationToken);
 
         activityType.DiscardDraft();
         await _dbContext.SaveChangesAsync(cancellationToken);

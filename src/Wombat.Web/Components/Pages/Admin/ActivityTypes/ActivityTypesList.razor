@@ -121,10 +121,11 @@
           <td role="cell" class="col-fit--wide" data-label="Draft">@ActivityTypesListWords.Draft(item)</td>
           <td role="cell" class="col-fit--wide" data-label="Status">@ActivityTypesListWords.Status(item.IsActive)</td>
           @* T300: Edit where the caller may write the type (CanWrite, the rule the commands refuse by; never on a
-             system-managed one, T334), View where they may only read it; both open the builder. T239: named by the row. *@
+             system-managed one, T334), or change its words (CanEditWording, T407), View where they may only read it; both
+             open the builder. T239: named by the row. *@
           <td role="cell" class="col-actions col-actions--single">
             <div class="actions-cell">
-              @if (item.CanWrite)
+              @if (item.CanWrite || item.CanEditWording)
               {
                 <a class="btn btn-outline btn-sm" href="@CatalogueLinks.ActivityType(item.Id)" aria-label="@($"{ActivityTypesListWords.Edit} {_rowNames[item.Id]}")">@ActivityTypesListWords.Edit</a>
               }
