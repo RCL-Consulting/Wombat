@@ -1,12 +1,13 @@
 ---
 id: T399
 title: Pages outside the activity-type builder print any exception's text through RefusalText.Of, so a failure reads like a refusal
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-11-10
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T399 — Pages outside the activity-type builder print any exception's text, so a failure reads like a refusal
@@ -52,3 +53,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, second queue drain (`edd4c2d4`; one Opus, one Sonnet review, no must).** RefusalText.Of(exception, failed, logger): a refusal in its own words, a database failure's sentence, otherwise the page's fixed sentence with the exception logged; on the activity page, Log an activity, the committee review and the user page. Tests: RefusalTextTests, ActionFocusTests (14 cases), NewActivitySubmitFlowTests.

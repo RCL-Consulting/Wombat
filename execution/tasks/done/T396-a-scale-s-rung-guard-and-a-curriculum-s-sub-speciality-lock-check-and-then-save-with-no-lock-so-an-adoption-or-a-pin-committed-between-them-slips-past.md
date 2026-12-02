@@ -1,12 +1,13 @@
 ---
 id: T396
 title: A scale's rung guard and a curriculum's sub-speciality lock check and then save with no lock, so an adoption or a pin committed between them slips past
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-11-05
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -56,3 +57,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, second queue drain (`edd4c2d4`; one Opus, one Sonnet review, no must).** Scale update holds the scale and rungs FOR UPDATE; a pinned item takes the scale FOR SHARE; ICurriculumLock holds a curriculum for update, shared for add and adopt. No deadlock path (review). Tests: CatalogueLockRacePostgresTests (each race both orders; fails with locks weakened); a read-back inside the hold still names the holder (savepoint).

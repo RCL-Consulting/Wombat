@@ -1,12 +1,13 @@
 ---
 id: T404
 title: A graduate's MSF report-released mail links to My MSF reports, which refuses anyone no longer a Trainee
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-11-28
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -46,3 +47,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, second queue drain (`edd4c2d4`; one Opus, one Sonnet review, no must).** My MSF reports and a report page take TraineeOrFormerTrainee; handlers still read only the caller's own released copy. Tests: MyMsfReportPagesTests, ActiveNavItemTests, NavMenuAuthorizationTests. Step 5.22 updated. Open for the operator: whether a graduate's menu shows MSF reports.
