@@ -248,18 +248,16 @@ internal sealed partial class PortfolioPdfService : IPortfolioPdfService
         var rungLabels = await EntrustmentRungLabels.LoadForScaleKeysAsync(
             _dbContext, scaleKeys, cancellationToken);
 
-        // Each activity's PINNED workflow: the version row the activity was filed against, else the type's own columns
-        // for a type whose version rows were never written, as RatedEvidenceProfiles resolves it. Parsed once per pin,
-        // and null where there is none or it no longer parses.
+        // Each activity's PINNED workflow: the version row the activity was filed against, never the type's live columns
+        // (T416), as PinnedWorkflows resolves it. Parsed once per pin, and null where there is none or it no longer parses.
         var workflows = new Dictionary<(int ActivityTypeId, int Version), Workflow?>();
         foreach (var activity in activities)
         {
             var pin = (activity.ActivityTypeId, activity.SchemaVersion);
             if (!workflows.ContainsKey(pin))
             {
-                workflows[pin] = PinnedWorkflows.TryParse(schemaVersions.TryGetValue(pin, out var version)
-                    ? version.WorkflowJson
-                    : activity.ActivityType.WorkflowJson);
+                workflows[pin] = PinnedWorkflows.TryParse(
+                    schemaVersions.TryGetValue(pin, out var version) ? version.WorkflowJson : null);
             }
         }
 

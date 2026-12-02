@@ -35,7 +35,7 @@ public sealed class ActivityCompletionLoadTests
     }
 
     [Fact]
-    public async Task APinWithNoVersionRow_ReadsTheTypesOwnColumns_AndAGoneOrUnreadableTypeFinishesInCompleted()
+    public async Task APinWithNoVersionRow_NeverReadsTheTypesLiveColumns_AndAGoneOrUnreadableTypeFinishesInCompleted()
     {
         await using var db = CreateDb();
         db.ActivityTypes.AddRange(
@@ -53,7 +53,8 @@ public sealed class ActivityCompletionLoadTests
 
         var finished = await ActivityCompletion.LoadFinishedStatesAsync(db, [(1, 1), (2, 1), (99, 1)]);
 
-        finished[(1, 1)].Should().BeEquivalentTo("accepted");
+        // T416: the live workflow says "accepted", but nothing is pinned to it; a pin resolves to its version row or to none.
+        finished[(1, 1)].Should().BeEquivalentTo(ActivityCompletion.NoWorkflowFinishedState);
         finished[(2, 1)].Should().BeEquivalentTo(ActivityCompletion.NoWorkflowFinishedState);
         finished[(99, 1)].Should().BeEquivalentTo(ActivityCompletion.NoWorkflowFinishedState);
     }

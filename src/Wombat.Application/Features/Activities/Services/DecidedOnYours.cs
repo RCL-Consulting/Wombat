@@ -161,8 +161,9 @@ public static class DecidedOnYours
             users,
             cancellationToken);
 
-        // Whether each pin can credit (T355, build review R4): its pinned version's credit rules, else the type's own, as a
-        // pin resolves elsewhere (PinnedWorkflows). A rule set that does not parse credits nothing.
+        // Whether each pin can credit (T355, build review R4): its pinned version's credit rules, never the type's live ones
+        // (T416), as a pin resolves elsewhere (PinnedWorkflows). A pin with no version, or a rule set that does not parse,
+        // credits nothing.
         var typeIds = activities.Values.Select(activity => activity.ActivityTypeId).Distinct().ToList();
         var pinnedRules = (await dbContext.Set<ActivityTypeVersion>()
                 .AsNoTracking()
@@ -173,9 +174,7 @@ public static class DecidedOnYours
             .ToDictionary(group => group.Key, group => group.First().CreditRulesJson);
         bool CanCredit(Activity activity)
         {
-            var rules = pinnedRules.TryGetValue((activity.ActivityTypeId, activity.SchemaVersion), out var pinned)
-                ? pinned
-                : activity.ActivityType.CreditRulesJson;
+            var rules = pinnedRules.GetValueOrDefault((activity.ActivityTypeId, activity.SchemaVersion));
             try
             {
                 return EncounterDatePolicy.CanCredit(rules);

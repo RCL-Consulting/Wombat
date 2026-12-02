@@ -156,7 +156,8 @@ public sealed class ActivityViewAssessorSurfaceTests : TestContext
         command.DataPatchJson.Should().NotBeNull("the whole point of T070 is that the rating rides the transition");
 
         using var patch = JsonDocument.Parse(command.DataPatchJson!);
-        patch.RootElement.GetProperty("overall_level").GetString().Should().Be("5");
+        // T417: the rating in its field's stored type, a number, not the text the input posted.
+        patch.RootElement.GetProperty("overall_level").GetInt32().Should().Be(5);
         patch.RootElement.GetProperty("strengths").GetString().Should().Be("Clear structured handover.");
 
         // Only the assessor's own keys: a patch naming epa_id or assessor_user_id would be rejected
@@ -221,7 +222,8 @@ public sealed class ActivityViewAssessorSurfaceTests : TestContext
     [Fact]
     public void RetypingTheStoredValue_LeavesNothingToSubmit()
     {
-        var sender = new FakeSender(Detail(Assessor(), dataJson: """{"epa_id":"3","assessor_user_id":"assessor-1","overall_level":"4"}"""));
+        // Stored as the write path stores it (T417): the EPA and the rating as numbers.
+        var sender = new FakeSender(Detail(Assessor(), dataJson: """{"epa_id":3,"assessor_user_id":"assessor-1","overall_level":4}"""));
         var cut = RenderPage(sender);
 
         cut.Find("#overall_level-in").Input("5");

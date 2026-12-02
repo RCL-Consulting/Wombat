@@ -40,5 +40,7 @@
     <Compile Include="../Shared/FakeUserDirectory.cs" Link="TestSupport/FakeUserDirectory.cs" />
     <!-- T403: what every mail's test asserts of the shell (flow 19). -->
     <Compile Include="../Shared/MailAssert.cs" Link="TestSupport/MailAssert.cs" />
+    <!-- T416: a fixture type carries the version row a publish writes, since every reader of an activity reads the pin. -->
+    <Compile Include="../Shared/PublishedPins.cs" Link="TestSupport/PublishedPins.cs" />
   </ItemGroup>
 </Project>

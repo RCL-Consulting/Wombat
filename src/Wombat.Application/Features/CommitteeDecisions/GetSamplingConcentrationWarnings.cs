@@ -193,8 +193,14 @@ public sealed class GetSamplingConcentrationWarningsQueryHandler
             ratedRows.Select(row => (row.ActivityTypeId, row.SchemaVersion)),
             cancellationToken);
 
+        // A row is rated evidence when its PINNED version declares a rating (T416): the type-level gate above only says
+        // some version of the type does, so a row filed on a version that rates nothing is not counted at all.
         var evidenceRows = ratedRows
-            .Where(row => profiles[(row.ActivityTypeId, row.SchemaVersion)].IsEvidence(row.CurrentState))
+            .Where(row =>
+            {
+                var profile = profiles[(row.ActivityTypeId, row.SchemaVersion)];
+                return profile.IsRatedInstrument && profile.IsEvidence(row.CurrentState);
+            })
             .ToArray();
         var evidenceIds = evidenceRows.Select(row => row.Id).ToArray();
 

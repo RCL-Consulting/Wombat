@@ -11,6 +11,7 @@ using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
 using Wombat.Domain.MultiSourceFeedback;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Tests.Shared;
 
 namespace Wombat.Application.Tests.Features.MultiSourceFeedback;
 
@@ -697,7 +698,7 @@ public sealed class GetMsfCoverageForTraineeTests
                 Path.Combine(AppContext.BaseDirectory, "Activities", "Seeds", "msf_cpsa", "workflow.json")),
             OwnerUserId = "seed-system",
             CreatedOn = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc)
-        });
+        }.WithPinnedVersion());
 
         await db.SaveChangesAsync();
     }

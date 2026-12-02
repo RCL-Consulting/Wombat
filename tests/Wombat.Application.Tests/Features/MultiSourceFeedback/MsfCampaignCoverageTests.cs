@@ -5,6 +5,7 @@ using Wombat.Domain.Activities;
 using Wombat.Domain.Epas;
 using Wombat.Domain.MultiSourceFeedback;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Tests.Shared;
 
 namespace Wombat.Application.Tests.Features.MultiSourceFeedback;
 
@@ -249,7 +250,7 @@ public sealed class MsfCampaignCoverageTests
     }
 
     private static ActivityType Type(int id, string key, string workflowJson)
-        => new()
+        => new ActivityType()
         {
             Id = id,
             Key = key,
@@ -258,7 +259,7 @@ public sealed class MsfCampaignCoverageTests
             WorkflowJson = workflowJson,
             OwnerUserId = "seed-system",
             CreatedOn = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc)
-        };
+        }.WithPinnedVersion();
 
     /// <summary>The shipped <c>msf_cpsa</c> workflow: <c>draft</c>, then <c>recorded</c>, terminal.</summary>
     private static string MsfSeedWorkflow()

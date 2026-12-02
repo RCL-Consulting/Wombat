@@ -28,6 +28,9 @@ internal sealed record BuilderGoTo(BuilderTab Tab)
     public BuilderFieldModel? Field { get; init; }
 
     public bool Json { get; init; }
+
+    /// <summary>The control inside the section's or field's editor the line lands on, when it is not the key (T418).</summary>
+    public string? InputId { get; init; }
 }
 
 /// <summary>One line of the builder's refusal summary: its words, prefixed by the page from the place, and where it goes.</summary>
@@ -62,6 +65,9 @@ internal sealed class BuilderRefusal
     /// <summary>The words at a field's row, or under its key while its editor is open.</summary>
     public Dictionary<BuilderFieldModel, string> Fields { get; } = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>The words under a section's or a field's "Who fills in" input, by its model (T418).</summary>
+    public Dictionary<object, string> EditableBy { get; } = new(ReferenceEqualityComparer.Instance);
+
     /// <summary>Whether the workflow's JSON is refused, and the words under it, if any.</summary>
     public bool WorkflowRefused { get; private set; }
 
@@ -94,6 +100,20 @@ internal sealed class BuilderRefusal
         Append(Sections, section, message);
         _lines.Add(new BuilderSummaryLine(
             BuilderTab.Form, $"{ActivityTypeEditWords.FormSectionPrefix(sectionName)} {message}", new BuilderGoTo(BuilderTab.Form) { Section = section }));
+    }
+
+    /// <summary>
+    /// A section's or a field's "Who fills in" the page refuses before sending (T418): the words under the input, and a
+    /// line that opens its editor on it. <paramref name="field" /> is null for the section's own rule.
+    /// </summary>
+    public void AddEditableBy(BuilderSectionModel section, BuilderFieldModel? field, string placeName, string inputId, string message)
+    {
+        Append(EditableBy, (object?)field ?? section, message);
+        var prefix = field is null ? ActivityTypeEditWords.FormSectionPrefix(placeName) : ActivityTypeEditWords.FormFieldPrefix(placeName);
+        _lines.Add(new BuilderSummaryLine(
+            BuilderTab.Form,
+            $"{prefix} {ActivityTypeEditWords.EditableByTerm}: {message}",
+            new BuilderGoTo(BuilderTab.Form) { Section = section, Field = field, InputId = inputId }));
     }
 
     /// <summary>A field the page refuses before sending (a blank key).</summary>
@@ -181,6 +201,22 @@ internal sealed class BuilderRefusal
                     $"{ActivityTypeEditWords.FormSectionPrefix(Name(section))} {place.Sentence}",
                     tab with { Section = section }));
                 return;
+
+            // T418: the save's check of who fills it in, worded and placed as the page's own check is.
+            case RefusalKind.UnknownActorName when SectionWithKey(schema, place.SectionKey) is { } ruled:
+            {
+                var ruledField = FieldsWithKey(schema, place.FieldKeys.FirstOrDefault()).FirstOrDefault().Field;
+                var words = place.UnknownRole is { } role
+                    ? ActivityTypeEditWords.EditableByNoSuchRole(role)
+                    : ActivityTypeEditWords.EditableByNoSuchScope(place.UnknownScope ?? string.Empty);
+                AddEditableBy(
+                    ruled,
+                    ruledField,
+                    ruledField is null ? Name(ruled) : Name(ruledField),
+                    ruledField is null ? "section-editable-by" : "field-editable-by",
+                    words);
+                return;
+            }
 
             case RefusalKind.UserFieldHasOptions when FieldsWithKey(schema, place.FieldKeys.FirstOrDefault()).FirstOrDefault() is { Field: not null } holder:
                 Append(Fields, holder.Field, ActivityTypeEditWords.UserFieldHasOptions);

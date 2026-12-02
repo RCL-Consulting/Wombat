@@ -145,11 +145,12 @@ public sealed class SamplingEvidenceStateAndAttributionTests
     }
 
     /// <summary>
-    /// A version that declares no rated field, and lacks the one its type now rates on, cannot hold the rating. That is
-    /// not "the rating was left empty"; the report must say it could not read those rows.
+    /// A version that declares no rated field rates nothing, whatever its type was republished to rate since (T416):
+    /// whether a row is rated is a fact about the version it was filed on. Before T416 the type's live declaration was
+    /// borrowed for it and the row was counted as unreadable rated evidence.
     /// </summary>
     [Fact]
-    public async Task AVersionMissingTheTypesRatedField_IsUnreadable()
+    public async Task AVersionThatRatesNothing_IsNotRatedEvidence_WhateverItsTypeRatesNow()
     {
         await using var db = CreateDb();
         await SeedReviewAsync(db);
@@ -175,10 +176,10 @@ public sealed class SamplingEvidenceStateAndAttributionTests
 
         var report = await ReportAsync(db, Administrator());
 
-        report.TotalRatedActivities.Should().Be(1);
-        report.UnreadableRatedActivities.Should().Be(1, "v1 has no 'entrustment' field to hold the rating");
+        report.TotalRatedActivities.Should().Be(1, "only the row filed on v2 is rated");
+        report.UnreadableRatedActivities.Should().Be(0, "v1 rates nothing, so its row is not a rating at all");
         report.UnattributedRatedActivities.Should().Be(0);
-        report.EvidenceComplete.Should().BeFalse();
+        report.EvidenceComplete.Should().BeTrue();
     }
 
     // ---- Unreadable: its own count, and the report is incomplete ------------------------------------------------
@@ -334,11 +335,13 @@ public sealed class SamplingEvidenceStateAndAttributionTests
     }
 
     /// <summary>
-    /// Only a version KNOWN to name no assessor moves a withheld row out of Withheld. One nobody can read might have
-    /// named one, so its row stays withheld.
+    /// A version whose schema no longer parses cannot be shown to rate, and since T416 the type's live declaration is not
+    /// borrowed for it, so a row filed on it is not rated evidence: not withheld, not unreadable. (Before T416 the live
+    /// schema made it rated, and the row stayed withheld.) Publishing parses every version, so such a row is a defect
+    /// nothing but a hand-edited database can make.
     /// </summary>
     [Fact]
-    public async Task AWithheldRowOfAnUnreadableVersion_StaysWithheld()
+    public async Task AWithheldRowOfAVersionWhoseSchemaDoesNotParse_IsNotRatedEvidence()
     {
         await using var db = CreateDb();
         await SeedReviewAsync(db);
@@ -352,9 +355,9 @@ public sealed class SamplingEvidenceStateAndAttributionTests
 
         var report = await ReportAsync(db, Principal("member-1", WombatRoles.CommitteeMember, HostInstitution));
 
-        report.WithheldRatedActivities.Should().Be(1);
+        report.WithheldRatedActivities.Should().Be(0);
         report.UnattributedRatedActivities.Should().Be(0);
-        report.EvidenceComplete.Should().BeFalse();
+        report.TotalRatedActivities.Should().Be(0);
     }
 
     /// <summary>

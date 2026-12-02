@@ -7,6 +7,15 @@ using Wombat.Domain.Activities.Schema;
 
 namespace Wombat.Infrastructure.Activities;
 
+/// <summary>
+/// Validates activity data against its pinned form schema.
+/// </summary>
+/// <remarks>
+/// Each field is held to the JSON type it is stored as (<see cref="FormDataTypes" />): a number field to a number, an
+/// EPA or procedure field to an integer, a checkbox to a boolean, a multi-choice to an array of strings, everything else
+/// to a string. A caller hands it data already through <see cref="FormDataTypes.Normalize" /> (T417), so text that reads
+/// as its field's type has been retyped and anything still mistyped is refused here, in words, with the field named.
+/// </remarks>
 public sealed class SchemaValidator : ISchemaValidator
 {
     public IReadOnlyList<ActivityValidationErrorDto> Validate(
@@ -275,15 +284,11 @@ public sealed class SchemaValidator : ISchemaValidator
         };
     }
 
+    // T417: the stored type only. The write path puts a value that reads as its type into it first
+    // (FormDataTypes.Normalize), so a string left in a number or id field is one that does not read as one.
     private static bool TryGetDecimal(JsonElement value, out decimal result)
     {
         if (value.ValueKind == JsonValueKind.Number && value.TryGetDecimal(out result))
-        {
-            return true;
-        }
-
-        if (value.ValueKind == JsonValueKind.String &&
-            decimal.TryParse(value.GetString(), CultureInfo.InvariantCulture, out result))
         {
             return true;
         }
@@ -295,12 +300,6 @@ public sealed class SchemaValidator : ISchemaValidator
     private static bool TryGetInt32(JsonElement value, out int result)
     {
         if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out result))
-        {
-            return true;
-        }
-
-        if (value.ValueKind == JsonValueKind.String &&
-            int.TryParse(value.GetString(), CultureInfo.InvariantCulture, out result))
         {
             return true;
         }

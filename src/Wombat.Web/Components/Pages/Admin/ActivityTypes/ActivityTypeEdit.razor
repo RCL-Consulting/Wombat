@@ -669,6 +669,8 @@
           <FormField Label="@ActivityTypeEditWords.TitleLabel" InputId="section-title" Required="true">
             <input id="section-title" class="form-control" aria-required="true" autocomplete="off" @bind="section.Title" />
           </FormField>
+          @EditableByInput(SectionEditableById, ActivityTypeEditWords.SectionEditableByLabel, section.EditableBy,
+            value => section.EditableBy = value, ActivityTypeEditWords.SectionEditableByDefault, EditableByRefusal(section))
         </div>
       }
       else if (wording)
@@ -696,6 +698,8 @@
           <dd><code>@section.Key</code></dd>
           <dt>@ActivityTypeEditWords.TitleLabel</dt>
           <dd>@section.Title</dd>
+          <dt>@ActivityTypeEditWords.EditableByTerm</dt>
+          <dd>@EditableByText(section.EditableBy, ActivityTypeEditWords.SectionEditableByDefault)</dd>
         </dl>
       }
     </div>
@@ -758,6 +762,8 @@
           }
           <dt>@ActivityTypeEditWords.Required</dt>
           <dd>@(field.Required ? ActivityTypeEditWords.Yes : ActivityTypeEditWords.No)</dd>
+          <dt>@ActivityTypeEditWords.EditableByTerm</dt>
+          <dd>@EditableByText(field.EditableBy, ActivityTypeEditWords.FieldEditableByDefault)</dd>
         </dl>
       }
       else
@@ -824,6 +830,8 @@
             </select>
           </FormField>
         }
+        @EditableByInput(FieldEditableById, ActivityTypeEditWords.FieldEditableByLabel, field.EditableBy,
+          value => field.EditableBy = value, ActivityTypeEditWords.FieldEditableByDefault, EditableByRefusal(field))
         <div class="form-group">
           <div class="form-check">
             <input id="field-required" class="form-check-input" type="checkbox" @bind="field.Required" />
@@ -833,6 +841,41 @@
       </div>
       }
     </li>
+  };
+
+  /// <summary>
+  /// A section's or a field's "Who fills in" (T418): the rule in the actor grammar, its help, its read in words under it,
+  /// and a refusal in words. Full width: a rule and its help are a line each.
+  /// </summary>
+  private RenderFragment EditableByInput(string inputId, string label, string? value, Action<string?> set, string whenBlank, string? refusal) => __builder =>
+  {
+    var read = EditableByRead(value, whenBlank);
+    var readId = $"{inputId}-reads";
+    <FormField Label="@label" InputId="@inputId" HelpText="@ActivityTypeEditWords.EditableByHelp" FullWidth="true">
+      <input id="@inputId" class="form-control font-mono" autocomplete="off" spellcheck="false"
+             aria-invalid="@Invalid(refusal is not null)"
+             aria-describedby="@FieldRefusal.DescribedBy(inputId, refusal is not null, ActivityTypeEditWords.EditableByHelp, read is null ? null : readId)"
+             value="@value" @onchange="@(args => set(args.Value?.ToString()))" />
+      @AtPlace(inputId, refusal)
+      @if (read is not null)
+      {
+        <small class="page-subtitle" id="@readId">@read</small>
+      }
+    </FormField>
+  };
+
+  /// <summary>A reader's "Who fills it in": the rule in words, else as written in code; the default's words when blank.</summary>
+  private RenderFragment EditableByText(string? value, string whenBlank) => __builder =>
+  {
+    var words = _builderSchema.EditableByWords(value, whenBlank);
+    if (words is not null)
+    {
+      @words
+    }
+    else
+    {
+      <code>@value</code>
+    }
   };
 
   /// <summary>

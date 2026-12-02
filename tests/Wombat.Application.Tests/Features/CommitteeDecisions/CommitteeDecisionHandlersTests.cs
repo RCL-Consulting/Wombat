@@ -458,7 +458,7 @@ public sealed class CommitteeDecisionHandlersTests
                 CreditRulesJson = "{}",
                 OwnerUserId = "seed-system",
                 CreatedOn = DateTime.UtcNow
-            });
+            }.WithPinnedVersion());
         }
 
         var releasedOn = new DateTime(2026, 2, 20, 8, 0, 0, DateTimeKind.Utc);

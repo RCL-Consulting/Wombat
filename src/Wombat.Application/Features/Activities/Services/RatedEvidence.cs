@@ -78,10 +78,9 @@ public readonly record struct RatedEvidenceReading(
 /// question the stamp now answers once.
 /// </para>
 /// <para>
-/// <b>The rating</b> is the pinned schema's <c>rated_level_field</c>. A version published before T126 declares none;
-/// it then falls back to the type's current declaration, which is also what makes the type rated at all
-/// (<see cref="RatedActivityTypes.Classify" />). A version that does not declare that field at all cannot hold the
-/// rating, and every row of it is unreadable.
+/// <b>The rating</b> is the pinned schema's <c>rated_level_field</c>, and only that (T416): whether a row is rated is a
+/// fact about the version it was filed on, never about what its type has been republished as since. A version that
+/// declares none is not a rated instrument (<see cref="IsRatedInstrument" /> is false), whatever the type declares now.
 /// </para>
 /// <para>
 /// <b>The assessor</b>, tried in this order, stopping at the first that names a field:
@@ -148,7 +147,7 @@ public sealed class RatedEvidenceProfile
     /// <summary>The states an activity must be in to count as evidence.</summary>
     public IReadOnlySet<string> EvidenceStates { get; }
 
-    /// <summary>The field holding the rating, or null when neither the pinned version nor the type declares one.</summary>
+    /// <summary>The field holding the rating, or null when the pinned version declares none.</summary>
     public string? RatedLevelField { get; }
 
     /// <summary>
@@ -159,8 +158,8 @@ public sealed class RatedEvidenceProfile
     public string? RatedScaleKey { get; }
 
     /// <summary>
-    /// Whether the type rates the trainee at all: the pinned version, or failing that the type, declares a rated field.
-    /// A version that declares one it does not hold still says yes; <see cref="ReadRating" /> then reads nothing. (T167)
+    /// Whether the pinned version rates the trainee at all: it declares a rated field (T167; the pinned version alone
+    /// since T416).
     /// </summary>
     public bool IsRatedInstrument => RatedLevelField is not null;
 
@@ -357,12 +356,9 @@ public sealed class RatedEvidenceProfile
     /// </summary>
     /// <param name="schemaJson">The pinned schema.</param>
     /// <param name="workflowJson">The pinned workflow.</param>
-    /// <param name="fallbackRatedLevelField">The type's CURRENT <c>rated_level_field</c>, for a version that
-    /// predates T126 and declares none.</param>
     public static RatedEvidenceProfile Build(
         string? schemaJson,
-        string? workflowJson,
-        string? fallbackRatedLevelField)
+        string? workflowJson)
     {
         var workflow = ActivityCompletion.TryParseWorkflow(workflowJson);
         // D44: evidence is a finished activity, and "finished" has one definition (ActivityCompletion, shared with the
@@ -374,10 +370,10 @@ public sealed class RatedEvidenceProfile
         {
             // Without the schema nobody can say who wrote the rating, so every row reads as unreadable: honest, and
             // it makes the committee report say so rather than count a guess.
-            return Unreadable(evidenceStates, fallbackRatedLevelField);
+            return Unreadable(evidenceStates, null);
         }
 
-        var ratedLevelField = schema.RatedLevelField ?? fallbackRatedLevelField;
+        var ratedLevelField = schema.RatedLevelField;
         var fields = schema.Sections
             .SelectMany(section => section.Fields.Select(field => (Section: section, Field: field)))
             .ToArray();
@@ -386,10 +382,9 @@ public sealed class RatedEvidenceProfile
             string.Equals(entry.Field.Key, ratedLevelField, StringComparison.Ordinal));
         if (rated.Field is null)
         {
-            // The parser guarantees a DECLARED rated_level_field names a field, so this is a version that declares none
-            // and lacks the field its type now rates on. Its rows cannot hold the rating the type says they carry, and
-            // that is not "the rating was left empty": unreadable, so the committee report says it could not read them.
-            return Unreadable(evidenceStates, ratedLevelField);
+            // The parser guarantees a DECLARED rated_level_field names a field, so this is a version that declares none:
+            // not a rated instrument (IsRatedInstrument is false), and no row of it is a rating (T416).
+            return Unreadable(evidenceStates, null);
         }
 
         var assessorFieldNames = ResolveAssessorFieldNames(schema, workflow, rated.Field.EditableBy ?? rated.Section.EditableBy);
@@ -533,8 +528,6 @@ public sealed class RatedEvidenceProfile
         }
     }
 
-    internal static string? TryReadRatedLevelField(string? schemaJson) => TryParseSchema(schemaJson)?.RatedLevelField;
-
     private static bool IsEmpty(JsonElement value)
         => value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined ||
            (value.ValueKind == JsonValueKind.String && string.IsNullOrWhiteSpace(value.GetString()));
@@ -563,8 +556,9 @@ public sealed class RatedEvidenceProfile
 public static class RatedEvidenceProfiles
 {
     /// <summary>
-    /// One profile per pin asked for, always: the pinned <see cref="ActivityTypeVersion" /> when it exists, else the
-    /// type's own columns (a type whose version rows were never written).
+    /// One profile per pin asked for, always: the pinned <see cref="ActivityTypeVersion" />. A pin with no version row
+    /// (publishing always writes one, so only a type that is gone) is unreadable and rates nothing; the type's live
+    /// columns are never read for it (T416).
     /// </summary>
     /// <remarks>
     /// Matched in memory over a set already bounded by the caller's activities, because <c>Activity</c> carries no
@@ -589,12 +583,6 @@ public static class RatedEvidenceProfiles
         var typeIds = wanted.Select(pin => pin.ActivityTypeId).Distinct().ToArray();
         var versionNumbers = wanted.Select(pin => pin.Version).Distinct().ToArray();
 
-        var types = await dbContext.Set<ActivityType>()
-            .AsNoTracking()
-            .Where(type => typeIds.Contains(type.Id))
-            .Select(type => new { type.Id, type.SchemaJson, type.WorkflowJson })
-            .ToDictionaryAsync(type => type.Id, cancellationToken);
-
         var versions = await dbContext.Set<ActivityTypeVersion>()
             .AsNoTracking()
             .Where(version => typeIds.Contains(version.ActivityTypeId) && versionNumbers.Contains(version.Version))
@@ -611,22 +599,11 @@ public static class RatedEvidenceProfiles
             .GroupBy(version => (version.ActivityTypeId, version.Version))
             .ToDictionary(group => group.Key, group => group.First());
 
-        var currentRatedFieldByType = types.Values.ToDictionary(
-            type => type.Id,
-            type => RatedEvidenceProfile.TryReadRatedLevelField(type.SchemaJson));
-
         foreach (var pin in wanted)
         {
-            if (!types.TryGetValue(pin.ActivityTypeId, out var type))
-            {
-                profiles[pin] = RatedEvidenceProfile.Build(null, null, null);
-                continue;
-            }
-
-            var fallbackRatedField = currentRatedFieldByType[type.Id];
             profiles[pin] = versionByPin.TryGetValue(pin, out var version)
-                ? RatedEvidenceProfile.Build(version.SchemaJson, version.WorkflowJson, fallbackRatedField)
-                : RatedEvidenceProfile.Build(type.SchemaJson, type.WorkflowJson, fallbackRatedField);
+                ? RatedEvidenceProfile.Build(version.SchemaJson, version.WorkflowJson)
+                : RatedEvidenceProfile.Build(null, null);
         }
 
         return profiles;

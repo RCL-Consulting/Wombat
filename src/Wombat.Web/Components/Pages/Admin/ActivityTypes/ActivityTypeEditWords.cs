@@ -296,6 +296,40 @@ public static class ActivityTypeEditWords
 
     public const string DefaultRole = "Assessor (default)";
 
+    // ---- Who fills it in: editable_by (T418) ----
+
+    public const string SectionEditableByLabel = "Who fills in this section";
+
+    public const string FieldEditableByLabel = "Who fills in this field";
+
+    public const string EditableByTerm = "Who fills it in";
+
+    public const string EditableByHelp =
+        "Leave blank for the usual. Otherwise: subject (the registrar), creator (whoever filed it), role:Assessor (anyone " +
+        "with that role), field: and a person field's key (the person it names), scope:speciality to narrow one of them. " +
+        "Join two with + when one person must be both, separate choices with |. The workflow's state can narrow it further.";
+
+    /// <summary>A section's default, <c>subject|creator</c>, in words.</summary>
+    public const string SectionEditableByDefault = "The registrar, or whoever filed it (the usual).";
+
+    /// <summary>A field's default: its section's rule.</summary>
+    public const string FieldEditableByDefault = "Whoever fills in its section (the usual).";
+
+    public static string EditableByReads(string words) => $"Reads: {words}.";
+
+    public const string EditableByUnworded = "Wombat cannot put this rule in words; it is saved as written.";
+
+    public const string EditableByGrammar =
+        "Write subject, creator, role:, scope: or field: with a name, joined by + or |.";
+
+    public static string EditableByNoSuchRole(string role) => $"Wombat has no role called '{role}'.";
+
+    public static string EditableByNoSuchScope(string scope)
+        => $"Wombat has no scope called '{scope}'. Use institution, speciality or subspeciality.";
+
+    public static string EditableByNotAPersonField(string key)
+        => $"field:{key} must name a person field on this form, and '{key}' is not one.";
+
     public const string OptionsLabel = "Options";
 
     public const string OptionsHelp =
@@ -455,6 +489,9 @@ public static class ActivityTypeEditWords
     public const string FormPrefix = "Form:";
 
     public static string FormSectionPrefix(string section) => $"Form, section {section}:";
+
+    /// <summary>T418: a field's own setting, other than its key, refused before sending.</summary>
+    public static string FormFieldPrefix(string field) => $"Form, field {field}:";
 
     public const string WorkflowPrefix = "Workflow:";
 

@@ -1167,13 +1167,18 @@ else if (_schema is not null)
     }
     else
     {
-      _data[key] = value;
+      // T417: in the field's stored type (a number, an EPA's id, a checkbox's boolean), never every value as text.
+      _data[key] = FieldTypeOf(key) is { } type ? FormDataTypes.ToNode(type, value) : JsonValue.Create(value);
     }
 
     _changedSinceRefusal.Add(key);
     await DataJsonChanged.InvokeAsync(_data.ToJsonString());
     await ReportHandOffNameAsync();
   }
+
+  private FieldType? FieldTypeOf(string key)
+    => _schema?.Sections.SelectMany(section => section.Fields)
+      .FirstOrDefault(field => string.Equals(field.Key, key, StringComparison.Ordinal))?.Type;
 
   internal async Task ToggleMultiChoice(string key, string option, bool selected)
   {

@@ -180,7 +180,7 @@ public sealed class RatedLevelPickerTests : TestContext
 
         cut.Find($"#{RatedKey}-in-4").Change(true);
 
-        JsonNode.Parse(changed!)![RatedKey]!.GetValue<string>().Should().Be("4");
+        JsonNode.Parse(changed!)![RatedKey]!.GetValue<int>().Should().Be(4, "a scale is stored as a number (T417)");
         cut.Find($"#{RatedKey}-in-4").HasAttribute("checked").Should().BeTrue();
         cut.Find("label.rung-choice.is-chosen").TextContent.Trim().Should().Be("3bchosen");
         cut.Find(".rung-descriptor b").TextContent.Should().Be("3b");

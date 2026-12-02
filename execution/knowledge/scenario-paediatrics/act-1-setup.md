@@ -949,6 +949,10 @@ Expect: Each Edit opens its editor in place, under its row, its key focused; Add
   - **The User field** shows Names a in place of Options. It defaults to "Assessor (default)", and also offers
     Institutional admin, Coordinator, Committee member and Trainee, by label (T324). Its row reads "User · Names an
     Assessor". The people it offers come from the directory (T102).
+  - **Who fills it in** (T418): the section's editor offers "Who fills in this section" and each field's "Who fills in
+    this field", each blank, with the grammar under it and the read "The registrar, or whoever filed it (the usual)."
+    for the section, "Whoever fills in its section (the usual)." for a field. All are left blank, and the saved draft
+    carries no `editable_by`.
   - **The mistaken save** is refused, nothing saved and everything typed kept: the summary above the tabs, "Nothing was
     saved." and "Everything you typed is kept.", takes the focus. Its one line names both fields, after "Form:": "Field
     key 'topic' is used by 2 fields ('Topic' in 'Teaching session', 'Audience' in 'Teaching session'); give each field
@@ -966,6 +970,7 @@ Expect: Each Edit opens its editor in place, under its row, its key focused; Add
   - **The person picker** offers nobody in the preview, and says so under it: "In the preview this offers nobody: it
     offers an active Assessor at the registrar's institution, never the registrar." Whom it offers depends on the
     registrar filing it.
+Note: The Actual below predates T418; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Each Edit opened its editor in place under its row, its key
   focused (Section key "details", Field key "title"); each opens with "* marks a field you must fill in.". Type offers
   Text, Long text, Number, Date, Choice, Multi-choice, Scale, User, EPA, Likert, Procedure reference, File and

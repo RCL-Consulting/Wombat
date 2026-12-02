@@ -80,7 +80,8 @@ public sealed class ActivityFormEditableFieldsTests : TestContext
 
         cut.Find("#overall_level-in").Input("5");
         captured.Should().NotBeNull();
-        captured.Should().Contain("\"overall_level\":\"5\"").And.Contain("\"epa_id\":\"3\"");
+        // T417: the edited rating is written as a number; the locked EPA keeps exactly what was stored.
+        captured.Should().Contain("\"overall_level\":5").And.Contain("\"epa_id\":\"3\"");
     }
 
     [Fact]

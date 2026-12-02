@@ -190,6 +190,18 @@ Trainee — the roles whose authority is not bounded by a speciality), and never
 matched, never the nominee's speciality: an assessor from another discipline at the same institution can be named (D23). It takes no `options` or `catalogue`: its people come from the directory. See
 rule 3 under field permissions.
 
+**Each type is stored in its own JSON type (T417)**, as `FormDataTypes` (Domain) states: `number`, `rating`, `scale` and
+`likert` as a JSON number; `epa` and `procedure_ref` as a JSON integer (the id); `checkbox` as a boolean; `multichoice`
+as an array of strings; everything else (a date as `yyyy-MM-dd`, a person as their user id, a choice as its option
+value) as a string. The form writes each value in its type. Every write path (create, a move's merged data, a save,
+both sides of a merge's "unchanged" comparison) first rewrites a string into the number or boolean its field asks for
+when it reads as one without loss (`"6"` → `6`, `"7"` → `7`, `"true"` → `true`), and nothing else: nothing is ever
+rewritten into a string. `SchemaValidator` then requires the stored type, so text that does not read as a number, and a
+number in a person, choice or text field, is refused on the field, in words. A row written before T417 is
+retyped lazily: every move and save normalises the stored data with the patch (so an echoed "7" is not a change), and
+what a move would need is judged on the normalised data too. The credit and trajectory readers still accept a numeric
+string; the validator does not, and is never handed one.
+
 **`file` is not wired**: it renders a placeholder and nothing stores an upload. Until attachments are their own task, a
 document is a `text` field holding a link, held to `http(s)` by
 `"validation": { "regex": "^(?i:https?)://\\S+\\z" }` (D34; `clinical_audit_cpsa.report_link`, T154). The
@@ -380,6 +392,10 @@ in three places, all optional:
   ]
 }
 ```
+
+The builder's Form tab edits the section's and the field's rule ("Who fills in this section", "Who fills in this field",
+T418), as written in this grammar, read back in words, and refused before saving when it does not parse or names a role,
+a scope or a person field that does not exist. The state's rule is edited in the Workflow JSON.
 
 Both take the same actor grammar as `actor` (`subject`, `creator`, `role:X`, `scope:X`,
 `field:<key>`, combined with `|` for any and `+` for all).
@@ -798,6 +814,32 @@ its only `epa` field decide it. It then stamped `Activities.EpaId` from the data
 rendered, validated or credited changes. Without it, an in-flight activity pinned to a pre-T137 version would have its
 backfilled `EpaId` reset to null on its next transition. When Wombat takes on real users this exception closes with
 W-007: a later pointer of this kind needs a resolver fallback for old versions, not a rewrite.
+
+### Who reads the live type and who reads the pin (T416)
+
+`ActivityType.SchemaJson`, `WorkflowJson` and `CreditRulesJson` are the **current published** version: what a NEW
+activity is filed against. Anything that judges, labels or counts an activity that already exists reads the activity's
+pinned `ActivityTypeVersion` (`ActivityTypeId`, `SchemaVersion`), and never falls back to the live columns: publishing
+always writes the version row, so a pin with no row is a type that is gone, and reads as "no form, no workflow, rates
+nothing, credits nothing". The audit of every reader in `src/`, 2026-12-02:
+
+| Reader | Reads | Verdict |
+|---|---|---|
+| `GetActivityTypeEditorQuery`, `SystemManagedWording`, `ActivityTypeSeedRefresher` | live (and staging) | Right: the builder and the seed refresher compare and edit the type itself. |
+| `ListActivityTypesQuery` (the type picker and its EPA narrowing) | live | Right: what a new filing would be judged by. |
+| `ActivityService` create (`ParsePublished`, the create-time gates, `StageCompletedAsync`) | live | Right: the new activity is pinned to the current version in the same step. |
+| `GetFileAgainSourceQuery` (the copy's form and tool check) | live | Right: "file again" files a new activity on the current version. Its decline lookup reads the source's pin. |
+| `ActivityReferenceDataService.GetRatedLevelOptionsForActivityTypeAsync` (an MSF release's level) | live | Right: the release writes new rows on the current version. |
+| `ActivityService` transitions, save, reassign, credit (`CreditApplier` is handed the pinned version) and `ActivityDto` | pin | Right already. |
+| `CreditReplay`, `ResumedEpaCredit`, `ActivityWaiting`, `AttributedRatings`' ladders, `EntrustmentScaleReferences`, `ErasureExecutor`, the portfolio PDF's schemas | pin | Right already. |
+| `RatedActivityTypes.LoadAsync` (is a type rated) | was live | **Fixed:** a type MAY hold rated rows when any of its versions rates; a row is rated when its pinned version declares `rated_level_field` (`RatedEvidenceProfile.IsRatedInstrument`). The trajectory, the sampling report and the committee snapshot all follow. |
+| `RatedEvidenceProfiles` (a pre-T126 version borrowed the type's live `rated_level_field`) | was pin, else live | **Fixed:** the pin alone. |
+| `PinnedWorkflows`, `PinnedForms` (`ActivityRowDetails`), `DecidedOnYours`' credit test, `PortfolioPdfService`'s workflows, `LoadSourceBucketsAsync` | was pin, else live | **Fixed:** no live fallback. |
+
+So a republish that renames a field or a state, or stops rating, changes nothing about an activity filed before it:
+`ActivityCompletionLoadTests`, and `GetEpaTrajectoryForTraineeTests.ARepublishThatStopsRating_LeavesTheRatingsFiledBeforeItCharted`
+and `ARowPinnedToAVersionThatRatesNothing_IsNotCharted_ThoughItsTypeRatesNow` hold it. A new reader of an existing
+activity reads the pin.
 
 ## Trade-offs, honestly
 

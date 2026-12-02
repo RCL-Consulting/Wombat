@@ -428,7 +428,7 @@ public sealed class GetMsfProgrammeCoverageTests
                 Path.Combine(AppContext.BaseDirectory, "Activities", "Seeds", "msf_cpsa", "workflow.json")),
             OwnerUserId = "seed-system",
             CreatedOn = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc)
-        });
+        }.WithPinnedVersion());
 
         // Semester 1, 2026: Ada covers PAED-001, PAED-007 and the host's own item.
         Campaign(db, 50, "ada", MsfCampaignState.Released, Utc(2026, 3, 10), (Paed001, true), (Paed007, true), (HostLocal, true));

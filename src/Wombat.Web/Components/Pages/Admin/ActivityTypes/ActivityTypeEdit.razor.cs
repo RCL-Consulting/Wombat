@@ -58,6 +58,33 @@ public partial class ActivityTypeEdit
     private const string AddSectionId = "add-section";
     private const string KeyInputId = "type-key";
     private const string NameInputId = "type-name";
+
+    // T418: the "Who fills in" inputs of the open section's and field's editors (one editor is open at a time).
+    private const string SectionEditableById = "section-editable-by";
+    private const string FieldEditableById = "field-editable-by";
+
+    /// <summary>The words under a section's or field's "Who fills in" input from the last refusal, if any (T418).</summary>
+    private string? EditableByRefusal(object model)
+        => _refusal is not null && _refusal.EditableBy.TryGetValue(model, out var words) ? words : null;
+
+    /// <summary>
+    /// The read of a "Who fills in" input in words (T418): the default's words when blank, "Reads: …" when it can be worded,
+    /// the unworded line when it cannot, and nothing while it is refused (its refusal says why).
+    /// </summary>
+    private string? EditableByRead(string? text, string whenBlank)
+    {
+        if (_builderSchema.EditableByProblem(text) is not null)
+        {
+            return null;
+        }
+
+        return _builderSchema.EditableByWords(text, whenBlank) switch
+        {
+            null => ActivityTypeEditWords.EditableByUnworded,
+            var words when string.IsNullOrWhiteSpace(text) => words,
+            var words => ActivityTypeEditWords.EditableByReads(words)
+        };
+    }
     private const string DescriptionInputId = "type-description";
     private const string ActiveInputId = "type-is-active";
     private const string DescriptionCounterId = "type-description-count";
@@ -972,6 +999,7 @@ public partial class ActivityTypeEdit
     /// <remarks>On a system-managed type the key is no input (T407), so a field's line lands on its label, a section's on its title.</remarks>
     private string TargetIdOf(BuilderGoTo goTo)
         => goTo.DetailsInputId
+           ?? goTo.InputId
            ?? (goTo.Field is not null ? (Wording ? "field-label" : "field-key")
                : goTo.Section is not null ? (Wording ? "section-title" : "section-key")
                : goTo.Json ? (goTo.Tab == BuilderTab.Workflow ? WorkflowJsonId : CreditJsonId)
@@ -1043,6 +1071,20 @@ public partial class ActivityTypeEdit
             foreach (var field in section.Fields.Where(field => string.IsNullOrWhiteSpace(field.Key)))
             {
                 refusal.AddField(section, field, ActivityTypeEditWords.EnterFieldKey);
+            }
+
+            // T418: who fills it in, in the grammar ActorRuleMatcher reads, naming a role, scope and person field that exist.
+            if (_builderSchema.EditableByProblem(section.EditableBy) is { } sectionProblem)
+            {
+                refusal.AddEditableBy(section, null, BuilderRefusal.Name(section), SectionEditableById, sectionProblem);
+            }
+
+            foreach (var field in section.Fields)
+            {
+                if (_builderSchema.EditableByProblem(field.EditableBy) is { } fieldProblem)
+                {
+                    refusal.AddEditableBy(section, field, BuilderRefusal.Name(field), FieldEditableById, fieldProblem);
+                }
             }
         }
 

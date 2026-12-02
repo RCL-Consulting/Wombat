@@ -168,4 +168,60 @@ public sealed class SchemaValidatorTests
             .Select(error => (error.FieldKey, error.Rule))
             .Should().BeEquivalentTo([("setting", "options"), ("documents", "options"), ("level", "scale")]);
     }
+
+    /// <summary>
+    /// T417: each field is held to the JSON type it is stored as. Text that reads as its field's type never reaches here
+    /// (the write path retypes it, FormDataTypes); what does is refused, on the field, in words.
+    /// </summary>
+    [Theory]
+    [InlineData("number", "\"6\"", "A numeric value is required.")]
+    [InlineData("scale", "\"4\"", "A numeric value is required.")]
+    [InlineData("epa", "\"7\"", "An integer value is required.")]
+    [InlineData("epa", "7.5", "An integer value is required.")]
+    [InlineData("user", "12", "A string value is required.")]
+    [InlineData("choice", "1", "A string value is required.")]
+    [InlineData("checkbox", "\"true\"", "A boolean value is required.")]
+    [InlineData("date", "20260310", "A valid date is required.")]
+    [InlineData("multichoice", "\"a\"", "An array value is required.")]
+    public void Validate_AValueNotInItsFieldsStoredType_IsRefusedOnTheField(string key, string value, string message)
+    {
+        var errors = _validator.Validate(TypedSchema, $$"""{ "{{key}}": {{value}} }""", SchemaValidationMode.Draft);
+
+        errors.Should().ContainSingle().Which.Should().Be(new ActivityValidationErrorDto(key, message, "type"));
+    }
+
+    [Theory]
+    [InlineData("number", "6")]
+    [InlineData("number", "6.5")]
+    [InlineData("scale", "4")]
+    [InlineData("epa", "7")]
+    [InlineData("user", "\"assessor-1\"")]
+    [InlineData("choice", "\"1\"")]
+    [InlineData("checkbox", "true")]
+    [InlineData("date", "\"2026-03-10\"")]
+    [InlineData("multichoice", "[\"a\"]")]
+    public void Validate_AValueInItsFieldsStoredType_IsAccepted(string key, string value)
+        => _validator.Validate(TypedSchema, $$"""{ "{{key}}": {{value}} }""", SchemaValidationMode.Draft).Should().BeEmpty();
+
+    private static readonly FormSchema TypedSchema = FormSchemaParser.Parse("""
+        {
+          "version": 1,
+          "sections": [
+            {
+              "key": "all",
+              "title": "All",
+              "fields": [
+                { "key": "number", "type": "number", "label": "Number" },
+                { "key": "scale", "type": "scale", "label": "Scale", "options": ["1", "2", "3", "4", "5"] },
+                { "key": "epa", "type": "epa", "label": "EPA" },
+                { "key": "user", "type": "user", "label": "Person" },
+                { "key": "choice", "type": "choice", "label": "Choice", "options": ["1", "2"] },
+                { "key": "checkbox", "type": "checkbox", "label": "Checkbox" },
+                { "key": "date", "type": "date", "label": "Date" },
+                { "key": "multichoice", "type": "multichoice", "label": "Multi", "options": ["a", "b"] }
+              ]
+            }
+          ]
+        }
+        """);
 }

@@ -13,8 +13,8 @@ namespace Wombat.Application.Features.Activities.Services;
 /// <remarks>
 /// <para>
 /// A pin is the (type, version) an activity was filed against. It resolves to the pinned <see cref="ActivityTypeVersion" />'s
-/// workflow when that row exists, else to the type's own columns (a type whose version rows were never written), as
-/// <see cref="RatedEvidenceProfiles" /> and the portfolio export resolve it. A pin whose type is gone, and a stored
+/// workflow, and never to the type's live columns (T416): a republish that renames a state must not relabel an activity
+/// filed before it. A pin with no version row (publishing always writes one, so only a type that is gone), and a stored
 /// workflow that no longer parses, resolve to null: total, because a list or a report should not fail over a defect it
 /// can still show.
 /// </para>
@@ -53,12 +53,6 @@ public static class PinnedWorkflows
         var typeIds = wanted.Select(pin => pin.ActivityTypeId).Distinct().ToArray();
         var versionNumbers = wanted.Select(pin => pin.Version).Distinct().ToArray();
 
-        var typeWorkflows = await dbContext.Set<ActivityType>()
-            .AsNoTracking()
-            .Where(type => typeIds.Contains(type.Id))
-            .Select(type => new { type.Id, type.WorkflowJson })
-            .ToDictionaryAsync(type => type.Id, type => type.WorkflowJson, cancellationToken);
-
         var versions = await dbContext.Set<ActivityTypeVersion>()
             .AsNoTracking()
             .Where(version => typeIds.Contains(version.ActivityTypeId) && versionNumbers.Contains(version.Version))
@@ -71,9 +65,7 @@ public static class PinnedWorkflows
 
         foreach (var pin in wanted)
         {
-            workflows[pin] = TryParse(versionWorkflowByPin.TryGetValue(pin, out var versionWorkflow)
-                ? versionWorkflow
-                : typeWorkflows.GetValueOrDefault(pin.ActivityTypeId));
+            workflows[pin] = TryParse(versionWorkflowByPin.GetValueOrDefault(pin));
         }
 
         return workflows;

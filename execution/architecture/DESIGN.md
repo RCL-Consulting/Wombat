@@ -1979,6 +1979,18 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   focus on the moved button, or its twin at an end. Above 20 fields in the form each section's head
   offers "Hide fields" / "Show fields" ("Hide fields of section ‹title›"), `aria-controls` its list, no `aria-expanded`;
   every section starts open.
+- **Who fills it in** (T418). A writer's section editor ends with "Who fills in this section" and a field's (before
+  Required) with "Who fills in this field": a full-width `input.form-control.font-mono` holding the `editable_by` rule as
+  written in the actor grammar (`subject`, `creator`, `role:`, `scope:`, `field:`, `+`, `|`), blank for the usual. Under
+  it the grammar as help, then the read (`#…-editable-by-reads`, a `small.page-subtitle`): the default's words when blank
+  ("The registrar, or whoever filed it (the usual).", "Whoever fills in its section (the usual)."), "Reads: ‹words›." by
+  `ActorRuleWords`, or "Wombat cannot put this rule in words; it is saved as written."; the input is described by its
+  refusal, its help and its read, in that order. Save draft and Publish refuse before sending a rule that does not parse,
+  names a role or scope Wombat does not hold, or a `field:` that is not a person field of the draft, in words at the
+  input and a summary line "Form, section ‹title›: Who fills it in: …" or "Form, field ‹label›: Who fills it in: …" that
+  lands on the input; the save refuses an unknown role or scope too (`ActorRuleNames`, `RefusalKind.UnknownActorName`),
+  worded and placed alike. A reader's settings list it as "Who fills it in", in words, else the rule in `<code>`. A workflow
+  state's `editable_by` stays in the Workflow JSON: the builder has no state editor.
 - **Workflow and Credit.** The read in words (lane B's `WorkflowReadout`, `CreditReadout`) above the JSON editor
   (`textarea.form-control.font-mono`) and its help "After each save this shows the rules as they were saved, laid out by
   Wombat, one property a line.": what was typed until a save, then the saved text laid out (Q13). A reader's whole view is

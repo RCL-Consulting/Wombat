@@ -557,7 +557,7 @@ public sealed class SamplingConcentrationWarningsTests
             OwnerUserId = "admin-1",
             CreatedOn = DateTime.UtcNow,
             SchemaJson = UnratedSchemaJson
-        };
+        }.WithPinnedVersion();
         dbContext.ActivityTypes.Add(activityType);
         await dbContext.SaveChangesAsync();
         return activityType;
@@ -625,7 +625,7 @@ public sealed class SamplingConcentrationWarningsTests
             CreatedOn = DateTime.UtcNow,
             SchemaJson = RatedSchemaJson,
             WbaToolKey = wbaToolKey
-        };
+        }.WithPinnedVersion();
         dbContext.ActivityTypes.Add(activityType);
         await dbContext.SaveChangesAsync();
         return activityType;

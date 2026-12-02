@@ -272,7 +272,7 @@ public sealed record PinnedForm(Workflow? Workflow, FormSchema? Schema)
 
 /// <summary>
 /// The workflow and the form each activity is pinned to, resolved as <see cref="PinnedWorkflows.LoadAsync" /> resolves a
-/// workflow: the pinned version's row, else the type's own columns (T342). A list's state labels come from the workflow,
+/// workflow: the pinned version's row, never the type's live columns (T342, T416). A list's state labels come from the workflow,
 /// its names' segments from the form (<see cref="ActivityDisplayNames" />).
 /// </summary>
 public static class PinnedForms
@@ -296,12 +296,6 @@ public static class PinnedForms
         var typeIds = wanted.Select(pin => pin.ActivityTypeId).Distinct().ToArray();
         var versionNumbers = wanted.Select(pin => pin.Version).Distinct().ToArray();
 
-        var types = await dbContext.Set<ActivityType>()
-            .AsNoTracking()
-            .Where(type => typeIds.Contains(type.Id))
-            .Select(type => new { type.Id, type.SchemaJson, type.WorkflowJson })
-            .ToDictionaryAsync(type => type.Id, cancellationToken);
-
         var versions = (await dbContext.Set<ActivityTypeVersion>()
                 .AsNoTracking()
                 .Where(version => typeIds.Contains(version.ActivityTypeId) && versionNumbers.Contains(version.Version))
@@ -314,9 +308,7 @@ public static class PinnedForms
         {
             forms[pin] = versions.TryGetValue(pin, out var version)
                 ? PinnedForm.Parse(version.SchemaJson, version.WorkflowJson)
-                : types.TryGetValue(pin.ActivityTypeId, out var type)
-                    ? PinnedForm.Parse(type.SchemaJson, type.WorkflowJson)
-                    : PinnedForm.None;
+                : PinnedForm.None;
         }
 
         return forms;

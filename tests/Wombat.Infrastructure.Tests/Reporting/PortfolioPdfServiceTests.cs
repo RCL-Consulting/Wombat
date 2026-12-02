@@ -353,7 +353,7 @@ public sealed class PortfolioPdfServiceTests
                 Path.Combine(AppContext.BaseDirectory, "Activities", "Seeds", "msf_cpsa", "workflow.json")),
             OwnerUserId = "seed-system",
             CreatedOn = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc)
-        });
+        }.WithPinnedVersion());
         db.Set<Activity>().Add(new Activity
         {
             ActivityTypeId = 30,
@@ -922,7 +922,7 @@ public sealed class PortfolioPdfServiceTests
                 WorkflowJson = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Activities", "Seeds", key, "workflow.json")),
                 OwnerUserId = "seed-system",
                 CreatedOn = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc)
-            });
+            }.WithPinnedVersion());
         }
 
         db.Set<Activity>().Add(new Activity

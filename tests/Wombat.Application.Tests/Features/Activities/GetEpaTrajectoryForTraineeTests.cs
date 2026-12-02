@@ -811,12 +811,11 @@ public sealed class GetEpaTrajectoryForTraineeTests
     }
 
     /// <summary>
-    /// False means "no disagreement established", never "on the ladder". A type published before T126
-    /// declares no rated field, and four generic seeds still declare the unresolvable or_scale (T110).
-    /// Marking those would assert a conflict nothing has shown.
+    /// False means "no disagreement established", never "on the ladder". Four generic seeds still declare the
+    /// unresolvable or_scale (T110). Marking those would assert a conflict nothing has shown. (A version that declares no
+    /// rated field was the other case here; since T416 it is not rated at all, below.)
     /// </summary>
     [Theory]
-    [InlineData(null, "O-R Scale")]
     [InlineData("overall", "or_scale")]
     public async Task AnUnknownLadderIsLeftAloneRatherThanMarked(string? ratedField, string scaleKey)
     {
@@ -835,6 +834,61 @@ public sealed class GetEpaTrajectoryForTraineeTests
             new GetEpaTrajectoryForTraineeQuery("trainee-1", Principal("trainee-1")), CancellationToken.None);
 
         result.Single().Points.Single().OffLadder.Should().BeFalse();
+    }
+
+    /// <summary>
+    /// Whether a rating is charted is a fact about the version it was filed on (T416): a row pinned to a version that
+    /// declares no rated field is not a rating, though its type was republished to rate on <c>overall</c> since. Before
+    /// T416 the type's live declaration was borrowed for it, and a republish could make old rows chart.
+    /// </summary>
+    [Fact]
+    public async Task ARowPinnedToAVersionThatRatesNothing_IsNotCharted_ThoughItsTypeRatesNow()
+    {
+        await using var dbContext = CreateDbContext();
+        await SeedCoreAsync(dbContext);
+        await SeedCpsaCurriculumAsync(dbContext, "trainee-1", pin: true);
+        SeedOrScale(dbContext);
+        var type = await SeedActivityTypeAsync(dbContext, "mini_cex_paed");
+        await SeedPinnedVersionAsync(dbContext, type, ratedField: null, scaleKey: "O-R Scale", version: 1);
+        await SeedPinnedVersionAsync(dbContext, type, ratedField: "overall", scaleKey: "O-R Scale", version: 2);
+
+        AddRatedActivity(dbContext, type, "trainee-1", "assessor-a", 7, 4, new DateTime(2026, 3, 10, 9, 0, 0, DateTimeKind.Utc));
+        type.Version = 2;
+        await dbContext.SaveChangesAsync();
+
+        var result = await new GetEpaTrajectoryForTraineeQueryHandler(dbContext).Handle(
+            new GetEpaTrajectoryForTraineeQuery("trainee-1", Principal("trainee-1")), CancellationToken.None);
+
+        result.SelectMany(trajectory => trajectory.Points).Should().BeEmpty("the row is pinned to v1, which rates nothing");
+    }
+
+    /// <summary>
+    /// The converse (T416): a republish that stops rating (v2 declares no rated field, and the live schema rates nothing)
+    /// leaves a rating filed on v1 charted. Before T416 the type was classified from its live schema, so every v1 rating
+    /// vanished from the chart the moment v2 was published.
+    /// </summary>
+    [Fact]
+    public async Task ARepublishThatStopsRating_LeavesTheRatingsFiledBeforeItCharted()
+    {
+        await using var dbContext = CreateDbContext();
+        await SeedCoreAsync(dbContext);
+        await SeedCpsaCurriculumAsync(dbContext, "trainee-1", pin: true);
+        SeedOrScale(dbContext);
+        var type = await SeedActivityTypeAsync(dbContext, "mini_cex_paed");
+        await SeedPinnedVersionAsync(dbContext, type, ratedField: "overall", scaleKey: "O-R Scale", version: 1);
+
+        AddRatedActivity(dbContext, type, "trainee-1", "assessor-a", 7, 4, new DateTime(2026, 3, 10, 9, 0, 0, DateTimeKind.Utc));
+        await dbContext.SaveChangesAsync();
+
+        await SeedPinnedVersionAsync(dbContext, type, ratedField: null, scaleKey: "O-R Scale", version: 2);
+        type.Version = 2;
+        type.SchemaJson = UnratedSchemaJson;
+        await dbContext.SaveChangesAsync();
+
+        var result = await new GetEpaTrajectoryForTraineeQueryHandler(dbContext).Handle(
+            new GetEpaTrajectoryForTraineeQuery("trainee-1", Principal("trainee-1")), CancellationToken.None);
+
+        result.Single().Points.Single().Rating.Should().Be(4, "the row is pinned to v1, which rates on 'overall'");
     }
 
     /// <summary>
@@ -1323,6 +1377,15 @@ public sealed class GetEpaTrajectoryForTraineeTests
             "      \"options\": [\"1\", \"2\", \"3\", \"4\", \"5\"], \"scale_key\": \"" + scaleKey + "\" }" +
             "  ] } ] }";
 
+        // Replaces the row SeedTypeAsync wrote at this version (T416: every fixture type carries its pinned version).
+        var existing = await dbContext.Set<ActivityTypeVersion>()
+            .SingleOrDefaultAsync(row => row.ActivityTypeId == activityType.Id && row.Version == version);
+        if (existing is not null)
+        {
+            dbContext.Set<ActivityTypeVersion>().Remove(existing);
+            await dbContext.SaveChangesAsync();
+        }
+
         dbContext.Set<ActivityTypeVersion>().Add(new ActivityTypeVersion
         {
             ActivityTypeId = activityType.Id,
@@ -1422,7 +1485,7 @@ public sealed class GetEpaTrajectoryForTraineeTests
             CreatedOn = DateTime.UtcNow,
             SchemaJson = schemaJson,
             WbaToolKey = wbaToolKey
-        };
+        }.WithPinnedVersion();
         dbContext.ActivityTypes.Add(activityType);
         await dbContext.SaveChangesAsync();
         return activityType;

@@ -154,7 +154,7 @@ public static class RatedActivityTypes
     };
 
     /// <summary>
-    /// Classify one activity type from its key, the instrument it declares, and its CURRENT published schema.
+    /// Classify one activity type from its key, the instrument it declares, and a schema (one of its published versions).
     /// </summary>
     /// <remarks>
     /// <para>
@@ -170,16 +170,13 @@ public static class RatedActivityTypes
     /// instrument relabels only the activities filed on the new version. Before T179 the builder wrote the type's key
     /// on SAVE, so a draft relabelled every activity of the type, completed ones included, and could move a committee
     /// sampling report's <c>DistinctSourceCount</c> before anything was published. What is RATED still follows the
-    /// type's published schema alone (below).
+    /// schema it is handed.
     /// </para>
     /// <para>
-    /// The current schema, not the activity's pinned version, and that is deliberate: "is this
-    /// instrument an entrustment instrument" is a property of the TYPE, not a per-activity semantic.
-    /// A pinned read would be strictly worse here, because the seed refresher republishes seeded types
-    /// at boot and leaves in-flight activities pinned to pre-T126 versions that carry no pointer —
-    /// which would reproduce the very defect this fixes for exactly those rows. Contrast
-    /// <c>GetEpaTrajectoryForTraineeQuery.ResolveRatedScaleIdsAsync</c>, which MUST read the pinned
-    /// version, because WHICH LADDER a rating sits on is a fact about that rating.
+    /// Whether an ACTIVITY is rated is a fact about the version it was filed on (T416), as the ladder its rating sits on
+    /// is: <c>RatedEvidenceProfile.IsRatedInstrument</c>, read from the pin. Before T416 this was read from the type's
+    /// current schema, so a republish that dropped or renamed the rated field reclassified every activity already filed.
+    /// <see cref="LoadAsync" /> now asks each type's published versions.
     /// </para>
     /// </remarks>
     public static RatedTypeVerdict Classify(string? activityTypeKey, string? wbaToolKey, string? schemaJson)
@@ -199,11 +196,19 @@ public static class RatedActivityTypes
 
     /// <summary>
     /// Classify every activity type named, keyed by id, for a handler that has activity rows and needs
-    /// to know which of their types are rated.
+    /// to know which of their types MAY hold rated rows: <see cref="RatedTypeVerdict.IsRated" /> is true when any of the
+    /// type's published versions declares a rating (T416).
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// A prefilter, not the verdict on a row: a row is rated when its PINNED version declares a rating, which the caller
+    /// reads from <c>RatedEvidenceProfile.IsRatedInstrument</c>. Reading the type's live schema here (as before T416)
+    /// would drop every row of a type whose latest version stopped rating, and keep rows of versions that never did.
+    /// </para>
+    /// <para>
     /// A static loader rather than an injected service, following
     /// <c>EntrustmentRungLabels.LoadAsync</c>: no handler constructor changes, so no call site moves.
+    /// </para>
     /// </remarks>
     public static async Task<IReadOnlyDictionary<int, RatedTypeVerdict>> LoadAsync(
         IApplicationDbContext dbContext,
@@ -221,12 +226,20 @@ public static class RatedActivityTypes
         var types = await dbContext.Set<ActivityType>()
             .AsNoTracking()
             .Where(type => ids.Contains(type.Id))
-            .Select(type => new { type.Id, type.Key, type.WbaToolKey, type.SchemaJson })
+            .Select(type => new { type.Id, type.Key, type.WbaToolKey })
             .ToListAsync(cancellationToken);
+        var ratedTypeIds = (await dbContext.Set<ActivityTypeVersion>()
+                .AsNoTracking()
+                .Where(version => ids.Contains(version.ActivityTypeId))
+                .Select(version => new { version.ActivityTypeId, version.SchemaJson })
+                .ToListAsync(cancellationToken))
+            .Where(version => DeclaresRating(version.SchemaJson))
+            .Select(version => version.ActivityTypeId)
+            .ToHashSet();
 
         return types.ToDictionary(
             type => type.Id,
-            type => Classify(type.Key, type.WbaToolKey, type.SchemaJson));
+            type => Classify(type.Key, type.WbaToolKey, schemaJson: null) with { IsRated = ratedTypeIds.Contains(type.Id) });
     }
 
     /// <summary>
@@ -236,8 +249,8 @@ public static class RatedActivityTypes
     /// <remarks>
     /// The source is a fact about the activity, as the ladder its rating sits on is
     /// (<c>AttributedRatings.ResolveRatedScaleIdsAsync</c>): an encounter filed as a Mini-CEX stays one after its type is
-    /// republished as another instrument. A pin with no version row (none in a migrated database) falls back to the type's
-    /// published key, so every pin asked for is answered.
+    /// republished as another instrument. A pin with no version row (publishing always writes one) is answered from the
+    /// type's key alone, never from its live instrument (T416).
     /// </remarks>
     public static async Task<IReadOnlyDictionary<(int ActivityTypeId, int Version), string>> LoadSourceBucketsAsync(
         IApplicationDbContext dbContext,
@@ -269,7 +282,7 @@ public static class RatedActivityTypes
         foreach (var pin in wanted)
         {
             var key = types.TryGetValue(pin.ActivityTypeId, out var type) ? type.Key : null;
-            var toolKey = versions.TryGetValue(pin, out var version) ? version.WbaToolKey : type?.WbaToolKey;
+            var toolKey = versions.TryGetValue(pin, out var version) ? version.WbaToolKey : null;
             buckets[pin] = SourceBucketOf(key, toolKey);
         }
 

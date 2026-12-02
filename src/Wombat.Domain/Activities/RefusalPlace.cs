@@ -51,7 +51,14 @@ public enum RefusalKind
     /// A credit directive reads its EPA from a field other than the form's EPA field; <see cref="RefusalPlace.DirectiveNumber" />,
     /// <see cref="RefusalPlace.NamedField" /> (what it reads), <see cref="RefusalPlace.ExpectedField" /> (what it should).
     /// </summary>
-    CreditEpaFieldDisagrees
+    CreditEpaFieldDisagrees,
+
+    /// <summary>
+    /// A section's or a field's <c>editable_by</c> names a role Wombat does not hold or a scope it does not resolve (T418);
+    /// <see cref="RefusalPlace.SectionKey" />, <see cref="RefusalPlace.FieldKeys" /> (empty for the section's own rule),
+    /// and <see cref="RefusalPlace.UnknownRole" /> or <see cref="RefusalPlace.UnknownScope" />.
+    /// </summary>
+    UnknownActorName
 }
 
 /// <summary>
@@ -82,6 +89,12 @@ public sealed record RefusalPlace(RefusalTab Tab, RefusalKind Kind, string Sente
 
     /// <summary>The field the rule should name, by key.</summary>
     public string? ExpectedField { get; init; }
+
+    /// <summary>The role a rule names that Wombat does not hold (<see cref="RefusalKind.UnknownActorName" />).</summary>
+    public string? UnknownRole { get; init; }
+
+    /// <summary>The scope a rule names that Wombat does not resolve (<see cref="RefusalKind.UnknownActorName" />).</summary>
+    public string? UnknownScope { get; init; }
 
     /// <summary>The line of the JSON the reader stopped at, counted from 1; null when it gave none.</summary>
     public long? JsonLine { get; init; }

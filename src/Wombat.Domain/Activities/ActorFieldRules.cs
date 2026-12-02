@@ -307,12 +307,58 @@ public static class ActorFieldRules
             }
         }
 
+        // T418: who fills in a section or a field names only roles Wombat holds and scopes the matcher resolves, as the
+        // builder's page checks before it sends; refused here too, so a command sent directly gets the same refusal.
+        foreach (var section in schema.Sections)
+        {
+            AddUnknownActorNames(problems, $"Section '{section.Key}'", section.EditableBy, section.Key, []);
+            foreach (var field in section.Fields)
+            {
+                AddUnknownActorNames(problems, $"Field '{field.Key}'", field.EditableBy, section.Key, [field.Key]);
+            }
+        }
+
         // One place a sentence, as the message has always said each problem once (a key declared twice with options
         // in both reads once).
         return problems
             .GroupBy(place => place.Sentence, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToList();
+    }
+
+    private static void AddUnknownActorNames(
+        List<RefusalPlace> problems,
+        string location,
+        ActorRule? rule,
+        string sectionKey,
+        IReadOnlyList<string> fieldKeys)
+    {
+        if (ActorRuleNames.UnknownRole(rule) is { } role)
+        {
+            problems.Add(new RefusalPlace(
+                RefusalTab.Form,
+                RefusalKind.UnknownActorName,
+                $"{location} editable_by names the role '{role}', which Wombat does not hold.")
+            {
+                SectionKey = sectionKey,
+                FieldKeys = fieldKeys,
+                UnknownRole = role
+            });
+        }
+
+        if (ActorRuleNames.UnknownScope(rule) is { } scope)
+        {
+            problems.Add(new RefusalPlace(
+                RefusalTab.Form,
+                RefusalKind.UnknownActorName,
+                $"{location} editable_by names the scope '{scope}', which Wombat does not resolve; use " +
+                $"{string.Join(", ", ActorRuleNames.Scopes.Take(4))}.")
+            {
+                SectionKey = sectionKey,
+                FieldKeys = fieldKeys,
+                UnknownScope = scope
+            });
+        }
     }
 
     /// <summary>
@@ -361,7 +407,8 @@ public static class ActorFieldRules
         }
     }
 
-    private static IEnumerable<string> FieldNamesOf(ActorRule? rule)
+    /// <summary>The fields a rule's <c>field:</c> parts name, by key, in ordinal order, each once.</summary>
+    public static IEnumerable<string> FieldNamesOf(ActorRule? rule)
     {
         var names = new SortedSet<string>(StringComparer.Ordinal);
         CollectFieldNames(rule, names);

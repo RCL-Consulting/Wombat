@@ -354,7 +354,8 @@ public sealed partial class ActivityService : IActivityService
         DateTime utcNow,
         CancellationToken cancellationToken)
     {
-        var submittedDataJson = NormalizeObjectJson(initialDataJson);
+        // T417: each value in its field's stored type before anything reads it (FormDataTypes).
+        var submittedDataJson = FormDataTypes.Normalize(schema, NormalizeObjectJson(initialDataJson));
 
         var activity = new Activity
         {
@@ -452,7 +453,8 @@ public sealed partial class ActivityService : IActivityService
         // against the PRE-transition state and the PRE-patch data. Both orderings are load-bearing:
         // a patch must not be able to authorise its own transition, and the actor's permissions are
         // those of the state they are acting from, not the state they are moving to.
-        var mergedDataJson = activity.DataJson;
+        // T417: the stored data in its fields' types, so a move without a patch is judged as one with one would be.
+        var mergedDataJson = FormDataTypes.Normalize(schema, activity.DataJson);
         if (!string.IsNullOrWhiteSpace(input.DataPatchJson))
         {
             var writableFieldKeys = _fieldPermissionEvaluator.GetWritableFieldKeys(
@@ -993,7 +995,9 @@ public sealed partial class ActivityService : IActivityService
                     decision.Reason ?? "The current actor is not allowed to perform this transition.");
             }
 
-            ThrowIfInvalid(schema, ValidateForTransition(schema, workflow, activity, transition, input.Principal, activity.DataJson));
+            // T417: judged in its fields' stored types, as every other path judges (BuildDraftActivityAsync typed it already).
+            ThrowIfInvalid(schema, ValidateForTransition(
+                schema, workflow, activity, transition, input.Principal, FormDataTypes.Normalize(schema, activity.DataJson)));
 
             // T119, and the ordering note from TransitionAsync applies unchanged: stamping before
             // ApplyTransition keeps the column and the transition's SnapshotJson in agreement. EpaId (T137) is not
@@ -1204,7 +1208,10 @@ public sealed partial class ActivityService : IActivityService
         ClaimsPrincipal principal,
         IReadOnlySet<string> writableFieldKeys)
     {
-        var unwritable = ValidateForTransition(schema, workflow, activity, transition, principal, activity.DataJson)
+        // T417: the stored data in its fields' types, as TransitionAsync judges it, so a row written before T417 (an EPA
+        // stored as "7") is not reported as missing a field the move would accept.
+        var unwritable = ValidateForTransition(
+                schema, workflow, activity, transition, principal, FormDataTypes.Normalize(schema, activity.DataJson))
             .Select(error => error.FieldKey)
             .OfType<string>()
             .Where(fieldKey => !writableFieldKeys.Contains(fieldKey))
@@ -1921,8 +1928,10 @@ public sealed partial class ActivityService : IActivityService
         IReadOnlySet<string> writableFieldKeys,
         string currentState)
     {
-        using var currentDocument = JsonDocument.Parse(currentJson);
-        using var patchDocument = JsonDocument.Parse(patchJson);
+        // T417: both sides in their fields' stored types first, so a patch echoing a stored 6 as "6" is unchanged, and the
+        // merged data is typed (FormDataTypes).
+        using var currentDocument = JsonDocument.Parse(FormDataTypes.Normalize(schema, currentJson));
+        using var patchDocument = JsonDocument.Parse(FormDataTypes.Normalize(schema, patchJson));
 
         if (currentDocument.RootElement.ValueKind != JsonValueKind.Object ||
             patchDocument.RootElement.ValueKind != JsonValueKind.Object)

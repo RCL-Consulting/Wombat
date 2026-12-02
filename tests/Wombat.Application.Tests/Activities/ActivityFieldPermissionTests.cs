@@ -8,6 +8,7 @@ using Wombat.Application.Features.Activities.Commands.CreateActivity;
 using Wombat.Application.Features.Activities.Commands.TransitionActivity;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Queries.GetActivityById;
+using Wombat.Application.Features.Activities.Services;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Curricula;
 using Wombat.Domain.Epas;
@@ -135,6 +136,62 @@ public sealed class ActivityFieldPermissionTests
     }
 
     /// <summary>
+    /// T417: a client that sends every value as text (as the form did before T417) is retyped on the way in. The rating
+    /// is stored as the number 5, and the locked EPA echoed as "5000" is the stored 5000, so it is unchanged and the
+    /// move lands, crediting as a typed patch does.
+    /// </summary>
+    [Fact]
+    public async Task Transition_APatchSentAsText_IsStoredInEachFieldsType_AndAnEchoedLockedIdIsUnchanged()
+    {
+        await using var dbContext = CreateContext();
+        var activityService = CreateService(dbContext);
+        SeedRequestedActivity(dbContext, storedOverallLevel: 2);
+
+        var completed = await activityService.TransitionAsync(new TransitionActivityInput(
+            700,
+            "complete",
+            "assessor-1",
+            CreatePrincipal("assessor-1"),
+            """{ "epa_id": "5000", "overall_level": "5", "strengths": "Clear history." }""",
+            null));
+
+        completed.CurrentState.Should().Be("completed");
+        using var stored = JsonDocument.Parse((await dbContext.Activities.SingleAsync()).DataJson);
+        stored.RootElement.GetProperty("overall_level").ValueKind.Should().Be(JsonValueKind.Number);
+        stored.RootElement.GetProperty("overall_level").GetInt32().Should().Be(5);
+        stored.RootElement.GetProperty("epa_id").GetInt32().Should().Be(5000);
+        stored.RootElement.GetProperty("strengths").GetString().Should().Be("Clear history.");
+        (await dbContext.CurriculumItemProgresses.SingleAsync()).MinimumLevelReachedCount.Should().Be(1);
+    }
+
+    /// <summary>
+    /// T417: text that does not read as its field's type is refused on the field, in words, and nothing is written.
+    /// </summary>
+    [Fact]
+    public async Task Transition_ARatingThatIsNotANumber_IsRefusedOnTheField_AndChangesNothing()
+    {
+        await using var dbContext = CreateContext();
+        var activityService = CreateService(dbContext);
+        SeedRequestedActivity(dbContext, storedOverallLevel: 2);
+
+        var act = async () => await activityService.TransitionAsync(new TransitionActivityInput(
+            700,
+            "complete",
+            "assessor-1",
+            CreatePrincipal("assessor-1"),
+            """{ "overall_level": "five", "strengths": "Clear history." }""",
+            null));
+
+        var refusal = (await act.Should().ThrowAsync<ActivityFieldsRefusedException>()).Which;
+        refusal.Message.Should().Contain("A numeric value is required.");
+        refusal.FieldKeys.Should().Contain("overall_level");
+
+        var persisted = await dbContext.Activities.SingleAsync();
+        persisted.CurrentState.Should().Be("requested");
+        ReadInt(persisted.DataJson, "overall_level").Should().Be(2);
+    }
+
+    /// <summary>
     /// Authorization runs before the merge: a patch cannot authorise its own transition. The subject
     /// is not the bound assessor, so the transition is refused with no write of any kind.
     /// </summary>
@@ -243,6 +300,38 @@ public sealed class ActivityFieldPermissionTests
         assessorView.Should().NotBeNull();
         assessorView!.EditableFieldKeys.Should().BeEquivalentTo(["overall_level", "strengths", "improvements", "plan"]);
         assessorView.AvailableActions.Select(action => action.TransitionKey).Should().Contain("complete");
+    }
+
+    /// <summary>
+    /// T417, review: a row written before T417 holds its EPA as the text "5000". The assessor cannot write the EPA, and the
+    /// strict validator would refuse the text, but the move retypes it, so the page must offer Complete enabled (the same
+    /// judgement TransitionAsync makes), the move must land, and the row must be stored typed.
+    /// </summary>
+    [Fact]
+    public async Task ALegacyRowWithItsEpaAsText_OffersTheAssessorCompleteEnabled_AndTheMoveRetypesIt()
+    {
+        await using var dbContext = CreateContext();
+        var activityService = CreateService(dbContext);
+        SeedRequestedActivity(dbContext, storedOverallLevel: 2);
+        var legacy = await dbContext.Activities.SingleAsync();
+        legacy.DataJson = legacy.DataJson.Replace("\"epa_id\": 5000", "\"epa_id\": \"5000\"", StringComparison.Ordinal);
+        legacy.DataJson.Should().Contain("\"epa_id\": \"5000\"");
+        await dbContext.SaveChangesAsync();
+
+        IRequestHandler<GetActivityByIdQuery, ActivityDetailDto?> getHandler =
+            new GetActivityByIdQueryHandler(activityService, FakeUserDirectory.Empty, dbContext);
+        var assessorView = await getHandler.Handle(new GetActivityByIdQuery(700, CreatePrincipal("assessor-1")), CancellationToken.None);
+
+        var complete = assessorView!.AvailableActions.Single(action => action.TransitionKey == "complete");
+        complete.UnavailableReason.Should().BeNull("the move retypes the stored \"5000\" and then needs nothing the assessor cannot write");
+
+        await activityService.TransitionAsync(new TransitionActivityInput(
+            700, "complete", "assessor-1", CreatePrincipal("assessor-1"),
+            """{ "overall_level": 5, "strengths": "Clear history." }""", null));
+
+        using var stored = JsonDocument.Parse((await dbContext.Activities.SingleAsync()).DataJson);
+        stored.RootElement.GetProperty("epa_id").ValueKind.Should().Be(JsonValueKind.Number);
+        stored.RootElement.GetProperty("epa_id").GetInt32().Should().Be(5000);
     }
 
     /// <summary>

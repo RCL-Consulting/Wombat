@@ -55,7 +55,7 @@ internal sealed class BuilderSchemaModel
                 ShowIfField = section.ShowIf?.Field,
                 ShowIfOperator = section.ShowIf?.Operator,
                 ShowIfValue = section.ShowIf?.Value,
-                EditableBy = section.EditableBy,
+                EditableBy = RuleText(section.EditableBy),
                 Fields = section.Fields.Select(field => new BuilderFieldModel
                 {
                     Key = field.Key,
@@ -75,7 +75,7 @@ internal sealed class BuilderSchemaModel
                     ShowIfField = field.ShowIf?.Field,
                     ShowIfOperator = field.ShowIf?.Operator,
                     ShowIfValue = field.ShowIf?.Value,
-                    EditableBy = field.EditableBy
+                    EditableBy = RuleText(field.EditableBy)
                 }).ToList()
             });
         }
@@ -146,11 +146,107 @@ internal sealed class BuilderSchemaModel
                     field.Type == FieldType.User ? NullIfWhiteSpace(field.NomineeRole) : null,
                     BuildValidation(field),
                     BuildVisibility(field.ShowIfField, field.ShowIfOperator, field.ShowIfValue),
-                    field.EditableBy))
+                    ParseRule(field.EditableBy)))
                 .ToList(),
-                section.EditableBy))
+                ParseRule(section.EditableBy)))
             .ToList();
     }
+
+    /// <summary>A stored rule as the builder's input shows it: the grammar as <c>ActorRuleMatcher</c> reads it (T418).</summary>
+    private static string? RuleText(ActorRule? rule) => rule is null ? null : ActorRuleParser.Serialize(rule);
+
+    /// <summary>
+    /// The rule an <c>editable_by</c> input holds, or null when it is blank (the default). A rule that does not parse throws
+    /// <see cref="InvalidOperationException" />: the page refuses it in words before it sends (<see cref="EditableByProblem" />),
+    /// so only a preview reaches this with one.
+    /// </summary>
+    private static ActorRule? ParseRule(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        try
+        {
+            return ActorRuleParser.Parse(text);
+        }
+        catch (WorkflowParseException exception)
+        {
+            throw new InvalidOperationException(exception.Message, exception);
+        }
+    }
+
+    /// <summary>
+    /// Why an <c>editable_by</c> input cannot be saved, in words, or null when it can (T418): it does not follow the grammar,
+    /// names a role Wombat does not hold or a scope it does not know, or a <c>field:</c> part names no person field of this
+    /// draft (which publish refuses too, <c>ActorFieldRules.EnsurePublishable</c>).
+    /// </summary>
+    public string? EditableByProblem(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        ActorRule rule;
+        try
+        {
+            rule = ActorRuleParser.Parse(text);
+        }
+        catch (WorkflowParseException)
+        {
+            return ActivityTypeEditWords.EditableByGrammar;
+        }
+
+        var personFields = Sections.SelectMany(section => section.Fields)
+            .Where(field => field.Type == FieldType.User)
+            .Select(field => field.Key.Trim())
+            .ToHashSet(StringComparer.Ordinal);
+
+        // The role and scope names are ActorRuleNames', the one list the matcher and the save's check read too.
+        if (ActorRuleNames.UnknownRole(rule) is { } role)
+        {
+            return ActivityTypeEditWords.EditableByNoSuchRole(role);
+        }
+
+        if (ActorRuleNames.UnknownScope(rule) is { } scope)
+        {
+            return ActivityTypeEditWords.EditableByNoSuchScope(scope);
+        }
+
+        return Wombat.Domain.Activities.ActorFieldRules.FieldNamesOf(rule).FirstOrDefault(name => !personFields.Contains(name)) is { } notAPerson
+            ? ActivityTypeEditWords.EditableByNotAPersonField(notAPerson)
+            : null;
+    }
+
+    /// <summary>
+    /// Who an <c>editable_by</c> input lets fill in its section or field, in words (<see cref="ActorRuleWords" />), with
+    /// <paramref name="whenBlank" /> for an empty input; null when the input cannot be read (its refusal says why) or
+    /// cannot be put in words (the input itself is then the read).
+    /// </summary>
+    public string? EditableByWords(string? text, string whenBlank)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return whenBlank;
+        }
+
+        if (EditableByProblem(text) is not null)
+        {
+            return null;
+        }
+
+        var labels = Sections.SelectMany(section => section.Fields)
+            .GroupBy(field => field.Key.Trim(), StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First().Label.Trim(), StringComparer.Ordinal);
+        var (words, worded) = ActorRuleWords.Describe(
+            ActorRuleParser.Parse(text),
+            key => labels.TryGetValue(key, out var label) && label.Length > 0 ? label : null);
+        return worded ? words : null;
+    }
+
+
 
     /// <summary>
     /// A default key no field in the schema uses yet (T102). Publish refuses a key declared twice, so the builder must
@@ -444,11 +540,11 @@ internal sealed class BuilderSectionModel
     public List<BuilderFieldModel> Fields { get; set; } = [];
 
     /// <summary>
-    /// Carried through the builder round-trip verbatim. The builder has no editor for it yet
-    /// (T070 step 1 is the DSL only), so preserving the parsed rule is what stops a save from
-    /// silently dropping an <c>editable_by</c> authored in the raw JSON.
+    /// Who may fill in the section (<c>editable_by</c>, T070), as written in the actor grammar (<c>subject</c>,
+    /// <c>creator</c>, <c>role:</c>, <c>scope:</c>, <c>field:</c>, joined by <c>|</c> and <c>+</c>); blank for the default,
+    /// <c>subject|creator</c>. Edited in the section's editor since T418; before that it was only carried through.
     /// </summary>
-    public ActorRule? EditableBy { get; set; }
+    public string? EditableBy { get; set; }
 }
 
 internal sealed class BuilderFieldModel
@@ -477,7 +573,8 @@ internal sealed class BuilderFieldModel
     public string? ShowIfValue { get; set; }
 
     /// <summary>
-    /// Carried through the builder round-trip verbatim; see <see cref="BuilderSectionModel.EditableBy"/>.
+    /// Who may fill in the field, as <see cref="BuilderSectionModel.EditableBy" /> is written; blank falls back to its
+    /// section's rule (T418).
     /// </summary>
-    public ActorRule? EditableBy { get; set; }
+    public string? EditableBy { get; set; }
 }

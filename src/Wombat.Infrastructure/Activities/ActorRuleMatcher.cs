@@ -72,8 +72,8 @@ internal static class ActorRuleMatcher
     {
         return scope switch
         {
-            "global" => activity.ActivityType is not null && activity.ActivityType.Scope == ActivityScope.Global,
-            "institution" => activity.InstitutionId.HasValue &&
+            ActorRuleNames.GlobalScope => activity.ActivityType is not null && activity.ActivityType.Scope == ActivityScope.Global,
+            ActorRuleNames.InstitutionScope => activity.InstitutionId.HasValue &&
                              activity.InstitutionId == principal.GetInstitutionId(),
             // The speciality arms conjoin the institution for the same reason the read gate does: a
             // Speciality is College-owned and therefore NATIONAL, so the speciality claim alone would
@@ -84,11 +84,11 @@ internal static class ActorRuleMatcher
             // NOTE the InstitutionId.HasValue guard on each arm: both sides are int?, and `null ==
             // null` is true, so without it an UNSTAMPED activity would match any principal who also
             // holds no institution claim.
-            "speciality" => activity.SpecialityId.HasValue &&
+            ActorRuleNames.SpecialityScope => activity.SpecialityId.HasValue &&
                             activity.InstitutionId.HasValue &&
                             activity.InstitutionId == principal.GetInstitutionId() &&
                             principal.IsInSpeciality(activity.SpecialityId.Value),
-            "subspeciality" or "sub_speciality" => activity.SubSpecialityId.HasValue &&
+            ActorRuleNames.SubSpecialityScope or ActorRuleNames.SubSpecialityScopeAlias => activity.SubSpecialityId.HasValue &&
                                                    activity.InstitutionId.HasValue &&
                                                    activity.InstitutionId == principal.GetInstitutionId() &&
                                                    principal.IsInSubSpeciality(activity.SubSpecialityId.Value),
