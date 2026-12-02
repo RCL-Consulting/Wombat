@@ -1,11 +1,13 @@
 ---
 id: T415
 title: Upgrade QuestPDF and check that tagged (PDF/UA) output survives garbage collection
-status: proposed
-priority:
+status: in_progress
+priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-02
+promoted: 2026-12-02
+started: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
