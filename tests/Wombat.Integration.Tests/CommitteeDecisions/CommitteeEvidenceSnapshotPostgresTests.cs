@@ -147,14 +147,19 @@ public sealed class CommitteeEvidenceSnapshotPostgresTests : IAsyncLifetime
                 line.SourceFinished.Should().BeTrue("T131: whether a line was finished work is frozen with its state");
 
                 // T131 slice 4: Start planned the agenda from the v11.1 cadence. A semester-1 sitting holds all fifteen
-                // EPAs; the six decided each semester are closing, and the nine annual ones are due by year end.
+                // EPAs; the six decided each semester are closing, the six annual ones are due by year end, and the three the
+                // College decides as opportunity allows read so at semester 1 too (T365: this asserted all nine due by year end).
                 var agenda = review.Agenda!;
                 agenda.PeriodLabel.Should().Be("2026 S1");
                 agenda.Lines.Should().HaveCount(15);
                 agenda.Lines.Where(agendaLine => agendaLine.IsClosing).Select(agendaLine => agendaLine.EpaCode)
                     .Should().Equal("PAED-001", "PAED-002", "PAED-004", "PAED-005", "PAED-010", "PAED-012");
-                agenda.Lines.Where(agendaLine => !agendaLine.IsClosing)
-                    .Should().OnlyContain(agendaLine => agendaLine.Status == CommitteeAgendaLineStatus.DueByYearEnd);
+                agenda.Lines.Where(agendaLine => agendaLine.Status == CommitteeAgendaLineStatus.AsOpportunityAllows)
+                    .Select(agendaLine => agendaLine.EpaCode)
+                    .Should().Equal("PAED-008", "PAED-009", "PAED-013");
+                agenda.Lines.Where(agendaLine => !agendaLine.IsClosing && agendaLine.Status != CommitteeAgendaLineStatus.AsOpportunityAllows)
+                    .Should().HaveCount(6)
+                    .And.OnlyContain(agendaLine => agendaLine.Status == CommitteeAgendaLineStatus.DueByYearEnd);
 
                 var options = await new ListStarEpaOptionsForReviewQueryHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
                     new ListStarEpaOptionsForReviewQuery(reviewId, Chair()), CancellationToken.None);

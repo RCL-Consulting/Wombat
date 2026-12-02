@@ -95,6 +95,8 @@ internal static class CommitteeAgendaReader
         // record and ratify handlers do, so a line another sitting has decided reads as optional here and there.
         var plan = await AgendaPlanner.PlanForReviewAsync(dbContext, review, today, cancellationToken);
 
+        var stars = await LineStarsAsync(dbContext, review, cancellationToken);
+
         var lines = review.AgendaLines
             .OrderBy(line => line.EpaCode, StringComparer.Ordinal)
             .ThenBy(line => line.EpaId)
@@ -104,7 +106,15 @@ internal static class CommitteeAgendaReader
                 staged.Contains(line.EpaId),
                 plan.DecidedElsewhere.Contains(line.EpaId),
                 evidenceByEpa.GetValueOrDefault(line.EpaId),
-                review.State))
+                review.State) with
+            {
+                DecidedLevelLabel = line.EntrustmentDecisionId is int decided ? stars.LevelOf(decided) : null,
+                DecidedExpiresOn = line.EntrustmentDecisionId is int expiring ? stars.ExpiryOf(expiring) : null,
+                SupersedesStarId = line.EntrustmentDecisionId is int successor ? stars.SupersededBy(successor) : null,
+                EarlierStar = line.Origin == CommitteeAgendaLineOrigin.Chair && line.State == CommitteeAgendaLineState.Due
+                    ? stars.EarlierIn(line, review.Id)
+                    : null
+            })
             .ToArray();
 
         // What a STAR already decided in its window, so the planner left it off (T215); an EPA this review holds a line
@@ -127,6 +137,84 @@ internal static class CommitteeAgendaReader
                 ? plan.NoLongerDecided.Where(epa => !onAgenda.Contains(epa.EpaId)).ToArray()
                 : []
         };
+    }
+
+    /// <summary>
+    /// The STARs the agenda's lines speak of (T363): each Decided line's, with its level and expiry and the STAR it
+    /// superseded, and the trainee's active STARs on the EPAs the chair added lines for, which such a line decides again.
+    /// One query.
+    /// </summary>
+    private static async Task<LineStars> LineStarsAsync(
+        IApplicationDbContext dbContext, CommitteeReview review, CancellationToken cancellationToken)
+    {
+        var decidedIds = review.AgendaLines.Select(line => line.EntrustmentDecisionId).OfType<int>().ToArray();
+        var chairEpaIds = review.AgendaLines
+            .Where(line => line.Origin == CommitteeAgendaLineOrigin.Chair && line.State == CommitteeAgendaLineState.Due)
+            .Select(line => line.EpaId)
+            .ToArray();
+        if (decidedIds.Length == 0 && chairEpaIds.Length == 0)
+        {
+            return new LineStars([]);
+        }
+
+        var traineeUserId = review.TraineeUserId;
+        var rows = await dbContext.Set<EntrustmentDecision>()
+            .AsNoTracking()
+            .Where(star => star.TraineeUserId == traineeUserId &&
+                           (decidedIds.Contains(star.Id) ||
+                            (star.SupersededByDecisionId != null && decidedIds.Contains(star.SupersededByDecisionId.Value)) ||
+                            (chairEpaIds.Contains(star.EpaId) && star.Status == EntrustmentDecisionStatus.Active)))
+            .Select(star => new LineStar(
+                star.Id,
+                star.EpaId,
+                star.Status,
+                star.AuthorisedLevel.Label,
+                star.ExpiresOn,
+                star.SupersededByDecisionId,
+                star.IssuedByCommitteeReviewId,
+                star.IssuedByCommitteeReview.AcademicYear,
+                star.IssuedByCommitteeReview.Semester))
+            .ToListAsync(cancellationToken);
+        return new LineStars(rows);
+    }
+
+    private sealed record LineStar(
+        int Id,
+        int EpaId,
+        EntrustmentDecisionStatus Status,
+        string LevelLabel,
+        DateOnly? ExpiresOn,
+        int? SupersededById,
+        int ReviewId,
+        int AcademicYear,
+        int Semester);
+
+    private sealed class LineStars(IReadOnlyList<LineStar> stars)
+    {
+        public string? LevelOf(int starId) => stars.FirstOrDefault(star => star.Id == starId)?.LevelLabel;
+
+        public DateOnly? ExpiryOf(int starId) => stars.FirstOrDefault(star => star.Id == starId)?.ExpiresOn;
+
+        /// <summary>The STAR <paramref name="starId" /> superseded, if any.</summary>
+        public int? SupersededBy(int starId) => stars
+            .Where(star => star.SupersededById == starId)
+            .Select(star => (int?)star.Id)
+            .OrderByDescending(id => id)
+            .FirstOrDefault();
+
+        /// <summary>
+        /// The trainee's newest active STAR on the line's EPA from another review that sat in the line's window: what a
+        /// chair's line decides again.
+        /// </summary>
+        public CommitteeAgendaEarlierStarDto? EarlierIn(CommitteeAgendaLine line, int reviewId) => stars
+            .Where(star => star.EpaId == line.EpaId &&
+                           star.Status == EntrustmentDecisionStatus.Active &&
+                           star.ReviewId != reviewId &&
+                           star.AcademicYear == line.WindowYear &&
+                           (line.WindowSemester is null || star.Semester == line.WindowSemester))
+            .OrderByDescending(star => star.Id)
+            .Select(star => new CommitteeAgendaEarlierStarDto(star.Id, star.LevelLabel))
+            .FirstOrDefault();
     }
 
     /// <summary>A line as the page shows it. <paramref name="evidenceCount" /> is the snapshot's lines about its EPA.</summary>
@@ -195,6 +283,8 @@ internal static class CommitteeAgendaReader
             _ when reviewState == CommitteeReviewState.Decided => CommitteeAgendaLineStatus.NotDecided,
             _ when line.IsClosing => CommitteeAgendaLineStatus.Due,
             _ when line.IsPartialPeriod => CommitteeAgendaLineStatus.PartialPeriod,
+            // T365: an EPA decided as opportunity allows is optional at every sitting of its window, as Decisions due reads it.
+            _ when line.IsOpportunistic => CommitteeAgendaLineStatus.AsOpportunityAllows,
             _ when line.Origin == CommitteeAgendaLineOrigin.Cadence && line.WindowSemesters[^1] != sitting
                 => CommitteeAgendaLineStatus.DueByYearEnd,
             _ => CommitteeAgendaLineStatus.AsOpportunityAllows

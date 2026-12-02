@@ -73,7 +73,10 @@ public sealed class CommitteeAgendaHandlerTests
         Line(agenda, "PAED-001").Status.Should().Be(CommitteeAgendaLineStatus.Due);
         Line(agenda, "PAED-003").WindowLabel.Should().Be("2026");
         Line(agenda, "PAED-003").Status.Should().Be(CommitteeAgendaLineStatus.DueByYearEnd);
-        Line(agenda, "PAED-008").Status.Should().Be(CommitteeAgendaLineStatus.DueByYearEnd, "an annual EPA, before the year's last sitting");
+        // T365: this line asserted DueByYearEnd, the defect itself; EPA 8 is decided as opportunity allows (O7), which wins
+        // at the semester-1 sitting as at the semester-2 one, as Decisions due reads it.
+        Line(agenda, "PAED-008").Status.Should().Be(
+            CommitteeAgendaLineStatus.AsOpportunityAllows, "EPA 8 is decided as opportunity allows (O7), at every sitting of its year");
         agenda.RoutedElsewhere.Should().BeEmpty();
     }
 
@@ -551,6 +554,39 @@ public sealed class CommitteeAgendaHandlerTests
         (await AgendaAsync(db, second.Id)).NoLongerDecided.Should().BeEmpty();
         (await DueStatusAsync(db, "PAED-008"))
             .Should().Be(EntrustmentDecisionDueStatus.Revoked);
+    }
+
+    [Fact]
+    public async Task AChairsLine_NamesTheStarItDecidesAgain_AndOnceRatifiedItsLevelExpiryAndTheStarItSuperseded()
+    {
+        // T363: PAED-003 (annual) decided at the semester-1 sitting; the chair stages it again at semester 2.
+        await using var db = await SeededDbAsync();
+        await DecideAsync(db, GeneralPanel, 2026, 1, "PAED-003");
+        var earlier = await db.EntrustmentDecisions.AsNoTracking()
+            .Where(star => star.EpaId == EpaIdOf("PAED-003"))
+            .Select(star => new { star.Id, star.AuthorisedLevel.Label })
+            .SingleAsync();
+        var second = await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 2);
+        await StartWithEvidenceAsync(db, second.Id);
+        await StageAsync(db, second.Id, EpaIdOf("PAED-001"));
+        await StageAsync(db, second.Id, EpaIdOf("PAED-003"));
+
+        var staged = await AgendaAsync(db, second.Id);
+        Line(staged, "PAED-003").EarlierStar.Should().Be(new CommitteeAgendaEarlierStarDto(earlier.Id, earlier.Label));
+        Line(staged, "PAED-001").EarlierStar.Should().BeNull("a line the agenda planned is not the chair's");
+
+        await RecordDecisionAsync(db, second.Id);
+        await RatifyAsync(db, second.Id);
+
+        var ratified = await AgendaAsync(db, second.Id);
+        var line = Line(ratified, "PAED-003");
+        line.Status.Should().Be(CommitteeAgendaLineStatus.Decided);
+        line.DecidedLevelLabel.Should().Be(earlier.Label, "both were staged at the same level");
+        line.DecidedExpiresOn.Should().BeNull("staged with no expiry");
+        line.SupersedesStarId.Should().Be(earlier.Id);
+        line.EarlierStar.Should().BeNull("a decided line says what it issued instead");
+        Line(ratified, "PAED-001").SupersedesStarId.Should().BeNull();
+        Line(ratified, "PAED-001").DecidedLevelLabel.Should().NotBeNull();
     }
 
     [Fact]

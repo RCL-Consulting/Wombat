@@ -797,7 +797,8 @@ Expect:
     Progress · 3 STARs issued", and Ratify… is gone.
   - **Agenda:** "Nothing is pending: ratifying the review issued what was staged as STARs, and the agenda names each
     one." above it (T212).
-    - PAED-001, 010 and 012 read Decided, each with "STAR #n.";
+    - PAED-001, 010 and 012 read Decided, each with its STAR and the level it was decided at (T363): PAED-001 and 012
+      "STAR #n. Level 5.", PAED-010 "STAR #n. Level 4, expires `D+20`.";
     - the other twelve, due and optional alike, read "Not decided at this sitting" with "To be decided at her final
       review." (E1).
   - **Standing:** "2 at or above · 1 below · 12 with no decision, of 15 EPAs". PAED-001 and 012 at `5` meet year 4's
@@ -812,7 +813,7 @@ Expect:
     healthcare teams: level 5", in EPA-code order; "Read the decision on your review’s page. Each STAR is on My
     authorisations."; Read your review, linking `/committee/my-reviews/1`. It holds no rationale (T101, D58).
 
-Step 4.28 — Dr Zulu stages two decisions for Dr Dlamini (act-4-annual-review.md:792)
+Step 4.28 — Dr Zulu stages two decisions for Dr Dlamini (act-4-annual-review.md:793)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: Open Dr Dlamini's review and start it through its dialog. Stage, each on two finished PAED-001 lines (Dr Naidoo's
@@ -831,7 +832,7 @@ Expect:
   - **Record decision…** is held back only by the quorum: it becomes available once a second member is ticked (Step
     4.29).
 
-Step 4.29 — Dr Zulu records and ratifies Dr Dlamini's decision (act-4-annual-review.md:821)
+Step 4.29 — Dr Zulu records and ratifies Dr Dlamini's decision (act-4-annual-review.md:822)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Choose Satisfactory Progress with a rationale, write "Not at a decision point this year." in About the EPAs not
@@ -844,14 +845,14 @@ Expect:
   - **Recorded:** "Decision recorded.", then, after the Ratify dialog ("Ratify and issue 2 STARs to Anele Dlamini?",
     "PAED-003 and 12 others were not decided at this sitting."), "Decision ratified.". The state reads Ratified.
   - **Present:** a "Present:" line naming Thandi Zulu (chair), David Naidoo and Sarah Botha.
-  - **The agenda:** PAED-001 and 002 read Decided with their STAR numbers; the other thirteen read "Not decided at this
-    sitting" with "Not at a decision point this year."
+  - **The agenda:** PAED-001 and 002 read Decided, "STAR #n. Level 4." and "STAR #n. Level 3b." (T363); the other
+    thirteen read "Not decided at this sitting" with "Not at a decision point this year."
   - **Standing:** "1 at or above · 1 below · 13 with no decision, of 15 EPAs". PAED-001 at `4` meets year 3's target of
     `4`, and PAED-002 at `3b` is below it.
   - **The mail** (R3-C01's shape): dlamini@kgk.wombat.local is emailed "Your annual progression review is ratified: 2
     STARs issued", listing PAED-001 at level 4 and PAED-002 at level 3b, linking the review's page (T320, D58).
 
-Step 4.30 — Dr du Plessis's sitting: progress with an observation, no STAR (act-4-annual-review.md:860)
+Step 4.30 — Dr du Plessis's sitting: progress with an observation, no STAR (act-4-annual-review.md:862)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: Open Dr du Plessis's review and start it through its dialog. Stage nothing. Record Satisfactory with Observations,
@@ -881,7 +882,7 @@ Expect:
     decision on your review’s page. You can lodge an appeal there." It quotes neither the rationale nor the condition
     (T101, D58).
 
-Step 4.31 — Dr Mahlangu's sitting: additional training (act-4-annual-review.md:908)
+Step 4.31 — Dr Mahlangu's sitting: additional training (act-4-annual-review.md:910)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: Open Dr Mahlangu's review and start it through its dialog, and read the snapshot. Stage nothing. Record Inadequate
@@ -902,7 +903,7 @@ Expect:
     Progress — Additional Training, and it issued no STAR." and "Read the decision on your review’s page. You can lodge
     an appeal there.", with Read your review, linking `/committee/my-reviews/4`.
 
-Step 4.32 — Dr Ndlovu's sitting: the outcome deferred (act-4-annual-review.md:942)
+Step 4.32 — Dr Ndlovu's sitting: the outcome deferred (act-4-annual-review.md:944)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: Open Dr Ndlovu's review and start it through its dialog, and read the snapshot. Stage nothing. Record Outcome
@@ -925,7 +926,7 @@ Expect:
     STAR issued", review 5: "Its outcome is Deferred, and it issued no STAR." (Deferred is the progression category,
     not D53's deferral) and "You can lodge an appeal there." (A5).
 
-Step 4.50 — Dr Zulu starts and closes the check-in (act-4-annual-review.md:1570)
+Step 4.50 — Dr Zulu starts and closes the check-in (act-4-annual-review.md:1574)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Start the formative review through its dialog, read it, and close it through its dialog.
@@ -982,12 +983,13 @@ Expect: The level list offers only the six rungs of the CPSA Paediatric Entrustm
   - "Pending entrustment decision staged." sits under the EPA's line, with the focus there;
   - the line reads Staged, with its decision in words ("Level 5 · issued `D` · no expiry.") and "Rests on 1 item of
     the snapshot: Default MSF #1." with the hints;
-  - PAED-010 gains a chair's line, reading Staged with "Added by the chair.", on its two lines [the Direct
-    Observation #n and the MSF record #n].
+  - PAED-010 gains a chair's line, reading Staged with "Added by the chair." and, since Act 4's STAR still decides its
+    window, "STAR #2 decided it at 4 in this window; this decision, level 5 · issued `D` · no expiry, decides it again."
+    (T363) in place of the decision in words, on its two lines [the Direct Observation #n and the MSF record #n].
   Once all thirteen are staged, the caption reads "13 EPAs for `<P>` · 13 staged" and "Already decided in this window,
   so not on the agenda: PAED-001 and PAED-012." (round 3 item 25). Record decision… is held back only by the quorum.
 
-Step 5.5 — The panel records its decision: Graduate (act-5-graduation.md:214)
+Step 5.5 — The panel records its decision: Graduate (act-5-graduation.md:215)
 Role: CommitteeMember — Dr Thandi Zulu (chair)
 Route: /committee/reviews/{ReviewId:int}
 Do: Choose Go to the decision and record the committee's decision, confirming in the dialog:
@@ -1006,7 +1008,7 @@ Expect: The category list opens with nothing chosen and offers Graduate (program
   Remove… are gone, the bar reads "Graduate (programme complete) · 13 decisions to issue", and only Dr Zulu is offered
   Ratify…; Dr Naidoo's static bar reads "Only the panel's chair, Thandi Zulu, can ratify the committee's decision."
 
-Step 5.6 — Dr Zulu ratifies (act-5-graduation.md:250)
+Step 5.6 — Dr Zulu ratifies (act-5-graduation.md:251)
 Role: CommitteeMember — Dr Thandi Zulu (chair)
 Route: /committee/reviews/{ReviewId:int}
 Do: Choose Ratify… and confirm in the dialog.
@@ -1015,7 +1017,9 @@ Expect: The dialog, "Ratify and issue 13 STARs to Lerato Molefe?", lists the thi
   ratified." under the bar, and the review reads Ratified, "Graduate (programme complete) · 13 STARs issued". Every
   staged decision is issued as a STAR in the same action, STARs #6 to #18 (which EPA holds which number is read at the
   replay: [#n] each):
-  - each agenda line reads Decided with its "STAR #n.";
+  - each agenda line reads Decided with its STAR and level, "STAR #n. Level 5." or "STAR #n. Level 4." (T363);
+  - under the decision's Present line, what ratifying issued (T363): "STAR #6 to #17 on PAED-002 to 009, 011, 013, 014
+    and 015; STAR #18 on PAED-010, which supersedes STAR #2." [the numbers as the replay reads them];
   - the agenda says "Nothing is pending: ratifying the review issued what was staged as STARs, and the agenda names each
     one.";
   - Act 4's active STAR on PAED-010 [#2], re-decided today as [#18], is superseded.

@@ -7,7 +7,7 @@ using Wombat.Domain.CommitteeDecisions;
 
 namespace Wombat.Application.Features.CommitteeDecisions;
 
-public sealed record CloseFormativeReviewCommand(int ReviewId, ClaimsPrincipal Principal) : IRequest<CommitteeReviewDetailDto>;
+public sealed record CloseFormativeReviewCommand(int ReviewId, ClaimsPrincipal Principal) : IRequest<CommitteeReviewDetailDto>, ICommitteeReviewChange;
 
 public sealed class CloseFormativeReviewCommandValidator : AbstractValidator<CloseFormativeReviewCommand>
 {

@@ -73,7 +73,26 @@ public sealed record CommitteeAgendaLineDto(
     bool IsStaged,
     bool ReadsNotDecided,
     int? EntrustmentDecisionId,
-    int EvidenceCount);
+    int EvidenceCount)
+{
+    /// <summary>A Decided line's STAR's level label, "5" or "3b" (T363); null otherwise or where it was not read.</summary>
+    public string? DecidedLevelLabel { get; init; }
+
+    /// <summary>A Decided line's STAR's expiry (T363); null for no expiry, or where it was not read.</summary>
+    public DateOnly? DecidedExpiresOn { get; init; }
+
+    /// <summary>The STAR a Decided line's STAR superseded, on the same EPA (T363): a pre-graduation review's summary names it.</summary>
+    public int? SupersedesStarId { get; init; }
+
+    /// <summary>
+    /// A chair's line still due: the trainee's active STAR on the EPA from another sitting in the window, which a decision
+    /// staged here decides again (T363). Null on every other line.
+    /// </summary>
+    public CommitteeAgendaEarlierStarDto? EarlierStar { get; init; }
+}
+
+/// <summary>An earlier STAR a chair's line decides again (T363): "STAR #2 decided it at 4 in this window".</summary>
+public sealed record CommitteeAgendaEarlierStarDto(int StarId, string LevelLabel);
 
 /// <summary>
 /// Where the decision on an EPA another panel takes for the trainee stands in the window, read live. "Missed" is computed

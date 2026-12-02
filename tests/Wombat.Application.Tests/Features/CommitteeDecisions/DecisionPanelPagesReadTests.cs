@@ -89,8 +89,9 @@ public sealed class DecisionPanelPagesReadTests
 
         panel!.InstitutionName.Should().Be("Kgosi Kgari Teaching Hospital");
         panel.SpecialityName.Should().Be("Paediatrics");
-        panel.Members.Select(member => $"{member.UserId}:{member.Name}").Should().BeEquivalentTo(
-            ["zulu:Thandi Zulu", "naidoo:David Naidoo", "botha:Sarah Botha", "vanrensburg:John van Rensburg"]);
+        // T370: chair first, then members by name, then externals.
+        panel.Members.Select(member => $"{member.UserId}:{member.Name}").Should().Equal(
+            "zulu:Thandi Zulu", "naidoo:David Naidoo", "botha:Sarah Botha", "vanrensburg:John van Rensburg");
         panel.OpenReviews.Should().BeEmpty();
         panel.DecisionBodyLock.Should().BeNull("no review holds what the panel sits as");
     }
@@ -279,9 +280,10 @@ public sealed class DecisionPanelPagesReadTests
                 Members =
                 [
                     new DecisionPanelMember { Id = 1, UserId = "vanrensburg", Role = DecisionPanelMemberRole.External },
-                    new DecisionPanelMember { Id = 2, UserId = "naidoo", Role = DecisionPanelMemberRole.Member },
+                    // T370: stored out of every order but the stated one, so neither ids nor user ids can stand in for names.
+                    new DecisionPanelMember { Id = 2, UserId = "botha", Role = DecisionPanelMemberRole.Member },
                     new DecisionPanelMember { Id = 3, UserId = "zulu", Role = DecisionPanelMemberRole.Chair },
-                    new DecisionPanelMember { Id = 4, UserId = "botha", Role = DecisionPanelMemberRole.Member }
+                    new DecisionPanelMember { Id = 4, UserId = "naidoo", Role = DecisionPanelMemberRole.Member }
                 ]
             },
             new DecisionPanel

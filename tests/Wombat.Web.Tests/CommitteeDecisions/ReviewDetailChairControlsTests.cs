@@ -329,8 +329,8 @@ public sealed partial class ReviewDetailChairControlsTests : TestContext
     [Fact]
     public void WhenTheChairMayNoLongerSit_AScheduledReview_SaysWhy_AndOffersNobodyStart()
     {
-        // T361 (C5, Q11, E2): while the chair cannot act, nobody is offered Start, and the bar's one sentence says why;
-        // who could start it otherwise is not said, since nobody can now.
+        // T361 (C5, Q11, E2): while the chair cannot act, nobody is offered Start, and the bar's one sentence says why.
+        // T363 (the operator's call): it says too who may start the review once a chair who can is seated.
         SignInAs("instadmin-1");
         var cut = Render(Review(CommitteeReviewState.Scheduled, callerChairs: false) with
         {
@@ -339,7 +339,8 @@ public sealed partial class ReviewDetailChairControlsTests : TestContext
         });
 
         Buttons(cut).Should().NotContain("Start review…");
-        Text(cut.Find("#sitting-sentence")).Should().Be(TheChairMayNotAct);
+        Text(cut.Find("#sitting-sentence")).Should().Be(
+            $"{TheChairMayNotAct} {Wombat.Web.Components.Pages.CommitteeDecisions.Review.ReviewWords.WhoCanStartOnceSeated}");
     }
 
     [Fact]

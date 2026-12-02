@@ -707,7 +707,8 @@ Expect:
     review." and "Present: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)".
   - **Appeal:** the lodge block is offered, and she lodges nothing.
   - **The agenda** has three columns:
-    - Decided with "STAR #n." on PAED-001, 010 and 012;
+    - Decided on PAED-001, 010 and 012, each with its STAR and level (T363): "STAR #n. Level 5." on PAED-001 and 012,
+      "STAR #n. Level 4, expires `D+20`." on PAED-010;
     - "Not decided at this sitting" with the committee's sentence "To be decided at her final review." on the other
       twelve, due and optional alike: no reason, and no Deferred (T361, D53, E1).
   - **The committee's page** lands on access-denied, as before.
@@ -876,7 +877,8 @@ Expect: The pre-graduation review is listed above the Act 4 annual review (T366,
   Pre-graduation" and "…, Annual progression" (M1). Her review's page, "`<P>` pre-graduation review", shows:
   - the review type, "Pre-graduation review";
   - the decision and its rationale;
-  - who was present: "Present: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)";
+  - who was present: "Present: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)", and
+    under it the same summary of what ratifying issued as Step 5.6's (T363);
   - an agenda in which each of its thirteen EPAs reads Decided, with its STAR number, #6 to #18.
   The lodge block is offered, and she lodges no appeal. My authorisations holds 15 cards, each with its level, Issued
   `D` and "No expiry", and no "No longer in force" section: a superseded STAR is not listed. The certificate downloads

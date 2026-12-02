@@ -42,7 +42,7 @@ public sealed record RecordCommitteeDecisionCommand(
     [property: Redact] string? Conditions,
     [property: Redact] string? UndecidedNote,
     IReadOnlyList<string> PresentUserIds,
-    ClaimsPrincipal Principal) : IRequest<CommitteeReviewDetailDto>;
+    ClaimsPrincipal Principal) : IRequest<CommitteeReviewDetailDto>, ICommitteeReviewChange;
 
 public sealed class RecordCommitteeDecisionCommandValidator : AbstractValidator<RecordCommitteeDecisionCommand>
 {

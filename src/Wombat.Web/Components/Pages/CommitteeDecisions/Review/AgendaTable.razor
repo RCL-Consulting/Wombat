@@ -265,7 +265,10 @@
       yield return ReviewWords.AddedByTheChair;
     }
 
-    yield return ReviewWords.StagedDecision(staged);
+    // T363: a chair's line on an EPA another sitting's STAR decides says so, and that this decision decides it again.
+    yield return line.EarlierStar is { } earlier
+      ? ReviewWords.DecidesAgain(earlier, staged)
+      : ReviewWords.StagedDecision(staged);
 
     var named = staged.EvidenceItemIds
       .Select(id => Review.EvidenceItems.FirstOrDefault(item => item.Id == id))

@@ -54,6 +54,16 @@ public sealed class CommitteeAgendaTests
     }
 
     [Fact]
+    public void AnEpaDecidedAsOpportunityAllows_IsFrozenOnItsLine_AndAChairsLineIsNot()
+    {
+        // T365: the flag is copied when the line is planned, as its code and title are.
+        Assert.True(Cadence(QuotaPeriod.AcademicYear, Semester1, opportunistic: true).IsOpportunistic);
+        Assert.False(Cadence(QuotaPeriod.AcademicYear, Semester1).IsOpportunistic);
+        Assert.False(CommitteeAgendaLine.ForChair(
+            1, 1, "PAED-008", "Opportunistic", QuotaWindow.For(QuotaPeriod.AcademicYear, Semester1.End, OnTime)).IsOpportunistic);
+    }
+
+    [Fact]
     public void AWindowTheTraineeJoinedPartWayThrough_KeepsItsLine_LabelledAndOptional()
     {
         // A start after the semester's first month exempts the semester (D42), and a start in semester 2 the year.

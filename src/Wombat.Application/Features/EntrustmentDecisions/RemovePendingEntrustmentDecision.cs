@@ -12,7 +12,7 @@ namespace Wombat.Application.Features.EntrustmentDecisions;
 public sealed record RemovePendingEntrustmentDecisionCommand(
     int ReviewId,
     int PendingId,
-    ClaimsPrincipal Principal) : IRequest<Unit>;
+    ClaimsPrincipal Principal) : IRequest<Unit>, ICommitteeReviewChange;
 
 public sealed class RemovePendingEntrustmentDecisionCommandValidator : AbstractValidator<RemovePendingEntrustmentDecisionCommand>
 {

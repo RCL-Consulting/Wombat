@@ -37,7 +37,7 @@ public sealed record ResolveAppealCommand(
     [property: Redact] string? RemittedRationale,
     [property: Redact] string? RemittedConditions,
     IReadOnlyList<string>? PresentUserIds,
-    ClaimsPrincipal Principal) : IRequest<CommitteeReviewDetailDto>;
+    ClaimsPrincipal Principal) : IRequest<CommitteeReviewDetailDto>, ICommitteeReviewChange;
 
 public sealed class ResolveAppealCommandValidator : AbstractValidator<ResolveAppealCommand>
 {

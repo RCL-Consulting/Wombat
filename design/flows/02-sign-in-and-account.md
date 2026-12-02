@@ -659,7 +659,7 @@ Expect: Every pair meets WCAG 2.1 AA: text 4.5:1, large text 3:1, and 3:1 for a 
   ring. Muted text passes on the page background since T086, and so Publish's reason, muted text, meets 4.5:1; white on
   Publish is 5.88:1.
 
-Step 5.19 — Dr Molefe's open session ends (act-5-graduation.md:787)
+Step 5.19 — Dr Molefe's open session ends (act-5-graduation.md:791)
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
 Route: /portfolio/progress → /account/session-ended → /account/login
 Do: Go back to the tab left open at Step 5.15 and wait up to a minute.

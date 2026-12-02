@@ -38,7 +38,7 @@ public sealed record StagePendingEntrustmentDecisionCommand(
     DateOnly? ExpiresOn,
     [property: Redact] string Rationale,
     IReadOnlyList<int> EvidenceItemIds,
-    ClaimsPrincipal Principal) : IRequest<PendingEntrustmentDecisionDto>;
+    ClaimsPrincipal Principal) : IRequest<PendingEntrustmentDecisionDto>, ICommitteeReviewChange;
 
 public sealed class StagePendingEntrustmentDecisionCommandValidator : AbstractValidator<StagePendingEntrustmentDecisionCommand>
 {

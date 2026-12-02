@@ -978,7 +978,8 @@ Expect:
     Progress · 3 STARs issued", and Ratify… is gone.
   - **Agenda:** "Nothing is pending: ratifying the review issued what was staged as STARs, and the agenda names each
     one." above it (T212).
-    - PAED-001, 010 and 012 read Decided, each with "STAR #n.";
+    - PAED-001, 010 and 012 read Decided, each with its STAR and the level it was decided at (T363): PAED-001 and 012
+      "STAR #n. Level 5.", PAED-010 "STAR #n. Level 4, expires `D+20`.";
     - the other twelve, due and optional alike, read "Not decided at this sitting" with "To be decided at her final
       review." (E1).
   - **Standing:** "2 at or above · 1 below · 12 with no decision, of 15 EPAs". PAED-001 and 012 at `5` meet year 4's
@@ -993,7 +994,7 @@ Expect:
     healthcare teams: level 5", in EPA-code order; "Read the decision on your review’s page. Each STAR is on My
     authorisations."; Read your review, linking `/committee/my-reviews/1`. It holds no rationale (T101, D58).
 
-Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs (act-4-annual-review.md:1095)
+Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs (act-4-annual-review.md:1097)
 Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: /admin/entrustment-decisions
 Do: Open Entrustment decisions from the menu. Choose Revoke on Dr Dlamini's PAED-002 decision. Press Revoke the STAR
@@ -1020,7 +1021,7 @@ Expect:
     paediatric presentations", Level 3b, and Open My authorisations (`/portfolio/authorisations`), without the reason
     (T367). The blank press mails nobody.
 
-Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1345)
+Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1349)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /committee/my-reviews
 Do: View her ratified review and read it. Press Lodge appeal with the reason blank. Then give the reason "The single
@@ -1052,7 +1053,7 @@ Expect:
     `/committee/reviews/4`. It carries no word of the reason (T403, Q17; T101). Nobody else is emailed; the blank
     press mails nobody.
 
-Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1466)
+Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1470)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Keep Remitted, Satisfactory with Observations, and the rationale "The stalled Mini-CEX was the assessor's delay;
@@ -1077,7 +1078,7 @@ Expect:
     your review’s page.", with Read your review, linking `/committee/my-reviews/4`. It holds neither the rationale nor
     the conditions (T101, D58).
 
-Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1508)
+Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1512)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: Open My committee reviews and view the review.
@@ -1095,7 +1096,7 @@ Expect: The row reads State Closed and Decision Satisfactory with Observations, 
   this sitting" with "Not enough observed evidence yet this year.": the replacement carries the first decision's
   sentence (T361, E5).
 
-Step 5.17 — Prof Mbatha marks Dr Molefe's programme complete on `D` (act-5-graduation.md:705)
+Step 5.17 — Prof Mbatha marks Dr Molefe's programme complete on `D` (act-5-graduation.md:709)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees/edit → /admin/trainees → /admin/users → /admin/users/{UserId}
 Do: Set the last day to `D`, press Mark complete… and, in its dialog, Mark complete. Then open Trainees from the menu,
@@ -1126,7 +1127,7 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
     or withdrawn registrar keeps an account and its records."
   - No credit is taken back, because nothing of hers is observed after `D` (T281; Step 5.27 shows a take-back).
 
-Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:761)
+Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:765)
 Role: System — the graduation email sent by Mark complete
 Route: n/a
 Do: Read the SMTP sink for the mail sent in Step 5.17.
@@ -1140,7 +1141,7 @@ Expect: There is one email to `molefe@kgk.wombat.local` with the subject "Congra
   line under it). It does not say that the committee has ratified the final entrustment decisions, which Mark complete
   never checks (Q12, Q13).
 
-Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:935)
+Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:939)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics) on PAED-002 with:
@@ -1154,7 +1155,7 @@ Expect: The EPA list offers PAED-002, because its tool list includes the Mini-CE
   Mini-CEX (Paediatrics) · PAED-002" (R3-A01's shape), linking the activity (`/activities/24` in the T400 replay's
   numbering; T320, D58).
 
-Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1018)
+Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1022)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/edit → /admin/trainees
 Do: Open Dr du Plessis's profile from Current trainees (Edit Pieter du Plessis's profile) and set the last day in the

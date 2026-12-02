@@ -12,7 +12,7 @@ using Wombat.Domain.EntrustmentDecisions;
 
 namespace Wombat.Application.Features.CommitteeDecisions;
 
-public sealed record RatifyCommitteeDecisionCommand(int ReviewId, ClaimsPrincipal Principal) : IRequest<CommitteeReviewDetailDto>;
+public sealed record RatifyCommitteeDecisionCommand(int ReviewId, ClaimsPrincipal Principal) : IRequest<CommitteeReviewDetailDto>, ICommitteeReviewChange;
 
 public sealed class RatifyCommitteeDecisionCommandValidator : AbstractValidator<RatifyCommitteeDecisionCommand>
 {

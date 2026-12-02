@@ -20,7 +20,7 @@ namespace Wombat.Application.Features.CommitteeDecisions;
 public sealed record LodgeAppealCommand(
     int ReviewId,
     [property: Redact] string Reason,
-    ClaimsPrincipal Principal) : IRequest<CommitteeReviewDetailDto>
+    ClaimsPrincipal Principal) : IRequest<CommitteeReviewDetailDto>, ICommitteeReviewChange
 {
     /// <summary>The longest reason the appeal keeps, in characters, as the lodge block's counter says (T366).</summary>
     public const int MaxReasonLength = 4000;

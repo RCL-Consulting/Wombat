@@ -175,20 +175,20 @@ public sealed class GetCommitteeReviewByIdQueryHandler : IRequestHandler<GetComm
                     ResolvedByName = appeal.ResolvedByUserId is { } resolver ? names.NameOf(resolver) : null
                 })
                 .ToArray(),
-            PanelMembers = detail.PanelMembers
+            // T370: chair first, then by name, on every database alike.
+            PanelMembers = PanelOrder.Sort(detail.PanelMembers
                 .Select(person => person with
                 {
                     Name = names.NameOf(person.UserId),
                     MaySit = seated.Contains(person.UserId)
-                })
-                .ToArray(),
+                })),
             EvidenceItems = detail.EvidenceItems
                 .Select(item => item.AssessorUserId is { } assessor ? item with { AssessorName = names.NameOf(assessor) } : item)
                 .ToArray(),
             Decisions = detail.Decisions
                 .Select(decision => decision with
                 {
-                    Attendees = decision.Attendees.Select(person => person with { Name = names.NameOf(person.UserId) }).ToArray()
+                    Attendees = PanelOrder.Sort(decision.Attendees.Select(person => person with { Name = names.NameOf(person.UserId) }))
                 })
                 .ToArray()
         };

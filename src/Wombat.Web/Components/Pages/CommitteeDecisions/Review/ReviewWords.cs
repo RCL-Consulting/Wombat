@@ -422,6 +422,113 @@ public static class ReviewWords
         return $"Level {pending.AuthorisedLevelLabel} · issued {Iso(pending.IssuedOn)} · {expiry}.";
     }
 
+    /// <summary>
+    /// A chair's line on an EPA a STAR from another sitting in the window decides (T363, round 3 stage board 2): "STAR #2
+    /// decided it at 4 in this window; this decision, level 5 · issued 2026-12-01 · no expiry, decides it again."
+    /// </summary>
+    public static string DecidesAgain(CommitteeAgendaEarlierStarDto earlier, PendingEntrustmentDecisionDto pending)
+    {
+        ArgumentNullException.ThrowIfNull(earlier);
+        ArgumentNullException.ThrowIfNull(pending);
+        var expiry = pending.ExpiresOn is DateOnly expires ? $"expires {Iso(expires)}" : "no expiry";
+        return $"STAR #{earlier.StarId} decided it at {earlier.LevelLabel} in this window; this decision, level " +
+               $"{pending.AuthorisedLevelLabel} · issued {Iso(pending.IssuedOn)} · {expiry}, decides it again.";
+    }
+
+    /// <summary>
+    /// What ratifying a review issued, in agenda order (T363): the STARs that supersede nothing as one run, then each that
+    /// supersedes an earlier STAR on its EPA. "STAR #6 to #17 on PAED-002 to 009, 011, 013, 014 and 015; STAR #18 on
+    /// PAED-010, which supersedes STAR #2." Null when it issued none.
+    /// </summary>
+    public static string? GraduationSummary(IReadOnlyList<CommitteeAgendaLineDto> lines)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        var issued = lines
+            .Where(line => line.State == CommitteeAgendaLineState.Decided && line.EntrustmentDecisionId is not null)
+            .ToArray();
+        if (issued.Length == 0)
+        {
+            return null;
+        }
+
+        var parts = new List<string>();
+        var fresh = issued.Where(line => line.SupersedesStarId is null).ToArray();
+        if (fresh.Length > 0)
+        {
+            parts.Add($"{StarRun(fresh.Select(line => line.EntrustmentDecisionId!.Value).ToArray())} on " +
+                      CodeList(fresh.Select(line => line.EpaCode).ToArray()));
+        }
+
+        parts.AddRange(issued
+            .Where(line => line.SupersedesStarId is not null)
+            .Select(line => $"STAR #{line.EntrustmentDecisionId} on {line.EpaCode}, which supersedes STAR #{line.SupersedesStarId}"));
+        return string.Join("; ", parts) + ".";
+    }
+
+    /// <summary>"STAR #6", "STAR #6 to #17" for ids that run on in order, else "STARs #6, #8 and #11".</summary>
+    private static string StarRun(IReadOnlyList<int> ids)
+    {
+        if (ids.Count == 1)
+        {
+            return $"STAR #{ids[0]}";
+        }
+
+        var runs = ids.Zip(ids.Skip(1)).All(pair => pair.Second == pair.First + 1);
+        return runs
+            ? $"STAR #{ids[0]} to #{ids[^1]}"
+            : $"STARs {AndList(ids.Select(id => $"#{id}").ToArray())}";
+    }
+
+    /// <summary>
+    /// EPA codes in order, the first whole and the rest by number where they share its prefix, a run of four or more
+    /// numbers as "002 to 009": "PAED-002 to 009, 011, 013, 014 and 015".
+    /// </summary>
+    private static string CodeList(IReadOnlyList<string> codes)
+    {
+        var parsed = codes.Select(code => System.Text.RegularExpressions.Regex.Match(code, @"^(.*?)(\d+)$")).ToArray();
+        var prefix = parsed[0].Success ? parsed[0].Groups[1].Value : null;
+        var items = new List<string>();
+        var index = 0;
+        while (index < codes.Count)
+        {
+            var end = index;
+            while (prefix is not null && end + 1 < codes.Count && SharesPrefix(end) && SharesPrefix(end + 1) &&
+                   int.Parse(parsed[end + 1].Groups[2].Value, CultureInfo.InvariantCulture) ==
+                   int.Parse(parsed[end].Groups[2].Value, CultureInfo.InvariantCulture) + 1)
+            {
+                end++;
+            }
+
+            if (end - index + 1 >= 4)
+            {
+                items.Add($"{Shown(index)} to {parsed[end].Groups[2].Value}");
+                index = end + 1;
+            }
+            else
+            {
+                items.Add(Shown(index));
+                index++;
+            }
+        }
+
+        return AndList(items);
+
+        bool SharesPrefix(int at) => parsed[at].Success && parsed[at].Groups[1].Value == prefix;
+
+        string Shown(int at) => at == 0 || !SharesPrefix(at) ? codes[at] : parsed[at].Groups[2].Value;
+    }
+
+    private static string AndList(IReadOnlyList<string> items)
+        => items.Count == 1 ? items[0] : $"{string.Join(", ", items.Take(items.Count - 1))} and {items[^1]}";
+
+    /// <summary>
+    /// Under a scheduled review's bar when the chair cannot act (T363, E2): who may start it once a chair who can is seated,
+    /// as <c>CommitteeDecisionAuthorization.WorksOnReview</c> admits them, the global Administrator included.
+    /// </summary>
+    public const string WhoCanStartOnceSeated =
+        "Once one is, the chair, the coordinators of the panel's institution, those of its members who are active " +
+        "committee members there, and an Administrator can start this review.";
+
     /// <summary>"Rests on 2 items of the snapshot: Mini-CEX (Paediatrics) #12; Case-Based Discussion (Paediatrics) #13."</summary>
     public static string RestsOn(IReadOnlyList<string> labels)
     {

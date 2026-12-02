@@ -132,7 +132,9 @@ public sealed class ReviewPageSittingBarTests : ReviewPageTestBase
         });
 
         Buttons(cut).Should().NotContain("Start review…");
-        Text(cut.Find("#sitting-sentence")).Should().Be(cannot);
+        // T363: and who may start it once a chair who can is seated.
+        Text(cut.Find("#sitting-sentence")).Should().Be(
+            $"{cannot} {Wombat.Web.Components.Pages.CommitteeDecisions.Review.ReviewWords.WhoCanStartOnceSeated}");
     }
 
     [Fact]

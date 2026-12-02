@@ -63,8 +63,8 @@ authority.
   "2026 S2". Each agenda then holds 15 lines: the six semester EPAs and the six annual ones close, and PAED-008, 009 and
   013 are optional.
 - **On a replay in semester 1**, `<P>` is `<Y> S1` and:
-  - only the six semester EPAs close; the annual lines read "Due by year end", and decisions due reads them the same
-    way;
+  - only the six semester EPAs close; the six annual EPAs read "Due by year end" and PAED-008, 009 and 013 "As
+    opportunity allows" (T365), and decisions due reads them the same way;
   - the evidence window fills as 1 January to 30 June;
   - the Review type select also offers Entrustment-only review (keep Annual progression review);
   - each count of lines due at this sitting below falls to match; the lines left unstaged are still recorded as not
@@ -752,7 +752,8 @@ Expect:
     Progress · 3 STARs issued", and Ratify… is gone.
   - **Agenda:** "Nothing is pending: ratifying the review issued what was staged as STARs, and the agenda names each
     one." above it (T212).
-    - PAED-001, 010 and 012 read Decided, each with "STAR #n.";
+    - PAED-001, 010 and 012 read Decided, each with its STAR and the level it was decided at (T363): PAED-001 and 012
+      "STAR #n. Level 5.", PAED-010 "STAR #n. Level 4, expires `D+20`.";
     - the other twelve, due and optional alike, read "Not decided at this sitting" with "To be decided at her final
       review." (E1).
   - **Standing:** "2 at or above · 1 below · 12 with no decision, of 15 EPAs". PAED-001 and 012 at `5` meet year 4's
@@ -767,7 +768,7 @@ Expect:
     healthcare teams: level 5", in EPA-code order; "Read the decision on your review’s page. Each STAR is on My
     authorisations."; Read your review, linking `/committee/my-reviews/1`. It holds no rationale (T101, D58).
 Note: F-4.27a is closed by T403: the ratification's mail is sent (R3-C01, above). The Gap below is the T400 replay's,
-  as it recorded it; the next replay records its own.
+  as it recorded it; the next replay records its own. T363: a decided line says its level and expiry. The Actual below predates T363; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Dialog "Ratify and issue 3 STARs to Lerato Molefe?": "PAED-001
   at 5, issued 2026-12-01", "PAED-010 at 4, issued 2026-12-01, expires 2026-12-21", "PAED-012 at 5, issued 2026-12-01",
   "PAED-002 and 11 others were not decided at this sitting.", "Ratifying cannot be undone: nothing on this review can
@@ -831,12 +832,13 @@ Expect:
   - **Recorded:** "Decision recorded.", then, after the Ratify dialog ("Ratify and issue 2 STARs to Anele Dlamini?",
     "PAED-003 and 12 others were not decided at this sitting."), "Decision ratified.". The state reads Ratified.
   - **Present:** a "Present:" line naming Thandi Zulu (chair), David Naidoo and Sarah Botha.
-  - **The agenda:** PAED-001 and 002 read Decided with their STAR numbers; the other thirteen read "Not decided at this
-    sitting" with "Not at a decision point this year."
+  - **The agenda:** PAED-001 and 002 read Decided, "STAR #n. Level 4." and "STAR #n. Level 3b." (T363); the other
+    thirteen read "Not decided at this sitting" with "Not at a decision point this year."
   - **Standing:** "1 at or above · 1 below · 13 with no decision, of 15 EPAs". PAED-001 at `4` meets year 3's target of
     `4`, and PAED-002 at `3b` is below it.
   - **The mail** (R3-C01's shape): dlamini@kgk.wombat.local is emailed "Your annual progression review is ratified: 2
     STARs issued", listing PAED-001 at level 4 and PAED-002 at level 3b, linking the review's page (T320, D58).
+Note: T363: a decided line says its level. The Actual below predates T363; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Naidoo and Botha ticked: "3 present: the chair and 2 others.
   The quorum is met.", hint "Recording fixes the 2 staged decisions, and records the 13 EPAs not staged as not
   decided.". Record dialog "Fixes 2 staged decisions: PAED-001 at 4, PAED-002 at 3b." and "Records 13 EPAs as not
@@ -1299,10 +1301,12 @@ Expect:
     review." and "Present: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)".
   - **Appeal:** the lodge block is offered, and she lodges nothing.
   - **The agenda** has three columns:
-    - Decided with "STAR #n." on PAED-001, 010 and 012;
+    - Decided on PAED-001, 010 and 012, each with its STAR and level (T363): "STAR #n. Level 5." on PAED-001 and 012,
+      "STAR #n. Level 4, expires `D+20`." on PAED-010;
     - "Not decided at this sitting" with the committee's sentence "To be decided at her final review." on the other
       twelve, due and optional alike: no reason, and no Deferred (T361, D53, E1).
   - **The committee's page** lands on access-denied, as before.
+Note: T363: her agenda's decided lines say their level and expiry. The Actual below predates T363; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): My committee reviews, caption "Your committee reviews, newest
   first": one row, its header the Period "2026 S2" with "2026-01-01 to 2026-12-31" on its own line, Annual progression,
   Ratified, Satisfactory Progress; View "View the 2026 S2 review before Paed Annual Review Panel" ->

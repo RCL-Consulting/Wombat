@@ -188,11 +188,12 @@ Expect: The level list offers only the six rungs of the CPSA Paediatric Entrustm
   - "Pending entrustment decision staged." sits under the EPA's line, with the focus there;
   - the line reads Staged, with its decision in words ("Level 5 · issued `D` · no expiry.") and "Rests on 1 item of
     the snapshot: Default MSF #1." with the hints;
-  - PAED-010 gains a chair's line, reading Staged with "Added by the chair.", on its two lines [the Direct
-    Observation #n and the MSF record #n].
+  - PAED-010 gains a chair's line, reading Staged with "Added by the chair." and, since Act 4's STAR still decides its
+    window, "STAR #2 decided it at 4 in this window; this decision, level 5 · issued `D` · no expiry, decides it again."
+    (T363) in place of the decision in words, on its two lines [the Direct Observation #n and the MSF record #n].
   Once all thirteen are staged, the caption reads "13 EPAs for `<P>` · 13 staged" and "Already decided in this window,
   so not on the agenda: PAED-001 and PAED-012." (round 3 item 25). Record decision… is held back only by the quorum.
-Note: The exit levels are v11.1's final minima: nine EPAs at `5` and six at `4` (T166).
+Note: The exit levels are v11.1's final minima: nine EPAs at `5` and six at `4` (T166). T363: a chair's line names the STAR it decides again. The Actual below predates T363; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Staged 13 decisions on review 7, each issued 2026-12-01 (the
   default), no expiry, rationale "Entrusted at the exit level on the programme evidence; ready for unsupervised
   practice.": rung 5 on PAED-002 to 007 and 010, rung 4 on PAED-008, 009, 011, 013, 014, 015. Each line's form ("Stage
@@ -256,7 +257,9 @@ Expect: The dialog, "Ratify and issue 13 STARs to Lerato Molefe?", lists the thi
   ratified." under the bar, and the review reads Ratified, "Graduate (programme complete) · 13 STARs issued". Every
   staged decision is issued as a STAR in the same action, STARs #6 to #18 (which EPA holds which number is read at the
   replay: [#n] each):
-  - each agenda line reads Decided with its "STAR #n.";
+  - each agenda line reads Decided with its STAR and level, "STAR #n. Level 5." or "STAR #n. Level 4." (T363);
+  - under the decision's Present line, what ratifying issued (T363): "STAR #6 to #17 on PAED-002 to 009, 011, 013, 014
+    and 015; STAR #18 on PAED-010, which supersedes STAR #2." [the numbers as the replay reads them];
   - the agenda says "Nothing is pending: ratifying the review issued what was staged as STARs, and the agenda names each
     one.";
   - Act 4's active STAR on PAED-010 [#2], re-decided today as [#18], is superseded.
@@ -267,7 +270,7 @@ Expect: The dialog, "Ratify and issue 13 STARs to Lerato Molefe?", lists the thi
   issued 13 STARs:", the thirteen listed in EPA-code order, PAED-002 to PAED-015 without PAED-001 and PAED-012, each
   "‹code› — ‹title›: level ‹n›", none left out (T403, Q19); then "Read the decision on your review’s page. Each STAR is
   on My authorisations." and Read your review, linking `/committee/my-reviews/7`.
-Note: Only the panel's chair ratifies. There is no Administrator bypass (D46, T165).
+Note: Only the panel's chair ratifies. There is no Administrator bypass (D46, T165). T363: the decided lines' levels and the graduation summary. The Actual below predates T363; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Ratify…: "Ratify and issue 13 STARs to Lerato Molefe?" listing
   "PAED-002 at 5, issued 2026-12-01" ... "PAED-015 at 4, issued 2026-12-01", "Ratifying cannot be undone: nothing on
   this review can change afterwards.", Not yet (focused) and "Ratify and issue 13 STARs"; none named as not decided.
@@ -323,14 +326,15 @@ Expect: The pre-graduation review is listed above the Act 4 annual review (T366,
   Pre-graduation" and "…, Annual progression" (M1). Her review's page, "`<P>` pre-graduation review", shows:
   - the review type, "Pre-graduation review";
   - the decision and its rationale;
-  - who was present: "Present: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)";
+  - who was present: "Present: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)", and
+    under it the same summary of what ratifying issued as Step 5.6's (T363);
   - an agenda in which each of its thirteen EPAs reads Decided, with its STAR number, #6 to #18.
   The lodge block is offered, and she lodges no appeal. My authorisations holds 15 cards, each with its level, Issued
   `D` and "No expiry", and no "No longer in force" section: a superseded STAR is not listed. The certificate downloads
   as `star-certificate-PAED-001-<id>-<8 hex digits>.pdf`.
 Note: This is not the last point at which she can download a certificate: since T379 (flow 13, Q3) My
   authorisations admits a former trainee too (`TraineeOrFormerTrainee`), and after graduating she reaches it from
-  Home's card, 2 presses (My authorisations, Download certificate for PAED-001) at 1280 and at 390 (Steps 5.21, 5.22).
+  Home's card, 2 presses (My authorisations, Download certificate for PAED-001) at 1280 and at 390 (Steps 5.21, 5.22). T363: the graduation summary. The Actual below predates T363; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Menu (Acting as Trainee): Home, Log an activity, My activities,
   MSF reports, My committee reviews, Export portfolio, My progress, My data rights. My committee reviews:
   Pre-graduation, Ratified, Graduate (programme complete) first, then Annual progression, Ratified, Satisfactory

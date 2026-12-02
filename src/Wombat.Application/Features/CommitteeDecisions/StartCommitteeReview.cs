@@ -18,7 +18,7 @@ using Wombat.Domain.MultiSourceFeedback;
 
 namespace Wombat.Application.Features.CommitteeDecisions;
 
-public sealed record StartCommitteeReviewCommand(int ReviewId, ClaimsPrincipal Principal) : IRequest<CommitteeReviewDetailDto>;
+public sealed record StartCommitteeReviewCommand(int ReviewId, ClaimsPrincipal Principal) : IRequest<CommitteeReviewDetailDto>, ICommitteeReviewChange;
 
 public sealed class StartCommitteeReviewCommandValidator : AbstractValidator<StartCommitteeReviewCommand>
 {

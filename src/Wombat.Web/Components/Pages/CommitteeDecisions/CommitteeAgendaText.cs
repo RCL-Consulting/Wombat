@@ -44,7 +44,7 @@ public static class CommitteeAgendaText
             ? "Added by the chair."
             : "Decided as opportunity allows: optional.",
         CommitteeAgendaLineStatus.Staged => "A decision is staged below.",
-        CommitteeAgendaLineStatus.Decided => line.EntrustmentDecisionId is int starId ? $"STAR #{starId}." : null,
+        CommitteeAgendaLineStatus.Decided => DecidedDetail(line),
         CommitteeAgendaLineStatus.NotDecided => reviewState == CommitteeReviewState.Withdrawn
             ? "The review was withdrawn before deciding it."
             : NullIfBlank(undecidedNote),
@@ -93,11 +93,33 @@ public static class CommitteeAgendaText
         ArgumentNullException.ThrowIfNull(line);
         return line.Status switch
         {
-            CommitteeAgendaLineStatus.Decided => line.EntrustmentDecisionId is int starId ? $"STAR #{starId}." : null,
+            CommitteeAgendaLineStatus.Decided => DecidedDetail(line),
             CommitteeAgendaLineStatus.NotDecided => NullIfBlank(undecidedNote),
             CommitteeAgendaLineStatus.DecidedElsewhere => "Decided at another sitting in this window.",
             _ => null
         };
+    }
+
+    /// <summary>
+    /// A decided line: its STAR, and the level and expiry it was decided at (T363, round 3 board 6): "STAR #1. Level 5." or
+    /// "STAR #2. Level 4, expires 2026-10-25."; "STAR #1." where the level was not read.
+    /// </summary>
+    public static string? DecidedDetail(CommitteeAgendaLineDto line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        if (line.EntrustmentDecisionId is not int starId)
+        {
+            return null;
+        }
+
+        if (line.DecidedLevelLabel is not { } level)
+        {
+            return $"STAR #{starId}.";
+        }
+
+        return line.DecidedExpiresOn is DateOnly expires
+            ? $"STAR #{starId}. Level {level}, expires {expires.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)}."
+            : $"STAR #{starId}. Level {level}.";
     }
 
     private static string? NullIfBlank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();

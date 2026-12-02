@@ -70,8 +70,12 @@ public sealed class GetDecisionPanelByIdQueryHandler : IRequestHandler<GetDecisi
 
         return detail with
         {
-            Members = detail.Members
-                .Select(member => member with { Name = names.TryGetValue(member.UserId, out var name) ? name : null })
+            // T370: chair first, then by name.
+            Members = PanelOrder.Sort(
+                    detail.Members.Select(member => member with { Name = names.TryGetValue(member.UserId, out var name) ? name : null }),
+                    member => member.Role,
+                    member => member.Name,
+                    member => member.UserId)
                 .ToArray(),
             InstitutionName = institutionName,
             SpecialityName = specialityName,

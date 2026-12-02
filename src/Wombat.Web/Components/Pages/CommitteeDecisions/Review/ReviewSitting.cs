@@ -182,7 +182,10 @@ public static class ReviewSitting
 
         if (review.ChairCannotAct is { } cannotAct)
         {
-            return cannotAct;
+            // T363: a scheduled review says too who may start it once a chair who can is seated.
+            return review.State == CommitteeReviewState.Scheduled
+                ? $"{cannotAct} {ReviewWords.WhoCanStartOnceSeated}"
+                : cannotAct;
         }
 
         if (review is { State: CommitteeReviewState.Scheduled, CallerMayStart: false })

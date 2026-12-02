@@ -12,13 +12,16 @@
 @inject IJSRuntime JS
 @inject NavigationManager Navigation
 @inject IServiceProvider ServiceProvider
+@implements IDisposable
 
 @*
   A committee review, sat (T361, flow 07; round 3's boards, R2-Spec; DESIGN.md § Committee agenda, § The chair's controls,
   § Detail page, § Stacking). "The agenda is the page": one column, its h1 the trainee and the period (the title rule),
   the sitting bar under it, the agenda as the page's spine with one line open at a time, and the decision under the agenda
   until it is recorded, then above it. No deferral anywhere (D53): every line left unstaged reads "Not decided at this
-  sitting" with the decision's one sentence. No live following (T362): a reader keeps up by Refresh.
+  sitting" with the decision's one sentence. The page follows the review live (T362): a change committed anywhere,
+  the chair's stage, removal, record or ratify, reads it again in place as Refresh does; Refresh stays for a reader who
+  wants to be sure.
 
   This page is a host. What it draws is in Review/: SittingBar, AgendaTable with its open line (AgendaLineForm or
   EvidenceReader), the foot form, DecisionForm, and ReviewWords, every sentence it ships. It holds the state those share:
@@ -159,6 +162,13 @@
   private DateTime _readAt;
   private string? _refreshChange;
 
+  // Following the review live (T362): the subscription, and the review it follows.
+  private IDisposable? _following;
+  private int _followedReviewId;
+
+  // A change that arrived while the review was being read again: read once more when that read is done (T362).
+  private bool _changedWhileReading;
+
   // What the chair has typed: the decision, each line's draft (E9), and the foot form's.
   private DecisionDraft _decision = new();
   private readonly Dictionary<int, LineDraft> _drafts = [];
@@ -273,7 +283,67 @@
     {
       _focusId = line;
     }
+
+    // Only a review that loaded is followed; one not found, out of reach or failed is not.
+    if (_review is not null)
+    {
+      Follow();
+    }
+    else
+    {
+      Unfollow();
+    }
   }
+
+  /// <summary>
+  /// Follows the review live (T362): another circuit's committed change to it reads it again here. Optional, so a page
+  /// rendered without the notifier (a test) simply does not follow.
+  /// </summary>
+  private void Follow()
+  {
+    if (_following is not null && _followedReviewId == ReviewId)
+    {
+      return;
+    }
+
+    Unfollow();
+    if (ServiceProvider.GetService<ICommitteeReviewChangeNotifier>() is { } notifier)
+    {
+      _followedReviewId = ReviewId;
+      _following = notifier.Subscribe(ReviewId, () => InvokeAsync(FollowChangeAsync));
+    }
+  }
+
+  /// <summary>
+  /// The review changed somewhere (T362): read again in place, as Refresh reads, keeping every draft, the open line, the
+  /// scroll and the focus. The status says what changed, as Refresh's does, and only when something did; nothing is read
+  /// while this page's own action is in flight, since that action reads the review again when it is answered.
+  /// </summary>
+  private async Task FollowChangeAsync()
+  {
+    if (_inFlight == RefreshAction)
+    {
+      // A read is under way and may have read before this change: read once more when it is done.
+      _changedWhileReading = true;
+      return;
+    }
+
+    if (_inFlight is not null || _review is null)
+    {
+      return;
+    }
+
+    await ReadAgainAsync(live: true);
+    StateHasChanged();
+  }
+
+  private void Unfollow()
+  {
+    _following?.Dispose();
+    _following = null;
+  }
+
+  public void Dispose() => Unfollow();
 
   private async Task LoadOrFailAsync()
   {
@@ -469,7 +539,26 @@
       return;
     }
 
+    await ReadAgainAsync(live: false);
+  }
+
+  /// <summary>
+  /// Refresh's read, and a live change's (T362): <paramref name="live" /> says nothing when nothing changed that the
+  /// status reports, and leaves a failure to the next change or Refresh rather than replacing the status.
+  /// </summary>
+  /// <param name="followUp">
+  /// The read once more for a change that arrived during the last read: when it finds nothing to report, the status keeps
+  /// what that read said.
+  /// </param>
+  private async Task ReadAgainAsync(bool live, bool followUp = false)
+  {
+    if (_review is null)
+    {
+      return;
+    }
+
     _inFlight = RefreshAction;
+    _changedWhileReading = false;
     var state = _review.State;
     var stateLabel = _review.StateLabel;
     var staged = ReviewSitting.StagedCount(_agenda, _pending);
@@ -478,18 +567,29 @@
       await ReadReviewAsync();
       await ReadSectionsAsync(everything: _review.State != state);
       var nowStaged = ReviewSitting.StagedCount(_agenda, _pending);
-      _refreshChange = ReviewWords.RefreshChange(
-        _review.StateLabel != stateLabel ? _review.StateLabel : null,
-        _review.State == CommitteeReviewState.InProgress && nowStaged != staged ? nowStaged : null);
+      var newState = _review.StateLabel != stateLabel ? _review.StateLabel : null;
+      var newStaged = _review.State == CommitteeReviewState.InProgress && nowStaged != staged ? (int?)nowStaged : null;
+      _refreshChange = live && newState is null && newStaged is null
+        ? (followUp ? _refreshChange : null)
+        : ReviewWords.RefreshChange(newState, newStaged);
     }
     catch (Exception exception) when (exception is not OperationCanceledException)
     {
       Logger.LogWarning(exception, "Committee review {ReviewId} could not be refreshed.", ReviewId);
-      _refreshChange = ReviewWords.RefreshFailed;
+      if (!live)
+      {
+        _refreshChange = ReviewWords.RefreshFailed;
+      }
     }
     finally
     {
       _inFlight = null;
+    }
+
+    // A change arrived while this read was under way (T362): read once more, so the page is never left behind it.
+    if (_changedWhileReading)
+    {
+      await ReadAgainAsync(live: true, followUp: true);
     }
   }
 

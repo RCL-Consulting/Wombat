@@ -61,6 +61,10 @@ else
         {
           <p class="decision-note">@ReviewWords.NobodyPresent</p>
         }
+        @if (index == 0 && !isReplaced && GraduationSummary() is { } summary)
+        {
+          <p id="decision-graduation">@summary</p>
+        }
       </article>
     }
   </div>
@@ -75,6 +79,18 @@ else
   /// a review decides. False on the committee's page, which says it once above the history.
   /// </summary>
   [Parameter] public bool ForTrainee { get; set; }
+
+  /// <summary>The agenda as the page last read it; the review's own copy where none is given.</summary>
+  [Parameter] public CommitteeAgendaDto? Agenda { get; set; }
+
+  /// <summary>
+  /// A pre-graduation review's summary of what ratifying it issued (T363, round 3 board 7), under the current decision:
+  /// "STAR #6 to #17 on PAED-002 to 009, 011, 013, 014 and 015; STAR #18 on PAED-010, which supersedes STAR #2."
+  /// </summary>
+  private string? GraduationSummary()
+    => Review.ReviewType == CommitteeReviewType.PreGraduation
+      ? ReviewWords.GraduationSummary((Agenda ?? Review.Agenda)?.Lines ?? [])
+      : null;
 
   /// <summary>The decision's h3: its outcome, and a replaced entrustment-only one says it was replaced (round 3's nit).</summary>
   private string Heading(CommitteeDecisionDto decision, bool isReplaced)

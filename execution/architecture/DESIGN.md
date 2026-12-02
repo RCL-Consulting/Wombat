@@ -2849,7 +2849,10 @@ has no agenda. The section (`#agenda`, h2 "Agenda") holds:
 - **A staged line** says its decision in round 3 item 30's words: "Level 5 · issued 2026-10-05 · no expiry." (or "·
   expires 2026-10-25."), then "Rests on 2 items of the snapshot: Mini-CEX (Paediatrics) #12; Case-Based Discussion
   (Paediatrics) #13.", then the hints the staging form gave ("Only one item is named. …", "None of the named items is about
-  PAED-002."). A chair's line starts "Added by the chair.". An EPA no longer in force carries "(no longer in use)" after
+  PAED-002."). A chair's line starts "Added by the chair.", and where a STAR from another sitting already decides its window
+  its decision reads "STAR #2 decided it at 4 in this window; this decision, level 5 · issued 2026-12-01 · no expiry,
+  decides it again." (T363). A decided line reads "STAR #1. Level 5." or "STAR #2. Level 4, expires 2026-10-25." (T363).
+  An EPA no longer in force carries "(no longer in use)" after
   its code (T273). Its action is Remove… (`.btn .btn-sm .btn-outline`, named "Remove the staged decision on PAED-012"),
   which opens a `ConfirmDialog`: "Remove the staged decision on PAED-012?", "Its level 5, its rationale and the 2
   snapshot items it rests on are discarded. PAED-012 is due at this sitting again.", the safe button "Keep it" and the
@@ -2941,7 +2944,9 @@ Close review….
   in progress, decided) "As of 14:02 SAST" (`.sitting-bar-as-of`, `role="status"`; "As of 2026-10-04 14:02 SAST" when
   read on another day, E7) and Refresh. Refresh reads the review again in place, keeps the scroll and the focus (it is
   never disabled by its own read), and says what changed: "As of 14:31 SAST. Now Decided.", "… Now 4 staged." or "… No
-  change." (21). There is no live following (T362): a reader keeps up by Refresh.
+  change." (21). The page also follows the review live (T362): a change committed anywhere (a stage, a removal, Start,
+  Record, Ratify, an appeal) reads it again in place the same way, moving the time and saying "Now Decided." or "Now 4
+  staged." only when that changed, never "No change."; Refresh stays.
 - Below 641px every bar is static and stacked, its buttons full width at 44px.
 
 **The chair's controls** (T213; rewritten 2026-10-12, T361). The page offers each control to exactly the people its
@@ -2954,7 +2959,9 @@ quorum (and, on an entrustment-only review, by nothing staged, E4).
 
 - **Start** is offered on a scheduled review to the chair, a member of the panel who may sit on it now
   (`PanelSeat.SittingAt`, T279), a coordinator of the panel's institution and an Administrator (T194, E2), never while
-  the chair cannot act (Q11: the handler refuses it too, with `ChairCannotAct`'s sentence) and never while the trainee
+  the chair cannot act (Q11: the handler refuses it too, with `ChairCannotAct`'s sentence, to which a scheduled review's
+  bar adds "Once one is, the chair, the coordinators of the panel's institution, those of its members who are active
+  committee members there, and an Administrator can start this review.", T363) and never while the trainee
   trains elsewhere. Anyone else reads "Only the coordinators of the panel's institution, and those of its members who
   are active committee members there, can start this review." in its place. Start review… opens a `ConfirmDialog`:
   "Start Lerato Molefe's review for 2026 S2?", "Starting freezes the evidence: the 9 items observed from 2026-01-01 to
@@ -3023,7 +3030,9 @@ Satisfactory Progress for Lerato Molefe?", "Fixes 3 staged decisions: PAED-001 a
 PAED-012 at 5.", "Records 12 EPAs as not decided: PAED-002, … and PAED-015." (every unstaged line, due and optional
 alike, E1), "Present: …", "Afterwards only a decision that no longer fits the trainee's curriculum can be removed.",
 "Not yet" and "Record decision". "Decision recorded." sits in the Decision section, now above the agenda, which shows the
-outcome, the rationale, "About the EPAs not decided: …", "Conditions: …" and "Present: …". Anyone else reads the
+outcome, the rationale, "About the EPAs not decided: …", "Conditions: …" and "Present: …"; a ratified pre-graduation
+review's current decision then sums up what ratifying issued (`#decision-graduation`, T363): "STAR #6 to #17 on PAED-002
+to 009, 011, 013, 014 and 015; STAR #18 on PAED-010, which supersedes STAR #2.". Anyone else reads the
 recorded decision, or "No decision has been recorded yet.". "Outcome Deferred" is a progression category, recorded and
 ratified like any other; it is not a deferral.
 
@@ -3088,7 +3097,8 @@ Evidence window, Type, State as a badge), then **Decisions**, **Appeal**, **Agen
   (`p.muted.appeal-closed`, `#appeal-trainees-only`) in the block's place, and no form to be refused.
 - **Agenda** is read-only: a `.clinic-table.agenda-table` captioned with the period ("The EPAs this review was there to
   decide for 2026 S2, and what the committee did with each."), three columns, EPA (the row header, code over title),
-  Window and Outcome: the agenda's badge and under it "STAR #n." on a decided line (no download, Q6), or the decision's
+  Window and Outcome: the agenda's badge and under it "STAR #n. Level l." (with ", expires ‹date›" where it has one, T363)
+  on a decided line (no download, Q6), or the decision's
   sentence about the EPAs not decided under "Not decided at this sitting" (T361, D53: no deferral). No actions.
 - **Loading and failed** (S12): the header reads "Committee review", as flow 07's does; a visually hidden "Loading your
   review." and skeletons; a failure is flow 07's "The review could not be loaded. Nothing on it has changed." with Try

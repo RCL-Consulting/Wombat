@@ -142,11 +142,14 @@ public sealed class ListDecisionPanelsQueryHandler : IRequestHandler<ListDecisio
                                  specialityNames.TryGetValue(specialityId, out var specialityName)
                     ? specialityName
                     : null,
-                MemberNames = row.Members
-                    .OrderBy(member => member.Role)
-                    .ThenBy(member => member.Id)
-                    .Select(member => new DecisionPanelMemberNameDto(
-                        names.TryGetValue(member.UserId, out var name) ? name : UnnamedMember, member.Role))
+                // T370: chair first, then by name.
+                MemberNames = PanelOrder.Sort(
+                        row.Members.Select(member => (member.Role, member.UserId,
+                            Name: names.TryGetValue(member.UserId, out var name) ? name : null)),
+                        member => member.Role,
+                        member => member.Name,
+                        member => member.UserId)
+                    .Select(member => new DecisionPanelMemberNameDto(member.Name ?? UnnamedMember, member.Role))
                     .ToArray()
             })
             .ToList();

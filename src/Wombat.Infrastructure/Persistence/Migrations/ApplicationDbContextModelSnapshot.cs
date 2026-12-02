@@ -681,6 +681,9 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsClosing")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsOpportunistic")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsPartialPeriod")
                         .HasColumnType("boolean");
 

@@ -578,12 +578,12 @@ public sealed record CommitteeReviewDetailDto(
             CallerResolvesAppeals = earlier.CallerResolvesAppeals,
             TraineeElsewhere = earlier.TraineeElsewhere,
             AppealBody = earlier.AppealBody,
-            PanelMembers = PanelMembers
+            // T370: named again, so ordered again.
+            PanelMembers = PanelOrder.Sort(PanelMembers
                 .Select(Named)
-                .Select(member => member with { MaySit = member.MaySit || seated.Contains(member.UserId) })
-                .ToArray(),
+                .Select(member => member with { MaySit = member.MaySit || seated.Contains(member.UserId) })),
             Decisions = Decisions
-                .Select(decision => decision with { Attendees = decision.Attendees.Select(Named).ToArray() })
+                .Select(decision => decision with { Attendees = PanelOrder.Sort(decision.Attendees.Select(Named)) })
                 .ToArray()
         };
     }

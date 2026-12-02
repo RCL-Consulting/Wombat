@@ -121,6 +121,13 @@ public sealed class CommitteeAgendaLine
     /// </summary>
     public bool IsPartialPeriod { get; private set; }
 
+    /// <summary>
+    /// Whether the College decides the line's EPA as opportunity allows (<see cref="CurriculumItem.DecisionIsOpportunistic" />,
+    /// O7), frozen when a cadence line is planned, as its code and title are: such a line is never closing and reads "As
+    /// opportunity allows" at every sitting of its window, never "Due by year end" (T365). A chair's line is false.
+    /// </summary>
+    public bool IsOpportunistic { get; private set; }
+
     public CommitteeAgendaLineState State { get; private set; } = CommitteeAgendaLineState.Due;
 
     /// <summary>The STAR ratifying issued on the line. Set exactly when <see cref="State" /> is Decided.</summary>
@@ -195,7 +202,8 @@ public sealed class CommitteeAgendaLine
             epaCode,
             epaTitle,
             window,
-            ClosesAt(window, sitting, isOpportunistic));
+            ClosesAt(window, sitting, isOpportunistic),
+            isOpportunistic);
     }
 
     /// <summary>
@@ -208,7 +216,7 @@ public sealed class CommitteeAgendaLine
         string epaCode,
         string epaTitle,
         QuotaWindow window)
-        => Create(CommitteeAgendaLineOrigin.Chair, curriculumItemId, epaId, epaCode, epaTitle, window, isClosing: false);
+        => Create(CommitteeAgendaLineOrigin.Chair, curriculumItemId, epaId, epaCode, epaTitle, window, isClosing: false, isOpportunistic: false);
 
     /// <summary>Ratifying issued <paramref name="decision" /> on the line. Through the navigation: the STAR has no id until saved.</summary>
     internal void Decide(EntrustmentDecision decision)
@@ -260,7 +268,8 @@ public sealed class CommitteeAgendaLine
         string epaCode,
         string epaTitle,
         QuotaWindow window,
-        bool isClosing)
+        bool isClosing,
+        bool isOpportunistic)
     {
         ArgumentNullException.ThrowIfNull(window);
 
@@ -285,6 +294,7 @@ public sealed class CommitteeAgendaLine
             WindowSemester = window.Kind == QuotaPeriod.Semester ? window.Semesters[0].Semester : null,
             IsClosing = isClosing,
             IsPartialPeriod = window.Status == QuotaWindowStatus.ExemptPartialPeriod,
+            IsOpportunistic = isOpportunistic,
             State = CommitteeAgendaLineState.Due
         };
     }
