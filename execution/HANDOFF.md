@@ -34,7 +34,14 @@ one show_if evaluator; equals on a multi-choice = includes, set = non-blank). Fl
 (`4471f469`, answers `d109b1c8`), canvas "Wombat 21" https://claude.ai/artifact/EHjQK7VWHXYoqprGFwXj5d with the design
 system, the mark and 32 references. Deploy (T157): also scan show_if operators (local DBs hold only not_equals).
 
-**Next:** the operator pastes round 1's ask into Wombat 21; review the boards; then T157 (the deploy).
+**Flow 21 designed (T420):** round 1 (20 boards; pick: the hybrid on A, with C's Fill-with chips; `4fa0d235`),
+round 2 (167; three Sonnet reviews; 73 findings merged, Q15-Q22 all as recommended; `1de98c56`, `01a15419`), round 3
+(148, on page Round 3 of the same canvas; check `5f9dd696`: ready to build, 6 should residuals). Decisions in the
+brief § 6 (T14 final-state moves refused, T18 duplicate names refused, T2 Scale/Likert compare, T13 "rule", Q14 values).
+T422 and T423 proposed. Build notes: round-2-review.md § Build notes (the round 3 Spec lacks them; read the file).
+
+**Next:** flow 21's build plan and lanes (§ 0 F2/F3, lanes A-D), reviews, render sweep, replay, design system re-sync
+(v63); then T157 (the deploy).
 
 ## Session 2026-11-30 to 12-01 (Opus): T405, flow 20 (the PDFs), with T310: done
 
