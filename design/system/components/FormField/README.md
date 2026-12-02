@@ -65,6 +65,15 @@ One labelled field of a form: a `<label for>`, the caller's control, its help te
 - A warning and a predicted refusal never show together; both live in one `role="status"` region the input names.
 - **A field the server refused shows its own part of the refusal under it** (flow 03, T263, C8): the page hands the form the refusal's words, cut one field a line, and each field it names says its part as a `.validation-message` (`<key>-msg`), takes the invalid marks, and names its help, its message and then the RefusalSummary with `aria-describedby`. A changed value drops its marks and its message at once.
 
+## Flow 21 (T420, the builder's editors)
+
+- **A condition row** is `fieldset.condition-row` (legend "Condition ‹n›", a hairline between rows) holding a `.form-grid` of FormFields: Field, Test, Value and Remove; its refusals at the control, the row striped (ActivityTypeOutline).
+- **A rule kept as written** reads as a nested `ul.kept-rule[role="list"]`, its JSON box a `font-mono` textarea under its own disclosure.
+- **Read-outs** in a field's place (`dl.form-group.detail-list`): a credit rule's Matches through ("EPA (epa_id), the form's EPA field setting"), and Details' Scope as before.
+- **A number input with its rule as help**: Counts ("A whole number, from 1."), How many times ("From 2 to 10. …").
+- **Several refusals under one input**: Repeat's number holds one `p.validation-message` a line inside one `‹input›-refusal` container, first in its `aria-describedby`.
+- **A select whose stored value is no longer offered** keeps it, worded: "‹key› (not a state)", "‹key› (not in the form)".
+
 ## Contrast
 
 Every pair passes (T322, closed in flow 01): labels and help (`text-color`, `muted-text`); `.validation-message` 5.95:1 on white and 5.65:1 on the page; the summary's words 11.81:1 on `danger-bg`; `.field-warning` 11.89:1; a control's `input-border` edge 3.80:1 on white and 3.60:1 on the page (it was 1.49:1).

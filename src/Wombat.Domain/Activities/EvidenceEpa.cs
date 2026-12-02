@@ -81,10 +81,56 @@ public static class EvidenceEpa
         var pointer = schema.EvidenceEpaField;
         var problems = new List<RefusalPlace>();
 
+        var fields = schema.Sections
+            .SelectMany(section => section.Fields)
+            .GroupBy(field => field.Key, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+
         for (var index = 0; index < creditRules.CountsFor.Count; index++)
         {
             var rule = index + 1;
-            var match = creditRules.CountsFor[index].CurriculumItemMatchRule;
+            var directive = creditRules.CountsFor[index];
+            var match = directive.CurriculumItemMatchRule;
+
+            // F2 (flow 21, T420): what the credit editor writes, checked whatever wrote it. S6, refusal 7, a kept card's field.
+            if (directive.Amount < 1)
+            {
+                problems.Add(At(rule, CountsBelowOne, RefusalKind.CreditAmountBelowOne));
+            }
+
+            if (!string.IsNullOrWhiteSpace(directive.MinimumLevelField))
+            {
+                var levelField = directive.MinimumLevelField;
+                if (!fields.TryGetValue(levelField, out var level))
+                {
+                    problems.Add(At(rule,
+                        $"Rule {rule} takes its level from '{levelField}', which is not a field of this form. A level comes from a Scale field.",
+                        RefusalKind.CreditLevelFieldNamesNoField) with
+                    {
+                        NamedField = levelField
+                    });
+                }
+                else if (level.Type != FieldType.Scale)
+                {
+                    problems.Add(At(rule,
+                        $"Rule {rule} takes its level from {level.Label}, which is a {FieldTypeLabels.For(level.Type)} field. A level comes from a Scale field.",
+                        RefusalKind.CreditLevelFieldNotScale) with
+                    {
+                        NamedField = levelField
+                    });
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(match.CurriculumItemField) && !fields.ContainsKey(match.CurriculumItemField))
+            {
+                problems.Add(At(rule,
+                    $"Rule {rule} finds its curriculum item in '{match.CurriculumItemField}', which is not a field of this form.",
+                    RefusalKind.CreditItemFieldNamesNoField) with
+                {
+                    NamedField = match.CurriculumItemField
+                });
+            }
+
             var epaField = string.IsNullOrWhiteSpace(match.EpaField) ? null : match.EpaField;
             var itemTarget = DescribeItemTarget(match);
 
@@ -121,7 +167,7 @@ public static class EvidenceEpa
                 if (!string.Equals(epaField, pointer, StringComparison.Ordinal))
                 {
                     // R3-D04: worded at the directive as "Rule 1 reads its EPA from 'epa', but this form's EPA field is
-                    // 'epa_id'. Use 'epa_id'."; this sentence is the summary's line, after "Credit:" (S4).
+                    // 'epa_id'. Use 'epa_id'."; this sentence is the summary's line, after "Credit, rule 1:" (T13, N2).
                     problems.Add(At(rule,
                         $"Credit rule {rule} reads its EPA from field '{epaField}', but the form's EPA field is " +
                         $"'{pointer}'. The EPA an activity is filed against and the EPA it credits must be the same field.",
@@ -169,11 +215,11 @@ public static class EvidenceEpa
             }
         }
 
-        return problems
-            .GroupBy(place => place.Sentence, StringComparer.Ordinal)
-            .Select(group => group.First())
-            .ToList();
+        return ActorFieldRules.Distinct(problems);
     }
+
+    /// <summary>S6: a credit rule's amount below 1, in the summary after "Credit, rule ‹n›:".</summary>
+    public const string CountsBelowOne = "Counts must be a whole number from 1.";
 
     private static RefusalPlace At(int directiveNumber, string sentence, RefusalKind kind = RefusalKind.Other)
         => new(RefusalTab.Credit, kind, sentence) { DirectiveNumber = directiveNumber };

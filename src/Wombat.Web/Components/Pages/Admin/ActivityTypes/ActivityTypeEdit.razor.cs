@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -88,8 +89,6 @@ public partial class ActivityTypeEdit
     private const string DescriptionInputId = "type-description";
     private const string ActiveInputId = "type-is-active";
     private const string DescriptionCounterId = "type-description-count";
-    private const string WorkflowJsonId = "workflow-json";
-    private const string CreditJsonId = "credit-json";
 
     private static readonly FieldType[] SupportedFieldTypes =
     [
@@ -129,6 +128,12 @@ public partial class ActivityTypeEdit
     private string? _loadError;
     private bool _read;
     private int? _readId;
+
+    // The address (id, ?from) whose read is under way or done; null until the first.
+    private (int? Id, int? From)? _readFor;
+
+    // An arrival at another address on this same page: the heading takes the focus after the render (the render sweep).
+    private bool _focusHeading;
 
     private BuilderTab _tab = BuilderTab.Form;
 
@@ -185,8 +190,11 @@ public partial class ActivityTypeEdit
     /// <summary>The page's own address says whether it is a new type, never a missing editor (the T295 sweep).</summary>
     private bool IsNewRoute => ActivityTypeId is null;
 
-    /// <summary>An id that names no type, or one the caller may not read (N3): the page's own Unavailable (R2-B09).</summary>
-    private bool IsUnavailable => !IsNewRoute && _read && !_loading && _loadError is null && _editor is null;
+    /// <summary>
+    /// An id that names no type, or one the caller may not read (N3): the page's own Unavailable (R2-B09). Flow 21 (Q18, lane
+    /// D's hook): a copy whose source the chooser would not offer is Unavailable too.
+    /// </summary>
+    private bool IsUnavailable => (!IsNewRoute || CopyFromId is not null) && _read && !_loading && _loadError is null && _editor is null;
 
     /// <summary>
     /// Whether the caller may save, discard and publish (T300, T334): false until the editor has loaded. On a system-managed
@@ -210,8 +218,11 @@ public partial class ActivityTypeEdit
     /// </summary>
     private bool CanDiscard => HasStoredDraft && (CanWrite || _editor?.CanDiscardDraft == true);
 
-    /// <summary>The header offers actions to a writer, and Discard draft… alone where only it is offered (F1).</summary>
-    private bool HasHeaderActions => CanWrite || CanDiscard;
+    /// <summary>
+    /// The header offers actions to a writer, and Discard draft… alone where only it is offered (F1); and Copy to a new type,
+    /// a reader's too, where lane D offers it (flow 21, T16, <c>OffersCopy</c>).
+    /// </summary>
+    private bool HasHeaderActions => CanWrite || CanDiscard || OffersCopy;
 
     /// <summary>
     /// Whether the Discard question is in the page: once offered it stays to the page's end, so a discard that clears
@@ -343,7 +354,7 @@ public partial class ActivityTypeEdit
 
     /// <summary>The vocabulary, plus the stored key when the vocabulary no longer holds it (T122).</summary>
     private IEnumerable<WbaToolDto> WbaToolOptions =>
-        string.IsNullOrEmpty(_wbaToolKey) || _wbaTools.Any(tool => tool.Key == _wbaToolKey)
+        string.IsNullOrEmpty(_wbaToolKey) || _wbaToolKey == ToolUnchosen || _wbaTools.Any(tool => tool.Key == _wbaToolKey)
             ? _wbaTools
             : _wbaTools.Append(new WbaToolDto(_wbaToolKey, $"{_wbaToolKey} (not a known instrument)", null));
 
@@ -351,16 +362,42 @@ public partial class ActivityTypeEdit
 
     protected override async Task OnParametersSetAsync()
     {
-        // Read again when the address's id changes (a first save arrives at its new type), never when only the query
-        // changes: the token's own replace must not read the page again.
-        if (_read && _readId == ActivityTypeId)
+        // Read again when the address's id or its ?from changes (a first save arrives at its new type; S12 e), never when
+        // only a token changes: the token's own replace must not read the page again. A read under way counts as read, so
+        // a second parameter pass for the same address never starts another. And a navigation sets the parameters twice,
+        // the query's supplier and the router each once: from /new?from=‹id› to a first save's /‹id›?created the query's
+        // pass came with ?from gone and the id not yet set, which read a blank new type beside the router's read of the
+        // saved one, and whichever ended last decided the page (on Form, one first save in two; T420's render sweep).
+        if (ActivityTypeId is null && AddressNamesAType())
         {
             return;
         }
 
+        if (_readFor == (ActivityTypeId, CopyFromId))
+        {
+            return;
+        }
+
+        // The router's FocusOnNavigate focuses the h1 only when the page's type changes, so an address this page already
+        // showed another of (Copy to a new type, /‹id› to /new?from=‹id›; a changed ?from) left the focus on the body once
+        // the pressed link went (T420's render sweep). Such an arrival focuses the heading itself, unless a result does.
+        var reused = _readFor is not null;
+        _readFor = (ActivityTypeId, CopyFromId);
         _readId = ActivityTypeId;
         _tab = IsNewRoute ? BuilderTab.Details : _tab;
         await LoadAsync(arrival: true);
+        _focusHeading = reused && !_focusResult;
+    }
+
+    /// <summary>Whether the address is a saved type's, <c>/admin/activity-types/‹id›</c>, whatever its query.</summary>
+    private bool AddressNamesAType()
+    {
+        const string prefix = "admin/activity-types/";
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var end = path.IndexOfAny(['?', '#']);
+        path = end >= 0 ? path[..end] : path;
+        return path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+            && int.TryParse(path[prefix.Length..], NumberStyles.None, CultureInfo.InvariantCulture, out _);
     }
 
     private Task RetryAsync() => LoadAsync(arrival: false);
@@ -380,7 +417,7 @@ public partial class ActivityTypeEdit
         try
         {
             var user = await UserAsync();
-            ActivityTypeEditorDto? editor = await Sender.Send(new GetActivityTypeEditorQuery(ActivityTypeId, user));
+            ActivityTypeEditorDto? editor = await Sender.Send(new GetActivityTypeEditorQuery(ActivityTypeId, user, CopyFromId: CopyFromId));
             _entrustmentScales = await ReferenceData.GetEntrustmentScaleOptionsAsync();
             _wbaTools = await Sender.Send(new GetWbaToolsQuery());
 
@@ -444,7 +481,8 @@ public partial class ActivityTypeEdit
         _scope = editor.Scope;
         _scopeIdText = editor.ScopeId?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
         _isActive = editor.IsActive;
-        _wbaToolKey = editor.WbaToolKey ?? string.Empty;
+        // Flow 21 (T17, S12 c; lane D's hook): a copy's instrument is not copied, and starts unchosen.
+        _wbaToolKey = editor.WbaToolKey ?? (editor.CopiedFrom is null ? string.Empty : ToolUnchosen);
 
         // A reader reads what registrars file: the published version where there is one (Q2's "the published version for a
         // reader"); a writer the draft.
@@ -452,6 +490,7 @@ public partial class ActivityTypeEdit
         _builderSchema = BuilderSchemaModel.Parse(schemaJson);
         _workflowJson = editor.DraftWorkflowJson;
         _creditRulesJson = editor.DraftCreditRulesJson;
+        LoadModels(keepUi);
         if (!keepUi)
         {
             _previewDataJson = "{}";
@@ -840,11 +879,6 @@ public partial class ActivityTypeEdit
 
     private (int Section, int Field)? PositionOf(BuilderFieldModel field) => FieldPosition(field);
 
-    // ---- Workflow and Credit ----
-
-    /// <summary>The JSON editor's height: its lines, from 8 to 30.</summary>
-    private static int JsonRows(string text) => Math.Clamp(text.Count(character => character == '\n') + 2, 8, 30);
-
     // ---- Publish ----
 
     /// <summary>What publishing the saved draft changes (S6: never the edits since), by label (N1).</summary>
@@ -854,9 +888,15 @@ public partial class ActivityTypeEdit
         {
             try
             {
-                return BuilderSchemaModel.GetPublishWarnings(_editor?.PublishedSchemaJson, _editor?.DraftSchemaJson ?? string.Empty);
+                return BuilderPublishWarnings.For(
+                    _editor?.PublishedSchemaJson,
+                    _editor?.DraftSchemaJson ?? string.Empty,
+                    _editor?.PublishedWorkflowJson,
+                    _editor?.DraftWorkflowJson ?? string.Empty,
+                    _editor?.PublishedCreditRulesJson,
+                    _editor?.DraftCreditRulesJson ?? string.Empty);
             }
-            catch (SchemaParseException)
+            catch (Exception exception) when (exception is IActivityTypeRefusal)
             {
                 return [];
             }
@@ -869,7 +909,7 @@ public partial class ActivityTypeEdit
         {
             try
             {
-                return BuilderSchemaModel.RemovedFieldLabels(_editor?.PublishedSchemaJson, _editor?.DraftSchemaJson ?? string.Empty);
+                return BuilderPublishWarnings.RemovedFieldLabels(_editor?.PublishedSchemaJson, _editor?.DraftSchemaJson ?? string.Empty);
             }
             catch (SchemaParseException)
             {
@@ -934,8 +974,10 @@ public partial class ActivityTypeEdit
                 return true;
             }
 
-            // The saved schema is put through the same builder as the page's, so both sides are written alike.
-            return TryDraftSchemaJson() is not { } schema ||
+            // The saved schema is put through the same builder as the page's, so both sides are written alike. A model holding
+            // an edit it cannot write is unsaved (flow 21, build-contracts § 0.4).
+            return ModelsUnwritable ||
+                   TryDraftSchemaJson() is not { } schema ||
                    !SameJson(schema, SavedSchemaThroughBuilder) ||
                    !SameJson(_workflowJson, _editor.DraftWorkflowJson) ||
                    !SameJson(_creditRulesJson, _editor.DraftCreditRulesJson);
@@ -997,14 +1039,44 @@ public partial class ActivityTypeEdit
         _focusSummary = true;
     }
 
-    /// <remarks>On a system-managed type the key is no input (T407), so a field's line lands on its label, a section's on its title.</remarks>
+    /// <remarks>
+    /// On a system-managed type the key is no input (T407), so a field's line lands on its label, a section's on its title.
+    /// Flow 21 (T420): a Workflow or Credit line lands on its control while the lane's editor is the source and renders it
+    /// (<c>WorkflowTarget</c>, <c>CreditTarget</c>), else on Edit as JSON's textarea; a condition's on its control while the
+    /// Shown part renders it (<c>ConditionTarget</c>), else on the key.
+    /// </remarks>
     private string TargetIdOf(BuilderGoTo goTo)
-        => goTo.DetailsInputId
-           ?? goTo.InputId
-           ?? (goTo.Field is not null ? (Wording ? "field-label" : "field-key")
-               : goTo.Section is not null ? (Wording ? "section-title" : "section-key")
-               : goTo.Json ? (goTo.Tab == BuilderTab.Workflow ? WorkflowJsonId : CreditJsonId)
-               : TabId(goTo.Tab));
+    {
+        if (goTo.DetailsInputId is { } details)
+        {
+            return details;
+        }
+
+        switch (goTo.Tab)
+        {
+            case BuilderTab.Workflow:
+                return (WorkflowEditorIsSource ? WorkflowTarget(goTo) : null)
+                       ?? (goTo.Json || goTo.InputId is not null ? BuilderIds.WorkflowJson : TabId(goTo.Tab));
+            case BuilderTab.Credit:
+                return (CreditEditorIsSource ? CreditTarget(goTo) : null)
+                       ?? (goTo.Json || goTo.InputId is not null ? BuilderIds.CreditJson : TabId(goTo.Tab));
+            case BuilderTab.Form when goTo.ConditionNumber is not null:
+                return ConditionTarget(goTo) ?? FieldOrSectionTarget(goTo);
+        }
+
+        return goTo.InputId ?? FieldOrSectionTarget(goTo);
+    }
+
+    private string FieldOrSectionTarget(BuilderGoTo goTo)
+        => goTo.Field is not null ? (Wording ? "field-label" : "field-key")
+           : goTo.Section is not null ? (Wording ? "section-title" : "section-key")
+           : TabId(goTo.Tab);
+
+    /// <summary>Whether the workflow's editor, not its JSON, is the source (Edit as JSON closed and the JSON parsing).</summary>
+    private bool WorkflowEditorIsSource => !_workflowJsonOpen && _workflowModel is not null;
+
+    /// <summary>Whether the credit editor, not its JSON, is the source.</summary>
+    private bool CreditEditorIsSource => !_creditJsonOpen && _creditModel is not null;
 
     /// <summary>
     /// A summary line's press (Q6, S1): its tab, then its place: the row's editor opened in place (its section unfolded)
@@ -1018,6 +1090,34 @@ public partial class ActivityTypeEdit
         }
 
         _tab = goTo.Tab;
+
+        // Flow 21: a Workflow or Credit line opens its row's editor where the lane's editor renders the control, else Edit
+        // as JSON (Q1: the JSON is then the one source).
+        if (goTo.Tab == BuilderTab.Workflow && (goTo.Json || goTo.InputId is not null))
+        {
+            if (WorkflowEditorIsSource && WorkflowTarget(goTo) is not null)
+            {
+                OpenWorkflowPlace(goTo);
+            }
+            else if (!WorkflowEditorIsSource || _workflowModel!.TryToJson() is not null)
+            {
+                // Lane C's review: never over a model that cannot write its JSON (a Who that does not parse), which the
+                // JSON would show stale and closing would drop.
+                _workflowJsonOpen = true;
+            }
+        }
+        else if (goTo.Tab == BuilderTab.Credit && (goTo.Json || goTo.InputId is not null))
+        {
+            if (CreditEditorIsSource && CreditTarget(goTo) is not null)
+            {
+                OpenCreditPlace(goTo);
+            }
+            else
+            {
+                _creditJsonOpen = true;
+            }
+        }
+
         if (goTo.Field is { } field && goTo.Section is { } section && section.Fields.Contains(field))
         {
             _folded.Remove(section);
@@ -1062,6 +1162,9 @@ public partial class ActivityTypeEdit
             refusal.AddDetails(NameInputId, ActivityTypeEditWords.NameTooLong);
         }
 
+        // Flow 21 (R3-F09; lane D's hook): a copy's "This tool is" left unchosen.
+        AddCopyProblems(refusal);
+
         foreach (var section in _builderSchema.Sections)
         {
             if (string.IsNullOrWhiteSpace(section.Key))
@@ -1087,6 +1190,28 @@ public partial class ActivityTypeEdit
                     refusal.AddEditableBy(section, field, BuilderRefusal.Name(field), FieldEditableById, fieldProblem);
                 }
             }
+        }
+
+        // Flow 21 (build-contracts § 0.5): the models' own problems, then each lane's, in the tabs' order.
+        AddModelProblems(refusal);
+        foreach (var problem in ConditionProblems())
+        {
+            refusal.AddPageProblem(BuilderTab.Form, problem);
+        }
+
+        foreach (var problem in WorkflowProblems())
+        {
+            refusal.AddPageProblem(BuilderTab.Workflow, problem);
+        }
+
+        foreach (var problem in CreditProblems())
+        {
+            refusal.AddPageProblem(BuilderTab.Credit, problem);
+        }
+
+        foreach (var problem in RepeatProblems())
+        {
+            refusal.AddPageProblem(BuilderTab.Form, problem);
         }
 
         return refusal.IsEmpty ? null : refusal;
@@ -1493,6 +1618,11 @@ public partial class ActivityTypeEdit
         {
             _focusResult = false;
             await _result.Element.FocusAsync();
+        }
+        else if (_focusHeading && !_loading)
+        {
+            _focusHeading = false;
+            await FocusHeadingAsync();
         }
 
         if (_focusId is { } id)

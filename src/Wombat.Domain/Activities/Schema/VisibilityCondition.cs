@@ -1,9 +1,20 @@
 namespace Wombat.Domain.Activities.Schema;
 
 /// <summary>
-/// A section's or a field's <c>show_if</c>: shown only while <see cref="Field" />'s value meets <see cref="Operator" />
-/// (against <see cref="Value" />, for the operators that compare). Whether it holds is <see cref="ShowIf" />'s call, the
-/// one evaluator every reader goes through (T421).
+/// A section's or a field's <c>show_if</c> (flow 21, T420): a <see cref="VisibilityCondition" /> (a leaf) or a
+/// <see cref="VisibilityGroup" /> of rules joined by <c>all_of</c> or <c>any_of</c>, at most <see cref="ShowIf.MaxDepth" />
+/// levels deep. Whether it holds is <see cref="ShowIf" />'s call, the one evaluator every reader goes through (T421).
+/// </summary>
+/// <remarks>
+/// Compared by value, a group's list included (<see cref="VisibilityGroup.Equals(VisibilityGroup?)" />): a wording-only
+/// save compares sections and fields as records (<c>SystemManagedWording</c>), so a list compared by reference would refuse
+/// every save of a type holding a group.
+/// </remarks>
+public abstract record VisibilityRule;
+
+/// <summary>
+/// One condition: shown only while <see cref="Field" />'s value meets <see cref="Operator" /> (against <see cref="Value" />,
+/// for the operators that compare).
 /// </summary>
 /// <param name="Field">The key of the field the condition reads.</param>
 /// <param name="Operator">One of the closed set; the parser refuses any other name.</param>
@@ -15,7 +26,41 @@ namespace Wombat.Domain.Activities.Schema;
 public sealed record VisibilityCondition(
     string Field,
     VisibilityOperator Operator,
-    string? Value);
+    string? Value) : VisibilityRule;
+
+/// <summary>
+/// A group of rules (flow 21, T420): shown while all of them hold (<see cref="VisibilityJoin.AllOf" />) or any of them
+/// (<see cref="VisibilityJoin.AnyOf" />). Never empty and never of one: the parser refuses an empty group and reads a group
+/// of one as its child (<see cref="ShowIf.Group" />), as the builder writes it.
+/// </summary>
+public sealed record VisibilityGroup(VisibilityJoin Join, IReadOnlyList<VisibilityRule> Rules) : VisibilityRule
+{
+    /// <summary>The same join and the same rules in the same order, each compared by value.</summary>
+    public bool Equals(VisibilityGroup? other)
+        => other is not null && Join == other.Join && Rules.SequenceEqual(other.Rules);
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(Join);
+        foreach (var rule in Rules)
+        {
+            hash.Add(rule);
+        }
+
+        return hash.ToHashCode();
+    }
+}
+
+/// <summary>How a <see cref="VisibilityGroup" /> joins its rules; JSON names <c>all_of</c> and <c>any_of</c> (<see cref="ShowIf.JoinName" />).</summary>
+public enum VisibilityJoin
+{
+    /// <summary><c>all_of</c>: every rule holds.</summary>
+    AllOf,
+
+    /// <summary><c>any_of</c>: at least one rule holds.</summary>
+    AnyOf
+}
 
 /// <summary>The <c>show_if</c> operators, a closed set (T421). Their JSON names are <see cref="ShowIf.OperatorName" />'s.</summary>
 public enum VisibilityOperator

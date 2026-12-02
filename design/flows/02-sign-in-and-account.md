@@ -385,7 +385,7 @@ describes the product as it is today. `pwd_DO_NOT_COMMIT.txt`, where it appears,
 replay writes passwords to; no password is in these steps.
 
 ```text
-Step 1.1 — The Administrator signs in (act-1-setup.md:50)
+Step 1.1 — The Administrator signs in (act-1-setup.md:53)
 Role: Administrator — the platform operator (`devadmin@wombat.local`)
 Route: /account/login → /
 Do: Sign in with `devadmin@wombat.local` and the dev password that `DevUserSeeder` gives it.
@@ -626,7 +626,7 @@ Expect: The tab leaves for the sign-in page by itself, which says "Your session 
   The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
   (T341); a reload shows the plain page. The refusal's address carries no code either.
 
-Step A.7.12 — The anonymous pages on a phone (appendix-cross-cutting.md:2092)
+Step A.7.12 — The anonymous pages on a phone (appendix-cross-cutting.md:2099)
 Role: Anonymous — a verifier
 Route: /account/login → /account/forgot-password → /portfolio/verify
 Do: At 390 px, open the sign-in page and the forgot-password page. Then verify Dr Molefe's second portfolio PDF, the
@@ -639,7 +639,7 @@ Expect: The sign-in card fits the width. Every field, toggle, button and link on
   their Wombat user ids, never by name. The institution that issued the document can say whose they are." (M3 b), the
   hash kept on one line in its field (a text field scrolls; it does not wrap).
 
-Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2151)
+Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2158)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /account/login → / → /account/profile → /account/profile/submit → /account/profile → /account/change-password → /admin/users/{UserId} → /admin/activity-types/{ActivityTypeId:int} → /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: With a contrast checker (axe, or the browser's accessibility audit), check each pair below:

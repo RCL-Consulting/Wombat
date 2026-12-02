@@ -42,6 +42,11 @@ A message block in one of four kinds (`success`, `info`, `warning`, `danger`): b
 - **A long address breaks inside an alert** (flow 11, M7): every `.alert` and `.validation-message` (and `.action-result .alert`) is `overflow-wrap: anywhere`, so a 64-character address in a result or a refusal never widens the page at 390; a sentence also writes `<wbr>` after the @.
 - A refusal that arrives by URL travels as a code and the page chooses the sentence, so a crafted link cannot put words on Wombat's page. No sentence says "Please" (flow 02, C5).
 
+## Flow 21 (T420, the builder's editors)
+
+- **A warning inside an editor**: a condition's never-all-hold warning, "These can never all hold, so ‹name› would never show.", standing text with no role while the rows stand. The build hand-writes `div.alert.alert-warning` in `ConditionPart.razor` (no role, as `Role=""` would give), against this record's never-hand-write rule: for the sweep.
+- **A copy's notice**: "A copy of ‹source›, version ‹n›. Nothing is saved until you press Save draft." is a standing `info` Alert with no role (`#activity-type-copy`) above the builder's strip.
+
 ## Contrast
 
 Words 11.23 to 11.89:1 on every tint. Edges and icons: success 5.23:1, warning 5.43:1, danger 5.56:1, info 4.55:1 on their tints. Until T335 each kind's colour was its words on its own tint (success 2.55, warning 2.42, danger 3.57:1).

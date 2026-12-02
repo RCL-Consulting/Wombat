@@ -1,0 +1,290 @@
+@*
+  The Credit tab's body (flow 21, T420, lane B; Q1, Q11, Q12, T13, S6, N12; boards R2-E01, E02, E07, E11, E11b, R3-E03 to
+  E06, E08 to E10). A writer: "Credits nothing." and its line, or a card a rule (h3 "Rule n", its sentence, Edit and Delete
+  named for it), the editor in place under the sentence, one open at a time; Add a credit rule, unavailable with its reason
+  until the form has an EPA field setting (Q11); a rule the editor cannot show kept as written, Delete its only action (Q12);
+  Edit as JSON, closed as the tab opens, and while open the one source, the cards a read (Q1). A reader, and the wording-only
+  mode: the read in words alone (R2-E11, R2-E11b).
+*@
+@if (!Writer)
+{
+  @if (Read is not null)
+  {
+    <CreditReadout Read="@Read" HeadingLevel="3" />
+  }
+}
+else
+{
+  <div class="credit-readout">
+    @if (JsonOpen)
+    {
+      <p>@ActivityTypeEditWords.EditingJsonCredit</p>
+    }
+
+    @if (Model is null)
+    {
+      @if (Read is not null)
+      {
+        <CreditReadout Read="@Read" HeadingLevel="3" />
+      }
+    }
+    else if (Model.Rules.Count == 0)
+    {
+      <div class="credit-readout">
+        <p>@ActivityTypeReadWords.CreditsNothing</p>
+        <p class="muted">@ActivityTypeReadWords.CreditsNothingLine</p>
+      </div>
+    }
+    else
+    {
+      @for (var index = 0; index < Model.Rules.Count; index++)
+      {
+        var number = index + 1;
+        var rule = Model.Rules[index];
+        var open = !JsonOpen && !rule.IsKept && Model.OpenRule == number;
+        var cardWords = Refusal?.RowWords(BuilderIds.Rule(number));
+        var countsWords = open ? Refusal?.WordsAt(BuilderIds.RuleCounts(number)) : null;
+        var levelWords = open ? Refusal?.WordsAt(BuilderIds.RuleLevel(number)) : null;
+        <section class="@(cardWords is null ? "detail-card" : "detail-card is-refused")" aria-labelledby="@HeadingId(number)"
+                 id="@(rule.IsKept ? BuilderIds.Rule(number) : null)" tabindex="@(rule.IsKept ? "-1" : null)">
+          <h3 id="@HeadingId(number)">@CreditEditorWords.RuleHeading(number)</h3>
+          <p>@CreditEditorWords.Sentence(rule, Schema, Editor.CurriculumItemNames)</p>
+          @if (rule.IsKept)
+          {
+            @foreach (var kept in CreditEditorWords.KeptLines(rule))
+            {
+              <p>@kept</p>
+            }
+            <p>@CreditEditorWords.KeptLine</p>
+          }
+          @if (cardWords is not null && countsWords is null && levelWords is null)
+          {
+            <p class="validation-message">@cardWords</p>
+          }
+          @if (!JsonOpen)
+          {
+            <div class="actions-cell">
+              @if (!rule.IsKept)
+              {
+                <button type="button" id="@BuilderIds.RuleEdit(number)" class="btn btn-outline btn-sm"
+                        aria-label="@(open ? CreditEditorWords.DoneWithRule(number) : CreditEditorWords.EditRule(number))"
+                        aria-expanded="@(open ? "true" : "false")" aria-controls="@(open ? BuilderIds.Rule(number) : null)"
+                        @onclick="() => ToggleAsync(number)">@(open ? CreditEditorWords.Done : CreditEditorWords.Edit)</button>
+              }
+              <button type="button" id="@DeleteId(number)" class="btn btn-outline btn-sm" aria-label="@CreditEditorWords.DeleteRule(number)"
+                      @onclick="() => DeleteAsync(number)">@CreditEditorWords.Delete</button>
+            </div>
+          }
+          @if (open)
+          {
+            var countsId = BuilderIds.RuleCounts(number);
+            var levelId = BuilderIds.RuleLevel(number);
+            var noScale = CreditEditorWords.NoScaleOf(rule, Schema);
+            <div class="field-editor-inplace" role="group" id="@BuilderIds.Rule(number)" aria-labelledby="@($"h4-{BuilderIds.Rule(number)}")">
+              <h4 id="@($"h4-{BuilderIds.Rule(number)}")">@CreditEditorWords.RuleHeading(number)</h4>
+              <p class="muted">@RequiredMark.Line</p>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="@countsId">@CreditEditorWords.Counts <span aria-hidden="true">*</span> <span class="visually-hidden">required</span></label>
+                  <input id="@countsId" class="@(countsWords is null ? "form-control" : "form-control input-validation-error")" type="number"
+                         autocomplete="off" aria-required="true" aria-invalid="@(countsWords is null ? null : "true")"
+                         aria-describedby="@FieldRefusal.DescribedBy(countsId, countsWords is not null, CreditEditorWords.CountsHelp)"
+                         value="@rule.AmountText" @onchange="args => CountsChangedAsync(number, args)" />
+                  @if (countsWords is not null)
+                  {
+                    <p class="validation-message" id="@FieldRefusal.Id(countsId)">@countsWords</p>
+                  }
+                  <small class="page-subtitle" id="@FieldHelp.Id(countsId)">@CreditEditorWords.CountsHelp</small>
+                </div>
+                <dl class="form-group detail-list">
+                  <dt>@CreditEditorWords.MatchesThrough</dt>
+                  <dd>@CreditEditorWords.MatchesThroughOf(rule, Schema)</dd>
+                </dl>
+                <div class="form-group">
+                  <label for="@levelId">@CreditEditorWords.LevelFrom</label>
+                  <select id="@levelId" class="@(levelWords is null ? "form-select" : "form-select input-validation-error")"
+                          aria-invalid="@(levelWords is null ? null : "true")"
+                          aria-describedby="@FieldRefusal.DescribedBy(levelId, levelWords is not null, CreditEditorWords.LevelHelp, noScale is null ? null : NoScaleId(number))"
+                          @onchange="args => LevelChangedAsync(number, args)">
+                    <option value="" selected="@string.IsNullOrWhiteSpace(rule.LevelField)">@CreditEditorWords.NoLevel</option>
+                    @foreach (var (key, text) in CreditEditorWords.LevelChoices(rule, Schema))
+                    {
+                      <option value="@key" selected="@(key == rule.LevelField)">@text</option>
+                    }
+                  </select>
+                  @if (levelWords is not null)
+                  {
+                    <p class="validation-message" id="@FieldRefusal.Id(levelId)">@levelWords</p>
+                  }
+                  <small class="page-subtitle" id="@FieldHelp.Id(levelId)">@CreditEditorWords.LevelHelp</small>
+                  @if (noScale is not null)
+                  {
+                    <small class="page-subtitle" id="@NoScaleId(number)">@noScale</small>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </section>
+      }
+    }
+
+    @if (Model is not null && !JsonOpen)
+    {
+      @if (HasEpaSetting)
+      {
+        <div>
+          <button type="button" id="@AddId" class="btn btn-outline" @onclick="AddAsync"><Icon Name="plus" />@CreditEditorWords.AddRule</button>
+        </div>
+      }
+      else
+      {
+        @* Q11, R2-E02: unavailable, not disabled: in the tab order, its reason beside it, never refused when pressed (S3). *@
+        <div class="actions-cell">
+          <button type="button" id="@AddId" class="btn btn-outline" aria-disabled="true" aria-describedby="@AddReasonId" @onclick="AddAsync"><Icon Name="plus" />@CreditEditorWords.AddRule</button>
+          <p class="muted text-sm" id="@AddReasonId">@CreditEditorWords.AddReason</p>
+        </div>
+      }
+    }
+
+    @if (Model is not null && !JsonOpen && !Model.Writable)
+    {
+      @* build-s0-notes § 7.6: the JSON cannot hold a Counts that is no whole number, so it would show the rules without it. *@
+      <div class="actions-cell">
+        <button type="button" id="@($"{BuilderIds.CreditJson}-toggle")" class="btn btn-outline btn-sm" aria-expanded="false"
+                aria-disabled="true" aria-describedby="@JsonWaitsId" @onclick="Unavailable">@ActivityTypeEditWords.EditAsJson</button>
+        <p class="muted text-sm" id="@JsonWaitsId">@CreditEditorWords.JsonWaitsForCounts</p>
+      </div>
+    }
+    else
+    {
+      <BuilderJsonDisclosure Id="@BuilderIds.CreditJson" Label="@ActivityTypeEditWords.CreditJsonLabel"
+                             Open="@JsonOpen" OpenChanged="JsonOpenChanged" Text="@Json" TextChanged="JsonChanged"
+                             Refusal="@(Refusal?.CreditRefused == true ? Refusal.CreditWords : null)" Help="@ActivityTypeEditWords.JsonHelp" />
+    }
+  </div>
+}
+
+@code {
+  /// <summary>Add a credit rule's id, and its reason's (R2-E02's <c>addr-why</c>).</summary>
+  public const string AddId = "cr-add";
+
+  public const string AddReasonId = "addr-why";
+
+  private const string JsonWaitsId = "cr-json-why";
+
+  [Parameter, EditorRequired] public ActivityTypeEditorDto Editor { get; set; } = default!;
+
+  /// <summary>The credit rules as the page holds them; null while their JSON does not parse.</summary>
+  [Parameter] public BuilderCreditModel? Model { get; set; }
+
+  [Parameter] public string Json { get; set; } = string.Empty;
+
+  [Parameter] public EventCallback<string> JsonChanged { get; set; }
+
+  [Parameter] public bool JsonOpen { get; set; }
+
+  [Parameter] public EventCallback<bool> JsonOpenChanged { get; set; }
+
+  /// <summary>The form as the page holds it: its EPA field setting and its Scale fields.</summary>
+  [Parameter] public BuilderSchemaModel Schema { get; set; } = default!;
+
+  [Parameter] public ActivityTypeCreditReadDto? Read { get; set; }
+
+  [Parameter] public BuilderRefusal? Refusal { get; set; }
+
+  /// <summary>The editor's <c>CanWrite</c>: false for a reader and in the wording-only mode (T407, S10).</summary>
+  [Parameter] public bool Writer { get; set; }
+
+  [Parameter] public EventCallback Changed { get; set; }
+
+  [Parameter] public EventCallback<string> FocusRequested { get; set; }
+
+  /// <summary>A card's h3 (R3-E03's <c>rc1</c>).</summary>
+  public static string HeadingId(int rule) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"rc{rule}");
+
+  /// <summary>A card's Delete.</summary>
+  public static string DeleteId(int rule) => $"del-{BuilderIds.Rule(rule)}";
+
+  private static string NoScaleId(int rule) => $"{BuilderIds.RuleLevel(rule)}-noscale";
+
+  /// <summary>An unavailable control's press: nothing happens (S3), its reason already beside it.</summary>
+  private static void Unavailable()
+  {
+  }
+
+  private bool HasEpaSetting => !string.IsNullOrWhiteSpace(Schema.EvidenceEpaField);
+
+  /// <summary>Edit opens the rule's editor, closing any other, Counts focused (R3-E04); Done closes it, its Edit focused, and changes nothing.</summary>
+  private async Task ToggleAsync(int number)
+  {
+    if (Model is null)
+    {
+      return;
+    }
+
+    if (Model.OpenRule == number)
+    {
+      // Done only closes: an untouched rule is written back as it was (the review). An edit to Counts or Level from writes
+      // the setting into it (R3-E04: Matches through is the setting), which is how R3-E09's "Use '‹key›'" is mended.
+      Model.OpenRule = null;
+      await FocusRequested.InvokeAsync(BuilderIds.RuleEdit(number));
+      return;
+    }
+
+    Model.OpenRule = number;
+    await FocusRequested.InvokeAsync(BuilderIds.RuleCounts(number));
+  }
+
+  /// <summary>Q11: only while the form has an EPA field setting; pressed while unavailable, nothing happens (S3).</summary>
+  private async Task AddAsync()
+  {
+    if (Model is null || !HasEpaSetting)
+    {
+      return;
+    }
+
+    var number = Model.Add(Schema.EvidenceEpaField);
+    await Changed.InvokeAsync();
+    await FocusRequested.InvokeAsync(BuilderIds.RuleCounts(number));
+  }
+
+  /// <summary>Delete asks nothing (S7); the focus to the next card's Edit (its Delete, when kept), else Add a credit rule (R3-E05).</summary>
+  private async Task DeleteAsync(int number)
+  {
+    if (Model is null)
+    {
+      return;
+    }
+
+    Model.Delete(number);
+    await Changed.InvokeAsync();
+    var next = Model.RuleAt(number);
+    await FocusRequested.InvokeAsync(next is null ? AddId : next.IsKept ? DeleteId(number) : BuilderIds.RuleEdit(number));
+  }
+
+  private async Task CountsChangedAsync(int number, ChangeEventArgs args)
+  {
+    if (Model?.RuleAt(number) is not { } rule)
+    {
+      return;
+    }
+
+    rule.AmountText = args.Value?.ToString() ?? string.Empty;
+    BuilderCreditModel.MatchThroughSetting(rule, Schema.EvidenceEpaField);
+    await Changed.InvokeAsync();
+  }
+
+  private async Task LevelChangedAsync(int number, ChangeEventArgs args)
+  {
+    if (Model?.RuleAt(number) is not { } rule)
+    {
+      return;
+    }
+
+    var chosen = args.Value?.ToString();
+    rule.LevelField = string.IsNullOrWhiteSpace(chosen) ? null : chosen;
+    BuilderCreditModel.MatchThroughSetting(rule, Schema.EvidenceEpaField);
+    await Changed.InvokeAsync();
+  }
+}

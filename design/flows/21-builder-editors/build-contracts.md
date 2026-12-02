@@ -232,6 +232,79 @@ Empty at § 0 but for § 0.8's depth refusal. Each lane appends, in its notes' "
 no board draws, with when it shows and what it replaces; the integrator merges them here at the squash. Words a board
 draws (`R3-0-spec-2`) are not repeated here.
 
+Merged by lane W (2026-12-02), each lane's table as its notes give it; where the code and a note differ, the code's words were checked (the integrator's `c963b02a` puts S6's "Counts must be a whole number from 1." in the summary, a board's words, so it is not listed).
+
+### § 0 (`build-s0-notes.md` § 4; § 7 items 1 and 2)
+
+| NEW (no board) | Shows | Replaces |
+|---|---|---|
+| "Its condition is more than three levels deep. Wombat holds three at most." | summary and the kept box | nothing |
+| "Its condition asks whether ‹L› is|is not ‹v›, but ‹L› is a ‹Type› field. A condition can only ask whether it is filled in." and at Test "‹L› is a ‹Type› field, so a condition can only ask whether it is filled in. Choose another test." | refusal 2 for "is" on a set-only type | nothing |
+| "Its condition reads ‹L2›, whose condition leads back to ‹L›. A condition cannot depend on itself: remove one of them." | a cycle of three or more | nothing |
+| "The condition on '‹o›' has both all_of and any_of in one group: a group joins its rules one way." · "… is a condition and a group at once: write field, operator and value, or one of all_of and any_of." | a mixed node | nothing |
+| "‹Move› leaves '‹s›', which is not a state of this workflow. Add the state, or untick it." | refusal 4's twin at From | nothing |
+| "'‹s›' is not a state of this workflow. Choose the state a new one starts in." | the start select | nothing |
+| "'‹f›' is not a field of this form. Choose a Scale field, or No level." | Level from naming no field | nothing |
+| "Rule ‹n› takes its level from '‹f›', which is not a field of this form. A level comes from a Scale field." | its summary | nothing |
+| "Rule ‹n› finds its curriculum item in '‹f›', which is not a field of this form." (+ " Change it under Edit as JSON." at the card) | a kept card's item field | nothing |
+| "Transition '‹k›' actor names the role|scope …" · "State '‹k›' editable_by names …" | a move's and a state's unknown role or scope | nothing (sections' and fields' sentences unchanged) |
+| "The condition is not valid JSON. Check the brackets and commas[ near line ‹n›]." | R3-A13 drew it; the no-line form NEW | nothing |
+| ToolHelp without "(T179)" | Details | N19 |
+| "‹L› is a Checkbox: choose ticked or unticked." | a Checkbox condition's value other than true or false, at its Value (§ 7 item 1) | nothing |
+| "Its condition reads ‹L›, a field of this section, which is hidden with it, so the section would never open. Choose a field of another section." | a section's condition reading its own field (§ 7 item 2) | nothing |
+
+### Lane A, conditions and Move to section (`build-lane-a-notes.md` § 3)
+
+| NEW | Shows | Replaces |
+|---|---|---|
+| "Your condition is kept until you save the draft: choose Only when… to bring it back." | A5's line with one condition | nothing |
+| "Choose a field for this condition, or remove it." / "… or choose Always." (one row) | at Field, before sending | nothing |
+| "Give this condition a value, or choose a test that needs none." | at Value, before sending | nothing |
+| "'‹v›' is not a number. Write a number, or choose another test." | at Value, a number test | ShowIf.Create's sentence at the field |
+| "ticked", "unticked" | a Checkbox condition's Value options | nothing (§ 0 note 1) |
+| "Field '‹label›' moves into '‹section›', whose rule and condition it now follows." | S1 with both | nothing |
+| "Field / Section '‹name›' will be shown only when ‹read›." | Publish, a condition added or changed (R3-G02 draws it for a field) | nothing |
+| "Field / Section '‹name›' will always be shown." | Publish, a condition removed | nothing |
+| "When ‹read›" / "Always" (dd), "When all of these hold:" | a reader's View | nothing |
+| "‹n› levels deep" for two ("two levels deep") | a kept rule of two group levels | nothing |
+
+### Lane B, the credit editor (`build-lane-b-notes.md` § 3)
+
+| NEW | Shows | Replaces |
+|---|---|---|
+| "Edit as JSON opens once every rule's Counts is a whole number." | beside a held Edit as JSON (§ 7.6) | nothing |
+| "‹label› (‹key›)" in Matches through | an editable rule on a form with no EPA field setting (a stored rule; Add is not offered) | nothing |
+| "‹label› (‹key›)" or "'‹key›'" as a Level from choice | the rule's own level field when it is no Scale field of the form (R3-E08 draws it kept, unworded) | nothing |
+| "Counts ‹as typed› towards …" | a card while its Counts is not a whole number | nothing |
+| "‹EPA code› ‹EPA title›, in ‹curriculum›" | a literal item's name (R2-E07's DATA) | "curriculum item ‹id›" on the writer's card |
+| "Kept as written: curriculum_item_field." / "epa_field." / "minimum_level_fixed." | a kept card holding a property its sentence does not word (the spec's form; these three are the ones a parsed rule can hold) | nothing |
+| "Credit rule ‹n› will be added: ‹sentence›" · "Credit rule ‹n› will be removed: ‹sentence›" · "Credit rule ‹n› changes from “‹before›” to “‹after›”." | Publish's lines | nothing |
+
+### Lane C, the workflow editor (`build-lane-c-notes.md` § 4)
+
+| NEW | Shows | Replaces |
+|---|---|---|
+| "Every state is final, so this move can leave none: nothing moves on from a final state." | a move's From when every state is final (R3-D17's note) | "A final state is not offered: nothing moves on from it." there |
+| "Use only letters, digits and _ in a key." | at a state's or a move's Key, before sending | nothing |
+| "Edit as JSON opens once every Who above reads as a rule: mend the one refused first." | under the waiting toggle | nothing |
+| "State '‹label›' will be removed. Activities already filed stay on their version, in the state they are in." | Publish (T11) | R3-G02's "… stay on version 1, …" |
+| "Move '‹label›' will change ‹the states it leaves, where it goes, who moves it, how much of the form it checks, whether it asks for a note, the fields it requires›." | Publish, a changed move | nothing |
+| "‹key› (not a state)" in the start select | the start naming no declared state | R3-D10's To form, reused |
+| "‹key› (not in the form)" | a Fields required tick naming no field | R3-D12's (drawn) |
+| "Done with state ‹label›", "Delete state ‹label›" | row actions | R3-D02, D03 draw them; listed as words in markup |
+
+### Lane D, the copy, the name rule and Repeat (`build-lane-d-notes.md` § 3)
+
+| Words | Shows | Replaces |
+|---|---|---|
+| "Its published version is copied into a new draft: the form, the workflow and the credit rules. Nothing is saved until you press Save draft." | the dialog's body with no place (an Administrator) | nothing |
+| "Repeat would copy ‹setting›. … Move it to another section first." | A7 with one form setting (the board draws two, "them") | nothing |
+| "Give this section and each of its fields a key first." | Repeat with a blank key | nothing |
+| "Repeat cannot check what the workflow names while its JSON does not read. Fix the workflow JSON first." / "… the credit rules name while their JSON does not read. Fix the credit rules JSON first." | Repeat while a model is null (review item 1) | nothing |
+| "Copy ‹name› without your edits?" / "Your edits on this page are not saved. A copy starts from the published version, and leaving this page loses them. Save draft first to keep them." / "Copy without them" / "Keep editing" | Copy to a new type with unsaved edits (S12 d) | nothing |
+| "its College", "its institution", "the platform" | the name refusal's owner where none is named | nothing |
+| ids `rp-‹owner›-open`, `rp-‹owner›-h`, `rp-‹owner›-go`, `copy-from-trigger`, `copy-from-reason`, `copy-to-new-type`, `activity-type-copy` | | |
+
 ## Files each lane owns, and what none may touch
 
 | Lane | Owns (and its tests) | Runbook steps it names (lane W writes) |

@@ -115,6 +115,13 @@ public static class WorkflowParser
         return System.Text.Encoding.UTF8.GetString(stream.ToArray());
     }
 
+    /// <remarks>
+    /// An element that does not parse (a state or a move with a property of the wrong kind) is refused alone, at its move
+    /// where it has one. Once every element has parsed, the checks across them (flow 21, T420: the start, blank and
+    /// duplicate keys, a move's From and To, T14's move from a final state, and each unreachable state, N3) are collected
+    /// into one <see cref="WorkflowParseException" /> with every place, as a draft's refusal collects across its payloads;
+    /// its message is their sentences joined.
+    /// </remarks>
     private static Workflow ParseWorkflow(JsonElement root)
     {
         EnsureObject(root, "Workflow root must be an object.");
@@ -131,72 +138,177 @@ public static class WorkflowParser
             .Select(ParseTransition)
             .ToList();
 
-        if (!states.Any(state => string.Equals(state.Key, initialState, StringComparison.Ordinal)))
+        var problems = StructuralProblems(initialState, states, transitions);
+        if (problems.Count > 0)
         {
-            throw new WorkflowParseException($"Initial state '{initialState}' is not declared.");
-        }
-
-        var stateKeys = states.Select(state => state.Key).ToHashSet(StringComparer.Ordinal);
-        foreach (var transition in transitions)
-        {
-            foreach (var fromState in transition.From)
-            {
-                if (!stateKeys.Contains(fromState))
-                {
-                    throw AtMove(
-                        transition.Key,
-                        $"Transition '{transition.Key}' references undeclared source state '{fromState}'.");
-                }
-            }
-
-            if (!stateKeys.Contains(transition.To))
-            {
-                throw AtMove(
-                    transition.Key,
-                    $"Transition '{transition.Key}' references undeclared target state '{transition.To}'.");
-            }
-        }
-
-        var reachableStates = new HashSet<string>(StringComparer.Ordinal) { initialState };
-        var queue = new Queue<string>();
-        queue.Enqueue(initialState);
-
-        while (queue.Count > 0)
-        {
-            var current = queue.Dequeue();
-
-            foreach (var nextState in transitions
-                         .Where(transition => transition.From.Contains(current, StringComparer.Ordinal))
-                         .Select(transition => transition.To))
-            {
-                if (reachableStates.Add(nextState))
-                {
-                    queue.Enqueue(nextState);
-                }
-            }
-        }
-
-        var unreachableStates = states
-            .Select(state => state.Key)
-            .Where(stateKey => !reachableStates.Contains(stateKey))
-            .ToList();
-
-        if (unreachableStates.Count > 0)
-        {
-            throw new WorkflowParseException(
-                $"Workflow contains unreachable states: {string.Join(", ", unreachableStates)}.");
+            throw new WorkflowParseException(string.Join(" ", problems.Select(place => place.Sentence)), problems);
         }
 
         return new Workflow(version, initialState, states, transitions);
     }
+
+    /// <summary>The sentence of a state or a move with no key (S8); the page's prefix says which row.</summary>
+    public const string NoKey = "It has no key.";
+
+    /// <summary>A move with no From (S8).</summary>
+    public const string LeavesNoState = "It leaves no state. Tick at least one state in From.";
+
+    /// <summary>A move with no To (S8).</summary>
+    public const string GoesNowhere = "It goes to no state. Choose one in To.";
+
+    /// <summary>Every problem across the parsed states and moves, each at its place, in the order a reader meets them.</summary>
+    private static List<RefusalPlace> StructuralProblems(
+        string initialState,
+        IReadOnlyList<WorkflowState> states,
+        IReadOnlyList<WorkflowTransition> transitions)
+    {
+        var problems = new List<RefusalPlace>();
+        var declared = states.Where(state => state.Key.Length > 0).ToList();
+        var stateKeys = declared.Select(state => state.Key).ToHashSet(StringComparer.Ordinal);
+        var startDeclared = stateKeys.Contains(initialState);
+
+        if (!startDeclared)
+        {
+            problems.Add(Place(RefusalKind.StartStateUndeclared, $"Initial state '{initialState}' is not declared.") with
+            {
+                StateKey = initialState
+            });
+        }
+
+        for (var row = 0; row < states.Count; row++)
+        {
+            if (states[row].Key.Length == 0)
+            {
+                problems.Add(Place(RefusalKind.BlankStateKey, NoKey) with { RowNumber = row + 1 });
+            }
+        }
+
+        foreach (var duplicate in declared.GroupBy(state => state.Key, StringComparer.Ordinal).Where(group => group.Count() > 1))
+        {
+            problems.Add(Place(
+                RefusalKind.DuplicateStateKey,
+                $"State key '{duplicate.Key}' is used by {duplicate.Count()} states; give each state its own key.") with
+            {
+                StateKey = duplicate.Key
+            });
+        }
+
+        for (var row = 0; row < transitions.Count; row++)
+        {
+            if (transitions[row].Key.Length == 0)
+            {
+                problems.Add(Place(RefusalKind.BlankMoveKey, NoKey) with { RowNumber = row + 1 });
+            }
+        }
+
+        foreach (var duplicate in transitions
+                     .Where(transition => transition.Key.Length > 0)
+                     .GroupBy(transition => transition.Key, StringComparer.Ordinal)
+                     .Where(group => group.Count() > 1))
+        {
+            problems.Add(Place(
+                RefusalKind.DuplicateMoveKey,
+                $"Move key '{duplicate.Key}' is used by {duplicate.Count()} moves; give each move its own key.") with
+            {
+                MoveKey = duplicate.Key
+            });
+        }
+
+        var terminal = declared.Where(state => state.Terminal).Select(state => state.Key).ToHashSet(StringComparer.Ordinal);
+        string StateLabel(string key) => declared.FirstOrDefault(state => state.Key == key)?.Label ?? key;
+
+        foreach (var transition in transitions)
+        {
+            var moveKey = transition.Key.Length == 0 ? null : transition.Key;
+            var moveLabel = WorkflowTransition.LabelFor(transition.Key);
+
+            if (transition.From.Count == 0)
+            {
+                problems.Add(Place(RefusalKind.MoveLeavesNoState, LeavesNoState) with { MoveKey = moveKey });
+            }
+
+            foreach (var fromState in transition.From.Distinct(StringComparer.Ordinal))
+            {
+                if (!stateKeys.Contains(fromState))
+                {
+                    problems.Add(Place(
+                        RefusalKind.MoveFromUndeclaredState,
+                        $"Transition '{transition.Key}' references undeclared source state '{fromState}'.") with
+                    {
+                        MoveKey = moveKey,
+                        StateKey = fromState
+                    });
+                }
+                else if (terminal.Contains(fromState))
+                {
+                    // T14: nothing moves on from a final state; refused at the move, one line a move and state.
+                    problems.Add(Place(
+                        RefusalKind.MoveFromFinalState,
+                        $"{moveLabel} moves on from {StateLabel(fromState)}, which is a final state. Nothing moves on from a final state.") with
+                    {
+                        MoveKey = moveKey,
+                        StateKey = fromState
+                    });
+                }
+            }
+
+            if (transition.To.Length == 0)
+            {
+                problems.Add(Place(RefusalKind.MoveGoesNowhere, GoesNowhere) with { MoveKey = moveKey });
+            }
+            else if (!stateKeys.Contains(transition.To))
+            {
+                problems.Add(Place(
+                    RefusalKind.MoveToUndeclaredState,
+                    $"Transition '{transition.Key}' references undeclared target state '{transition.To}'.") with
+                {
+                    MoveKey = moveKey,
+                    StateKey = transition.To
+                });
+            }
+        }
+
+        if (startDeclared)
+        {
+            var reachable = new HashSet<string>(StringComparer.Ordinal) { initialState };
+            var queue = new Queue<string>([initialState]);
+            while (queue.Count > 0)
+            {
+                var current = queue.Dequeue();
+                foreach (var next in transitions
+                             .Where(transition => transition.From.Contains(current, StringComparer.Ordinal))
+                             .Select(transition => transition.To))
+                {
+                    if (reachable.Add(next))
+                    {
+                        queue.Enqueue(next);
+                    }
+                }
+            }
+
+            // N3: one place and one sentence a state, in the order the workflow declares them.
+            foreach (var stateKey in declared.Select(state => state.Key).Distinct(StringComparer.Ordinal).Where(key => !reachable.Contains(key)))
+            {
+                problems.Add(Place(RefusalKind.UnreachableState, $"Workflow contains unreachable states: {stateKey}.") with
+                {
+                    StateKey = stateKey
+                });
+            }
+        }
+
+        return problems;
+    }
+
+    private static RefusalPlace Place(RefusalKind kind, string sentence) => new(RefusalTab.Workflow, kind, sentence);
 
     private static WorkflowState ParseState(JsonElement element)
     {
         EnsureObject(element, "State must be an object.");
         EnsureAllowedProperties(element, ["key", "label", "terminal", "editable_by"], "state");
 
+        // A blank key is the structural check's, by row (S8), so every other problem is found with it.
         return new WorkflowState(
-            GetRequiredString(element, "key"),
+            GetKeyOrBlank(element, "key"),
             GetRequiredString(element, "label"),
             GetBooleanOrDefault(element, "terminal"),
             ParseOptionalActorRule(element, "editable_by"));
@@ -211,10 +323,6 @@ public static class WorkflowParser
 
         return ActorRuleParser.Parse(GetRequiredTrimmedStringValue(property, propertyName));
     }
-
-    /// <summary>A refusal of one move, at that move (T398, Q6): the builder words it under the move's row.</summary>
-    private static WorkflowParseException AtMove(string moveKey, string message)
-        => WorkflowParseException.At(new RefusalPlace(RefusalTab.Workflow, RefusalKind.Other, message) { MoveKey = moveKey });
 
     /// <remarks>
     /// A refusal of a move whose key has been read is placed at that move (T398, Q6): the helpers below, and the actor
@@ -231,16 +339,21 @@ public static class WorkflowParser
                 ["key", "from", "to", "actor", "requires_note", "requires_fields", "validation"],
                 "transition");
 
-            key = GetRequiredString(element, "key");
+            // A blank key, no From and no To are the structural checks' (S8), so every other problem is found with them.
+            key = GetKeyOrBlank(element, "key");
+            if (key.Length == 0)
+            {
+                key = null;
+            }
 
             return new WorkflowTransition(
-                key,
-                ParseFromStates(GetRequiredProperty(element, "from")),
-                GetRequiredString(element, "to"),
+                key ?? string.Empty,
+                element.TryGetProperty("from", out var from) && from.ValueKind != JsonValueKind.Null ? ParseFromStates(from) : [],
+                GetKeyOrBlank(element, "to"),
                 ActorRuleParser.Parse(GetRequiredString(element, "actor")),
                 GetBooleanOrDefault(element, "requires_note"),
                 ParseOptionalStringArray(element, "requires_fields"),
-                ParseValidation(element, key));
+                ParseValidation(element, key ?? string.Empty));
         }
         catch (WorkflowParseException exception) when (key is not null)
         {
@@ -286,6 +399,7 @@ public static class WorkflowParser
     {
         return element.ValueKind switch
         {
+            JsonValueKind.String when string.IsNullOrWhiteSpace(element.GetString()) => [],
             JsonValueKind.String => [GetRequiredTrimmedStringValue(element, "from")],
             JsonValueKind.Array => element
                 .EnumerateArray()
@@ -327,6 +441,22 @@ public static class WorkflowParser
         }
 
         return value;
+    }
+
+    /// <summary>A key or a state named by key, trimmed; blank when absent, null or empty (the structural checks refuse it).</summary>
+    private static string GetKeyOrBlank(JsonElement element, string propertyName)
+    {
+        if (!element.TryGetProperty(propertyName, out var property) || property.ValueKind == JsonValueKind.Null)
+        {
+            return string.Empty;
+        }
+
+        if (property.ValueKind != JsonValueKind.String)
+        {
+            throw new WorkflowParseException($"Property '{propertyName}' must be a string.");
+        }
+
+        return property.GetString()?.Trim() ?? string.Empty;
     }
 
     private static void EnsureAllowedProperties(JsonElement element, IEnumerable<string> allowedProperties, string subject)

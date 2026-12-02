@@ -311,53 +311,275 @@ public static class ActorFieldRules
         // builder's page checks before it sends; refused here too, so a command sent directly gets the same refusal.
         foreach (var section in schema.Sections)
         {
-            AddUnknownActorNames(problems, $"Section '{section.Key}'", section.EditableBy, section.Key, []);
+            var sectionKey = section.Key;
+            AddUnknownActorNames(problems, $"Section '{section.Key}' editable_by", section.EditableBy,
+                place => place with { SectionKey = sectionKey });
             foreach (var field in section.Fields)
             {
-                AddUnknownActorNames(problems, $"Field '{field.Key}'", field.EditableBy, section.Key, [field.Key]);
+                var fieldKey = field.Key;
+                AddUnknownActorNames(problems, $"Field '{field.Key}' editable_by", field.EditableBy,
+                    place => place with { SectionKey = sectionKey, FieldKeys = [fieldKey] });
+            }
+        }
+
+        // Flow 21 (T420, PROPOSED): T418's input writes a move's and a state's rule too, so the save refuses all four alike.
+        foreach (var transition in workflow.Transitions)
+        {
+            var moveKey = transition.Key;
+            AddUnknownActorNames(problems, $"Transition '{transition.Key}' actor", transition.Actor,
+                place => place with { Tab = RefusalTab.Workflow, MoveKey = moveKey });
+        }
+
+        foreach (var state in workflow.States)
+        {
+            var stateKey = state.Key;
+            AddUnknownActorNames(problems, $"State '{state.Key}' editable_by", state.EditableBy,
+                place => place with { Tab = RefusalTab.Workflow, StateKey = stateKey });
+        }
+
+        AddConditionProblems(problems, schema, fieldsByKey);
+
+        // F2 (flow 21, T420; refusal 3): a move's Fields required names fields of the form.
+        foreach (var transition in workflow.Transitions)
+        {
+            foreach (var required in transition.RequiresFields.Distinct(StringComparer.Ordinal).Where(key => !fieldsByKey.ContainsKey(key)))
+            {
+                problems.Add(new RefusalPlace(
+                    RefusalTab.Workflow,
+                    RefusalKind.RequiredFieldNamesNoField,
+                    $"Fields required names '{required}', which is not a field of this form.")
+                {
+                    MoveKey = transition.Key,
+                    NamedField = required
+                });
             }
         }
 
         // One place a sentence, as the message has always said each problem once (a key declared twice with options
-        // in both reads once).
-        return problems
-            .GroupBy(place => place.Sentence, StringComparer.Ordinal)
+        // in both reads once). Flow 21's kinds word their owner in the page's prefix, not the sentence, so they are one
+        // place a problem.
+        return Distinct(problems);
+    }
+
+    /// <summary>
+    /// The places with one a problem: T398's kinds one a sentence, flow 21's cross-check kinds (<see cref="PlacedKinds" />)
+    /// one a sentence and place, since their sentences do not name the owner (the page's prefix does).
+    /// </summary>
+    private static readonly HashSet<RefusalKind> PlacedKinds =
+    [
+        RefusalKind.ShowIfNamesNoField, RefusalKind.ShowIfTestNotForType, RefusalKind.ShowIfEmptyGroup,
+        RefusalKind.ShowIfReadsItself, RefusalKind.ShowIfCycle, RefusalKind.RequiredFieldNamesNoField,
+        RefusalKind.CreditLevelFieldNamesNoField, RefusalKind.CreditLevelFieldNotScale, RefusalKind.CreditAmountBelowOne,
+        RefusalKind.CreditItemFieldNamesNoField
+    ];
+
+    internal static List<RefusalPlace> Distinct(IEnumerable<RefusalPlace> problems)
+        => problems
+            .GroupBy(place => PlacedKinds.Contains(place.Kind)
+                ? $"{place.Kind}|{place.Sentence}|{place.Tab}|{place.SectionKey}|{string.Join(",", place.FieldKeys)}|{place.MoveKey}|" +
+                  $"{place.StateKey}|{place.DirectiveNumber}|{place.ConditionNumber}|{place.RowNumber}"
+                : place.Sentence, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToList();
+
+    /// <summary>
+    /// F2 (flow 21, T420; refusals 1 and 2, S14): every condition names a field of the form, asks a test its type takes
+    /// (<see cref="ShowIf.OperatorsFor" />), and does not read its own field; no fields' conditions read each other in a
+    /// circle. Each at its section or field, with the condition's number.
+    /// </summary>
+    private static void AddConditionProblems(
+        List<RefusalPlace> problems,
+        FormSchema schema,
+        IReadOnlyDictionary<string, List<(FormSection Section, FormField Field)>> fieldsByKey)
+    {
+        foreach (var section in schema.Sections)
+        {
+            AddLeafProblems(problems, section.ShowIf, section, null, fieldsByKey);
+            foreach (var field in section.Fields)
+            {
+                AddLeafProblems(problems, field.ShowIf, section, field, fieldsByKey);
+            }
+        }
+
+        // A cycle across fields' conditions, each circle once, at its first owner in the form's order.
+        var reads = schema.Sections
+            .SelectMany(section => section.Fields)
+            .GroupBy(field => field.Key, StringComparer.Ordinal)
+            .ToDictionary(
+                group => group.Key,
+                group => ShowIf.FieldsRead(group.First().ShowIf).Where(key => key != group.Key && fieldsByKey.ContainsKey(key)).ToList(),
+                StringComparer.Ordinal);
+
+        bool Reaches(string from, string to)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal) { from };
+            var frontier = new Queue<string>([from]);
+            while (frontier.Count > 0)
+            {
+                foreach (var next in reads.GetValueOrDefault(frontier.Dequeue()) ?? [])
+                {
+                    if (next == to)
+                    {
+                        return true;
+                    }
+
+                    if (seen.Add(next))
+                    {
+                        frontier.Enqueue(next);
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        var inReportedCircle = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var section in schema.Sections)
+        {
+            foreach (var field in section.Fields.Where(field => !inReportedCircle.Contains(field.Key)))
+            {
+                var other = reads.GetValueOrDefault(field.Key)?.FirstOrDefault(key => Reaches(key, field.Key));
+                if (other is null)
+                {
+                    continue;
+                }
+
+                var label = field.Label;
+                var otherLabel = fieldsByKey[other][0].Field.Label;
+                var direct = reads.GetValueOrDefault(other)?.Contains(field.Key) == true;
+                problems.Add(new RefusalPlace(
+                    RefusalTab.Form,
+                    RefusalKind.ShowIfCycle,
+                    direct
+                        ? $"Its condition reads {otherLabel}, and {otherLabel}'s condition reads {label}. A condition cannot depend on itself: remove one of them."
+                        : $"Its condition reads {otherLabel}, whose condition leads back to {label}. A condition cannot depend on itself: remove one of them.")
+                {
+                    SectionKey = section.Key,
+                    FieldKeys = [field.Key],
+                    NamedField = other
+                });
+
+                foreach (var member in reads.Keys.Where(key => Reaches(field.Key, key) && Reaches(key, field.Key)))
+                {
+                    inReportedCircle.Add(member);
+                }
+
+                inReportedCircle.Add(field.Key);
+            }
+        }
+    }
+
+    private static void AddLeafProblems(
+        List<RefusalPlace> problems,
+        VisibilityRule? rule,
+        FormSection section,
+        FormField? owner,
+        IReadOnlyDictionary<string, List<(FormSection Section, FormField Field)>> fieldsByKey)
+    {
+        IReadOnlyList<string> ownerKeys = owner is null ? [] : [owner.Key];
+        foreach (var (leaf, number) in ShowIf.Leaves(rule))
+        {
+            RefusalPlace At(RefusalKind kind, string sentence) => new(RefusalTab.Form, kind, sentence)
+            {
+                SectionKey = section.Key,
+                FieldKeys = ownerKeys,
+                NamedField = leaf.Field,
+                ConditionNumber = number
+            };
+
+            if (owner is not null && string.Equals(leaf.Field, owner.Key, StringComparison.Ordinal))
+            {
+                problems.Add(At(RefusalKind.ShowIfReadsItself, ShowIfReadsItself));
+                continue;
+            }
+
+            // The § 0 review: a section's condition reading one of its own fields reads a field hidden with it, so on a
+            // new activity the section could never open. Refused as reading itself, at the section.
+            if (owner is null && section.Fields.FirstOrDefault(field => string.Equals(field.Key, leaf.Field, StringComparison.Ordinal)) is { } inside)
+            {
+                problems.Add(At(RefusalKind.ShowIfReadsItself, SectionReadsItsOwnField(inside.Label)));
+                continue;
+            }
+
+            if (!fieldsByKey.TryGetValue(leaf.Field, out var named))
+            {
+                problems.Add(At(RefusalKind.ShowIfNamesNoField, $"Its condition names '{leaf.Field}', which is not a field of this form."));
+                continue;
+            }
+
+            var target = named[0].Field;
+            if (!ShowIf.OperatorsFor(target.Type).Contains(leaf.Operator))
+            {
+                problems.Add(At(RefusalKind.ShowIfTestNotForType, TestNotForType(leaf, target)) with
+                {
+                    UnknownOperator = ShowIf.OperatorName(leaf.Operator)
+                });
+            }
+            else if (target.Type == FieldType.Checkbox &&
+                     leaf.Operator is VisibilityOperator.EqualTo or VisibilityOperator.NotEqualTo &&
+                     !ShowIf.CheckboxValues.Contains(leaf.Value ?? string.Empty, StringComparer.Ordinal))
+            {
+                problems.Add(At(RefusalKind.ShowIfTestNotForType,
+                    $"Its condition asks whether {target.Label} is {leaf.Value}, but {target.Label} is a Checkbox: it is true (ticked) or false (unticked).") with
+                {
+                    UnknownOperator = ShowIf.OperatorName(leaf.Operator)
+                });
+            }
+        }
+    }
+
+    /// <summary>A section's condition reading a field of that section, which is hidden with it (the § 0 review, NEW).</summary>
+    public static string SectionReadsItsOwnField(string label)
+        => $"Its condition reads {label}, a field of this section, which is hidden with it, so the section would never open. Choose a field of another section.";
+
+    /// <summary>A field's condition reading its own value (S14, A4).</summary>
+    public const string ShowIfReadsItself = "Its condition reads its own value. Choose another field.";
+
+    /// <summary>
+    /// Refusal 2's sentence (R3-A17): a numeric test on a field that holds no number, in the board's words; any other test
+    /// a type does not take (NEW: an "is" on a field a condition can only ask is filled in).
+    /// </summary>
+    private static string TestNotForType(VisibilityCondition leaf, FormField target)
+    {
+        var type = FieldTypeLabels.For(target.Type);
+        return leaf.Operator switch
+        {
+            VisibilityOperator.GreaterThan or VisibilityOperator.LessThan =>
+                $"Its condition asks whether {target.Label} is {(leaf.Operator == VisibilityOperator.GreaterThan ? "more" : "less")} than {leaf.Value}, " +
+                $"but {target.Label} is a {type} field. 'Is more than' and 'is less than' compare numbers.",
+            _ =>
+                $"Its condition asks whether {target.Label} {(leaf.Operator == VisibilityOperator.EqualTo ? "is" : "is not")} {leaf.Value}, " +
+                $"but {target.Label} is a {type} field. A condition can only ask whether it is filled in."
+        };
     }
 
     private static void AddUnknownActorNames(
         List<RefusalPlace> problems,
         string location,
         ActorRule? rule,
-        string sectionKey,
-        IReadOnlyList<string> fieldKeys)
+        Func<RefusalPlace, RefusalPlace> at)
     {
         if (ActorRuleNames.UnknownRole(rule) is { } role)
         {
-            problems.Add(new RefusalPlace(
+            problems.Add(at(new RefusalPlace(
                 RefusalTab.Form,
                 RefusalKind.UnknownActorName,
-                $"{location} editable_by names the role '{role}', which Wombat does not hold.")
+                $"{location} names the role '{role}', which Wombat does not hold.")
             {
-                SectionKey = sectionKey,
-                FieldKeys = fieldKeys,
                 UnknownRole = role
-            });
+            }));
         }
 
         if (ActorRuleNames.UnknownScope(rule) is { } scope)
         {
-            problems.Add(new RefusalPlace(
+            problems.Add(at(new RefusalPlace(
                 RefusalTab.Form,
                 RefusalKind.UnknownActorName,
-                $"{location} editable_by names the scope '{scope}', which Wombat does not resolve; use " +
+                $"{location} names the scope '{scope}', which Wombat does not resolve; use " +
                 $"{string.Join(", ", ActorRuleNames.Scopes.Take(4))}.")
             {
-                SectionKey = sectionKey,
-                FieldKeys = fieldKeys,
                 UnknownScope = scope
-            });
+            }));
         }
     }
 
@@ -380,9 +602,11 @@ public static class ActorFieldRules
 
         foreach (var state in workflow.States)
         {
+            var stateKey = state.Key;
             foreach (var name in FieldNamesOf(state.EditableBy))
             {
-                yield return ($"State '{state.Key}' editable_by", name, place => place);
+                // Flow 21 (T420): at the state, whose editor now holds the rule.
+                yield return ($"State '{state.Key}' editable_by", name, place => place with { StateKey = stateKey });
             }
         }
 

@@ -421,7 +421,7 @@ public sealed class BuilderNomineeRoleTests
         var model = BuilderSchemaModel.Parse(CoordinatorField);
         Field(model, "assessor_user_id").NomineeRole = WombatRoles.Coordinator;
 
-        var warnings = BuilderSchemaModel.GetPublishWarnings(CoordinatorField, model.ToJson());
+        var warnings = BuilderPublishWarnings.For(CoordinatorField, model.ToJson(), null, string.Empty, null, string.Empty);
 
         warnings.Should().ContainSingle(warning => warning.Contains("'Assessor'"))
             .Which.Should().Contain(WombatRoles.Coordinator).And.Contain("already filed");
@@ -433,7 +433,7 @@ public sealed class BuilderNomineeRoleTests
         var model = BuilderSchemaModel.Parse(CoordinatorField);
         Field(model, "coordinator_user_id").NomineeRole = null;
 
-        var warnings = BuilderSchemaModel.GetPublishWarnings(CoordinatorField, model.ToJson());
+        var warnings = BuilderPublishWarnings.For(CoordinatorField, model.ToJson(), null, string.Empty, null, string.Empty);
 
         warnings.Should().ContainSingle(warning => warning.Contains("'Coordinator'"))
             .Which.Should().Contain(WombatRoles.Assessor);
@@ -442,9 +442,9 @@ public sealed class BuilderNomineeRoleTests
     [Fact]
     public void AnUnchangedRole_IsNotWarnedAbout()
     {
-        var warnings = BuilderSchemaModel.GetPublishWarnings(
+        var warnings = BuilderPublishWarnings.For(
             CoordinatorField,
-            BuilderSchemaModel.Parse(CoordinatorField).ToJson());
+            BuilderSchemaModel.Parse(CoordinatorField).ToJson(), null, string.Empty, null, string.Empty);
 
         warnings.Should().BeEmpty();
     }
@@ -457,7 +457,7 @@ public sealed class BuilderNomineeRoleTests
         var model = BuilderSchemaModel.Parse(CoordinatorField);
         Field(model, "coordinator_user_id").Type = FieldType.Text;
 
-        var warnings = BuilderSchemaModel.GetPublishWarnings(CoordinatorField, model.ToJson());
+        var warnings = BuilderPublishWarnings.For(CoordinatorField, model.ToJson(), null, string.Empty, null, string.Empty);
 
         warnings.Should().ContainSingle().Which.Should().Contain("changes type");
     }
@@ -473,7 +473,7 @@ public sealed class BuilderNomineeRoleTests
         FormSchemaParser.Parse(draft).Sections.Single().Fields.Single(field => field.Key == "assessor_user_id")
             .NomineeRole.Should().Be(WombatRoles.Assessor, "the fixture must actually spell the default out");
 
-        var warnings = BuilderSchemaModel.GetPublishWarnings(CoordinatorField, draft);
+        var warnings = BuilderPublishWarnings.For(CoordinatorField, draft, null, string.Empty, null, string.Empty);
 
         warnings.Should().BeEmpty();
     }

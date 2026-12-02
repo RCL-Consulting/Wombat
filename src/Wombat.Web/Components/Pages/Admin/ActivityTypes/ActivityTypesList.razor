@@ -62,8 +62,27 @@
   private static readonly RenderFragment NewActivityTypeLink =
     @<a class="btn btn-primary" href="@CatalogueLinks.NewActivityType"><Icon Name="plus" />@ActivityTypesListWords.NewActivityType</a>;
 
-  /// <summary>New activity type, once the list has read and only where the caller has a scope to create in (T300).</summary>
-  private RenderFragment? HeaderAction => _list is { CanCreate: true } && !_loading && _loadError is null ? NewActivityTypeLink : null;
+  /// <summary>
+  /// New activity type, once the list has read and only where the caller has a scope to create in (T300); and beside it New
+  /// from an existing type… (flow 21, T420, lane D; R3-F01: Q9, T15), the dialog over the list's own rows.
+  /// </summary>
+  private RenderFragment? HeaderAction => _list is { CanCreate: true } && !_loading && _loadError is null ? HeaderActions : null;
+
+  private RenderFragment HeaderActions => __builder =>
+  {
+    @NewActivityTypeLink
+    <CopyTypeDialog Rows="@_ordered" CollegeName="@_list?.CallerCollegeName" InstitutionName="@CallerInstitutionName" />
+  };
+
+  /// <summary>
+  /// The institution an InstitutionalAdmin writes for, by name, for the copy dialog's body (R2-F02): read from their own
+  /// institution's rows, so no query is added (build note 17); null with none, and for an Administrator, whose copy starts
+  /// on the platform.
+  /// </summary>
+  private string? CallerInstitutionName
+    => _user.IsAdministrator() || !_user.IsInstitutionalAdmin()
+      ? null
+      : _ordered.FirstOrDefault(item => item.Scope == Wombat.Domain.Activities.ActivityScope.Institution && item.CanWrite)?.ScopeTargetName;
 
   private RenderFragment SearchForm() => __builder =>
   {

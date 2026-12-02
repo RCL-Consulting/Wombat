@@ -8,6 +8,7 @@ using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Services;
 using Wombat.Application.Features.Epas;
 using Wombat.Domain.Activities;
+using Wombat.Domain.Activities.Credit;
 using Wombat.Domain.Curricula;
 using Wombat.Domain.Epas;
 using Wombat.Domain.Institutions;
@@ -27,10 +28,19 @@ namespace Wombat.Application.Features.Activities.Queries.GetActivityTypeEditor;
 /// sub-speciality (the T300 review). With false those three are false, empty and null, and mean nothing. Whether the
 /// caller may open the type at all is judged either way.
 /// </param>
-public sealed record GetActivityTypeEditorQuery(int? ActivityTypeId, ClaimsPrincipal Principal, bool ForBuilder = true)
+/// <param name="CopyFromId">
+/// With no <paramref name="ActivityTypeId" />, a new type copied from this one (flow 21, T420, Q9, Q18:
+/// <c>/admin/activity-types/new?from=‹id›</c>): lane D's <c>CopyAsync</c>, null (the page's Unavailable) for a source the
+/// chooser would not offer. Ignored with an id.
+/// </param>
+public sealed record GetActivityTypeEditorQuery(int? ActivityTypeId, ClaimsPrincipal Principal, bool ForBuilder = true, int? CopyFromId = null)
     : IRequest<ActivityTypeEditorDto?>;
 
-public sealed class GetActivityTypeEditorQueryHandler : IRequestHandler<GetActivityTypeEditorQuery, ActivityTypeEditorDto?>
+/// <remarks>
+/// Flow 21 (T420, build-contracts § 0.7): partial, so a lane fills its own file: the copy (<c>.Copy.cs</c>, lane D) and the
+/// credit rules' item names (<c>.CreditItems.cs</c>, lane B).
+/// </remarks>
+public sealed partial class GetActivityTypeEditorQueryHandler : IRequestHandler<GetActivityTypeEditorQuery, ActivityTypeEditorDto?>
 {
     /// <summary>
     /// Who published a seeded version, or saved a seeded draft, as the version strip names them (T398, Q3, T16): the
@@ -93,7 +103,9 @@ public sealed class GetActivityTypeEditorQueryHandler : IRequestHandler<GetActiv
         // "Edit " over a new type's form, or a reader's notice, before the T300 review: an id is found or it is not.
         if (request.ActivityTypeId is not int activityTypeId)
         {
-            return await NewTypeAsync(request.Principal, cancellationToken);
+            return request.CopyFromId is int fromId
+                ? await CopyAsync(fromId, request.Principal, cancellationToken)
+                : await NewTypeAsync(request.Principal, cancellationToken);
         }
 
         var activityType = await _dbContext.Set<ActivityType>()
@@ -234,6 +246,11 @@ public sealed class GetActivityTypeEditorQueryHandler : IRequestHandler<GetActiv
             ? activityType.ScopeId
             : principal.GetInstitutionId();
 
+        // A literal item by its name, for the reader's sentences as for the writer's cards (lane B's deviation 4).
+        var itemNames = ActivityTypeReadout.TryParse(() => CreditRulesParser.Parse(creditRulesJson)) is { } creditRules
+            ? await CreditItemNamesAsync(dbContext, creditRules, cancellationToken)
+            : new Dictionary<int, string>();
+
         return editor with
         {
             // T179: the instrument beside the payloads it is staged with: a writer the draft's, a reader the published one.
@@ -254,7 +271,8 @@ public sealed class GetActivityTypeEditorQueryHandler : IRequestHandler<GetActiv
             IsSeedOwned = ActivityTypeSeedOwnership.IsSeedOwned(activityType),
             PreviewEpaOptions = await PreviewEpaOptionsAsync(dbContext, activityType.Scope, previewScopeId, cancellationToken),
             WorkflowRead = ActivityTypeReadout.Workflow(workflowJson, schemaJson),
-            CreditRead = ActivityTypeReadout.Credit(creditRulesJson, schemaJson)
+            CreditRead = ActivityTypeReadout.Credit(creditRulesJson, schemaJson, itemNames),
+            CurriculumItemNames = itemNames
         };
     }
 

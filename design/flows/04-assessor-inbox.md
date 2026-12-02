@@ -532,7 +532,7 @@ Expect: The result reads "Discussed. Nothing else waits for you.", with Go to Ho
   progress does not change. ndlovu@kgk.wombat.local is emailed "Your Reflective Exercise (Paediatrics) · PAED-001 moved
   to Discussed" (R3-A02's shape), "Sarah Botha chose Record discussion on …", with no move listed (T320, D58).
 
-Step 3.24 — Dr Patel completes Dr Mahlangu's DOPS (act-3-operations.md:683)
+Step 3.24 — Dr Patel completes Dr Mahlangu's DOPS (act-3-operations.md:697)
 Role: Assessor — Dr Mohammed Patel
 Route: / → /activities/inbox → /activities/{ActivityId:int}
 Do: From the dashboard, open the inbox, then the DOPS. Rate it 3a with feedback, and complete it.
@@ -548,7 +548,7 @@ Expect: Home (Assessor view): "Waiting for you" is badged "2 waiting", with the 
   emailed "Your DOPS (Paediatrics) · PAED-002 moved to Completed" (R3-A02's shape), "Mohammed Patel chose Complete on
   …", linking the DOPS (T320, D58).
 
-Step 3.26 — The consultants complete Dr Molefe's six (act-3-operations.md:747)
+Step 3.26 — The consultants complete Dr Molefe's six (act-3-operations.md:761)
 Role: Assessor — Dr Thandi Zulu, Dr David Naidoo, Dr Mohammed Patel, Dr Sarah Botha and Dr Fatima Khumalo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Each consultant opens their own requests from Activity inbox and completes them with feedback, rating:
@@ -573,7 +573,7 @@ Expect: Each inbox's Waiting for you holds only that assessor's own requests. Ea
   (Paediatrics) · PAED-012 moved to Completed" (Dr Botha) and "Your Case-Based Discussion (Paediatrics) · PAED-012
   moved to Completed" (Dr Khumalo).
 
-Step 3.28 — The consultants complete Dr Dlamini's three (act-3-operations.md:809)
+Step 3.28 — The consultants complete Dr Dlamini's three (act-3-operations.md:823)
 Role: Assessor — Dr Thandi Zulu, Dr Sarah Botha and Dr Fatima Khumalo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int} → /dashboard/switch/{role} → /
 Do: Each completes their own from Activity inbox with feedback, rating: Dr Zulu 3b on the CBD, Dr Botha 4 on the CCA,
@@ -588,7 +588,7 @@ Expect: Each rates on the rung picker. Dr Khumalo, who also holds Dr du Plessis'
   (Paediatrics) · PAED-001 moved to Completed" (Dr Botha) and "Your Mini-CEX (Paediatrics) · PAED-004 moved to
   Completed" (Dr Khumalo).
 
-Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX (act-3-operations.md:999)
+Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX (act-3-operations.md:1013)
 Role: Assessor — Dr Thandi Zulu
 Route: / → /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int}
 Do: Dr Zulu's sessions open acting as a Committee member; choose Switch to Assessor in the sidebar. From "Waiting for you",
@@ -609,7 +609,7 @@ Expect: The sidebar first reads "Acting as Committee member", with "Switch to As
   Home card. mahlangu@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-004 moved to Completed" (R3-A02's
   shape), "Thandi Zulu chose Complete on …", linking the Mini-CEX (T320, D58).
 
-Step 3.51 — Dr Khumalo's dashboard, and Recent Activities (act-3-operations.md:1547)
+Step 3.51 — Dr Khumalo's dashboard, and Recent Activities (act-3-operations.md:1561)
 Role: Assessor — Dr Fatima Khumalo
 Route: / → /activities/inbox
 Do: Read the dashboard, then follow "Open Activity inbox". Then read the menu.
@@ -642,7 +642,7 @@ Expect: Before the switch, Dr Naidoo's Committee member's Home carries, under th
   moved to Completed" (R3-A02's shape): "David Naidoo chose Complete on `D` at hh:mm SAST: Requested → Completed.",
   linking the activity (T320, D58).
 
-Step 6.18 — Dr Patel completes the Mini-CEX during the pause (act-6-catalogue.md:598)
+Step 6.18 — Dr Patel completes the Mini-CEX during the pause (act-6-catalogue.md:609)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: Open Dr Dlamini's Mini-CEX from the inbox. Rate it at the rung that Dr Dlamini's PAED-012 card named as the minimum

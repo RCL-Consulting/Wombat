@@ -1,0 +1,30 @@
+@using Wombat.Application.Features.Activities.Services
+@*
+  A condition in words on a closed row, under its meta line (flow 21, T420, lane A; Q3, Q4, Q17, Q20, S38; R2-A06, R3-A11,
+  R3-A15): "Shown when Audience is Registrars.", "Shown by a rule kept as written: three levels deep.". Nothing on Always, nor while the row's editor is open (but a kept rule's).
+  The editor's own read and a reader's View are the Shown part's (ConditionPart).
+*@
+@if (Read is { } read)
+{
+  <p class="field-row-meta" id="@Id">@read</p>
+}
+
+@code {
+  [Parameter, EditorRequired] public BuilderSchemaModel Schema { get; set; } = default!;
+
+  [Parameter, EditorRequired] public BuilderConditionModel Condition { get; set; } = default!;
+
+  /// <summary>The read's id, for a describedby; none by default.</summary>
+  [Parameter] public string? Id { get; set; }
+
+  /// <summary>The EPAs an EPA condition is read by (the preview's): "EPA is PAED-015". Optional; else the stored id.</summary>
+  [Parameter] public IReadOnlyList<ActivityCatalogueOption>? EpaOptions { get; set; }
+
+  /// <summary>
+  /// Whether the row's editor is open under it: the editor's Shown part then reads the rows itself, so the row reads
+  /// nothing (R3-A02–A10); a kept rule keeps its row line, since the editor reads it as a list (R3-A11).
+  /// </summary>
+  [Parameter] public bool Open { get; set; }
+
+  private string? Read => Open && !Condition.IsKept ? null : BuilderConditionWords.RowRead(Condition, ConditionFields.Of(Schema, EpaOptions), "this");
+}

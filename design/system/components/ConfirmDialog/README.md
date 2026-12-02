@@ -52,6 +52,11 @@ Both modes: `dialog.dialog-scrim.dialog-card` (max width 28rem, 448px; `radius-x
 - **Every dialog's buttons stack at 390** (flow 11, T373, M8, build review P13; DESIGN.md § Button system): below 641px `.dialog-card .form-actions` is `flex-direction: column-reverse` with `align-items: stretch`, and every button in it and in the form mode's `.dialog-actions` is 44px and the row's width. The DOM has the safe button first, so the action shows on top, the safe button last on screen and first in the tab order. One general rule in app.css, since the top-layer dialog is outside every page wrapper; flows 08's and 10's scoped copies were folded into it. A form-mode dialog's buttons (`.dialog-actions`) are 44px and the row's width too (build review P13), its own rule stacking them.
 - A caller that opens the dialog from a press opens it once the render naming its object is drawn (`OnAfterRenderAsync`), not in the press's own handler, or `showModal` runs on the dialog as it was.
 
+## Flow 21 (T420, the builder's editors)
+
+- **A dialog with a select as its field**: New from an existing type (ActivityTypes): "Copy which type?" a required `select` with `optgroup`s by owner, the caller's own first, the first focus (`InitialFocusId`); Copy with none chosen keeps the dialog open, "Choose a type to copy." under the select, marked and focused (`OnConfirmClosesWhen` false); Cancel and Escape return the focus to the trigger. Its trigger is `aria-disabled` with its reason beside it when nothing qualifies (T15).
+- **A guard over unsaved edits**: Copy to a new type (ActivityTypeBuilder) asks only while the page holds unsaved edits, "Copy ‹name› without your edits?", Keep editing as Cancel and Copy without them as the primary; Keep editing returns the focus to the link.
+
 ## Known gaps
 
 - **The form mode's Cancel needs the circuit.** R3-Spec drew it as a `formmethod="dialog"` submit, which the browser closes the dialog with on its own; the build's Cancel is a `type="button"` with `@onclick`, kept for `OnClosed`, so while the circuit is down Cancel does nothing. Escape still closes the dialog (the browser's).

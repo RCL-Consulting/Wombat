@@ -1,0 +1,30 @@
+@*
+  The derived diagram (flow 21, T420, lane C; Q2, A1, M3, S24; boards R3-D01 to D18, D21, D22, R3-G03): under the tables,
+  a writer's only, never stored. Two drawings of the one workflow, left to right and top to bottom
+  (WorkflowDiagramLayout); the card's width is not known on the server, so the stylesheet shows the first where its width
+  fits the card at 1:1 (the figure's wd-fit-‹n› class and a container query) and the second otherwise, never scaled and
+  never scrolled. The one not shown is display: none, so a screen reader meets one image, named by its own aria-label
+  (S24); the figcaption is the note, and the tables above are its words.
+*@
+@if (Model is not null && WorkflowDiagramLayout.Name(Model) is { } name)
+{
+  var leftToRight = WorkflowDiagramLayout.LeftToRight(Model);
+  var topToBottom = WorkflowDiagramLayout.TopToBottom(Model);
+  var narrow = WorkflowDiagramLayout.TopToBottomNarrow(Model, topToBottom);
+  <h3>@WorkflowEditorWords.DiagramHeading</h3>
+  <figure class="workflow-diagram @WorkflowDiagramLayout.FitClass(leftToRight) @(narrow is null ? null : "wd-tb-narrow")">
+    @Drawing(leftToRight, "wd-lr", name)
+    @Drawing(topToBottom, "wd-tb", name)
+    @if (narrow is not null)
+    {
+      @* The render sweep (T420): under a 308px figure, one box a row laid out for 238px (320px less gutters and padding). *@
+      @Drawing(narrow, "wd-tb-1", name)
+    }
+    <figcaption>@WorkflowEditorWords.DiagramCaption</figcaption>
+  </figure>
+}
+
+@code {
+  /// <summary>The workflow as the editor holds it; null draws nothing.</summary>
+  [Parameter] public BuilderWorkflowModel? Model { get; set; }
+}

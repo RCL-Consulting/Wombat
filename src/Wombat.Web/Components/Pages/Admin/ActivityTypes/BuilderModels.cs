@@ -5,7 +5,7 @@ using Wombat.Domain.Identity;
 
 namespace Wombat.Web.Components.Pages.Admin.ActivityTypes;
 
-internal sealed class BuilderSchemaModel
+public sealed partial class BuilderSchemaModel
 {
     public List<BuilderSectionModel> Sections { get; } = [];
 
@@ -52,9 +52,7 @@ internal sealed class BuilderSchemaModel
             {
                 Key = section.Key,
                 Title = section.Title,
-                ShowIfField = section.ShowIf?.Field,
-                ShowIfOperator = section.ShowIf is { } sectionCondition ? ShowIf.OperatorName(sectionCondition.Operator) : null,
-                ShowIfValue = section.ShowIf?.Value,
+                Condition = BuilderConditionModel.From(section.ShowIf),
                 EditableBy = RuleText(section.EditableBy),
                 Fields = section.Fields.Select(field => new BuilderFieldModel
                 {
@@ -72,9 +70,7 @@ internal sealed class BuilderSchemaModel
                     Regex = field.Validation?.Regex,
                     MinLength = field.Validation?.MinLength?.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     MaxLength = field.Validation?.MaxLength?.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    ShowIfField = field.ShowIf?.Field,
-                    ShowIfOperator = field.ShowIf is { } fieldCondition ? ShowIf.OperatorName(fieldCondition.Operator) : null,
-                    ShowIfValue = field.ShowIf?.Value,
+                    Condition = BuilderConditionModel.From(field.ShowIf),
                     EditableBy = RuleText(field.EditableBy)
                 }).ToList()
             });
@@ -92,7 +88,7 @@ internal sealed class BuilderSchemaModel
         // tab is the only schema-authoring path there is -- so emitting one after the admin deleted
         // its field would make the type permanently unsaveable through the only door. Dropping it is
         // not the silent loss this task fixes: that dropped EVERY pointer on EVERY save. This drops
-        // one whose field is gone, and GetPublishWarnings says so. (T133)
+        // one whose field is gone, and BuilderPublishWarnings says so. (T133)
         var schema = new FormSchema(
             1,
             sections,
@@ -183,6 +179,19 @@ internal sealed class BuilderSchemaModel
     /// draft (which publish refuses too, <c>ActorFieldRules.EnsurePublishable</c>).
     /// </summary>
     public string? EditableByProblem(string? text)
+        => ActorRuleProblem(
+            text,
+            Sections.SelectMany(section => section.Fields)
+                .Where(field => field.Type == FieldType.User)
+                .Select(field => field.Key.Trim())
+                .ToHashSet(StringComparer.Ordinal));
+
+    /// <summary>
+    /// Why an actor rule as typed cannot be saved, in words, or null when it can (T418; flow 21, a move's and a state's Who
+    /// too): it does not follow the grammar, names a role or a scope Wombat does not know, or, with
+    /// <paramref name="personFields" />, a <c>field:</c> part naming no person field of the draft.
+    /// </summary>
+    public static string? ActorRuleProblem(string? text, IReadOnlySet<string>? personFields)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -199,11 +208,6 @@ internal sealed class BuilderSchemaModel
             return ActivityTypeEditWords.EditableByGrammar;
         }
 
-        var personFields = Sections.SelectMany(section => section.Fields)
-            .Where(field => field.Type == FieldType.User)
-            .Select(field => field.Key.Trim())
-            .ToHashSet(StringComparer.Ordinal);
-
         // The role and scope names are ActorRuleNames', the one list the matcher and the save's check read too.
         if (ActorRuleNames.UnknownRole(rule) is { } role)
         {
@@ -215,7 +219,8 @@ internal sealed class BuilderSchemaModel
             return ActivityTypeEditWords.EditableByNoSuchScope(scope);
         }
 
-        return Wombat.Domain.Activities.ActorFieldRules.FieldNamesOf(rule).FirstOrDefault(name => !personFields.Contains(name)) is { } notAPerson
+        return personFields is not null &&
+               Wombat.Domain.Activities.ActorFieldRules.FieldNamesOf(rule).FirstOrDefault(name => !personFields.Contains(name)) is { } notAPerson
             ? ActivityTypeEditWords.EditableByNotAPersonField(notAPerson)
             : null;
     }
@@ -272,137 +277,25 @@ internal sealed class BuilderSchemaModel
     }
 
     /// <summary>
-    /// What publishing <paramref name="draftSchemaJson" /> over <paramref name="publishedSchemaJson" /> changes for the form,
-    /// in words (T398, flow 17, N1, T324): every field, type, role and setting by its label, never by its key or its enum.
+    /// The section's (or, with <paramref name="field" />, the field's) <c>show_if</c>, through its
+    /// <see cref="BuilderConditionModel" /> and the Domain's one reading of it (T421, flow 21): a rule the Domain refuses
+    /// refuses the save at the section or field that holds it, as the server's parse would. A rule kept as written is
+    /// written back unchanged (Q12, the T133 trap).
     /// </summary>
-    /// <remarks>
-    /// A field present in both is named by the draft's label, where the two differ; a field the draft dropped by the
-    /// published one's (R3-0-spec-2's GetPublishWarnings row). A setting is named by the label of the field it points at,
-    /// looked up the same way. A role is a person with its article, "an Assessor" (T24).
-    /// </remarks>
-    public static IReadOnlyList<string> GetPublishWarnings(string? publishedSchemaJson, string draftSchemaJson)
+    private static VisibilityRule? BuildVisibility(BuilderSectionModel section, BuilderFieldModel? field)
     {
-        if (string.IsNullOrWhiteSpace(publishedSchemaJson))
-        {
-            return [];
-        }
-
-        var published = FormSchemaParser.Parse(publishedSchemaJson);
-        var draft = FormSchemaParser.Parse(draftSchemaJson);
-        var warnings = new List<string>();
-
-        foreach (var publishedSection in published.Sections)
-        {
-            var draftSection = draft.Sections.SingleOrDefault(section => section.Key == publishedSection.Key);
-            if (draftSection is null)
-            {
-                warnings.Add($"Section '{publishedSection.Title}' will be removed.");
-                continue;
-            }
-
-            foreach (var publishedField in publishedSection.Fields)
-            {
-                var draftField = draftSection.Fields.SingleOrDefault(field => field.Key == publishedField.Key);
-                if (draftField is null)
-                {
-                    warnings.Add($"Field '{publishedField.Label}' will be removed.");
-                    continue;
-                }
-
-                var label = draftField.Label;
-                if (draftField.Type != publishedField.Type)
-                {
-                    // No quotes round a type (N1): "changes type from Long text to Text".
-                    warnings.Add(
-                        $"Field '{label}' changes type from {ActivityTypeEditWords.FieldTypeLabel(publishedField.Type)} " +
-                        $"to {ActivityTypeEditWords.FieldTypeLabel(draftField.Type)}.");
-                }
-
-                if (!publishedField.Required && draftField.Required)
-                {
-                    warnings.Add($"Field '{label}' becomes required.");
-                }
-
-                // Compared as the requirement each declares: an absent role IS Assessor, so spelling the default out
-                // changes nothing and is not warned about.
-                if (publishedField.Type == FieldType.User &&
-                    draftField.Type == FieldType.User &&
-                    !string.Equals(
-                        publishedField.NomineeRole ?? WombatRoles.Assessor,
-                        draftField.NomineeRole ?? WombatRoles.Assessor,
-                        StringComparison.Ordinal))
-                {
-                    warnings.Add(
-                        $"Field '{label}' will name {ActivityTypeEditWords.RoleWithArticle(draftField.NomineeRole ?? WombatRoles.Assessor)} " +
-                        $"instead of {ActivityTypeEditWords.RoleWithArticle(publishedField.NomineeRole ?? WombatRoles.Assessor)}. " +
-                        "Activities already filed keep the person they named.");
-                }
-            }
-        }
-
-        // The root pointers, which this diff never mentioned. They are the settings whose loss is
-        // silent by construction -- nothing on the form changes, nothing refuses, and the feature just
-        // stops. An operator who deletes a pointed-at field sees the field removal warned above and
-        // had no way to know the pointer went with it. (T133)
-        string LabelOf(string key) => LabelIn(draft, key) ?? LabelIn(published, key) ?? key;
-        AddPointerWarning(warnings, "encounter date", published.ObservationDateField, draft.ObservationDateField, LabelOf);
-        AddPointerWarning(warnings, "entrustment rating", published.RatedLevelField, draft.RatedLevelField, LabelOf);
-        AddPointerWarning(warnings, "EPA", published.EvidenceEpaField, draft.EvidenceEpaField, LabelOf);
-
-        return warnings;
-    }
-
-    /// <summary>
-    /// The labels of the published fields the draft removes, in the published order (T398, R3-E04's pinned line: "with
-    /// Audience as they filed it"). A removed section's fields count as removed.
-    /// </summary>
-    public static IReadOnlyList<string> RemovedFieldLabels(string? publishedSchemaJson, string draftSchemaJson)
-    {
-        if (string.IsNullOrWhiteSpace(publishedSchemaJson))
-        {
-            return [];
-        }
-
-        var published = FormSchemaParser.Parse(publishedSchemaJson);
-        var draft = FormSchemaParser.Parse(draftSchemaJson);
-        return published.Sections
-            .SelectMany(section => section.Fields.Select(field => (section.Key, Field: field)))
-            .Where(pair => draft.Sections.SingleOrDefault(section => section.Key == pair.Key)?.Fields
-                .Any(field => field.Key == pair.Field.Key) != true)
-            .Select(pair => pair.Field.Label)
-            .ToList();
-    }
-
-    private static string? LabelIn(FormSchema schema, string key)
-        => schema.Sections.SelectMany(section => section.Fields)
-            .FirstOrDefault(field => string.Equals(field.Key, key, StringComparison.Ordinal))?.Label;
-
-    /// <summary>
-    /// The section's (or, with <paramref name="field" />, the field's) <c>show_if</c>, through the Domain's one reading of it
-    /// (T421): the operator is written by its canonical name, and one outside the set, or a value the operator cannot take,
-    /// refuses the save at the section or field that holds it, as the server's parse would.
-    /// </summary>
-    private static VisibilityCondition? BuildVisibility(BuilderSectionModel section, BuilderFieldModel? field)
-    {
-        var (conditionField, @operator, value) = field is null
-            ? (section.ShowIfField, section.ShowIfOperator, section.ShowIfValue)
-            : (field.ShowIfField, field.ShowIfOperator, field.ShowIfValue);
-        if (string.IsNullOrWhiteSpace(conditionField) || string.IsNullOrWhiteSpace(@operator))
-        {
-            return null;
-        }
-
         var sectionKey = section.Key.Trim();
         var fieldKey = field?.Key.Trim();
+        var condition = field is null ? section.Condition : field.Condition;
         try
         {
-            return ShowIf.Create(fieldKey ?? sectionKey, conditionField, @operator, NullIfWhiteSpace(value));
+            return condition.ToRule(fieldKey ?? sectionKey);
         }
         catch (SchemaParseException exception)
         {
             throw new SchemaParseException(
                 exception.Message,
-                [exception.Places[0] with { SectionKey = sectionKey, FieldKeys = fieldKey is null ? [] : [fieldKey] }]);
+                exception.Places.Select(place => place with { SectionKey = sectionKey, FieldKeys = fieldKey is null ? [] : [fieldKey] }).ToList());
         }
     }
 
@@ -502,29 +395,6 @@ internal sealed class BuilderSchemaModel
         return JsonSerializer.Serialize(keys);
     }
 
-    private static void AddPointerWarning(
-        List<string> warnings, string what, string? published, string? draft, Func<string, string> labelOf)
-    {
-        if (string.Equals(published, draft, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        if (published is not null && draft is null)
-        {
-            warnings.Add($"This form will stop recording which field carries the {what}.");
-            return;
-        }
-
-        if (published is null)
-        {
-            warnings.Add($"Field '{labelOf(draft!)}' will become the {what} for this form.");
-            return;
-        }
-
-        warnings.Add($"The {what} moves from field '{labelOf(published)}' to '{labelOf(draft!)}'.");
-    }
-
     private static string NormalizeKey(string? value, string subject)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -549,13 +419,14 @@ internal sealed class BuilderSchemaModel
             : null;
 }
 
-internal sealed class BuilderSectionModel
+public sealed class BuilderSectionModel
 {
     public string Key { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
-    public string? ShowIfField { get; set; }
-    public string? ShowIfOperator { get; set; }
-    public string? ShowIfValue { get; set; }
+
+    /// <summary>The section's <c>show_if</c> as the builder edits it (flow 21, T420); Always by default.</summary>
+    public BuilderConditionModel Condition { get; set; } = new();
+
     public List<BuilderFieldModel> Fields { get; set; } = [];
 
     /// <summary>
@@ -566,7 +437,7 @@ internal sealed class BuilderSectionModel
     public string? EditableBy { get; set; }
 }
 
-internal sealed class BuilderFieldModel
+public sealed class BuilderFieldModel
 {
     public string Key { get; set; } = string.Empty;
     public FieldType Type { get; set; } = FieldType.Text;
@@ -587,13 +458,109 @@ internal sealed class BuilderFieldModel
     public string? Regex { get; set; }
     public string? MinLength { get; set; }
     public string? MaxLength { get; set; }
-    public string? ShowIfField { get; set; }
-    public string? ShowIfOperator { get; set; }
-    public string? ShowIfValue { get; set; }
+
+    /// <summary>The field's <c>show_if</c> as the builder edits it (flow 21, T420); Always by default.</summary>
+    public BuilderConditionModel Condition { get; set; } = new();
 
     /// <summary>
     /// Who may fill in the field, as <see cref="BuilderSectionModel.EditableBy" /> is written; blank falls back to its
     /// section's rule (T418).
     /// </summary>
     public string? EditableBy { get; set; }
+}
+
+/// <summary>
+/// A section's or a field's <c>show_if</c> as the builder edits it (flow 21, T420, Q3, Q4, Q12): Always or Only when…, the
+/// join, one level of rows, and a rule deeper than the rows hold kept as written. Lane A's editor writes it
+/// (<c>BuilderConditionModel.Edits.cs</c>); <see cref="BuilderSchemaModel" /> reads it at every save.
+/// </summary>
+/// <remarks>
+/// The T133 trap: what the rows cannot show is never dropped. A rule of more than one level of groups is carried as its
+/// canonical JSON (<see cref="KeptJson" />) and written back as it reads, until the author replaces it
+/// (<see cref="KeptReplaced" />). Always keeps the rows (A5, S20): <see cref="ToRule" /> writes none while
+/// <see cref="OnlyWhen" /> is false, and a reload after Save draft has none to show.
+/// </remarks>
+public sealed partial class BuilderConditionModel
+{
+    /// <summary>Only when… (true) or Always (false).</summary>
+    public bool OnlyWhen { get; set; }
+
+    /// <summary>How two or more rows join: all of these hold, or any of them.</summary>
+    public VisibilityJoin Join { get; set; } = VisibilityJoin.AllOf;
+
+    public List<BuilderConditionRow> Rows { get; set; } = [];
+
+    /// <summary>
+    /// A rule deeper than <see cref="Rows" /> hold (<see cref="ShowIf.Depth" /> above 2), as JSON
+    /// (<see cref="FormSchemaParser.SerializeVisibilityRule" />), written back as it reads; null when the rows hold it all.
+    /// Lane A's "Edit this rule as JSON" edits this text.
+    /// </summary>
+    public string? KeptJson { get; set; }
+
+    /// <summary>Whether the author chose to replace the kept rule with the rows ("Replace it"); "Put back" undoes it.</summary>
+    public bool KeptReplaced { get; set; }
+
+    /// <summary>Whether a rule is kept as written and still stands.</summary>
+    public bool IsKept => KeptJson is not null && !KeptReplaced;
+
+    /// <summary>The builder's model of a stored rule: none is Always; a condition or one group of conditions as rows; deeper, kept.</summary>
+    public static BuilderConditionModel From(VisibilityRule? rule)
+    {
+        switch (rule)
+        {
+            case null:
+                return new BuilderConditionModel();
+            case VisibilityCondition condition:
+                return new BuilderConditionModel { OnlyWhen = true, Rows = [BuilderConditionRow.From(condition)] };
+            case VisibilityGroup group when ShowIf.Depth(group) <= 2:
+                return new BuilderConditionModel
+                {
+                    OnlyWhen = true,
+                    Join = group.Join,
+                    Rows = group.Rules.Cast<VisibilityCondition>().Select(BuilderConditionRow.From).ToList()
+                };
+            default:
+                return new BuilderConditionModel { OnlyWhen = true, KeptJson = FormSchemaParser.SerializeVisibilityRule(rule) };
+        }
+    }
+
+    /// <summary>
+    /// The rule to save for the section or field <paramref name="ownerKey" />: null on Always or with no row filled in; the
+    /// kept rule as its JSON reads, unless replaced; else one row as a condition and two or more as a group
+    /// (<see cref="ShowIf.Group" />). A row with no field or no test yet is left out (lane A refuses it before sending). A value is written exactly as given, never trimmed (N6).
+    /// Throws the Domain's <see cref="SchemaParseException" />, unplaced, for a row or a kept JSON it refuses.
+    /// </summary>
+    public VisibilityRule? ToRule(string ownerKey)
+    {
+        if (!OnlyWhen)
+        {
+            return null;
+        }
+
+        if (IsKept)
+        {
+            return FormSchemaParser.ParseVisibilityRule(KeptJson!, ownerKey);
+        }
+
+        var leaves = Rows
+            .Where(row => !string.IsNullOrWhiteSpace(row.Field) && !string.IsNullOrWhiteSpace(row.Test))
+            .Select(row => (VisibilityRule)ShowIf.Create(ownerKey, row.Field!, row.Test!, string.IsNullOrWhiteSpace(row.Value) ? null : row.Value))
+            .ToList();
+
+        return leaves.Count == 0 ? null : ShowIf.Group(Join, leaves);
+    }
+}
+
+/// <summary>One condition row: the field it reads by key, its test by the operator's JSON name, and its value as typed.</summary>
+public sealed class BuilderConditionRow
+{
+    public string? Field { get; set; }
+
+    /// <summary>The operator's JSON name (<see cref="ShowIf.OperatorName" />): "equals", "is_set", ….</summary>
+    public string? Test { get; set; }
+
+    public string? Value { get; set; }
+
+    public static BuilderConditionRow From(VisibilityCondition condition)
+        => new() { Field = condition.Field, Test = ShowIf.OperatorName(condition.Operator), Value = condition.Value };
 }

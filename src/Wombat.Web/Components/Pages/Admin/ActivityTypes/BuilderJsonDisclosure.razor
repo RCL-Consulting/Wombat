@@ -1,0 +1,61 @@
+@*
+  Edit as JSON (flow 21, T420, Q1, T12; build-contracts § 0.6): a disclosure button, closed as the tab opens; open, the
+  JSON is the one source and the editor above it a read. The button carries aria-expanded, and aria-controls only while the
+  region exists (R3-0-spec-4 § 7). The page reads the JSON into its model when it closes (OpenChanged false). The text as
+  typed until a save, then as saved, laid out by Wombat (Q13, N15); a refusal's words under it, first in its description
+  (R3-D14).
+*@
+<div class="form-group">
+  <button type="button" id="@ToggleId" class="btn btn-outline btn-sm" aria-expanded="@(Open ? "true" : "false")"
+          aria-controls="@(Open ? RegionId : null)" @onclick="ToggleAsync">@(Open ? ActivityTypeEditWords.CloseEditAsJson : ActivityTypeEditWords.EditAsJson)</button>
+  @if (Open)
+  {
+    var describedBy = string.Join(' ', new[] { Refusal is null ? null : FieldRefusal.Id(Id), Help is null ? null : FieldHelp.Id(Id) }.Where(part => part is not null));
+    <div id="@RegionId" class="form-group">
+      <label for="@Id">@Label</label>
+      <textarea id="@Id" class="form-control font-mono" rows="@Rows" spellcheck="false"
+                aria-invalid="@(Refusal is null ? null : "true")" aria-describedby="@(describedBy.Length == 0 ? null : describedBy)"
+                value="@Text" @onchange="OnTextChangedAsync"></textarea>
+      @if (Refusal is not null)
+      {
+        <p class="validation-message" id="@FieldRefusal.Id(Id)">@Refusal</p>
+      }
+      @if (Help is not null)
+      {
+        <p class="field-help" id="@FieldHelp.Id(Id)">@Help</p>
+      }
+    </div>
+  }
+</div>
+
+@code {
+  /// <summary>The textarea's id: <c>wf-json</c> or <c>cr-json</c> (<see cref="BuilderIds" />); the region is <c>‹Id›-region</c>.</summary>
+  [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+  [Parameter] public bool Open { get; set; }
+
+  [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+  [Parameter] public string Text { get; set; } = string.Empty;
+
+  [Parameter] public EventCallback<string> TextChanged { get; set; }
+
+  /// <summary>A refusal's words under the JSON, or null.</summary>
+  [Parameter] public string? Refusal { get; set; }
+
+  [Parameter] public string? Help { get; set; }
+
+  /// <summary>The button's id, where the focus goes back when the region closes.</summary>
+  public string ToggleId => $"{Id}-toggle";
+
+  private string RegionId => $"{Id}-region";
+
+  /// <summary>The textarea's height: its lines, from 8 to 30.</summary>
+  private int Rows => Math.Clamp(Text.Count(character => character == '\n') + 2, 8, 30);
+
+  private Task ToggleAsync() => OpenChanged.InvokeAsync(!Open);
+
+  private Task OnTextChangedAsync(ChangeEventArgs args) => TextChanged.InvokeAsync(args.Value?.ToString() ?? string.Empty);
+}

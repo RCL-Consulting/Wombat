@@ -141,7 +141,7 @@ public static class ActivityTypeEditWords
     public const string ToolHelp =
         "Choosing an instrument lets each curriculum item's tool list decide which EPAs this form can be filed against. " +
         "'Not a WBA instrument' leaves it unrestricted. Takes effect when you publish, for what is filed on the new " +
-        "version; activities already filed keep the instrument they were filed as (T179). On a seeded type, publish or " +
+        "version; activities already filed keep the instrument they were filed as. On a seeded type, publish or " +
         "discard the draft afterwards, or seed updates stop reaching the type.";
 
     public const string DescriptionLabel = "Description";
@@ -357,14 +357,7 @@ public static class ActivityTypeEditWords
         => $"In the preview this offers nobody: it offers an active {WombatRoleLabels.For(role)} at the registrar's institution, never the registrar.";
 
     /// <summary>A field type by its label (T324): "Long text", never "LongText".</summary>
-    public static string FieldTypeLabel(FieldType type) => type switch
-    {
-        FieldType.LongText => "Long text",
-        FieldType.MultiChoice => "Multi-choice",
-        FieldType.Epa => "EPA",
-        FieldType.ProcedureRef => "Procedure reference",
-        _ => type.ToString()
-    };
+    public static string FieldTypeLabel(FieldType type) => FieldTypeLabels.For(type);
 
     /// <summary>A role as a person with its article: "an Assessor", "a Committee member" (T24).</summary>
     public static string RoleWithArticle(string role)
@@ -497,8 +490,122 @@ public static class ActivityTypeEditWords
 
     public static string WorkflowMovePrefix(string move) => $"Workflow, move {move}:";
 
-    /// <summary>S4: "Credit:", never "Credit, rule 1:".</summary>
+    /// <summary>A credit refusal at no rule (the JSON's own): "Credit:". A rule's is <see cref="RulePrefix" /> (T13).</summary>
     public const string CreditPrefix = "Credit:";
+
+    // ---- flow 21 (T420, build-contracts § 0.8): the refusals' prefixes and words ----
+
+    /// <summary>T13: a credit rule's refusal, "Credit, rule 2:" (replaces "Credit:").</summary>
+    public static string RulePrefix(int rule) => string.Create(CultureInfo.InvariantCulture, $"Credit, rule {rule}:");
+
+    /// <summary>A state's refusal, "Workflow, state Cancelled:".</summary>
+    public static string StatePrefix(string state) => $"Workflow, state {state}:";
+
+    /// <summary>S8: a state or a move with no key, by its row, "Workflow, move in row 3:".</summary>
+    public static string WorkflowRowPrefix(bool state, int row)
+        => string.Create(CultureInfo.InvariantCulture, $"Workflow, {(state ? "state" : "move")} in row {row}:");
+
+    /// <summary>S8: at a blank key, "Give this move a key.".</summary>
+    public static string GiveAKey(bool state) => $"Give this {(state ? "state" : "move")} a key.";
+
+    /// <summary>A3, R3-D22: at each holder of a key two states or two moves share.</summary>
+    public static string DuplicateWorkflowKey(bool state, string key)
+        => $"Key '{key}' is also the key of another {(state ? "state" : "move")}. Give each {(state ? "state" : "move")} its own key.";
+
+    /// <summary>S8: at a move's From when it leaves none.</summary>
+    public const string TickAFromState = "Tick at least one state this move leaves.";
+
+    /// <summary>S8: at a move's To when it goes to none.</summary>
+    public const string ChooseAToState = "Choose the state this move goes to.";
+
+    /// <summary>Refusal 4 (R3-D10), at To: a move to a state the workflow does not declare.</summary>
+    public static string MoveToNoState(string move, string state)
+        => $"{move} moves to '{state}', which is not a state of this workflow. Add the state, or change where {move} goes.";
+
+    /// <summary>Refusal 4's twin at From (NEW): a move from a state the workflow does not declare.</summary>
+    public static string MoveFromNoState(string move, string state)
+        => $"{move} leaves '{state}', which is not a state of this workflow. Add the state, or untick it.";
+
+    /// <summary>Refusal 5 (R3-D11), in the state's row: no move reaches it.</summary>
+    public static string Unreachable(string state, string start)
+        => $"No move reaches {state} from {start}, where a new one starts. Add a move to it, or delete it.";
+
+    /// <summary>Refusal 10 (R3-D21, T14), at the ticked From: a move from a final state.</summary>
+    public static string MoveFromFinal(string move, string state)
+        => $"{state} is final, so {move} cannot move on from it. Untick {state}, or make it not final.";
+
+    /// <summary>Refusal 3 (R3-D12), at the ticked Fields required: a field the form no longer holds.</summary>
+    public static string RequiresNoField(string move, string field)
+        => $"{move} requires '{field}', which is not a field of this form. Untick it, or add the field back.";
+
+    /// <summary>NEW: at the start select, a start the workflow does not declare.</summary>
+    public static string StartNotAState(string state)
+        => $"'{state}' is not a state of this workflow. Choose the state a new one starts in.";
+
+    /// <summary>Refusal 1 (R3-A16), at the condition's Field.</summary>
+    public static string ConditionNamesNoField(string field)
+        => $"Its condition names '{field}', which is not a field of this form. Choose another field, or remove the condition.";
+
+    /// <summary>Refusal 2 (R3-A17), at the condition's Test: a numeric test on a field with no number.</summary>
+    public static string ConditionTestNotNumeric(string label, FieldType type)
+        => $"{label} is a {FieldTypeLabel(type)} field, so it cannot be more or less than a number. Choose another test.";
+
+    /// <summary>Refusal 2's twin (NEW): "is" or "is not" on a field a condition can only ask is filled in.</summary>
+    public static string ConditionTestOnlyFilledIn(string label, FieldType type)
+        => $"{label} is a {FieldTypeLabel(type)} field, so a condition can only ask whether it is filled in. Choose another test.";
+
+    /// <summary>NEW (the § 0 review): at Value, a Checkbox condition compared with anything but true or false.</summary>
+    public static string ConditionCheckboxValue(string label)
+        => $"{label} is a Checkbox: choose ticked or unticked.";
+
+    /// <summary>
+    /// NEW (the § 0 review): a Checkbox condition's test words, for lane A's Test list and the read: "is" <c>true</c> reads
+    /// "is ticked", <c>false</c> "is unticked"; "is not" the other way round.
+    /// </summary>
+    public static string CheckboxTest(bool ticked) => ticked ? "is ticked" : "is unticked";
+
+    /// <summary>NEW (no board): a rule deeper than the grammar holds; its summary line and its words at the place.</summary>
+    public const string ConditionTooDeep = "Its condition is more than three levels deep. Wombat holds three at most.";
+
+    /// <summary>R3-A13: a kept rule's JSON that does not read, at its box.</summary>
+    public static string ConditionMalformedJson(long? line)
+        => line is long number
+            ? string.Create(CultureInfo.InvariantCulture, $"The condition is not valid JSON. Check the brackets and commas near line {number}.")
+            : "The condition is not valid JSON. Check the brackets and commas.";
+
+    /// <summary>Refusal 7 (R3-E08), at Level from: a field that is no Scale field.</summary>
+    public static string LevelFromNotScale(string label, FieldType type)
+        => $"{label} is a {FieldTypeLabel(type)} field. Choose a Scale field, or No level.";
+
+    /// <summary>Refusal 7's twin (NEW), at Level from: a field the form does not hold.</summary>
+    public static string LevelFromNoField(string field)
+        => $"'{field}' is not a field of this form. Choose a Scale field, or No level.";
+
+    /// <summary>S6, at Counts.</summary>
+    public const string CountsWholeNumber = "Write a whole number from 1.";
+
+    /// <summary>S6's summary sentence after "Credit, rule ‹n›:", for Counts the page refuses before sending.</summary>
+    public const string CountsMustBeWhole = "Counts must be a whole number from 1.";
+
+    /// <summary>NEW: at a kept credit card whose item field the form does not hold.</summary>
+    public static string ItemFieldNoField(int rule, string field)
+        => string.Create(CultureInfo.InvariantCulture, $"Rule {rule} finds its curriculum item in '{field}', which is not a field of this form. Change it under Edit as JSON.");
+
+    /// <summary>S6, A11: what a kept rule keeps that Wombat has no sentence for.</summary>
+    public static string KeptAsWritten(string property) => $"Kept as written: {property}.";
+
+    /// <summary>Q1, T12: the JSON disclosure's button, closed and open.</summary>
+    public const string EditAsJson = "Edit as JSON";
+
+    public const string CloseEditAsJson = "Close Edit as JSON";
+
+    /// <summary>R3-0-spec-2: while the JSON is open it is the one source; the tables and the cards are a read.</summary>
+    public const string EditingJsonWorkflow = "You are editing the JSON below. Close it to edit the tables, which then read it.";
+
+    public const string EditingJsonCredit = "You are editing the JSON below. Close it to edit the rules, which then read it.";
+
+    /// <summary>S38: "A", "A and B", "A, B and C" (the hidden line's and Repeat's lists).</summary>
+    public static string JoinAnd(IReadOnlyList<string> items) => Joined(items);
 
     public const string EnterKey = "Enter a key.";
 
@@ -525,13 +632,6 @@ public static class ActivityTypeEditWords
 
     /// <summary>NEW (build-contracts § 3): a User field declaring options.</summary>
     public const string UserFieldHasOptions = "A User field names a person, so it offers no options. Clear its options.";
-
-    /// <summary>
-    /// At a section's head or a field's row whose <c>show_if</c> is refused (T421): the operator Wombat does not know, or,
-    /// for a value the operator cannot take, the Domain's own sentence.
-    /// </summary>
-    public static string ShowIfUnknownOperator(string @operator, IReadOnlyList<string> known)
-        => $"Shown only when: '{@operator}' is not a condition Wombat knows. Use one of: {string.Join(", ", known)}.";
 
     public static string FieldRuleNotUserField(string move, string field, string? label)
         => label is null

@@ -111,6 +111,18 @@ public sealed class ActivityTypeReaderTests : TestContext
         cut.Find(".builder-strip").TextContent.Should().Contain("Not published").And.Contain("Saved 2026-11-05 by Nolwazi Mbatha");
     }
 
+    /// <summary>Flow 21 (T420, lane C, T20; R2-D19): a reader's Workflow is "States, as saved" above "Moves, as saved", nothing else.</summary>
+    [Fact]
+    public void AReadersWorkflow_IsStatesAndMovesAsSaved_NoEditorNoDiagramNoJson()
+    {
+        var cut = BuilderKit.Render(this, new BuilderSender(Mini()));
+        BuilderKit.Tab(cut, "Workflow");
+
+        cut.FindAll("caption").Select(caption => caption.TextContent.Trim()).Should().Equal("States, as saved", "Moves, as saved");
+        cut.FindAll("#wf-start, #wf-add-state, #wf-add-move, #wf-json-toggle, figure.workflow-diagram, textarea").Should().BeEmpty();
+        cut.Find("#panel-workflow").QuerySelectorAll("button").Should().BeEmpty();
+    }
+
     private static ActivityTypeEditorDto Mini() => BuilderKit.Kgk(hasDraft: false, publishedVersion: 1, canWrite: false, publishedSchema: ScaleSchema) with
     {
         Name = "Mini-CEX (Paediatrics)",

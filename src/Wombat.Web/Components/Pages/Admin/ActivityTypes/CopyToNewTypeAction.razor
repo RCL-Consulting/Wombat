@@ -1,0 +1,51 @@
+@inject NavigationManager Navigation
+@*
+  "Copy to a new type" (flow 21, T420, lane D; T16, S12 d; board R3-F10): an a.btn.btn-outline in the header of a
+  published, not system-managed type, a reader's too, straight to /admin/activity-types/new?from=‹id›, no dialog. While
+  the page holds unsaved edits it asks first (S12 d, NEW words: no board draws the guard), since leaving loses them:
+  Keep editing gives the focus back to the link; Copy without them goes.
+*@
+@if (Offered)
+{
+  <a id="@LinkId" class="btn btn-outline" href="@CopyWords.NewFrom(Editor.Id)"
+     aria-haspopup="@(HasUnsavedEdits ? "dialog" : null)"
+     @onclick="AskAsync" @onclick:preventDefault="HasUnsavedEdits">@CopyWords.CopyToNewType</a>
+  @if (HasUnsavedEdits)
+  {
+    <ConfirmDialog @ref="_dialog"
+                   Title="@CopyWords.LeaveTitle(Editor.Name)"
+                   Body="@CopyWords.LeaveBody"
+                   ConfirmLabel="@CopyWords.LeaveConfirm"
+                   CancelLabel="@CopyWords.LeaveCancel"
+                   ReturnFocusId="@LinkId"
+                   OnConfirm="Go" />
+  }
+}
+
+@code {
+  /// <summary>The link's id: the guard gives the focus back to it.</summary>
+  public const string LinkId = "copy-to-new-type";
+
+  [Parameter, EditorRequired] public ActivityTypeEditorDto Editor { get; set; } = default!;
+
+  /// <summary>Whether the page holds unsaved edits (the leave guard, S12 d).</summary>
+  [Parameter] public bool HasUnsavedEdits { get; set; }
+
+  private ConfirmDialog? _dialog;
+
+  /// <summary>T16: offered on a published, not system-managed type the page has read (a reader's too).</summary>
+  public static bool OffersFor(ActivityTypeEditorDto? editor)
+    => editor is { Id: > 0, PublishedVersion: > 0, SystemManaged: false };
+
+  private bool Offered => OffersFor(Editor);
+
+  private async Task AskAsync()
+  {
+    if (HasUnsavedEdits && _dialog is not null)
+    {
+      await _dialog.ShowAsync(LinkId);
+    }
+  }
+
+  private void Go() => Navigation.NavigateTo(CopyWords.NewFrom(Editor.Id));
+}

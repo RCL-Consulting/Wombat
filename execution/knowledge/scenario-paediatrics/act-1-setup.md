@@ -39,8 +39,11 @@ KGK does not exist yet. There are no invitations and no activities.
    - PAED-001 to PAED-015;
    - curriculum 11.1 and its 15 items.
 3. KGK has adopted curriculum 11.1, so Act 2 can admit registrars into it.
-4. Prof Mbatha has checked the twelve `*_cpsa` instruments and changed none. She has built one KGK type in the builder
-   and published it: `KGK Teaching Session Log` (`kgk_teaching_log`).
+4. Prof Mbatha has checked the twelve `*_cpsa` instruments and changed none. She has built three KGK types in the
+   builder (T420):
+   - `KGK Teaching Session Log` (`kgk_teaching_log`), its Supervising consultant shown only for Registrars, published;
+   - `KGK QI Project` (`kgk_qi_project`), one PDSA cycle repeated three times, left a draft;
+   - `KGK Case Presentation Log` (`kgk_case_presentation_log`), a copy of the teaching log, left a draft.
 
 ## Phase 1.A — The Administrator confirms the College and its ladder
 
@@ -787,10 +790,12 @@ Expect: The page is subtitled "The forms registrars file and assessors complete.
   she may not write them (T300, D52; T239 names each row's action). Clear empties the search and puts the focus back in
   it: "22 activity types." and 22 rows, these twelve and the ten Demo types, by name. The Demo types also offer View,
   and their Set by reads the Demo College's short code, "DEMO-C", over "Speciality · General Medicine" (T291 item 5).
-  New activity type is still offered, since she may create a type in her own institution.
+  New activity type is still offered, since she may create a type in her own institution, and beside it "New from an
+  existing type…", a button with aria-haspopup "dialog" whose dialog Step 1.32 plays (T420, R3-F01).
   Two of the twelve are system-managed (T162, T164): `msf_cpsa` and `learner_feedback_cpsa`. A released MSF or
   learner-feedback campaign writes them, and nobody is offered them when filing an activity. Each row says so between
   its name and its key: "Written by the MSF release." and "Written by the learner-feedback release." (Q9).
+Note: The Actual below predates T420; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Activity types from her menu (lit) opened
   /admin/activity-types, subtitled "The forms registrars file and assessors complete. You can change the types you
   set; the College sets its instruments.", New activity type; "22 activity types.". Typing `cpsa` alone changed
@@ -828,7 +833,9 @@ Do: Open `Mini-CEX (Paediatrics)` from its View and read each tab, opening the `
   settings. Change nothing, save nothing, and leave by the trail's Activity types.
 Expect: The page is headed "Mini-CEX (Paediatrics)", not "Edit …", and the browser tab reads "Mini-CEX (Paediatrics) ·
   Wombat" (T190). Under the subtitle "What a registrar fills in, who moves it on, and what it counts towards." its
-  owner line reads "CPSA · Speciality · Paediatrics" (T398, Q12). It opens on the Form tab, one of four (Details, Form,
+  owner line reads "CPSA · Speciality · Paediatrics" (T398, Q12). Its header offers one action, "Copy to a new type", a
+  link drawn as an outline button: a reader may copy a published type into a new type of her own, and it changes nothing
+  here; no step presses it (T420, R3-F10). It opens on the Form tab, one of four (Details, Form,
   Workflow, Credit), under a standing information notice that is there on every visit (no alert role): "Set by the
   College that owns Paediatrics. You can read this activity type here, but not change it." (T300; the wording is a
   product decision.) The Versions strip reads Published "Version 1, `D`, Wombat's catalogue" and Draft "None" (Q3).
@@ -839,27 +846,32 @@ Expect: The page is headed "Mini-CEX (Paediatrics)", not "Edit …", and the bro
     long-text fields. Each row names its type by label ("EPA", "Long text", "User · Names an Assessor"), never an enum
     name (T324). Each section and field offers View, named for it, which opens its settings as text under its row;
     `overall_level`'s Entrustment scale reads `CPSA Paediatric Entrustment Scale v11.1`, the ladder its seed key binds
-    (T271).
+    (T271). Each View's settings end with "Shown", read as text, "Always": no Mini-CEX field or section carries a
+    condition. A reader is offered no Shown part to change and no Section (T420, R3-A18).
   - **The live preview's** EPA picker offers the fifteen PAED EPAs ("PAED-001 — …"), not the Demo `EPA-001` (S8), and
     under the Assessor field: "In the preview this offers nobody: it offers an active Assessor at the registrar's
     institution, never the registrar."
   - **Details**, as text: Key `mini_cex_cpsa`, Name, Set by "CPSA · Speciality · Paediatrics", This tool is `Mini-CEX`,
     the description, and Status Active; then Versions, one row: 1, `D`, Wombat's catalogue, and "Activities filed under
     a version stay on it." (Q3).
-  - **Workflow**, in words, with no JSON (Q2): "Draft, where a new one starts · Requested · Completed, final · Declined ·
-    Cancelled", then the table "Moves, as saved" (Move, From, To, Who moves it, Checks, Note): Submit, Draft to
-    Requested, "The registrar, or whoever filed it", "The mover's own fields", No; Complete, Requested to Completed, "The
-    person Assessor names", "The whole form", No; Decline, Requested to Declined, "The person Assessor names", "Formats
-    only", Required; Cancel, "Draft or Requested" to Cancelled, "The registrar, or whoever filed it", "Formats only",
-    No.
+  - **Workflow**, in words, with no JSON, no editor and no diagram (Q2): "Draft, where a new one starts · Requested ·
+    Completed, final · Declined · Cancelled", then the table "States, as saved" (State, Kind, "Who may write the form in
+    it"), each row header the state's label over its key (T420, T20, R2-D19): Draft `draft`, "Where a new one starts",
+    "The registrar, or whoever filed it (the usual)."; Requested `requested`, "—", "The person Assessor names";
+    Completed `completed`, "Final", "Nobody: it is final."; Declined `declined` and Cancelled `cancelled`, "—", "Nobody:
+    no move leaves it.". Then the table "Moves, as saved" (Move, From, To, Who moves it, Checks, Note), each row header
+    the move's label over its key: Submit `submit`, Draft to Requested, "The registrar, or whoever filed it", "The mover's
+    own fields", No; Complete `complete`, Requested to Completed, "The person Assessor names", "The whole form", No;
+    Decline `decline`, Requested to Declined, "The person Assessor names", "Formats only", Required; Cancel `cancel`,
+    "Draft or Requested" to Cancelled, "The registrar, or whoever filed it", "Formats only", No.
   - **Credit**, in words, with no JSON: "Counts 1 towards the curriculum item for the EPA in EPA, at the level
     Supervision required for this encounter records."
-  She is offered nothing that would change the type: no Save draft, Discard draft… or Publish, and no Add, Up, Down,
-  Delete or Edit. The College's instruments are the College's (T211's rule; T300, D52). Any save or publish she sent
+  She is offered nothing that would change the type: no Save draft, Discard draft… or Publish, no Add, Up, Down,
+  Delete or Edit, no Add a credit rule, and no Edit as JSON. The College's instruments are the College's (T211's rule; T300, D52). Any save or publish she sent
   would be refused by `ActivityTypeScopeGuard`: "You do not have permission to modify activity types in that
   speciality."
 Note: Do not save a draft on a seeded type, even as an Administrator or the College (D52): a seeded type with an
-  operator's draft stops receiving seed updates (T103).
+  operator's draft stops receiving seed updates (T103). The Actual below predates T420; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): View opened /admin/activity-types/11, h1 and tab "Mini-CEX
   (Paediatrics)" ("… · Wombat"), Activity types lit; the subtitle as quoted, the owner line "CPSA · Speciality ·
   Paediatrics"; the notice "Set by the College that owns Paediatrics. You can read this activity type here, but not
@@ -892,14 +904,16 @@ Do: Press New activity type and enter, on Details:
   - Description `A registrar's log of a teaching session they delivered at KGK. Not rated, and credits nothing.`;
   - Active on, which is how it opens.
   Press Save draft. Record the type's id as `{ActivityTypeId}`.
-Expect: The builder opens on the Details tab (T398, Q1), headed "New activity type", with the browser tab reading "New
+Expect: The list's header offers New activity type and, beside it, New from an existing type… (T420, R3-F01); she
+  presses the first. The builder opens on the Details tab (T398, Q1), headed "New activity type", with the browser tab reading "New
   activity type · Wombat" (T300, T190). Its owner line reads "Kgosi Kgari Teaching Hospital · Institution", and the
   strip Published "Not published", Draft "None". Details opens with "Saved with Save draft, not with Publish: a change
   here reaches everyone when you save." and "* marks a field you must fill in." (Q14, M1); Key and Name are starred.
   The type starts with a default draft:
   - on Form, one Details section holding a required Title text field;
-  - on Workflow, a workflow from Draft to Submitted, its one move, Submit, made by the registrar;
-  - on Credit, "Credits nothing.", its JSON an empty `counts_for`.
+  - on Workflow, a workflow from Draft to Submitted, its one move, Submit, made by the registrar, as Step 1.28's tables
+    show it;
+  - on Credit, "Credits nothing.", its JSON (behind Edit as JSON, closed) an empty `counts_for`.
   Scope is a read-out, "Institution · Kgosi Kgari Teaching Hospital" over "The one scope you can write in.": she may
   save in KGK alone, and a new type starts there, never Global (T300, D52; DESIGN.md: a picker offers exactly what its
   command accepts). So the first Save draft is accepted with no scope chosen. This tool is offers `Not a WBA
@@ -910,7 +924,7 @@ Expect: The builder opens on the Details tab (T398, Q1), headed "New activity ty
   The strip reads Published "Not published", Draft "Saved `D` by Nolwazi Mbatha", and the header offers Save draft,
   Publish and Discard draft….
 Note: The key and name cannot collide with a seed, since every seeded key is a bare family or ends `_cpsa`. The type
-  has no instrument key, so no tool list restricts which EPA it is filed against (D21, D45).
+  has no instrument key, so no tool list restricts which EPA it is filed against (D21, D45). The Actual below predates T420; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): New activity type opened /admin/activity-types/new on Details
   (selected, of five tabs: Details, Form, Workflow, Credit, Publish), h1 and tab "New activity type" ("… · Wombat"),
   Activity types lit; the owner line "Kgosi Kgari Teaching Hospital · Institution"; the strip Published "Not
@@ -953,6 +967,11 @@ Expect: Each Edit opens its editor in place, under its row, its key focused; Add
     this field", each blank, with the grammar under it and the read "The registrar, or whoever filed it (the usual)."
     for the section, "Whoever fills in its section (the usual)." for a field. All are left blank, and the saved draft
     carries no `editable_by`.
+  - **Shown, Section and Repeat** (T420, R3-A01, B03, C01): a field's editor ends, after Who fills in this field and
+    Required, with Shown (Always chosen, read "Shown always.") and then Section, which on this one-section form reads
+    "This form has one section, so ‹the field's label› cannot move. Add a section to move it." with no select. The
+    section's editor ends, after Who fills in this section, with Shown (Always, "Shown always.") and then "Repeat this
+    section…". Nothing here touches them: the saved draft carries no `show_if`.
   - **The mistaken save** is refused, nothing saved and everything typed kept: the summary above the tabs, "Nothing was
     saved." and "Everything you typed is kept.", takes the focus. Its one line names both fields, after "Form:": "Field
     key 'topic' is used by 2 fields ('Topic' in 'Teaching session', 'Audience' in 'Teaching session'); give each field
@@ -970,7 +989,7 @@ Expect: Each Edit opens its editor in place, under its row, its key focused; Add
   - **The person picker** offers nobody in the preview, and says so under it: "In the preview this offers nobody: it
     offers an active Assessor at the registrar's institution, never the registrar." Whom it offers depends on the
     registrar filing it.
-Note: The Actual below predates T418; the next replay records its own.
+Note: The Actual below predates T418; the next replay records its own. The Actual below predates T420; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Each Edit opened its editor in place under its row, its key
   focused (Section key "details", Field key "title"); each opens with "* marks a field you must fill in.". Type offers
   Text, Long text, Number, Date, Choice, Multi-choice, Scale, User, EPA, Likert, Procedure reference, File and
@@ -992,25 +1011,117 @@ Actual (2026-11-29, T403 replay, wombat_scenario_t403): Each Edit opened its edi
   was played once.
 Gap: none
 
+### Step 1.27b — Supervising consultant shown only for Registrars
+Role: InstitutionalAdmin — Prof Nolwazi Mbatha
+Route: /admin/activity-types/{ActivityTypeId:int}
+Do: On the Form tab, open Supervising consultant's editor through its Edit. Under Shown, choose Only when…, then Field
+  Audience (audience), leave Test on "is", and choose Value Registrars. In the live preview, choose Registrars under
+  Audience, then Select… again. Press Done, then Save draft.
+Expect: The editor ends with Shown, after Who fills in this field and Required, then Section (T1). Shown opens on Always,
+  its read "Shown always."; Section reads "This form has one section, so Supervising consultant cannot move. Add a
+  section to move it." and offers no select (R3-A01, R3-B03).
+  - **Only when…** draws one row, "Condition 1", its Field focused. Field offers, under Teaching session, Topic (topic),
+    EPA (epa_id), Date delivered (delivered_on), Audience (audience) and Learning objectives (objectives), never
+    Supervising consultant itself (T4). Audience brings Test to "is" (offering is, is not, is filled in and is not filled
+    in) and Value to a select: Choose a value, Interns, Medical students, Nursing staff, Registrars. One row offers no
+    Remove. The read under the row: "Shown when Audience is Registrars." (R3-A02).
+  - **The live preview** leaves Supervising consultant out while Audience is blank, and above the form, outside it,
+    reads "Hidden now by its condition: Supervising consultant.". Registrars in the preview's Audience brings the person
+    picker back and the line goes; Select… hides it again (R3-A03).
+  - **Done** closes the editor, the focus back on Edit; the row reads "Shown when Audience is Registrars." under
+    "User · Names an Assessor · supervisor_user_id" (R2-A06).
+  - **Save draft** reads "Draft saved.", focused. The saved draft's Supervising consultant carries `show_if` `{ "field":
+    "audience", "operator": "equals", "value": "Registrars" }`; nothing else in the form changed.
+Note: New in T420 (flow 21, Q3, Q14; boards R3-A01 to A03, R2-A06). 1.27 types Audience's options one per line, so the
+  stored value is the label, Registrars.
+Actual: not yet replayed (T420 built it after the last replay; the next replay records it).
+Gap: none known
+
+### Step 1.27c — KGK QI Project: one PDSA cycle, repeated three times
+Role: InstitutionalAdmin — Prof Nolwazi Mbatha
+Route: /admin/activity-types/new → /admin/activity-types/{ActivityTypeId:int}
+Do: From the trail's Activity types press New activity type, and on Details enter Key `kgk_qi_project` and Name `KGK QI
+  Project`, leaving Scope, This tool is (`Not a WBA instrument`) and Active as they open. Press Save draft, and record
+  the type's id as `{QiProjectId}`. On the Form tab, edit the Details section through its Edit: key `pdsa`, title `PDSA
+  cycle`. Edit its Title field: key `plan`, label `Plan`, type Long text, required. Add three fields with Add field, each
+  Long text and required: `do` labelled `Do`, `study` labelled `Study`, `act` labelled `Act`. Press Save draft. Then
+  press PDSA cycle's Edit, press Repeat this section…, type `3` in How many times, and press Repeat 3 times. Press Save
+  draft. Publish nothing.
+Expect: The first Save draft moves to /admin/activity-types/`{QiProjectId}`, "Draft saved." focused, as Step 1.26's
+  did. After the second, the form is one section, PDSA cycle (`pdsa`), of four rows, "Long text · plan · Required" to
+  "Long text · act · Required", and the preview shows PDSA cycle with Plan, Do, Study and Act, each starred (R3-C01).
+  - **The section's editor** ends, after "Who fills in this section" and Shown (on Always, reading "Shown always."),
+    with "Repeat this section…", its aria-expanded "false" and no panel drawn (T420, Q10).
+  - **Repeat this section…** opens a note panel under it (`.detail-card.note-panel.note-panel--form`, named by the
+    button's aria-controls), headed "Repeat PDSA cycle", "How many times" required and focused, empty, with the help
+    "From 2 to 10. Each copy is an ordinary section: change any of them on its own, and nothing remembers they were
+    repeated." and the line "The first copy keeps each field's Required; the others are optional, as QI Project holds
+    them. A condition inside this section that names one of its fields names that copy's field."; Repeat and a quiet
+    Cancel (A6, S21).
+  - **With 3 typed** (on change, never per keystroke) the panel lists what it will write, "It will write these sections
+    in place of PDSA cycle:": "PDSA cycle 1 (pdsa_1): Plan (pdsa_1_plan), Do (pdsa_1_do), Study (pdsa_1_study), Act
+    (pdsa_1_act), required as now", then PDSA cycle 2 and PDSA cycle 3 the same with their keys, each "optional"; the
+    button reads "Repeat 3 times" (R3-C02, N18).
+  - **Repeat 3 times** writes three ordinary sections in its place, nothing saved yet: PDSA cycle 1 (`pdsa_1`) with
+    `pdsa_1_plan`, `pdsa_1_do`, `pdsa_1_study` and `pdsa_1_act`, each Required; PDSA cycle 2 and 3 the same with their
+    keys, none Required. The section's editor is gone; the focus is on PDSA cycle 1's heading, and under its head,
+    as a status line the heading is described by: "Wrote 3 sections: PDSA cycle 1, PDSA cycle 2 and PDSA cycle 3.
+    Nothing is saved until Save draft." (T7, S22; R3-C03). The preview shows the three, cycle 1's four starred.
+  - **Save draft** reads "Draft saved.", focused, and the status line goes. The saved form is exactly the seeded
+    `qi_project`'s three PDSA sections (keys, labels, types and Required), and nothing else of it.
+Note: New with T420 (flow 21, lane D): no replay has played it. KGK QI Project stays an unpublished draft, so no
+  registrar is offered it; it is in the list from here on (Step 1.31).
+Actual: not yet played (T420).
+Gap: none
+
 ### Step 1.28 — The workflow, and a `field:` rule refused
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types/{ActivityTypeId:int}
-Do: On the Workflow tab, replace the Workflow JSON with the workflow below, but with the cancel transition's actor
-  written as `subject|field:topic`. Press Save draft. Then restore the actor to `subject|creator` and press Save draft
-  again.
-Expect: The first save is refused, nothing saved and the JSON kept as typed: the summary, "Nothing was saved." and
-  "Everything you typed is kept.", takes the focus, its one line "Workflow, move Cancel: Transition 'cancel' actor names
-  'field:topic', but 'topic' is not a User field; a field: rule must name a User field." (T102). Under the Workflow
-  JSON, its words at the place: "Move Cancel cannot be read: 'topic' (Topic) is not a User field, so it names
-  nobody.", and the tab reads "Workflow 1 problem" (T398, Q6, M2).
-  The second save reads "Draft saved.", focused, on the Workflow tab. The JSON editor holds the JSON as typed until the
-  save, then as saved, laid out by Wombat one property a line, in the parser's order ("After each save this shows the
-  rules as they were saved, laid out by Wombat, one property a line.", Q13).
-  Above it, the saved workflow in words (Q2): "Draft, where a new one starts · Logged, final · Cancelled", and "Moves,
-  as saved": Log, Draft to Logged, "The registrar, or whoever filed it", "The whole form", Note No; Cancel, Draft to
-  Cancelled, "The registrar, or whoever filed it", "Formats only", No. So the registrar, or whoever filed the log for
-  them, either logs the session or cancels the draft; logging checks the whole form (`validation: all`), and
-  cancelling checks formats only (`draft`, T105).
+Do: Open the Workflow tab, which holds the default draft. Press Edit state Submitted; type the key `logged` and the label
+  `Logged`, leaving Final ticked. Press Add state; type the key `cancelled` and the label `Cancelled`. Press Edit move
+  Submit; type the key `log`, and press the chip "The registrar, or whoever filed it". Press Add move; type the key
+  `cancel`, tick Draft under From, choose Cancelled under To, type `subject|field:topic` under Who moves it (the slip),
+  and choose "Formats only". Press Save draft. Then, from the summary's line, press the chip "The registrar, or whoever
+  filed it" in Cancel's editor, and press Save draft again. Edit as JSON is not opened.
+Expect: The Workflow tab opens on the default draft as two tables (R3-D01): "Draft, where a new one starts · Submitted,
+  final", the select "A new activity starts in" on Draft; h3 States over the table captioned States (State, Kind, "Who
+  may write the form in it"): Draft "Where a new one starts", "The registrar, or whoever filed it (the usual).";
+  Submitted "Final", "Nobody: it is final."; h3 Moves over the table captioned Moves: Submit, Draft, Submitted, "The
+  registrar", "The whole form", No, "—"; each row's Edit and Delete named for it ("Edit state Draft"); under h3 "Drawn
+  from the tables" the diagram, named "Workflow: Draft to Submitted", and "Drawn by Wombat from the states and moves
+  above, and never saved. The tables are the same workflow in words."; Edit as JSON closed (Q1).
+  - **Edit state Submitted** opens its editor in place under its row, Key focused, "* marks a field you must fill in."
+    (R3-D02). Final is ticked, so it offers no "Who may write the form in this state" (T8). The key `logged` renames
+    Submitted in Submit's To and in the start select (T9).
+  - **Add state** adds "New state" (`state_1`), not final, its editor open and Key focused, the other editor closed (one
+    at a time, N12); its row reads "Nobody: no move leaves it." (T19, R3-D03). Its "Who may write the form in this
+    state" is blank, read "The registrar, or whoever filed it (the usual).", its help ending "Each section's and field's
+    own rule still applies: a person must meet both."
+  - **Submit's editor** (R3-D04): From offers Draft and Cancelled, not Logged, with "A final state is not offered:
+    nothing moves on from it." (T14). Under Who moves it, "Fill with" offers "The registrar, or whoever filed it", "The
+    registrar" and "The person Supervising consultant names"; its help does not end "The workflow's state can narrow it
+    further." (Q19). The chip fills the input with `subject|creator`, the focus on it, and reads "Reads: The registrar, or
+    whoever filed it. It replaced: subject." (T6). The key `log` names the row Log.
+  - **Add move** adds "Move 1" (`move_1`), its editor open and Key focused (T19); filled, its row reads Cancel, Draft,
+    Cancelled, "Formats only".
+  - **The first save** is refused, nothing saved and everything typed kept: the summary, "Nothing was saved." and
+    "Everything you typed is kept.", takes the focus, its one line "Workflow, move Cancel: Transition 'cancel' actor
+    names 'field:topic', but 'topic' is not a User field; a field: rule must name a User field." (T102); the tab reads
+    "Workflow 1 problem" (T398, Q6, M2). The line opens Cancel's editor with Who moves it focused and aria-invalid, its
+    words first in its description: "Move Cancel cannot be read: 'topic' (Topic) is not a User field, so it names
+    nobody." The same words stand in Cancel's row, which with its editor row carries the refused stripe (R3-D06, S35);
+    its Who cell reads "Wombat cannot put this rule in words; it is saved as written." over `subject|field:topic`.
+  - **The chip** replaces the slip: the input holds `subject|creator`, read "Reads: The registrar, or whoever filed it.
+    It replaced: subject|field:topic." (R3-D09).
+  - **The second save** reads "Draft saved.", focused, on the Workflow tab; the summary, the count and every editor gone
+    (R3-D07). States: Draft (where a new one starts; "The registrar, or whoever filed it (the usual).": Draft's Who read
+    as the usual), Logged (Final; "Nobody: it is final."), Cancelled ("—"; "Nobody: no move leaves it."). Moves: Log,
+    Draft to Logged, "The registrar, or whoever filed it", "The whole form", No; Cancel, Draft to Cancelled, "The
+    registrar, or whoever filed it", "Formats only", No. The diagram, "Workflow: Draft to Logged or Cancelled", draws
+    Draft (start) to Logged (final) by Log and to Cancelled by Cancel. The saved workflow is the one below. So the
+    registrar, or whoever filed the log for them, either logs the session or cancels the draft; logging checks the
+    whole form (`validation: all`), and cancelling checks formats only (`draft`, T105).
+Note: The Actual below predates T420; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): The first save, with the cancel actor `subject|field:topic`,
   was refused: the summary took the focus, "Nothing was saved. Everything you typed is kept.", its line "Workflow,
   move Cancel: Transition 'cancel' actor names 'field:topic', but 'topic' is not a User field; a field: rule must name
@@ -1024,7 +1135,7 @@ Actual (2026-11-29, T403 replay, wombat_scenario_t403): The first save, with the
   whoever filed it", "Formats only", No.
 Gap: none
 
-The workflow for Step 1.28. The DSL, including `editable_by` and the actor grammar (`subject`, `creator`, `role:`,
+The workflow Step 1.28 saves through the editor. The DSL, including `editable_by` and the actor grammar (`subject`, `creator`, `role:`,
 `scope:`, `field:`), is described in CUSTOMIZATION.md:
 
 ```json
@@ -1046,13 +1157,17 @@ The workflow for Step 1.28. The DSL, including `editable_by` and the actor gramm
 ### Step 1.29 — The credit rules
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types/{ActivityTypeId:int}
-Do: Open the Credit tab. Leave the Credit rules JSON as `{"counts_for": []}`.
+Do: Open the Credit tab. Add no credit rule, and leave Edit as JSON closed.
 Expect: The Credit tab reads "Credits nothing." and "An activity of this type counts towards no curriculum item, and
-  its encounter date may not be after today." above the Credit rules JSON, which is laid out as saved: `{`, then
-  `"counts_for": []`, then `}` (T398, Q2, Q13). The type credits nothing. The save accepts an EPA field with no credit
+  its encounter date may not be after today." (T398, Q2). Under them "Add a credit rule" is offered, with its plus icon
+  and no reason beside it: KGK has an EPA field setting, EPA (Step 1.27), and a rule credits through it (Q11, R2-E01).
+  Under that, "Edit as JSON" is closed, as the tab opens (Q1): the Credit rules JSON is only behind it, and this step
+  does not open it. The type credits nothing. The save accepts an EPA field with no credit
   directive (T137, `EvidenceEpa.EnsureCreditAgrees`). Each log is stamped with its EPA, which activity lists show.
   A type that credits nothing is held to one encounter-date rule only: the date may not be after today (T160). It is
   not held to the programme start, and it gets no 14-day late-filing warning (`EncounterDatePolicy.CanCredit`, D15).
+Note: The credit rules are written through the credit editor since T420 (flow 21): a card a rule, its editor in place,
+  and the JSON behind Edit as JSON. The Actual below predates T420; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): The Credit tab reads "Credits nothing." and "An activity of
   this type counts towards no curriculum item, and its encounter date may not be after today." above the Credit rules
   JSON, laid out as saved: `{`, `"counts_for": []`, `}`, under the help "After each save this shows the rules as they
@@ -1070,12 +1185,15 @@ Expect: "Published version 1." takes the focus above the tabs, and Credit stays 
   pressed from (T398, Q20). Discard draft… is gone, and Publish is unavailable (aria-disabled, so it keeps its place in
   the tab order) with its reason beside it as text: "Save a draft to publish." (S5). The strip reads Published "Version
   1, `D`, Nolwazi Mbatha" and Draft "None". There are no publish warnings and no question, since there is no earlier
-  version to compare against (Q16).
+  version to compare against (Q16). Version 1 is the draft as Steps 1.27 to 1.29 saved it, with Step 1.27b's condition:
+  Supervising consultant is shown only when Audience is Registrars, and its row on the Form tab still reads "Shown when
+  Audience is Registrars." (T420).
   - **Details:** the Key is a read-out, `kgk_teaching_log` over "Fixed: version 1 is published.", and the result still
     reads in its region: a tab press does not clear it.
   - **The Publish tab:** "There is no draft to publish: version 1 is what registrars file. Save a draft to publish.";
     Versions, one row: 1, `D`, Nolwazi Mbatha, and "Activities filed under a version stay on it."; Publish version 2
     unavailable, with "Save a draft to publish." under it.
+Note: The Actual below predates T420; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Publish, pressed from Credit, asked nothing (no dialog, no
   warnings): "Published version 1." took the focus above the tabs, Credit stayed selected. Discard draft… is gone;
   Publish is aria-disabled="true" (not disabled, aria-describedby publish-reason), still in the tab order (Tab from
@@ -1091,20 +1209,22 @@ Gap: none
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types
 Do: Press Activity types in the trail and read the list. Then search `KGK` and press Show.
-Expect: "23 activity types." above the table, 23 rows, and no two share a name. Her own type comes first, then the
-  others by name in one run, interleaved, not grouped (T398, Q11: "Mini-CEX" and "Mini-CEX (Paediatrics)" are
+Expect: "24 activity types." above the table, 24 rows, and no two share a name. Her own two types come first, by name,
+  then the others by name in one run, interleaved, not grouped (T398, Q11: "Mini-CEX" and "Mini-CEX (Paediatrics)" are
   neighbours); the groups below are for reading, not the page's order:
+  - `KGK QI Project`, set by "Kgosi Kgari Teaching Hospital" over "Institution", Published "Not published", Draft
+    "Saved `D`", Active, and Edit ("Edit KGK QI Project"), from Step 1.27c;
   - `KGK Teaching Session Log`, set by "Kgosi Kgari Teaching Hospital" over "Institution", Published "Version 1", Draft
     "None", Active, and Edit, named for its row ("Edit KGK Teaching Session Log");
   - the twelve `*_cpsa` types, set by "CPSA" over "Speciality · Paediatrics", the two system-managed ones with their
     release's line;
   - the ten Demo types, set by "DEMO-C" over "Speciality · General Medicine" (T291 item 5).
-  Her own type's row offers Edit, and every other row View (T300). The search leaves that first row only, under "1 of
-  23 activity types match “KGK”.", which takes the focus. Which of these types a KGK registrar is offered is checked
-  in Act 2.
+  Her own types' rows offer Edit, and every other row View (T300). The header offers New activity type and, beside it,
+  New from an existing type… (T420, R3-F01). The search leaves her two rows only, under "2 of 24 activity types match
+  “KGK”.", which takes the focus. Which of these types a KGK registrar is offered is checked in Act 2.
 Note: The no-match state is read here too (states.md): searched for `zzz`, the page reads 'No activity types match
-  "zzz".' and "The search is kept above. Clear it to see all 23.", with Clear the search, not the empty catalogue's
-  words (T326).
+  "zzz".' and "The search is kept above. Clear it to see all 24.", with Clear the search, not the empty catalogue's
+  words (T326). The Actual below predates T420; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): The trail's Activity types opened the list: "23 activity
   types.", 23 rows, 23 distinct names. Her own row first: KGK Teaching Session Log, Set by "Kgosi Kgari Teaching
   Hospital" over "Institution", Published "Version 1", Draft "None", Active, Edit ("Edit KGK Teaching Session Log");
@@ -1114,6 +1234,40 @@ Actual (2026-11-29, T403 replay, wombat_scenario_t403): The trail's Activity typ
   activity types match "zzz".", "The search is kept above. Clear it to see all 23." and Clear the search, the panel
   focused, `zzz` kept, no table; Clear the search put the focus in the emptied search, "23 activity types.". At 390
   the page is 390 px wide, no sideways scroll, no control in main under 44 px.
+Gap: none
+
+### Step 1.32 — Copy KGK's teaching log to a new type
+Role: InstitutionalAdmin — Prof Nolwazi Mbatha
+Route: /admin/activity-types → /admin/activity-types/new?from={ActivityTypeId} → /admin/activity-types/{ActivityTypeId:int}
+Do: On the list, press New from an existing type…, choose `KGK Teaching Session Log` in "Copy which type?" and press
+  Copy. On the new draft's Details enter Key `kgk_case_presentation_log` and Name `KGK Case Presentation Log`, and choose
+  This tool is `Not a WBA instrument`. Press Save draft, and record the type's id as `{CopyId}`.
+Expect: New from an existing type… (aria-haspopup "dialog") opens the dialog "New from an existing type": "Its
+  published version is copied into a new draft in Kgosi Kgari Teaching Hospital: the form, the workflow and the
+  credit rules. Nothing is saved until you press Save draft." "Copy which type?" is required and takes the focus, on
+  "Choose a type", with the help "The published types you can read. A type a Wombat release writes is not offered.".
+  It offers 21 types in three groups by whose they are (R2-F02, F03): Kgosi Kgari Teaching Hospital (1, KGK Teaching
+  Session Log), CPSA (10) and DEMO-C (10), each by name. KGK QI Project is not offered (it is unpublished), nor the two
+  types a Wombat release writes (Q18).
+  - **Copy** goes to /admin/activity-types/new?from=`{ActivityTypeId}`, headed "New activity type", on Details, Publish
+    unavailable with "Save a draft to publish.". A standing info line above the strip reads "A copy of KGK Teaching
+    Session Log, version 1. Nothing is saved until you press Save draft." (R3-F05). Key is blank; Name reads "KGK
+    Teaching Session Log (copy)"; Scope the read-out "Institution · Kgosi Kgari Teaching Hospital"; Description blank and
+    Active ticked, as a new type opens (T17).
+  - **This tool is** is required here and opens on "Choose what this type is", apart from "Not a WBA instrument" and the
+    twelve instruments (S12 c); its help is led by "Not copied: choose what this type is. KGK Teaching Session Log is
+    not a WBA instrument.", then the built help, which says nothing of "T179" (N19).
+  - **Form, Workflow and Credit** hold version 1 of KGK Teaching Session Log as published at Step 1.30, every property
+    as written, editable as any draft (R2-F06b).
+  - **Save draft** moves the page to /admin/activity-types/`{CopyId}`, still on Details, "Draft saved." focused, headed
+    "Edit KGK Case Presentation Log"; the info line is gone, and This tool is reads "Not a WBA instrument" with the
+    built help alone (R3-F07). The new type carries no instrument and is not system-managed.
+  - **The list** afterwards reads "25 activity types.", her three own first by name: KGK Case Presentation Log, KGK QI
+    Project, KGK Teaching Session Log.
+Note: New with T420 (flow 21, lane D): no replay has played it. Copy to a new type, on a published type's own header,
+  reaches the same address; no step presses it. A name another type she can read already holds is refused at Name
+  (T18), and a source the dialog would not offer reads as Unavailable at this address (Q18); neither is played.
+Actual: not yet played (T420).
 Gap: none
 
 ## Act 1 outcome state
@@ -1134,9 +1288,12 @@ Beside the ignored Demo College, Demo Institution and their catalogue, the datab
 - **Two new accounts:** Dr Kruger, CollegeAdmin of the CPSA, and Prof Mbatha, InstitutionalAdmin of KGK, and KGK's only
   user. Both of their invitations are used.
 - **One adoption:** KGK adopted `Paediatric EPA Curriculum` 11.1, and the adoption is active.
-- **13 activity types in KGK's reach:**
+- **15 activity types in KGK's reach:**
   - the twelve `*_cpsa` types, scoped to the Paediatrics speciality, two of them system-managed;
-  - `kgk_teaching_log`, scoped to KGK, at version 1, with no draft.
+  - `kgk_teaching_log`, scoped to KGK, at version 1, with no draft; its Supervising consultant shown only when Audience
+    is Registrars (Step 1.27b);
+  - `kgk_qi_project` and `kgk_case_presentation_log`, scoped to KGK, drafts never published, with no instrument and not
+    system-managed (Steps 1.27c and 1.32, T420).
 
 There are still no activities, no trainee or assessor profiles and no committee panel: those need the people Act 2
 invites.
@@ -1192,16 +1349,23 @@ SELECT "Key", "Scope", "SystemManaged", "WbaToolKey", "Version", "StagingSchemaJ
   -- kgk_teaching_log. SystemManaged is set on msf_cpsa and learner_feedback_cpsa only, and WbaToolKey is null on
   -- kgk_teaching_log only.
 SELECT count(*) FROM "ActivityTypes";
-  -- 23
+  -- 25
 SELECT t."ScopeId" = i."Id" AS at_kgk,
        t."SchemaJson"->>'observation_date_field' AS date_field,
        t."SchemaJson"->>'evidence_epa_field' AS epa_field,
        t."SchemaJson"->>'rated_level_field' IS NULL AS unrated,
        jsonb_array_length(t."SchemaJson"->'sections'->0->'fields') AS fields,
        t."CreditRulesJson"->'counts_for' AS counts_for,
-       (SELECT count(*) FROM "ActivityTypeVersions" v WHERE v."ActivityTypeId" = t."Id") AS versions
+       (SELECT count(*) FROM "ActivityTypeVersions" v WHERE v."ActivityTypeId" = t."Id") AS versions,
+       t."SchemaJson"->'sections'->0->'fields'->5->'show_if' AS shown_when
   FROM "ActivityTypes" t, "Institutions" i WHERE t."Key" = 'kgk_teaching_log' AND i."ShortCode" = 'KGK';
-  -- t | delivered_on | epa_id | t | 6 | [] | 1
+  -- t | delivered_on | epa_id | t | 6 | [] | 1 | {"field": "audience", "value": "Registrars", "operator": "equals"}
+SELECT t."Key", t."StagingSchemaJson" IS NOT NULL AS draft, t."WbaToolKey" IS NULL AS no_tool, t."SystemManaged",
+       jsonb_array_length(t."StagingSchemaJson"->'sections') AS sections,
+       (SELECT count(*) FROM "ActivityTypeVersions" v WHERE v."ActivityTypeId" = t."Id") AS versions
+  FROM "ActivityTypes" t WHERE t."Key" IN ('kgk_qi_project', 'kgk_case_presentation_log') ORDER BY 1;
+  -- kgk_case_presentation_log | t | t | f | 1 | 0
+  -- kgk_qi_project | t | t | f | 3 | 0      (pdsa_1 to pdsa_3, as the seeded qi_project's)
 SELECT "Action", "Success", count(*) FROM "AuditEntries"
   WHERE "Action" IN ('IssueInvitationCommand', 'CreateInstitutionCommand', 'AcceptInvitationCommand',
                      'AdoptCurriculumCommand', 'SaveActivityTypeDraftCommand', 'PublishActivityTypeDraftCommand')
@@ -1213,7 +1377,8 @@ SELECT "Action", "Success", count(*) FROM "AuditEntries"
   -- IssueInvitationCommand | t | 2
   -- PublishActivityTypeDraftCommand | t | 1
   -- SaveActivityTypeDraftCommand | f | 2    (Steps 1.27 and 1.28's refusals)
-  -- SaveActivityTypeDraftCommand | t | n    (one per successful Save draft: at least 3)
+  -- SaveActivityTypeDraftCommand | t | n    (one per successful Save draft: at least 8, Steps 1.26, 1.27, 1.27b,
+  --                                          1.27c's three, 1.28 and 1.32)
 ```
 
 After the queries, `pg_dump -Fc` the database to `recovery/scenario-post-act1.dump`.

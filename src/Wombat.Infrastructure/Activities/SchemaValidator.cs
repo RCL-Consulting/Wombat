@@ -240,7 +240,7 @@ public sealed class SchemaValidator : ISchemaValidator
     }
 
     // T421: the one evaluator, which the form asks too, so what is required here is what the page shows.
-    private static bool IsVisible(VisibilityCondition? condition, JsonElement root) => ShowIf.Holds(condition, root);
+    private static bool IsVisible(VisibilityRule? condition, JsonElement root) => ShowIf.Holds(condition, root);
 
     private static bool IsEmptyValue(JsonElement value)
     {

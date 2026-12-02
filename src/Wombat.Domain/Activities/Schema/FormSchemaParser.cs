@@ -26,6 +26,49 @@ public static class FormSchemaParser
     public static string Serialize(FormSchema schema) => Serialize(schema, indented: false);
 
     /// <summary>
+    /// One <c>show_if</c> on its own (flow 21, T420): the builder's kept rule, edited as JSON (Q12, Q22), read as the
+    /// schema reads it, for the section or field <paramref name="ownerKey" />. Refused, unplaced, as the schema's parse
+    /// would refuse it there: malformed JSON (<see cref="RefusalKind.MalformedJson" />, its line), or any refusal of the rule.
+    /// </summary>
+    public static VisibilityRule ParseVisibilityRule(string ruleJson, string ownerKey)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(ruleJson);
+        ArgumentException.ThrowIfNullOrWhiteSpace(ownerKey);
+
+        try
+        {
+            using var document = JsonDocument.Parse(ruleJson);
+            var rule = ParseVisibilityRule(document.RootElement, "show_if", ownerKey);
+            if (ShowIf.Depth(rule) > ShowIf.MaxDepth)
+            {
+                throw ShowIfRefused(RefusalKind.InvalidShowIf, ShowIfTooDeep);
+            }
+
+            return rule;
+        }
+        catch (JsonException exception)
+        {
+            throw SchemaParseException.Unplaced(
+                DslJson.Malformed(RefusalTab.Form, $"The condition is malformed JSON: {exception.Message}", exception));
+        }
+    }
+
+    /// <summary>One <c>show_if</c> as JSON, as <see cref="Serialize(FormSchema, bool)" /> writes it inside the schema.</summary>
+    public static string SerializeVisibilityRule(VisibilityRule rule, bool indented = false)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+
+        using var stream = new MemoryStream();
+        using (var writer = DslJson.Writer(stream, indented))
+        {
+            WriteVisibilityRuleValue(writer, rule);
+            writer.Flush();
+        }
+
+        return System.Text.Encoding.UTF8.GetString(stream.ToArray());
+    }
+
+    /// <summary>
     /// The schema as JSON: compact, as it is stored; or, with <paramref name="indented" />, laid out for the builder's page
     /// alone (T398, Q13, S11), one property a line in the same key order. Never store the indented text.
     /// </summary>
@@ -72,7 +115,7 @@ public static class FormSchemaParser
 
             if (section.ShowIf is not null)
             {
-                WriteVisibilityCondition(writer, "show_if", section.ShowIf);
+                WriteVisibilityRule(writer, "show_if", section.ShowIf);
             }
 
             if (section.EditableBy is not null)
@@ -173,7 +216,7 @@ public static class FormSchemaParser
 
                 if (field.ShowIf is not null)
                 {
-                    WriteVisibilityCondition(writer, "show_if", field.ShowIf);
+                    WriteVisibilityRule(writer, "show_if", field.ShowIf);
                 }
 
                 if (field.EditableBy is not null)
@@ -330,7 +373,7 @@ public static class FormSchemaParser
             return new FormSection(
                 key,
                 title,
-                ParseOptionalVisibilityCondition(element, "show_if", key),
+                ParseOptionalVisibilityRule(element, "show_if", key),
                 fields,
                 ParseOptionalActorRule(element, "editable_by"));
         }
@@ -367,7 +410,7 @@ public static class FormSchemaParser
                 GetOptionalTrimmedString(element, "scale_key"),
                 ParseOptionalNomineeRole(element, key, type),
                 ParseOptionalValidation(element, "validation"),
-                ParseOptionalVisibilityCondition(element, "show_if", key),
+                ParseOptionalVisibilityRule(element, "show_if", key),
                 ParseOptionalActorRule(element, "editable_by"));
         }
         catch (SchemaParseException exception) when (key is not null)
@@ -447,25 +490,86 @@ public static class FormSchemaParser
     }
 
     /// <summary>
-    /// An optional <c>show_if</c> on the section or field <paramref name="ownerKey" />: the operator one of
-    /// <see cref="ShowIf.OperatorNames" />, never an alias, and a value only where it takes one (T421).
+    /// An optional <c>show_if</c> on the section or field <paramref name="ownerKey" />: a condition
+    /// (<c>field</c>, <c>operator</c>, <c>value</c>; the operator one of <see cref="ShowIf.OperatorNames" />, never an alias,
+    /// and a value only where it takes one, T421) or a group (<c>all_of</c> or <c>any_of</c>, an array of rules; flow 21,
+    /// T420). A group of one is read as its rule (<see cref="ShowIf.Group" />). Refused, each still to be placed at its
+    /// section or field: a node of both shapes or both joins, an empty group, and a rule deeper than
+    /// <see cref="ShowIf.MaxDepth" />.
     /// </summary>
-    private static VisibilityCondition? ParseOptionalVisibilityCondition(JsonElement element, string propertyName, string ownerKey)
+    private static VisibilityRule? ParseOptionalVisibilityRule(JsonElement element, string propertyName, string ownerKey)
     {
-        if (!element.TryGetProperty(propertyName, out var conditionElement))
+        if (!element.TryGetProperty(propertyName, out var ruleElement))
         {
             return null;
         }
 
-        EnsureObject(conditionElement, $"'{propertyName}' must be an object.");
-        EnsureAllowedProperties(conditionElement, ["field", "operator", "value"], propertyName);
+        var rule = ParseVisibilityRule(ruleElement, propertyName, ownerKey);
+        if (ShowIf.Depth(rule) > ShowIf.MaxDepth)
+        {
+            throw ShowIfRefused(RefusalKind.InvalidShowIf, ShowIfTooDeep);
+        }
 
-        return ShowIf.Create(
-            ownerKey,
-            GetRequiredString(conditionElement, "field"),
-            GetRequiredString(conditionElement, "operator"),
-            GetOptionalTrimmedString(conditionElement, "value"));
+        return rule;
     }
+
+    /// <summary>The depth refusal's sentence (flow 21, T420, NEW): its summary line and its words at the place.</summary>
+    public const string ShowIfTooDeep = "Its condition is more than three levels deep. Wombat holds three at most.";
+
+    /// <summary>The empty group's sentence (S14, A4).</summary>
+    public const string ShowIfEmptyGroup = "Its condition has an empty group. Remove the group, or put a condition in it.";
+
+    private static VisibilityRule ParseVisibilityRule(JsonElement element, string propertyName, string ownerKey)
+    {
+        EnsureObject(element, $"'{propertyName}' must be an object.");
+
+        var joins = element.EnumerateObject()
+            .Where(property => ShowIf.TryParseJoin(property.Name, out _))
+            .ToList();
+        if (joins.Count == 0)
+        {
+            EnsureAllowedProperties(element, ["field", "operator", "value"], propertyName);
+            return ShowIf.Create(
+                ownerKey,
+                GetRequiredString(element, "field"),
+                GetRequiredString(element, "operator"),
+                GetOptionalExactString(element, "value"));
+        }
+
+        if (joins.Count > 1)
+        {
+            throw ShowIfRefused(
+                RefusalKind.InvalidShowIf,
+                $"The condition on '{ownerKey}' has both all_of and any_of in one group: a group joins its rules one way.");
+        }
+
+        if (element.EnumerateObject().Count() > 1)
+        {
+            throw ShowIfRefused(
+                RefusalKind.InvalidShowIf,
+                $"The condition on '{ownerKey}' is a condition and a group at once: write field, operator and value, or one " +
+                "of all_of and any_of.");
+        }
+
+        var groupProperty = joins[0];
+        ShowIf.TryParseJoin(groupProperty.Name, out var join);
+        EnsureArray(groupProperty.Value, $"'{groupProperty.Name}' must be an array.");
+        var rules = groupProperty.Value
+            .EnumerateArray()
+            .Select(child => ParseVisibilityRule(child, groupProperty.Name, ownerKey))
+            .ToList();
+
+        if (rules.Count == 0)
+        {
+            throw ShowIfRefused(RefusalKind.ShowIfEmptyGroup, ShowIfEmptyGroup);
+        }
+
+        return ShowIf.Group(join, rules);
+    }
+
+    /// <summary>A refusal of a <c>show_if</c>, still to be placed at its section or field, which keeps its kind.</summary>
+    private static SchemaParseException ShowIfRefused(RefusalKind kind, string sentence)
+        => SchemaParseException.Unplaced(new RefusalPlace(RefusalTab.Form, kind, sentence));
 
     private static FieldValidation? ParseOptionalValidation(JsonElement element, string propertyName)
     {
@@ -635,16 +739,39 @@ public static class FormSchemaParser
         };
     }
 
-    private static void WriteVisibilityCondition(Utf8JsonWriter writer, string propertyName, VisibilityCondition condition)
+    private static void WriteVisibilityRule(Utf8JsonWriter writer, string propertyName, VisibilityRule rule)
     {
         writer.WritePropertyName(propertyName);
-        writer.WriteStartObject();
-        writer.WriteString("field", condition.Field);
-        writer.WriteString("operator", ShowIf.OperatorName(condition.Operator));
+        WriteVisibilityRuleValue(writer, rule);
+    }
 
-        if (condition.Value is not null)
+    /// <summary>A condition as <c>{field, operator, value}</c>, a group as <c>{"all_of": [...]}</c> or <c>{"any_of": [...]}</c>.</summary>
+    private static void WriteVisibilityRuleValue(Utf8JsonWriter writer, VisibilityRule rule)
+    {
+        writer.WriteStartObject();
+        switch (rule)
         {
-            writer.WriteString("value", condition.Value);
+            case VisibilityCondition condition:
+                writer.WriteString("field", condition.Field);
+                writer.WriteString("operator", ShowIf.OperatorName(condition.Operator));
+                if (condition.Value is not null)
+                {
+                    writer.WriteString("value", condition.Value);
+                }
+
+                break;
+            case VisibilityGroup group:
+                writer.WritePropertyName(ShowIf.JoinName(group.Join));
+                writer.WriteStartArray();
+                foreach (var child in group.Rules)
+                {
+                    WriteVisibilityRuleValue(writer, child);
+                }
+
+                writer.WriteEndArray();
+                break;
+            default:
+                throw new SchemaParseException($"Unsupported show_if shape '{rule.GetType().Name}'.");
         }
 
         writer.WriteEndObject();
@@ -709,6 +836,26 @@ public static class FormSchemaParser
         }
 
         var value = property.GetString()?.Trim();
+        return string.IsNullOrWhiteSpace(value) ? null : value;
+    }
+
+    /// <summary>
+    /// A condition's value read exactly as written (flow 21, N6): an option stored as "Other " must match "Other ", so the
+    /// value is never trimmed, unlike its <c>field</c> and <c>operator</c>. A value that is only whitespace is no value.
+    /// </summary>
+    private static string? GetOptionalExactString(JsonElement element, string propertyName)
+    {
+        if (!element.TryGetProperty(propertyName, out var property) || property.ValueKind is JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        if (property.ValueKind != JsonValueKind.String)
+        {
+            throw new SchemaParseException($"Property '{propertyName}' must be a string.");
+        }
+
+        var value = property.GetString();
         return string.IsNullOrWhiteSpace(value) ? null : value;
     }
 

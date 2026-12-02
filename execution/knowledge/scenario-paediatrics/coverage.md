@@ -112,6 +112,14 @@ T405 (flow 20, 2026-12-01) redrew the portfolio, the STAR certificate and the da
 certificate and summary download, so Verify answers for all three kinds (Q8): Step 5.14a verifies a certificate no
 longer in force, and A.1.5 now verifies the summary. 333 steps, 80 page files and 90 templates; the Not built row for
 verifying a STAR certificate goes. The replay records the PDFs' page counts and contents' page numbers (M4).
+T420 (flow 21, 2026-12-02) gave the activity-type builder its editors: a condition on a section or field (Shown),
+Move to section…, a workflow editor of two tables with a derived diagram, a credit editor of a card a rule, Edit as
+JSON behind a disclosure, Repeat this section…, and a new type copied from a published one (New from an existing type…
+on the list, Copy to a new type on a type's header, both at `/admin/activity-types/new?from=`, a query on a template
+already played). Four steps are new: 1.27b (a condition), 1.27c (Repeat), 1.32 (a copy) and 3.18b (the condition on
+flow 03's form); 1.28 and 1.29 are played through the editors. 341 steps, 80 page files and 90 templates. Move to
+section…, a credit rule written through the editor and a College's copy are drawn on the boards only; the editors'
+refusals and states are in `states.md` (Not yet captured, T420).
 
 ## Pages
 
@@ -133,10 +141,10 @@ institution, speciality or the record's own people; where that decides what a pe
 | `/account/register` | Account/Register.razor | Anyone, signed in or not | 1.8, 1.9, 1.10, 2.8, 2.9, 2.10, 2.11, 2.17, 2.18, 2.27 |
 | `/activities/inbox` | Activities/ActivityInbox.razor | Any signed-in user | 3.4, 3.5, 3.11, 3.13, 3.15, 3.16, 3.17, 3.24, 3.26, 3.28, 3.33, 3.51, 5.25, 6.18, A.4.3, A.7.2 |
 | `/activities/mine` | Activities/MyActivities.razor | Any signed-in user | 2.19, 3.2, 3.6, 3.20, 3.25, 3.48, 5.28, 6.19, 6.24, 6.41, A.2.7, A.7.3 |
-| `/activities/new` | Activities/NewActivity.razor | Any signed-in user | 2.19, 2.42, 2.43, 3.1, 3.8, 3.9, 3.10, 3.12, 3.14, 3.18, 3.19, 3.20, 3.21, 3.22, 3.23, 3.25, 3.27, 3.29, 5.22, 5.24, 6.16, 6.19, 6.20, 6.27, 6.37, A.2.7, A.6.6, A.7.1 |
+| `/activities/new` | Activities/NewActivity.razor | Any signed-in user | 2.19, 2.42, 2.43, 3.1, 3.8, 3.9, 3.10, 3.12, 3.14, 3.18, 3.18b, 3.19, 3.20, 3.21, 3.22, 3.23, 3.25, 3.27, 3.29, 5.22, 5.24, 6.16, 6.19, 6.20, 6.27, 6.37, A.2.7, A.6.6, A.7.1 |
 | `/activities/{ActivityId:int}` | Activities/ActivityView.razor | Any signed-in user; an activity opens only to its subject, its author, the people it names and their overseers, and reads "Activity unavailable" to anyone else | 3.2, 3.3, 3.4, 3.5, 3.6, 3.10, 3.11, 3.12, 3.13, 3.14, 3.15, 3.16, 3.17, 3.18, 3.19, 3.20, 3.21, 3.22, 3.23, 3.24, 3.25, 3.26, 3.27, 3.28, 3.29, 3.33, 4.17, 5.24, 5.25, 6.16, 6.18, 6.19, 6.24, A.2.7, A.5.6, A.7.1, A.7.2 |
-| `/admin/activity-types` | Admin/ActivityTypes/ActivityTypesList.razor | Administrator, CollegeAdmin, InstitutionalAdmin; each row offers Edit where the caller may write the type and View elsewhere, and New activity type only to a caller with a scope to create in (T300) | 1.24, 1.26, 1.31, 6.14a |
-| `/admin/activity-types/new`, `/admin/activity-types/{ActivityTypeId:int}` | Admin/ActivityTypes/ActivityTypeEdit.razor | Administrator, CollegeAdmin, InstitutionalAdmin; a type the caller may not write opens read-only, as does a system-managed type to everyone (T334, T398), and Scope offers only the scopes the caller may write: an InstitutionalAdmin her institution, a CollegeAdmin his College's specialities and sub-specialities (T300, D52); an id the caller may not open, or that names no type, reads "Activity type unavailable" (T398) | 1.25, 1.26, 1.27, 1.28, 1.29, 1.30, 6.14a, A.7.9, A.7.14 |
+| `/admin/activity-types` | Admin/ActivityTypes/ActivityTypesList.razor | Administrator, CollegeAdmin, InstitutionalAdmin; each row offers Edit where the caller may write the type and View elsewhere, and New activity type only to a caller with a scope to create in (T300), with New from an existing type… beside it, whose dialog offers the published types the list shows that no release writes (T420, Q18) | 1.24, 1.26, 1.27c, 1.31, 1.32, 6.14a |
+| `/admin/activity-types/new`, `/admin/activity-types/{ActivityTypeId:int}` | Admin/ActivityTypes/ActivityTypeEdit.razor | Administrator, CollegeAdmin, InstitutionalAdmin; a type the caller may not write opens read-only, as does a system-managed type to everyone (T334, T398), and Scope offers only the scopes the caller may write: an InstitutionalAdmin her institution, a CollegeAdmin his College's specialities and sub-specialities (T300, D52); an id the caller may not open, or that names no type, reads "Activity type unavailable" (T398); `?from=‹id›` on `/new` copies a type only as the list's dialog would offer it, and is Unavailable otherwise (T420, Q18) | 1.25, 1.26, 1.27, 1.27b, 1.27c, 1.28, 1.29, 1.30, 1.32, 6.14a, A.7.9, A.7.14 |
 | `/admin/adoptions` | Admin/Adoptions/AdoptionsList.razor (a redirect to Curricula since T392) | Administrator, InstitutionalAdmin | 1.20 |
 | `/admin/assessors` | Admin/Assessors/AssessorsList.razor | Administrator, InstitutionalAdmin | 2.14, 2.15, 2.44 |
 | `/admin/assessors/edit` | Admin/Assessors/AssessorProfileEdit.razor | Administrator, InstitutionalAdmin; since T376 (S10) a redirect kept for old links: a profile id in the caller's scope opens its person's page at Assessor training, anything else reads "User unavailable" | 2.15 |
@@ -235,6 +243,8 @@ state, `states.md` is where it belongs.
 | Discard draft in the activity-type builder, which asks first in both of its bodies (T398, Q14) | The story publishes KGK's draft (1.30) and keeps the College's unpublished (6.14a), discarding neither. | `states.md` (scratch, post-appendix) |
 | The activity-type builder's other questions and refusals: Publish asking on warnings (Q16), deactivating at Save draft or at Publish (Q15, Q17), a refusal at Details (the key taken, a field left empty) and at a section | The story's one publish is a first version, with nothing to warn of (1.30); no step deactivates a type; its refusals are a field's and a move's (1.27, 1.28). | `states.md` (scratch, post-appendix) |
 | The empty activity-type catalogue, and a College admin whose College has no speciality (the list's subtitle and the builder's no-scope notice) | Every caller in the story can read the seeded types, and Dr Kruger's College holds Paediatrics. | `states.md` (scratch) |
+| Move to section… on a field, a credit rule written through the credit editor, and a College's copy of its own instrument (T420, flow 21's Illustrations) | KGK's teaching log has one section and credits nothing, and the College saves no draft on a seeded type (D52); 1.32 copies an institution's type. | `states.md` (scratch, post-appendix), and the boards |
+| The builder's flow 21 refusals and states: a condition naming a deleted field, two conditions that never all hold, a rule kept as written, a workflow refusal at a move, Edit as JSON open and waiting, a Counts refused, Repeat refused, a name another type holds, the copy dialog's refusal and its unavailable trigger, Copy to a new type over unsaved edits | The story's builder steps refuse only Step 1.27's duplicate key and Step 1.28's field: rule. | `states.md` (Not yet captured, T420) |
 | Deactivating a College, speciality or sub-speciality | Two things read their Active flag (D56): a new invitation cannot name an inactive one, and an institution can give no one a role for it. Nothing else does: its EPAs, curricula and registrars carry on. No step deactivates one, since each would change who can be invited, and given a role, mid-story; Deactivate… asks first (T394, D56, T264). | `states.md` (scratch, post-appendix) |
 | Removing a curriculum item (its ConfirmDialog, T222) | Every item measures registrars still in training. | `states.md`, on a scratch curriculum |
 | An InstitutionalAdmin deactivating and reactivating a local EPA | The story pauses a national EPA (6.17, 6.23); the local variant was browser-checked in T196. | `states.md` |
@@ -351,7 +361,7 @@ and Assessor) appears under each role for the jobs done in it.
 | Add a sub-speciality, with its default ladder chosen at create | 6.12 | `/admin/colleges/{CollegeId:int}/specialities`, `/admin/specialities/{SpecialityId:int}/sub-specialities/new`, `/admin/specialities/{SpecialityId:int}/sub-specialities/{Id:int}` |
 | Start a curriculum for a new sub-speciality and hold it back from adoption | 6.13 | `/admin/curricula`, `/admin/curricula/new`, `/admin/curricula/{Id:int}`, `/admin/curricula/{Id:int}/items` |
 | Correct an EPA's wording | 6.14 | `/admin/epas`, `/admin/epas/{Id:int}` |
-| Draft an activity type for a College discipline, and read the College's instruments as their author, the two its releases write read-only (T334) | 6.14a | `/admin/activity-types`, `/admin/activity-types/new`, `/admin/activity-types/{ActivityTypeId:int}` |
+| Draft an activity type for a College discipline, and read the College's instruments as their author, the two its releases write for their words alone (T334, T407), and see what the College could copy (T420) | 6.14a | `/admin/activity-types`, `/admin/activity-types/new`, `/admin/activity-types/{ActivityTypeId:int}` |
 | Take an EPA out of use while the College revises it, then restore it | 6.17, 6.23 | `/admin/epas`, `/admin/epas/{Id:int}`, `/admin/curricula`, `/admin/curricula/{Id:int}/items` |
 | Add a new national EPA | 6.28 | `/admin/epas`, `/admin/epas/new`, `/admin/epas/{Id:int}` |
 | Publish a new curriculum version: clone the current one, change its items, release it | 6.29, 6.30, 6.31 | `/admin/curricula`, `/admin/curricula/{Id:int}`, `/admin/curricula/{Id:int}/items`, `/admin/curricula/{Id:int}/items/new`, `/admin/curricula/{Id:int}/items/{ItemId:int}` |
@@ -367,7 +377,8 @@ and Assessor) appears under each role for the jobs done in it.
 | Read the entrustment ladders | 1.22, 6.9 | `/admin/entrustment-scales` |
 | Keep my institution's own record, and nobody else's | 1.23, A.5.5, A.6.3 | `/`, `/admin/institutions/{Id:int}`, `/admin/institutions/new`, `/access-denied`, `/admin/users/{UserId}` |
 | Check the College's assessment instruments | 1.24, 1.25 | `/admin/activity-types`, `/admin/activity-types/{ActivityTypeId:int}` |
-| Build and publish an activity type of our own | 1.26, 1.27, 1.28, 1.29, 1.30, 1.31 | `/admin/activity-types`, `/admin/activity-types/new`, `/admin/activity-types/{ActivityTypeId:int}` |
+| Build and publish an activity type of our own, a field shown only when another holds a value | 1.26, 1.27, 1.27b, 1.28, 1.29, 1.30, 1.31 | `/admin/activity-types`, `/admin/activity-types/new`, `/admin/activity-types/{ActivityTypeId:int}` |
+| Start a type from one we already publish, and repeat a section instead of typing it again | 1.27c, 1.32 | `/admin/activity-types`, `/admin/activity-types/new`, `/admin/activity-types/{ActivityTypeId:int}` |
 | Invite staff, each with the right role and scope | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7 | `/admin/invitations`, `/admin/invitations/new` |
 | Invite registrars, replace a mistyped invitation, and resend one whose email was lost | 2.16, 2.17, 2.26 | `/admin/invitations`, `/admin/invitations/new`, `/account/register/start`, `/account/register` |
 | Review my institution's users, and my own account | 2.12, 2.28, 2.44 | `/admin/invitations`, `/admin/invitations/new`, `/admin/users`, `/admin/users/{UserId}`, `/` |
@@ -511,7 +522,7 @@ and Assessor) appears under each role for the jobs done in it.
 | File an encounter on the right date: a future day and a day before my programme are refused, and a late filing is warned about | 3.8, 3.9, 3.10 | `/activities/new`, `/activities/{ActivityId:int}` |
 | File an encounter again after the assessor declined it | 3.12 | `/`, `/activities/{ActivityId:int}`, `/activities/new` |
 | Submit a reflection, and submit it again when it is returned | 3.14, 3.16 | `/activities/new`, `/`, `/activities/inbox`, `/activities/{ActivityId:int}` |
-| Log a teaching session I gave | 3.18, 3.19 | `/activities/new`, `/activities/{ActivityId:int}` |
+| Log a teaching session I gave | 3.18, 3.18b, 3.19 | `/activities/new`, `/activities/{ActivityId:int}` |
 | Ask for a portfolio review | 3.22 | `/activities/new`, `/activities/{ActivityId:int}` |
 | Abandon a draft started on the wrong instrument | 3.20 | `/activities/new`, `/activities/{ActivityId:int}`, `/activities/mine` |
 | Follow my activities and what each credited | 3.6, 3.48 | `/activities/mine`, `/activities/{ActivityId:int}`, `/portfolio/progress/{EpaId:int}` |

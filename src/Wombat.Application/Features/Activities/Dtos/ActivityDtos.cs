@@ -251,6 +251,28 @@ public sealed record ActivityTypeEditorDto(
 
     /// <summary>The credit rules in words (Q2): of the saved draft, or of the published version for a reader.</summary>
     public ActivityTypeCreditReadDto? CreditRead { get; init; }
+
+    /// <summary>
+    /// The type a new type's draft was copied from (flow 21, T420, Q9, Q18: <c>/admin/activity-types/new?from=‹id›</c>); null
+    /// on any other editor. Filled by lane D's <c>GetActivityTypeEditorQueryHandler.CopyAsync</c>.
+    /// </summary>
+    public ActivityTypeCopySourceDto? CopiedFrom { get; init; }
+
+    /// <summary>
+    /// The names of the curriculum items the credit rules name by id (flow 21, T420, a kept credit card's "literal item"),
+    /// by id; empty when they name none. Filled by lane B's <c>GetActivityTypeEditorQueryHandler.CreditItemNamesAsync</c>.
+    /// </summary>
+    public IReadOnlyDictionary<int, string> CurriculumItemNames { get; init; } = new Dictionary<int, string>();
+}
+
+/// <summary>
+/// The type a copy was made from (flow 21, T420, R3-F05's "A copy of …"): its id and name, whose it is in words, and its
+/// instrument's name, or null when it is no WBA instrument.
+/// </summary>
+public sealed record ActivityTypeCopySourceDto(int Id, string Name, string OwnerWords, string? WbaToolName)
+{
+    /// <summary>The published version copied (R3-F05's "A copy of …, version 1."; lane D, a departure from § 0.7).</summary>
+    public int Version { get; init; }
 }
 
 /// <summary>
@@ -262,7 +284,14 @@ public sealed record ActivityTypeWorkflowReadDto(
     IReadOnlyList<ActivityTypeMoveReadDto> Moves);
 
 /// <summary>One state, by label: whether a new activity starts in it, and whether it is final.</summary>
-public sealed record ActivityTypeStateReadDto(string Key, string Label, bool IsInitial, bool IsTerminal);
+public sealed record ActivityTypeStateReadDto(string Key, string Label, bool IsInitial, bool IsTerminal)
+{
+    /// <summary>
+    /// Who may write the form in this state, in words (flow 21, T420, T20, S9; <c>Workflow.WritersIn</c>): "Nobody: it is
+    /// final.", "Nobody: no move leaves it.", the state's rule in words, or "The registrar, or whoever filed it (the usual).".
+    /// </summary>
+    public string WhoMayWrite { get; init; } = "";
+}
 
 /// <summary>
 /// One move in words (Q2): its label, the states it leaves from and goes to by label, who may make it

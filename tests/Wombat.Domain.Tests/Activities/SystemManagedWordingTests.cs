@@ -124,6 +124,27 @@ public sealed class SystemManagedWordingTests
         Assert.Throws<InvalidOperationException>(() => SystemManagedWording.Problems(draftOnly, Schema, Workflow, Credit));
     }
 
+    /// <summary>
+    /// Flow 21 (T420): a group compares by value, its list included, so a wording-only save of a type holding a group (one
+    /// and three levels deep) is no problem; a changed group is the field's.
+    /// </summary>
+    [Fact]
+    public void AGroupedCondition_IsUnchangedByAWordingOnlySave_ButAChangedOneIsNot()
+    {
+        const string group = ""","show_if":{"any_of":[{"field":"level","operator":"equals","value":"1"},{"all_of":[{"field":"epa_id","operator":"is_set"},{"any_of":[{"field":"level","operator":"is_set"},{"field":"level","operator":"not_equals","value":"2"}]}]}]}""";
+        var grouped = Schema.Replace("\"label\":\"Count\",", "\"label\":\"Count\"" + group + ",");
+        var type = new ActivityType { Key = "msf_cpsa", Name = "MSF", OwnerUserId = "seed-system", SystemManaged = true };
+        type.SaveDraft(grouped, Workflow, Credit, "[]", "seed-system");
+        type.PublishDraft("seed-system");
+
+        var reworded = grouped.Replace("\"label\":\"Count\"", "\"label\":\"How many\"");
+        Assert.Empty(SystemManagedWording.Problems(type, reworded, Workflow, Credit));
+
+        var regrouped = reworded.Replace("\"any_of\":[{\"field\":\"level\",\"operator\":\"equals\"", "\"all_of\":[{\"field\":\"level\",\"operator\":\"equals\"");
+        var place = Assert.Single(SystemManagedWording.Problems(type, regrouped, Workflow, Credit));
+        Assert.Equal(SystemManagedWording.FieldChanged("How many"), place.Sentence);
+    }
+
     private static ActivityType Published()
     {
         var type = new ActivityType { Key = "msf_cpsa", Name = "MSF", OwnerUserId = "seed-system", SystemManaged = true };

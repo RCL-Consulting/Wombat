@@ -424,7 +424,8 @@ Gap: none
 ### Step 6.14a — Dr Kruger drafts a College activity type
 Role: CollegeAdmin — Dr Anton Kruger
 Route: /admin/activity-types → /admin/activity-types/{ActivityTypeId:int} → /admin/activity-types → /admin/activity-types/new → /admin/activity-types/{ActivityTypeId:int} → /admin/activity-types
-Do: Open Activity types from his menu and read the list. Open `Multi-Source Feedback (Paediatrics)` and change nothing.
+Do: Open Activity types from his menu and read the list. Press New from an existing type…, read what "Copy which type?"
+  offers, and press Cancel. Open `Multi-Source Feedback (Paediatrics)` and change nothing.
   Back in the list by the trail, press New activity type and read what Scope offers, choosing Sub-speciality to read
   its list too. Then enter:
   - Key `cpsa_case_presentation_log` and Name `CPSA Case Presentation Log`;
@@ -436,24 +437,33 @@ Do: Open Activity types from his menu and read the list. Open `Multi-Source Feed
   Press Save draft, publish nothing, and go back to the list by the trail.
 Expect:
   - **The list.** Activity types is in his menu, and lit (T300, D52). It is subtitled "The forms registrars file and
-    assessors complete. You can change the types College of Paediatricians of South Africa sets; the others you can
-    read." (T398, Q12). "22 activity types.": the twelve `*_cpsa` instruments and the ten Demo types (Act 1's 22; KGK's
-    own type is not his to read). His own come first, then the rest in one run by name, interleaved, not grouped
+    assessors complete. You can change the types the College of Paediatricians of South Africa sets; the others you
+    can read." (T398, Q12; "the" since T420, Q21, N26). "22 activity types.": the twelve `*_cpsa` instruments and the
+    ten Demo types (Act 1's 22; KGK's own types are not his to read). His own come first, then the rest in one run by
+    name, interleaved, not grouped
     (Q11): the twelve `*_cpsa` rows, each offering Edit, named for its row ("Edit Mini-CEX (Paediatrics)"); ten the
     College writes, and `msf_cpsa` and `learner_feedback_cpsa`, whose words alone it may change (T407): the MSF and
     learner-feedback releases write them, and each row says so, "Written by the MSF release." and "Written by the
     learner-feedback release." (T334, Q9). The Demo types belong to
     the Demo College, so they offer View, set by "DEMO-C". The College's rows are set by "CPSA" over "Speciality ·
-    Paediatrics". KGK Teaching Session Log is not listed, because it is an institution's own type. New activity type
-    is offered.
+    Paediatrics". KGK's three types are not listed, because each is an institution's own type. New activity type is
+    offered, and beside it New from an existing type… (T420, R3-F11).
+  - **The copy dialog.** "New from an existing type", its body "Its published version is copied into a new draft in the
+    College of Paediatricians of South Africa: the form, the workflow and the credit rules. Nothing is saved until you
+    press Save draft." (Q21). "Copy which type?" is required and focused, on "Choose a type", and offers 20 types in two
+    groups, his own first: CPSA, the ten the College writes, and DEMO-C, the ten Demo types, each by name; never the two
+    a release writes (Q18). Cancel closes it with nothing chosen and gives the focus back to the trigger.
   - **A system-managed type.** Multi-Source Feedback (Paediatrics) opens for its words alone (T407, the operator's
     "wording only"), headed "Edit Multi-Source Feedback (Paediatrics)", under the standing notice "Written by the MSF
     release. Only its words can be changed here: field labels, help text, section titles and option labels. When the
     MSF release next changes this form, its words replace yours. Nobody is offered it when filing an activity." Save
     draft and Publish are offered (Publish unavailable, with no draft), Discard draft… is not. Details, Workflow and
-    Credit read as a reader's; on Form the settings read as text, no section or field may be added, moved or deleted,
-    and each offers Edit alone: a section's editor its title, a field's its label, help text and, where it has options,
-    their labels, the keys as text. A save that changes anything else would be refused at its tab, "Its sections and
+    Credit read as a reader's (Credit "Credits nothing." and its line alone: no Add a credit rule and no Edit as JSON,
+    R2-E11b, T420; Workflow "States, as saved" over "Moves, as saved", no editor, diagram or JSON, R3-D20); on Form the
+    settings read as text, no section or field may be added, moved or deleted, and each offers Edit alone: a section's
+    editor its title, a field's its label, help text and, where it has options, their labels, the keys as text, and
+    "Shown" read as text, "Always", with no Shown part and no Section (R3-A18). Its header offers no Copy to a new type: a
+    release writes it (Q18). A save that changes anything else would be refused at its tab, "Its sections and
     fields stay as its release wrote them, in the same order: only their words can change here." and the like; to Prof
     Mbatha, whose scope it is not, any save is refused: "Nothing was saved. Multi-Source Feedback (Paediatrics) is
     written by the MSF release, so it cannot be changed here." (N10).
@@ -467,14 +477,15 @@ Expect:
     "Not published", Draft "Saved `D` by Anton Kruger". In the list, "23 activity types.", the type is among his own
     rows, set by "CPSA" over "Speciality · Paediatrics", Published "Not published", Draft "Saved `D`", Active and Edit.
   - **Who sees the draft.** It is unpublished, so no registrar is offered it. Prof Mbatha's list leaves it out, still
-    "23 activity types." (Step 1.31's), and its address reads "Activity type unavailable" (the h1 and the tab) and "This
+    "25 activity types." (Step 1.32's), and its address reads "Activity type unavailable" (the h1 and the tab) and "This
     activity type does not exist, or you cannot open it.", with Go to Activity types, Activity types lit in her menu and
     no id shown: a type she may neither write nor open is not listed (T300, T211, R2-B09).
 Note: A College's CollegeAdmin, or an Administrator (`ActivityTypeScopeGuard`, D52). Save no draft on a seeded `*_cpsa`
   type. A seeded type with an operator's draft stops receiving seed updates until the draft is published or discarded.
   Once anyone but the seeder publishes one, the seed refresher leaves it for good (T103, D52). A system-managed type is
   the exception (T407): its words may be changed, and its release still applies over them, discarding a words draft;
-  the replay changes none. The Actual below predates T407; the next replay records its own.
+  the replay changes none. The Actual below predates T407; the next replay records its own. The Actual below predates
+  T420; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Activity types in his menu, lit: /admin/activity-types,
   subtitled "The forms registrars file and assessors complete. You can change the types College of Paediatricians of
   South Africa sets; the others you can read.", New activity type offered; "22 activity types."; columns Name, Set by,

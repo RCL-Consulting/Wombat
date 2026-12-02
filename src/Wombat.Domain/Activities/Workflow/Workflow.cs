@@ -63,6 +63,30 @@ public sealed record Workflow(
         => Transitions.Any(transition => transition.From.Contains(stateKey, StringComparer.Ordinal));
 
     /// <summary>
+    /// Who may write the form in <paramref name="stateKey" /> (flow 21, T420, S9, T20): nobody in a final state, nobody in a
+    /// state no move leaves (as final, whatever its flag says), its <c>editable_by</c> where it has one, else the usual
+    /// (<c>subject|creator</c>). The one reading of it: the reader's "States, as saved" and the builder's state editor both
+    /// ask here; <c>FieldPermissionEvaluator</c>'s state gate agrees, as a test holds on every seed.
+    /// </summary>
+    public StateWriters WritersIn(string stateKey)
+    {
+        var state = States.FirstOrDefault(candidate => string.Equals(candidate.Key, stateKey, StringComparison.Ordinal));
+        if (state is null || state.Terminal)
+        {
+            return new StateWriters(StateWriterKind.Final, null);
+        }
+
+        if (!HasOutgoingTransition(state.Key))
+        {
+            return new StateWriters(StateWriterKind.NoMoveLeaves, null);
+        }
+
+        return state.EditableBy is { } rule
+            ? new StateWriters(StateWriterKind.Rule, rule)
+            : new StateWriters(StateWriterKind.Usual, null);
+    }
+
+    /// <summary>
     /// The moves out of <paramref name="stateKey" /> that lead on towards credit: those whose target can reach a terminal
     /// state without coming back through this one. In declaration order.
     /// </summary>
@@ -171,3 +195,22 @@ public sealed record Workflow(
         return false;
     }
 }
+
+/// <summary>Which of <see cref="Workflow.WritersIn" />'s four answers a state has.</summary>
+public enum StateWriterKind
+{
+    /// <summary>A final state (or one the workflow does not declare): nobody writes the form.</summary>
+    Final,
+
+    /// <summary>A state no move leaves: nobody writes the form, as in a final one.</summary>
+    NoMoveLeaves,
+
+    /// <summary>The state's own <c>editable_by</c>, in <see cref="StateWriters.Rule" />.</summary>
+    Rule,
+
+    /// <summary>No rule of its own: the usual, <c>subject|creator</c>.</summary>
+    Usual
+}
+
+/// <summary>Who may write the form in a state (<see cref="Workflow.WritersIn" />); <see cref="Rule" /> set for <see cref="StateWriterKind.Rule" /> only.</summary>
+public sealed record StateWriters(StateWriterKind Kind, ActorRule? Rule);

@@ -40,6 +40,10 @@ The tracks go by the **column's** width, not the viewport's (T398's sweep: from 
 - A tab press is not an action: it neither saves nor clears the page's result region (E02b).
 - A new type opens on its first tab, an existing one on the tab most used (the builder's Form); a save keeps the tab; an action pressed from a tab lands on it (Q20).
 
+## Flow 21 (T420, the builder's editors)
+
+Workflow and Credit now carry counts from their editors' refusals as Form does ("Workflow 1 problem", "Credit 2 problems"); Repeat's refusals add none (they stand in its panel).
+
 ## Contrast
 
 The selected tab's words `primary-color` 10.42:1 on the page ground, its underline `secondary-color` 4.61:1; an unselected tab's words `text-color` 11.99:1, 11.36:1 on its hover; the bar's rule `input-border` 3.60:1 on the page ground. The count: `text-color` on `danger-bg` 11.81:1, its edge `danger-color` 5.56:1.

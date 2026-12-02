@@ -1,0 +1,483 @@
+@*
+  The Workflow tab's body (flow 21, T420, lane C; Q1, Q2, Q7, Q8, Q19; boards R3-D01 to D22, R2-D19, R3-G03). A writer's:
+  the states on one line; the start select; h3 States over its captioned table and Add state; h3 Moves over its table and
+  Add move; each row Edit and Delete named for it, its editor in place as the next row's spanning cell (both rows
+  tr.is-editing, T176), one open at a time across states, moves and Edit as JSON (N12); the derived diagram; Edit as JSON,
+  closed as the tab opens. With Edit as JSON open the JSON is the one source and the tables a read, under a line saying
+  so (R3-D13). A reader (and the wording-only mode: editor.CanWrite is false there) gets WorkflowReadout alone (T20).
+  Inside .workflow-readout, so the 1150px stack (S3) and the row stripes (R1) apply. The code is WorkflowEditor.razor.cs.
+*@
+@if (!Writer)
+{
+  @if (Read is not null)
+  {
+    <WorkflowReadout Read="@Read" HeadingLevel="3" />
+  }
+}
+else
+{
+  <div class="workflow-readout">
+    @if (Model is { } model)
+    {
+      <p>@StatesLine(model)</p>
+      @if (JsonOpen)
+      {
+        <p>@ActivityTypeEditWords.EditingJsonWorkflow</p>
+      }
+      else
+      {
+        var startWords = WordsAt(BuilderIds.Start);
+        <FormField Label="@WorkflowEditorWords.StartLabel" InputId="@BuilderIds.Start" Required="true">
+          <select id="@BuilderIds.Start" class="form-select @(startWords is null ? null : "input-validation-error")" aria-required="true"
+                  aria-invalid="@Invalid(startWords)" aria-describedby="@FieldRefusal.DescribedBy(BuilderIds.Start, startWords is not null, null)"
+                  @onchange="StartChangedAsync">
+            <option value="" selected="@(model.StartKey.Trim().Length == 0)">@WorkflowEditorWords.ChooseAState</option>
+            @foreach (var state in model.States.Where(state => state.Key.Trim().Length > 0))
+            {
+              <option value="@state.Key.Trim()" selected="@IsStart(model, state)">@BuilderWorkflowModel.NameOf(state)</option>
+            }
+            @if (!StartDeclared(model))
+            {
+              <option value="@model.StartKey.Trim()" selected>@WorkflowEditorWords.NotAState(model.StartKey.Trim())</option>
+            }
+          </select>
+          @if (startWords is not null)
+          {
+            <p class="validation-message" id="@FieldRefusal.Id(BuilderIds.Start)">@startWords</p>
+          }
+        </FormField>
+      }
+
+      <h3>@WorkflowEditorWords.StatesHeading</h3>
+      @StatesTable(model)
+      @if (Editable)
+      {
+        <div>
+          <button type="button" id="@AddStateId" class="btn btn-outline" @onclick="AddStateAsync"><Icon Name="plus" />@WorkflowEditorWords.AddState</button>
+        </div>
+      }
+
+      <h3>@WorkflowEditorWords.MovesHeading</h3>
+      @MovesTable(model)
+      @if (Editable)
+      {
+        <div>
+          <button type="button" id="@AddMoveId" class="btn btn-outline" @onclick="AddMoveAsync"><Icon Name="plus" />@WorkflowEditorWords.AddMove</button>
+        </div>
+      }
+
+      <WorkflowDiagram Model="@model" />
+    }
+
+    @if (JsonWaits)
+    {
+      @* build-s0-notes § 7.6: the model cannot write the JSON while a Who does not read as a rule. *@
+      <div class="form-group">
+        <button type="button" id="@($"{BuilderIds.WorkflowJson}-toggle")" class="btn btn-outline btn-sm" aria-expanded="false"
+                aria-disabled="true" aria-describedby="wf-json-waits">@ActivityTypeEditWords.EditAsJson</button>
+        <p class="field-help" id="wf-json-waits">@WorkflowEditorWords.JsonWaitsForWho</p>
+      </div>
+    }
+    else
+    {
+      <BuilderJsonDisclosure Id="@BuilderIds.WorkflowJson" Label="@ActivityTypeEditWords.WorkflowJsonLabel"
+                             Open="@JsonOpen" OpenChanged="JsonOpenChangedAsync" Text="@Json" TextChanged="JsonTextChangedAsync"
+                             Refusal="@JsonRefusal" Help="@ActivityTypeEditWords.JsonHelp" />
+    }
+  </div>
+}
+
+@code {
+  // ---- the States table ----
+
+  private RenderFragment StatesTable(BuilderWorkflowModel model) => __builder =>
+  {
+    var columns = Editable ? 4 : 3;
+    <div class="table-container shadow">
+      <table class="clinic-table clinic-table--stack clinic-table--stack-wide" role="table">
+        <caption>@WorkflowEditorWords.StatesCaption</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">@WorkflowEditorWords.StateColumn</th>
+            <th scope="col" role="columnheader">@WorkflowEditorWords.KindColumn</th>
+            <th scope="col" role="columnheader">@WorkflowEditorWords.WhoMayWriteColumn</th>
+            @if (Editable)
+            {
+              <th scope="col" role="columnheader"><span class="visually-hidden">@WorkflowEditorWords.ActionsColumn</span></th>
+            }
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          @foreach (var state in model.States)
+          {
+            var container = model.ContainerOf(state);
+            var open = Editable && IsOpen(state);
+            var rowWords = RowWords(container);
+            var name = BuilderWorkflowModel.NameOf(state);
+            var (who, worded) = StateWho(state);
+            <tr role="row" class="@RowClass(open, rowWords)" @key="state">
+              <th scope="row" role="rowheader"><span class="person-cell">@name<span><code>@state.Key.Trim()</code></span></span></th>
+              <td role="cell" data-label="@WorkflowEditorWords.KindColumn">@Kind(model, state)</td>
+              <td role="cell" data-label="@WorkflowEditorWords.WhoMayWriteColumn">
+                @if (worded)
+                {
+                  @who
+                }
+                else
+                {
+                  @($"{ActivityTypeEditWords.EditableByUnworded} ")<code>@who</code>
+                }
+                @if (rowWords is not null)
+                {
+                  <p class="validation-message" id="@RowRefusalId(container)">@rowWords</p>
+                }
+              </td>
+              @if (Editable)
+              {
+                <td role="cell" class="col-actions col-actions--single">
+                  <div class="actions-cell">
+                    @if (open)
+                    {
+                      <button type="button" id="@BuilderIds.StateEdit(container)" class="btn btn-outline btn-sm" aria-label="@($"Done with state {name}")"
+                              aria-expanded="true" aria-controls="@container" aria-describedby="@(rowWords is null ? null : RowRefusalId(container))"
+                              @onclick="() => ToggleAsync(state)">Done</button>
+                    }
+                    else
+                    {
+                      <button type="button" id="@BuilderIds.StateEdit(container)" class="btn btn-outline btn-sm" aria-label="@($"Edit state {name}")"
+                              aria-expanded="false" aria-describedby="@(rowWords is null ? null : RowRefusalId(container))"
+                              @onclick="() => ToggleAsync(state)">Edit</button>
+                    }
+                    <button type="button" class="btn btn-outline btn-sm" aria-label="@($"Delete state {name}")"
+                            aria-describedby="@(rowWords is null ? null : RowRefusalId(container))"
+                            @onclick="() => DeleteAsync(state, AddStateId)">Delete</button>
+                  </div>
+                </td>
+              }
+            </tr>
+            @if (open)
+            {
+              <tr role="row" class="@RowClass(true, rowWords)" @key="(state, 2)">
+                <td role="cell" colspan="@columns">@StateEditor(model, state, container, name)</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  };
+
+  private RenderFragment StateEditor(BuilderWorkflowModel model, BuilderStateModel state, string container, string name) => __builder =>
+  {
+    var keyId = BuilderIds.StatePart(container, "key");
+    var labelId = BuilderIds.StatePart(container, "label");
+    var finalId = BuilderIds.StatePart(container, "final");
+    var whoId = BuilderIds.StatePart(container, "who");
+    var keyWords = WordsAt(keyId);
+    var labelWords = WordsAt(labelId);
+    var cleared = ReferenceEquals(model.FinalClearedOn, state) ? state.WhoClearedByFinal : null;
+    <div id="@container" role="group" aria-labelledby="@BuilderIds.Heading(container)">
+      <h4 id="@BuilderIds.Heading(container)">@WorkflowEditorWords.StateHeading(name)</h4>
+      <p class="muted">@RequiredMark.Line</p>
+      <div class="form-grid">
+        <FormField Label="@WorkflowEditorWords.KeyLabel" InputId="@keyId" Required="true" HelpText="@WorkflowEditorWords.StateKeyHelp">
+          <input id="@keyId" class="form-control font-mono @(keyWords is null ? null : "input-validation-error")" type="text" autocomplete="off"
+                 spellcheck="false" aria-required="true" aria-invalid="@Invalid(keyWords)"
+                 aria-describedby="@FieldRefusal.DescribedBy(keyId, keyWords is not null, WorkflowEditorWords.StateKeyHelp)"
+                 value="@state.Key" @onchange="args => StateKeyChangedAsync(state, args)" />
+          @if (keyWords is not null)
+          {
+            <p class="validation-message" id="@FieldRefusal.Id(keyId)">@keyWords</p>
+          }
+        </FormField>
+        <FormField Label="@WorkflowEditorWords.LabelLabel" InputId="@labelId" Required="true">
+          <input id="@labelId" class="form-control" type="text" autocomplete="off" aria-required="true" aria-invalid="@Invalid(labelWords)"
+                 aria-describedby="@FieldRefusal.DescribedBy(labelId, labelWords is not null, null)"
+                 value="@state.Label" @onchange="args => StateLabelChangedAsync(state, args)" />
+          @if (labelWords is not null)
+          {
+            <p class="validation-message" id="@FieldRefusal.Id(labelId)">@labelWords</p>
+          }
+        </FormField>
+        <div class="form-group">
+          <div class="form-check">
+            <input id="@finalId" class="form-check-input" type="checkbox" checked="@state.Final"
+                   aria-describedby="@($"{FieldHelp.Id(finalId)}{(cleared is null ? null : $" {finalId}-cleared")}")"
+                   @onchange="args => FinalChangedAsync(state, args)" />
+            <label for="@finalId">@WorkflowEditorWords.FinalLabel</label>
+          </div>
+          <p class="field-help" id="@FieldHelp.Id(finalId)">@WorkflowEditorWords.FinalHelp</p>
+          @if (cleared is not null)
+          {
+            <p class="field-help" id="@($"{finalId}-cleared")" role="status">@WorkflowEditorWords.FinalCleared(cleared)</p>
+          }
+        </div>
+        @if (!state.Final)
+        {
+          <ActorRuleInput Id="@whoId" Label="@WorkflowEditorWords.StateWhoLabel" Value="@state.WhoText"
+                          ValueChanged="@(text => StateWhoChangedAsync(state, text))" Help="@WorkflowEditorWords.StateWhoHelp"
+                          Reads="@WhoRead(state.WhoText, WorkflowEditorWords.UsualWriters, null)" Refusal="@WordsAt(whoId)" />
+        }
+      </div>
+    </div>
+  };
+
+  // ---- the Moves table ----
+
+  private RenderFragment MovesTable(BuilderWorkflowModel model) => __builder =>
+  {
+    var columns = Editable ? 8 : 7;
+    <div class="table-container shadow">
+      <table class="clinic-table clinic-table--stack clinic-table--stack-wide" role="table">
+        <caption>@WorkflowEditorWords.MovesCaption</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">@ActivityTypeReadWords.MoveColumn</th>
+            <th scope="col" role="columnheader">@ActivityTypeReadWords.FromColumn</th>
+            <th scope="col" role="columnheader">@ActivityTypeReadWords.ToColumn</th>
+            <th scope="col" role="columnheader">@ActivityTypeReadWords.WhoColumn</th>
+            <th scope="col" role="columnheader">@ActivityTypeReadWords.ChecksColumn</th>
+            <th scope="col" role="columnheader">@ActivityTypeReadWords.NoteColumn</th>
+            <th scope="col" role="columnheader">@WorkflowEditorWords.FieldsRequiredColumn</th>
+            @if (Editable)
+            {
+              <th scope="col" role="columnheader"><span class="visually-hidden">@WorkflowEditorWords.ActionsColumn</span></th>
+            }
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          @if (model.Moves.Count == 0)
+          {
+            <tr role="row">
+              <td role="cell" colspan="@columns">@WorkflowEditorWords.NoMoves</td>
+            </tr>
+          }
+          @foreach (var move in model.Moves)
+          {
+            var container = model.ContainerOf(move);
+            var open = Editable && IsOpen(move);
+            var rowWords = RowWords(container);
+            var name = MoveName(move);
+            var (who, worded) = MoveWho(move);
+            <tr role="row" class="@RowClass(open, rowWords)" @key="move">
+              <th scope="row" role="rowheader"><span class="person-cell">@name<span><code>@move.Key.Trim()</code></span></span></th>
+              <td role="cell" data-label="@ActivityTypeReadWords.FromColumn">@FromWords(move)</td>
+              <td role="cell" data-label="@ActivityTypeReadWords.ToColumn">@ToWords(move)</td>
+              <td role="cell" data-label="@ActivityTypeReadWords.WhoColumn">
+                @if (worded)
+                {
+                  @who
+                }
+                else
+                {
+                  @($"{ActivityTypeEditWords.EditableByUnworded} ")<code>@who</code>
+                }
+              </td>
+              <td role="cell" data-label="@ActivityTypeReadWords.ChecksColumn">@ChecksWords(move)</td>
+              <td role="cell" data-label="@ActivityTypeReadWords.NoteColumn">@ActivityTypeReadWords.Note(move.NoteRequired)</td>
+              <td role="cell" data-label="@WorkflowEditorWords.FieldsRequiredColumn">
+                @RequiredWords(move)
+                @if (rowWords is not null)
+                {
+                  <p class="validation-message" id="@RowRefusalId(container)">@rowWords</p>
+                }
+              </td>
+              @if (Editable)
+              {
+                <td role="cell" class="col-actions col-actions--single">
+                  <div class="actions-cell">
+                    @if (open)
+                    {
+                      <button type="button" id="@BuilderIds.MoveEdit(container)" class="btn btn-outline btn-sm" aria-label="@($"Done with move {name}")"
+                              aria-expanded="true" aria-controls="@container" aria-describedby="@(rowWords is null ? null : RowRefusalId(container))"
+                              @onclick="() => ToggleAsync(move)">Done</button>
+                    }
+                    else
+                    {
+                      <button type="button" id="@BuilderIds.MoveEdit(container)" class="btn btn-outline btn-sm" aria-label="@($"Edit move {name}")"
+                              aria-expanded="false" aria-describedby="@(rowWords is null ? null : RowRefusalId(container))"
+                              @onclick="() => ToggleAsync(move)">Edit</button>
+                    }
+                    <button type="button" class="btn btn-outline btn-sm" aria-label="@($"Delete move {name}")"
+                            aria-describedby="@(rowWords is null ? null : RowRefusalId(container))"
+                            @onclick="() => DeleteAsync(move, AddMoveId)">Delete</button>
+                  </div>
+                </td>
+              }
+            </tr>
+            @if (open)
+            {
+              <tr role="row" class="@RowClass(true, rowWords)" @key="(move, 2)">
+                <td role="cell" colspan="@columns">@MoveEditor(model, move, container, name)</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  };
+
+  private RenderFragment MoveEditor(BuilderWorkflowModel model, BuilderMoveModel move, string container, string name) => __builder =>
+  {
+    var keyId = BuilderIds.MovePart(container, "key");
+    var fromId = BuilderIds.MoveFromGroup(container);
+    var toId = BuilderIds.MovePart(container, "to");
+    var whoId = BuilderIds.MovePart(container, "who");
+    var noteId = BuilderIds.MovePart(container, "note");
+    var checksId = BuilderIds.MovePart(container, "checks");
+    var keyWords = WordsAt(keyId);
+    var fromWords = WordsAt(fromId);
+    var toWords = WordsAt(toId);
+    var fillId = $"{whoId}-fill";
+    var key = move.Key.Trim();
+    var keyHelp = key.Length == 0 ? null : WorkflowEditorWords.MoveKeyHelp(key, name);
+    var to = move.To?.Trim() ?? string.Empty;
+    <div id="@container" role="group" aria-labelledby="@BuilderIds.Heading(container)">
+      <h4 id="@BuilderIds.Heading(container)">@WorkflowEditorWords.MoveHeading(name)</h4>
+      <p class="muted">@RequiredMark.Line</p>
+      <div class="form-grid">
+        <FormField Label="@WorkflowEditorWords.KeyLabel" InputId="@keyId" Required="true" HelpText="@keyHelp">
+          <input id="@keyId" class="form-control font-mono @(keyWords is null ? null : "input-validation-error")" type="text" autocomplete="off"
+                 spellcheck="false" aria-required="true" aria-invalid="@Invalid(keyWords)"
+                 aria-describedby="@FieldRefusal.DescribedBy(keyId, keyWords is not null, keyHelp)"
+                 value="@move.Key" @onchange="args => MoveKeyChangedAsync(move, args)" />
+          @if (keyWords is not null)
+          {
+            <p class="validation-message" id="@FieldRefusal.Id(keyId)">@keyWords</p>
+          }
+        </FormField>
+
+        <fieldset class="form-group" id="@fromId" tabindex="-1"
+                  aria-describedby="@FieldRefusal.DescribedBy(fromId, fromWords is not null, null, $"{fromId}-help")">
+          <legend>@WorkflowEditorWords.FromLabel <span aria-hidden="true">*</span><span class="visually-hidden">required</span></legend>
+          @if (fromWords is not null)
+          {
+            <p class="validation-message" id="@FieldRefusal.Id(fromId)">@fromWords</p>
+          }
+          @foreach (var (stateKey, label) in FromChoices(move))
+          {
+            var boxId = BuilderIds.MoveFrom(container, stateKey);
+            var boxWords = WordsAt(boxId);
+            <div class="form-group">
+              <div class="form-check">
+                <input id="@boxId" class="form-check-input @(boxWords is null ? null : "input-validation-error")" type="checkbox"
+                       checked="@Leaves(move, stateKey)" aria-invalid="@Invalid(boxWords)"
+                       aria-describedby="@(boxWords is null ? null : FieldRefusal.Id(boxId))"
+                       @onchange="args => FromChangedAsync(move, stateKey, args)" />
+                <label for="@boxId">@label</label>
+              </div>
+              @if (boxWords is not null)
+              {
+                <p class="validation-message" id="@FieldRefusal.Id(boxId)">@boxWords</p>
+              }
+            </div>
+          }
+          <p class="field-help" id="@($"{fromId}-help")">@(AnyStateOffered ? WorkflowEditorWords.FromHelp : WorkflowEditorWords.FromNoneOffered)</p>
+        </fieldset>
+
+        <FormField Label="@WorkflowEditorWords.ToLabel" InputId="@toId" Required="true">
+          <select id="@toId" class="form-select @(toWords is null ? null : "input-validation-error")" aria-required="true"
+                  aria-invalid="@Invalid(toWords)" aria-describedby="@FieldRefusal.DescribedBy(toId, toWords is not null, null)"
+                  @onchange="args => ToChangedAsync(move, args)">
+            <option value="" selected="@(to.Length == 0)">@WorkflowEditorWords.ChooseAState</option>
+            @foreach (var state in model.States.Where(state => state.Key.Trim().Length > 0))
+            {
+              <option value="@state.Key.Trim()" selected="@(state.Key.Trim() == to)">@BuilderWorkflowModel.NameOf(state)</option>
+            }
+            @if (to.Length > 0 && !Declared(to))
+            {
+              <option value="@to" selected>@WorkflowEditorWords.NotAState(to)</option>
+            }
+          </select>
+          @if (toWords is not null)
+          {
+            <p class="validation-message" id="@FieldRefusal.Id(toId)">@toWords</p>
+          }
+        </FormField>
+
+        <ActorRuleInput Id="@whoId" Label="@WorkflowEditorWords.MoveWhoLabel" Value="@move.WhoText"
+                        ValueChanged="@(text => MoveWhoChangedAsync(move, text))" Help="@WorkflowEditorWords.MoveWhoHelp"
+                        Reads="@WhoRead(move.WhoText, WorkflowEditorWords.UsualWriters, move)" Refusal="@WordsAt(whoId)">
+          <After>
+            <div class="actions-cell" role="group" aria-labelledby="@fillId">
+              <span class="muted text-sm" id="@fillId">@WorkflowEditorWords.FillWith</span>
+              @foreach (var (rule, words) in BuilderWorkflowModel.Chips(Schema))
+              {
+                <button type="button" class="btn btn-outline btn-sm" aria-label="@WorkflowEditorWords.FillAria(words)"
+                        @onclick="() => FillAsync(move, rule)">@words</button>
+              }
+            </div>
+          </After>
+        </ActorRuleInput>
+
+        <fieldset class="form-group choice-group" id="@checksId" tabindex="-1">
+          <legend>@WorkflowEditorWords.ChecksLegend</legend>
+          @foreach (var choice in CheckChoices)
+          {
+            var radioId = ChecksId(container, choice.Value);
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="@checksId" id="@radioId" checked="@IsChecked(move, choice)"
+                     @onchange="() => ChecksChangedAsync(move, choice)" />
+              <label for="@radioId">@ChoiceWords(choice)</label>
+            </div>
+          }
+        </fieldset>
+
+        <div class="form-group">
+          <div class="form-check">
+            <input id="@noteId" class="form-check-input" type="checkbox" checked="@move.NoteRequired" @onchange="args => NoteChangedAsync(move, args)" />
+            <label for="@noteId">@WorkflowEditorWords.NoteLabel</label>
+          </div>
+        </div>
+
+        <fieldset class="form-group full-width" aria-describedby="@($"{container}-req-help")">
+          <legend>@WorkflowEditorWords.FieldsRequiredLegend</legend>
+          @foreach (var (title, fields) in FormFields())
+          {
+            <fieldset class="form-group">
+              <legend>@title</legend>
+              @foreach (var (fieldKey, label) in fields)
+              {
+                @RequiredBox(move, container, fieldKey, label)
+              }
+            </fieldset>
+          }
+          @foreach (var missing in MissingRequired(move))
+          {
+            @RequiredBox(move, container, missing, WorkflowEditorWords.NotInForm(missing))
+          }
+          <p class="field-help" id="@($"{container}-req-help")">@WorkflowEditorWords.FieldsRequiredHelp</p>
+        </fieldset>
+      </div>
+    </div>
+  };
+
+  private RenderFragment RequiredBox(BuilderMoveModel move, string container, string fieldKey, string label) => __builder =>
+  {
+    var boxId = BuilderIds.MoveRequires(container, fieldKey);
+    var boxWords = WordsAt(boxId);
+    <div class="form-group">
+      <div class="form-check">
+        <input id="@boxId" class="form-check-input @(boxWords is null ? null : "input-validation-error")" type="checkbox"
+               checked="@Requires(move, fieldKey)" aria-invalid="@Invalid(boxWords)"
+               aria-describedby="@(boxWords is null ? null : FieldRefusal.Id(boxId))"
+               @onchange="args => RequiredChangedAsync(move, fieldKey, args)" />
+        <label for="@boxId">@label</label>
+      </div>
+      @if (boxWords is not null)
+      {
+        <p class="validation-message" id="@FieldRefusal.Id(boxId)">@boxWords</p>
+      }
+    </div>
+  };
+
+  /// <summary>A row's classes: tr.is-editing while its editor is open (both rows), is-refused while it carries words (R1).</summary>
+  private static string? RowClass(bool open, string? rowWords)
+    => (open, rowWords is not null) switch
+    {
+      (true, true) => "is-editing is-refused",
+      (true, false) => "is-editing",
+      (false, true) => "is-refused",
+      _ => null
+    };
+}

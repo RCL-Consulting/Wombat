@@ -151,7 +151,7 @@ public sealed class ActivityTypesListPageTests : TestContext
             with { CallerCollegeName = "College of Paediatricians of South Africa" });
 
         Text(cut.Find(".page-subtitle")).Should().Be(
-            "The forms registrars file and assessors complete. You can change the types College of Paediatricians of South Africa sets; the others you can read.");
+            "The forms registrars file and assessors complete. You can change the types the College of Paediatricians of South Africa sets; the others you can read.");
     }
 
     /// <summary>N12 (R3-C08-list): a College with no speciality has no type for its admin to change, and no New activity type.</summary>

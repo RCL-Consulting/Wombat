@@ -273,9 +273,9 @@ which would not carry it (T254).
 
 New field types are new tasks, not T019 drive-bys. Every field type is a renderer, a builder editor, a validator, a JSON serialization, and a PDF renderer in T023 — the marginal cost is real.
 
-Conditional visibility (`show_if`) is supported on sections and fields as a **single** condition per element in v1: one field, one operator, one value. The operators are a closed set (T421): `equals` and `not_equals` need a `value` (a multi-choice equals a value when it is among those chosen); `is_set` and `is_not_set` take none (set means present, not blank, not an empty choice); `greater_than` and `less_than` need a number and read the field's stored value as one, hiding the element when it is not a number. The parser refuses any other operator (no aliases), a missing value and a stray one, at the section or field that holds it, and Serialize writes the canonical name. One evaluator, `ShowIf` in `Wombat.Domain/Activities/Schema`, answers for `SchemaValidator` (what is required), the form (what is shown), `ActivityService` (`ShowIf.FieldsRead`: could a mover hide a flagged field) and `RatedEvidence` (`ShowIf.CanHide`), so the page and the server cannot disagree. Multi-condition visibility with ANDs/ORs is T019-f. Covers roughly 90% of the real cases — "show site when procedure = central line", "show escalation note when complication = yes".
+Conditional visibility (`show_if`) is supported on sections and fields. A rule is a condition (one field, one operator, one value) or a group, `{ "all_of": [ … ] }` or `{ "any_of": [ … ] }`, around conditions and groups (flow 21, T420): at most three group levels (`ShowIf.MaxGroupLevels`; `MaxDepth` 4, a condition counting one). The parser refuses a node that is both a condition and a group or holds both joins, an empty group, and a rule deeper than that; a group of one is read as its member. A condition's `value` is read exactly as written, never trimmed (whitespace alone is no value). The operators are a closed set (T421): `equals` and `not_equals` need a `value` (a multi-choice equals a value when it is among those chosen); `is_set` and `is_not_set` take none (set means present, not blank, not an empty choice); `greater_than` and `less_than` need a number and read the field's stored value as one, hiding the element when it is not a number. The parser refuses any other operator (no aliases), a missing value and a stray one, at the section or field that holds it, and Serialize writes the canonical name. One evaluator, `ShowIf` in `Wombat.Domain/Activities/Schema`, answers for `SchemaValidator` (what is required), the form (what is shown), `ActivityService` (`ShowIf.FieldsRead`: could a mover hide a flagged field) and `RatedEvidence` (`ShowIf.CanHide`), so the page and the server cannot disagree. What each means, as `ShowIf.Holds` reads the stored data: `equals` holds when the field's value is the value (text compared exactly, case and spaces counting; a multi-choice when the value is among those chosen; a value stored as a number compared as a number, so `3` and `3.0` are one); `not_equals` when it is not, **including when the field is blank** (the builder reads it "is not X, or is blank", Q17); `is_set` when the field is present and not blank (a checkbox's `false` is set); `is_not_set` when it is absent or blank; `greater_than` and `less_than` when the stored value is a number on that side of the value, and never when it is not a number. A condition reads the stored value whether or not its own field is shown. Which operators a field's type may take is `ShowIf.OperatorsFor`, and a save refuses any other (flow 21): all six on Number, Scale, Likert and Rating; `equals`, `not_equals`, `is_set`, `is_not_set` on Text, Long text, Date, Choice, Multi-choice and EPA, and on a Checkbox with the value `true` (ticked) or `false` (unticked) only; `is_set` and `is_not_set` alone on User, Procedure reference, File, Signature, DateTime and Markdown. A save also refuses a condition naming no field of the form, a field's condition reading itself, a section's reading one of its own fields (it would never open), and conditions that lead back to themselves. Covers the real cases: "show site when procedure = central line", "show escalation note when complication = yes", "show the supervisor when the audience is registrars".
 
-Sections are one level deep in v1. No nested sections. No repeatable sections (for PDSA cycles in T020, use three pre-numbered sub-sections; for structured logbooks, wait for T019-c). Validation rules beyond `required` live inside the field type options (`max`, `min`, `regex`, `length`) rather than as a separate expression language.
+Sections are one level deep. No nested sections and no repeatable data: a repeated section is N ordinary numbered sections, which the builder's "Repeat this section N times" writes (flow 21; `qi_project`'s `pdsa_1` to `pdsa_3` are its shape). Validation rules beyond `required` live inside the field type options (`max`, `min`, `regex`, `length`) rather than as a separate expression language.
 
 ## Workflow format
 
@@ -302,6 +302,8 @@ A workflow is a state machine defined as data. Minimum viable shape:
 ```
 
 Workflows can also be simpler — a Research Output might just be `draft → submitted → approved` with the subject trainee submitting and a SpecialityAdmin approving. Each activity type picks its own shape.
+
+**What a save refuses** (flow 21, T420; `WorkflowParser.ParseWorkflow` collects them into one refusal, each placed at its state or move): a state or move with no key, and a key two states or two moves share; a move with no `from` or no `to`, from or to a state the workflow does not declare, or **from a final (`terminal`) state** (nothing moves on from one); an `initial_state` that is no declared state; a state no move reaches from the start; a `requires_fields` entry naming no field of the form; and an actor or `editable_by` rule naming an unknown role or scope, or a `field:` that is not a User field. The builder's editor refuses before sending a key with anything but ASCII letters, digits and `_`, and writes a blank move actor as `subject|creator`.
 
 ### Keys are for logic, labels are for people (T189, T220)
 
@@ -648,55 +650,69 @@ This means the Blazor code for "a Mini-CEX form" and "a research output form" is
 
 A trainee creating a new activity: picker of `ActivityType` → dynamic form from its schema → submit → landed in workflow initial state. No per-type Blazor pages.
 
-An admin defining a new activity type: a visual form builder → a JSON-validated workflow editor → a JSON-validated credit-rules editor → publish. No developer involvement. See "Builder scope — v1 and beyond" below for what's visual and what isn't.
+An admin defining a new activity type: the form builder (with conditions, Move to section… and Repeat) → the workflow editor (two tables and a derived diagram) → the credit editor (a card a rule) → publish, each with its JSON behind Edit as JSON; or a copy of a published type to start from. No developer involvement. See "Builder scope" below for what is built and what is later.
 
-## Builder scope — v1 and beyond
+## Builder scope — what is built, and what is later
 
-The old Wombat shipped a builder that could limp through real institutional use. The replacement needs to do at least as well from day one, but deliberately not chase polish that would never ship. T019 builds a visual form editor plus JSON-validated editors for workflow and credit rules; T019-b through T019-g are staged follow-ups that layer in the nice-to-haves once real schemas exist to inform the UX.
+The old Wombat shipped a builder that could limp through real institutional use; the replacement does better, and does
+not chase polish that would never ship. T019 built the visual form editor with JSON editors for the workflow and the
+credit rules, and flow 17 (T398) redesigned it. T019-b to -g were then replanned as one design flow
+(`execution/knowledge/T019-builder-plan.md`, adopted 2026-12-02): F1, one `show_if` evaluator, landed first (T421), and
+**flow 21 (T420)** built the rest on two foundations, cross-checked references (F2) and a model over the workflow and
+the credit rules (F3). DESIGN.md § Builder layout is the page's contract.
 
-**In T019 (v1):**
+**Built:**
 
-- Visual form editor with a section list, a field list per section, an inline field-edit panel, and a live preview.
-- Section reorder via up/down buttons. Field reorder via up/down buttons within a section. Cross-section field moves via delete + add.
-- Ten field types (see above).
-- One-condition `show_if` per field/section.
-- JSON editor with inline validation for the Workflow tab. A small state diagram rendered from the JSON for orientation. "Test transition" button that runs the engine against a sample actor context.
-- JSON editor with inline validation for the Credit tab. "Test against sample activity" button.
-- Draft/publish lifecycle. Published versions immutable. Existing activities pinned to the version they were created under. Incompatible-change warnings on publish.
-- `display_fields` picker in the metadata tab.
-- One generic runtime renderer shared between the builder preview, the trainee submission form, and the admin detail view.
+- **The form editor** (T019, T398): a section list, a field list a section, the editor in place under its row, the live
+  preview (the same `ActivityForm` registrars file with), Up/Down within a section, Form settings, `display_fields`.
+- **Conditions** (flow 21, feature A): on a section or a field, "Shown: Always / Only when…", one condition a row (a
+  field, a test, a value), several joined by "all of these hold" or "any of these hold", read back in words on the row
+  and under the rows, with the preview saying what it hides now. The DSL holds groups (`all_of`, `any_of`) three group
+  levels deep (§ Schema format); the editor writes one level, and keeps a deeper rule exactly as written, with its own JSON
+  box ("kept as written"). The tests it offers are `ShowIf.OperatorsFor` the field's type, so it cannot write a
+  condition the save would refuse.
+- **Move to section…** (in place of drag-and-drop's cross-section move): a field moves to the end of another section,
+  keeping its key and conditions; a section whose own condition reads the field is not offered. Publish says "Field 'X'
+  moves from 'A' to 'B'.", never "removed": the warnings match a field by key across sections.
+- **Repeat this section N times** (in place of repeatable sections): it writes N ordinary, numbered sections in the
+  section's place (`‹key›_n`, `‹key›_n_‹field›`, "‹title› n"; the first copy keeps Required, the others are optional; a
+  condition or `field:` rule inside the section names its copy's field), so the stored data stays flat and nothing
+  downstream changes: `qi_project`'s three PDSA sections are exactly what Repeat 3 times writes. It refuses before
+  writing, never repoints: a form setting in the section, a reference from outside the section to a field it would
+  rekey, a key the form already holds. Nothing remembers that sections were repeated.
+- **The workflow editor** (feature C, structured, not a canvas): the states and moves as two tables, each row edited in
+  place (a state's key, label, Final and who may write the form in it; a move's key, From, To, who moves it with "Fill
+  with" chips, how much of the form it checks, whether it needs a note, the fields it requires), and a diagram Wombat
+  draws from them, never stored. It gives a state the "who may write" input T418 left out. The T018 engine is unchanged.
+- **The credit editor** (feature B): a card a rule over today's grammar, Counts, Matches through (the form's EPA field
+  setting) and Level from (a Scale field, or none), the rule read back in the same sentence a reader sees. A rule it
+  cannot hold (a fixed level, a literal curriculum item, `curriculum_item_field`) is kept as written and changed under
+  Edit as JSON. No `for_each`, tags or proportional amounts: the engine has none.
+- **Edit as JSON**: on Workflow and Credit the JSON stays available to writers behind a disclosure, closed as the tab
+  opens; open, it is the one source. The models round-trip through each DSL's own `Serialize`, so `HasUnsavedEdits`
+  compares canonical to canonical, and anything a model cannot express is kept verbatim.
+- **New from an existing type** (feature D): a published type the caller's list shows, not system-managed, copied into
+  a new draft (`/admin/activity-types/new?from=‹id›`) with a new key, in a scope the caller may write. Its published form,
+  workflow and credit rules are copied, never its draft; `SystemManaged` never; the instrument (`WbaToolKey`) is asked
+  for, not copied. A new type's name may not be one another type on the caller's list holds.
+- **Cross-checked references** (F2): a save refuses a `show_if` naming no field or a test its field's type cannot take,
+  a condition that reads itself or makes a cycle, a `requires_fields` entry, a `minimum_level_field` or a
+  `curriculum_item_field` naming no field (or a level field that is not a Scale), and the workflow's structural faults
+  (§ Workflow format), each placed at its tab, row and control.
+- The draft/publish lifecycle: published versions immutable, activities pinned to theirs, publish warnings.
 
-**In T019-b (drag-drop):**
+**Later, filed only on a concrete ask** (the plan's § 3.3, the operator's 2026-12-02):
 
-- SortableJS-style drag-and-drop reordering for sections and fields. Cross-section drag moves. Up/down buttons remain as the keyboard-accessible fallback.
-
-**In T019-c (nested & repeatable sections):**
-
-- Sections inside sections (one additional level — no tree).
-- Repeatable sections for PDSA cycles, structured logbook entries, signed off-service rotations. Schema shape changes; credit-rule grammar extended to address fields inside repeatable groups.
-
-**In T019-d (visual workflow editor):**
-
-- Drag-and-connect state machine designer. Same underlying workflow JSON; this is a UI over it.
-- State node properties in a side panel.
-- Transition arrows with inline actor-rule editing.
-- The T018 workflow engine does not change.
-
-**In T019-e (visual credit-rules editor):**
-
-- Guided form: "count this activity once toward the CurriculumItem matching field X when field Y is at or above value Z". Generates the same credit-rules JSON T019 writes by hand.
-
-**In T019-f (multi-condition visibility):**
-
-- AND/OR combinations and expression grouping for `show_if`. Backwards-compatible — single-condition rules from v1 still parse.
-
-**In T019-g (schema templates and copy):**
-
-- "Start from an existing schema" — duplicate a published type into a new draft.
-- Institution-scoped template library.
-- Advanced signature capture (canvas, touch, timestamped) if anyone actually asks.
-
-The staging is deliberate. Each follow-up ships as an independent task, each measurable, each low-risk relative to the core engine that T017 and T018 establish. The builder gets better every release; it does not block phase-1 launch.
+- **Drag-and-drop** reordering (was T019-b): Up/Down are the keyboard path and meet the 44px rule; Move to section…
+  covers the one thing they could not do. Dropped.
+- **Nested and repeatable data** (was T019-c): a true nested shape touches about twenty readers, erasure and credit
+  keys. Repeat N times covers PDSA cycles and logbook rows with flat keys. Filed for the day a form needs an unbounded
+  list.
+- **The template library** (T019-g item 2): copy-from-existing plus the seeded types cover it. Dropped.
+- **Drawn signatures** (T019-g item 3): they need a file store, erasure, export and PDF handling. Dropped; refile with
+  file uploads.
+- **A canvas workflow editor** with a stored layout (T019-d as written), a move label input (T352 item 4), and
+  repointing references on Repeat (Q15's alternative): not built.
 
 ## What stays in code (and why)
 
@@ -857,7 +873,7 @@ activity reads the pin.
 - Debugging "why didn't this transition fire" is harder when the answer is in a JSON document somewhere.
 - The admin UI for building schemas and workflows is itself a non-trivial amount of work. That's T017–T019.
 - "No-code" for the admin still means "learn the form builder, understand schema versioning, understand credit rules". It is dramatically less work than a PR, but it is not zero work.
-- The v1 builder uses JSON editors for the workflow and credit tabs. Admins who build those tabs will see and edit JSON. The editors validate live and surface errors inline, so this is tractable for anyone willing to follow a short guide — but it is the area the follow-up tasks target for improvement first (T019-d, T019-e).
+- Since flow 21 (T420) the workflow and credit tabs are structured editors, with the JSON behind Edit as JSON for what they cannot hold (a credit rule's fixed level or literal item, a condition deeper than one group level). Those rules are kept as written and shown in words, but changing them still means editing JSON.
 
 **The 80/20 line**
 

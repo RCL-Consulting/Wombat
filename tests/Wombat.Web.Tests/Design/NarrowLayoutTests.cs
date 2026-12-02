@@ -338,13 +338,16 @@ public sealed partial class NarrowLayoutTests
     }
 
     [Fact]
-    public void TheMovesAsSaved_StackFrom1024Px_InEveryOneOfTheCatalogueStacksSevenRules()
+    public void TheWorkflowTables_StackFrom1150Px_NotInTheCataloguesStack()
     {
-        // T398's sweep (the fix pass, pages review S3): Mini-CEX (Paediatrics)'s four moves need 578px laid out as a table,
-        // and from 901 to 935px a reader's Workflow card gave 543 to 577; the moves table joins the catalogue's 1024px
-        // stack, so it is a table only from 1025px, where it has 667px.
+        // T398's sweep put the moves in the catalogue's 1024px stack; flow 21 (T420, S3) moves the builder's workflow tables
+        // to 1150px, where the writer's eight-column Moves first fit (Flow 21's shared part, StylesheetRuleTests.Flow21).
         var rules = Parse(File.ReadAllText(WebFile("wwwroot", "app.css")));
-        const string stack = "@media (max-width: 1024px)";
+
+        rules.Where(rule => rule.AtRule == "@media (max-width: 1024px)")
+            .SelectMany(Selectors)
+            .Should().NotContain(selector => selector.StartsWith(".workflow-readout", StringComparison.Ordinal));
+        var stack = rules.Where(rule => rule.AtRule == "@media (max-width: 1150px)").SelectMany(Selectors).ToList();
         string[] parts =
         [
             "thead",
@@ -356,15 +359,9 @@ public sealed partial class NarrowLayoutTests
             "td[data-label]::before",
             ".btn"
         ];
-
-        var stackRules = rules.Where(rule => rule.AtRule == stack
-            && Selectors(rule).Any(selector => selector.StartsWith(".epas-page .clinic-table--stack-wide", StringComparison.Ordinal)))
-            .ToList();
         foreach (var part in parts)
         {
-            var rule = stackRules.Should().ContainSingle(candidate => Selectors(candidate).Contains($".epas-page .clinic-table--stack-wide {part}")).Which;
-            Selectors(rule).Should().Contain($".workflow-readout .clinic-table--stack-wide {part}",
-                $"the moves stack as the catalogue lists do: {part}");
+            stack.Should().Contain($".workflow-readout .clinic-table--stack-wide {part}", $"every stack part at 1150px: {part}");
         }
     }
 
@@ -474,6 +471,21 @@ public sealed partial class NarrowLayoutTests
                 .Where(name => !Regex.IsMatch(css, $@"\.{Regex.Escape(name)}(?![\w-])"))
                 .Select(name => $"{table.File}: .{name}"))
             .Should().BeEmpty("a class app.css does not define styles nothing");
+    }
+
+    [Fact]
+    public void ANestedGroupsHiddenLegend_StaysOnePixel_SoNoPageScrollsSideways()
+    {
+        // T420's render sweep: the T188 rule gives a nested group's legend width 100%, and it outranks .visually-hidden.
+        // An absolute legend's 100% is the page's width, so the builder's Shown part ("Show this field", hidden) ran
+        // 1,265px from its left edge and the page scrolled sideways at every width. The override restores the 1px box.
+        var rules = Parse(File.ReadAllText(WebFile("wwwroot", "app.css")));
+
+        var nested = Rule(rules, string.Empty, "fieldset.form-group fieldset.form-group > legend");
+        nested.Declarations.Should().Contain("width: 100%");
+        var hidden = Rule(rules, string.Empty, "fieldset.form-group fieldset.form-group > legend.visually-hidden");
+        hidden.Declarations.Should().Contain(["width: 1px", "margin: -1px", "float: none"]);
+        hidden.Index.Should().BeGreaterThan(nested.Index);
     }
 
     // ---- helpers ----

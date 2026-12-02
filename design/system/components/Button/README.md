@@ -37,6 +37,14 @@ There is no Button component: a page writes the classes on a `<button>` or an `<
 - A workflow move is labelled from its key in sentence case (`WorkflowTransition.LabelFor`: "Submit", "Record discussion", "Sign off"; a word written wholly in capitals, "MSF", is kept), since flow 04 (T350, round 1, E1); flow 03 had title case. Each move keeps its own label (flow 03, E4), adding " to <name>" only where the move hands the activity to the person a filled field names ("Submit to David Naidoo"). Quote it as it ships.
 - A workflow move the actor may see but cannot complete is shown, never hidden, and **never natively disabled** (flow 03, A10): `.is-unavailable` with `aria-disabled="true"`, so it stays in the tab order, and its reason is visible text in a `.move-reasons` list under the bar, starting with the move's name, which the button names with `aria-describedby`. Discard changes with nothing to discard is the same, its reason "Nothing to discard yet." beside it in the bar's row (`.move-reasons--beside`, flow 04). The committee review and the MSF campaign pages (flows 07 and 10) still disable theirs natively over a `.workflow-action-reasons` list.
 
+## Flow 21 (T420, the builder's editors)
+
+- **Buttons that fill an input** ("Fill with" under a move's Who moves it): a `div[role="group"]` `aria-labelledby` its visible span, each chip a `.btn-outline` named "Fill Who moves it with: ‹words›"; a press replaces the input's text, moves the focus into it and the read says "It replaced: ‹text›." until the next change.
+- **A disclosure button** (Edit as JSON): `aria-expanded`, `aria-controls` only while its region exists; read on the server when it closes. Done and Close carry `aria-controls` to their editor; a closed Edit `aria-expanded="false"` alone.
+- **Three more `aria-disabled` reasons**, each inert with its reason beside it as text: Add a credit rule without the form's EPA field setting; Edit as JSON held while the editor cannot write its JSON; Move until a section is chosen. New from an existing type… with nothing to copy is a fourth (T15).
+- **A link that asks first**: Copy to a new type is `a.btn.btn-outline`, which asks (`aria-haspopup="dialog"`) only while the page holds unsaved edits.
+- Delete on a state, a move or a credit rule asks nothing (Q8), as Delete on a section or a field.
+
 ## Contrast
 
 `on-fill` 4.86:1 on `secondary-color`, 5.88:1 on `success-color`, 5.95:1 on `danger-color`; `.btn-outline` 4.86:1 wherever it sits. `.btn-quiet` 6.70:1 on the surface and 6.36:1 on the page; `.btn-quiet--danger` 5.95:1 and 5.65:1. Until T335 the success and danger labels were 2.87 and 3.82:1.

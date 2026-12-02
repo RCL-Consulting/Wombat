@@ -1120,7 +1120,7 @@ else if (_schema is not null)
   }
 
   // T421: the one evaluator, which SchemaValidator asks too, so what the page hides is what the server does not require.
-  private bool IsVisible(VisibilityCondition? condition) => ShowIf.Holds(condition, _data);
+  private bool IsVisible(VisibilityRule? condition) => ShowIf.Holds(condition, _data);
 
   // A date is entered on change; the encounter date's notices show from then on (Spec § 1).
   private async Task ChangeDate(string key, string? value)

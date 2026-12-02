@@ -53,6 +53,26 @@ public sealed class ActivityTypeWordingTests : TestContext
     }
 
     [Fact]
+    public void Flow21_AFieldsCondition_IsReadAsText_NoShownPart_NoSection()
+    {
+        // R3-A18 (S10): the wording-only mode reads Shown as text and offers none of the Shown part or Move to section…
+        var cut = BuilderKit.Render(this, new BuilderSender(Msf()));
+
+        BuilderKit.Named(cut, "Edit field Audience").Click();
+
+        var editor = cut.Find(".field-editor-inplace");
+        editor.QuerySelectorAll("dt").Select(term => term.TextContent.Trim()).Should().Contain("Shown");
+        editor.QuerySelectorAll("dd").Last().TextContent.Trim().Should().Be("Always");
+        cut.FindAll("[id^=shown-], [id^=move-], fieldset.condition-row").Should().BeEmpty();
+        editor.QuerySelectorAll("fieldset").Should().BeEmpty("R3-A18: Shown is text only");
+        editor.QuerySelectorAll("legend").Select(legend => legend.TextContent.Trim()).Should().NotContain(["Shown", "Section"]);
+
+        BuilderKit.Named(cut, "Done with field Audience").Click();
+        BuilderKit.Named(cut, "Edit section Teaching session").Click();
+        cut.FindAll("[id^=shown-], fieldset.condition-row").Should().BeEmpty();
+    }
+
+    [Fact]
     public void ASection_OffersItsTitleAlone()
     {
         var cut = BuilderKit.Render(this, new BuilderSender(Msf()));
@@ -104,6 +124,18 @@ public sealed class ActivityTypeWordingTests : TestContext
 
         FormSchemaParser.Serialize(FormSchemaParser.Parse(roundTripped))
             .Should().Be(FormSchemaParser.Serialize(FormSchemaParser.Parse(seed)));
+    }
+
+    /// <summary>Flow 21 (T420, lane C, S10; R3-D20): the wording mode's Workflow is a reader's: no tables to edit, no diagram, no JSON.</summary>
+    [Fact]
+    public void TheWorkflowTab_IsAReadersRead_FlowTwentyOne()
+    {
+        var cut = BuilderKit.Render(this, new BuilderSender(Msf()));
+        BuilderKit.Tab(cut, "Workflow");
+
+        cut.FindAll("caption").Select(caption => caption.TextContent.Trim()).Should().Equal("States, as saved", "Moves, as saved");
+        cut.FindAll("#wf-start, #wf-add-state, #wf-add-move, #wf-json-toggle, figure.workflow-diagram").Should().BeEmpty();
+        cut.Find("#panel-workflow").QuerySelectorAll("button").Should().BeEmpty();
     }
 
     private static string RepoRoot()

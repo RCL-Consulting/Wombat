@@ -109,6 +109,70 @@ public sealed class SeedRoundTripTests
     }
 
     /// <summary>
+    /// Flow 21 (T420): <c>show_if</c> groups, one, two and three levels of them, on a section and on a field, survive
+    /// Parse+Serialize whole and canonicalise to a fixed point; a group of one is written as its condition.
+    /// <c>procedure_log</c>'s condition, the corpus's one, stays the regression anchor (<c>SeedShowIfTests</c>).
+    /// </summary>
+    [Fact]
+    public void ShowIfGroups_OneTwoAndThreeLevelsDeep_SurviveParseSerializeParse()
+    {
+        const string raw = """
+            {
+              "version": 1,
+              "sections": [
+                {
+                  "key": "outcome", "title": "Outcome",
+                  "show_if": { "all_of": [ { "field": "kind", "operator": "is_set" }, { "field": "score", "operator": "greater_than", "value": "2" } ] },
+                  "fields": [
+                    { "key": "kind", "type": "choice", "label": "Kind", "required": false, "options": ["a", "b", "none"] },
+                    { "key": "score", "type": "number", "label": "Score", "required": false },
+                    { "key": "two", "type": "text", "label": "Two", "required": false,
+                      "show_if": { "any_of": [ { "field": "kind", "operator": "equals", "value": "a" },
+                                               { "all_of": [ { "field": "kind", "operator": "not_equals", "value": "none" }, { "field": "score", "operator": "less_than", "value": "5" } ] } ] } },
+                    { "key": "three", "type": "text", "label": "Three", "required": false,
+                      "show_if": { "all_of": [ { "field": "kind", "operator": "is_set" },
+                                               { "any_of": [ { "field": "score", "operator": "is_not_set" },
+                                                             { "all_of": [ { "field": "kind", "operator": "equals", "value": "b" }, { "field": "two", "operator": "is_set" } ] } ] } ] } }
+                  ]
+                },
+                {
+                  "key": "notes", "title": "Notes",
+                  "show_if": { "any_of": [ { "all_of": [ { "any_of": [ { "field": "kind", "operator": "equals", "value": "a" }, { "field": "kind", "operator": "equals", "value": "b" } ] }, { "field": "score", "operator": "is_set" } ] }, { "field": "two", "operator": "is_set" } ] },
+                  "fields": [ { "key": "note", "type": "longtext", "label": "Note", "required": false } ]
+                }
+              ]
+            }
+            """;
+
+        var parsed = FormSchemaParser.Parse(raw);
+        var once = FormSchemaParser.Serialize(parsed);
+        var twice = FormSchemaParser.Serialize(FormSchemaParser.Parse(once));
+
+        twice.Should().Be(once);
+        AssertNothingLost(raw, once, "fixture/schema.json");
+        ShowIf.Depth(parsed.Sections[0].ShowIf).Should().Be(2);
+        ShowIf.Depth(parsed.Sections[0].Fields[2].ShowIf).Should().Be(3);
+        ShowIf.Depth(parsed.Sections[0].Fields[3].ShowIf).Should().Be(4);
+        ShowIf.GroupLevels(parsed.Sections[1].ShowIf).Should().Be(3);
+
+        var groupOfOne = raw.Replace(
+            "{ \"field\": \"score\", \"operator\": \"is_not_set\" },",
+            string.Empty).Replace(
+            "\"any_of\": [ { \"all_of\": [ { \"field\": \"kind\", \"operator\": \"equals\", \"value\": \"b\" }",
+            "\"any_of\": [ { \"all_of\": [ { \"field\": \"kind\", \"operator\": \"equals\", \"value\": \"b\" }");
+        FormSchemaParser.Parse(groupOfOne).Sections[0].Fields[3].ShowIf.Should().Be(
+            new VisibilityGroup(VisibilityJoin.AllOf,
+            [
+                new VisibilityCondition("kind", VisibilityOperator.IsSet, null),
+                new VisibilityGroup(VisibilityJoin.AllOf,
+                [
+                    new VisibilityCondition("kind", VisibilityOperator.EqualTo, "b"),
+                    new VisibilityCondition("two", VisibilityOperator.IsSet, null)
+                ])
+            ]));
+    }
+
+    /// <summary>
     /// T070 added <c>editable_by</c> at three levels. Naming them explicitly means a future
     /// Serialize that forgets one fails here by name, not by an opaque corpus-wide diff.
     /// </summary>

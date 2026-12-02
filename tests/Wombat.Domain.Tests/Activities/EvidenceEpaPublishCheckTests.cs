@@ -32,7 +32,8 @@ public sealed class EvidenceEpaPublishCheckTests
                 { "key": "title", "type": "text", "label": "Title", "required": false },
                 { "key": "epa_id", "type": "epa", "label": "EPA", "required": true },
                 { "key": "second_epa", "type": "epa", "label": "Another EPA", "required": false },
-                { "key": "overall", "type": "number", "label": "Overall", "required": false }
+                { "key": "overall", "type": "number", "label": "Overall", "required": false },
+                { "key": "item_ref", "type": "number", "label": "Item", "required": false }
               ]
             }
           ]

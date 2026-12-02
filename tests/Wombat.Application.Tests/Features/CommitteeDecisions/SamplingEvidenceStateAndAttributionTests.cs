@@ -1255,19 +1255,15 @@ public sealed class SamplingEvidenceStateAndAttributionTests
         }
         """;
 
-    /// <summary>Born in its terminal state; reopened and refiled with every required field checked.</summary>
+    /// <summary>Born in its terminal state, with no move out of it (T14: nothing moves on from a final state).</summary>
     private const string BornTerminalWorkflow = """
         {
           "version": 1,
           "initial_state": "logged",
           "states": [
-            { "key": "logged", "label": "Logged", "terminal": true },
-            { "key": "editing", "label": "Editing" }
+            { "key": "logged", "label": "Logged", "terminal": true }
           ],
-          "transitions": [
-            { "key": "reopen", "from": "logged", "to": "editing", "actor": "subject|creator", "validation": "draft" },
-            { "key": "refile", "from": "editing", "to": "logged", "actor": "field:supervisor", "validation": "all" }
-          ]
+          "transitions": []
         }
         """;
 

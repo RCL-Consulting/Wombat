@@ -335,6 +335,20 @@ public sealed class ActivityTypeEditorReadTests : IAsyncLifetime
         read.Moves.Should().OnlyContain(move => move.WhoAsWritten == null);
     }
 
+    /// <summary>Flow 21 (T420, T20, S9): "States, as saved" says who may write the form in each, through Workflow.WritersIn.</summary>
+    [Fact]
+    public async Task MiniCex_SaysWhoMayWriteTheFormInEachState()
+    {
+        var read = (await ReadAsync(MiniCexId, TestPrincipals.InstitutionalAdmin(Kgk)))!.WorkflowRead!;
+
+        read.States.Select(state => (state.Label, state.WhoMayWrite)).Should().Equal(
+            ("Draft", "The registrar, or whoever filed it (the usual)."),
+            ("Requested", "The person Assessor names"),
+            ("Completed", "Nobody: it is final."),
+            ("Declined", "Nobody: no move leaves it."),
+            ("Cancelled", "Nobody: no move leaves it."));
+    }
+
     /// <summary>R2-B05's sentence, from the same seed.</summary>
     [Fact]
     public async Task MiniCex_CreditReadsInWords_AsR2B05()

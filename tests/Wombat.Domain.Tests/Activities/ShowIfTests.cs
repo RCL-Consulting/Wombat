@@ -155,7 +155,34 @@ public sealed class ShowIfTests
 
         Assert.Equal(once, twice);
         Assert.Contains($"\"operator\":\"{@operator}\"", once);
-        Assert.Equal(@operator, ShowIf.OperatorName(FormSchemaParser.Parse(once).Sections[0].Fields[1].ShowIf!.Operator));
+        Assert.Equal(@operator, ShowIf.OperatorName(((VisibilityCondition)FormSchemaParser.Parse(once).Sections[0].Fields[1].ShowIf!).Operator));
+    }
+
+    [Fact]
+    public void AConditionsValue_IsReadExactly_SoATrailingSpaceRoundTrips()
+    {
+        // N6 (flow 21): an option stored as "Other " must be matched as "Other "; the field and operator are trimmed.
+        var json = Schema(fieldCondition: """{ "field": " kind ", "operator": " equals ", "value": "Other " }""");
+
+        var condition = (VisibilityCondition)FormSchemaParser.Parse(json).Sections[0].Fields[1].ShowIf!;
+        Assert.Equal("kind", condition.Field);
+        Assert.Equal("Other ", condition.Value);
+
+        var once = FormSchemaParser.Serialize(FormSchemaParser.Parse(json));
+        Assert.Contains("\"value\":\"Other \"", once);
+        Assert.Equal(once, FormSchemaParser.Serialize(FormSchemaParser.Parse(once)));
+
+        Assert.True(ShowIf.Holds(condition, JsonDocument.Parse("""{ "kind": "Other " }""").RootElement));
+        Assert.False(ShowIf.Holds(condition, JsonDocument.Parse("""{ "kind": "Other" }""").RootElement));
+    }
+
+    [Fact]
+    public void AWhitespaceOnlyValue_IsNoValue_SoAComparisonIsRefused()
+    {
+        var json = Schema(fieldCondition: """{ "field": "kind", "operator": "equals", "value": "   " }""");
+
+        var refusal = Assert.ThrowsAny<SchemaParseException>(() => FormSchemaParser.Parse(json));
+        Assert.Contains("needs a value", refusal.Message);
     }
 
     private static string Condition(string @operator, string? value)

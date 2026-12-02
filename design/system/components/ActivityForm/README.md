@@ -59,6 +59,10 @@ A section pads 16px (a locked one's head and body 16px at the sides), every `.fo
 - Sections keep the schema's order and the College's labels.
 - An option, a person or an EPA is shown by its words, never by what it stores.
 
+## Flow 21 (T420, the builder's editors)
+
+A field or section a condition hides is absent from the form, not disabled; in the builder's live preview the line "Hidden now by its condition: ‹names›." stands under the preview's h2, outside the form (`PreviewHiddenLine`). The form, the line and `SchemaValidator` read one evaluator (`ShowIf`), groups (`all_of`, `any_of`) included.
+
 ## Contrast
 
 Help, the owner line and "Not filled in yet." `muted-text`: 5.09:1 on the surface, 4.83:1 on the page; the lock head's words `text-color` on `header-bg`, 11.36:1; the locked frame `input-border`, 3.60:1 on the page; the required mark and a refusal `danger-color`, 5.95:1 on the surface.

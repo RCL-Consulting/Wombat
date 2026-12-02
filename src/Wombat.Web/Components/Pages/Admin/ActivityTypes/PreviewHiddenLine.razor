@@ -1,0 +1,19 @@
+@*
+  "Hidden now by its condition: ‹labels›." (flow 21, T420, lane A; T3, A9, A12) under h2 Live preview, outside
+  ActivityForm, which is not changed. Standing text, no role (A12): read where it stands. Worked out by the one evaluator
+  the preview, the filing page and the server share (ShowIf.Holds, through PreviewHiddenLine.razor.cs) on the preview's
+  working data, so it names exactly what the preview leaves out.
+*@
+@if (Hidden.Count > 0)
+{
+  <p class="muted text-sm">@BuilderConditionWords.HiddenNow(Hidden)</p>
+}
+
+@code {
+  [Parameter, EditorRequired] public BuilderSchemaModel Schema { get; set; } = default!;
+
+  /// <summary>The preview's working data, as ActivityForm's DataJsonChanged gives it.</summary>
+  [Parameter] public string PreviewDataJson { get; set; } = "{}";
+
+  private IReadOnlyList<string> Hidden => PreviewHidden.Labels(Schema, PreviewDataJson);
+}

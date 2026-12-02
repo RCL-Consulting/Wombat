@@ -26,7 +26,8 @@ public static class ActivityTypesListWords
     /// <summary>
     /// The subtitle by role, never by count (Q12, T11): the Administrator's, a College admin's (their College by name, or
     /// N12's when it holds no speciality), else an institution's. Null for a College admin until the list has said which
-    /// College is theirs; the lead alone for one whose account names no College (NEW: no board draws that account).
+    /// College is theirs; the lead alone for one whose account names no College (NEW: no board draws that account). Flow 21
+    /// (T420, Q21, N26): "the types the College of Paediatricians of South Africa sets".
     /// </summary>
     public static string? Subtitle(ClaimsPrincipal user, ActivityTypeAdminListDto? list)
     {
@@ -48,7 +49,7 @@ public static class ActivityTypesListWords
         return list.CallerCollegeName is not { } college
             ? Lead
             : list.CallerCollegeHasSpeciality
-                ? $"{Lead} You can change the types {college} sets; the others you can read."
+                ? $"{Lead} You can change the types the {college} sets; the others you can read."
                 : $"{Lead} {college} has no speciality yet, so there are no types for you to change.";
     }
 

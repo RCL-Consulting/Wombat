@@ -562,8 +562,9 @@ Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=kgk_teaching_log → /activities/{ActivityId:int}
 Do: Choose KGK Teaching Session Log, under Logged by you. Fill in the topic "Recognising the sick child: a triage
   refresher", the EPA PAED-015, the date delivered `D−6`, the audience Interns and the learning objectives. Log it.
-Expect: The form is Act 1's: one section, Teaching session, with six fields, the first five required and Supervising
-  consultant optional, and no rating. The EPA picker offers all 15 PAED EPAs: the type is not a College instrument, so
+Expect: The form is Act 1's: one section, Teaching session, with five fields, a sixth, Supervising consultant, shown
+  only for Registrars (Step 1.27b): absent while Audience is blank and once Interns is chosen. The five are required,
+  Supervising consultant optional, and there is no rating. The EPA picker offers all 15 PAED EPAs: the type is not a College instrument, so
   no tool list binds it (D21). The primary button reads Log, since the Supervising consultant receives nothing, with
   Save draft after it, above them "When you log it: it is Logged at once, and credits nothing. Nobody else acts on
   it.", and under them "Save draft keeps it in My activities. Nothing happens to it until you log it." (T348: the
@@ -572,7 +573,7 @@ Expect: The form is Act 1's: one section, Teaching session, with six fields, the
   lateness is recorded.
 Note: No seeded CPSA instrument is a procedure log; the generic `procedure_log` belongs to the Demo speciality. KGK's
   own self-logged type stands in for procedure-style logging. The Actual below predates T348; the next replay records
-  its own.
+  its own. The Actual below predates T420; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): KGK Teaching Session Log under "Logged by you" (1 type). One
   section, Teaching session: Topic, EPA, Date delivered, Audience (Interns, Medical students, Nursing staff,
   Registrars), Learning objectives (each required) and Supervising consultant (optional); no rating. EPA picker all 15
@@ -581,6 +582,19 @@ Actual (2026-11-29, T403 replay, wombat_scenario_t403): KGK Teaching Session Log
   06:03 SAST." / "A KGK teaching session log credits nothing, and nobody else acts on it."; Log row Draft → Logged,
   "—"; no lateness. No mail.
 Gap: none
+
+### Step 3.18b — Supervising consultant appears for Registrars
+Role: Trainee — Dr Pieter du Plessis
+Route: /activities/new?type=kgk_teaching_log
+Do: Open a new KGK Teaching Session Log. Choose Registrars under Audience, then Interns. Leave it with nothing saved
+  (neither Save draft nor Log).
+Expect: The form opens with five fields; Supervising consultant is absent while Audience is blank. Registrars brings it
+  in under Learning objectives, optional, a person picker offering KGK's active assessors and never Dr du Plessis.
+  Interns takes it away again. Nothing is filed, and no activity is created (the condition of Step 1.27b, as published
+  at Step 1.30; flow 03's form obeys it, T421).
+Note: New in T420 (flow 21, Q14). Flow 03's filing page draws it; no flow 21 board.
+Actual: not yet replayed (T420 built it after the last replay; the next replay records it).
+Gap: none known
 
 ### Step 3.19 — Dr du Plessis logs two more sessions, one from before his programme
 Role: Trainee — Dr Pieter du Plessis

@@ -1,0 +1,137 @@
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@*
+  "New from an existing type…" (flow 21, T420, lane D; Q9, Q18, Q21, T15, N22, N26; boards R3-F01, R3-F11, R2-F02–F04,
+  R2-F12) on the list's header, beside New activity type: a dialog with a field (ConfirmDialog's action mode, flow 09).
+
+  - The trigger (button.btn.btn-outline, aria-haspopup="dialog") once the rows have loaded and only where the caller may
+    create (the list places it so). With nothing to copy it is aria-disabled, its reason beside it as text, and inert (T15).
+  - "Copy which type?": a select of the list's own rows (build note 17: no new query), only published, not system-managed
+    types, in optgroups by whose they are (the caller's own group first, then by name), each by name. It takes the first
+    focus. Copy with none chosen is refused under it, "Choose a type to copy.", the dialog open and the select focused.
+  - Copy goes to /admin/activity-types/new?from=‹id›, which copies exactly what this offers (Q18). Cancel and Escape give
+    the focus back to the trigger.
+*@
+<button type="button" id="@TriggerId" class="btn btn-outline" aria-haspopup="dialog"
+        aria-disabled="@(HasChoices ? null : "true")" aria-describedby="@(HasChoices ? null : ReasonId)"
+        @onclick="OpenAsync">@CopyWords.Trigger</button>
+@if (!HasChoices)
+{
+  <p class="muted text-sm" id="@ReasonId">@CopyWords.NothingToCopy</p>
+}
+else
+{
+  <ConfirmDialog @ref="_dialog"
+                 Title="@CopyWords.DialogTitle"
+                 Body="@CopyWords.DialogBody(Place)"
+                 ConfirmLabel="@CopyWords.Copy"
+                 ReturnFocusId="@TriggerId"
+                 InitialFocusId="@SelectId"
+                 OnConfirmClosesWhen="CopyAsync">
+    <FieldContent>
+      <FormField Label="@CopyWords.WhichLabel" InputId="@SelectId" Required="true" HelpText="@CopyWords.WhichHelp">
+        <select id="@SelectId" class="form-select @(_refused ? "input-validation-error" : null)" aria-required="true"
+                aria-invalid="@(_refused ? "true" : null)"
+                aria-describedby="@FieldRefusal.DescribedBy(SelectId, _refused, CopyWords.WhichHelp)"
+                value="@_chosen" @onchange="Choose">
+          <option value="">@CopyWords.ChooseAType</option>
+          @foreach (var group in Groups)
+          {
+            <optgroup label="@group.Label">
+              @foreach (var row in group.Rows)
+              {
+                <option value="@row.Id" selected="@(row.Id.ToString(System.Globalization.CultureInfo.InvariantCulture) == _chosen)">@row.Name</option>
+              }
+            </optgroup>
+          }
+        </select>
+        @if (_refused)
+        {
+          <p class="validation-message" id="@FieldRefusal.Id(SelectId)">@CopyWords.ChooseATypeToCopy</p>
+        }
+      </FormField>
+    </FieldContent>
+  </ConfirmDialog>
+}
+
+@code {
+  /// <summary>The trigger's id: Cancel and Escape give the focus back to it.</summary>
+  public const string TriggerId = "copy-from-trigger";
+
+  /// <summary>The select's id (R2-F02's <c>copy-which</c>).</summary>
+  public const string SelectId = "copy-which";
+
+  public const string ReasonId = "copy-from-reason";
+
+  /// <summary>The list's own rows: the types the chooser may offer (build note 17: no new query).</summary>
+  [Parameter, EditorRequired] public IReadOnlyList<ActivityTypeAdminListItemDto> Rows { get; set; } = [];
+
+  /// <summary>The College the caller writes for, by name, for the body's words (Q21); null for none.</summary>
+  [Parameter] public string? CollegeName { get; set; }
+
+  /// <summary>
+  /// The institution the caller writes for, by name, for the body's words (R2-F02: "a new draft in Kgosi Kgari Teaching
+  /// Hospital"); null for none. A departure from the contract's parameters: the institution's name is the body's too.
+  /// </summary>
+  [Parameter] public string? InstitutionName { get; set; }
+
+  private ConfirmDialog? _dialog;
+  private string _chosen = string.Empty;
+  private bool _refused;
+
+  /// <summary>Where the new draft is made, in the body's words: the College (Q21's "the"), else the institution, else none.</summary>
+  private string? Place => CollegeName is { } college ? CopyWords.College(college) : InstitutionName;
+
+  /// <summary>What the chooser offers (Q18): a published, not system-managed type among the list's rows.</summary>
+  private IEnumerable<ActivityTypeAdminListItemDto> Offered => Rows.Where(row => row.PublishedVersion > 0 && !row.SystemManaged);
+
+  private bool HasChoices => Offered.Any();
+
+  /// <summary>
+  /// The optgroups (R2-F03): by whose the type is, as Set by names it; the group holding the caller's own types first, then
+  /// by name; each group's types by name, as the list orders them.
+  /// </summary>
+  private IReadOnlyList<(string Label, IReadOnlyList<ActivityTypeAdminListItemDto> Rows)> Groups
+    => Offered
+      .GroupBy(row => ActivityTypeWords.SetBy(ActivityTypesListWords.Owner(row)), StringComparer.Ordinal)
+      .OrderBy(group => group.Any(row => row.CanWrite || row.CanEditWording) ? 0 : 1)
+      .ThenBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+      .Select(group => (group.Key, (IReadOnlyList<ActivityTypeAdminListItemDto>)group
+        .OrderBy(row => row.Name, StringComparer.OrdinalIgnoreCase)
+        .ToList()))
+      .ToList();
+
+  private async Task OpenAsync()
+  {
+    if (!HasChoices || _dialog is null)
+    {
+      return;
+    }
+
+    _chosen = string.Empty;
+    _refused = false;
+    await _dialog.ShowAsync(TriggerId);
+  }
+
+  private void Choose(ChangeEventArgs args)
+  {
+    _chosen = args.Value?.ToString() ?? string.Empty;
+    _refused = false;
+  }
+
+  /// <summary>Copy: refused under the field with none chosen (R2-F04); else the new draft's address (Q9).</summary>
+  private async Task<bool> CopyAsync()
+  {
+    if (!int.TryParse(_chosen, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id)
+        || Offered.All(row => row.Id != id))
+    {
+      _refused = true;
+      StateHasChanged();
+      await PageFocus.FocusByIdAsync(JS, SelectId);
+      return false;
+    }
+
+    Navigation.NavigateTo(CopyWords.NewFrom(id));
+    return true;
+  }
+}

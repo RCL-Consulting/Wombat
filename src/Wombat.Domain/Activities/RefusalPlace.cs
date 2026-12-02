@@ -54,9 +54,11 @@ public enum RefusalKind
     CreditEpaFieldDisagrees,
 
     /// <summary>
-    /// A section's or a field's <c>editable_by</c> names a role Wombat does not hold or a scope it does not resolve (T418);
-    /// <see cref="RefusalPlace.SectionKey" />, <see cref="RefusalPlace.FieldKeys" /> (empty for the section's own rule),
-    /// and <see cref="RefusalPlace.UnknownRole" /> or <see cref="RefusalPlace.UnknownScope" />.
+    /// An actor rule names a role Wombat does not hold or a scope it does not resolve (T418), with
+    /// <see cref="RefusalPlace.UnknownRole" /> or <see cref="RefusalPlace.UnknownScope" />: a section's or a field's
+    /// <c>editable_by</c> on the Form tab (<see cref="RefusalPlace.SectionKey" />, <see cref="RefusalPlace.FieldKeys" />,
+    /// empty for the section's own rule); a move's actor (<see cref="RefusalPlace.MoveKey" />) or a state's
+    /// <c>editable_by</c> (<see cref="RefusalPlace.StateKey" />) on the Workflow tab (flow 21, T420, PROPOSED).
     /// </summary>
     UnknownActorName,
 
@@ -65,7 +67,94 @@ public enum RefusalKind
     /// <see cref="RefusalPlace.SectionKey" />, <see cref="RefusalPlace.FieldKeys" /> (empty for the section's own), and
     /// <see cref="RefusalPlace.UnknownOperator" /> when the operator is the problem.
     /// </summary>
-    InvalidShowIf
+    InvalidShowIf,
+
+    // ---- flow 21 (T420): F2's cross-checks and the workflow parser's refusals ----
+
+    /// <summary>
+    /// A condition names no field of the form (refusal 1, R3-A16); <see cref="RefusalPlace.SectionKey" />,
+    /// <see cref="RefusalPlace.FieldKeys" /> (the owner; empty for a section's own), <see cref="RefusalPlace.NamedField" />,
+    /// <see cref="RefusalPlace.ConditionNumber" />.
+    /// </summary>
+    ShowIfNamesNoField,
+
+    /// <summary>
+    /// A condition asks a test its field's type does not take (<c>ShowIf.OperatorsFor</c>; refusal 2, R3-A17); as
+    /// <see cref="ShowIfNamesNoField" />, with <see cref="RefusalPlace.UnknownOperator" /> the operator's JSON name.
+    /// </summary>
+    ShowIfTestNotForType,
+
+    /// <summary>A condition holds an empty group (S14, A4); <see cref="RefusalPlace.SectionKey" />, <see cref="RefusalPlace.FieldKeys" />.</summary>
+    ShowIfEmptyGroup,
+
+    /// <summary>
+    /// A field's condition reads its own value (S14, A4); <see cref="RefusalPlace.SectionKey" />,
+    /// <see cref="RefusalPlace.FieldKeys" />, <see cref="RefusalPlace.ConditionNumber" />.
+    /// </summary>
+    ShowIfReadsItself,
+
+    /// <summary>
+    /// Fields' conditions read each other in a circle (S14, A4); <see cref="RefusalPlace.SectionKey" />,
+    /// <see cref="RefusalPlace.FieldKeys" /> (the first owner), <see cref="RefusalPlace.NamedField" /> (the field it reads).
+    /// </summary>
+    ShowIfCycle,
+
+    /// <summary>A move's <c>requires_fields</c> names no field (refusal 3, R3-D12); <see cref="RefusalPlace.MoveKey" />, <see cref="RefusalPlace.NamedField" />.</summary>
+    RequiredFieldNamesNoField,
+
+    /// <summary>A move leaves a state the workflow does not declare (refusal 4); <see cref="RefusalPlace.MoveKey" />, <see cref="RefusalPlace.StateKey" />.</summary>
+    MoveFromUndeclaredState,
+
+    /// <summary>A move goes to a state the workflow does not declare (refusal 4, R3-D10); <see cref="RefusalPlace.MoveKey" />, <see cref="RefusalPlace.StateKey" />.</summary>
+    MoveToUndeclaredState,
+
+    /// <summary>No move reaches a state from the start (refusal 5, R3-D11, N3: one place a state); <see cref="RefusalPlace.StateKey" />.</summary>
+    UnreachableState,
+
+    /// <summary>A move leaves a final state (T14, refusal 10, R3-D21); <see cref="RefusalPlace.MoveKey" />, <see cref="RefusalPlace.StateKey" /> (the final state).</summary>
+    MoveFromFinalState,
+
+    /// <summary>Two or more states share a key (A3); <see cref="RefusalPlace.StateKey" />, every holder by the key.</summary>
+    DuplicateStateKey,
+
+    /// <summary>Two or more moves share a key (A3, R3-D22); <see cref="RefusalPlace.MoveKey" />, every holder by the key.</summary>
+    DuplicateMoveKey,
+
+    /// <summary>A state with no key (S8); <see cref="RefusalPlace.RowNumber" />.</summary>
+    BlankStateKey,
+
+    /// <summary>A move with no key (S8); <see cref="RefusalPlace.RowNumber" />.</summary>
+    BlankMoveKey,
+
+    /// <summary>A move with no From (S8); <see cref="RefusalPlace.MoveKey" />.</summary>
+    MoveLeavesNoState,
+
+    /// <summary>A move with no To (S8); <see cref="RefusalPlace.MoveKey" />.</summary>
+    MoveGoesNowhere,
+
+    /// <summary>The start state is not declared; <see cref="RefusalPlace.StateKey" />, the start as written.</summary>
+    StartStateUndeclared,
+
+    /// <summary>
+    /// A credit rule's <c>minimum_level_field</c> names no field of the form (refusal 7);
+    /// <see cref="RefusalPlace.DirectiveNumber" />, <see cref="RefusalPlace.NamedField" />.
+    /// </summary>
+    CreditLevelFieldNamesNoField,
+
+    /// <summary>
+    /// A credit rule's <c>minimum_level_field</c> names a field that is not a Scale field (refusal 7, R3-E08);
+    /// <see cref="RefusalPlace.DirectiveNumber" />, <see cref="RefusalPlace.NamedField" />.
+    /// </summary>
+    CreditLevelFieldNotScale,
+
+    /// <summary>A credit rule's amount is below 1 (S6); <see cref="RefusalPlace.DirectiveNumber" />.</summary>
+    CreditAmountBelowOne,
+
+    /// <summary>
+    /// A credit rule's <c>curriculum_item_field</c> names no field of the form (F2);
+    /// <see cref="RefusalPlace.DirectiveNumber" />, <see cref="RefusalPlace.NamedField" />.
+    /// </summary>
+    CreditItemFieldNamesNoField
 }
 
 /// <summary>
@@ -88,8 +177,25 @@ public sealed record RefusalPlace(RefusalTab Tab, RefusalKind Kind, string Sente
     /// <summary>The workflow move at the place, by key; null when the place is no move.</summary>
     public string? MoveKey { get; init; }
 
-    /// <summary>The credit directive at the place, counted from 1 (S4: the summary says "Credit:", never "rule 1").</summary>
+    /// <summary>
+    /// The credit directive at the place, counted from 1: the builder's "Rule ‹n›", and its summary's prefix "Credit, rule
+    /// ‹n›:" (T13, flow 21; S4's "Credit:" before it).
+    /// </summary>
     public int? DirectiveNumber { get; init; }
+
+    /// <summary>The workflow state at the place, by key as written (flow 21, T420); null when the place is no state.</summary>
+    public string? StateKey { get; init; }
+
+    /// <summary>
+    /// The row of a state or a move with no key, counted from 1 in the JSON's order (S8); null for any other place.
+    /// </summary>
+    public int? RowNumber { get; init; }
+
+    /// <summary>
+    /// The condition at the place, as <c>ShowIf.Leaves</c> numbers it ("Condition 2"); 0 for a condition deeper than the
+    /// builder's rows, placed at the kept rule's box; null when the place is no condition.
+    /// </summary>
+    public int? ConditionNumber { get; init; }
 
     /// <summary>The field a rule names, by key, as written.</summary>
     public string? NamedField { get; init; }

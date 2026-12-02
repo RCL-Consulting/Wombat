@@ -86,6 +86,10 @@ Flow 08 (T364, round 3 M8) stacks its lists the same way from 900px: Decision pa
 
 - Measure a table at 1280px against its longest real values before adding a column.
 
+## Flow 21 (T420, the builder's editors)
+
+The builder's workflow tables (States, Moves) are hand-written `table.clinic-table.clinic-table--stack.clinic-table--stack-wide`, not this component, since **a row holds its editor**: the row and the next row's spanning cell, both `tr.is-editing`, the open stripe reaching a `th` first child; a refused row `tr.is-refused`, the danger stripe on its first cell; stacked, the stripe moves to the row (R1, scoped to `.workflow-readout`). A reader's "States, as saved" and "Moves, as saved" are this component, `StackWide`. All four stack from 1150px (S3), laid out fixed when stacked, each row header the label over its key, which breaks only where it would overflow (S4). An empty Moves table keeps its header over one spanning row.
+
 ## Known gaps
 
 - My activities, the Activity inbox, flow 05's index, standing panel, trajectory table and Activities on this EPA, flow 06's Programme trainees and Waiting for assessors (from 900px), flow 08's Decision panels, Who decides each EPA, By EPA and Committee reviews (from 900px), Decisions due's list and the seat picker, flow 09's My committee reviews, No longer in force and the STAR register (from 900px), flow 10's MSF campaigns and a registrar's MSF reports, and flow 11's Active invitations, Expired, not used, Waiting to be admitted and Current trainees (from 900px) stack, as do flows 12 to 14's lists, and flows 15's and 16's catalogue lists (the EPA list, Colleges and the College's tree from 1024px; Curricula and a curriculum's items from 1150px). Every other list at 390px still scrolls sideways inside its container.

@@ -1,0 +1,268 @@
+@*
+  Shown (flow 21, T420, lane A; Q3, Q4, Q12; T1, T2, T4, T5 as changed by A5): the condition part, last in a section's and a
+  field's editor. A writer edits it: Always / Only when…, a fieldset a condition (Field, Test, Value, Remove), all of / any
+  of from two rows, the read, Add a condition; a rule deeper than the rows hold is kept as written (R3-A11–A14). A reader,
+  and the wording-only mode, read it as text (R3-A15, R3-A18). Every change is a press or a select's change (no keystroke).
+  The logic is in ConditionPart.razor.cs, so this markup names builder models and strings, not Domain types.
+*@
+
+@if (!Writer)
+{
+  @* R3-A15, R3-A18: a reader's settings, the condition among them, as text. *@
+  <dl class="detail-list">
+    <dt>@BuilderConditionWords.Shown</dt>
+    <dd>
+      @if (ReaderKept is { } keptRead)
+      {
+        @KeptList(keptRead)
+      }
+      else
+      {
+        @ReaderWords
+      }
+    </dd>
+  </dl>
+  return;
+}
+
+<fieldset class="form-group full-width shown-part" id="@BuilderIds.Shown(Owner)" aria-describedby="@ShownDescribedBy">
+  <legend>@BuilderConditionWords.Shown</legend>
+  <fieldset class="form-group choice-group">
+    <legend class="visually-hidden">@(Field is null ? BuilderConditionWords.ShowThisSection : BuilderConditionWords.ShowThisField)</legend>
+    <div class="form-check">
+      <input class="form-check-input" type="radio" name="@RadioName" id="@AlwaysId" checked="@(!Condition.OnlyWhen)"
+             @onchange="ChooseAlwaysAsync" />
+      <label for="@AlwaysId">@BuilderConditionWords.Always</label>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="radio" name="@RadioName" id="@OnlyWhenId" checked="@Condition.OnlyWhen"
+             @onchange="ChooseOnlyWhenAsync" />
+      <label for="@OnlyWhenId">@BuilderConditionWords.OnlyWhen</label>
+    </div>
+  </fieldset>
+
+  @if (!Condition.OnlyWhen)
+  {
+    @if (KeptCount > 0)
+    {
+      <p class="page-subtitle">@BuilderConditionWords.KeptUntilSave(KeptCount)</p>
+    }
+
+    <p class="page-subtitle" id="@BuilderIds.ShownRead(Owner)">@BuilderConditionWords.ShownAlways</p>
+  }
+  else if (Condition.IsKept)
+  {
+    @KeptBlock()
+  }
+  else
+  {
+    @if (Condition.Rows.Count >= 2)
+    {
+      <fieldset class="form-group choice-group">
+        <legend>@BuilderConditionWords.ShownWhenLegend</legend>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="@JoinName" id="@JoinAllId" checked="@JoinIsAll"
+                 @onchange="() => ChooseJoinAsync(all: true)" />
+          <label for="@JoinAllId">@BuilderConditionWords.AllHold</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="@JoinName" id="@JoinAnyId" checked="@(!JoinIsAll)"
+                 @onchange="() => ChooseJoinAsync(all: false)" />
+          <label for="@JoinAnyId">@BuilderConditionWords.AnyHold</label>
+        </div>
+      </fieldset>
+    }
+
+    <div class="stack-list">
+      @for (var index = 0; index < Condition.Rows.Count; index++)
+      {
+        @Row(Condition.Rows[index], index + 1)
+      }
+    </div>
+    <div>
+      <button type="button" id="@AddId" class="btn btn-outline btn-sm" aria-label="@BuilderConditionWords.AddName(OwnerName)"
+              @onclick="AddRowAsync"><Icon Name="plus" />@BuilderConditionWords.AddCondition</button>
+    </div>
+    <p class="page-subtitle" id="@BuilderIds.ShownRead(Owner)">@EditorRead</p>
+    @if (NeverAllHold)
+    {
+      @* A12, M11: standing text, no role; a warning, not a refusal (DESIGN.md § Alerts: the component, Role=""). *@
+      <Alert Kind="warning" Role="">@BuilderConditionWords.NeverAllHold(OwnerName)</Alert>
+    }
+    @if (Condition.KeptJson is not null && Condition.KeptReplaced)
+    {
+      <p class="page-subtitle">@BuilderConditionWords.KeptGoes</p>
+      <div>
+        <button type="button" id="@PutBackId" class="btn btn-outline btn-sm" aria-label="@BuilderConditionWords.PutBackName(OwnerName)"
+                @onclick="PutBackAsync">@BuilderConditionWords.PutBack</button>
+      </div>
+    }
+  }
+</fieldset>
+
+@code {
+  private RenderFragment Row(BuilderConditionRow row, int number) => __builder =>
+  {
+    var view = ViewOf(row, number);
+    <fieldset class="condition-row" @key="row">
+      <legend>@BuilderConditionWords.ConditionLegend(number)</legend>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="@view.FieldId">@BuilderConditionWords.FieldLabel</label>
+          <select id="@view.FieldId" class="form-select @Invalid(view.FieldWords)" aria-invalid="@AriaInvalid(view.FieldWords)"
+                  aria-describedby="@DescribedBy(view.FieldId, view.FieldWords)"
+                  value="@(row.Field ?? string.Empty)" @onchange="args => ChooseFieldAsync(row, args.Value?.ToString())">
+            @if (row.Field is null)
+            {
+              <option value="" selected>@BuilderConditionWords.ChooseAField</option>
+            }
+            else if (!view.FieldKnown)
+            {
+              <optgroup label="@BuilderConditionWords.NotInTheForm">
+                <option value="@row.Field" selected>@BuilderConditionWords.NotInTheFormOption(row.Field)</option>
+              </optgroup>
+            }
+            @foreach (var group in Choosable)
+            {
+              <optgroup label="@group.Title">
+                @foreach (var option in group.Options)
+                {
+                  <option value="@option.Value" selected="@(option.Value == row.Field)">@option.Text</option>
+                }
+              </optgroup>
+            }
+          </select>
+          @AtPlace(view.FieldId, view.FieldWords)
+        </div>
+        <div class="form-group">
+          <label for="@view.TestId">@BuilderConditionWords.TestLabel</label>
+          <select id="@view.TestId" class="form-select @Invalid(view.TestWords)" aria-invalid="@AriaInvalid(view.TestWords)"
+                  aria-describedby="@DescribedBy(view.TestId, view.TestWords)"
+                  value="@ShownTest(row, view)" @onchange="args => ChooseTestAsync(row, args.Value?.ToString())">
+            @foreach (var option in view.Tests)
+            {
+              <option value="@option.Value" selected="@(option.Value == ShownTest(row, view))">@option.Text</option>
+            }
+          </select>
+          @AtPlace(view.TestId, view.TestWords)
+        </div>
+        @if (view.Input == ValueKind.None)
+        {
+          <div class="form-group">
+            <p class="muted">@BuilderConditionWords.NoValue</p>
+          </div>
+        }
+        else
+        {
+          <div class="form-group">
+            <label for="@view.ValueId">@BuilderConditionWords.ValueLabel</label>
+            @switch (view.Input)
+            {
+              case ValueKind.Select:
+                <select id="@view.ValueId" class="form-select @Invalid(view.ValueWords)" aria-invalid="@AriaInvalid(view.ValueWords)"
+                        aria-describedby="@DescribedBy(view.ValueId, view.ValueWords)"
+                        value="@(row.Value ?? string.Empty)" @onchange="args => ChooseValueAsync(row, args.Value?.ToString())">
+                  <option value="" selected="@(row.Value is null)">@BuilderConditionWords.ChooseAValue</option>
+                  @foreach (var option in view.Values)
+                  {
+                    <option value="@option.Value" selected="@(option.Value == row.Value)">@option.Text</option>
+                  }
+                </select>
+                break;
+              case ValueKind.Waiting:
+                @* R3-A14: an empty row's Value waits for its field. *@
+                <select id="@view.ValueId" class="form-select" disabled>
+                  <option value="">@BuilderConditionWords.ChooseAValue</option>
+                </select>
+                break;
+              default:
+                @* N6: a text value is compared exactly, so it is sent as typed. *@
+                <input id="@view.ValueId" class="form-control @Invalid(view.ValueWords)" type="@InputType(view.Input)" autocomplete="off"
+                       inputmode="@(view.Input == ValueKind.Number ? "decimal" : null)"
+                       aria-invalid="@AriaInvalid(view.ValueWords)" aria-describedby="@DescribedBy(view.ValueId, view.ValueWords)"
+                       value="@row.Value" @onchange="args => ChooseValueAsync(row, args.Value?.ToString())" />
+                break;
+            }
+            @AtPlace(view.ValueId, view.ValueWords)
+          </div>
+        }
+        @if (Condition.Rows.Count >= 2)
+        {
+          @* Remove is not offered with one row: Always is how a condition goes (R3-A02). *@
+          <div class="form-group">
+            <button type="button" id="@BuilderIds.ConditionRemove(Owner, number)" class="btn btn-outline btn-sm"
+                    aria-label="@BuilderConditionWords.RemoveName(number, OwnerName)" @onclick="() => RemoveRowAsync(row)">@BuilderConditionWords.Remove</button>
+          </div>
+        }
+      </div>
+    </fieldset>
+  };
+
+  /// <summary>R3-A11–A13: a rule kept as written, as a nested list, what is kept, its two buttons and its JSON box.</summary>
+  private RenderFragment KeptBlock() => __builder =>
+  {
+    var boxId = BuilderIds.KeptJson(Owner);
+    var regionId = BuilderIds.KeptJsonRegion(Owner);
+    var words = Refusal?.WordsAt(boxId);
+    <div class="stack-list" id="@BuilderIds.KeptRule(Owner)">
+      @if (WriterKept is { } kept)
+      {
+        @KeptList(kept)
+      }
+      <p>@BuilderConditionWords.KeptSentence(BuilderConditionWords.KeptLevels(Condition))</p>
+      <div class="actions-cell">
+        <button type="button" id="@KeptToggleId" class="btn btn-outline btn-sm"
+                aria-label="@(Condition.KeptJsonOpen ? BuilderConditionWords.CloseTheJsonName(OwnerName) : BuilderConditionWords.EditThisRuleAsJsonName(OwnerName))"
+                aria-expanded="@(Condition.KeptJsonOpen ? "true" : "false")" aria-controls="@(Condition.KeptJsonOpen ? regionId : null)"
+                @onclick="ToggleKeptJsonAsync">@(Condition.KeptJsonOpen ? BuilderConditionWords.CloseTheJson : BuilderConditionWords.EditThisRuleAsJson)</button>
+        <button type="button" id="@ReplaceId" class="btn btn-outline btn-sm" aria-label="@BuilderConditionWords.ReplaceItName(OwnerName)"
+                @onclick="ReplaceAsync">@BuilderConditionWords.ReplaceIt</button>
+      </div>
+      @if (Condition.KeptJsonOpen)
+      {
+        <div id="@regionId">
+          <div class="form-group">
+            <label for="@boxId">@BuilderConditionWords.RuleAsJsonLabel</label>
+            <textarea id="@boxId" class="form-control font-mono @Invalid(words)" rows="14" aria-invalid="@AriaInvalid(words)"
+                      aria-describedby="@FieldRefusal.DescribedBy(boxId, words is not null, BuilderConditionWords.RuleAsJsonHelp)"
+                      value="@Condition.KeptJson" @onchange="args => KeptJsonChangedAsync(args.Value?.ToString())"></textarea>
+            @AtPlace(boxId, words)
+            <small class="page-subtitle" id="@FieldHelp.Id(boxId)">@BuilderConditionWords.RuleAsJsonHelp</small>
+          </div>
+        </div>
+      }
+    </div>
+  };
+
+  /// <summary>A kept rule as nested lists (N8: role="list" on each, since list-unstyled loses list semantics in Safari).</summary>
+  private static RenderFragment KeptList(KeptNode node) => __builder =>
+  {
+    <ul class="list-unstyled kept-rule" role="list">
+      @KeptItem(node)
+    </ul>
+  };
+
+  private static RenderFragment KeptItem(KeptNode node) => __builder =>
+  {
+    <li role="listitem">
+      @node.Text
+      @if (node.Children.Count > 0)
+      {
+        <ul class="list-unstyled kept-rule" role="list">
+          @foreach (var child in node.Children)
+          {
+            @KeptItem(child)
+          }
+        </ul>
+      }
+    </li>
+  };
+
+  private static RenderFragment AtPlace(string inputId, string? words) => __builder =>
+  {
+    if (words is not null)
+    {
+      <p class="validation-message" id="@FieldRefusal.Id(inputId)">@words</p>
+    }
+  };
+}

@@ -111,17 +111,17 @@ public sealed class BuilderEvidenceEpaFieldTests : TestContext
     {
         var declared = BuilderSchemaModel.Parse(WithoutPointer);
         declared.EvidenceEpaField = "epa_id";
-        BuilderSchemaModel.GetPublishWarnings(WithoutPointer, declared.ToJson())
+        BuilderPublishWarnings.For(WithoutPointer, declared.ToJson(), null, string.Empty, null, string.Empty)
             .Should().Contain(warning => warning == "Field 'EPA' will become the EPA for this form.");
 
         var removed = BuilderSchemaModel.Parse(WithPointer);
         removed.EvidenceEpaField = null;
-        BuilderSchemaModel.GetPublishWarnings(WithPointer, removed.ToJson())
+        BuilderPublishWarnings.For(WithPointer, removed.ToJson(), null, string.Empty, null, string.Empty)
             .Should().Contain(warning => warning.Contains("stop recording which field carries the EPA"));
 
         var moved = BuilderSchemaModel.Parse(WithPointer);
         moved.EvidenceEpaField = "second_epa";
-        BuilderSchemaModel.GetPublishWarnings(WithPointer, moved.ToJson())
+        BuilderPublishWarnings.For(WithPointer, moved.ToJson(), null, string.Empty, null, string.Empty)
             .Should().Contain(warning => warning == "The EPA moves from field 'EPA' to 'Another EPA'.");
     }
 

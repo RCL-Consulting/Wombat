@@ -22,7 +22,7 @@ public sealed record FormField(
     string? ScaleKey,
     string? NomineeRole,
     FieldValidation? Validation,
-    VisibilityCondition? ShowIf,
+    VisibilityRule? ShowIf,
     ActorRule? EditableBy)
 {
     /// <summary>True when <paramref name="value" /> is the stored value of one of <see cref="Options" />.</summary>

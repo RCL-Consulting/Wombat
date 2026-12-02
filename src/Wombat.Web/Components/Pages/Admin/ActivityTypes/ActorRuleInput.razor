@@ -1,0 +1,48 @@
+@*
+  Who fills it in, one input (T418; flow 21, T420, build-contracts § 0.6): the actor rule as typed, its help, its read in
+  words under it, and a refusal's words first in its description. Extracted from the page's EditableByInput so a section's
+  and a field's Who (§ 0) and a move's and a state's (lane C) are one input, one read, one refusal. Full width: a rule and its
+  help are a line each. After is the slot under the read (lane C's "Fill with" chips).
+*@
+<FormField Label="@Label" InputId="@Id" HelpText="@Help" FullWidth="true">
+  <input id="@Id" class="form-control font-mono" autocomplete="off" spellcheck="false"
+         aria-invalid="@(Refusal is null ? null : "true")"
+         aria-describedby="@FieldRefusal.DescribedBy(Id, Refusal is not null, Help, Reads is null ? null : ReadId)"
+         value="@Value" @onchange="OnChangedAsync" />
+  @if (Refusal is not null)
+  {
+    <p class="validation-message" id="@FieldRefusal.Id(Id)">@Refusal</p>
+  }
+  @if (Reads is not null)
+  {
+    <small class="page-subtitle" id="@ReadId">@Reads</small>
+  }
+  @After
+</FormField>
+
+@code {
+  /// <summary>The input's id; its read is <c>‹Id›-reads</c>, its refusal <c>FieldRefusal.Id(Id)</c>.</summary>
+  [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+  /// <summary>The rule as typed; blank for the usual.</summary>
+  [Parameter] public string? Value { get; set; }
+
+  [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+
+  [Parameter] public string? Help { get; set; }
+
+  /// <summary>The read in words ("Reads: …", the usual's words, or the unworded line); null while refused.</summary>
+  [Parameter] public string? Reads { get; set; }
+
+  /// <summary>The refusal's words, or null.</summary>
+  [Parameter] public string? Refusal { get; set; }
+
+  /// <summary>What stands under the read: lane C's "Fill with" chips.</summary>
+  [Parameter] public RenderFragment? After { get; set; }
+
+  private string ReadId => $"{Id}-reads";
+
+  private Task OnChangedAsync(ChangeEventArgs args) => ValueChanged.InvokeAsync(args.Value?.ToString());
+}

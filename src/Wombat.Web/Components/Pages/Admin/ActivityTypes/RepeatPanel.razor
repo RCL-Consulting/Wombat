@@ -1,0 +1,166 @@
+@*
+  Repeat this section… (flow 21, T420, lane D; Q10, Q15, A6, A7, M1, M9, N18, S21, S34; boards R3-C01–C07), after the
+  Shown part in a section's editor, a writer's only: a reader and the wording mode see none of it (R3-A18, T407).
+
+  - The button opens DESIGN.md's form in a note panel (A6, S21): div.detail-card.note-panel.note-panel--form under it,
+    named by the button's aria-controls while it exists; How many times takes the focus; Cancel (.btn-quiet) closes it and
+    gives the focus back to the button.
+  - The list of what it will write is drawn once the number is accepted, on change, never per keystroke; the primary
+    button reads "Repeat N times" once the number is accepted, whatever else refuses, and "Repeat" while the number itself
+    is refused (N18, S-6).
+  - Refused before anything is written (Q15, M1, A7), under How many times, first in its aria-describedby, the panel open,
+    the number kept, the focus on the input; no summary and no tab count, since it is no save. The list is hidden while
+    refused.
+  - Written: N ordinary sections in the model (BuilderSchemaModel.Repeat), the editor gone with the section it repeated,
+    the focus on the first copy's h3, whose status line says what it wrote (T7, S22; the page draws it).
+*@
+@if (Writer && SectionIndex >= 0)
+{
+  <div>
+    <button type="button" id="@OpenId" class="btn btn-outline btn-sm" aria-expanded="@(_open ? "true" : "false")"
+            aria-controls="@(_open ? PanelId : null)" @onclick="ToggleAsync">@BuilderRepeatWords.Open</button>
+  </div>
+  @if (_open)
+  {
+    var accepted = BuilderSchemaModel.RepeatTimes(_typed);
+    var refused = _problems.Count > 0;
+    var sectionName = BuilderRefusal.Name(Section);
+    <div class="detail-card note-panel note-panel--form" id="@PanelId">
+      <h5 class="note-panel-title" id="@TitleId">@BuilderRepeatWords.Title(sectionName)</h5>
+      <FormField Label="@BuilderRepeatWords.CountLabel" InputId="@CountId" Required="true" HelpText="@BuilderRepeatWords.CountHelp">
+        <input id="@CountId" class="form-control @(refused ? "input-validation-error" : null)" type="number" inputmode="numeric"
+               min="@BuilderSchemaModel.RepeatMin" max="@BuilderSchemaModel.RepeatMax" step="1" autocomplete="off"
+               aria-required="true" aria-invalid="@(refused ? "true" : null)"
+               aria-describedby="@FieldRefusal.DescribedBy(CountId, refused, BuilderRepeatWords.CountHelp)"
+               value="@_typed" @onchange="OnCountChanged" />
+        @if (refused)
+        {
+          <div id="@FieldRefusal.Id(CountId)">
+            @foreach (var problem in _problems)
+            {
+              <p class="validation-message">@problem</p>
+            }
+          </div>
+        }
+      </FormField>
+      @if (accepted is int times && !refused)
+      {
+        var plan = BuilderSchemaModel.RepeatPlan(Section, times);
+        <p>@BuilderRepeatWords.ListLead(sectionName)</p>
+        <ul>
+          @for (var index = 0; index < plan.Count; index++)
+          {
+            var copy = plan[index];
+            var tail = index == 0 ? BuilderRepeatWords.RequiredAsNow : BuilderRepeatWords.Optional;
+            <li>@copy.Title (<code>@copy.Key</code>):@foreach (var field in copy.Fields){@(" ")@field.Label@(" (")<code>@field.Key</code>@("),")}@(" ")@tail</li>
+          }
+        </ul>
+      }
+      <p>@BuilderRepeatWords.RequiredLine</p>
+      <FormActions>
+        <button type="button" class="btn btn-quiet" @onclick="CancelAsync">@BuilderRepeatWords.Cancel</button>
+        <button type="button" id="@RepeatButtonId" class="btn btn-primary" @onclick="RepeatAsync">@BuilderRepeatWords.Button(accepted)</button>
+      </FormActions>
+    </div>
+  }
+}
+
+@code {
+  [Parameter, EditorRequired] public BuilderSchemaModel Schema { get; set; } = default!;
+
+  [Parameter, EditorRequired] public BuilderSectionModel Section { get; set; } = default!;
+
+  /// <summary>The workflow as the page holds it, for Q15's references (null while its JSON is the source).</summary>
+  [Parameter] public BuilderWorkflowModel? Workflow { get; set; }
+
+  /// <summary>The credit rules as the page holds them, for Q15's references (null while their JSON is the source).</summary>
+  [Parameter] public BuilderCreditModel? Credit { get; set; }
+
+  [Parameter] public bool Writer { get; set; }
+
+  [Parameter] public EventCallback Changed { get; set; }
+
+  [Parameter] public EventCallback<string> FocusRequested { get; set; }
+
+  private bool _open;
+  private string? _typed;
+  private IReadOnlyList<string> _problems = [];
+
+  // The section the panel's state belongs to: another section's editor starts closed, as the boards draw it.
+  private BuilderSectionModel? _for;
+
+  private int SectionIndex => Schema.Sections.IndexOf(Section);
+
+  private string Owner => BuilderIds.SectionOwner(SectionIndex);
+
+  private string PanelId => BuilderIds.Repeat(Owner);
+
+  private string CountId => BuilderIds.RepeatCount(Owner);
+
+  /// <summary>The button that opens the panel (NEW id: no board names it).</summary>
+  private string OpenId => $"{PanelId}-open";
+
+  private string TitleId => $"{PanelId}-h";
+
+  private string RepeatButtonId => $"{PanelId}-go";
+
+  protected override void OnParametersSet()
+  {
+    if (!ReferenceEquals(_for, Section))
+    {
+      _for = Section;
+      _open = false;
+      _typed = null;
+      _problems = [];
+    }
+  }
+
+  private async Task ToggleAsync()
+  {
+    _open = !_open;
+    _problems = [];
+    if (_open)
+    {
+      _typed = null;
+      await FocusRequested.InvokeAsync(CountId);
+    }
+  }
+
+  private void OnCountChanged(ChangeEventArgs args)
+  {
+    // A changed number is judged afresh at the next press: the refusals go, and the list follows the number (R3-C02).
+    _typed = args.Value?.ToString();
+    _problems = [];
+  }
+
+  private async Task CancelAsync()
+  {
+    _open = false;
+    _problems = [];
+    await FocusRequested.InvokeAsync(OpenId);
+  }
+
+  private async Task RepeatAsync()
+  {
+    if (BuilderSchemaModel.RepeatTimes(_typed) is not int times)
+    {
+      _problems = [BuilderRepeatWords.CountRefused];
+      await FocusRequested.InvokeAsync(CountId);
+      return;
+    }
+
+    var problems = Schema.RepeatProblems(Section, times, Workflow, Credit);
+    if (problems.Count > 0)
+    {
+      _problems = problems;
+      await FocusRequested.InvokeAsync(CountId);
+      return;
+    }
+
+    var first = Schema.Repeat(Section, times);
+    _open = false;
+    _problems = [];
+    await Changed.InvokeAsync();
+    await FocusRequested.InvokeAsync(BuilderIds.SectionOwner(Schema.Sections.IndexOf(first)));
+  }
+}

@@ -26,7 +26,7 @@ internal static class ActivityTestData
                 },
                 {
                   "key": "score",
-                  "type": "number",
+                  "type": "scale",
                   "label": "Score",
                   "required": false,
                   "validation": {

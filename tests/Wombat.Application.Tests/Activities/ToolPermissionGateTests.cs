@@ -1321,7 +1321,7 @@ public sealed class ToolPermissionGateTests
               "title": "Entrustment",
               "editable_by": "field:assessor_user_id",
               "fields": [
-                { "key": "overall_level", "type": "number", "label": "Supervision required for this encounter" }
+                { "key": "overall_level", "type": "scale", "label": "Supervision required for this encounter" }
               ]
             }
           ]
@@ -1336,8 +1336,8 @@ public sealed class ToolPermissionGateTests
 
     /// <summary>The request form plus a second EPA the assessor sets in the assessment section.</summary>
     private static readonly string TwoEpaSchemaJson = SchemaJson.Replace(
-        """{ "key": "overall_level", "type": "number", "label": "Supervision required for this encounter" }""",
-        """{ "key": "overall_level", "type": "number", "label": "Supervision required for this encounter" }, { "key": "additional_epa_id", "type": "epa", "label": "Additional EPA observed" }""",
+        """{ "key": "overall_level", "type": "scale", "label": "Supervision required for this encounter" }""",
+        """{ "key": "overall_level", "type": "scale", "label": "Supervision required for this encounter" }, { "key": "additional_epa_id", "type": "epa", "label": "Additional EPA observed" }""",
         StringComparison.Ordinal);
 
     /// <summary>The request form with three more EPA fields beside the first, each one the author sets.</summary>

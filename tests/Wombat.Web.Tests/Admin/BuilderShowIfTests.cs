@@ -8,8 +8,8 @@ using Wombat.Web.Components.Pages.Admin.ActivityTypes;
 namespace Wombat.Web.Tests.Admin;
 
 /// <summary>
-/// T421 and the T133 trap: the builder carries <c>show_if</c> as three strings, so a save must write the operator by its
-/// canonical name and keep every condition it was handed; an operator outside the closed set is refused at the save, at
+/// T421 and the T133 trap: the builder carries <c>show_if</c> as its condition model (flow 21), so a save must write the
+/// operator by its canonical name and keep every condition it was handed; an operator outside the closed set is refused at the save, at
 /// the section or field that holds it.
 /// </summary>
 public sealed class BuilderShowIfTests : TestContext
@@ -41,7 +41,7 @@ public sealed class BuilderShowIfTests : TestContext
             .Replace("\"label\": \"Learning objectives\", \"required\": true }", $"\"label\": \"Learning objectives\", \"required\": true, \"show_if\": {condition} }}");
 
         var model = BuilderSchemaModel.Parse(schema);
-        model.Sections[0].ShowIfOperator.Should().Be(@operator);
+        model.Sections[0].Condition.Rows.Single().Test.Should().Be(@operator);
 
         var saved = FormSchemaParser.Parse(model.ToJson());
         var expected = new VisibilityCondition("topic", ShowIfOperator(@operator), value);
@@ -53,7 +53,7 @@ public sealed class BuilderShowIfTests : TestContext
     public void AnOperatorOutsideTheSet_RefusesTheBuildersJson_AtItsField()
     {
         var model = BuilderSchemaModel.Parse(ConditionedSchema);
-        model.Sections[0].Fields.Single(field => field.Key == "objectives").ShowIfOperator = "neq";
+        model.Sections[0].Fields.Single(field => field.Key == "objectives").Condition.Rows[0].Test = "neq";
 
         var exception = Assert.Throws<SchemaParseException>(() => model.ToJson());
 
@@ -92,8 +92,9 @@ public sealed class BuilderShowIfTests : TestContext
 
         BuilderKit.Button(cut, "Save draft").Click();
 
+        // Q22 (flow 21): ShowIf.Create's built words, at the row and in the summary.
         const string words =
-            "Shown only when: 'neq' is not a condition Wombat knows. " +
+            "The condition on 'objectives' uses the operator 'neq', which Wombat does not know. " +
             "Use one of: equals, not_equals, is_set, is_not_set, greater_than, less_than.";
         cut.Find("#refusal-summary li").TextContent.Trim().Should().Be($"Form, field Learning objectives: {words}");
         cut.FindAll(".field-row.is-refused .validation-message").Should().ContainSingle()
@@ -111,8 +112,8 @@ public sealed class BuilderShowIfTests : TestContext
         BuilderKit.Button(cut, "Save draft").Click();
 
         cut.Find("#refusal-summary li").TextContent.Trim()
-            .Should().StartWith("Form, section Teaching session: Shown only when: 'exists' is not a condition Wombat knows.");
-        cut.Find(".outline-section-head.is-refused").TextContent.Should().Contain("'exists' is not a condition Wombat knows.");
+            .Should().StartWith("Form, section Teaching session: The condition on 'session' uses the operator 'exists', which Wombat does not know.");
+        cut.Find(".outline-section-head.is-refused").TextContent.Should().Contain("uses the operator 'exists', which Wombat does not know.");
     }
 
     private static VisibilityOperator ShowIfOperator(string name)

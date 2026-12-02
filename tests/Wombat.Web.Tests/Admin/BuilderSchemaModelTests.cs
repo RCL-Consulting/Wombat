@@ -104,7 +104,7 @@ public sealed class BuilderSchemaModelTests
         var model = BuilderSchemaModel.Parse(BothPointers);
         model.Sections.Single().Fields.RemoveAll(field => field.Key == "overall");
 
-        var warnings = BuilderSchemaModel.GetPublishWarnings(BothPointers, model.ToJson());
+        var warnings = BuilderPublishWarnings.For(BothPointers, model.ToJson(), null, string.Empty, null, string.Empty);
 
         warnings.Should().Contain(warning => warning.Contains("stop recording which field carries the entrustment rating"));
     }
@@ -122,7 +122,7 @@ public sealed class BuilderSchemaModelTests
         });
         model.RatedLevelField = "global_rating";
 
-        var warnings = BuilderSchemaModel.GetPublishWarnings(BothPointers, model.ToJson());
+        var warnings = BuilderPublishWarnings.For(BothPointers, model.ToJson(), null, string.Empty, null, string.Empty);
 
         warnings.Should().Contain(warning => warning == "The entrustment rating moves from field 'Overall' to 'Global rating'.",
             "a setting is named by its fields' labels (T398, N1)");
@@ -149,7 +149,7 @@ public sealed class BuilderSchemaModelTests
         var model = BuilderSchemaModel.Parse(published);
         model.RatedLevelField = "overall";
 
-        var warnings = BuilderSchemaModel.GetPublishWarnings(published, model.ToJson());
+        var warnings = BuilderPublishWarnings.For(published, model.ToJson(), null, string.Empty, null, string.Empty);
 
         warnings.Should().Contain(warning => warning == "Field 'Overall' will become the entrustment rating for this form.",
             "by the field's label (T398, N1)");
@@ -223,7 +223,7 @@ public sealed class BuilderSchemaModelTests
         session.Fields.Single(field => field.Key == "supervisor_user_id").NomineeRole = "Coordinator";
         session.Fields.Single(field => field.Key == "delivered_on").Label = "Date of session";
 
-        BuilderSchemaModel.GetPublishWarnings(published, model.ToJson()).Should().BeEquivalentTo(
+        BuilderPublishWarnings.For(published, model.ToJson(), null, string.Empty, null, string.Empty).Should().BeEquivalentTo(
         [
             "Section 'Request' will be removed.",
             "Field 'Learning objectives' changes type from Long text to Text.",
@@ -233,8 +233,8 @@ public sealed class BuilderSchemaModelTests
         ]);
 
         model.ObservationDateField = null;
-        BuilderSchemaModel.GetPublishWarnings(published, model.ToJson())
+        BuilderPublishWarnings.For(published, model.ToJson(), null, string.Empty, null, string.Empty)
             .Should().Contain("This form will stop recording which field carries the encounter date.");
-        BuilderSchemaModel.RemovedFieldLabels(published, model.ToJson()).Should().Equal("Audience", "Notes");
+        BuilderPublishWarnings.RemovedFieldLabels(published, model.ToJson()).Should().Equal("Audience", "Notes");
     }
 }

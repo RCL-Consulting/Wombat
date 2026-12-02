@@ -93,7 +93,7 @@ public static class CreditRulesParser
         return new CreditRules(directives);
     }
 
-    /// <remarks>Every refusal of a directive is placed at it, counted from 1 (T398, Q6; S4: the summary says "Credit:").</remarks>
+    /// <remarks>Every refusal of a directive is placed at it, counted from 1 (T398, Q6; the summary says "Credit, rule ‹n›:", T13).</remarks>
     private static CreditDirective ParseDirective(JsonElement element, int number)
     {
         try

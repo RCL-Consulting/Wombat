@@ -108,6 +108,14 @@
 >   five states, the data-export summary; `PdfPalette`, the embedded faces, a heading kept with its first content and a
 >   row kept whole, the footer's verify line; what the build departs from the boards) and § Verify (the four answers,
 >   a certificate's status now, no name)).
+>   Flow 21, the builder's editors (2026-12-02, T420: § Builder layout (Shown and its conditions, Section's Move to,
+>   Repeat this section…, the workflow editor's two tables with Fill with and the derived diagram, the credit editor's
+>   cards, Edit as JSON as a disclosure, kept-as-written, Copy to a new type and `?from=`, the name rule, the new refusals'
+>   places, the wording-only parts), § Form system (a condition a fieldset; Repeat as a form in a note panel; the new
+>   prefixes), § Table system (the workflow tables stack from 1150px; an editor row; the refused and open stripes),
+>   § Button system (Fill with, the disclosure, three more `aria-disabled` reasons, Copy to a new type and its guard),
+>   § Alerts (a warning inside an editor; a copy's notice), § Accessibility (a status line named by the focused heading)
+>   and § app.css section order (two Flow 21 sections)).
 
 This file is the visual contract for the Wombat rewrite. It exists because the first pass at T010 said "copy ClinicAssist" without enumerating what that actually means, and the current `Wombat.Web/wwwroot/app.css` is still the 37-line Blazor default — raw `<h1>` + `<table class="table">` — which is nowhere near the reference.
 
@@ -957,6 +965,16 @@ Class order is **`.btn .btn-sm .btn-{variant} [spacing utilities]`**. The sizing
   the header's Publish staying `btn-success`. Active newly unticked on a published type: Save draft asks "Deactivate ‹name›?"
   first, and Publish asks it before anything else (Q17); both carry `aria-haspopup="dialog"` while it holds; ticking Active
   back asks nothing. Publish off is `aria-disabled` with its reason beside it, and inert (S5).
+  **Flow 21 (T420):** **buttons that fill an input**, "Fill with" under a move's Who moves it: a `div[role="group"]`
+  `aria-labelledby` its visible "Fill with" span, each chip a `.btn-outline` named "Fill Who moves it with: ‹words›"; a
+  press replaces the input's text, moves the focus into it, and reads "It replaced: ‹text›." until the next change (T6,
+  N9). **A disclosure button**, Edit as JSON (§ Builder layout): `aria-expanded`, `aria-controls` only while its region
+  exists, read on the server when it closes; Done and Close carry `aria-controls` to their editor, a closed Edit
+  `aria-expanded="false"` alone (G2). **Three more `aria-disabled` reasons**: Add a credit rule without the form's EPA
+  field setting, Edit as JSON held while the editor cannot write its JSON, and Move until a section is chosen; New from an
+  existing type… with nothing to copy ("Nothing is published that you can copy.", T15). **Copy to a new type** is an
+  `a.btn.btn-outline` that asks first only while the page holds unsaved edits. Delete on a state, a move or a credit rule
+  asks nothing (Q8).
 
 ## Table system
 
@@ -1191,8 +1209,7 @@ sidebar its six columns, seven for the Administrator, have no room from 901 to 1
 repeated for `.data-rights-requests` under a 1100px query, its row buttons 44px.
 **The catalogue's tables stack from 1024px, Curricula and the items from 1150px** (2026-11-05, T394, flow 16, round 3 S1,
 check decisions 1 and 2): the EPA list, Colleges and each section of the College's tree are stack-wide tables stacked by
-one 1024px query in flow 16's shared part, with the builder's "Moves, as saved" (`.workflow-readout`, T398's sweep: Mini-CEX
-(Paediatrics)'s four moves need 578px at their narrowest, which the builder's card gave only from 936px), since their columns overflowed between 901 and about 975px. A curriculum's items
+one 1024px query in flow 16's shared part (the builder's "Moves, as saved" with them until flow 21), since their columns overflowed between 901 and about 975px. A curriculum's items
 (six compact columns, 691 to 744px wide), Curricula (756px for the Administrator in a 717px container at 1025px) and the
 activity types list (T398, its Published, Draft and Status one word each, `.col-fit--wide`: 779px, 62px over at 1025px) stack by
 a 1150px query (1100px until the replay: at the appendix's end an institution's Curricula, with an adoption and a
@@ -1202,6 +1219,16 @@ superseded version, ran 17px past its container at 1101px). Flow 18's lists join
 overflow fix** (S8, R3-0-spec-3 § 10): above 945px none of their natural tables overflows (Run history's needs 573 to
 579px), but at 1151px Institutions' Contact email runs over three lines and a job's description over four beside short
 cells; below 945px the stack also keeps the audit log and the job lists in their containers. A stacked row never scrolls, and its row actions are 44px.
+**The builder's workflow tables stack from 1150px** (2026-12-02, T420, flow 21, S3): States, Moves and a reader's
+"States, as saved" and "Moves, as saved" (`.workflow-readout .clinic-table--stack-wide`), since Mini-CEX
+(Paediatrics)'s Moves with the writer's Fields required and row actions need 760px and the card gives 742px at 1100.
+Stacked, the table is laid out fixed to its container (the hidden header's columns had widened it 23px at 390), each
+cell labelled by `data-label`, its buttons 44px. A state's or move's key under its name breaks only where it would
+overflow (S4). **A row that holds its editor** is two rows, the row and the next row's spanning cell, both
+`tr.is-editing`; the open row's stripe (`--secondary-color`) reaches a `th` first child, a refused row
+(`tr.is-refused`) carries the danger stripe on its first cell, a refused open row shows danger; stacked, the stripe
+moves to the row; in forced colours a 4px CanvasText border, an open row's Highlight (R1, scoped to
+`.workflow-readout`, so AgendaTable's open line is unchanged). These tables are hand-written, not `DataTable`.
 On the job lists Job is the row's header (`th scope="row"`, S7): on Scheduled jobs the key over its description in
 `.person-cell`, on Run history the key alone; `.people-page`'s row-header rules paint both, so no rule is new. A time in a
 cell breaks only between its day and its hour (`<span class="nowrap">2026-11-10</span> <span class="nowrap">21:41:44
@@ -1564,11 +1591,28 @@ so a password typed in a circuit does not cross it keystroke by keystroke. It re
 - **The builder's refusals** (T398, flow 17, Q6). A refused save is a `RefusalSummary` at the top of the result region,
   "Nothing was saved." and "Everything you typed is kept.", one line a place prefixed by the page from the place
   ("Details:", "Form:", "Form, section ‹title›:", "Workflow, move ‹label›:", "Workflow:", "Credit:"), each a link whose
-  press (`LineAction`) switches the tab, opens the row's editor in place and focuses its key, move's JSON or Details
-  control; the words again at the place (`p.validation-message`, the control `aria-invalid`, the words first in its
+  press (`LineAction`) switches the tab, opens the row's editor in place and focuses its key, its control (flow 21's
+  places, below) or Details' control; the words again at the place (`p.validation-message`, the control `aria-invalid`, the words first in its
   `aria-describedby`); each tab's count in its name. The builder tells a refusal from a failure itself (P1): anything that
   is not a refusal is the fixed sentence, logged. The stripes of an open or a refused row keep a 4px edge in a contrast
   theme (Highlight, CanvasText; S28).
+  **Flow 21's places** (F2, T13, S19, S35): the prefixes add "Form, field ‹label›:", "Workflow, state ‹label›:",
+  "Workflow, state in row ‹n›:" / "Workflow, move in row ‹n›:" (a blank key), "Credit, rule ‹n›:" ("Credit:" stays for
+  JSON that does not parse). A line opens the editor first, then focuses its target: a condition's Field, Test or Value,
+  or a kept rule's JSON box (`kj-‹owner›-json`); a move's From, To, Who moves it or a Fields required box; a state's Edit
+  (an unreachable state) or its Key; the start select; a rule's Counts or Level from, or its Edit with the editor closed
+  (the rule's EPA field), or a kept card; Details' This tool is or Name. A place the editor does not show opens Edit as
+  JSON and focuses the textarea. The same words stand at the control and on the row or card (once, at the control while
+  the editor shows it): a workflow row's in a data cell (a state's Who cell, a move's Fields required cell), never its
+  `th`, describing the row's Edit and Delete; the row or card striped (`tr.is-refused`, `.detail-card.is-refused`, a
+  field row's `.is-refused` for a refused condition). The page refuses before sending what it can see: a condition row
+  with no field, a value test with no value, a number test whose value is no number, a Who that does not read, a Counts
+  that is no whole number, a key with other characters. Domain sentences name no owner (the prefix does): "Its condition
+  names 'audience', which is not a field of this form."
+- **A condition** is a `fieldset.condition-row`, its legend "Condition ‹n›", a hairline between rows (R2); its controls
+  are a `.form-grid`, one control a line in the editor's width (Test and Value share a line only from about 361px of
+  it). The part's lines (the read, the kept-rows line, Section's sentences, Move's reason) are `p.page-subtitle`, a
+  field's help size (T188).
 
 ### The activity form (T342, flow 03)
 
@@ -1738,6 +1782,10 @@ reordered). Log an activity is `NewActivity.razor`. Drawn in `design/flows/03-tr
 - **A refusal of one field** shows beside its field, the field marked (`aria-invalid` on each input; a radio group's
   `fieldset` takes `.choice-group.is-invalid`), and the field takes the focus, with no `RefusalSummary`: the stated
   exception (S22). A refusal of who may act shows in the section's result instead.
+- **Its second instance, Repeat this section…** (flow 21, A6, S21): inside a section's editor in the builder, `h5`
+  "Repeat ‹section›", Cancel `.btn-quiet`. Its refusals are several lines at once, each a `p.validation-message` inside one
+  `‹input›-refusal` container under the number, first in its `aria-describedby`; no summary, no tab count (§ Builder
+  layout).
 
 **The assessor training form** (T376, flow 12, lane T; T03–T07) is the user page's note panel (§ Page-level patterns,
 Detail page): Training status * as a `fieldset.form-group.choice-row.choice-group` of four `.form-check` radios (Not
@@ -1907,6 +1955,10 @@ T011 mandates this grid for every role dashboard — do not hand-roll a differen
 
 > **Rewritten 2026-11-10, T398, flow 17 (lane C):** the tabs pattern, the version strip, the editor in place, the read
 > in words above the JSON, the Publish tab. Round 3's Spec § 6, with round 2's DESIGN.md text where round 3 points back.
+> **Flow 21 (2026-12-02, T420):** the builder's editors. A condition on a section or a field, Move to section…, Repeat
+> this section…, the workflow edited as tables with a derived diagram, the credit rules as cards, the JSON behind Edit as
+> JSON, and a new type copied from a published one. `round-2-review.md`'s DESIGN.md changes 1–12 and `R3-0-spec-3` § 5,
+> as built (`design/flows/21-builder-editors/build-lane-{a,b,c,d}-notes.md`, `build-s0-notes.md`).
 
 The activity type builder (`ActivityTypeEdit.razor` with `ActivityTypeEdit.razor.cs`; words in `ActivityTypeEditWords`
 and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.activity-type-page` under `PageHeader`.
@@ -1918,6 +1970,11 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
 .form-outline, .outline-section, .outline-section-head, .field-row, .field-row-label, .field-row-meta,
 .field-editor-inplace, .is-editing, .is-refused   /* the outline (S2) */
 .builder-owner-line, .builder-strip               /* the header's owner line, the version strip */
+.condition-row     /* flow 21: a condition, a fieldset with its legend "Condition ‹n›", a hairline between rows (R2) */
+.kept-rule         /* flow 21: a rule kept as written, a nested list, each level indented on a hairline (S1) */
+.shown-part, .section-part   /* flow 21: the Shown and Section fieldsets, whose controls are 44px below 641px */
+.workflow-diagram, .wd-lr, .wd-tb, .wd-tb-1, .wd-tb-narrow, .wd-fit-1 … .wd-fit-4, .wd-fit-none, .wd-box, .wd-box--final, .wd-box--apart,
+.wd-label, .wd-tag, .wd-edge, .wd-head, .wd-move   /* flow 21: the derived diagram, its two drawings and their marks */
 ```
 
 - **The header.** No Back to list: the trail is the way back. The subtitle "What a registrar fills in, who moves it on,
@@ -1927,6 +1984,27 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   Discard draft… (`btn-outline`, `aria-haspopup="dialog"`). Without a draft Publish is `aria-disabled="true"` with "Save a
   draft to publish." beside it by `aria-describedby`, and inert (S5). Titles: "New activity type", a writer's "Edit ‹name›",
   a reader's the name alone, "Activity type" while loading or after a failed read, "Activity type unavailable".
+- **Copy to a new type** (flow 21, T16, R3-F10): on a published, saved type that no release writes, the header offers
+  `a.btn.btn-outline#copy-to-new-type` "Copy to a new type", to a writer after Discard draft…'s place and to a reader as
+  the one action (`OffersCopy`). It is a link to `/admin/activity-types/new?from=‹id›`, no dialog; while the page holds
+  unsaved edits it carries `aria-haspopup="dialog"` and asks first (`ConfirmDialog`: "Copy ‹name› without your edits?",
+  "Your edits on this page are not saved. A copy starts from the published version, and leaving this page loses them.
+  Save draft first to keep them.", Copy without them, Keep editing, which returns the focus to the link; S12 d).
+- **A new type from an existing one** (`?from=‹id›`, Q18, T17, S12). The page copies exactly what the list's dialog
+  offers: a published, not system-managed type on the caller's own list (`ActivityTypeListRule`); any other id is the
+  page's Unavailable. It copies the published version's form, workflow, credit rules and display fields, never a staged
+  draft, and starts as a new type does: the caller's first writable scope, Active, Key blank, Description blank, no
+  instrument, never `SystemManaged`, Name "‹source› (copy)". Above the strip a standing info `Alert` (no role) reads "A
+  copy of ‹source›, version ‹n›. Nothing is saved until you press Save draft." Until its first save "This tool is" is
+  required, opens on "Choose what this type is" (kept apart from "Not a WBA instrument"), and its help is led by "Not
+  copied: choose what this type is. ‹source› is ‹instrument | not a WBA instrument›."; left unchosen, Save draft refuses
+  before sending, "Choose what this type is." at the select and "Details: Choose what this type is." in the summary
+  (R3-F05–F09). After the save the notice goes and the select is the ordinary one. A changed `?from` on the same page
+  reads the source again. The page's arrival focus is the core page's (R3-F05's Key focus is not built).
+- **A name another type holds** (T18, S13): Save draft refuses, for a new type or a changed name only, a name (trimmed,
+  ordinal, case ignored) that another type on the caller's list holds: "Another activity type, ‹key› (‹owner›), is
+  already named '‹name›'. Give this one another name." at Name and in the summary after "Details:". Its limit: a type the
+  caller cannot read may share the name (T423).
 - **One result region** (`ActionResult`) under the header and above the tabs at every width: a result, a failure, the
   guard's sentence or the refusal summary. A result stays until the next save, publish or discard; a tab press is none of
   them (E02b). Then a reader's standing notice (T300's words, or a system-managed type's release notice, or its words
@@ -1979,6 +2057,59 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   focus on the moved button, or its twin at an end. Above 20 fields in the form each section's head
   offers "Hide fields" / "Show fields" ("Hide fields of section ‹title›"), `aria-controls` its list, no `aria-expanded`;
   every section starts open.
+- **Shown: a section's or a field's condition** (flow 21, lane A; Q3, Q4, T1–T5, R3-A01–A18). A closed row reads its
+  condition in words under its meta line (`ConditionRead`: "Shown when Audience is Registrars.", or "Shown by a rule kept
+  as written: two levels deep."); the read is not drawn while that row's editor is open, but a kept rule's line stands.
+  A field's editor ends, after Who fills in this field and Required, with **Shown** and then **Section**; a section's,
+  after Who fills in this section, with **Shown** and then **Repeat this section…**. Shown is
+  `fieldset.shown-part` (legend "Shown"; an inner legend "Show this field / section", visually hidden, so it is read
+  once) with the radios Always / Only when…. Only when… draws a condition a row, each a `fieldset.condition-row` with
+  its legend "Condition ‹n›" holding a `.form-grid` of Field (a select of the form's fields by label and key, in an
+  `optgroup` a section, leaving out the field itself and, for a section, its own fields), Test (`ShowIf.OperatorsFor`
+  in words: is, is not, is filled in, is not filled in, is more than, is less than on a number; is, is not and the two
+  filled-in tests on text, a choice, a date and an EPA, "includes" / "does not include" on a multi-choice; ticked /
+  unticked on a Checkbox; the two filled-in tests alone on anything else), Value (by the field's type: a select of its
+  options, its EPAs or ticked / unticked, a text input with `inputmode="decimal"` for a number or a Scale (sent as typed), a
+  date input for a date, else a text input; "No value: this
+  test needs none." for the filled-in tests) and Remove, numbered, from two rows. From two rows "all of these hold" /
+  "any of these hold" join them; the read follows under the rows ("Shown when Audience is Registrars or Audience is
+  Interns."), an "is not" row reading ", or is blank" (Q17), a field named by its label, with its section in brackets
+  only where another field has the same label (Q20). Add a condition adds a row, its Field focused. Two rows that can
+  never all hold draw a warning in the part, standing text with no role (M11, A12): an `Alert Kind="warning"
+  Role=""` (§ Alerts). Always keeps the rows until
+  Save draft and says so ("Your condition is kept until you save the draft: choose Only when… to bring it back."; S20).
+- **Kept as written** (Q12). A rule the rows cannot hold (more than one group level, Depth 3 or 4) is kept verbatim: its
+  Shown part reads "This rule is ‹n› levels deep, and this editor writes one. Wombat keeps it as written.", then the
+  rule as a nested `ul.kept-rule[role="list"]` (each level an `li[role="listitem"]`), "Edit this rule as JSON" / "Close
+  the JSON" (`aria-expanded`, `aria-controls` `kj-‹owner›`; its box `kj-‹owner›-json`, laid out by Wombat, read at Save
+  draft, a parse error under the box) and "Replace it", which draws rows and "The rule kept as written goes when you save
+  the draft." with "Put back the kept rule". The buttons' names begin with their words (WCAG 2.5.3). The page and the
+  server agree on depth: `ShowIf.MaxGroupLevels` is 3 (`MaxDepth` 4); deeper is refused.
+- **Section: Move to…** (Q6, A10, S1, S2): `fieldset.section-part` on a field's editor. Move to is a select of the other
+  sections by title, "Move" `aria-disabled` with "Choose a section to move it to." until one is chosen, then "Move to
+  ‹section›". A section whose own condition reads the field is not offered, the help saying why ("‹S› is not offered: its
+  condition reads ‹F›, so ‹F› would hide it and it would never open."). The field moves to the section's end, keeping
+  its key and conditions, its editor open and the focus on its `h4`, whose `aria-describedby` names the `role="status"`
+  line "Moved to ‹section›, at its end." until the next change. In its place: on a one-section form "This form has one
+  section, so ‹F› cannot move. Add a section to move it."; for a section's only field "‹F› is the only field in ‹S›, and a
+  section needs at least one. Add another field to ‹S› first."; with every other section's condition reading it "‹F›
+  cannot move: every other section's condition reads it." No select then.
+- **Repeat this section…** (Q10, A6, A7, Q15, S6, N18; R3-C01–C07): a writer's only, under a section's Shown. It opens
+  DESIGN.md's form in a note panel (§ Form system), `.detail-card.note-panel.note-panel--form#rp-‹owner›`, its trigger
+  `aria-expanded` and `aria-controls` only while the panel exists; `h5` "Repeat ‹section›", "How many times" (required,
+  focused, "From 2 to 10. …"), the line on Required and conditions, then "Repeat" while the number is refused and "Repeat
+  N times" once it is accepted, whatever else refuses (S-6), and a quiet Cancel. Once the number is accepted (on change),
+  the panel lists what it will write, "It will write these sections in place of ‹section›:", a line a copy. It refuses
+  before writing, each a `p.validation-message` under the input inside one `‹input›-refusal` container, first in its
+  description, with no summary and no tab count: the number; a form setting in the section (one sentence, A7); a
+  reference from outside the section to a field it would rekey (Q15: never repointed); a key the form already holds; a
+  blank key; and a workflow or credit JSON that does not read. Written, the section becomes N ordinary sections in
+  place (`‹key›_n`, `‹key›_n_‹field›`, "‹title› n"; Required on the first copy only; its conditions and `field:` parts
+  renamed to the copy's fields), the panel gone, the focus on the first copy's `h3` (`tabindex="-1"`), which names the
+  status line `st-sec-‹n›` ("Wrote 3 sections: … Nothing is saved until Save draft.") until the form is read again.
+- **The preview's hidden line** (T3, A9): under `h2` Live preview and outside `ActivityForm`, "Hidden now by its
+  condition: ‹sections by title, then the shown sections' fields›." (joined "A and B"), so a field the preview leaves out
+  is said, not just missing. `ActivityForm`, the line and `SchemaValidator` read one evaluator (`ShowIf`).
 - **Who fills it in** (T418). A writer's section editor ends with "Who fills in this section" and a field's (before
   Required) with "Who fills in this field": a full-width `input.form-control.font-mono` holding the `editable_by` rule as
   written in the actor grammar (`subject`, `creator`, `role:`, `scope:`, `field:`, `+`, `|`), blank for the usual. Under
@@ -1990,20 +2121,87 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   input and a summary line "Form, section ‹title›: Who fills it in: …" or "Form, field ‹label›: Who fills it in: …" that
   lands on the input; the save refuses an unknown role or scope too (`ActorRuleNames`, `RefusalKind.UnknownActorName`),
   worded and placed alike. A reader's settings list it as "Who fills it in", in words, else the rule in `<code>`. A workflow
-  state's `editable_by` stays in the Workflow JSON: the builder has no state editor.
-- **Workflow and Credit.** The read in words (lane B's `WorkflowReadout`, `CreditReadout`) above the JSON editor
-  (`textarea.form-control.font-mono`) and its help "After each save this shows the rules as they were saved, laid out by
-  Wombat, one property a line.": what was typed until a save, then the saved text laid out (Q13). A reader's whole view is
-  the read; a reader gets no JSON (Q2).
+  state's `editable_by` has the same input (`ActorRuleInput`), "Who may write the form in this state", in the state's
+  editor on the Workflow tab, its help T418's with the last sentence replaced by "Each section's and field's own rule
+  still applies: a person must meet both."; a final state has none. Its read, in the States table and a reader's
+  "States, as saved" (`Workflow.WritersIn`, one function for both): the usual "The registrar, or whoever filed it (the
+  usual).", a rule in words ("The person Assessor names"), "Nobody: it is final.", or "Nobody: no move leaves it.".
+  Ticking Final clears a state's rule and says so in a `role="status"` line ("Final removes its rule, ‹rule›: …
+  Untick Final before you save to keep it."); unticking before the save puts it back (A2, S5).
+- **Workflow** (flow 21, lane C; Q1, Q2, Q7, Q8, Q19; R3-D01–D22). A writer edits the workflow as tables
+  (`WorkflowEditor`, inside `.workflow-readout`): the states on one line; the select "A new activity starts in"
+  (`wf-start`, a stale key offered as "‹key› (not a state)"); `h3` States over a captioned table (State, Kind, "Who may
+  write the form in it", actions); Add state; `h3` Moves over a captioned table (Move, From, To, Who moves it, Checks,
+  Note, Fields required, actions; with no moves its header and one spanning row, "No moves: an activity of this type is
+  finished when it is filed."); Add move. Each row header is the label over its key; each row offers Edit / Done and
+  Delete named for it ("Edit state Draft", "Done with move Log"), Delete asking nothing. **The editor opens in place**
+  as the next row's spanning cell, both rows `tr.is-editing`; one editor is open at a time across states, moves and Edit
+  as JSON (N12). A state's editor (`se-‹key›`, `role="group"`, `h4` "State ‹label›"): Key (renaming it renames the start
+  and every From and To, T9), Label, Final (a checkbox with its help), and Who may write the form in this state (none on
+  a final state). A move's (`me-‹key›`): Key (its help says the name is made from it), From as checkboxes of the
+  non-final states ("A final state is not offered: nothing moves on from it."; a stale tick kept and named), To, Who
+  moves it (`ActorRuleInput`, its help T418's ending "… + for both.", Q19) with **Fill with** chips after it (§ Button
+  system), How much of the form it checks, A note is required, and Fields required by section (a missing key kept
+  ticked, "‹key› (not in the form)"). Add state adds "New state" (`state_‹n›`), Add move "Move ‹n›" (`move_‹n›`), each
+  with its editor open and Key focused. A key holds only ASCII letters, digits and `_`; another is refused at Key before
+  sending, "Use only letters, digits and _ in a key." (the ids are made from keys). A blank Who on a move writes
+  `subject|creator`.
+- **The derived diagram** (Q2, A1, M3, S24). Under the tables, `h3` "Drawn from the tables" over a
+  `figure.workflow-diagram`: two SVG drawings of the one workflow, left to right (`.wd-lr`) and top to bottom
+  (`.wd-tb`), laid out in C# (`WorkflowDiagramLayout`), never stored, never scaled and never scrolled. The figure is a
+  size container and carries `wd-fit-‹n›`, the bucket its left-to-right width falls in (260, 530, 800, 1070px: one to
+  four columns; `wd-fit-none` never fits); a container query shows the left-to-right drawing only where the card holds
+  it at 1:1, else the top-to-bottom one, laid out once for the card at 390 (308px). Under a 308px figure (a 360px phone,
+  a 641px window beside the sidebar, 320px for WCAG's reflow) a third, `.wd-tb-1`, one box a row laid out for 238px,
+  shows in its place where it differs (the figure's `wd-tb-narrow`; the render sweep). A hidden drawing is `display:
+  none`, so one image is in the accessibility tree; both carry `role="img"` and the one name "Workflow: ‹start› to ‹the
+  final and end states›". The figcaption is the note ("Drawn by Wombat from the states and moves above, and never
+  saved. The tables are the same workflow in words."); the tables are its text. Marks by token: boxes `--input-border`,
+  a final box and the arrows `--primary-color`, a state no move reaches dashed ("no move reaches it"), "start" and
+  "final" tags `--muted-text`, move names `--text-color` on a surface halo. A writer's only; a reader has no diagram.
+- **Credit** (flow 21, lane B; Q11, Q12, T13, S6; R2-E01–E11b, R3-E03–E10). "Credits nothing." and its line, or a
+  `section.detail-card` a rule: `h3` "Rule ‹n›" (`rc‹n›`), its sentence (`CreditRuleSentences.For`, one function for the
+  card and a reader's read, following the edit live; a literal item named "‹EPA code› ‹EPA title›, in ‹curriculum›",
+  national items only, else "curriculum item ‹id›"), Edit / Done "Edit credit rule ‹n›" (`ed-re-‹n›`, `aria-expanded`,
+  Done's `aria-controls` the editor) and Delete "Delete credit rule ‹n›", which asks nothing and focuses the next card's
+  Edit, else Add. The editor opens in place, one at a time (`div.field-editor-inplace#re-‹n›`, `role="group"`, `h4`):
+  Counts (`re-‹n›-counts`, "A whole number, from 1."), Matches through as a `dl.detail-list` read-out of the form's EPA
+  field setting, and Level from ("No level", the form's Scale fields by "‹label› (‹key›)", an unbound one "…, no
+  scale"). "Add a credit rule" (`cr-add`) is offered with the form's EPA field setting, else `aria-disabled` with "Choose
+  the form's EPA field on the Form tab to add a credit rule." beside it, a press doing nothing. A rule the editor cannot
+  hold (a fixed level, a literal item, `curriculum_item_field`, both level properties) is a **kept card**: its sentence,
+  "Kept as written: ‹property›." for each property the sentence does not word, then "Wombat keeps this rule as written.
+  Change it under Edit as JSON.", Delete alone; the card itself is `re-‹n›` with `tabindex="-1"`, the place its refusal
+  lands. An edit never touches a kept rule.
+- **Edit as JSON** (Q1, T12, N15; `BuilderJsonDisclosure`). On Workflow and Credit the JSON is behind a disclosure
+  button, "Edit as JSON" / "Close Edit as JSON" (`wf-json-toggle`, `cr-json-toggle`; `aria-expanded`, `aria-controls`
+  `‹id›-region` only while it is open), **closed as the tab opens**. Open, it is the one source: "You are editing the
+  JSON below. Close it to edit the tables (the rules), which then read it." stands first, the tables or cards are a read
+  with no Edit, Delete or Add (the diagram stays), and the textarea (`wf-json`, `cr-json`, its help "After each save this
+  shows the rules as they were saved, laid out by Wombat, one property a line.") holds the text as typed until a save,
+  then as saved, laid out (Q13). Closing reads the JSON into the editor on the server and gives the focus to the toggle;
+  JSON that does not read as a workflow refuses the close, its words under the box and the focus in it (R3-D14). **While
+  the editor cannot write its JSON** (a Who that does not read as a rule; a Counts that is not a whole number), the
+  toggle is held: `aria-disabled="true"`, described by "Edit as JSON opens once every Who above reads as a rule: mend
+  the one refused first." (`wf-json-waits`) or "Edit as JSON opens once every rule's Counts is a whole number."
+  (`cr-json-why`), and a press does nothing. A stored draft whose JSON does not parse opens with Edit as JSON open. A
+  reader gets no JSON (Q2).
 - **Publish** (a writer's). What publishing the **saved** draft changes, by label (`GetPublishWarnings`), with the pinned
-  line; "Save draft to see what publishing changes." while edits are unsaved (S6); on a first publish "What you are
+  line. Flow 21 adds (`BuilderPublishWarnings`): "Field 'X' moves from 'A' to 'B'." (a field matched by key across
+  sections, never "removed", Q16, M2; a renamed section key matched by position), "Field 'X' moves into 'B', whose rule
+  / condition / rule and condition it now follows.", "Field / Section 'X' will be shown only when ‹read›." and "… will
+  always be shown.", the rating field a condition can now hide, "State 'X' will be removed. Activities already filed stay
+  on their version, in the state they are in." (no version number: the pinned line names it), "Move 'X' will be
+  removed." and "Move 'X' will change ‹what›.", and "Credit rule ‹n› will be added: …", "… will be removed: …", "Credit
+  rule ‹n› changes from “…” to “…”."; a renamed state or move reads as removed; "Save draft to see what publishing changes." while edits are unsaved (S6); on a first publish "What you are
   publishing"; the versions (`VersionsTable`); and its own "Publish version 2" (`btn-success`).
 - **The read in words** (lane B's three read-outs, `HeadingLevel` placing them under their panel's `h2`; Q2, Q3).
-  `WorkflowReadout`: the states as one line ("Draft, where a new one starts · Logged, final") and the moves as a
-  `DataTable StackWide` captioned "Moves, as saved", the row header the move's label, then From ("Draft or Requested"),
+  `WorkflowReadout`: the states as one line ("Draft, where a new one starts · Logged, final"), then a `DataTable
+  StackWide` captioned "States, as saved" (State, Kind, "Who may write the form in it"; T20, R2-D19), then the moves
+  captioned "Moves, as saved", each row header the label over its key, then From ("Draft or Requested"),
   To, Who moves it (`ActorRuleWords`: "The registrar, or whoever filed it"; a rule it cannot word shown as written in
-  `<code>`), Checks ("The whole form", "The mover's own fields", "Formats only") and Note ("Required" or "No"); it joins
-  the catalogue's 1024px stack (`.workflow-readout`). `CreditReadout`: one sentence a directive, or "Credits nothing."
+  `<code>`), Checks ("The whole form", "The mover's own fields", "Formats only") and Note ("Required" or "No"); its tables
+  stack from 1150px (`.workflow-readout`, flow 21's S3; the catalogue's 1024px stack until then). `CreditReadout`: one sentence a directive, or "Credits nothing."
   with its line. `VersionsTable`: "Published versions", Version, Published (the South African day), By (left out when no
   row names anyone), with "Activities filed under a version stay on it."; "Not published yet." for none. The words are
   computed by the editor query; a `.razor` file never parses a DSL.
@@ -2019,7 +2217,10 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   reader's, and on Form the settings read as text, there is no Add, Up, Down or Delete, and each section and field offers
   Edit alone: a section's editor its title as an input, a field's its label, help text and (where it has options) the
   Options box, with "Change only the label after the bar", every key and other setting as text. The server holds the
-  rest (`SystemManagedWording`); `ActivityTypeWordingTests` holds the page to it. An unknown id, or one the caller may not read, is the page's own Unavailable.
+  rest (`SystemManagedWording`); `ActivityTypeWordingTests` holds the page to it. Flow 21 (S10): every new part tests
+  `editor.CanWrite`, never the page's; the wording-only mode reads Shown as text ("Shown" / "Always" or "When …") and
+  offers none of the Shown part, Section, Repeat this section…, the workflow editor, the credit editor, Edit as JSON or
+  Copy to a new type. A reader is the same: Shown as text, Workflow and Credit as the reads. An unknown id, or one the caller may not read, is the page's own Unavailable.
   `ActivityTypeBuilderAccessTests`, `ActivityTypeTabsTests`, `ActivityTypeOutlineTests` and `ActivityTypeReaderTests` hold
   the page to it.
 - New builder affordances reuse the shared button, card, form, alert and validation classes; the builder has no design
@@ -2069,6 +2270,10 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   - a warning or success that is **standing page content**, there on every visit (a banner, "credited nothing", a
     suppressed category), is `Role=""`, which renders none, or it is read out each time the page finishes loading.
   - Never hand-write `<div class="alert …">`: it skips the default.
+  - **Inside an editor** (flow 21, T420): the never-all-hold warning in a condition's Shown part ("These can never all
+    hold, so ‹name› would never show.") is standing text while the rows stand, a warning with no role: an `Alert` with
+    `Role=""` (the render sweep's fix; `ConditionPartTests.TheBuilder_WritesNoAlertByHand` reads the builder's sources).
+    A copy's "A copy of ‹source›, version ‹n›. …" is a standing `info` `Alert` above the strip.
 - **A refusal is shown in its own words** (T213), **and a failure never is** (T399). A page puts a caught exception in
   its error `Alert` through `RefusalText.Of(exception, failed, Logger)` (Components/Shared), never `exception.Message`
   directly: a command's validator refuses with a FluentValidation `ValidationException`, whose message is written for a
@@ -3664,6 +3869,15 @@ Both are `onclick` properties set from the runtime's own script, so the CSP has 
 - An invalid field is marked by a stripe as well as the danger colour, and stays marked in a contrast theme (WCAG 1.4.1,
   § Form system, T236). Its focus ring is the usual outline, outside the stripe.
 - Up/down reorder buttons (T019) are keyboard-focusable `<button type="button">` with `aria-label="Move field up"`.
+- **A status line after a focus move** (flow 21, S22): where an action moves the focus to a heading and says what it did
+  in place (Move to section's "Moved to ‹section›, at its end.", Repeat's "Wrote 3 sections: …"), the line is a
+  `role="status"` paragraph that the focused heading names with `aria-describedby` while it stands, so it is read with
+  the heading. Condition rows are named groups (a fieldset each, legend "Condition ‹n›"; Remove numbered). A radio that
+  removes work (Always) keeps it until Save draft and says so (S20). The diagram is one image with its own name; the
+  tables are its words. No id holds a space or a bracket (workflow keys are refused otherwise).
+- **44px below 641px in the builder's new parts** (flow 21): the Shown and Section parts' selects, inputs, buttons and
+  radio labels (`.shown-part`, `.section-part`), the stacked workflow tables' buttons, the chips, the credit cards'
+  buttons and Repeat's panel are 44px on a phone.
 - `<fieldset>` is reset to no border/padding and its `<legend>` styled as a heading — this is the semantic grouping for multi-field clusters. A fieldset that is one field (a group of checkboxes) is a `.form-group`, whose legend reads as a label (§ Form system, T188).
 
 ## Icons
@@ -6201,12 +6415,12 @@ fieldset, fieldset legend, fieldset.form-group > legend, fieldset.form-group fie
 "Flow 15: a curriculum's items (T392)": .curriculum-items-page (+ .form-section-head, the table's .actions-cell wrapping) (+ ≤640px: .form-section-head .btn 44px, decision 2), .curriculum-item-page (+ .detail-list .list-unstyled) (the stack and the checkbox rows moved to flow 16's shared part, T394)
 "Flow 15: EPAs (T392)": .epas-page th[scope="row"] (the EPA's label and owner mark wrap inside the cell), .epas-page .clinic-table th.col-wrap--wide (≥1025px: 45%, so a title is not squeezed beside empty auto columns), .epa-page .action-result:empty, .epa-page .epa-text (the record's text keeps its line breaks) (the Active row's 44px moved to flow 16's shared part, T394)
 "Flow 15: the move, the rebuild and the scales (T392)": .rebuild-page .action-result:not(:empty) (its step under the bar), .scales-page .clinic-table td[data-label="Levels"] (tabular figures) (the profile's move line is the system's .submit-check inside .user-page; the rebuild is .user-page, the scales .people-page with StackWide, whose phone rules serve them)
-"Flow 16: the catalogue, shared (T394)": (≤1024px: the stack-wide tables of .epas-page, .colleges-page and .college-tree-page, and the builder's .workflow-readout (T398's sweep), stack, row actions 44px; ≤1150px: .curriculum-items-page's, .curricula-page's and .activity-types-page's (T398's replay: the one-word columns) (the build's sweep, then the replay's 1101px), round 3 S1, check decisions 1 and 2) (+ ≤640px: .user-page .form-check outside a .choice-group, its input and label, a 44px row with a 20px box, R1, in place of flow 15's per-page copies)
+"Flow 16: the catalogue, shared (T394)": (≤1024px: the stack-wide tables of .epas-page, .colleges-page and .college-tree-page (the builder's .workflow-readout until flow 21, which stacks it from 1150px), stack, row actions 44px; ≤1150px: .curriculum-items-page's, .curricula-page's and .activity-types-page's (T398's replay: the one-word columns) (the build's sweep, then the replay's 1101px), round 3 S1, check decisions 1 and 2) (+ ≤640px: .user-page .form-check outside a .choice-group, its input and label, a 44px row with a 20px box, R1, in place of flow 15's per-page copies)
 "Flow 16: the College's tree and Home (T394)": .college-tree-page .form-section-head (a speciality's h2 and its two actions on one line, wrapping), .college-tree-page .user-section > p (the speciality's line wraps a 2,000-character description) .speciality-page .action-result:empty, .sub-speciality-page .action-result:empty (a record's empty result region takes no row) (the records sit beside .user-page, Home's card in the system's .dashboard-card-footer)
 "Flow 16: Colleges and the scales (T394)": .college-page .form-container (one column, 48rem), .scale-page (the levels grid's textareas; .scale-in-use-line, Q16; .scale-levels-actions; ≤900px: the stacked grid's inputs full width), the refusal's parts in its alert (.scale-page/.scales-page .action-result .alert p and ul; .scale-put-back, S14; .scales-refusal-links, S6, ≤640px 44px)
 "Flow 16: a curriculum's page and Curricula (T394)": .curriculum-page .action-result:empty, .curriculum-page .form-container (its sections a step apart) and its .form-actions, .curriculum-read-out (Q19's read-out) and its dd
 "Flow 16: EPAs, the items and an item's page (T394)": (no rule of its own: the College's items notice bolds its reach with the Alert's own `<strong>`, R3-F05; "Edit this version" is a header action, placed by § 0's Q20 rule; Q14's line and Go to EPAs are a `.detail-card--empty`; EV2's reach line is an info `Alert Role=""` under the result region; the stacks and the checkbox rows are the shared part's)
-"Flow 17: the list and the read (T398)": (.workflow-readout, .credit-readout and .versions-readout: a flex column 16px apart with no part's own margin, as .user-section spaces its parts, so the read in words sits in a builder panel as R2-B03–B05, R2-D02 and R2-E03 draw it; the list needs nothing of its own: its release line is one more .person-cell span, and its 1150px stack is the shared part's, C3 (1024px until the replay), as is the moves table's 1024px one, the sweep's)
+"Flow 17: the list and the read (T398)": (.workflow-readout, .credit-readout and .versions-readout: a flex column 16px apart with no part's own margin, as .user-section spaces its parts, so the read in words sits in a builder panel as R2-B03–B05, R2-D02 and R2-E03 draw it; the list needs nothing of its own: its release line is one more .person-cell span, and its 1150px stack is the shared part's, C3 (1024px until the replay); the moves table's stack is flow 21's 1150px one since T420)
 "Flow 17: the builder (T398)": the owner line and the strip, R1 (a tab's count), S2 (the outline and its stripes); C1's `.tab-bar` and C2's `.builder-two-col` and Show choice are under Builder, in place
 
 /* ── Platform operations ────────────────────────── */
@@ -6214,6 +6428,10 @@ C1 (T400, § 0): no rule of its own; .institutions-page, .jobs-page and .audit-p
 "Flow 18: Home and the institutions (T400). Lane A.": R1, System health's lines (.health-list, a 30rem `health` container; .health-line, the name and badge in a 10rem column beside the sentences; .health-line-name; .health-line-text with its p and ul; under 30rem the name and badge on one row over the sentences, which is so from 1100 to 1112px, S2); the institutions need no rule of their own (the list's 1150px stack is C1's, the record and the create page are .record-page)
 "Flow 18: the jobs and run history (T400). Lane B.": .jobs-page td[data-label="Last run"] .text-sm, .job-runs-page td[data-label="Status"] .text-sm (a run's error, drawn whole, breaks anywhere rather than widen the table, T1); the error's column asks for a share while a row shows one (Last run 25%, Status 30%, the build sweep); Run history's key unbroken from 1151px and Ran by's 9rem floor from 1200px (T400's replay) (the row headers are .people-page's .person-cell rules, S7; the stacks are C1's)
 "Flow 18: the audit log and an entry (T400). Lane C.": R2, `.code-block--region` (an entry's payload: a 28rem ceiling and its own scroll, its ring the page's); the build sweep's two: Action's `.col-wrap` header asks for no share, and Result asks for 20% while a row shows a failure's words (the rest of the log is `.people-filter`, the 1150px stack (C1) and `.col-fit--wide`)
+
+/* ── The builder's editors (flow 21) ─────────────── */
+"Flow 21: shared (T420). § 0.": S1 `.kept-rule` (the nested list's indent and hairline); S2 `.workflow-diagram` and its marks (`.wd-box`, `--final`, `--apart`, `.wd-label`, `.wd-tag`, `.wd-edge`, `.wd-head`, `.wd-move`; the svg `display: block; max-width: none`, never scaled or scrolled); S3 (≤1150px: `.workflow-readout .clinic-table--stack-wide` stacked, laid out fixed, its header hidden, cells labelled, buttons 44px); S4 (a key under its name breaks only where it would overflow); R1 (the refused and open rows' stripes, scoped to `.workflow-readout`, `.detail-card.is-refused`, their stacked and forced-colours forms); R2 `.condition-row`; lane A's ≤640px block (`.shown-part`, `.section-part`: 44px controls and radio labels)
+"Flow 21: lane C (T420).": the diagram's two drawings: the figure a size container, `.wd-lr` hidden by default, four `@container` rules (260, 530, 800, 1070px) showing `.wd-lr` and hiding `.wd-tb` for `.wd-fit-1` … `.wd-fit-4`; forced colours for the diagram's marks (CanvasText, a Canvas halo, the final box Highlight)
 ```
 
 The Progress section replaced the Trajectory chart section that held T123's chart (2026-10-04, T355): every flow 05
@@ -6232,7 +6450,10 @@ a phone is a system rule for every list, written beside `.filter-actions`' phone
 rule, one per build lane, each scoped to its page's own class; the one rule two lanes share is the 1024px stack, written
 in a curriculum's items' section for the items list and the EPA list (`.epas-page`) alike (T392, `e10a5f22`, `50ca6470`). The
 three Platform operations sections hold every flow 18 rule, one per build lane; the four lists' stacks are C1's
-selector-list additions to flow 16's shared stacks, written there (T400, § 0).
+selector-list additions to flow 16's shared stacks, written there (T400, § 0). The two builder's-editors sections hold
+every flow 21 rule: § 0's shared one (written by no lane), then lane C's diagram; lanes A, B and D add no section of
+their own but lane A's phone block inside the shared one, and the builder's workflow tables left flow 16's 1024px
+stack for S3's 1150px one (T420).
 
 When a new section is needed (say `/* ── Badges ── */`), add its heading in alphabetical-ish order inside the existing block and keep the rest of the file untouched.
 
@@ -6271,7 +6492,7 @@ When a new section is needed (say `/* ── Badges ── */`), add its heading
 
 - **T010** ships the shell, `app.css` (every section above), `MainLayout`, `NavMenu`, and every `Components/Shared/*` component referenced here. Definition of Done for T010 includes "the list, detail, form, dashboard, and account page patterns above each render cleanly with stub data". Until T010 is done, the rest of the web surface has nothing to lean on.
 - **T011** consumes `dashboard-grid` and `detail-card` only. No new global classes.
-- **T019** consumes `detail-card`, `form-container`, `form-grid`, `form-actions`, `.btn`, `.clinic-table`, `.validation-summary-errors`. The builder's "Form tab" uses `.detail-card` for each section card and `.detail-card--interactive` for the hoverable add-field affordance. The JSON tabs use a `<textarea class="form-control" style="font-family: monospace">` inside a `.form-container`.
+- **T019** consumes `detail-card`, `form-container`, `form-grid`, `form-actions`, `.btn`, `.clinic-table`, `.validation-summary-errors`. The builder's "Form tab" uses `.detail-card` for each section card and `.detail-card--interactive` for the hoverable add-field affordance. The JSON tabs used a `<textarea class="form-control" style="font-family: monospace">` inside a `.form-container`; since flow 21 (T420) Workflow and Credit are structured editors, their JSON a `textarea.form-control.font-mono` behind Edit as JSON (§ Builder layout).
 - Future UI tasks: open this file first. If a pattern you need isn't here, add it here in the same PR as the feature and reference the new section from the task file.
 
 ## Reference material

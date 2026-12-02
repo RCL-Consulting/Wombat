@@ -1,5 +1,5 @@
 /* Wombat — components/bundle.css
-   Wombat's component CSS as flows 01 to 20 built it (T335, b347e11c; T339, f50dffb2 and 6735fa98; T342, 725237ee,
+   Wombat's component CSS as flows 01 to 21 built it (T335, b347e11c; T339, f50dffb2 and 6735fa98; T342, 725237ee,
    daaf6386, 5fd5abcd and a341b44e; T350, 06aa51d7; T355, b020c942, db4c2d0a, 5f8e6639 and b389f7d2; T358, 85d5a508 and
    94edf2b7; T361, 44de180b, 59bb72fd, 6ad6c57a, 6b149fff and 14378856; T364, 622c5ad1 and
    1ec7a352; T366, 49e7cf5e and 9ba80586; T369, 68327c9d and e4b480e2; T373, 69a17c70 and 27ff8779; T376, e53d4ae7; T379,
@@ -9,7 +9,8 @@
    step 8's comment fix; T398, 84bcffeb, c9742a18, 277e4a78 and step 8's comment fix; T400, 34b5077e,
    4454e915, 565b978a, a7d14b19 and step 8's two fixes; T403, 921a8c6c and cc4e35f9, which changed no CSS: a mail
    is not styled by app.css; T405, 9eb68678, whose fix pass changed Verify's alerts and ids note: a PDF is not styled by
-   app.css; master after 2d0dd1d9),
+   app.css; T420, flow 21, the builder's editors: § 0's shared section and lane C's diagram section, on branch t420
+   after fdd22f0f, with the drift since master 2d0dd1d9 re-copied),
    extracted with every class name and declaration unchanged, so a design maps back to the classes Razor writes.
    - From src/Wombat.Web/wwwroot/app.css: everything after :root. tokens.css, which the page compiles from tokens.json,
      supplies the :root custom properties (colours, --space-*, --radius-*, --shadow-*, --sidebar-width, --motion-fast,
@@ -693,6 +694,16 @@ dl.form-group > dd {
   color: var(--muted-text);
 }
 
+/* An alert of two paragraphs on the card (T340: "Check your email" and what to do when nothing arrives): no outer
+   margins, --space-xs between them, as a form column's alert. */
+.account-form-container .alert p {
+  margin: 0;
+}
+
+.account-form-container .alert p + p {
+  margin-top: var(--space-xs);
+}
+
 /* An email in the card's words (the link page's): it breaks anywhere rather than widen the card (R3-LK-Live). */
 .account-email {
   font-weight: 600;
@@ -1343,18 +1354,6 @@ textarea[aria-invalid="true"] {
   padding: var(--space-md) var(--space-lg);
 }
 
-.detail-card--interactive {
-  cursor: pointer;
-  transition: box-shadow var(--motion-fast) ease, transform var(--motion-fast) ease;
-}
-
-/* The card's lift: raised further while the pointer is on it. The one shadow the token sheet does not name, a hover
-   state of --shadow-raised in its colour. */
-.detail-card--interactive:hover {
-  box-shadow: 0 4px 12px var(--shadow-color);
-  transform: translateY(-2px);
-}
-
 .detail-card--empty {
   border-style: dashed;
   color: var(--muted-text);
@@ -1915,8 +1914,12 @@ textarea[aria-invalid="true"] {
   font-weight: 500;
 }
 
+/* A value breaks inside its card, an email or a GUID too (T323): min-width 0 lets the 1fr track shrink below its longest
+   word, and overflow-wrap breaks the word, so nothing spills past the card's edge at any width. A <code> inherits it. */
 .details-list dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* detail-list: <dl> with flat <dt> / <dd> siblings (admin detail pages). */
@@ -1935,6 +1938,8 @@ textarea[aria-invalid="true"] {
 
 .detail-list dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 640.98px) {
@@ -3227,6 +3232,13 @@ details:not([open]) > summary .fold-hide {
   font-family: var(--font-mono);
 }
 
+/* Every bare <code> (a user id, a GUID, a command) in the system's mono face, not the browser's monospace (T338). Sized in
+   em, so code in a small line or a table cell stays in step with the words around it. */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
 /* A block of stored text shown verbatim, such as an audit entry's JSON payload (T266). Long lines wrap, and a long token
    breaks, rather than widen the card. */
 .code-block {
@@ -3735,8 +3747,8 @@ fieldset.form-group fieldset.form-group > legend {
   margin-bottom: var(--space-md);
 }
 
-.activity-cell-paused {
-  color: var(--muted-text);
+/* An activity's paused EPA under its link (T357): the code, then EpaLabel's .paused-mark, which mutes the mark. */
+.activity-cell-epa {
   display: block;
   font-size: 0.9rem;
 }
@@ -4017,8 +4029,14 @@ fieldset.form-group fieldset.form-group > legend {
 /* Send a reminder (C4; round 3 items 22, 23): the tail of a waiting row's Waiting cell, under "8 days" and "since …
    SAST" (.waited-cell span) and the "Reminded …" record; or on a line of its own in the registrar page's row. A small
    outline button at 28px on a desk, secondary-color on the surface, 4.86:1. */
-.reminder-action {
+.reminder-action,
+.reassign-action {
   margin-top: var(--space-xs);
+}
+
+/* Reassign… (T359) after Send a reminder in the same cell: a gap between the two on one line. */
+.reminder-action + .reassign-action {
+  margin-left: var(--space-xs);
 }
 
 /* A list's filters, applied with Show (§ List page, the NEW pattern; round 3 items 25, 31): Show and, once a filter is
@@ -4036,6 +4054,7 @@ fieldset.form-group fieldset.form-group > legend {
   /* 44px and the row's width on a phone, wherever Send a reminder sits (round 3 item 22: the cell and the registrar
      page), and the filter bar's buttons, one under the other (item 25). */
   .reminder-action,
+  .reassign-action,
   .filter-actions .btn {
     min-height: 2.75rem;
     width: 100%;
@@ -4844,6 +4863,19 @@ fieldset.form-group fieldset.form-group > legend {
    radio's edge so it lines up with the label (T364, build review D7). */
 .review-type-choice {
   flex-wrap: wrap;
+  position: relative;
+}
+
+/* The whole row chooses its radio (T375): the label's hit area is stretched over the row, help line included, so a tap
+   below the 24px label still lands on it. The label alone stays the radio's name; the help stays its description. */
+.review-type-choice label {
+  cursor: pointer;
+}
+
+.review-type-choice label::after {
+  content: "";
+  inset: 0;
+  position: absolute;
 }
 
 .review-type-choice .review-type-help {
@@ -5311,6 +5343,12 @@ fieldset.form-group fieldset.form-group > legend {
 :where(.msf-page p, .msf-page h2):not(dialog *),
 .msf-page :where(.alert):where(:not(dialog *)) {
   margin-block: 0;
+}
+
+/* A result region with nothing to say takes no row of the column, its 24px gap included (T372): the campaign page's
+   above its status card, and the ones inside its cards. */
+.msf-page .action-result:empty {
+  display: none;
 }
 
 /* The report's measure (R1–R11). */
@@ -7533,9 +7571,8 @@ a.dashboard-metric:hover .dashboard-metric-label {
 
 /* The catalogue tables stack from 1024px down (T392 replay, A.7.10; T394 round 3 S1, check decisions 1 and 2): the EPA
    list (from flow 15), Colleges (.colleges-page) and the College's tree (.college-tree-page), whose columns overflowed
-   their container between 901 and about 975px (round 2's sweep, by arithmetic), and the
-   builder's "Moves, as saved" (.workflow-readout, T398's sweep: Mini-CEX (Paediatrics)'s four moves need 578px at their
-   narrowest, and from 901 to 935px the builder's card gave them 543 to 577). The items (.curriculum-items-page) and
+   their container between 901 and about 975px (round 2's sweep, by arithmetic). The builder's workflow tables
+   (.workflow-readout) stacked here until flow 21, and stack from 1150px since (T420, S3: Flow 21's shared part). The items (.curriculum-items-page) and
    Curricula (.curricula-page) stack from 1150px down (the next query; 1100px, as the data-rights queue does, until the
    replay): the items' six compact columns need 691 to 744px, and a 1025px viewport leaves 717; the build's sweep found
    the Administrator's Curricula 756px wide in a 717px container at 1025px and 742px at 1050px, so it moved from the
@@ -7548,7 +7585,6 @@ a.dashboard-metric:hover .dashboard-metric-label {
   .epas-page .clinic-table--stack-wide thead,
   .colleges-page .clinic-table--stack-wide thead,
   .college-tree-page .clinic-table--stack-wide thead,
-  .workflow-readout .clinic-table--stack-wide thead,
   .job-runs-page .clinic-table--stack-wide thead {
     border: 0;
     clip: rect(0, 0, 0, 0);
@@ -7564,7 +7600,6 @@ a.dashboard-metric:hover .dashboard-metric-label {
   .epas-page .clinic-table--stack-wide tbody tr,
   .colleges-page .clinic-table--stack-wide tbody tr,
   .college-tree-page .clinic-table--stack-wide tbody tr,
-  .workflow-readout .clinic-table--stack-wide tbody tr,
   .job-runs-page .clinic-table--stack-wide tbody tr {
     border-bottom: 1px solid var(--border-color);
     display: grid;
@@ -7575,7 +7610,6 @@ a.dashboard-metric:hover .dashboard-metric-label {
   .epas-page .clinic-table--stack-wide tbody tr:last-child,
   .colleges-page .clinic-table--stack-wide tbody tr:last-child,
   .college-tree-page .clinic-table--stack-wide tbody tr:last-child,
-  .workflow-readout .clinic-table--stack-wide tbody tr:last-child,
   .job-runs-page .clinic-table--stack-wide tbody tr:last-child {
     border-bottom: 0;
   }
@@ -7586,8 +7620,6 @@ a.dashboard-metric:hover .dashboard-metric-label {
   .colleges-page .clinic-table--stack-wide tbody th,
   .college-tree-page .clinic-table--stack-wide td,
   .college-tree-page .clinic-table--stack-wide tbody th,
-  .workflow-readout .clinic-table--stack-wide td,
-  .workflow-readout .clinic-table--stack-wide tbody th,
   .job-runs-page .clinic-table--stack-wide td,
   .job-runs-page .clinic-table--stack-wide tbody th {
     border: 0;
@@ -7598,7 +7630,6 @@ a.dashboard-metric:hover .dashboard-metric-label {
   .epas-page .clinic-table--stack-wide th[scope="row"],
   .colleges-page .clinic-table--stack-wide th[scope="row"],
   .college-tree-page .clinic-table--stack-wide th[scope="row"],
-  .workflow-readout .clinic-table--stack-wide th[scope="row"],
   .job-runs-page .clinic-table--stack-wide th[scope="row"] {
     display: block;
   }
@@ -7606,7 +7637,6 @@ a.dashboard-metric:hover .dashboard-metric-label {
   .epas-page .clinic-table--stack-wide td[data-label]::before,
   .colleges-page .clinic-table--stack-wide td[data-label]::before,
   .college-tree-page .clinic-table--stack-wide td[data-label]::before,
-  .workflow-readout .clinic-table--stack-wide td[data-label]::before,
   .job-runs-page .clinic-table--stack-wide td[data-label]::before {
     color: var(--muted-text);
     content: attr(data-label) ": ";
@@ -7617,7 +7647,6 @@ a.dashboard-metric:hover .dashboard-metric-label {
   .epas-page .clinic-table--stack-wide .btn,
   .colleges-page .clinic-table--stack-wide .btn,
   .college-tree-page .clinic-table--stack-wide .btn,
-  .workflow-readout .clinic-table--stack-wide .btn,
   .job-runs-page .clinic-table--stack-wide .btn {
     min-height: 2.75rem;
   }
@@ -8202,6 +8231,323 @@ a.dashboard-metric:hover .dashboard-metric-label {
   width: 20%;
 }
 /* end Flow 18: the audit log and an entry */
+
+/* Flow 21: shared (T420). § 0. Written by § 0 and by no lane (build-contracts § 0.10): round 3's f21r3.css S and R rows,
+   the canvas's .cv-* rules left out. A lane that needs a rule of its own writes it under its own heading after this one. */
+
+/* S1 .kept-rule (Q12, R3-A11): a rule kept as written, read as a nested list. Each level indented by --space-md with a
+   hairline down its left, so the nesting is seen as well as heard (list semantics carry it to a screen reader). */
+.kept-rule .kept-rule {
+  border-left: 1px solid var(--border-color);
+  margin-top: var(--space-xs);
+  padding-left: var(--space-md);
+}
+
+.kept-rule li + li {
+  margin-top: var(--space-xs);
+}
+
+/* S2 .workflow-diagram (Q2, A1; M3, S24): a <figure> holding Wombat's derived SVG (role="img", its own aria-label; the
+   figcaption is the note). Strokes and words by token; the start and final states say so in words as well as marks. It
+   runs left to right where its columns fit the card at 1:1, else top to bottom: never scaled, never scrolled. */
+.workflow-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  min-width: 0;
+}
+
+.workflow-diagram figcaption {
+  color: var(--muted-text);
+  font-size: 0.875rem;
+}
+
+.workflow-diagram svg {
+  display: block;
+  max-width: none;
+}
+
+.workflow-diagram .wd-box {
+  fill: var(--surface-color);
+  stroke: var(--input-border);
+  stroke-width: 1.5;
+}
+
+.workflow-diagram .wd-box--final {
+  stroke: var(--primary-color);
+  stroke-width: 1.5;
+}
+
+.workflow-diagram .wd-box--apart {
+  stroke-dasharray: 6 4;
+}
+
+.workflow-diagram .wd-label {
+  fill: var(--text-color);
+  font: 600 14px var(--font-body);
+}
+
+.workflow-diagram .wd-tag {
+  fill: var(--muted-text);
+  font: 12px var(--font-body);
+}
+
+.workflow-diagram .wd-edge {
+  fill: none;
+  stroke: var(--primary-color);
+  stroke-width: 1.5;
+}
+
+.workflow-diagram .wd-head {
+  fill: var(--primary-color);
+}
+
+.workflow-diagram .wd-move {
+  fill: var(--text-color);
+  font: 13px var(--font-body);
+  paint-order: stroke;
+  stroke: var(--surface-color);
+  stroke-width: 4px;
+}
+
+/* S3 (§ Table system's stacking; R3-0-spec-4 § 9): the builder's workflow tables (.workflow-readout: the reader's
+   "States, as saved" and "Moves, as saved", and the writer's States and Moves) stack from 1150px down, in place of flow
+   16's 1024px stack. Measured: Mini-CEX (Paediatrics)'s Moves, eight columns with the writer's Fields required and row
+   actions, need 760px; the card gives 692px at 1050 and 742px at 1100, and 862px at 1150 is the first that holds it. A
+   stacked table holding an editor row is laid out fixed to its container: the hidden header's columns otherwise widened
+   it 23px past its 306px box at 390. */
+@media (max-width: 1150px) {
+  .workflow-readout .clinic-table--stack-wide {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .workflow-readout .clinic-table--stack-wide thead {
+    border: 0;
+    clip: rect(0, 0, 0, 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+
+  .workflow-readout .clinic-table--stack-wide tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .workflow-readout .clinic-table--stack-wide tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .workflow-readout .clinic-table--stack-wide td,
+  .workflow-readout .clinic-table--stack-wide tbody th {
+    border: 0;
+    padding: 0;
+    width: auto;
+  }
+
+  .workflow-readout .clinic-table--stack-wide th[scope="row"] {
+    display: block;
+  }
+
+  .workflow-readout .clinic-table--stack-wide td[data-label]::before {
+    color: var(--muted-text);
+    content: attr(data-label) ": ";
+    content: attr(data-label) ": " / "";
+    font-weight: 600;
+  }
+
+  .workflow-readout .clinic-table--stack-wide .btn {
+    min-height: 2.75rem;
+  }
+}
+
+/* S4 (scoped): a state's or a move's key under its name breaks only where it would overflow (break-word), not anywhere:
+   .person-cell's anywhere let the table starve the row-header column, so "cancel" split "cance / l" at 1280 (R2-D07). */
+.workflow-readout th[scope="row"] .person-cell span {
+  overflow-wrap: break-word;
+}
+
+/* R1 (M4): a refused table row and a refused credit card carry the danger stripe, as .field-row.is-refused does; an open
+   row's stripe reaches a th row header; a refused open row shows danger. The table rules are
+   scoped to the builder's workflow tables (.workflow-readout), so no other page's open row (AgendaTable) changes. Stacked, the stripe moves to the row. In forced
+   colours a 4px CanvasText border, and an open row's Highlight one (round 3's check, its nit). */
+.workflow-readout .clinic-table tbody tr.is-refused > :first-child {
+  box-shadow: inset 4px 0 0 var(--danger-color);
+}
+
+.workflow-readout .clinic-table tbody tr.is-editing > th:first-child {
+  box-shadow: inset 4px 0 0 var(--secondary-color);
+}
+
+.workflow-readout .clinic-table tbody tr.is-editing.is-refused > :first-child {
+  box-shadow: inset 4px 0 0 var(--danger-color);
+}
+
+.detail-card.is-refused {
+  box-shadow: inset 4px 0 0 var(--danger-color), var(--shadow-raised);
+}
+
+@media (max-width: 1150px) {
+  .workflow-readout .clinic-table--stack-wide tbody tr.is-refused {
+    box-shadow: inset 4px 0 0 var(--danger-color);
+  }
+
+  .workflow-readout .clinic-table--stack-wide tbody tr.is-refused > :first-child,
+  .workflow-readout .clinic-table--stack-wide tbody tr.is-editing > :first-child {
+    box-shadow: none;
+  }
+
+  .workflow-readout .clinic-table--stack-wide tbody tr.is-editing:not(.is-refused) {
+    box-shadow: inset 4px 0 0 var(--secondary-color);
+  }
+}
+
+@media (forced-colors: active) {
+  .workflow-readout .clinic-table tbody tr.is-refused > :first-child {
+    border-left: 4px solid CanvasText;
+    box-shadow: none;
+    padding-left: calc(var(--space-md) - 4px);
+  }
+
+  .workflow-readout .clinic-table tbody tr.is-editing > th:first-child {
+    border-left: 4px solid Highlight;
+    box-shadow: none;
+  }
+
+  .workflow-readout .clinic-table tbody tr.is-editing.is-refused > :first-child {
+    border-left: 4px solid CanvasText;
+  }
+
+  .detail-card.is-refused {
+    border-left: 4px solid CanvasText;
+    box-shadow: none;
+    padding-left: calc(var(--space-lg) - 3px);
+  }
+}
+
+/* R2 (S16): each condition a named group: a fieldset with its legend "Condition n", a hairline between rows. */
+.condition-row {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.condition-row + .condition-row {
+  border-top: 1px solid var(--border-color);
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+}
+
+.condition-row > legend {
+  color: var(--muted-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0;
+}
+
+/* Below 641px (DESIGN.md's 44px rule; lane A's review): the Shown part's and the Section part's controls are 44px: the
+   condition rows' selects, inputs and buttons, the Always / Only when… and all of / any of radios (their labels the
+   target), and the kept rule's buttons. */
+@media (max-width: 640.98px) {
+  .shown-part .btn,
+  .shown-part .form-select,
+  .shown-part .form-control,
+  .section-part .btn,
+  .section-part .form-select {
+    min-height: 2.75rem;
+  }
+
+  .shown-part .form-check label {
+    align-items: center;
+    display: inline-flex;
+    min-height: 2.75rem;
+  }
+}
+/* end Flow 21: shared */
+
+/* Flow 21: lane C (T420). The derived diagram's two drawings (A1, M3; WorkflowDiagram.razor): the page renders both, left
+   to right (.wd-lr) and top to bottom (.wd-tb), and the figure is a size container, so the left-to-right drawing shows
+   only where the card holds its width at 1:1. The figure's wd-fit-‹n› class names the bucket its width falls in (260,
+   530, 800, 1070px: one to four columns, A1's box 150 and pitch 270 with 110px of margins); wd-fit-none never fits. The
+   other drawing is display: none, so it is out of the accessibility tree and one image is read. */
+.workflow-diagram {
+  container-type: inline-size;
+}
+
+.workflow-diagram .wd-lr {
+  display: none;
+}
+
+@container (min-width: 260px) {
+  .workflow-diagram.wd-fit-1 .wd-lr {
+    display: block;
+  }
+
+  .workflow-diagram.wd-fit-1 .wd-tb {
+    display: none;
+  }
+}
+
+@container (min-width: 530px) {
+  .workflow-diagram.wd-fit-2 .wd-lr {
+    display: block;
+  }
+
+  .workflow-diagram.wd-fit-2 .wd-tb {
+    display: none;
+  }
+}
+
+@container (min-width: 800px) {
+  .workflow-diagram.wd-fit-3 .wd-lr {
+    display: block;
+  }
+
+  .workflow-diagram.wd-fit-3 .wd-tb {
+    display: none;
+  }
+}
+
+@container (min-width: 1070px) {
+  .workflow-diagram.wd-fit-4 .wd-lr {
+    display: block;
+  }
+
+  .workflow-diagram.wd-fit-4 .wd-tb {
+    display: none;
+  }
+}
+/* Forced colours (lane C's review): the diagram's marks in system colours, the final state's inner box in Highlight, and a
+   move's name on a Canvas halo, so the drawing stays legible where the tokens are overridden. */
+@media (forced-colors: active) {
+  .workflow-diagram .wd-move {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+
+  .workflow-diagram .wd-edge,
+  .workflow-diagram .wd-box {
+    stroke: CanvasText;
+  }
+
+  .workflow-diagram .wd-head {
+    fill: CanvasText;
+  }
+
+  .workflow-diagram .wd-box--final {
+    stroke: Highlight;
+  }
+}
+/* end Flow 21: lane C */
 
 /* ══ MainLayout.razor.css ═══════════════════════════════════════════════════════════════════════════════════════════
    Scoped to MainLayout.razor in the app; written unscoped here (see the header). */

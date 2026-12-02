@@ -960,7 +960,8 @@ Step A.7.9 — Prof Mbatha on her phone
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: / → /admin/users → /admin/users/{UserId} → /admin/trainees → /admin/trainees/edit → /admin/activity-types/{ActivityTypeId:int}
 Do: At 390 px, read Home, then open Users and Dr Dlamini's account, Trainees and Dr Dlamini's profile, then the KGK
-  Teaching Session Log in the builder, from the menu's Activity types and its Edit, and choose Preview on its Form tab.
+  Teaching Session Log in the builder, from the menu's Activity types and its Edit, choose Preview on its Form tab, then
+  Edit the form, and open its Workflow tab.
 Expect: Nothing scrolls sideways on any of them (T323).
   - **Home's** three cards stack; People's counts and each card's footer link are 44 px tall, and a long contact address
     wraps (M7).
@@ -979,7 +980,13 @@ Expect: Nothing scrolls sideways on any of them (T323).
     start date and Expected completion date, then End this programme's last day with Mark complete… and Deactivate….
   - **The builder's** five tabs sit in one row, the selected one exposed (role "tab", aria-selected; T398, Q1, T280).
     Its Form tab offers the choice of two under Show, "Edit the form" and "Preview", so the live preview is one press
-    away, at the top of the page, not scrolled to (Q5); every control is 44 px.
+    away, at the top of the page, not scrolled to (Q5); every control is 44 px. On Edit the form the outline's rows are
+    as before, each with its four actions (Edit, Up, Down, Delete), but for Supervising consultant's, which reads "Shown
+    when Audience is Registrars." under its meta line (Step 1.27b; T420, R2-A06).
+  - **The builder's Workflow tab** (T420, R3-G03): the States and Moves tables stacked, a block a row, the row header
+    the label over its key and each cell labelled ("Kind:", "Who may write the form in it:", "From:", "To:"), every
+    Edit, Delete, Add state and Add move 44 px; under them "Drawn from the tables" draws the workflow top to bottom,
+    since its two columns do not fit the card at 1:1, neither scaled nor scrolled; Edit as JSON closed.
 
 Step A.7.14 — Prof Mbatha's pages, checked for contrast
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha

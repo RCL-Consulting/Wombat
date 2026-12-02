@@ -98,11 +98,16 @@ public sealed class ActivityTypeRefusalTests : TestContext
         cut.Find($"#{describedBy}").TextContent.Should().Be("This section has no fields. Add a field, or delete the section.");
     }
 
+    /// <remarks>
+    /// Flow 21 (T420, lane C, R3-D06): with the workflow editor the source, the line opens move Cancel's editor at Who moves
+    /// it, and the words stand under that input; § 0's stub had the line open Edit as JSON, which the editor now does only
+    /// where it does not render the place (WorkflowEditorTests holds the editor's side).
+    /// </remarks>
     [Fact]
-    public void AFieldRuleOnAMove_IsRefusedUnderTheWorkflowJson_AfterWorkflowMove()
+    public void AFieldRuleOnAMove_IsRefusedAtWhoMovesIt_AfterWorkflowMove()
     {
         const string sentence = "Transition 'cancel' actor names 'field:topic', but 'topic' is not a User field; a field: rule must name a User field.";
-        var sender = new BuilderSender(BuilderKit.Kgk())
+        var sender = new BuilderSender(BuilderKit.Kgk() with { DraftWorkflowJson = WorkflowDiagramLayoutTests.Kgk })
         {
             SaveRefusal = new ActivityTypeDraftRefusedException(
                 [new RefusalPlace(RefusalTab.Workflow, RefusalKind.FieldRuleNotUserField, sentence) { MoveKey = "cancel", NamedField = "topic" }])
@@ -114,10 +119,16 @@ public sealed class ActivityTypeRefusalTests : TestContext
 
         cut.Find("#refusal-summary li").TextContent.Trim().Should().Be($"Workflow, move Cancel: {sentence}");
         cut.Find("#tab-workflow").TextContent.Trim().Should().Be("Workflow 1 problem");
-        var json = cut.Find("#workflow-json");
-        json.GetAttribute("aria-invalid").Should().Be("true");
-        json.GetAttribute("aria-describedby").Should().Be("workflow-json-refusal workflow-json-help");
-        cut.Find("#workflow-json-refusal").TextContent.Should().Be("Move Cancel cannot be read: 'topic' (Topic) is not a User field, so it names nobody.");
+
+        // Flow 21 (Q1): the JSON is behind Edit as JSON, and the editor holds the place: the line opens Cancel's editor.
+        cut.FindAll("#wf-json").Should().BeEmpty();
+        cut.Find("#refusal-summary a").Click();
+        cut.FindAll("#wf-json").Should().BeEmpty();
+        var who = cut.Find("#me-cancel-who");
+        who.GetAttribute("aria-invalid").Should().Be("true");
+        who.GetAttribute("aria-describedby").Should().StartWith("me-cancel-who-refusal");
+        cut.Find("#me-cancel-who-refusal").TextContent.Should().Be("Move Cancel cannot be read: 'topic' (Topic) is not a User field, so it names nobody.");
+        BuilderKit.FocusedIds(this).Last().Should().Be("me-cancel-who");
     }
 
     [Fact]
@@ -134,8 +145,9 @@ public sealed class ActivityTypeRefusalTests : TestContext
 
         BuilderKit.Button(cut, "Save draft").Click();
 
-        cut.Find("#refusal-summary li").TextContent.Trim().Should().Be($"Credit: {sentence}", "S4: never \"Credit, rule 1:\"");
-        cut.Find("#credit-json-refusal").TextContent.Should().Be("Rule 1 reads its EPA from 'epa', but this form's EPA field is 'epa_id'. Use 'epa_id'.");
+        cut.Find("#refusal-summary li").TextContent.Trim().Should().Be($"Credit, rule 1: {sentence}", "T13 replaces S4's \"Credit:\"");
+        cut.Find("#refusal-summary a").Click();
+        cut.Find("#cr-json-refusal").TextContent.Should().Be("Rule 1 reads its EPA from 'epa', but this form's EPA field is 'epa_id'. Use 'epa_id'.");
     }
 
     [Theory]

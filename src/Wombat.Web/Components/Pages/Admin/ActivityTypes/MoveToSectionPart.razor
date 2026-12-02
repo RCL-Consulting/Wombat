@@ -1,0 +1,113 @@
+@*
+  Section: Move to section… (flow 21, T420, lane A; Q6, T7, S1, A10; R3-B01–B03), after the Shown part in a field's
+  editor, a writer's only. The field goes to the end of the chosen section, its editor open; the page then focuses the
+  editor's h4, which names the in-place status line (S22). A field alone in its section, or on a one-section form, cannot
+  move, and the part says why instead.
+*@
+@if (!Writer)
+{
+  return;
+}
+
+<fieldset class="form-group full-width section-part" id="@BuilderIds.MoveTo(Owner)">
+  <legend>@BuilderConditionWords.SectionLegend</legend>
+  @if (Schema.Sections.Count < 2)
+  {
+    <p class="page-subtitle">@BuilderConditionWords.OneSection(FieldName)</p>
+  }
+  else if (Section.Fields.Count < 2)
+  {
+    <p class="page-subtitle">@BuilderConditionWords.OnlyFieldIn(FieldName, BuilderRefusal.Name(Section))</p>
+  }
+  else if (BuilderSchemaMoves.Destinations(Schema, Section, Field).Count == 0)
+  {
+    <p class="page-subtitle">@BuilderConditionWords.NowhereToMove(FieldName)</p>
+  }
+  else
+  {
+    var chosen = Chosen;
+    <div class="form-group">
+      <label for="@SelectId">@BuilderConditionWords.MoveToLabel</label>
+      <select id="@SelectId" class="form-select" aria-describedby="@HelpId" value="@(chosen is null ? string.Empty : Key(chosen))"
+              @onchange="args => Choose(args.Value?.ToString())">
+        <option value="" selected="@(chosen is null)">@BuilderConditionWords.ChooseASection</option>
+        @foreach (var section in BuilderSchemaMoves.Destinations(Schema, Section, Field))
+        {
+          <option value="@Key(section)" selected="@ReferenceEquals(section, chosen)">@BuilderRefusal.Name(section)</option>
+        }
+      </select>
+    </div>
+    <p class="page-subtitle" id="@HelpId">@HelpText</p>
+    <div class="actions-cell">
+      @if (chosen is null)
+      {
+        <button type="button" id="@ButtonId" class="btn btn-outline btn-sm" aria-disabled="true" aria-describedby="@ReasonId">@BuilderConditionWords.Move</button>
+      }
+      else
+      {
+        <button type="button" id="@ButtonId" class="btn btn-outline btn-sm" @onclick="() => MoveAsync(chosen)">@BuilderConditionWords.MoveTo(BuilderRefusal.Name(chosen))</button>
+      }
+    </div>
+    @if (chosen is null)
+    {
+      <p class="page-subtitle" id="@ReasonId">@BuilderConditionWords.ChooseASectionReason</p>
+    }
+  }
+</fieldset>
+
+@code {
+  [Parameter, EditorRequired] public BuilderSchemaModel Schema { get; set; } = default!;
+
+  [Parameter, EditorRequired] public BuilderSectionModel Section { get; set; } = default!;
+
+  [Parameter, EditorRequired] public BuilderFieldModel Field { get; set; } = default!;
+
+  [Parameter] public bool Writer { get; set; }
+
+  /// <summary>Raised after the field has moved: the page opens its editor where it now stands and focuses its h4 (T7, S22).</summary>
+  [Parameter] public EventCallback Changed { get; set; }
+
+  [Parameter] public EventCallback<string> FocusRequested { get; set; }
+
+  /// <summary>The section chosen in the select, by its position among the destinations, until Move.</summary>
+  private BuilderSectionModel? _chosen;
+
+  private BuilderSectionModel? Chosen
+    => _chosen is not null && BuilderSchemaMoves.Destinations(Schema, Section, Field).Contains(_chosen) ? _chosen : null;
+
+  private string Owner => BuilderIds.FieldOwner(Schema.Sections.IndexOf(Section), Section.Fields.IndexOf(Field));
+
+  private string FieldName => BuilderRefusal.Name(Field);
+
+  /// <summary>The help, with a sentence for each section left out because its condition reads the field (lane A's review).</summary>
+  private string HelpText
+    => string.Join(" ", new[] { BuilderConditionWords.MoveHelp }
+      .Concat(BuilderSchemaMoves.Withheld(Schema, Section, Field).Select(section => BuilderConditionWords.NotOffered(BuilderRefusal.Name(section), FieldName))));
+
+  private string SelectId => $"{BuilderIds.MoveTo(Owner)}-to";
+
+  private string HelpId => $"{BuilderIds.MoveTo(Owner)}-help";
+
+  private string ButtonId => $"{BuilderIds.MoveTo(Owner)}-move";
+
+  private string ReasonId => $"{BuilderIds.MoveTo(Owner)}-why";
+
+  /// <summary>A section's option value: its position in the form (keys may be blank or repeated while typed).</summary>
+  private string Key(BuilderSectionModel section)
+    => Schema.Sections.IndexOf(section).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+  private void Choose(string? value)
+    => _chosen = int.TryParse(value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var index)
+                 && index >= 0 && index < Schema.Sections.Count
+        ? Schema.Sections[index]
+        : null;
+
+  private async Task MoveAsync(BuilderSectionModel to)
+  {
+    if (BuilderSchemaMoves.Move(Schema, Section, Field, to))
+    {
+      _chosen = null;
+      await Changed.InvokeAsync();
+    }
+  }
+}

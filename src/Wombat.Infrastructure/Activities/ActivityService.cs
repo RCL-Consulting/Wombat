@@ -1248,7 +1248,7 @@ public sealed partial class ActivityService : IActivityService
             (ReadsWritableField(field.ShowIf, writableFieldKeys) || ReadsWritableField(section.ShowIf, writableFieldKeys))));
 
     // T421: through the evaluator's own list of what a condition reads, so a group (flow 21) is judged by every field in it.
-    private static bool ReadsWritableField(VisibilityCondition? condition, IReadOnlySet<string> writableFieldKeys)
+    private static bool ReadsWritableField(VisibilityRule? condition, IReadOnlySet<string> writableFieldKeys)
         => ShowIf.FieldsRead(condition).Any(writableFieldKeys.Contains);
 
     /// <summary>"A", "A and B", "A, B and C".</summary>

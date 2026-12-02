@@ -11,11 +11,162 @@ namespace Wombat.Domain.Activities.Schema;
 /// all ask here, so the page and the server cannot disagree on what is visible.
 /// </summary>
 /// <remarks>
-/// Every method switches on the condition's shape, so a group (<c>all_of</c>/<c>any_of</c>, flow 21) is one more case
-/// in each, not another evaluator.
+/// Every method switches on the rule's shape: a <see cref="VisibilityCondition" /> (a leaf) or a
+/// <see cref="VisibilityGroup" /> (<c>all_of</c> / <c>any_of</c>, flow 21, T420), so a group is one more case in each, not
+/// another evaluator. <see cref="Depth" /> is the one count of levels: the parser's bound, the read's and the builder's
+/// cut-off.
 /// </remarks>
 public static class ShowIf
 {
+    /// <summary>
+    /// The deepest rule the grammar holds, in <see cref="Depth" />'s count (flow 21, A4): three levels of groups around
+    /// their conditions, as R3-A11 keeps one ("three levels deep"), is a depth of 4. The builder's rows write 2 (a
+    /// condition, or one group of them); anything deeper it keeps as written.
+    /// </summary>
+    public const int MaxDepth = MaxGroupLevels + 1;
+
+    /// <summary>The levels of groups a rule may nest, as a person counts them: "more than three levels deep" (A4).</summary>
+    public const int MaxGroupLevels = 3;
+
+    /// <summary>How many levels of groups a rule nests, as its words count them: a condition 0, a group of conditions 1.</summary>
+    public static int GroupLevels(VisibilityRule? rule) => Math.Max(0, Depth(rule) - 1);
+
+    private static readonly (VisibilityJoin Join, string Name)[] JoinNames =
+    [
+        (VisibilityJoin.AllOf, "all_of"),
+        (VisibilityJoin.AnyOf, "any_of")
+    ];
+
+    /// <summary>The join's JSON name, <c>all_of</c> or <c>any_of</c>.</summary>
+    public static string JoinName(VisibilityJoin join) => JoinNames.Single(entry => entry.Join == join).Name;
+
+    /// <summary>The join a JSON name stands for; false for any other name.</summary>
+    public static bool TryParseJoin(string? name, out VisibilityJoin join)
+    {
+        foreach (var entry in JoinNames)
+        {
+            if (string.Equals(entry.Name, name, StringComparison.Ordinal))
+            {
+                join = entry.Join;
+                return true;
+            }
+        }
+
+        join = default;
+        return false;
+    }
+
+    /// <summary>
+    /// How many levels a rule has: none 0, a condition 1, a group one more than its deepest rule. The parser refuses more
+    /// than <see cref="MaxDepth" />; the builder edits a rule of 2 or less as rows (a condition, or one group of them).
+    /// </summary>
+    public static int Depth(VisibilityRule? rule) => rule switch
+    {
+        null => 0,
+        VisibilityCondition => 1,
+        VisibilityGroup group => 1 + group.Rules.Select(Depth).DefaultIfEmpty(0).Max(),
+        _ => throw Unknown(rule)
+    };
+
+    /// <summary>
+    /// A group of <paramref name="rules" /> joined by <paramref name="join" />; a group of one is its one rule (A4: the
+    /// parser and the builder both write it bare). Throws on none: the callers refuse an empty group first.
+    /// </summary>
+    public static VisibilityRule Group(VisibilityJoin join, IReadOnlyList<VisibilityRule> rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        return rules.Count switch
+        {
+            0 => throw new ArgumentException("A group holds at least one rule.", nameof(rules)),
+            1 => rules[0],
+            _ => new VisibilityGroup(join, rules.ToArray())
+        };
+    }
+
+    /// <summary>
+    /// The conditions of a rule with the number the builder shows each by ("Condition 2"): a bare condition is 1, a group of
+    /// conditions' 1 to n in order; every condition of a rule deeper than the builder's rows (<see cref="Depth" /> above 2) is
+    /// 0, placed at the kept rule's box.
+    /// </summary>
+    public static IEnumerable<(VisibilityCondition Leaf, int Number)> Leaves(VisibilityRule? rule)
+    {
+        var numbered = Depth(rule) <= 2;
+        var number = 0;
+        foreach (var leaf in LeavesOf(rule))
+        {
+            yield return (leaf, numbered ? ++number : 0);
+        }
+    }
+
+    private static IEnumerable<VisibilityCondition> LeavesOf(VisibilityRule? rule)
+    {
+        switch (rule)
+        {
+            case null:
+                yield break;
+            case VisibilityCondition condition:
+                yield return condition;
+                yield break;
+            case VisibilityGroup group:
+                foreach (var child in group.Rules)
+                {
+                    foreach (var leaf in LeavesOf(child))
+                    {
+                        yield return leaf;
+                    }
+                }
+
+                yield break;
+            default:
+                throw Unknown(rule);
+        }
+    }
+
+    /// <summary>The same rule with each condition's field mapped by <paramref name="rename" /> (Repeat's renumbering).</summary>
+    public static VisibilityRule RenameFields(VisibilityRule rule, Func<string, string> rename)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+        ArgumentNullException.ThrowIfNull(rename);
+        return rule switch
+        {
+            VisibilityCondition condition => condition with { Field = rename(condition.Field) },
+            VisibilityGroup group => new VisibilityGroup(group.Join, group.Rules.Select(child => RenameFields(child, rename)).ToArray()),
+            _ => throw Unknown(rule)
+        };
+    }
+
+    /// <summary>
+    /// The tests a condition may ask of a field of <paramref name="type" /> (T2, Q5), in the order a list offers them: all
+    /// six on a number (Number, Scale, Likert, Rating); is, is not, filled in and not filled in on a value compared as text
+    /// or a choice (Text, Long text, Date, Choice, Multi-choice, EPA) and on a Checkbox (is <c>true</c>, ticked, or
+    /// <c>false</c>, unticked: <see cref="CheckboxValues" />); filled in or not on anything else (User, Procedure reference,
+    /// File, Signature, DateTime, Markdown). The save refuses a test outside it
+    /// (<see cref="RefusalKind.ShowIfTestNotForType" />), and the builder offers exactly it.
+    /// </summary>
+    public static IReadOnlyList<VisibilityOperator> OperatorsFor(FieldType type) => type switch
+    {
+        FieldType.Number or FieldType.Scale or FieldType.Likert or FieldType.Rating => AllOperators,
+        FieldType.Text or FieldType.LongText or FieldType.Date or FieldType.Choice or FieldType.MultiChoice or FieldType.Epa
+            => ValueOperators,
+        // A checkbox stores a JSON boolean, false as well as true, so "is filled in" holds either way: ticked or unticked is
+        // "is" true or false (the § 0 review). Its value must be one of the two (CheckboxValues).
+        FieldType.Checkbox => ValueOperators,
+        _ => SetOperators
+    };
+
+    /// <summary>The values an "is" or "is not" condition on a Checkbox may compare with: <c>true</c> (ticked), <c>false</c>.</summary>
+    public static IReadOnlyList<string> CheckboxValues { get; } = ["true", "false"];
+
+    private static readonly VisibilityOperator[] AllOperators =
+    [
+        VisibilityOperator.EqualTo, VisibilityOperator.NotEqualTo, VisibilityOperator.IsSet, VisibilityOperator.IsNotSet,
+        VisibilityOperator.GreaterThan, VisibilityOperator.LessThan
+    ];
+
+    private static readonly VisibilityOperator[] ValueOperators =
+        [VisibilityOperator.EqualTo, VisibilityOperator.NotEqualTo, VisibilityOperator.IsSet, VisibilityOperator.IsNotSet];
+
+    private static readonly VisibilityOperator[] SetOperators = [VisibilityOperator.IsSet, VisibilityOperator.IsNotSet];
     private static readonly (VisibilityOperator Operator, string Name)[] Names =
     [
         (VisibilityOperator.EqualTo, "equals"),
@@ -84,38 +235,45 @@ public static class ShowIf
         return new VisibilityCondition(field.Trim(), @operator, value);
     }
 
-    /// <summary>Whether the element shows, on the stored data (an object keyed by field key). No condition: shown.</summary>
-    public static bool Holds(VisibilityCondition? condition, JsonElement data)
-        => Holds(condition, key => data.ValueKind == JsonValueKind.Object && data.TryGetProperty(key, out var value)
+    /// <summary>Whether the element shows, on the stored data (an object keyed by field key). No rule: shown.</summary>
+    public static bool Holds(VisibilityRule? rule, JsonElement data)
+        => Holds(rule, key => data.ValueKind == JsonValueKind.Object && data.TryGetProperty(key, out var value)
             ? Observed.Of(value)
             : Observed.Unset);
 
-    /// <summary>Whether the element shows, on the form's working data. No condition: shown.</summary>
-    public static bool Holds(VisibilityCondition? condition, JsonObject data)
+    /// <summary>Whether the element shows, on the form's working data. No rule: shown.</summary>
+    public static bool Holds(VisibilityRule? rule, JsonObject data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return Holds(condition, key => data.TryGetPropertyValue(key, out var node) && node is not null
+        return Holds(rule, key => data.TryGetPropertyValue(key, out var node) && node is not null
             ? Observed.Of(JsonSerializer.SerializeToElement(node))
             : Observed.Unset);
     }
 
-    /// <summary>The field keys a condition reads: what a mover would have to write to change whether it holds.</summary>
-    public static IReadOnlyList<string> FieldsRead(VisibilityCondition? condition) => condition switch
+    /// <summary>
+    /// The field keys a rule reads, each once, in the order its conditions name them: what a mover would have to write to
+    /// change whether it holds.
+    /// </summary>
+    public static IReadOnlyList<string> FieldsRead(VisibilityRule? rule)
+        => LeavesOf(rule).Select(leaf => leaf.Field).Distinct(StringComparer.Ordinal).ToArray();
+
+    /// <summary>Whether a rule could ever hide its element: any rule at all can.</summary>
+    public static bool CanHide(VisibilityRule? rule) => rule is not null;
+
+    private static bool Holds(VisibilityRule? rule, Func<string, Observed> read) => rule switch
     {
-        null => [],
-        _ => [condition.Field]
+        null => true,
+        VisibilityCondition condition => Holds(condition, read),
+        VisibilityGroup { Join: VisibilityJoin.AllOf } group => group.Rules.All(child => Holds(child, read)),
+        VisibilityGroup group => group.Rules.Any(child => Holds(child, read)),
+        _ => throw Unknown(rule)
     };
 
-    /// <summary>Whether a condition could ever hide its element: any condition at all can.</summary>
-    public static bool CanHide(VisibilityCondition? condition) => condition is not null;
+    private static InvalidOperationException Unknown(VisibilityRule rule)
+        => new($"Unknown show_if shape {rule.GetType().Name}.");
 
-    private static bool Holds(VisibilityCondition? condition, Func<string, Observed> read)
+    private static bool Holds(VisibilityCondition condition, Func<string, Observed> read)
     {
-        if (condition is null)
-        {
-            return true;
-        }
-
         var observed = read(condition.Field);
         return condition.Operator switch
         {

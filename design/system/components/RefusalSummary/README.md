@@ -47,6 +47,10 @@ Then the lines: "Date observed: The date cannot be after today (2026-09-30).", "
 - The lines are the server's own words, cut at each field's label; never a notice's sentence rewritten.
 - The summary and the marks are cleared together on the page's next action, so a field is marked exactly while the summary that names it is shown; a field changed since drops its own marks at once (ActivityForm).
 
+## Flow 21 (T420, the builder's editors)
+
+The builder's lines gain the prefixes "Form, field ‹label›:", "Workflow, state ‹label›:", "Workflow, state in row ‹n›:" / "Workflow, move in row ‹n›:" (a blank key) and "Credit, rule ‹n›:" ("Credit:" stays for JSON that does not parse). Each line's target is named (R3-0-spec-4's S19 table): its `LineAction` opens the editor first, then focuses the control (a condition's Field, Test or Value; a kept rule's JSON box `kj-‹owner›-json`; a move's From, To, Who or Fields required box; a state's Edit or Key; the start select; a rule's Counts, Level from or Edit; a kept card), else opens Edit as JSON and focuses its textarea. A Counts the page refuses before sending reads "Credit, rule 1: Counts must be a whole number from 1." in the summary and "Write a whole number from 1." at the control (`BuilderPageProblem.SummaryMessage`, `c963b02a`).
+
 ## Contrast
 
 Words `text-color` on `danger-bg`, 11.81:1; the links `link-color` on the tint, 6.27:1; the edge and icon `danger-color`, 5.56:1.

@@ -74,6 +74,14 @@ public static class ActivityTypeFieldMessages
 
     /// <summary>The built sentence (R3-C22), now under Key.</summary>
     public static string KeyTaken(string key) => $"An activity type with key '{key}' already exists.";
+
+    /// <summary>
+    /// T18 (flow 21, T420, lane D; R3-F14, refusal 11): a name another type the caller can read already holds, under Name.
+    /// The other type is named by its key and whose it is, since its name is the same. One sentence for the summary and the
+    /// place (the board draws the place's as "…, already has this name. …"; a field refusal carries one message).
+    /// </summary>
+    public static string NameTaken(string otherKey, string otherOwner, string name)
+        => $"Another activity type, {otherKey} ({otherOwner}), is already named '{name}'. Give this one another name.";
 }
 
 /// <summary>
@@ -165,6 +173,14 @@ public sealed class SaveActivityTypeDraftCommandHandler : IRequestHandler<SaveAc
             throw new FieldRefusalException(nameof(SaveActivityTypeDraftCommand.Key), ActivityTypeFieldMessages.KeyTaken(normalizedKey));
         }
 
+        // T18 (flow 21, lane D; S13): a name another type the caller can read already holds, under Name, still before
+        // anything is staged. Full-mode saves only (a words-only save cannot rename), the type itself excluded.
+        // Only a new type, or a name changed (the lane D review): a type that already shares a name stays saveable.
+        if (existing is null || !string.Equals(existing.Name.Trim(), request.Name.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            await EnsureNameFreeAsync(request.Principal, request.Name, existing?.Id, cancellationToken);
+        }
+
         var wbaToolKey = await ResolveWbaToolKeyAsync(request.WbaToolKey, cancellationToken);
 
         var activityType = existing ?? new ActivityType
@@ -243,6 +259,50 @@ public sealed class SaveActivityTypeDraftCommandHandler : IRequestHandler<SaveAc
 
         await _dbContext.SaveChangesAsync(cancellationToken);
         return await GetActivityTypeEditorQueryHandler.ForCallerAsync(_dbContext, _users, request.Principal, existing, cancellationToken);
+    }
+
+    /// <summary>
+    /// T18 (flow 21, T420, lane D; build note 16, S13): refuses a name another type already holds, trimmed and compared
+    /// ordinal ignoring case, among the types the caller's list shows (<see cref="ActivityTypeListRule" />). A type the caller
+    /// cannot read may share the name: the rule covers the types the caller can read, and no unique index backs it (T423
+    /// holds the rest).
+    /// </summary>
+    private async Task EnsureNameFreeAsync(ClaimsPrincipal principal, string requestedName, int? ownId, CancellationToken cancellationToken)
+    {
+        var name = requestedName.Trim();
+        if (name.Length == 0)
+        {
+            return;
+        }
+
+        // Compared here, ordinal ignoring case, not in SQL: Postgres's lower() and .NET's can disagree on accented letters
+        // (the lane D review). The catalogue is small, so every other type's name is read.
+        var others = (await _dbContext.Set<ActivityType>()
+                .AsNoTracking()
+                .Where(entity => ownId == null || entity.Id != ownId)
+                .Select(entity => new { entity.Key, entity.Name, entity.Scope, entity.ScopeId, entity.IsActive, entity.Version })
+                .ToListAsync(cancellationToken))
+            .Where(entity => string.Equals(entity.Name.Trim(), name, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(entity => entity.Key, StringComparer.Ordinal)
+            .ToList();
+        if (others.Count == 0)
+        {
+            return;
+        }
+
+        var targets = await ActivityTypeAdminScope.ScopeTargetsAsync(
+            _dbContext, others.Select(other => (other.Scope, other.ScopeId)).ToList(), cancellationToken);
+        foreach (var other in others)
+        {
+            var target = targets(other.Scope, other.ScopeId);
+            if (ActivityTypeListRule.Shows(principal, other.Scope, other.ScopeId, target.OwningCollegeId, other.IsActive, other.Version))
+            {
+                throw new FieldRefusalException(
+                    nameof(SaveActivityTypeDraftCommand.Name),
+                    ActivityTypeFieldMessages.NameTaken(
+                        other.Key, ActivityTypeListRule.OwnerWords(ActivityTypeAdminScope.OwnerOf(other.Scope, target)), name));
+            }
+        }
     }
 
     private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

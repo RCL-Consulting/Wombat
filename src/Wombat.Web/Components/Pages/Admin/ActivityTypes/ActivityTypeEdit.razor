@@ -149,6 +149,11 @@
         <p class="muted text-sm" id="@PublishReasonId">@ActivityTypeEditWords.PublishReason</p>
       }
     }
+    @* Flow 21 (T16): Copy to a new type, lane D's; it renders only where it is offered. *@
+    @if (_editor is not null)
+    {
+      <CopyToNewTypeAction Editor="@_editor" HasUnsavedEdits="@HasUnsavedEdits" />
+    }
     @* F1: on a system-managed type that holds a draft, Discard draft… is the one action, to whoever its scope admits. *@
     @if (CanDiscard)
     {
@@ -196,6 +201,12 @@
 
     @* No aria-label: a role-less dl is mostly ignored by assistive technology, and "Versions" is a heading on the Publish
        tab and a reader's Details already (the fix pass, pages review N3). *@
+    @if (CopyNotice is { } copyNotice)
+    {
+      @* Flow 21 (R3-F05; lane D's hook): a copy not yet saved says what it copies, standing text, so no role. *@
+      <Alert Kind="info" Role="" Id="activity-type-copy">@copyNotice</Alert>
+    }
+
     <dl class="detail-list builder-strip">
       <dt>@ActivityTypeEditWords.PublishedTerm</dt>
       <dd>@PublishedText</dd>
@@ -308,14 +319,24 @@
         @* T122. Which College-named instrument this form is. Each curriculum item's tool list then decides which EPAs it
            may be filed against; "Not a WBA instrument" leaves it unrestricted (D21). A stored key the vocabulary no longer
            holds is still listed, so it can be seen and withdrawn. *@
-        <FormField Label="@ActivityTypeEditWords.ToolLabel" InputId="type-wba-tool" HelpText="@ActivityTypeEditWords.ToolHelp">
-          <select id="type-wba-tool" class="form-select" aria-describedby="@FieldHelp.Id("type-wba-tool")" @bind="_wbaToolKey">
+        @* Flow 21 (T17, S12 c; lane D's hook): on a copy not yet saved it is asked, required, with "Choose what this type is"
+           apart from "Not a WBA instrument", its help led by the copy's own line, refused at its place (R3-F05, F09). *@
+        <FormField Label="@ActivityTypeEditWords.ToolLabel" InputId="type-wba-tool" HelpText="@ToolHelpText" Required="@IsUnsavedCopy">
+          <select id="type-wba-tool" class="form-select" aria-required="@(IsUnsavedCopy ? "true" : null)"
+                  aria-invalid="@Invalid(DetailsRefusal("type-wba-tool") is not null)"
+                  aria-describedby="@FieldRefusal.DescribedBy("type-wba-tool", DetailsRefusal("type-wba-tool") is not null, ToolHelpText)"
+                  @bind="_wbaToolKey">
+            @if (IsUnsavedCopy)
+            {
+              <option value="@ToolUnchosen">@CopyWords.ChooseWhatThisTypeIs</option>
+            }
             <option value="">@ActivityTypeEditWords.NotAnInstrument</option>
             @foreach (var tool in WbaToolOptions)
             {
               <option value="@tool.Key">@tool.Name</option>
             }
           </select>
+          @AtPlace("type-wba-tool", DetailsRefusal("type-wba-tool"))
         </FormField>
 
         <FormField Label="@ActivityTypeEditWords.DescriptionLabel" InputId="@DescriptionInputId" FullWidth="true">
@@ -450,11 +471,20 @@
               var sectionName = sectionNames[s];
               var sectionOpen = ReferenceEquals(_openSection, section);
               var folded = folds && _folded.Contains(section);
-              var sectionRefusal = _refusal is not null && _refusal.Sections.TryGetValue(section, out var sectionWords) ? sectionWords : null;
+              var sectionRefusal = _refusal is not null && _refusal.Sections.TryGetValue(section, out var sectionWords) ? sectionWords : _refusal?.RowWords(BuilderIds.SectionOwner(s));
               <section class="outline-section" aria-labelledby="@SectionDomId(s)" @key="section">
                 <div class="outline-section-head @(sectionOpen ? "is-editing" : null) @(sectionRefusal is not null && !sectionOpen ? "is-refused" : null)">
-                  <h3 id="@SectionDomId(s)">@sectionName</h3>
+                  @* Flow 21 (T7, S22; lane D's hook): Repeat's result in place under its first copy's head, named by the h3. *@
+                  @{ var repeated = RepeatStatus(section); }
+                  <h3 id="@SectionDomId(s)" tabindex="@(repeated is null ? null : "-1")"
+                      aria-describedby="@(repeated is null ? null : BuilderIds.SectionStatus(SectionDomId(s)))">@sectionName</h3>
                   <p class="field-row-meta"><code>@section.Key</code></p>
+                  @* Flow 21 (lane A, R2-A06): the section's condition in words under its meta line. *@
+                  <ConditionRead Schema="@_builderSchema" Condition="@section.Condition" EpaOptions="@editor.PreviewEpaOptions" Open="@sectionOpen" />
+                  @if (repeated is not null)
+                  {
+                    <p role="status" id="@BuilderIds.SectionStatus(SectionDomId(s))">@repeated</p>
+                  }
                   @if (sectionRefusal is not null)
                   {
                     <p class="validation-message" id="@($"{SectionDomId(s)}-refusal")">@sectionRefusal</p>
@@ -523,12 +553,16 @@
                       var fieldName = fieldNames[field];
                       var open = ReferenceEquals(_openField, field);
                       var fieldRefusal = _refusal is not null && _refusal.Fields.TryGetValue(field, out var fieldWords) ? fieldWords : null;
-                      <li class="field-row @(open ? "is-editing" : null) @(fieldRefusal is not null && !open ? "is-refused" : null)" id="@RowId(s, f)" @key="field">
+                      @* Flow 21 (lane A, S-5): a condition the page refuses before sending marks its row too. *@
+                      var rowRefusal = fieldRefusal ?? _refusal?.RowWords(BuilderIds.FieldOwner(s, f));
+                      <li class="field-row @(open ? "is-editing" : null) @(rowRefusal is not null && !open ? "is-refused" : null)" id="@RowId(s, f)" @key="field">
                         <p class="field-row-label">@fieldName</p>
                         <p class="field-row-meta">@ActivityTypeEditWords.FieldTypeLabel(field.Type)@if (field.Type == FieldType.User){@(" · ")@ActivityTypeEditWords.NamesA(NullIfEmpty(field.NomineeRole))} · <code>@field.Key</code>@if (field.Required){@(" · ")@ActivityTypeEditWords.Required}</p>
-                        @if (fieldRefusal is not null && !open)
+                        @* Flow 21 (lane A, R2-A06, R3-A11): the field's condition in words under its meta line. *@
+                        <ConditionRead Schema="@_builderSchema" Condition="@field.Condition" EpaOptions="@editor.PreviewEpaOptions" Open="@open" />
+                        @if (rowRefusal is not null && !open)
                         {
-                          <p class="validation-message" id="@($"{RowId(s, f)}-refusal")">@fieldRefusal</p>
+                          <p class="validation-message" id="@($"{RowId(s, f)}-refusal")">@rowRefusal</p>
                         }
                         <div class="actions-cell">
                           @if (writer)
@@ -581,6 +615,8 @@
 
         <div>
           <h2>@ActivityTypeEditWords.LivePreview</h2>
+          @* Flow 21 (T3): lane A's hidden line, outside ActivityForm. *@
+          <PreviewHiddenLine Schema="@_builderSchema" PreviewDataJson="@_previewDataJson" />
           @* S8: the preview's sections under this h2, and the type's own EPAs, since the preview has no registrar. *@
           <ActivityForm SchemaJson="@PreviewSchemaJson" DataJson="@_previewDataJson" DataJsonChanged="OnPreviewChanged"
                         SectionHeadingLevel="3" EpaOptions="@editor.PreviewEpaOptions" />
@@ -669,8 +705,10 @@
           <FormField Label="@ActivityTypeEditWords.TitleLabel" InputId="section-title" Required="true">
             <input id="section-title" class="form-control" aria-required="true" autocomplete="off" @bind="section.Title" />
           </FormField>
-          @EditableByInput(SectionEditableById, ActivityTypeEditWords.SectionEditableByLabel, section.EditableBy,
-            value => section.EditableBy = value, ActivityTypeEditWords.SectionEditableByDefault, EditableByRefusal(section))
+          <ActorRuleInput Id="@SectionEditableById" Label="@ActivityTypeEditWords.SectionEditableByLabel" Value="@section.EditableBy"
+                          ValueChanged="@(value => section.EditableBy = value)" Help="@ActivityTypeEditWords.EditableByHelp"
+                          Reads="@EditableByRead(section.EditableBy, ActivityTypeEditWords.SectionEditableByDefault)"
+                          Refusal="@EditableByRefusal(section)" />
         </div>
       }
       else if (wording)
@@ -702,6 +740,11 @@
           <dd>@EditableByText(section.EditableBy, ActivityTypeEditWords.SectionEditableByDefault)</dd>
         </dl>
       }
+      @* Flow 21 (T1): Shown last, then Repeat this section… (lanes A and D); each decides by Writer what a reader sees. *@
+      <ConditionPart Schema="@_builderSchema" Section="@section" Field="null" Writer="@writer" EpaOptions="@EditorDto.PreviewEpaOptions"
+                     Refusal="@_refusal" Changed="@StateHasChanged" FocusRequested="@RequestFocus" />
+      <RepeatPanel Schema="@_builderSchema" Section="@section" Workflow="@_workflowModel" Credit="@_creditModel" Writer="@writer"
+                   Changed="@StateHasChanged" FocusRequested="@RequestFocus" />
     </div>
   };
 
@@ -711,8 +754,15 @@
   /// </summary>
   private RenderFragment FieldEditor(int s, int f, BuilderFieldModel field, string fieldName, bool writer, bool wording, string? refusal) => __builder =>
   {
+    @* Flow 21 (lane A, T7, S22; R3-B02): the h4 the focus goes to after Move to section…, naming its in-place status line. *@
+    var movedStatus = MovedStatus(field, s);
+    var statusId = BuilderIds.FieldStatus(BuilderIds.FieldOwner(s, f));
     <li class="field-editor-inplace" id="@FieldEditorId(s, f)">
-      <h4>@ActivityTypeEditWords.FieldHeading(fieldName)</h4>
+      <h4 id="@BuilderIds.Heading(FieldEditorId(s, f))" aria-describedby="@(movedStatus is null ? null : statusId)">@ActivityTypeEditWords.FieldHeading(fieldName)</h4>
+      @if (movedStatus is not null)
+      {
+        <p role="status" id="@statusId">@movedStatus</p>
+      }
       @if (wording)
       {
         @WordingFieldEditor(field, refusal)
@@ -830,8 +880,10 @@
             </select>
           </FormField>
         }
-        @EditableByInput(FieldEditableById, ActivityTypeEditWords.FieldEditableByLabel, field.EditableBy,
-          value => field.EditableBy = value, ActivityTypeEditWords.FieldEditableByDefault, EditableByRefusal(field))
+        <ActorRuleInput Id="@FieldEditableById" Label="@ActivityTypeEditWords.FieldEditableByLabel" Value="@field.EditableBy"
+                        ValueChanged="@(value => field.EditableBy = value)" Help="@ActivityTypeEditWords.EditableByHelp"
+                        Reads="@EditableByRead(field.EditableBy, ActivityTypeEditWords.FieldEditableByDefault)"
+                        Refusal="@EditableByRefusal(field)" />
         <div class="form-group">
           <div class="form-check">
             <input id="field-required" class="form-check-input" type="checkbox" @bind="field.Required" />
@@ -840,28 +892,12 @@
         </div>
       </div>
       }
+      @* Flow 21 (T1): Shown last, then Section: Move to section… (lane A); each decides by Writer what a reader sees. *@
+      <ConditionPart Schema="@_builderSchema" Section="@_builderSchema.Sections[s]" Field="@field" Writer="@writer" EpaOptions="@EditorDto.PreviewEpaOptions"
+                     Refusal="@_refusal" Changed="@StateHasChanged" FocusRequested="@RequestFocus" />
+      <MoveToSectionPart Schema="@_builderSchema" Section="@_builderSchema.Sections[s]" Field="@field" Writer="@writer"
+                         Changed="@(() => OnFieldMoved(field))" FocusRequested="@RequestFocus" />
     </li>
-  };
-
-  /// <summary>
-  /// A section's or a field's "Who fills in" (T418): the rule in the actor grammar, its help, its read in words under it,
-  /// and a refusal in words. Full width: a rule and its help are a line each.
-  /// </summary>
-  private RenderFragment EditableByInput(string inputId, string label, string? value, Action<string?> set, string whenBlank, string? refusal) => __builder =>
-  {
-    var read = EditableByRead(value, whenBlank);
-    var readId = $"{inputId}-reads";
-    <FormField Label="@label" InputId="@inputId" HelpText="@ActivityTypeEditWords.EditableByHelp" FullWidth="true">
-      <input id="@inputId" class="form-control font-mono" autocomplete="off" spellcheck="false"
-             aria-invalid="@Invalid(refusal is not null)"
-             aria-describedby="@FieldRefusal.DescribedBy(inputId, refusal is not null, ActivityTypeEditWords.EditableByHelp, read is null ? null : readId)"
-             value="@value" @onchange="@(args => set(args.Value?.ToString()))" />
-      @AtPlace(inputId, refusal)
-      @if (read is not null)
-      {
-        <small class="page-subtitle" id="@readId">@read</small>
-      }
-    </FormField>
   };
 
   /// <summary>A reader's "Who fills it in": the rule in words, else as written in code; the default's words when blank.</summary>
@@ -918,20 +954,15 @@
 
   private RenderFragment WorkflowPanel(ActivityTypeEditorDto editor) => __builder =>
   {
-    @* Q2: the read in words above the JSON for a writer; a reader's whole view, with no control, so the panel takes the
-       focus itself (N21). *@
+    @* Q2: the editor for a writer (lane C's; Q1: the JSON behind Edit as JSON); a reader's read alone, with no control, so
+       the panel takes the focus itself (N21). *@
     <section class="detail-card user-section" role="tabpanel" id="@PanelId(BuilderTab.Workflow)" aria-labelledby="@TabId(BuilderTab.Workflow)"
              tabindex="@(editor.CanWrite ? null : "0")">
       <h2>@ActivityTypeEditWords.WorkflowHeading</h2>
-      @if (editor.WorkflowRead is { } read)
-      {
-        <WorkflowReadout Read="@read" HeadingLevel="3" />
-      }
-      @if (editor.CanWrite)
-      {
-        @JsonEditor(WorkflowJsonId, ActivityTypeEditWords.WorkflowJsonLabel, _workflowJson, value => _workflowJson = value,
-          _refusal?.WorkflowRefused == true, _refusal?.WorkflowWords)
-      }
+      <WorkflowEditor Editor="@editor" Model="@_workflowModel" Json="@_workflowJson" JsonChanged="@OnWorkflowJsonChanged"
+                      JsonOpen="@_workflowJsonOpen" JsonOpenChanged="@SetWorkflowJsonOpen" Schema="@_builderSchema"
+                      Read="@editor.WorkflowRead" Refusal="@_refusal" Writer="@editor.CanWrite"
+                      Changed="@OnWorkflowEdited" FocusRequested="@RequestFocus" />
     </section>
   };
 
@@ -940,36 +971,11 @@
     <section class="detail-card user-section" role="tabpanel" id="@PanelId(BuilderTab.Credit)" aria-labelledby="@TabId(BuilderTab.Credit)"
              tabindex="@(editor.CanWrite ? null : "0")">
       <h2>@ActivityTypeEditWords.CreditHeading</h2>
-      @if (editor.CreditRead is { } read)
-      {
-        <CreditReadout Read="@read" HeadingLevel="3" />
-      }
-      @if (editor.CanWrite)
-      {
-        @JsonEditor(CreditJsonId, ActivityTypeEditWords.CreditJsonLabel, _creditRulesJson, value => _creditRulesJson = value,
-          _refusal?.CreditRefused == true, _refusal?.CreditWords)
-      }
+      <CreditEditor Editor="@editor" Model="@_creditModel" Json="@_creditRulesJson" JsonChanged="@OnCreditJsonChanged"
+                    JsonOpen="@_creditJsonOpen" JsonOpenChanged="@SetCreditJsonOpen" Schema="@_builderSchema"
+                    Read="@editor.CreditRead" Refusal="@_refusal" Writer="@editor.CanWrite"
+                    Changed="@OnCreditEdited" FocusRequested="@RequestFocus" />
     </section>
-  };
-
-  /// <summary>
-  /// A JSON editor (Q2, Q13, N15): the text as typed until a save, then as saved, laid out by Wombat. A refusal's words
-  /// under it, first in its description (R3-D01, D04).
-  /// </summary>
-  private RenderFragment JsonEditor(string id, string label, string value, Action<string> set, bool refused, string? words) => __builder =>
-  {
-    var describedBy = string.Join(' ', new[] { words is null ? null : FieldRefusal.Id(id), FieldHelp.Id(id) }.Where(part => part is not null));
-    <div class="form-group">
-      <label for="@id">@label</label>
-      <textarea id="@id" class="form-control font-mono" rows="@JsonRows(value)" spellcheck="false"
-                aria-invalid="@Invalid(refused)" aria-describedby="@describedBy"
-                value="@value" @onchange="args => set(args.Value?.ToString() ?? string.Empty)"></textarea>
-      @if (words is not null)
-      {
-        <p class="validation-message" id="@FieldRefusal.Id(id)">@words</p>
-      }
-      <p class="field-help" id="@FieldHelp.Id(id)">@ActivityTypeEditWords.JsonHelp</p>
-    </div>
   };
 
   // ---- Publish ----

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Activity types" height=9400 width=1180 subtitle="The activity type builder's frame: the header with its owner line, Save draft, Publish (unavailable with its reason) and Discard draft…; one result region above the tabs; a reader's standing notice; the version strip; the tabs pattern with a tab's problem count; Details for a writer and a reader; a refusal at its place; the Publish tab; the publish, deactivate and discard questions; unavailable, no scope, loading and load failed; 390" -->
+<!-- @dsCard group="Activity types" height=11200 width=1180 subtitle="The activity type builder's frame: the header with its owner line, Save draft, Publish (unavailable with its reason), Discard draft… and Copy to a new type (a reader's too); one result region above the tabs; a reader's standing notice; the version strip; the tabs pattern with a tab's problem count; Details for a writer and a reader; a refusal at its place; the Publish tab; the publish, deactivate and discard questions; a copy at ?from= with its notice and its instrument to choose; unavailable, no scope, loading and load failed; 390" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -70,6 +70,102 @@
 <p class="pv-cap">Load failed (R2-B11, T329): fixed words and Try again; no tabs</p>
 <div class="header-container"><div><h1>Activity type</h1><p class="page-subtitle">What a registrar fills in, who moves it on, and what it counts towards.</p></div></div>
 <div class="user-page activity-type-page"><div class="action-result" tabindex="-1"><div class="alert alert-danger" role="alert"><div class="alert-row"><span class="alert-row-text">Could not load this activity type. Nothing has changed. Try again, or come back in a few minutes.</span><button type="button" class="btn btn-outline btn-sm"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg>Try again</button></div></div></div></div>
+<p class="pv-cap">A copy at /admin/activity-types/new?from=23 (Step 1.32, R3-F05, F06b; flow 21): the standing info line above the strip; Name "‹source› (copy)", Key blank; This tool is required, on "Choose what this type is", its help led by "Not copied: …"</p>
+
+
+<div class="header-container"><div><h1>New activity type</h1><p class="page-subtitle">What a registrar fills in, who moves it on, and what it counts towards.<span class="builder-owner-line">Kgosi Kgari Teaching Hospital · Institution</span></p></div><div class="actions-cell"><button type="button" id="pv30-builder-save" class="btn btn-primary">Save draft</button><button type="button" id="pv30-builder-publish" class="btn btn-success" aria-disabled="true" aria-describedby="pv30-publish-reason">Publish</button><p class="muted text-sm" id="pv30-publish-reason">Save a draft to publish.</p></div></div>
+
+
+
+<div class="user-page activity-type-page"><div class="action-result" tabindex="-1"></div><div id="pv30-activity-type-copy" class="alert alert-info">A copy of KGK Teaching Session Log, version 1. Nothing is saved until you press Save draft.</div><dl class="detail-list builder-strip"><dt>Published</dt>
+      <dd>Not published</dd>
+      <dt>Draft</dt>
+      <dd>None</dd></dl><div class="tab-bar" role="tablist" aria-label="Parts of this activity type"><button type="button" role="tab" id="pv30-tab-details" class="tab-bar-tab" aria-selected="true" tabindex="0" aria-controls="pv30-panel-details">Details</button><button type="button" role="tab" id="pv30-tab-form" class="tab-bar-tab" aria-selected="false" tabindex="-1">Form</button><button type="button" role="tab" id="pv30-tab-workflow" class="tab-bar-tab" aria-selected="false" tabindex="-1">Workflow</button><button type="button" role="tab" id="pv30-tab-credit" class="tab-bar-tab" aria-selected="false" tabindex="-1">Credit</button><button type="button" role="tab" id="pv30-tab-publish" class="tab-bar-tab" aria-selected="false" tabindex="-1">Publish</button></div><section class="detail-card user-section" role="tabpanel" id="pv30-panel-details" aria-labelledby="pv30-tab-details"><h2>Details</h2>
+      <p class="muted">Saved with Save draft, not with Publish: a change here reaches everyone when you save.</p>
+      <p class="muted">* marks a field you must fill in.</p>
+      <div class="form-grid"><div class="form-group"><label for="pv30-type-key">Key<span aria-hidden="true">*</span>
+      <span class="visually-hidden">required</span></label>
+
+  <input id="pv30-type-key" class="form-control font-mono" aria-required="true" autocomplete="off" aria-describedby="pv30-type-key-help" value="" />
+            <small class="page-subtitle" id="pv30-type-key-help">Fixed once published.</small></div><div class="form-group"><label for="pv30-type-name">Name<span aria-hidden="true">*</span>
+      <span class="visually-hidden">required</span></label>
+
+  <input id="pv30-type-name" class="form-control" aria-required="true" autocomplete="off" value="KGK Teaching Session Log (copy)" />
+          </div>
+
+        <dl class="form-group"><dt>Scope</dt>
+        <dd>Institution · Kgosi Kgari Teaching Hospital</dd>
+        <dd class="muted text-sm">The one scope you can write in.</dd></dl>
+
+        <div class="form-group"><label for="pv30-type-wba-tool">This tool is<span aria-hidden="true">*</span>
+      <span class="visually-hidden">required</span></label>
+
+  <select id="pv30-type-wba-tool" class="form-select" aria-required="true" aria-describedby="pv30-type-wba-tool-help" value="?"><option value="?" selected>Choose what this type is</option><option value>Not a WBA instrument</option><option value="mini_cex">Mini-CEX</option></select>
+          <small class="page-subtitle" id="pv30-type-wba-tool-help">Not copied: choose what this type is. KGK Teaching Session Log is not a WBA instrument. Choosing an instrument lets each curriculum item's tool list decide which EPAs this form can be filed against. 'Not a WBA instrument' leaves it unrestricted. Takes effect when you publish, for what is filed on the new version; activities already filed keep the instrument they were filed as. On a seeded type, publish or discard the draft afterwards, or seed updates stop reaching the type.</small></div>
+
+        <div class="form-group full-width"><label for="pv30-type-description">Description</label>
+
+  <textarea id="pv30-type-description" class="form-control" rows="3" maxlength="2000" aria-describedby="pv30-type-description-count"></textarea>
+          <p class="field-help" id="pv30-type-description-count">0 of 2,000 characters</p>
+          </div>
+
+        <div class="form-group"><div class="form-check"><input id="pv30-type-is-active" class="form-check-input" type="checkbox" aria-describedby="pv30-type-is-active-help" checked />
+            <label for="pv30-type-is-active">Active</label></div>
+          <p class="field-help" id="pv30-type-is-active-help">An inactive type is not offered to anyone filing an activity. Activities already filed are not changed.</p></div></div></section></div><dialog open class="dialog-scrim dialog-card" aria-labelledby="pv30-confirm-29aaba9e376d445db098412672f97041-title" aria-describedby="pv30-confirm-29aaba9e376d445db098412672f97041-body"><div class="form-container"><h2 id="pv30-confirm-29aaba9e376d445db098412672f97041-title">Discard the draft of KGK Teaching Session Log (copy)?</h2><div id="pv30-confirm-29aaba9e376d445db098412672f97041-body" class="dialog-body"><p>It has never been published. Its form, workflow and credit rules go back to the starting draft; its details stay.</p></div><div class="form-actions"><button type="button" class="btn btn-outline" autofocus>Cancel</button>
+        <button type="button" class="btn btn-danger">Discard draft</button></div></div></dialog><dialog open class="dialog-scrim dialog-card" aria-labelledby="pv30-confirm-f0936b5cd82f43018346dd6624df4184-title" aria-describedby="pv30-confirm-f0936b5cd82f43018346dd6624df4184-body"><div class="form-container"><h2 id="pv30-confirm-f0936b5cd82f43018346dd6624df4184-title">Deactivate KGK Teaching Session Log (copy)?</h2><div id="pv30-confirm-f0936b5cd82f43018346dd6624df4184-body" class="dialog-body"><p>Registrars are no longer offered it when filing. Activities already filed are not changed.</p>
+      <p>You can reactivate it on this page.</p></div><div class="form-actions"><button type="button" class="btn btn-outline" autofocus>Cancel</button>
+        <button type="button" class="btn btn-danger">Deactivate</button></div></div></dialog><dialog open class="dialog-scrim dialog-card" aria-labelledby="pv30-confirm-7dfd8cd74c1447c595bf20e8c8331e7c-title" aria-describedby="pv30-confirm-7dfd8cd74c1447c595bf20e8c8331e7c-body"><div class="form-container"><h2 id="pv30-confirm-7dfd8cd74c1447c595bf20e8c8331e7c-title">Publish version 1 of KGK Teaching Session Log (copy)?</h2><div id="pv30-confirm-7dfd8cd74c1447c595bf20e8c8331e7c-body" class="dialog-body"><p>Publishing makes this draft version 1. It changes:</p>
+      <ul></ul>
+      <p>Activities already filed stay on version 0. Only activities filed after the publish use version 1.</p></div><div class="form-actions"><button type="button" class="btn btn-outline" autofocus>Cancel</button>
+        <button type="button" class="btn btn-primary">Publish version 1</button></div></div></dialog>
+<p class="pv-cap">The copy saved with no instrument chosen (R3-F08, F09): refused before sending, the summary's line after "Details:" and the same words at This tool is, "Details 1 problem"</p>
+
+
+<div class="header-container"><div><h1>New activity type</h1><p class="page-subtitle">What a registrar fills in, who moves it on, and what it counts towards.<span class="builder-owner-line">Kgosi Kgari Teaching Hospital · Institution</span></p></div><div class="actions-cell"><button type="button" id="pv31-builder-save" class="btn btn-primary">Save draft</button><button type="button" id="pv31-builder-publish" class="btn btn-success" aria-disabled="true" aria-describedby="pv31-publish-reason">Publish</button><p class="muted text-sm" id="pv31-publish-reason">Save a draft to publish.</p></div></div>
+
+
+
+<div class="user-page activity-type-page"><div class="action-result" tabindex="-1"><div id="pv31-refusal-summary" class="validation-summary-errors error-summary" tabindex="-1" role="alert"><strong>Nothing was saved.</strong> Everything you typed is kept.<ul class="refusal-summary-list"><li><a href="#type-key">Details: Enter a key.</a></li><li><a href="#type-wba-tool">Details: Choose what this type is.</a></li></ul></div></div><div id="pv31-activity-type-copy" class="alert alert-info">A copy of KGK Teaching Session Log, version 1. Nothing is saved until you press Save draft.</div><dl class="detail-list builder-strip"><dt>Published</dt>
+      <dd>Not published</dd>
+      <dt>Draft</dt>
+      <dd>None</dd></dl><div class="tab-bar" role="tablist" aria-label="Parts of this activity type"><button type="button" role="tab" id="pv31-tab-details" class="tab-bar-tab" aria-selected="true" tabindex="0" aria-controls="pv31-panel-details">Details <span class="badge badge-declined">2<span> problems</span></span></button><button type="button" role="tab" id="pv31-tab-form" class="tab-bar-tab" aria-selected="false" tabindex="-1">Form</button><button type="button" role="tab" id="pv31-tab-workflow" class="tab-bar-tab" aria-selected="false" tabindex="-1">Workflow</button><button type="button" role="tab" id="pv31-tab-credit" class="tab-bar-tab" aria-selected="false" tabindex="-1">Credit</button><button type="button" role="tab" id="pv31-tab-publish" class="tab-bar-tab" aria-selected="false" tabindex="-1">Publish</button></div><section class="detail-card user-section" role="tabpanel" id="pv31-panel-details" aria-labelledby="pv31-tab-details"><h2>Details</h2>
+      <p class="muted">Saved with Save draft, not with Publish: a change here reaches everyone when you save.</p>
+      <p class="muted">* marks a field you must fill in.</p>
+      <div class="form-grid"><div class="form-group"><label for="pv31-type-key">Key<span aria-hidden="true">*</span>
+      <span class="visually-hidden">required</span></label>
+
+  <input id="pv31-type-key" class="form-control font-mono" aria-required="true" autocomplete="off" aria-invalid="true" aria-describedby="pv31-type-key-refusal pv31-type-key-help" value="" />
+            <p class="validation-message" id="pv31-type-key-refusal">Enter a key.</p><small class="page-subtitle" id="pv31-type-key-help">Fixed once published.</small></div><div class="form-group"><label for="pv31-type-name">Name<span aria-hidden="true">*</span>
+      <span class="visually-hidden">required</span></label>
+
+  <input id="pv31-type-name" class="form-control" aria-required="true" autocomplete="off" value="KGK Teaching Session Log (copy)" />
+          </div>
+
+        <dl class="form-group"><dt>Scope</dt>
+        <dd>Institution · Kgosi Kgari Teaching Hospital</dd>
+        <dd class="muted text-sm">The one scope you can write in.</dd></dl>
+
+        <div class="form-group"><label for="pv31-type-wba-tool">This tool is<span aria-hidden="true">*</span>
+      <span class="visually-hidden">required</span></label>
+
+  <select id="pv31-type-wba-tool" class="form-select" aria-required="true" aria-invalid="true" aria-describedby="pv31-type-wba-tool-refusal pv31-type-wba-tool-help" value="?"><option value="?" selected>Choose what this type is</option><option value>Not a WBA instrument</option><option value="mini_cex">Mini-CEX</option></select>
+          <p class="validation-message" id="pv31-type-wba-tool-refusal">Choose what this type is.</p><small class="page-subtitle" id="pv31-type-wba-tool-help">Not copied: choose what this type is. KGK Teaching Session Log is not a WBA instrument. Choosing an instrument lets each curriculum item's tool list decide which EPAs this form can be filed against. 'Not a WBA instrument' leaves it unrestricted. Takes effect when you publish, for what is filed on the new version; activities already filed keep the instrument they were filed as. On a seeded type, publish or discard the draft afterwards, or seed updates stop reaching the type.</small></div>
+
+        <div class="form-group full-width"><label for="pv31-type-description">Description</label>
+
+  <textarea id="pv31-type-description" class="form-control" rows="3" maxlength="2000" aria-describedby="pv31-type-description-count"></textarea>
+          <p class="field-help" id="pv31-type-description-count">0 of 2,000 characters</p>
+          </div>
+
+        <div class="form-group"><div class="form-check"><input id="pv31-type-is-active" class="form-check-input" type="checkbox" aria-describedby="pv31-type-is-active-help" checked />
+            <label for="pv31-type-is-active">Active</label></div>
+          <p class="field-help" id="pv31-type-is-active-help">An inactive type is not offered to anyone filing an activity. Activities already filed are not changed.</p></div></div></section></div><dialog open class="dialog-scrim dialog-card" aria-labelledby="pv31-confirm-29aaba9e376d445db098412672f97041-title" aria-describedby="pv31-confirm-29aaba9e376d445db098412672f97041-body"><div class="form-container"><h2 id="pv31-confirm-29aaba9e376d445db098412672f97041-title">Discard the draft of KGK Teaching Session Log (copy)?</h2><div id="pv31-confirm-29aaba9e376d445db098412672f97041-body" class="dialog-body"><p>It has never been published. Its form, workflow and credit rules go back to the starting draft; its details stay.</p></div><div class="form-actions"><button type="button" class="btn btn-outline" autofocus>Cancel</button>
+        <button type="button" class="btn btn-danger">Discard draft</button></div></div></dialog><dialog open class="dialog-scrim dialog-card" aria-labelledby="pv31-confirm-f0936b5cd82f43018346dd6624df4184-title" aria-describedby="pv31-confirm-f0936b5cd82f43018346dd6624df4184-body"><div class="form-container"><h2 id="pv31-confirm-f0936b5cd82f43018346dd6624df4184-title">Deactivate KGK Teaching Session Log (copy)?</h2><div id="pv31-confirm-f0936b5cd82f43018346dd6624df4184-body" class="dialog-body"><p>Registrars are no longer offered it when filing. Activities already filed are not changed.</p>
+      <p>You can reactivate it on this page.</p></div><div class="form-actions"><button type="button" class="btn btn-outline" autofocus>Cancel</button>
+        <button type="button" class="btn btn-danger">Deactivate</button></div></div></dialog><dialog open class="dialog-scrim dialog-card" aria-labelledby="pv31-confirm-7dfd8cd74c1447c595bf20e8c8331e7c-title" aria-describedby="pv31-confirm-7dfd8cd74c1447c595bf20e8c8331e7c-body"><div class="form-container"><h2 id="pv31-confirm-7dfd8cd74c1447c595bf20e8c8331e7c-title">Publish version 1 of KGK Teaching Session Log (copy)?</h2><div id="pv31-confirm-7dfd8cd74c1447c595bf20e8c8331e7c-body" class="dialog-body"><p>Publishing makes this draft version 1. It changes:</p>
+      <ul></ul>
+      <p>Activities already filed stay on version 0. Only activities filed after the publish use version 1.</p></div><div class="form-actions"><button type="button" class="btn btn-outline" autofocus>Cancel</button>
+        <button type="button" class="btn btn-primary">Publish version 1</button></div></div></dialog>
 </div>
 <p class="pv-cap">At 390 (states activity-type-edit--narrow, A.7.9): the actions take the row; one row of five equal tabs, a count as its number (its word visually hidden, still in the name); Details one field a row</p>
 <div class="pv-narrow"><div class="header-container"><div><h1>Edit KGK Teaching Session Log</h1><p class="page-subtitle">What a registrar fills in, who moves it on, and what it counts towards.<span class="builder-owner-line">Kgosi Kgari Teaching Hospital · Institution</span></p></div><div class="actions-cell"><button type="button" id="pv17-save" class="btn btn-primary">Save draft</button><button type="button" id="pv17-publish" class="btn btn-success">Publish</button><button type="button" id="pv17-discard" class="btn btn-outline" aria-haspopup="dialog">Discard draft…</button></div></div><div class="user-page activity-type-page"><dl class="detail-list builder-strip"><dt>Published</dt><dd>Version 1, 2026-11-10, Nolwazi Mbatha</dd><dt>Draft</dt><dd>Saved 2026-11-11 by Nolwazi Mbatha</dd></dl><div class="tab-bar" role="tablist" aria-label="Parts of this activity type"><button type="button" role="tab" id="pv17-tab-details" class="tab-bar-tab" aria-selected="true" tabindex="0" aria-controls="pv17-panel-details">Details</button><button type="button" role="tab" id="pv17-tab-form" class="tab-bar-tab" aria-selected="false" tabindex="-1">Form <span class="badge badge-declined">1<span> problem</span></span></button><button type="button" role="tab" id="pv17-tab-workflow" class="tab-bar-tab" aria-selected="false" tabindex="-1">Workflow <span class="badge badge-declined">2<span> problems</span></span></button><button type="button" role="tab" id="pv17-tab-credit" class="tab-bar-tab" aria-selected="false" tabindex="-1">Credit</button><button type="button" role="tab" id="pv17-tab-publish" class="tab-bar-tab" aria-selected="false" tabindex="-1">Publish</button></div><section class="detail-card user-section" role="tabpanel" id="pv17-panel-details" aria-labelledby="pv17-tab-details"><h2>Details</h2><p class="muted">Saved with Save draft, not with Publish: a change here reaches everyone when you save.</p><p class="muted">* marks a field you must fill in.</p><div class="form-grid"><dl class="form-group"><dt>Key</dt><dd><code>kgk_teaching_log</code></dd><dd class="muted text-sm">Fixed: version 1 is published.</dd></dl><div class="form-group"><label for="pv17-type-name">Name <span aria-hidden="true">*</span> <span class="visually-hidden">required</span></label><input id="pv17-type-name" class="form-control" aria-required="true" autocomplete="off" value="KGK Teaching Session Log" /></div><dl class="form-group"><dt>Scope</dt><dd>Institution · Kgosi Kgari Teaching Hospital</dd><dd class="muted text-sm">The one scope you can write in.</dd></dl><div class="form-group"><label for="pv17-type-wba-tool">This tool is</label><select id="pv17-type-wba-tool" class="form-select" aria-describedby="pv17-type-wba-tool-help"><option selected>Not a WBA instrument</option><option>Mini-CEX</option><option>DOPS</option><option>CBD</option></select><small class="page-subtitle" id="pv17-type-wba-tool-help">Choosing an instrument lets each curriculum item&#39;s tool list decide which EPAs this form can be filed against. &#39;Not a WBA instrument&#39; leaves it unrestricted. Takes effect when you save the draft, not when you publish, and discarding the draft does not undo it. On a seeded type, publish or discard that draft afterwards, or seed updates stop reaching the type.</small></div><div class="form-group full-width"><label for="pv17-type-description">Description</label><textarea id="pv17-type-description" class="form-control" rows="3" maxlength="2000" aria-describedby="pv17-type-description-count">A registrar&#39;s log of a teaching session they delivered at KGK. Not rated, and credits nothing.</textarea><p class="field-help" id="pv17-type-description-count">94 of 2,000 characters</p></div><div class="form-group"><div class="form-check"><input id="pv17-type-is-active" class="form-check-input" type="checkbox" checked aria-describedby="pv17-type-is-active-help" /><label for="pv17-type-is-active">Active</label></div><p class="field-help" id="pv17-type-is-active-help">An inactive type is not offered to anyone filing an activity. Activities already filed are not changed.</p></div></div></section></div></div>

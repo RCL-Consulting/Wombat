@@ -1,15 +1,32 @@
 @*
-  The workflow in words (T398, flow 17, lane B; Q2; boards R2-B04, R2-D02, R3-D01, R3-D05; build-contracts § 0 and § 2):
-  the states on one line, the initial one "where a new one starts" and a terminal one "final", then "Moves, as saved",
-  each move by its label (the row header) with where it leaves from and goes to, who moves it, what it checks and whether
-  it asks for a note. The words are the editor query's (ActivityTypeWorkflowReadDto, lane A); a move whose actor rule
-  could not be worded shows the rule as written, in <code>. The builder places it under its panel's h2 "Workflow"; the
-  boards draw no heading of its own, so HeadingLevel is kept for the contract and draws nothing here.
+  The workflow in words, a reader's (T398, flow 17; flow 21, T420, lane C, T20; boards R2-D19, R3-D20): the states on one
+  line, the initial one "where a new one starts" and a terminal one "final"; then "States, as saved", each state by its
+  label with its key, its kind and who may write the form in it (the DTO's WhoMayWrite: Workflow.WritersIn's answer); then
+  "Moves, as saved", each move by its label with its key, where it leaves from and goes to, who moves it, what it checks
+  and whether it asks for a note. The words are the editor query's (ActivityTypeWorkflowReadDto); a move whose actor rule
+  could not be worded shows the rule as written, in <code>. No diagram, no JSON, no editor (Q1, Q2). The builder places it
+  under its panel's h2 "Workflow"; the tables are captioned, so HeadingLevel draws nothing.
 *@
 <div class="workflow-readout">
   @if (Read.States.Count > 0)
   {
     <p>@ActivityTypeReadWords.States(Read.States)</p>
+    <DataTable TItem="ActivityTypeStateReadDto" Items="Read.States" StackWide="true" Caption="@WorkflowEditorWords.StatesAsSavedCaption">
+      <HeaderRow>
+        <tr role="row">
+          <th scope="col" role="columnheader">@WorkflowEditorWords.StateColumn</th>
+          <th scope="col" role="columnheader">@WorkflowEditorWords.KindColumn</th>
+          <th scope="col" role="columnheader">@WorkflowEditorWords.WhoMayWriteColumn</th>
+        </tr>
+      </HeaderRow>
+      <Row Context="state">
+        <tr role="row" @key="state.Key">
+          <th scope="row" role="rowheader"><span class="person-cell">@state.Label<span><code>@state.Key</code></span></span></th>
+          <td role="cell" data-label="@WorkflowEditorWords.KindColumn">@Kind(state)</td>
+          <td role="cell" data-label="@WorkflowEditorWords.WhoMayWriteColumn">@state.WhoMayWrite</td>
+        </tr>
+      </Row>
+    </DataTable>
   }
   @if (Read.Moves.Count > 0)
   {
@@ -26,7 +43,7 @@
       </HeaderRow>
       <Row Context="move">
         <tr role="row" @key="move.Key">
-          <th scope="row" role="rowheader">@move.Label</th>
+          <th scope="row" role="rowheader"><span class="person-cell">@move.Label<span><code>@move.Key</code></span></span></th>
           <td role="cell" data-label="@ActivityTypeReadWords.FromColumn">@ActivityTypeReadWords.From(move.FromLabels)</td>
           <td role="cell" data-label="@ActivityTypeReadWords.ToColumn">@move.ToLabel</td>
           <td role="cell" data-label="@ActivityTypeReadWords.WhoColumn">
@@ -53,8 +70,17 @@
 
   /// <summary>
   /// The level of the component's own headings, so the builder places it under its panel's h2. The boards draw none for
-  /// the workflow (the panel's h2 "Workflow" heads it; the table is captioned), so nothing reads it yet.
+  /// the workflow (the panel's h2 "Workflow" heads it; the tables are captioned), so nothing reads it yet.
   /// </summary>
   [Parameter]
   public int HeadingLevel { get; set; } = 3;
+
+  /// <summary>A state's kind (R2-D19): where a new one starts, final, both, or neither.</summary>
+  private static string Kind(ActivityTypeStateReadDto state) => (state.IsInitial, state.IsTerminal) switch
+  {
+    (true, true) => WorkflowEditorWords.KindStartAndFinal,
+    (true, false) => WorkflowEditorWords.KindStart,
+    (false, true) => WorkflowEditorWords.KindFinal,
+    _ => WorkflowEditorWords.None
+  };
 }
