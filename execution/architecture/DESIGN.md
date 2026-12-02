@@ -2108,7 +2108,8 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   renamed to the copy's fields), the panel gone, the focus on the first copy's `h3` (`tabindex="-1"`), which names the
   status line `st-sec-‹n›` ("Wrote 3 sections: … Nothing is saved until Save draft.") until the form is read again.
 - **The preview's hidden line** (T3, A9): under `h2` Live preview and outside `ActivityForm`, "Hidden now by its
-  condition: ‹sections by title, then the shown sections' fields›." (joined "A and B"), so a field the preview leaves out
+  condition: ‹the hidden sections and fields, in form order›." (joined "A and B"; form order decided by the operator
+  2026-12-03, as the reader meets them top to bottom), so a field the preview leaves out
   is said, not just missing. `ActivityForm`, the line and `SchemaValidator` read one evaluator (`ShowIf`).
 - **Who fills it in** (T418). A writer's section editor ends with "Who fills in this section" and a field's (before
   Required) with "Who fills in this field": a full-width `input.form-control.font-mono` holding the `editable_by` rule as
