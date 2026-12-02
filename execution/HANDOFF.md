@@ -24,6 +24,10 @@ T359_ReminderPerAssessor. Final: 0 warnings; 975/5063/1294/58/5255/604. **Not pu
   Builders now skip Integration; it runs once on master (memory saved). `wombat_scenario_q19` left in PostgreSQL.
 - **The next replay:** A.5.15a–b, A.8.1–2 new; many Expects carry "predates T…"; PDF and EPA-list screenshots stale.
 
+**After:** T106 split and closed: item 1 done by T342, 5 into T019-c, T419 dropped (operator); T416-T418 built
+(`acaf2d6a`, review must fixed): readers judge by the pin, typed form values (older rows retyped on their next move),
+a Who fills in input. Suites 1030/5085/1314/58/5269/604.
+
 **Next:** the decisions above, then T157 (the deploy).
 
 ## Session 2026-11-30 to 12-01 (Opus): T405, flow 20 (the PDFs), with T310: done
