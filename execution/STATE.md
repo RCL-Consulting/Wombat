@@ -19,10 +19,10 @@ Left: the deploy, the College's, T019's features. On GitHub (RCL-Consulting/Womb
 
 - **The runbook** (`knowledge/scenario-paediatrics/`): replayed whole against flow 19 and an SMTP sink (T403,
   2026-11-29); acts 4, 5, A.1 and A.7.12 against flow 20 (T405, `wombat_scenario_t405`, 2026-12-01): no regression.
-- **Open: 14 queued; none in progress; 3 blocked (T128, T275, T406); 1 proposed (T415).**
+- **Open: 14 queued; none in progress; 2 blocked (T128, T275); 0 proposed.**
   - **Two drains:** 2026-12-01 (44 closed, q1–q9) and 2026-12-02 (operator: "drain the queue again"; every proposal
     promoted first): 35 closed (4 found done) in batches q10–q19, each reviewed. Left queued: T157; T019's six features,
-    T106; the College-gated below. T406 held back (QuestPDF corrupts tagged output under GC); T415 the upgrade.
+    T106; the College-gated below. T406 and T415 done: QuestPDF 2026.9.2, PDF/UA-1 passes veraPDF.
 - **Gated on the College or the operator:** T139, T170, T146, T152, T153, T171 (`knowledge/college-message-2026-09.md`).
 
 ## Blockers

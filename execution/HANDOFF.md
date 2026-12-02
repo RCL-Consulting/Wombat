@@ -17,12 +17,14 @@ T359_ReminderPerAssessor. Final: 0 warnings; 975/5063/1294/58/5255/604. **Not pu
   ten mails an hour; T411 one lock mail per lock cycle; adopted on recommendation: T386, T410.
 - **For the deploy (T157):** two more migrations; forms open at the deploy are refused once (`__Host-Antiforgery`);
   `Email__SmtpHost` needed (lock mails). Possible follow-ups not filed: an admin's name change on an SSO account reverts.
-- **T406 / T415:** branch `q19` holds the tagged build (`9ec5d218`); veraPDF install pending (operator: do it next).
+- **T406 + T415 done (`b074155b`):** QuestPDF 2026.9.2 fixes the GC corruption (0 bad in 693 stressed renders); the no-GC
+  workaround is gone; veraPDF 1.30.4 (C:\Users\Renier\tools\verapdf) passes all 11 PDFs on PDF/UA-1. Deploy: QuestPDF's
+  native files were renamed. PDF baseline hashes stale.
 - **Lesson:** parallel batches ran Integration at once on one dev DB: 2 h runs, 152 leaked `it_` schemas (dropped).
   Builders now skip Integration; it runs once on master (memory saved). `wombat_scenario_q19` left in PostgreSQL.
 - **The next replay:** A.5.15a–b, A.8.1–2 new; many Expects carry "predates T…"; PDF and EPA-list screenshots stale.
 
-**Next:** the operator asked for T415 (QuestPDF upgrade) and the veraPDF install; then T157.
+**Next:** the decisions above, then T157 (the deploy).
 
 ## Session 2026-11-30 to 12-01 (Opus): T405, flow 20 (the PDFs), with T310: done
 
