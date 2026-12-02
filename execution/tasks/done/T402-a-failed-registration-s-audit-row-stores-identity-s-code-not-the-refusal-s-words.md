@@ -1,12 +1,13 @@
 ---
 id: T402
 title: A failed registration's audit row stores Identity's code, not the refusal's words
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-11-12
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T402 — A failed registration's audit row stores Identity's code, not the refusal's words
@@ -54,3 +55,5 @@ T400 (flow 18, P1/F1), T399, `AuditFailureText`.
 ## Notes
 
 - The other failed rows the replay read store refusals' own words (acts 3, 6 and A).
+
+- **2026-12-02, second queue drain (`3128c73c`; one Opus, one Sonnet security review, no must; one should fixed).** A refused registration's audit row stores the page's words; IdentityRefusal.Of gives every other Identity-backed write fixed words with codes to the log (UserAdministrationService, ObjectionFlagService, the admin's reset, ChangePasswordAudit). Tests: InvitedUserProvisionerTests, IdentityRefusalWordsTests, ChangePasswordAuditWordsTests. Steps 2.9 and A.4.2 Expects updated.

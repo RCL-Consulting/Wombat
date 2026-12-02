@@ -1,11 +1,13 @@
 ---
-id: T414
-title: A stranger can spend an address's three reset links an hour, so the owner's own request sends nothing
-status: queued
-priority: P3
+id: T411
+title: A locked account is not told why by email
+status: done
+priority: P2
 owner: agent
 depends_on: []
-created: 2026-12-02
+created: 2026-12-01
+promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -45,3 +47,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, second queue drain (`3128c73c`; one Opus, one Sonnet security review, no must; one should fixed).** AccountLockedEmail: once, from the request that trips a failed-password lock (sign-in, change password, remove sign-in, link), and on an administrator's lock of an unlocked account. Tests: AccountLockedEmailTests, integration on the trip paths. A.6.4 Expect updated. Wording is the builder's; no mail on unlock: for the operator.

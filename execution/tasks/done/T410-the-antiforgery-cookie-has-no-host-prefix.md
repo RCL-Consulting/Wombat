@@ -1,12 +1,13 @@
 ---
-id: T411
-title: A locked account is not told why by email
-status: queued
+id: T410
+title: The antiforgery cookie has no __Host- prefix
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-01
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -46,3 +47,7 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, adopted on recommendation (the operator may overrule): the __Host- prefix and SecurePolicy Always outside Development only; dev and replays keep the plain name over http.**
+
+- **2026-12-02, second queue drain (`3128c73c`; one Opus, one Sonnet security review, no must; one should fixed).** __Host-Antiforgery outside Development (Secure, Path=/, no Domain); plain name in Development. Tests: AppCookieFlowTests; SignInThrottleFlowTests now posts over https. Deploy: forms open at the deploy are refused once.

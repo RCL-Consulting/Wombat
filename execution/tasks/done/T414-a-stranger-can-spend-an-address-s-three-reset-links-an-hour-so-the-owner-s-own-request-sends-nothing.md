@@ -1,12 +1,12 @@
 ---
-id: T410
-title: The antiforgery cookie has no __Host- prefix
-status: queued
-priority: P2
+id: T414
+title: A stranger can spend an address's three reset links an hour, so the owner's own request sends nothing
+status: done
+priority: P3
 owner: agent
 depends_on: []
-created: 2026-12-01
-promoted: 2026-12-02
+created: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -47,4 +47,4 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
 
-- **2026-12-02, adopted on recommendation (the operator may overrule): the __Host- prefix and SecurePolicy Always outside Development only; dev and replays keep the plain name over http.**
+- **2026-12-02, second queue drain (`3128c73c`; one Opus, one Sonnet security review, no must; one should fixed).** Three links an hour per address and network, a total of ten per address; the network is counted first. Tests: PasswordResetCookieTests, PasswordResetFlowTests. Accepted (review): ten networks can put ten mails an hour in one mailbox.
