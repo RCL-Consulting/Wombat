@@ -1,0 +1,147 @@
+/* f21r1.css — flow 21, round 1 (wireframes). Linked after ds/wombat/tokens.css and ds/wombat/components/bundle.css.
+   Two kinds of rule, each naming its row on the Spec board's class table (Spec § 6):
+   - wf-*  canvas only (the sheet, its labels and marks). Never app.css.
+   - every other class here is a NEW component's proposed rule (rows N1–N14), wireframe weight only:
+     its full declarations come after the pick. Colours are existing tokens only; no NEW token in round 1. */
+
+/* ---- W1 the sheet ---- */
+.wf-board { box-sizing: border-box; padding: 40px; background: var(--background-color); color: var(--text-color);
+  font-family: var(--font-body); line-height: 1.5; display: flex; flex-direction: column; gap: 24px; }
+.wf-board *, .wf-board *::before, .wf-board *::after { box-sizing: border-box; }
+.wf-board h1, .wf-board h2, .wf-board h3, .wf-board h4, .wf-board p { margin: 0; }
+/* W2 the sheet's head: structure, screen, reasoning, counts */
+.wf-head { display: grid; grid-template-columns: 120px minmax(0, 1fr) 420px; gap: 24px; align-items: start;
+  border-bottom: 2px solid var(--primary-color); padding-bottom: 20px; }
+.wf-letter { font-family: var(--font-display); font-variation-settings: var(--font-display-settings);
+  font-size: 88px; line-height: 0.9; color: var(--primary-color); }
+.wf-title { font-size: 28px; font-weight: 700; color: var(--primary-color); line-height: 1.2; }
+.wf-sub { color: var(--muted-text); font-size: 15px; }
+.wf-why { font-size: 15px; max-width: 70ch; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.wf-why li { margin: 0; }
+.wf-counts { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+  padding: 12px 16px; font-size: 14px; }
+.wf-counts table { width: 100%; border-collapse: collapse; }
+.wf-counts th, .wf-counts td { text-align: left; padding: 3px 6px 3px 0; vertical-align: top; border-bottom: 1px solid var(--border-color); }
+.wf-counts td.n { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+/* W3 the two viewports side by side */
+.wf-row { display: flex; gap: 48px; align-items: flex-start; }
+.wf-col { display: flex; flex-direction: column; gap: 16px; }
+.wf-vp { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-text); }
+.wf-desk { width: 974px; display: flex; flex-direction: column; gap: 20px; }
+.wf-phone { width: 390px; background: var(--background-color); border: 1px solid var(--input-border);
+  border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; }
+.wf-phone > .wf-phone-body { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.wf-phonebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px;
+  background: linear-gradient(90deg, var(--sidebar-gradient-start), var(--sidebar-gradient-end)); color: var(--nav-text-strong); }
+.wf-brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display);
+  font-variation-settings: var(--font-display-settings); font-size: 22px; color: var(--nav-text-strong); }
+.wf-brand img { width: 28px; height: 28px; display: block; }
+.wf-menu { border: 1px solid var(--nav-group-label); border-radius: var(--radius-md); min-height: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center; font-weight: 600; }
+/* W4 the frame stub: flow 17's header, strip and tabs, drawn small because they do not change */
+.wf-frame { border: 1px dashed var(--input-border); border-radius: var(--radius-lg); padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 8px; background: var(--surface-color); }
+.wf-frame-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.wf-frame .wf-brand { color: var(--primary-color); font-size: 18px; }
+.wf-crumb { font-size: 13px; color: var(--muted-text); }
+.wf-h1 { font-size: 22px; font-weight: 600; color: var(--primary-color); }
+.wf-frame .tab-bar { margin-top: 4px; }
+.wf-frame-note { font-size: 12px; color: var(--muted-text); }
+/* W5 a state label over a slice */
+.wf-state { display: flex; flex-direction: column; gap: 8px; }
+.wf-state > .wf-label { font-size: 13px; font-weight: 700; color: var(--primary-color); border-left: 4px solid var(--primary-color);
+  padding-left: 8px; }
+.wf-card { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-raised); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.wf-card h2 { font-size: 1.25rem; }
+/* W6 marks: NEW component, PROPOSED rule or words, SAMPLE value, DATA, focus, unknown */
+.wf-new { outline: 2px dashed var(--secondary-color); outline-offset: 3px; border-radius: var(--radius-sm); }
+.wf-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  border-radius: var(--radius-pill); padding: 0 7px; line-height: 18px; vertical-align: 2px; margin-left: 4px; white-space: nowrap; }
+.wf-tag--new { background: var(--info-bg); color: var(--link-color); border: 1px solid var(--secondary-color); }
+.wf-tag--prop { background: var(--warning-bg); color: var(--text-color); border: 1px solid var(--warning-color); }
+.wf-tag--sample { background: var(--header-bg); color: var(--text-color); border: 1px solid var(--input-border); }
+.wf-tag--data { background: var(--success-bg); color: var(--text-color); border: 1px solid var(--success-color); }
+.wf-focus { outline: 3px solid var(--focus-ring); outline-offset: 2px; position: relative; }
+.wf-focus::after { content: "focus"; position: absolute; top: -11px; right: -6px; font-size: 10px; font-weight: 700;
+  background: var(--focus-ring); color: var(--on-fill); border-radius: var(--radius-pill); padding: 0 6px; line-height: 16px; }
+.wf-ask { color: var(--warning-color); font-weight: 600; }
+.wf-note { font-size: 13px; color: var(--muted-text); }
+.wf-preview { border: 2px dashed var(--input-border); border-radius: var(--radius-lg); padding: 14px; background: var(--surface-color);
+  display: flex; flex-direction: column; gap: 10px; }
+.wf-preview > .wf-label { font-size: 12px; font-weight: 700; color: var(--muted-text); text-transform: uppercase; letter-spacing: 0.04em; }
+.wf-inp { border: 1px solid var(--input-border); border-radius: var(--radius-md); min-height: 38px; padding: 6px 10px; background: var(--surface-color); font-size: 15px; }
+.wf-inp.ta { min-height: 64px; }
+.wf-hidden-field { opacity: 0.45; text-decoration: line-through; }
+.wf-mono, .wf-board code { font-family: var(--font-mono); font-size: 0.875em; }
+.wf-btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.wf-phone .wf-btnrow .btn { min-height: 44px; }
+.wf-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.wf-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.wf-small { font-size: 14px; }
+.wf-board .field-editor-inplace .form-control, .wf-board .field-editor-inplace .form-select { width: 100%; }
+.wf-board ul.list-unstyled { list-style: none; margin: 0; padding: 0; }
+/* W7 the spec and steps boards */
+.wf-spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
+.wf-spec section { display: flex; flex-direction: column; gap: 10px; }
+.wf-spec h2 { font-size: 22px; color: var(--primary-color); border-bottom: 1px solid var(--border-color); padding-bottom: 4px; }
+.wf-spec h3 { font-size: 16px; }
+.wf-spec ul, .wf-spec ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.wf-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--surface-color); }
+.wf-tbl caption { text-align: left; font-weight: 700; padding: 4px 0; color: var(--primary-color); }
+.wf-tbl th, .wf-tbl td { border: 1px solid var(--border-color); padding: 5px 8px; text-align: left; vertical-align: top; }
+.wf-tbl thead th { background: var(--header-bg); }
+.wf-tbl td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wf-tbl .chg { font-weight: 700; color: var(--warning-color); }
+.wf-span2 { grid-column: 1 / -1; }
+
+/* ---- NEW components' proposed rules (wireframe weight) ---- */
+/* N1 ConditionEditor: a fieldset inside a field's or section's editor; one row per condition */
+.condition-editor { border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 12px; margin: 0;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.condition-editor > legend { font-weight: 600; padding: 0 4px; }
+/* N2 ConditionRow: field, operator, value, then its Remove; stacks below 34rem */
+.condition-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 8px; align-items: end; }
+.wf-phone .condition-row { grid-template-columns: minmax(0, 1fr); }
+/* N3 ConditionRead: the rule in words, on the closed row and in the editor */
+.condition-read { font-size: 0.875rem; color: var(--text-color); }
+.condition-read::before { content: ""; display: inline-block; width: 8px; height: 8px; border: 2px solid var(--muted-text);
+  border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+/* N4 KeptAsWritten: what an editor cannot show, kept verbatim and said so (Q12) */
+.kept-as-written { border: 1px solid var(--input-border); border-left: 4px solid var(--muted-text); border-radius: var(--radius-md);
+  background: var(--header-bg); padding: 10px 12px; font-size: 0.9375rem; display: flex; flex-direction: column; gap: 6px; }
+/* N5 The workflow editors' tables (A): DataTable with editor rows, as the outline */
+.rule-table .is-editing > td { background: var(--surface-color); }
+.rule-editor-row > td { box-shadow: inset 4px 0 0 var(--secondary-color); padding: 16px 16px 16px 24px !important; }
+/* N6 WorkflowDiagram (A only, Q2): derived, read-only; boxes and arrows as text */
+.workflow-diagram { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+.workflow-diagram .wd-state { border: 1px solid var(--input-border); border-radius: var(--radius-md); padding: 6px 12px; background: var(--surface-color); font-weight: 600; }
+.workflow-diagram .wd-state.final { border-width: 3px; }
+.workflow-diagram .wd-arrow { color: var(--muted-text); font-size: 14px; }
+/* N7 ListPanel (B): a list of states and moves beside the editor panel */
+.list-panel { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; }
+.list-panel-list { display: flex; flex-direction: column; gap: 4px; }
+.list-panel-list button { text-align: left; min-height: 44px; border: 1px solid var(--border-color); background: var(--surface-color);
+  border-radius: var(--radius-md); padding: 6px 10px; font: inherit; color: var(--text-color); }
+.list-panel-list button[aria-current="true"] { box-shadow: inset 4px 0 0 var(--secondary-color); font-weight: 700; }
+.list-panel-editor { border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+/* N8 StateCard (C): a state with the moves that leave it */
+.state-card { border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--surface-color); }
+.state-card > header { background: var(--header-bg); padding: 8px 16px; border-bottom: 1px solid var(--border-color);
+  border-start-start-radius: var(--radius-lg); border-start-end-radius: var(--radius-lg); display: flex; flex-direction: column; gap: 4px; }
+.state-card > ul > li { padding: 8px 16px; border-bottom: 1px solid var(--border-color); }
+/* N9 ActorChoices (C, Q7): common rules that fill T418's input */
+.actor-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+/* N10 DirectiveCard (A) / N11 DirectiveFieldset (C) */
+.directive-card { border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--surface-color); padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.directive-fieldset { border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 12px 16px; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+/* N12 RepeatPreview: the sections a repeat will write */
+.repeat-preview { margin: 0; padding-left: 20px; font-size: 0.9375rem; display: flex; flex-direction: column; gap: 4px; }
+/* N13 CopyChooser (A's page, B's dialog, C's Details) */
+.copy-chooser { display: flex; flex-direction: column; gap: 12px; }
+/* N14 the JSON disclosure (Q1): summary 44px, closed by default */
+.json-disclosure > summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; color: var(--link-color); }
+/* a dialog drawn open on the sheet (ConfirmDialog, flow 01) */
+.wf-dialog { border: 1px solid var(--input-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-dialog);
+  background: var(--surface-color); padding: 20px; display: flex; flex-direction: column; gap: 12px; max-width: 520px; }
+.wf-scrim { background: var(--scrim); border-radius: var(--radius-lg); padding: 24px; display: flex; justify-content: center; }
