@@ -20,7 +20,7 @@
     bare one, so Home's role links, a person's way back and a shared link all open the same list. The page reads the
     address whenever it changes, and the heading, whose count says what matched, takes the focus after Show, Clear and a
     page turn; a hidden status says the count (S21).
-  - The pager only when the matches run past one page (F9, round-3-check Left 2: TotalCount > PageSize).
+  - The pager only when the matches run past the smallest page size (F9, round-3-check Left 2; T390: past one page hid the select that set the size).
   - The name over the address in the row header, the address breaking after its @ (<wbr>), with no .col-wrap (check
     Left 3). Each row's Manage is named by its person and carries this page's address as the way back (S6).
   - Loading (U11) and a failed read (U12): the subtitle without the institution's name, which is read first (S9); fixed
@@ -192,8 +192,8 @@
             </tr>
           </Row>
         </DataTable>
-        @* F9: only when the matches run past one page (round-3-check Left 2), so ten or fifteen draw none. *@
-        @if (list.MatchCount > list.PageSize)
+        @* F9, T390: only when the matches run past the smallest page size (round-3-check Left 2), so ten draw none. *@
+        @if (PagerControls.Drawn(list.MatchCount))
         {
           <PagerControls Page="list.Page" PageSize="list.PageSize" TotalCount="list.MatchCount" Label="@UsersListWords.PagerName"
                          PageSizeLabel="@UsersListWords.PageSizeLabel" OnPageChanged="GoToPageAsync" OnPageSizeChanged="ChangePageSizeAsync" />
@@ -208,9 +208,15 @@
 
   [SupplyParameterFromQuery(Name = PeopleLinks.StatusParameter)] public string? Status { get; set; }
 
-  [SupplyParameterFromQuery(Name = PeopleLinks.PageParameter)] public int? PageNumber { get; set; }
+  [SupplyParameterFromQuery(Name = PeopleLinks.PageParameter)] public string? PageNumberText { get; set; }
 
-  [SupplyParameterFromQuery(Name = PeopleLinks.SizeParameter)] public int? Size { get; set; }
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? PageNumber => QueryValue.Int(PageNumberText);
+
+  [SupplyParameterFromQuery(Name = PeopleLinks.SizeParameter)] public string? SizeText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? Size => QueryValue.Int(SizeText);
 
   private string? _traineeNote;
   private bool _isAdministrator;

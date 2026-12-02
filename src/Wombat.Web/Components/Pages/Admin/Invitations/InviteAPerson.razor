@@ -313,7 +313,10 @@ else
   }
 
   [SupplyParameterFromQuery(Name = "from")]
-  public int? From { get; set; }
+  public string? FromText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? From => QueryValue.Int(FromText);
 
   private string? _traineeNote;
   private bool _isAdministrator;

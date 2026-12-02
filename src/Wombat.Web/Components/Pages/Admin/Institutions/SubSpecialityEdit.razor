@@ -22,7 +22,10 @@
     when both are "Paediatrics": the subtitle tells them apart. No Back link (Q9).
   - The default ladder is chosen at create as on the record (Q1), every scale by name after "No default".
   - Save and a create return to the tree by their token (S13). A deactivation stays here with its result (D56).
-  - Deactivate… and Save with Active unticked open one dialog (D56, Q15); ticking Active and saving reactivates.
+  - Its state is not a field (T401, as flow 18's institution record, Q5): a Status section of its own (h2 "Status") reads
+    it with its sentence and offers Deactivate… on a sub-speciality stored active or Reactivate… on one stored inactive, each
+    asking in ConfirmDialog's action mode (D56; no count, Q15) and sending its own command. Either stays here with its
+    result; the fields keep what was typed and not yet saved. Save never asks, and never changes the state.
 *@
 <PageHeader Title="@Heading" Subtitle="@Subtitle" Trail="RecordTrail" />
 
@@ -85,51 +88,59 @@
             @Refusal(ScaleField)
           </FormField>
 
-          @if (!IsNew)
-          {
-            @* D56: the help says what deactivating does, and once it is inactive, how to reactivate it (R3-A16a). *@
-            <fieldset class="form-group">
-              <legend>@CollegeTreeWords.StatusLabel</legend>
-              <div class="form-check">
-                <InputCheckbox id="@ActiveId" class="form-check-input" @bind-Value="_model.IsActive" aria-describedby="@FieldHelp.Id(ActiveId)" />
-                <label for="@ActiveId">@CollegeTreeWords.ActiveLabel</label>
-              </div>
-              <p class="page-subtitle" id="@FieldHelp.Id(ActiveId)">@(_storedIsActive ? CollegeTreeWords.SubSpecialityActiveHelp : CollegeTreeWords.SubSpecialityInactiveLine)</p>
-            </fieldset>
-          }
-
           <FormActions>
             <a class="btn btn-outline" href="@CancelHref">@CollegeTreeWords.Cancel</a>
-            @* D56: offered only on a sub-speciality stored active; it opens its dialog, so it says so. *@
-            @if (!IsNew && _storedIsActive)
-            {
-              <button type="button" id="@DeactivateTriggerId" class="btn btn-outline" aria-haspopup="dialog"
-                      @onclick="AskDeactivateAsync" disabled="@_saving">@CollegeTreeWords.DeactivateTrigger</button>
-            }
-            @* Not disabled while its own save runs (T234). N20: while the box is unticked on a sub-speciality stored active,
-               Save asks first, so it says so. *@
-            <button type="submit" id="@SaveId" class="btn btn-primary" disabled="@_deactivating" aria-disabled="@InFlight.AriaDisabled(_saving)"
-                    aria-haspopup="@(SaveAsks ? "dialog" : null)">@(IsNew ? CollegeTreeWords.CreateSubSpeciality : _saving ? CollegeTreeWords.Saving : CollegeTreeWords.Save)</button>
+            @* Not disabled while its own save runs (T234): it has the focus then, and a browser drops the focus of a button
+               it disables. A second press sends nothing (SaveAsync). *@
+            <button type="submit" id="@SaveId" class="btn btn-primary" disabled="@_changingStatus" aria-disabled="@InFlight.AriaDisabled(_saving)">@(IsNew ? CollegeTreeWords.CreateSubSpeciality : _saving ? CollegeTreeWords.Saving : CollegeTreeWords.Save)</button>
           </FormActions>
         </EditForm>
+
+        @if (!IsNew && _subSpeciality is not null)
+        {
+          @* T401 (flow 18's Q5, T11, T12): one "Status", the section's h2. The trigger the stored state allows, never the
+             other: Deactivate… on an active sub-speciality, Reactivate… on an inactive one. Each opens its question. *@
+          <section class="user-section" aria-labelledby="sub-speciality-status-heading">
+            <h2 id="sub-speciality-status-heading">@CollegeTreeWords.StatusHeading</h2>
+            <p><span class="badge @BadgeFor.ProgrammeOutcome(_storedIsActive)">@CollegeTreeWords.Status(_storedIsActive)</span> @(_storedIsActive ? CollegeTreeWords.SubSpecialityActiveSentence : CollegeTreeWords.SubSpecialityInactiveSentence)</p>
+            <div class="actions-cell">
+              @if (_storedIsActive)
+              {
+                <button type="button" id="@DeactivateTriggerId" class="btn btn-outline" aria-haspopup="dialog"
+                        disabled="@_saving" @onclick="AskDeactivateAsync">@CollegeTreeWords.DeactivateTrigger</button>
+              }
+              else
+              {
+                <button type="button" id="@ReactivateTriggerId" class="btn btn-outline" aria-haspopup="dialog"
+                        disabled="@_saving" @onclick="AskReactivateAsync">@CollegeTreeWords.ReactivateTrigger</button>
+              }
+            </div>
+          </section>
+        }
       }
     </ChildContent>
   </StatePanel>
 </div>
 
-@* D56: two actions deactivate, Deactivate… and Save with Active unticked, and both open this dialog. *@
+@* D56, M1: the action mode (a dialog that does not post), opening on Cancel; Cancel and Escape return to the trigger. *@
 <ConfirmDialog @ref="_confirmDeactivate"
                Title="@CollegeTreeWords.DeactivateSubSpecialityTitle(_subSpeciality?.Name)"
                ConfirmLabel="@CollegeTreeWords.DeactivateConfirm"
                DangerAction="true"
-               ReturnFocusId="@(_saveOnConfirm ? SaveId : DeactivateTriggerId)"
-               OnConfirm="ConfirmDeactivationAsync"
-               OnCancel="CancelDeactivation">
+               ReturnFocusId="@DeactivateTriggerId"
+               OnConfirm="DeactivateAsync">
   <BodyContent>
     <p>@CollegeTreeWords.DeactivateSubSpecialityBody</p>
     <p>@CollegeTreeWords.DeactivateReactivateLine</p>
   </BodyContent>
 </ConfirmDialog>
+<ConfirmDialog @ref="_confirmReactivate"
+               Title="@CollegeTreeWords.ReactivateSubSpecialityTitle(_subSpeciality?.Name)"
+               Body="@CollegeTreeWords.ReactivateSubSpecialityBody"
+               ConfirmLabel="@CollegeTreeWords.ReactivateConfirm"
+               DangerAction="false"
+               ReturnFocusId="@ReactivateTriggerId"
+               OnConfirm="ReactivateAsync" />
 
 @code {
   [Parameter]
@@ -141,8 +152,8 @@
   private const string NameId = "sub-speciality-name";
   private const string DescriptionId = "sub-speciality-description";
   private const string ScaleId = "sub-speciality-scale";
-  private const string ActiveId = "sub-speciality-active";
   private const string DeactivateTriggerId = "sub-speciality-deactivate";
+  private const string ReactivateTriggerId = "sub-speciality-reactivate";
   private const string SaveId = "sub-speciality-save";
 
   private const string NameField = nameof(UpdateSubSpecialityCommand.Name);
@@ -170,6 +181,7 @@
   }
 
   private ConfirmDialog? _confirmDeactivate;
+  private ConfirmDialog? _confirmReactivate;
   private ActionResult? _result;
 
   private CollegeTreeDto? _tree;
@@ -190,13 +202,11 @@
   private string? _focusField;
 
   private bool _saving;
-  private bool _deactivating;
+  private bool _changingStatus;
 
-  private bool Busy => _saving || _deactivating;
+  private bool Busy => _saving || _changingStatus;
 
   private bool _storedIsActive = true;
-
-  private bool _saveOnConfirm;
 
   /// <summary>The acting role, as App resolved it and Routes cascades it.</summary>
   [CascadingParameter] public ActingRole? Acting { get; set; }
@@ -204,9 +214,6 @@
   private bool IsNew => !Id.HasValue;
 
   private bool UnderColleges => NavOwners.OwnerFor(typeof(SubSpecialityEdit), Acting?.Role) == NavItems.Colleges;
-
-  /// <summary>N20: Save would deactivate, so it asks first.</summary>
-  private bool SaveAsks => !IsNew && _storedIsActive && !_model.IsActive;
 
   /// <summary>The h1 and the tab: the sub-speciality by its stored name (S11); "Create sub-speciality"; "Sub-speciality" until read.</summary>
   private string Heading => _unavailable
@@ -281,7 +288,6 @@
       {
         _model.Name = sub.Name;
         _model.Description = sub.Description;
-        _model.IsActive = sub.IsActive;
         _model.DefaultEntrustmentScaleId = sub.DefaultEntrustmentScaleId;
         _storedIsActive = sub.IsActive;
       }
@@ -303,7 +309,7 @@
 
   private ValueTask FocusPageHeadingAsync() => PageFocus.FocusHeadingAsync(JS);
 
-  /// <summary>Save, unless it would deactivate: then it asks Deactivate…'s question first (D56, N20).</summary>
+  /// <summary>Save: the record's fields, never its state (T401).</summary>
   private async Task SaveAsync()
   {
     if (Busy)
@@ -322,19 +328,11 @@
       return;
     }
 
-    if (SaveAsks && _confirmDeactivate is not null)
-    {
-      _saveOnConfirm = true;
-      await _confirmDeactivate.ShowAsync(SaveId);
-      return;
-    }
-
     await SaveCoreAsync();
   }
 
   /// <remarks>
-  /// A create leaves for the tree by <c>?created=sub:‹id›</c> and a plain save by <c>?saved=sub:‹id›</c> (S13). A save that
-  /// deactivates stays here with the deactivation's result (D56). A field's refusal is put under it and focused; any other
+  /// A create leaves for the tree by <c>?created=sub:‹id›</c> and a plain save by <c>?saved=sub:‹id›</c> (S13). A field's refusal is put under it and focused; any other
   /// failure is the fixed sentence, focused, and logged (T272).
   /// </remarks>
   private async Task SaveCoreAsync()
@@ -356,14 +354,7 @@
         return;
       }
 
-      var wasActive = _storedIsActive;
-      var saved = await Sender.Send(new UpdateSubSpecialityCommand(Id!.Value, SpecialityId, _model.Name, EmptyToNull(_model.Description), _model.IsActive, _model.DefaultEntrustmentScaleId, authState.User));
-      if (wasActive && !saved.IsActive)
-      {
-        Deactivated(saved.Name);
-        return;
-      }
-
+      var saved = await Sender.Send(new UpdateSubSpecialityCommand(Id!.Value, SpecialityId, _model.Name, EmptyToNull(_model.Description), _model.DefaultEntrustmentScaleId, authState.User));
       Navigation.NavigateTo(CatalogueLinks.TreeSaved(collegeId, TreeRecord.OfSubSpeciality(saved.Id)));
     }
     catch (Exception exception) when (FieldRefusal.Of(exception) is { } refusal && InputOf.ContainsKey(refusal.Field))
@@ -384,40 +375,36 @@
 
   private async Task AskDeactivateAsync()
   {
-    if (Busy)
-    {
-      return;
-    }
-
-    _saveOnConfirm = false;
-    if (_confirmDeactivate is not null)
+    if (!Busy && _confirmDeactivate is not null)
     {
       await _confirmDeactivate.ShowAsync(DeactivateTriggerId);
     }
   }
 
-  private async Task ConfirmDeactivationAsync()
+  private async Task AskReactivateAsync()
+  {
+    if (!Busy && _confirmReactivate is not null)
+    {
+      await _confirmReactivate.ShowAsync(ReactivateTriggerId);
+    }
+  }
+
+  private Task DeactivateAsync() => ChangeStatusAsync(active: false);
+
+  private Task ReactivateAsync() => ChangeStatusAsync(active: true);
+
+  /// <summary>
+  /// Sends the state's own command (T401). The record stays, its Status section reading the new state, the fields keeping
+  /// what was typed and not yet saved; the result, or the fixed failure sentence, is focused once the dialog has closed.
+  /// </summary>
+  private async Task ChangeStatusAsync(bool active)
   {
     if (Busy)
     {
       return;
     }
 
-    if (_saveOnConfirm)
-    {
-      _saveOnConfirm = false;
-      await SaveCoreAsync();
-      return;
-    }
-
-    await DeactivateAsync();
-  }
-
-  private void CancelDeactivation() => _saveOnConfirm = false;
-
-  private async Task DeactivateAsync()
-  {
-    _deactivating = true;
+    _changingStatus = true;
     _outcome = null;
     _failed = false;
     ClearRefusals();
@@ -425,27 +412,29 @@
     try
     {
       var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-      await Sender.Send(new DeactivateSubSpecialityCommand(Id!.Value, authState.User));
-      Deactivated(_subSpeciality?.Name ?? _model.Name);
+      if (active)
+      {
+        await Sender.Send(new ReactivateSubSpecialityCommand(Id!.Value, authState.User));
+      }
+      else
+      {
+        await Sender.Send(new DeactivateSubSpecialityCommand(Id!.Value, authState.User));
+      }
+
+      var name = _subSpeciality?.Name ?? _model.Name;
+      _storedIsActive = active;
+      _outcome = active ? CollegeTreeWords.SubSpecialityReactivated(name) : CollegeTreeWords.SubSpecialityDeactivated(name);
+      _focusResult = true;
     }
     catch (Exception exception) when (exception is not OperationCanceledException)
     {
-      Logger.LogError(exception, "The sub-speciality {SubSpecialityId} could not be deactivated.", Id);
-      Fail(CollegeTreeWords.SubSpecialityDeactivateFailed);
+      Logger.LogError(exception, "The sub-speciality {SubSpecialityId} could not be {Change}.", Id, active ? "reactivated" : "deactivated");
+      Fail(active ? CollegeTreeWords.SubSpecialityReactivateFailed : CollegeTreeWords.SubSpecialityDeactivateFailed);
     }
     finally
     {
-      _deactivating = false;
+      _changingStatus = false;
     }
-  }
-
-  /// <summary>D56: the record stays, Active unticked with the inactive line, Deactivate… gone, the result focused.</summary>
-  private void Deactivated(string name)
-  {
-    _model.IsActive = false;
-    _storedIsActive = false;
-    _outcome = CollegeTreeWords.SubSpecialityDeactivated(name);
-    _focusResult = true;
   }
 
   private void Fail(TreeResult failure)
@@ -509,7 +498,6 @@
 
     public string? Description { get; set; }
 
-    public bool IsActive { get; set; } = true;
 
     public int? DefaultEntrustmentScaleId { get; set; }
   }

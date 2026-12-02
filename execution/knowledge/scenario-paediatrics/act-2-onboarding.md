@@ -331,7 +331,7 @@ Expect: Active invitations reads "No active invitations": all nine staff invitat
     invitations card and no Back to users (T376, Q9).
   - Her menu lists Entrustment decisions under Reviews (T376, F10).
 Note: Finding a person ("thandi zulu") from Home is 3 presses and 1 field (Users, the name, Show, Manage), 4 and 1 at
-  390; by role from Home's People card, 2 presses (the count, Manage). Users draws a pager only past 20 matches (F9).
+  390; by role from Home's People card, 2 presses (the count, Manage). Users draws a pager only past 10 matches, the smallest page size (F9, T390).
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Invitations: "No active invitations". Users (from the menu;
   Entrustment decisions is in her menu under Reviews): "Everyone with an account at Kgosi Kgari Teaching Hospital:
   the roles each holds, their scope, and whether they can sign in.", Invite a person in the header; the search form

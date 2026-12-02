@@ -125,8 +125,8 @@ else
           </tr>
         </Row>
       </DataTable>
-      @* F9 (check Left 2): the pager only when the holders fill more than one page; its focus goes to the heading. *@
-      @if (list.TotalCount > list.PageSize)
+      @* F9 (check Left 2), T390: the pager only when the holders run past the smallest page size; its focus goes to the heading. *@
+      @if (PagerControls.Drawn(list.TotalCount))
       {
         <PagerControls Label="@AssessorsText.PagerLabel" PageSizeLabel="@AssessorsText.PageSizeLabel"
                        Page="list.Page" PageSize="list.PageSize" TotalCount="list.TotalCount"
@@ -195,13 +195,13 @@ else
   }
 
   // A change of rows per page reads the first page at that size; the focus stays on the select (T376 build review, P6),
-  // unless the page answers with a failure, or no longer draws the pager (the holders now fit one page).
+  // unless the page answers with a failure, or no longer draws the pager (T390: never, while a size can still change the view).
   private async Task ChangePageSizeAsync(int pageSize)
   {
     _pageSize = pageSize;
     _page = 1;
     await LoadAsync(showLoading: false);
-    if (_loadError is not null || _list is null || _list.TotalCount <= _list.PageSize)
+    if (_loadError is not null || _list is null || !PagerControls.Drawn(_list.TotalCount))
     {
       AfterTurn();
     }

@@ -104,7 +104,7 @@ public sealed class SpecialityCommandRefusalTests : IAsyncLifetime
     public async Task UpdateSpeciality_ToANameASiblingHolds_IsTheNameFieldsRefusal_AndChangesNothing()
     {
         var update = () => new UpdateSpecialityCommandHandler(_db).Handle(
-            new UpdateSpecialityCommand(_surgeryId, _cpsaId, "Paediatrics", "Changed.", false, TestPrincipals.CollegeAdmin(_cpsaId)),
+            new UpdateSpecialityCommand(_surgeryId, _cpsaId, "Paediatrics", "Changed.", TestPrincipals.CollegeAdmin(_cpsaId)),
             CancellationToken.None);
 
         await ShouldBeRefusedUnderName(update, SpecialityTaken);
@@ -117,7 +117,7 @@ public sealed class SpecialityCommandRefusalTests : IAsyncLifetime
     {
         // Code N-8: read as CreateSpeciality reads it, before anything is staged, not left to the foreign key.
         var update = () => new UpdateSpecialityCommandHandler(_db).Handle(
-            new UpdateSpecialityCommand(_surgeryId, 9999, "Surgery", "Moved.", true, TestPrincipals.Administrator()),
+            new UpdateSpecialityCommand(_surgeryId, 9999, "Surgery", "Moved.", TestPrincipals.Administrator()),
             CancellationToken.None);
 
         await update.Should().ThrowAsync<InvalidOperationException>().WithMessage("College 9999 was not found.");
@@ -128,7 +128,7 @@ public sealed class SpecialityCommandRefusalTests : IAsyncLifetime
     public async Task UpdateSpeciality_KeepingItsOwnName_IsSaved()
     {
         var saved = await new UpdateSpecialityCommandHandler(_db).Handle(
-            new UpdateSpecialityCommand(_paediatricsId, _cpsaId, "Paediatrics", "Specialist training.", true, TestPrincipals.CollegeAdmin(_cpsaId)),
+            new UpdateSpecialityCommand(_paediatricsId, _cpsaId, "Paediatrics", "Specialist training.", TestPrincipals.CollegeAdmin(_cpsaId)),
             CancellationToken.None);
 
         saved.Description.Should().Be("Specialist training.");
@@ -182,7 +182,7 @@ public sealed class SpecialityCommandRefusalTests : IAsyncLifetime
     public async Task UpdateSubSpeciality_ToANameASiblingHolds_IsTheNameFieldsRefusal_AndChangesNothing()
     {
         var update = () => new UpdateSubSpecialityCommandHandler(_db).Handle(
-            new UpdateSubSpecialityCommand(_neonatologyId, _paediatricsId, "Paediatrics", null, false, _ladderId, TestPrincipals.CollegeAdmin(_cpsaId)),
+            new UpdateSubSpecialityCommand(_neonatologyId, _paediatricsId, "Paediatrics", null, _ladderId, TestPrincipals.CollegeAdmin(_cpsaId)),
             CancellationToken.None);
 
         await ShouldBeRefusedUnderName(update, SubSpecialityTaken);
@@ -194,7 +194,7 @@ public sealed class SpecialityCommandRefusalTests : IAsyncLifetime
     public async Task UpdateSubSpeciality_ToANameAnotherSpecialitysSubSpecialityHolds_IsSaved()
     {
         var saved = await new UpdateSubSpecialityCommandHandler(_db).Handle(
-            new UpdateSubSpecialityCommand(_neonatologyId, _paediatricsId, "Adult Neurology", null, true, null, TestPrincipals.Administrator()),
+            new UpdateSubSpecialityCommand(_neonatologyId, _paediatricsId, "Adult Neurology", null, null, TestPrincipals.Administrator()),
             CancellationToken.None);
 
         saved.Name.Should().Be("Adult Neurology");
@@ -217,11 +217,11 @@ public sealed class SpecialityCommandRefusalTests : IAsyncLifetime
         createSpeciality.TestValidate(new CreateSpecialityCommand(1, "N", new string('D', 2000), principal))
             .ShouldNotHaveAnyValidationErrors();
 
-        new UpdateSpecialityCommandValidator().TestValidate(new UpdateSpecialityCommand(1, 1, "", description, true, principal))
+        new UpdateSpecialityCommandValidator().TestValidate(new UpdateSpecialityCommand(1, 1, "", description, principal))
             .ShouldHaveValidationErrorFor(command => command.Name).WithErrorMessage("Enter a name.");
         new CreateSubSpecialityCommandValidator().TestValidate(new CreateSubSpecialityCommand(1, "", description, null, principal))
             .ShouldHaveValidationErrorFor(command => command.Description).WithErrorMessage("A description is at most 2,000 characters.");
-        new UpdateSubSpecialityCommandValidator().TestValidate(new UpdateSubSpecialityCommand(1, 1, name, null, true, null, principal))
+        new UpdateSubSpecialityCommandValidator().TestValidate(new UpdateSubSpecialityCommand(1, 1, name, null, null, principal))
             .ShouldHaveValidationErrorFor(command => command.Name).WithErrorMessage("A name is at most 200 characters.");
     }
 

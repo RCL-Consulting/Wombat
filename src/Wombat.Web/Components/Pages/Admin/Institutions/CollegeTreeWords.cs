@@ -147,28 +147,24 @@ public static class CollegeTreeWords
     /// <summary>The built help under the default scale.</summary>
     public const string DefaultScaleHelp = "Committee STARs for this programme's trainees are limited to this scale's levels.";
 
-    public const string StatusLabel = "Status";
+    /// <summary>T401: a record's Status section, as the institution's (flow 18, Q5).</summary>
+    public const string StatusHeading = "Status";
 
-    public const string ActiveLabel = "Active";
+    /// <summary>T401: a speciality's Status sentence while it is stored active (R3-A03's help, said of the state).</summary>
+    public const string SpecialityActiveSentence =
+        "A new invitation can name it, and an institution can give someone a role for it. Deactivating it changes only that: its EPAs and curricula, and the registrars on them, carry on.";
 
-    /// <summary>R3-A03 (D56, S15): a speciality's Status help while it is stored active.</summary>
-    public const string SpecialityActiveHelp =
-        "An inactive speciality cannot be named by a new invitation, and an institution can no longer give anyone a role for it. Nothing else reads it: its EPAs and curricula, and the registrars on them, carry on.";
+    /// <summary>T401: a sub-speciality's, while it is stored active (R3-A05's help, said of the state).</summary>
+    public const string SubSpecialityActiveSentence =
+        "A new invitation can name it, and an institution can give someone a role for it. Deactivating it changes only that: its EPAs and curricula, and the registrars on them, carry on.";
 
-    /// <summary>R3-A05 (D56, S15): a sub-speciality's Status help while it is stored active.</summary>
-    public const string SubSpecialityActiveHelp =
-        "An inactive sub-speciality cannot be named by a new invitation, and an institution can no longer give anyone a role for it. Nothing else reads it: its EPAs and curricula, and the registrars on them, carry on.";
+    /// <summary>T401: a speciality's, while it is stored inactive (decision 3's line, without "Tick Active").</summary>
+    public const string SpecialityInactiveSentence =
+        "A new invitation cannot name it, and no institution can give anyone a role for it or any of its sub-specialities. Its EPAs and curricula, and the registrars on them, carry on.";
 
-    /// <summary>
-    /// NEW (build-lanes § "Decision 3's words"): a speciality's Status help while it is stored inactive. The sub-speciality's
-    /// adds nothing of sub-specialities (R3-A16a).
-    /// </summary>
-    public const string SpecialityInactiveLine =
-        "Inactive. A new invitation cannot name it, and no institution can give anyone a role for it or any of its sub-specialities. Tick Active and save to reactivate it.";
-
-    /// <summary>R3-A16a: a sub-speciality's Status help while it is stored inactive.</summary>
-    public const string SubSpecialityInactiveLine =
-        "Inactive. A new invitation cannot name it, and no institution can give anyone a role for it. Tick Active and save to reactivate it.";
+    /// <summary>T401: a sub-speciality's, while it is stored inactive (R3-A16a's line, without "Tick Active").</summary>
+    public const string SubSpecialityInactiveSentence =
+        "A new invitation cannot name it, and no institution can give anyone a role for it. Its EPAs and curricula, and the registrars on them, carry on.";
 
     public const string Cancel = "Cancel";
 
@@ -180,6 +176,11 @@ public static class CollegeTreeWords
     public const string DeactivateTrigger = "Deactivate…";
 
     public const string DeactivateConfirm = "Deactivate";
+
+    /// <summary>T401: offered on a record stored inactive; it opens its question.</summary>
+    public const string ReactivateTrigger = "Reactivate…";
+
+    public const string ReactivateConfirm = "Reactivate";
 
     // ---- The deactivation dialogs (D56, Q15: no count; N10) ----
 
@@ -200,6 +201,18 @@ public static class CollegeTreeWords
     /// <summary>R3-A15, A17: both dialogs' second paragraph.</summary>
     public const string DeactivateReactivateLine = "You can reactivate it on this page.";
 
+    // ---- The reactivation dialogs (T401, as the institution's, T11) ----
+
+    public static string ReactivateSpecialityTitle(string? speciality) => $"Reactivate the speciality {speciality}?";
+
+    public static string ReactivateSubSpecialityTitle(string? subSpeciality) => $"Reactivate the sub-speciality {subSpeciality}?";
+
+    public const string ReactivateSpecialityBody =
+        "A new invitation can name it again, and an institution can give someone a role for it again. Its EPAs and curricula are as they were.";
+
+    public const string ReactivateSubSpecialityBody =
+        "A new invitation can name it again, and an institution can give someone a role for it again. Its EPAs and curricula are as they were.";
+
     // ---- The records' results and failures (T272, T393) ----
 
     /// <summary>NEW (build-lanes § "Decision 3's words"): a speciality deactivated, on its record.</summary>
@@ -209,6 +222,14 @@ public static class CollegeTreeWords
     /// <summary>R3-A16a: a sub-speciality deactivated, on its record.</summary>
     public static TreeResult SubSpecialityDeactivated(string subSpeciality)
         => new($"Sub-speciality {subSpeciality} deactivated.", "A new invitation can no longer name it.");
+
+    /// <summary>T401: a speciality reactivated, on its record.</summary>
+    public static TreeResult SpecialityReactivated(string speciality)
+        => new($"Speciality {speciality} reactivated.", "A new invitation can name it again.");
+
+    /// <summary>T401: a sub-speciality reactivated, on its record.</summary>
+    public static TreeResult SubSpecialityReactivated(string subSpeciality)
+        => new($"Sub-speciality {subSpeciality} reactivated.", "A new invitation can name it again.");
 
     private const string NothingChanged = "Nothing has changed. Try again, or come back in a few minutes.";
 
@@ -226,6 +247,11 @@ public static class CollegeTreeWords
 
     /// <summary>NEW (no board draws a failed deactivation): the sub-speciality's, in the save's shape.</summary>
     public static readonly TreeResult SubSpecialityDeactivateFailed = new("The sub-speciality could not be deactivated.", NothingChanged);
+
+    /// <summary>T401, in the deactivation's shape.</summary>
+    public static readonly TreeResult SpecialityReactivateFailed = new("The speciality could not be reactivated.", NothingChanged);
+
+    public static readonly TreeResult SubSpecialityReactivateFailed = new("The sub-speciality could not be reactivated.", NothingChanged);
 
     // ---- The records' loading and load failures (R2-A19b, A20b, R2-0-spec-2 § 9) ----
 

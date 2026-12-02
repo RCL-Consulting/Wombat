@@ -279,4 +279,23 @@ public sealed class DataRightsQueuePageTests : DataRightsStaffPageTestBase
         cut.WaitForAssertion(() => Sender.SentOf<ListDataRightsRequestsQuery>().Last().PageSize.Should().Be(50));
         ElementFocusCalls().Should().Be(focusBefore, "a change of size leaves the focus on the select");
     }
+
+    [Fact]
+    public void ASizeThatHoldsEveryRow_KeepsThePager_SoTheSizeCanBeBroughtBackDown()
+    {
+        // T390: fifty requests at 50 a page; the pager was judged against the chosen size, so it went, and its select with it.
+        var cut = Open(query => new PagedDataRightsResult(
+            Enumerable.Range(0, Math.Min(50, query.PageSize))
+                .Select(index => Dlamini() with { Id = Guid.NewGuid(), RequestedOn = Submitted.AddMinutes(-index) })
+                .ToArray(),
+            50, query.Page, query.PageSize) { EveryInstitution = true });
+
+        cut.Find("nav.pager select").Change("50");
+        cut.WaitForAssertion(() => cut.FindAll("tbody tr").Should().HaveCount(50));
+
+        Text(cut.Find("nav.pager .pager-info")).Should().Be("Showing 1–50 of 50");
+        cut.Find("nav.pager select").Change("10");
+        cut.WaitForAssertion(() => Sender.SentOf<ListDataRightsRequestsQuery>().Last().PageSize.Should().Be(10));
+        cut.WaitForAssertion(() => cut.FindAll("tbody tr").Should().HaveCount(10));
+    }
 }

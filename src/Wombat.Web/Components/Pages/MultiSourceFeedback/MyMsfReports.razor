@@ -95,7 +95,10 @@
   /// above itself, and takes the focus.
   /// </summary>
   [SupplyParameterFromQuery(Name = "unavailable")]
-  public bool Unavailable { get; set; }
+  public string? UnavailableText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private bool Unavailable => QueryValue.Bool(UnavailableText) == true;
 
   private readonly List<MsfReleasedReportDto> _reports = [];
   private bool _loading = true;

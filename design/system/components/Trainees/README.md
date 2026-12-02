@@ -41,7 +41,7 @@ The header: "Trainees", "Admit registrars who are waiting, and keep current trai
 | Outcome | `.outcome-cell`: the badge, **Completed** green or **Withdrawn** grey (`BadgeFor.ProgrammeOutcome`, `badge-withdrawn`; Badge), then the day, which never breaks |
 | (Actions) | `.col-actions--single`: **View**, `.btn-outline .btn-sm`, named "View Lerato Molefe's record" (the address, then the curriculum, added where names collide), to the profile (TraineeProfile) |
 
-  The pager (`PagerControls`, "Completed and closed, pages", "Ended programmes per page") only past one page; a turn focuses the section's h2. None ended: the empty card "No programme has ended yet." · "A trainee is listed here once their programme is marked complete or a withdrawal is recorded, on their programme's page." Until flow 13 it was Current's read filtered, unpaged, with an Edit.
+  The pager (`PagerControls`, "Completed and closed, pages", "Ended programmes per page") only past the smallest page size (T390); a turn focuses the section's h2. None ended: the empty card "No programme has ended yet." · "A trainee is listed here once their programme is marked complete or a withdrawal is recorded, on their programme's page." Until flow 13 it was Current's read filtered, unpaged, with an Edit.
 
 ## The result of an admission (S8; T02–T04)
 

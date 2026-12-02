@@ -306,15 +306,16 @@ Expect:
     specialities, their sub-specialities and the ladder each uses.", with one section, Paediatrics (T394, Q1).
   - The section's Edit opens "Paediatrics", subtitled "Speciality of College of Paediatricians of South Africa", under
     Home › Specialities › College of Paediatricians of South Africa › Paediatrics. Under "* marks a field you must fill
-    in.", Name and Description, then Status with Active ticked and the help "An inactive speciality cannot be named by a
-    new invitation, and an institution can no longer give anyone a role for it. Nothing else reads it: its EPAs and
-    curricula, and the registrars on them, carry on." (D56); then Cancel, Deactivate… and Save.
+    in.", Name and Description, then Cancel and Save; there is no Active box (T401). Under the form, a section of its
+    own, Status: Active, "A new invitation can name it, and an institution can give someone a role for it. Deactivating
+    it changes only that: its EPAs and curricula, and the registrars on them, carry on.", with Deactivate… (D56; flow
+    18's Q5).
   - Save returns to the tree with "Speciality saved." at its top, focused (S13), and the section's line reads
     "Specialist training in Paediatrics, and certificate training in its sub-specialities. · Active".
   - Neither page offers him a way to the colleges list, which he may not open (T211's rule: a page offers only what its
     target admits; T291 item 2).
 Note: The College's CollegeAdmin, or an Administrator. The seeder finds the speciality by seed key, so a restart keeps
-  the edit (T221).
+  the edit (T221). The Actual below predates T401; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Specialities in his menu went on to
   /admin/colleges/2/specialities (Specialities lit), subtitled "College of Paediatricians of South Africa (CPSA): its
   specialities, their sub-specialities and the ladder each uses.", trail Home › Specialities › College of

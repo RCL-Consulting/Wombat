@@ -20,7 +20,7 @@
   - The table (M5, M6, Q10, Q23): DataTable StackWide, the Requester the row header (.person-cell: the live name over the
     address, F1, S1, or the pseudonym over "Erased ‹day›", N5, N13), the Institution column for the Administrator only
     ("None" for a request with none), the Request id (.request-id), and one Review named for its row (N4, T239).
-  - PagerControls only past one page (F10), "Requests per page". No hand-built pager, no arrows.
+  - PagerControls only past the smallest page size (F10, T390), "Requests per page". No hand-built pager, no arrows.
   - Loading (Q11) and a failed read (Q12): fixed words with Try again, the failure the log's (T329); the h1 takes the
     focus once a Try again has read (N15).
 *@
@@ -142,7 +142,7 @@
             </tr>
           </Row>
         </DataTable>
-        @if (result.TotalCount > result.PageSize)
+        @if (PagerControls.Drawn(result.TotalCount))
         {
           <PagerControls Page="result.Page" PageSize="result.PageSize" TotalCount="result.TotalCount"
                          Label="@DataRightsRequestWords.PagerLabel" PageSizeLabel="@DataRightsRequestWords.PageSizeLabel"

@@ -57,7 +57,6 @@ public sealed class UpdateSubSpecialityCommandHandler : IRequestHandler<UpdateSu
         subSpeciality.SpecialityId = request.SpecialityId;
         subSpeciality.Name = name;
         subSpeciality.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
-        subSpeciality.IsActive = request.IsActive;
         subSpeciality.DefaultEntrustmentScaleId = request.DefaultEntrustmentScaleId;
 
         try

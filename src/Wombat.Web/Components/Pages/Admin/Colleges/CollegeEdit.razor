@@ -20,8 +20,10 @@
     is the fixed sentence in the result region (T272, T393), the exception logged.
   - A create arrives here by ?created (S13): the page writes "College created." itself, focuses it, then replaces its
     address without the token. A save stays on the record with "College saved.".
-  - Deactivate… (on a College stored active) and Save with Active unticked both open one dialog (D56, N20); no count in it
-    (Q15). Ticking Active back and saving reactivates; there is no Reactivate button.
+  - Its state is not a field (T401, as flow 18's institution record, Q5): a Status section of its own (h2 "Status") reads
+    it with its sentence and offers Deactivate… on a College stored active or Reactivate… on one stored inactive, each
+    asking in ConfirmDialog's action mode (D56; no count in it, Q15) and sending its own command, the result above the
+    form. Save never asks, and never changes the state. Typing not yet saved stays in the fields when the state changes.
 *@
 <PageHeader Title="@Heading" Subtitle="@Subtitle" CurrentCrumb="@Heading" />
 
@@ -53,18 +55,25 @@
   </StatePanel>
 </div>
 
+@* D56, M1: the action mode (a dialog that does not post), opening on Cancel; Cancel and Escape return to the trigger. *@
 <ConfirmDialog @ref="_confirmDeactivate"
                Title="@CollegeWords.DeactivateTitle(_college?.Name ?? string.Empty)"
                ConfirmLabel="@CollegeWords.DeactivateConfirm"
                DangerAction="true"
-               ReturnFocusId="@(_saveOnConfirm ? SaveId : DeactivateTriggerId)"
-               OnConfirm="ConfirmDeactivationAsync"
-               OnCancel="CancelDeactivation">
+               ReturnFocusId="@DeactivateTriggerId"
+               OnConfirm="DeactivateAsync">
   <BodyContent>
     <p>@CollegeWords.DeactivateBody</p>
     <p>@CollegeWords.DeactivateReactivateLine</p>
   </BodyContent>
 </ConfirmDialog>
+<ConfirmDialog @ref="_confirmReactivate"
+               Title="@CollegeWords.ReactivateTitle(_college?.Name ?? string.Empty)"
+               Body="@CollegeWords.ReactivateBody"
+               ConfirmLabel="@CollegeWords.ReactivateConfirm"
+               DangerAction="false"
+               ReturnFocusId="@ReactivateTriggerId"
+               OnConfirm="ReactivateAsync" />
 
 @code {
   [Parameter]
@@ -73,8 +82,8 @@
   private const string NameId = "college-name";
   private const string ShortCodeId = "college-short-code";
   private const string DescriptionId = "college-description";
-  private const string ActiveId = "college-active";
   private const string DeactivateTriggerId = "college-deactivate";
+  private const string ReactivateTriggerId = "college-reactivate";
   private const string SaveId = "college-save";
 
   /// <summary>The command's property each control answers for, in the form's order, so a refusal lands under its field.</summary>
@@ -89,6 +98,7 @@
   private EditContext _editContext = default!;
   private ValidationMessageStore _messages = default!;
   private ConfirmDialog? _confirmDeactivate;
+  private ConfirmDialog? _confirmReactivate;
   private ActionResult? _result;
 
   private CollegeDto? _college;
@@ -105,11 +115,8 @@
   private bool _stripToken;
 
   private bool _saving;
-  private bool _deactivating;
-  private bool Busy => _saving || _deactivating;
-
-  // Whether the open dialog was opened by Save (Active unticked): its confirm then saves every edit, not only the flag.
-  private bool _saveOnConfirm;
+  private bool _changingStatus;
+  private bool Busy => _saving || _changingStatus;
 
   private bool IsNew => !Id.HasValue;
 
@@ -124,12 +131,6 @@
   private string? Subtitle => IsNew ? CollegeWords.CreateSubtitle
     : _college is { } college ? CollegeWords.RecordSubtitle(college.ShortCode, college.IsActive)
     : null;
-
-  /// <summary>Active's help: what an inactive College changes, or, stored inactive, the inactive line (R3-B11a).</summary>
-  private string ActiveHelp => _college is { IsActive: false } ? CollegeWords.InactiveLine : CollegeWords.ActiveHelp;
-
-  /// <summary>Save asks the deactivation's question while it would deactivate (N20).</summary>
-  private bool SaveWouldDeactivate => !IsNew && _college is { IsActive: true } && !_model.IsActive;
 
   /// <summary>The result region, which a done save or deactivation focuses. A test matches a focus call to it.</summary>
   internal ElementReference ResultRegion => _result?.Element ?? default;
@@ -181,36 +182,38 @@
             @Refusal(nameof(UpdateCollegeCommand.Description))
           </FormField>
 
-          @if (!IsNew)
-          {
-            @* D56: the help is the checkbox's description. A legend names the group, so the box's own name is its label,
-               "Active", as on a speciality (T394 fix pass, pages S5). *@
-            <fieldset class="form-group full-width">
-              <legend>@CollegeWords.StatusLabel</legend>
-              <div class="form-check">
-                <InputCheckbox id="@ActiveId" class="form-check-input" @bind-Value="_model.IsActive" aria-describedby="@FieldHelp.Id(ActiveId)" />
-                <label for="@ActiveId">@CollegeWords.ActiveLabel</label>
-              </div>
-              <p class="page-subtitle" id="@FieldHelp.Id(ActiveId)">@ActiveHelp</p>
-            </fieldset>
-          }
         </div>
 
         <FormActions>
           <a class="btn btn-outline" href="@CatalogueLinks.Colleges">@CollegeWords.Cancel</a>
-          @* D56, T264: offered only on a College active as stored; it opens its dialog, so it says so. *@
-          @if (!IsNew && _college is { IsActive: true })
-          {
-            <button type="button" id="@DeactivateTriggerId" class="btn btn-outline" aria-haspopup="dialog"
-                    @onclick="AskDeactivateAsync" disabled="@Busy">@CollegeWords.DeactivateTrigger</button>
-          }
           @* Not disabled while its own save runs (T234): it has the focus then, and a browser drops the focus of a button
              it disables, to the page. A second press sends nothing (SaveAsync). *@
-          <button type="submit" id="@SaveId" class="btn btn-primary" disabled="@_deactivating" aria-disabled="@InFlight.AriaDisabled(_saving)"
-                  aria-haspopup="@(SaveWouldDeactivate ? "dialog" : null)">@SubmitLabel</button>
+          <button type="submit" id="@SaveId" class="btn btn-primary" disabled="@_changingStatus" aria-disabled="@InFlight.AriaDisabled(_saving)">@SubmitLabel</button>
         </FormActions>
       </EditForm>
     </div>
+
+    @if (!IsNew && _college is { } college)
+    {
+      @* T401 (flow 18's Q5, T11, T12): one "Status", the section's h2. The trigger the stored state allows, never the
+         other: Deactivate… on an active College, Reactivate… on an inactive one. Each opens its question. *@
+      <section class="user-section" aria-labelledby="college-status-heading">
+        <h2 id="college-status-heading">@CollegeWords.StatusHeading</h2>
+        <p><span class="badge @BadgeFor.ProgrammeOutcome(college.IsActive)">@CollegeWords.Status(college.IsActive)</span> @(college.IsActive ? CollegeWords.ActiveSentence : CollegeWords.InactiveSentence)</p>
+        <div class="actions-cell">
+          @if (college.IsActive)
+          {
+            <button type="button" id="@DeactivateTriggerId" class="btn btn-outline" aria-haspopup="dialog"
+                    disabled="@_saving" @onclick="AskDeactivateAsync">@CollegeWords.DeactivateTrigger</button>
+          }
+          else
+          {
+            <button type="button" id="@ReactivateTriggerId" class="btn btn-outline" aria-haspopup="dialog"
+                    disabled="@_saving" @onclick="AskReactivateAsync">@CollegeWords.ReactivateTrigger</button>
+          }
+        </div>
+      </section>
+    }
   };
 
   private string SubmitLabel => IsNew
@@ -245,7 +248,6 @@
       _model.Name = string.Empty;
       _model.ShortCode = string.Empty;
       _model.Description = null;
-      _model.IsActive = true;
       return;
     }
 
@@ -296,14 +298,12 @@
     _model.Name = college.Name;
     _model.ShortCode = college.ShortCode;
     _model.Description = college.Description;
-    _model.IsActive = college.IsActive;
   }
 
   private ValueTask FocusHeadingAsync() => PageFocus.FocusHeadingAsync(JS);
 
   /// <summary>
-  /// Save, unless it would deactivate the College: unticking Active and saving is Deactivate…, so it asks the same question
-  /// first (D56), and the dialog's confirm saves. The page's own checks come first, each under its field (T324).
+  /// Save: the record's fields, never its state (T401). The page's own checks come first, each under its field (T324).
   /// </summary>
   private async Task SaveAsync()
   {
@@ -323,13 +323,6 @@
     if (_refusals.Count > 0)
     {
       FocusFirstRefusal();
-      return;
-    }
-
-    if (SaveWouldDeactivate && _confirmDeactivate is not null)
-    {
-      _saveOnConfirm = true;
-      await _confirmDeactivate.ShowAsync(SaveId);
       return;
     }
 
@@ -384,16 +377,10 @@
         return;
       }
 
-      var wasActive = _college!.IsActive;
-      var saved = await Sender.Send(new UpdateCollegeCommand(Id!.Value, _model.Name, _model.ShortCode, EmptyToNull(_model.Description), _model.IsActive, authState.User));
+      var saved = await Sender.Send(new UpdateCollegeCommand(Id!.Value, _model.Name, _model.ShortCode, EmptyToNull(_model.Description), authState.User));
       _college = saved;
       Fill(saved);
-      _statusMessage = (wasActive, saved.IsActive) switch
-      {
-        (true, false) => CollegeWords.Deactivated(saved.Name),
-        (false, true) => CollegeWords.Reactivated(saved.Name),
-        _ => CollegeWords.Saved
-      };
+      _statusMessage = CollegeWords.Saved;
       _focusResult = true;
     }
     catch (Exception exception) when (FieldRefusal.Of(exception) is { } refusal && InputOf.ContainsKey(refusal.Field))
@@ -417,41 +404,36 @@
 
   private async Task AskDeactivateAsync()
   {
-    if (Busy)
-    {
-      return;
-    }
-
-    _saveOnConfirm = false;
-    if (_confirmDeactivate is not null)
+    if (!Busy && _confirmDeactivate is not null)
     {
       await _confirmDeactivate.ShowAsync(DeactivateTriggerId);
     }
   }
 
-  private async Task ConfirmDeactivationAsync()
+  private async Task AskReactivateAsync()
   {
-    if (Busy)
+    if (!Busy && _confirmReactivate is not null)
     {
-      return;
+      await _confirmReactivate.ShowAsync(ReactivateTriggerId);
     }
-
-    if (_saveOnConfirm)
-    {
-      _saveOnConfirm = false;
-      await SaveCoreAsync();
-      return;
-    }
-
-    await DeactivateAsync();
   }
 
-  // Cancel leaves Active unticked on the form, unsaved; Save asks again (R3-B10).
-  private void CancelDeactivation() => _saveOnConfirm = false;
+  private Task DeactivateAsync() => ChangeStatusAsync(active: false);
 
-  private async Task DeactivateAsync()
+  private Task ReactivateAsync() => ChangeStatusAsync(active: true);
+
+  /// <summary>
+  /// Sends the state's own command (T401). The stored record takes the new state; the fields keep what was typed and not
+  /// yet saved. The result, or the fixed failure sentence, is focused once the dialog has closed.
+  /// </summary>
+  private async Task ChangeStatusAsync(bool active)
   {
-    _deactivating = true;
+    if (Busy || _college is null)
+    {
+      return;
+    }
+
+    _changingStatus = true;
     _errorMessage = null;
     _statusMessage = null;
     ClearRefusals();
@@ -459,21 +441,27 @@
     try
     {
       var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-      await Sender.Send(new DeactivateCollegeCommand(Id!.Value, authState.User));
-      _college = _college! with { IsActive = false };
-      _model.IsActive = false;
-      _statusMessage = CollegeWords.Deactivated(_college.Name);
-      _focusResult = true;
+      if (active)
+      {
+        await Sender.Send(new ReactivateCollegeCommand(Id!.Value, authState.User));
+      }
+      else
+      {
+        await Sender.Send(new DeactivateCollegeCommand(Id!.Value, authState.User));
+      }
+
+      _college = _college with { IsActive = active };
+      _statusMessage = active ? CollegeWords.Reactivated(_college.Name) : CollegeWords.Deactivated(_college.Name);
     }
     catch (Exception exception) when (exception is not OperationCanceledException)
     {
-      Logger.LogError(exception, "The College {CollegeId} could not be deactivated.", Id);
-      _errorMessage = CollegeWords.DeactivateFailed;
-      _focusResult = true;
+      Logger.LogError(exception, "The College {CollegeId} could not be {Change}.", Id, active ? "reactivated" : "deactivated");
+      _errorMessage = active ? CollegeWords.ReactivateFailed : CollegeWords.DeactivateFailed;
     }
     finally
     {
-      _deactivating = false;
+      _changingStatus = false;
+      _focusResult = true;
     }
   }
 
@@ -511,7 +499,5 @@
     public string ShortCode { get; set; } = string.Empty;
 
     public string? Description { get; set; }
-
-    public bool IsActive { get; set; } = true;
   }
 }

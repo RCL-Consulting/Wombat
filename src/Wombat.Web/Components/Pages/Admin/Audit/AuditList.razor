@@ -216,7 +216,10 @@
   [SupplyParameterFromQuery(Name = AuditLogAddress.SizeParameter)] public string? Size { get; set; }
 
   /// <summary>The entry the reader came back from by its trail (R3-L13): its Detail takes the focus, when it is on the page.</summary>
-  [SupplyParameterFromQuery(Name = AuditLinks.EntryParameter)] public Guid? Left { get; set; }
+  [SupplyParameterFromQuery(Name = AuditLinks.EntryParameter)] public string? LeftText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private Guid? Left => QueryValue.Guid(LeftText);
 
   private bool _isAdministrator;
   private bool _authorityRead;

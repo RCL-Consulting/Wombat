@@ -50,7 +50,10 @@ else
 @code {
   /// <summary>Set by Admit after an admission (S8): the profile it made, read again here in the caller's scope.</summary>
   [SupplyParameterFromQuery(Name = "admitted")]
-  public int? Admitted { get; set; }
+  public string? AdmittedText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? Admitted => QueryValue.Int(AdmittedText);
 
   /// <summary>Set by Admit's Cancel (T10): the registrar whose Admit… takes the focus once the list is drawn.</summary>
   [SupplyParameterFromQuery(Name = "back")]
@@ -310,8 +313,8 @@ else
             </Row>
           </DataTable>
         </div>
-        @* Q22: the pager only past one page; a turn's focus is the section's heading. *@
-        @if (ended.TotalCount > ended.PageSize)
+        @* Q22, T390: the pager only past the smallest page size; a turn's focus is the section's heading. *@
+        @if (PagerControls.Drawn(ended.TotalCount))
         {
           <PagerControls Label="@AdmissionText.ClosedPagerLabel" PageSizeLabel="@AdmissionText.ClosedPageSizeLabel"
                          Page="ended.Page" PageSize="ended.PageSize" TotalCount="ended.TotalCount"

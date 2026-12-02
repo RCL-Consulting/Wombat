@@ -103,7 +103,7 @@ public sealed class ProgramDefaultScaleTests
 
         var result = await new UpdateSubSpecialityCommandHandler(db).Handle(
             new UpdateSubSpecialityCommand(SubSpecialityId, SpecialityId: 1, Name: "Paeds", Description: null,
-                IsActive: true, DefaultEntrustmentScaleId: ScaleB, Principal: TestPrincipals.Administrator()),
+                DefaultEntrustmentScaleId: ScaleB, Principal: TestPrincipals.Administrator()),
             CancellationToken.None);
 
         result.DefaultEntrustmentScaleId.Should().Be(ScaleB);
@@ -117,7 +117,7 @@ public sealed class ProgramDefaultScaleTests
 
         var act = () => new UpdateSubSpecialityCommandHandler(db).Handle(
             new UpdateSubSpecialityCommand(SubSpecialityId, SpecialityId: 1, Name: "Paeds", Description: null,
-                IsActive: true, DefaultEntrustmentScaleId: 999, Principal: TestPrincipals.Administrator()),
+                DefaultEntrustmentScaleId: 999, Principal: TestPrincipals.Administrator()),
             CancellationToken.None);
 
         await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*999*");

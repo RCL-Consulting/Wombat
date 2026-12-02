@@ -157,7 +157,7 @@ public sealed class CollegeRefusalTests : IAsyncLifetime
         });
 
         var update = new UpdateCollegeCommandValidator().Validate(
-            new UpdateCollegeCommand(1, new string('n', 201), new string('c', 33), null, true, TestPrincipals.Administrator()));
+            new UpdateCollegeCommand(1, new string('n', 201), new string('c', 33), null, TestPrincipals.Administrator()));
         update.Errors.Select(error => (error.PropertyName, error.ErrorMessage)).Should().BeEquivalentTo(new[]
         {
             ("Name", "A name is at most 200 characters."),
@@ -171,7 +171,7 @@ public sealed class CollegeRefusalTests : IAsyncLifetime
 
     private Task<CollegeDto> Update(int id, string name, string shortCode)
         => new UpdateCollegeCommandHandler(_db).Handle(
-            new UpdateCollegeCommand(id, name, shortCode, null, true, TestPrincipals.Administrator()), CancellationToken.None);
+            new UpdateCollegeCommand(id, name, shortCode, null, TestPrincipals.Administrator()), CancellationToken.None);
 
     /// <summary>Refuses the next save with the exception the test sets, as the database would, after <see cref="Before" />.</summary>
     private sealed class FailingSave : SaveChangesInterceptor

@@ -21,15 +21,15 @@ The one pager: a "Showing 1–20 of 137" summary, Previous and Next, and a page-
 
 Use it on every list that can grow; never hand-roll paging.
 
-**Drawn only when the list runs past one page** (flow 12, T376, F9, round-3-check Left 2): Users draws it only while `MatchCount > PageSize`, Assessors while `TotalCount > PageSize`, so a list of fourteen at 20 a page has none; `PagerControls` itself is unchanged. A page turn focuses the list's heading; a change of rows per page keeps the focus on its select ("Rows per page"), unless the answer fails or no longer draws the pager (build review P6). On Users the page and the size are in the address (`page=`, `size=`), so a person's way back returns to the same page.
+**Drawn only when the list can page** (flow 12, T376, F9, round-3-check Left 2; T390): a list that hides it asks `PagerControls.Drawn(count)`, true whenever the rows run past the smallest size the select offers (10), never judged against the chosen size, which hid the select that set it. So a list of ten has none, and one of fourteen keeps it at 20 a page. A page turn focuses the list's heading; a change of rows per page keeps the focus on its select ("Rows per page"), unless the answer fails or no longer draws the pager (build review P6). On Users the page and the size are in the address (`page=`, `size=`), so a person's way back returns to the same page.
 
 ## Contrast
 
 The summary and the label (`muted-text`) 5.09:1 on the surface, 4.83:1 on the page; Previous and Next (`secondary-color`) 4.86:1; the select's `input-border` edge 3.80:1.
 
-Flow 14's queue (DataRightsRequests) passes `Label` "Requests, pages" and `PageSizeLabel` "Requests per page", drawn only past twenty, and answers a page turn and a change of size in place, as Users does (review P2).
+Flow 14's queue (DataRightsRequests) passes `Label` "Requests, pages" and `PageSizeLabel` "Requests per page", drawn past the smallest page size (`Drawn`), and answers a page turn and a change of size in place, as Users does (review P2).
 
-Flow 15's EPA list (Epas; T392, P5) passes `Label` "Pages of EPAs" and `PageSizeLabel` "EPAs per page", drawn while the list runs past the chosen size (`list.Epas.Count > _pageSize`). Its rows are read once and paged on the page, so a turn reads nothing; a page turn focuses the h1.
+Flow 15's EPA list (Epas; T392, P5) passes `Label` "Pages of EPAs" and `PageSizeLabel` "EPAs per page", drawn past the smallest page size (`Drawn`). Its rows are read once and paged on the page, so a turn reads nothing; a page turn focuses the h1.
 
 Flow 18's Run history and audit log (RunHistory, AuditLog; T400, M2, N1) draw it **whenever the list has a row** ("Showing 1–21 of 21"), 50 a page, in its own order, its default words ("Per page:"), with no `Label`. The page and a size other than 50 ride in the page's own address (`page=`, `size=`), so a page turn reads that address; a turn focuses the list's `h2.list-section-title` ("Runs", "Actions"), and a page past the last (a hand-made address) reads the last.
 
@@ -37,4 +37,4 @@ Flow 18's Run history and audit log (RunHistory, AuditLog; T400, M2, N1) draw it
 
 T280's pager half closed with flow 08 (T364): the select is named by its label on every list.
 
-- **T390** (proposed, found by flow 14's states pass): where a page draws the pager only while `TotalCount > PageSize` (My activities, Assessors, Trainees, Users, Data rights requests, and since flow 15 the EPA list), choosing a size that holds every row hides the pager and its select, so the size cannot be brought back down without a reload.
+- **T390** (closed): a page drew the pager only while `TotalCount > PageSize`, so a size that held every row hid the pager and its select; the six lists now ask `Drawn`.

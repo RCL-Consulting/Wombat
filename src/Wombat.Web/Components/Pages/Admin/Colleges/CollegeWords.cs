@@ -60,22 +60,27 @@ public static class CollegeWords
     public const string NameLabel = "Name";
     public const string ShortCodeLabel = "Short code";
     public const string DescriptionLabel = "Description";
-    public const string StatusLabel = "Status";
-    public const string ActiveLabel = "Active";
+    /// <summary>T401: the record's Status section, as the institution's (flow 18, Q5).</summary>
+    public const string StatusHeading = "Status";
 
-    /// <summary>R3-B06, B07: Active's help while the College is active as stored (D56).</summary>
-    public const string ActiveHelp =
-        "An inactive College cannot be named by a new invitation. Nothing else reads it: its specialities, EPAs and " +
-        "curricula, and every institution that has adopted one of its curricula, carry on as they are.";
+    /// <summary>T401: the Status sentence while the College is active as stored (D56's help, said of the state).</summary>
+    public const string ActiveSentence =
+        "A new invitation can name it. Deactivating it changes only that: its specialities, EPAs and curricula, and every " +
+        "institution that has adopted one of its curricula, carry on as they are.";
 
-    /// <summary>R3-B11a: in the help's place while it is inactive as stored. No Reactivate button: the box reactivates.</summary>
-    public const string InactiveLine = "Inactive. A new invitation cannot name this College. Tick Active and save to reactivate it.";
+    /// <summary>T401: the Status sentence while it is inactive as stored (R3-B11a's line, without "Tick Active").</summary>
+    public const string InactiveSentence =
+        "A new invitation cannot name it. Its specialities, EPAs and curricula, and every institution that has adopted one " +
+        "of its curricula, carry on as they are.";
 
     public const string Cancel = "Cancel";
     public const string Save = "Save";
     public const string Saving = "Saving…";
     public const string Creating = "Creating…";
     public const string DeactivateTrigger = "Deactivate…";
+
+    /// <summary>T401: offered on a College stored inactive; it opens its question.</summary>
+    public const string ReactivateTrigger = "Reactivate…";
 
     // ---- results and failures ----
 
@@ -85,10 +90,10 @@ public static class CollegeWords
     /// <summary>R3-B08.</summary>
     public const string Saved = "College saved.";
 
-    /// <summary>R3-B11a (R1): through Deactivate… or a Save with Active unticked.</summary>
+    /// <summary>R3-B11a (R1): Deactivate…'s result.</summary>
     public static string Deactivated(string college) => $"{college} deactivated. A new invitation can no longer name it.";
 
-    /// <summary>R2-0-spec-2 § 9 (R1): a Save with Active ticked on a College stored inactive.</summary>
+    /// <summary>R2-0-spec-2 § 9 (R1): Reactivate…'s result (T401; until then a save with Active ticked).</summary>
     public static string Reactivated(string college) => $"{college} reactivated. A new invitation can name it again.";
 
     /// <summary>R3-B12 (T272): a failure that is no field's refusal.</summary>
@@ -102,6 +107,10 @@ public static class CollegeWords
     /// <summary>NEW (T394, lane B): no board draws a failed deactivation; it reads as the save's.</summary>
     public const string DeactivateFailed =
         "The College could not be deactivated. Nothing has changed. Try again, or come back in a few minutes.";
+
+    /// <summary>T401, in the deactivation's shape.</summary>
+    public const string ReactivateFailed =
+        "The College could not be reactivated. Nothing has changed. Try again, or come back in a few minutes.";
 
     // ---- the field refusals the page asks before it sends (the commands' words, CollegeHolders) ----
 
@@ -127,6 +136,14 @@ public static class CollegeWords
     public const string DeactivateReactivateLine = "You can reactivate it on this page.";
 
     public const string DeactivateConfirm = "Deactivate";
+
+    /// <summary>T401: Reactivate…'s question, as the institution's (T11).</summary>
+    public static string ReactivateTitle(string college) => $"Reactivate {college}?";
+
+    public const string ReactivateBody =
+        "A new invitation can name it again. Its specialities, EPAs and curricula are as they were.";
+
+    public const string ReactivateConfirm = "Reactivate";
 
     /// <summary>The page's own heading words for a College it read.</summary>
     public static string Heading(CollegeDto college) => college.Name;

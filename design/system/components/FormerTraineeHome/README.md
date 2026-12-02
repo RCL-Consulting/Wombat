@@ -27,7 +27,7 @@ The card's body is `.record-card-body`, a column 16px apart. No footer, no arrow
 ## States
 
 - **Loading** (H05): the frame's skeleton card in the card's place, under Home.
-- **Load failed** (H06): the frame's "**Could not load your Home.** Nothing has changed. Try again, or come back in a few minutes." with Try again (`refresh-cw`); the failure logged, never shown.
+- **Load failed** (H06): the frame's "**Could not load your Home.** Nothing has changed. Try again, or come back in a few minutes." with Try again (`refresh-cw`); the failure logged, never shown. Once the read is in, Try again's answer takes the focus: the frame's result region, now holding the card, as on every role's Home, not the h1 (T386 corrected R3-H06's board to this).
 
 ## Narrow widths
 
@@ -39,4 +39,4 @@ No new colour token. The lines `muted-text`, 5.09:1 on the surface; the rule `bo
 
 ## Known gaps
 
-- **Proposed** (T386): after Try again the focus lands on the card's region, not the h1 that R3-H06 draws it on.
+None.

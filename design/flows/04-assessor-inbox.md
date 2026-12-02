@@ -642,7 +642,7 @@ Expect: Before the switch, Dr Naidoo's Committee member's Home carries, under th
   moved to Completed" (R3-A02's shape): "David Naidoo chose Complete on `D` at hh:mm SAST: Requested → Completed.",
   linking the activity (T320, D58).
 
-Step 6.18 — Dr Patel completes the Mini-CEX during the pause (act-6-catalogue.md:588)
+Step 6.18 — Dr Patel completes the Mini-CEX during the pause (act-6-catalogue.md:589)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: Open Dr Dlamini's Mini-CEX from the inbox. Rate it at the rung that Dr Dlamini's PAED-012 card named as the minimum

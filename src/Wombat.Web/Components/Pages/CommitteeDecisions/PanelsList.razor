@@ -197,7 +197,10 @@
 
 @code {
   /// <summary>The institution an Administrator chose, from the address (F2); ignored for anyone else.</summary>
-  [SupplyParameterFromQuery(Name = "institution")] public int? Institution { get; set; }
+  [SupplyParameterFromQuery(Name = "institution")] public string? InstitutionText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? Institution => QueryValue.Int(InstitutionText);
 
   private readonly List<DecisionPanelSummaryDto> _items = [];
   private bool _loading = true;

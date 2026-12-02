@@ -204,7 +204,10 @@
   /// request; otherwise the address is read as though it had no <c>from</c>.
   /// </summary>
   [SupplyParameterFromQuery(Name = "from")]
-  public int? From { get; set; }
+  public string? FromText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? From => QueryValue.Int(FromText);
 
   private string SchemaJson => _selectedEditor!.PublishedSchemaJson ?? _selectedEditor.DraftSchemaJson;
 

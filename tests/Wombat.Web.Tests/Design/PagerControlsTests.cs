@@ -13,6 +13,18 @@ namespace Wombat.Web.Tests.Design;
 /// </summary>
 public sealed class PagerControlsTests : TestContext
 {
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(10, false)]
+    [InlineData(11, true)]
+    [InlineData(50, true)]
+    public void AListThatHidesItsPager_DrawsItPastTheSmallestSizeOffered_NeverJudgedAgainstTheChosenSize(int rows, bool drawn)
+    {
+        // T390: judged against the chosen size, 50 or 100 for 50 rows took the pager and its select away.
+        PagerControls.SmallestPageSize.Should().Be(10);
+        PagerControls.Drawn(rows).Should().Be(drawn);
+    }
+
     [Fact]
     public void OnTheFirstPage_PreviousIsAriaDisabled_NotDisabled_AndSendsNothing()
     {

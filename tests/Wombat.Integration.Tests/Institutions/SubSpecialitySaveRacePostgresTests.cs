@@ -87,7 +87,6 @@ public sealed class SubSpecialitySaveRacePostgresTests : IAsyncLifetime
                 race == UpdateRace.TargetSpecialityDeleted ? world.SurgeryId : world.PaediatricsId,
                 "Neonatal medicine",
                 Description: null,
-                IsActive: true,
                 world.LadderId,
                 Administrator());
 
@@ -222,7 +221,7 @@ public sealed class SubSpecialitySaveRacePostgresTests : IAsyncLifetime
                     outcome)
                 : () => SendThroughTheAuditPipelineAsync(
                     schema,
-                    new UpdateSubSpecialityCommand(world.NeonatologyId, world.PaediatricsId, "Perinatology", null, true, null, Administrator()),
+                    new UpdateSubSpecialityCommand(world.NeonatologyId, world.PaediatricsId, "Perinatology", null, null, Administrator()),
                     db => new UpdateSubSpecialityCommandHandler(db),
                     outcome);
 
@@ -256,7 +255,7 @@ public sealed class SubSpecialitySaveRacePostgresTests : IAsyncLifetime
             var outcome = new HandlerOutcome();
             var update = () => SendThroughTheAuditPipelineAsync(
                 schema,
-                new UpdateSubSpecialityCommand(world.NeonatologyId, world.PaediatricsId, new string('N', 201), null, true, world.LadderId, Administrator()),
+                new UpdateSubSpecialityCommand(world.NeonatologyId, world.PaediatricsId, new string('N', 201), null, world.LadderId, Administrator()),
                 db => new UpdateSubSpecialityCommandHandler(db),
                 outcome);
 
@@ -312,7 +311,7 @@ public sealed class SubSpecialitySaveRacePostgresTests : IAsyncLifetime
                     readBackFails)
                 : () => SendThroughTheAuditPipelineAsync(
                     schema,
-                    new UpdateSubSpecialityCommand(world.NeonatologyId, world.PaediatricsId, "Neonatal medicine", null, true, null, Administrator()),
+                    new UpdateSubSpecialityCommand(world.NeonatologyId, world.PaediatricsId, "Neonatal medicine", null, null, Administrator()),
                     db => new UpdateSubSpecialityCommandHandler(db),
                     outcome,
                     race,
@@ -362,7 +361,7 @@ public sealed class SubSpecialitySaveRacePostgresTests : IAsyncLifetime
                     race)
                 : () => SendThroughTheAuditPipelineAsync(
                     schema,
-                    new UpdateSpecialityCommand(world.SurgeryId, world.CollegeId, "Neurology", null, true, Administrator()),
+                    new UpdateSpecialityCommand(world.SurgeryId, world.CollegeId, "Neurology", null, Administrator()),
                     db => new UpdateSpecialityCommandHandler(db),
                     outcome,
                     race);
@@ -402,7 +401,7 @@ public sealed class SubSpecialitySaveRacePostgresTests : IAsyncLifetime
             var outcome = new HandlerOutcome();
             var update = () => SendThroughTheAuditPipelineAsync(
                 schema,
-                new UpdateSpecialityCommand(world.SurgeryId, world.CollegeId, new string('S', 201), null, true, Administrator()),
+                new UpdateSpecialityCommand(world.SurgeryId, world.CollegeId, new string('S', 201), null, Administrator()),
                 db => new UpdateSpecialityCommandHandler(db),
                 outcome);
 

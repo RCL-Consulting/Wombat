@@ -4,6 +4,7 @@ using Bunit;
 using Bunit.TestDoubles;
 using FluentAssertions;
 using MediatR;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Wombat.Application.Common.Security;
 using Wombat.Application.Features.Dashboards.FormerTrainee;
@@ -108,6 +109,16 @@ public sealed class FormerTraineeHomeTests : WombatTestContext
         cut.Find(".alert-danger button").Click();
 
         cut.WaitForAssertion(() => cut.FindAll(".record-links li").Should().HaveCount(4));
+
+        // T386: the answer takes the focus, as on every role's Home (DashboardFrame; DESIGN.md § Button system, C10 e):
+        // the region that replaced the error, now holding the card, not the h1 (R3-H06's board corrected).
+        var region = cut.FindComponent<ActionResult>();
+        cut.WaitForAssertion(() => JSInterop.Invocations
+            .Where(invocation => invocation.Identifier == "Blazor._internal.domWrapper.focus")
+            .Should().ContainSingle()
+            .Which.Arguments[0].Should().BeOfType<ElementReference>()
+            .Which.Id.Should().Be(region.Instance.Element.Id));
+        region.Find(".action-result .dashboard-grid h2").TextContent.Should().Contain("Your training record");
     }
 
     [Fact]

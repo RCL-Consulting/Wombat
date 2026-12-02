@@ -164,9 +164,15 @@
 
   [SupplyParameterFromQuery(Name = RunHistoryAddress.ToParameter)] public string? To { get; set; }
 
-  [SupplyParameterFromQuery(Name = RunHistoryAddress.PageParameter)] public int? PageNumber { get; set; }
+  [SupplyParameterFromQuery(Name = RunHistoryAddress.PageParameter)] public string? PageNumberText { get; set; }
 
-  [SupplyParameterFromQuery(Name = RunHistoryAddress.SizeParameter)] public int? Size { get; set; }
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? PageNumber => QueryValue.Int(PageNumberText);
+
+  [SupplyParameterFromQuery(Name = RunHistoryAddress.SizeParameter)] public string? SizeText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? Size => QueryValue.Int(SizeText);
 
   private ScheduledJobRunsPageDto? _page;
   private bool _loading = true;

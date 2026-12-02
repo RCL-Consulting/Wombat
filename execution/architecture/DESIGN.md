@@ -851,14 +851,14 @@ Class order is **`.btn .btn-sm .btn-{variant} [spacing utilities]`**. The sizing
   close after a confirm leaves the focus to the caller, which puts it on its result. The field's first focus
   (`InitialFocusId`, below) waits for the dialog's render after it opens, so a field the caller has just drawn is there
   (R5).
-- **Save's question gives the focus back to Save** (2026-11-05, T394, flow 16, D56, N20; fix pass S2). On a College, a
-  speciality, a sub-speciality and an EPA stored active, Deactivate… opens the deactivation's dialog, and so does Save with
-  Active unticked; on a curriculum version stored open, Hold back… and Save with Open for adoption unticked open one
+- **Save's question gives the focus back to Save** (2026-11-05, T394, flow 16, D56, N20; fix pass S2). On an EPA stored
+  active, Deactivate… opens the deactivation's dialog, and so does Save with Active unticked (the College, speciality and
+  sub-speciality records did too until T401, which gave them the institution's Status section, below); on a curriculum version stored open, Hold back… and Save with Open for adoption unticked open one
   question naming who has adopted it (Q4, T6). Save then carries `aria-haspopup="dialog"`. Cancel and Escape return the
   focus to the control that asked: Save after Save, the trigger after the trigger. Each page passes it to
   `ConfirmDialog.ShowAsync(returnFocusId)` from the handler that opens the dialog, since `ReturnFocusId` is still the last
   render's at that moment (`ActionFocusTests.SavesQuestion_ReturnsTheFocusToSave`). No count is read in a deactivation's
-  dialog (Q15); no Reactivate button exists (ticking the box and saving reactivates).
+  dialog (Q15); on the EPA no Reactivate button exists (ticking the box and saving reactivates).
 - **A dialog that does not post is `ConfirmDialog`'s action mode** (2026-11-11, T400, flow 18, M1):
   `div.form-container > h2, p, div.form-actions`, Cancel first in the DOM and autofocused, the action after it; form mode
   is for a dialog holding a real form that posts. An institution's Deactivate… (the danger "Deactivate") and Reactivate…
@@ -866,7 +866,8 @@ Class order is **`.btn .btn-sm .btn-{variant} [spacing utilities]`**. The sizing
   as they were.") are each an outline trigger with `aria-haspopup="dialog"` in the record's Status section, the trigger
   the stored state allows and never the other (the picker rule); each opens on Cancel, Cancel and Escape return to the
   trigger, and the confirm sends its own command and moves the focus to the result. Save never asks: the record has no
-  Active box (T400).
+  Active box (T400). A College's, a speciality's and a sub-speciality's record follow it since T401 (their own Reactivate
+  commands; the dialogs' bodies are the records' own words).
 - **A dialog with a field** (2026-10-14, T366, flow 09, M5). In the action mode a dialog may carry a field: the field,
   not the safe button, takes the first focus, and a refusal of the action shows inside the dialog, under the field, with
   what was typed kept; the dialog closes only on Cancel or success (the register's Revoke). `ConfirmDialog` takes
@@ -1230,7 +1231,7 @@ over the address, or the pseudonym over "Erased ‹day›"), Corrections recorde
 where it must be); the Administrator's queue adds Institution ("None" for a request with none). Captions do not repeat the
 heading and carry the filter's tail ("Kgosi Kgari Teaching Hospital's data rights requests, newest first: Erasure, Submitted"; "Every institution's" for
 the Administrator). The pager
-is drawn only past one page (`TotalCount > PageSize`), "Requests per page".
+is drawn only past the smallest page size (`PagerControls.Drawn`, § Pager; T390), "Requests per page".
 
 **A row's line** (flow 03's note row, generalised, T366, S4, S9). A row that needs a sentence under it (the activity
 page's history note, the register's revoked and superseded STARs) is `tr.has-note`, followed by a row whose one cell
@@ -3448,6 +3449,11 @@ states are gone from `app.css`, and their contrast row from § Design tokens.
   and Next, Per page), 50 a page, drawn whenever the list has a row (Run history's "Showing 1–21 of 21"); a page turn goes
   to the page's own address and focuses the list's `h2.list-section-title` ("Runs", "Actions"), and Show focuses the count
   line under it (`p[tabindex="-1"]`, no live region, N2). Lane C builds the audit log's to the same rule.
+- **When a list draws it** (T390). A list that draws it only when it can page asks `PagerControls.Drawn(TotalCount)`:
+  whenever the rows run past the smallest size the select offers (10), never past the chosen size. Judged against the
+  chosen size, a size that held every row (50 or 100 of 50) took the pager away, and with it the select that could make
+  the size smaller again. My activities, Assessors, Users, Completed and closed, and Data rights requests follow it; Run
+  history and the audit log draw theirs whenever there is a row.
 - **Its name.** Given `Label`, the pager is a `nav` landmark by that name: the Activity inbox's is "Decided by you,
   pages"; Decisions due's is "Decisions, pages" (T364). Without one it is a plain block, as on My activities (D2).
 
@@ -3890,7 +3896,7 @@ training recorded on their page.", and a `StackWide` table of Name (the row head
 completed (`.inv-when`; "—" with no record, "Not recorded" for a record with no date) and one action, "Record training" or
 "Edit training" named "… for ‹name›", to the person's page at `?section=training`. The list records nothing itself and has
 no create action. The Administrator's adds an Institution column (T14). Nobody holding the role is the card "Nobody holds
-the Assessor role yet"; the pager shows only when the holders fill more than a page (`TotalCount > PageSize`, F9), its
+the Assessor role yet"; the pager shows only when the holders run past the smallest page size (`PagerControls.Drawn`, F9, T390), its
 turn focusing the heading. A removed Assessor is not listed (Q18), with no note saying so (S11).
 
 **Users' filter** (2026-10-23, T376, flow 12, lane U; S6, S21, F9, Q22): the same pattern as a card,
@@ -3905,8 +3911,8 @@ reads as Any role. The heading ("People") carries the count beside it as `.inv-c
 else "1 of 10 match “zulu”", "2 of 14 hold no role"; a visually hidden status says it as a sentence ("1 of 10 people match
 “zulu”.", "No one matches “zzz”."), and the heading takes the focus after Show, Clear and a page turn. No match is the
 empty card "No one matches “zzz”" over "Nobody at ‹institution› has “zzz” in their name or address. Press Clear to see all
-10 people." **The pager is drawn only when the matches run past one page** (`MatchCount > PageSize`; round-3-check Left
-2), so a list of ten or fifteen at 20 a page has none; `PagerControls` itself is unchanged.
+10 people." **The pager is drawn only when the matches run past the smallest page size** (`PagerControls.Drawn(MatchCount)`;
+round-3-check Left 2, amended by T390), so a list of ten has none, and one of fifteen keeps it at 20 a page.
 
 **Scheduled jobs** (`/admin/jobs`, 2026-11-11, T400, flow 18, lane B; R3-J01–J10, R2-J11, J12; the fix pass, S4):
 `.people-page.jobs-page` under the subtitle "The eight jobs Wombat runs on a schedule. Run one now, disable or enable one,
@@ -4102,14 +4108,18 @@ Description only when a row has one, Default scale, Status, and Edit. A speciali
 save or create returns here by token, writing its result once in the page's one region, focused (S13). The old
 Sub-specialities address sends to the section (`CatalogueLinks.CollegeTreeAt`).
 
-**A College's, a speciality's and a sub-speciality's record** (T394, flow 16, D56, R3-B07, A09–A16): each is a
-`.user-page` form (`.college-page` one column of full-width fields, 48rem; `.speciality-page`, `.sub-speciality-page`),
-the required line first, no Back link, then Cancel, Deactivate… (on a record stored active) and Save. **Status is one
-pattern everywhere** (fix pass S5): a `fieldset.form-group` whose legend is "Status", the lone box `Active` with its own
-label, and its help a `p.page-subtitle` with the id `FieldHelp.Id` gives, named by the box's `aria-describedby`. The box's
-accessible name is therefore "Active", never "Status Active"; the EPA's page (flow 15) has the same shape since the fix
-pass. The help says what an inactive record stops (a new invitation cannot name it), and on a record stored inactive how
-to reactivate it ("Tick Active and save to reactivate it.").
+**A College's, a speciality's and a sub-speciality's record** (T394, flow 16, D56, R3-B07, A09–A16; amended by T401):
+each is a `.user-page` form (`.college-page` one column of full-width fields, 48rem; `.speciality-page`,
+`.sub-speciality-page`), the required line first, no Back link, then Cancel and Save, which never asks and never changes
+the state. **The state is not a field** (T401, flow 18's Q5, as the institution's record): under the form, a record (never
+a create) has a Status section of its own (`section.user-section`, `h2` "Status"), the state's badge (`badge-completed`
+Active, the inactive one otherwise) and its sentence in one `p` (what the state means: a new invitation can, or cannot,
+name it, and what carries on regardless), then the one trigger the stored state allows in `.actions-cell`: Deactivate… on
+a record stored active, Reactivate… on one stored inactive, each an outline button with `aria-haspopup="dialog"` opening
+`ConfirmDialog`'s action mode (no count, Q15) and sending its own command (`Deactivate‹Kind›Command`,
+`Reactivate‹Kind›Command`). Either stays on the record with its result, focused once the dialog has closed; the fields keep
+what was typed and not yet saved. Until T401 the three records had an Active box saved with the form, and Save with it
+unticked asked the deactivation's question; the EPA's page (flow 15) keeps that box.
 
 **A scale's page while the scale is in use** (T394, flow 16, Q16, T395, Q18; `.scale-page`): Up, Down and Remove are not
 offered, and a `p.field-help.scale-in-use-line` under the levels says "Rungs can be reordered or removed only while nothing

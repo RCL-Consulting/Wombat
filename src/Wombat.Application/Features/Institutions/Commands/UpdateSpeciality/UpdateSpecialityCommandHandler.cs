@@ -49,7 +49,6 @@ public sealed class UpdateSpecialityCommandHandler : IRequestHandler<UpdateSpeci
         speciality.CollegeId = request.CollegeId;
         speciality.Name = name;
         speciality.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
-        speciality.IsActive = request.IsActive;
 
         try
         {

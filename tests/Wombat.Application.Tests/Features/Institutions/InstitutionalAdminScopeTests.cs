@@ -200,7 +200,7 @@ public sealed class InstitutionalAdminScopeTests : IAsyncLifetime
     {
         var handler = new UpdateSpecialityCommandHandler(_dbContext);
         var act = () => handler.Handle(
-            new UpdateSpecialityCommand(_collegeBSpecialityId, _collegeBId, "Renamed", null, true, TestPrincipals.CollegeAdmin(_collegeAId)),
+            new UpdateSpecialityCommand(_collegeBSpecialityId, _collegeBId, "Renamed", null, TestPrincipals.CollegeAdmin(_collegeAId)),
             CancellationToken.None);
         await act.Should().ThrowAsync<UnauthorizedAccessException>();
     }

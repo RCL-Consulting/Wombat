@@ -183,13 +183,22 @@ else
 
 @code {
   /// <summary>Short on, from the address (<c>?short=&lt;EpaId&gt;</c>, D3).</summary>
-  [SupplyParameterFromQuery(Name = ProgrammeLinks.ShortKey)] public int? ShortOn { get; set; }
+  [SupplyParameterFromQuery(Name = ProgrammeLinks.ShortKey)] public string? ShortOnText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? ShortOn => QueryValue.Int(ShortOnText);
 
   /// <summary>Training year, from the address (<c>?year=&lt;n&gt;</c>).</summary>
-  [SupplyParameterFromQuery(Name = ProgrammeLinks.YearKey)] public int? Year { get; set; }
+  [SupplyParameterFromQuery(Name = ProgrammeLinks.YearKey)] public string? YearText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? Year => QueryValue.Int(YearText);
 
   /// <summary>Nothing filed in 30 days, from the address (<c>?filed=true</c>).</summary>
-  [SupplyParameterFromQuery(Name = ProgrammeLinks.FiledKey)] public bool? Filed { get; set; }
+  [SupplyParameterFromQuery(Name = ProgrammeLinks.FiledKey)] public string? FiledText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private bool? Filed => QueryValue.Bool(FiledText);
 
   /// <summary>The acting role, as App resolved it and Routes cascades it; the claims' when nothing cascades it.</summary>
   [CascadingParameter] public ActingRole? Acting { get; set; }

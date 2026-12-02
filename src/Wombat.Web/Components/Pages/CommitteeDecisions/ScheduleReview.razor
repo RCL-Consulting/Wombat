@@ -284,7 +284,10 @@
 
   /// <summary>The panel Decisions due's Schedule names (T131 slice 6). A convenience, never an authorization (T111's rule).</summary>
   [SupplyParameterFromQuery(Name = "panel")]
-  public int? PrefillPanelId { get; set; }
+  public string? PrefillPanelIdText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? PrefillPanelId => QueryValue.Int(PrefillPanelIdText);
 
   [SupplyParameterFromQuery(Name = "trainee")]
   public string? PrefillTraineeUserId { get; set; }

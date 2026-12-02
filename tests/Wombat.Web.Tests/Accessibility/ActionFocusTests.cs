@@ -484,12 +484,10 @@ public sealed class ActionFocusTests : TestContext
     /// T394 fix pass (pages S2). Save with the box unticked on a record stored active or open asks Deactivate…'s or Hold
     /// back…'s question first (D56, N20); Cancel and Escape give the focus back to Save, the control that asked, never to
     /// the Deactivate… or Hold back… beside it. The dialog's script is told so as it opens, for a browser whose clicked
-    /// button never took the focus (T366, D6).
+    /// button never took the focus (T366, D6). The College, speciality and sub-speciality records have no box since T401:
+    /// their state is a Status section's, as the institution's.
     /// </summary>
     [Theory]
-    [InlineData("CollegeEdit Save", "college-active", "college-save")]
-    [InlineData("SpecialityEdit Save", "speciality-active", "speciality-save")]
-    [InlineData("SubSpecialityEdit Save", "sub-speciality-active", "sub-speciality-save")]
     [InlineData("EpaEdit Save", "epa-active", "epa-save")]
     [InlineData("CurriculumEdit Save", "curriculum-open", "curriculum-save")]
     public void SavesQuestion_ReturnsTheFocusToSave(string name, string boxId, string saveId)
@@ -626,6 +624,19 @@ public sealed class ActionFocusTests : TestContext
             // T394 (D56): Deactivate… asks first; its dialog's confirm runs the deactivation.
             cut => InDialog(cut, "Deactivate"),
             cut => Confirm(cut, "Deactivate…", "Deactivate"),
+            CanBeRefused: false),
+
+        // T401: Reactivate… in the record's Status section asks first; its confirm runs the reactivation, as the institution's.
+        ["CollegeEdit Reactivate"] = new(
+            (test, hold) => test.Page<CollegeEdit>(
+                new Sender(hold, request => request is ReactivateCollegeCommand, request => request switch
+                {
+                    GetCollegeByIdQuery => College() with { IsActive = false },
+                    _ => null
+                }),
+                parameters => parameters.Add(page => page.Id, 1)),
+            cut => InDialog(cut, "Reactivate"),
+            cut => Confirm(cut, "Reactivate…", "Reactivate"),
             CanBeRefused: false),
 
         // T394 (flow 16, lane C): the page reads the South African day for a new version's start (N6), so it is given a clock.

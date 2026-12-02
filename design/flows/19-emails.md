@@ -629,7 +629,7 @@ and Expect only), as the T400 replay left them (2026-11-12). `D` is the replay d
 says a mail is not sent, that is today's behaviour (§ 1, STEPS).
 
 ```text
-Step 1.5 — Invite Dr Kruger as the CPSA's CollegeAdmin (act-1-setup.md:160)
+Step 1.5 — Invite Dr Kruger as the CPSA's CollegeAdmin (act-1-setup.md:162)
 Role: Administrator — the platform operator
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: Open Invitations and press Invite a person. Enter `kruger@cmsa.wombat.local` and choose College admin. Press Issue
@@ -668,7 +668,7 @@ Expect:
     Wombat and the same link (`/account/register/start?token=…`). It names no inviter and has no "Questions about this
     invitation" line: the Administrator issued it (T403, Q14).
 
-Step 1.7 — Invite Prof Mbatha as KGK's InstitutionalAdmin (act-1-setup.md:265)
+Step 1.7 — Invite Prof Mbatha as KGK's InstitutionalAdmin (act-1-setup.md:267)
 Role: Administrator — the platform operator
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: Press Invite a person. Invite `mbatha@kgk.wombat.local` as Institutional admin at `Kgosi Kgari Teaching Hospital`.

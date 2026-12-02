@@ -108,8 +108,8 @@
             }
           </Row>
         </DataTable>
-        @* Only past one page, as every flow 12 and 13 list (P3; R3-R07 draws none for seven rows). *@
-        @if (list.TotalCount > list.PageSize)
+        @* Only past the smallest page size, as every flow 12 and 13 list (P3; R3-R07 draws none for seven rows; T390). *@
+        @if (PagerControls.Drawn(list.TotalCount))
         {
           <PagerControls Page="list.Page" PageSize="list.PageSize" TotalCount="list.TotalCount" OnPageChanged="GoToPageAsync" OnPageSizeChanged="ChangePageSizeAsync" />
         }

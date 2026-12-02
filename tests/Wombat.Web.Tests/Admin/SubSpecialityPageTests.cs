@@ -12,6 +12,7 @@ using Wombat.Application.Features.Epas;
 using Wombat.Application.Features.Institutions;
 using Wombat.Application.Features.Institutions.Commands.CreateSubSpeciality;
 using Wombat.Application.Features.Institutions.Commands.DeactivateSubSpeciality;
+using Wombat.Application.Features.Institutions.Commands.ReactivateSubSpeciality;
 using Wombat.Application.Features.Institutions.Commands.UpdateSubSpeciality;
 using Wombat.Application.Features.Institutions.Queries.GetCollegeTree;
 using Wombat.Application.Features.Institutions.Queries.GetSpecialityById;
@@ -25,7 +26,8 @@ namespace Wombat.Web.Tests.Admin;
 /// <summary>
 /// T394 (flow 16, lane A): a sub-speciality's record and Create sub-speciality as R3-A05, A06, A08, A13a, A14a, A15, A16a
 /// and R2-A18c, A19b, A20b draw them: titled by its name, "Sub-speciality of ‹speciality›"; the default ladder chosen at
-/// create (Q1); D56's dialog and the inactive line; refusals under Name (T324); back to the tree by token (S13);
+/// create (Q1); since T401 the state in a Status section of its own, Deactivate… and Reactivate… each asking first (D56)
+/// and sending its own command, as flow 18's institution record (Q5); refusals under Name (T324); back to the tree by token (S13);
 /// Sub-speciality and Speciality unavailable (Q7, N2).
 /// </summary>
 public sealed class SubSpecialityPageTests : TestContext
@@ -48,7 +50,10 @@ public sealed class SubSpecialityPageTests : TestContext
         cut.Find("#sub-speciality-scale").GetAttribute("value").Should().Be("2", "CPSA's ladder is its default");
         cut.Find("#sub-speciality-scale").GetAttribute("aria-describedby").Should().Be("sub-speciality-scale-help");
         Text(cut.Find("#sub-speciality-scale-help")).Should().Be("Committee STARs for this programme's trainees are limited to this scale's levels.");
-        Text(cut.Find("#sub-speciality-active-help")).Should().StartWith("An inactive sub-speciality cannot be named by a new invitation");
+        cut.FindAll("input[type=checkbox], fieldset").Should().BeEmpty("T401: the state is not a field");
+        Text(cut.Find("section[aria-labelledby=sub-speciality-status-heading] p")).Should().Be(
+            "Active A new invitation can name it, and an institution can give someone a role for it. Deactivating it changes only that: its EPAs and curricula, and the registrars on them, carry on.");
+        cut.FindAll("section[aria-labelledby=sub-speciality-status-heading] button").Select(Text).Should().Equal("Deactivate…");
         cut.FindAll(".form-actions a").Single().GetAttribute("href").Should().Be("/admin/colleges/2/specialities#speciality-2");
     }
 
@@ -57,8 +62,12 @@ public sealed class SubSpecialityPageTests : TestContext
     {
         var cut = Render(new Sender(), 4);
 
-        Text(cut.Find("dialog h2")).Should().Be("Deactivate the sub-speciality Neonatology?");
-        cut.FindAll("dialog .dialog-body p").Select(Text).Should().Equal(
+        var dialogs = cut.FindAll("dialog").ToList();
+        dialogs.Select(dialog => Text(dialog.QuerySelector("h2")!)).Should().Equal(
+            "Deactivate the sub-speciality Neonatology?", "Reactivate the sub-speciality Neonatology?");
+        Text(dialogs[1].QuerySelector("p")!).Should().Be(
+            "A new invitation can name it again, and an institution can give someone a role for it again. Its EPAs and curricula are as they were.");
+        dialogs[0].QuerySelectorAll(".dialog-body p").Select(Text).Should().Equal(
             "A new invitation will no longer be able to name it, and an institution can no longer give anyone a role for it. That is all it changes: its EPAs and curricula, and the registrars already on them, carry on.",
             "You can reactivate it on this page.");
     }
@@ -75,21 +84,27 @@ public sealed class SubSpecialityPageTests : TestContext
         cut.WaitForAssertion(() => Text(cut.Find(".action-result .alert-success")).Should().Be(
             "Sub-speciality Neonatology deactivated. A new invitation can no longer name it."));
         sender.Commands.Should().ContainSingle().Which.Should().BeOfType<DeactivateSubSpecialityCommand>();
-        Text(cut.Find("#sub-speciality-active-help")).Should().Be(
-            "Inactive. A new invitation cannot name it, and no institution can give anyone a role for it. Tick Active and save to reactivate it.");
+        Text(cut.Find("section[aria-labelledby=sub-speciality-status-heading] p")).Should().Be(
+            "Inactive A new invitation cannot name it, and no institution can give anyone a role for it. Its EPAs and curricula, and the registrars on them, carry on.");
         cut.FindAll("#sub-speciality-deactivate").Should().BeEmpty();
     }
 
     [Fact]
-    public void SaveWithActiveUnticked_AsksFirst()
+    public void Reactivating_SendsItsOwnCommand_AndStaysOnTheRecord_WithItsResult()
     {
-        var sender = new Sender();
+        // T401: until then a save with Active ticked reactivated it.
+        var sender = new Sender { Active = false };
         var cut = Render(sender, 4);
 
-        cut.Find("#sub-speciality-active").Change(false);
-        cut.Find("button[type=submit]").GetAttribute("aria-haspopup").Should().Be("dialog");
-        cut.Find("form").Submit();
-        sender.Commands.Should().BeEmpty();
+        cut.FindAll("#sub-speciality-deactivate").Should().BeEmpty();
+        cut.Find("#sub-speciality-reactivate").Click();
+        sender.Commands.Should().BeEmpty("the dialog asks first");
+        cut.FindAll("dialog button").Single(button => Text(button) == "Reactivate").Click();
+
+        cut.WaitForAssertion(() => Text(cut.Find(".action-result .alert-success")).Should().Be(
+            "Sub-speciality Neonatology reactivated. A new invitation can name it again."));
+        sender.Commands.Should().ContainSingle().Which.Should().BeOfType<ReactivateSubSpecialityCommand>().Which.Id.Should().Be(4);
+        cut.Find("#sub-speciality-deactivate").Should().NotBeNull();
     }
 
     [Fact]
@@ -218,14 +233,15 @@ public sealed class SubSpecialityPageTests : TestContext
     private sealed class Sender : IScopedSender
     {
         public bool SpecialityRead { get; init; } = true;
+        public bool Active { get; init; } = true;
         public Exception? TreeFailure { get; init; }
         public Exception? CreateFailure { get; init; }
         public List<object> Commands { get; } = [];
 
-        private static CollegeTreeDto Tree() => new(2, Cpsa, "CPSA",
+        private CollegeTreeDto Tree() => new(2, Cpsa, "CPSA",
         [
             new CollegeTreeSpecialityDto(2, "Paediatrics", null, true,
-                [new CollegeTreeSubSpecialityDto(4, 2, "Neonatology", "Certificate training in Neonatology.", true, 2, "CPSA Paediatric Entrustment Scale v11.1")])
+                [new CollegeTreeSubSpecialityDto(4, 2, "Neonatology", "Certificate training in Neonatology.", Active, 2, "CPSA Paediatric Entrustment Scale v11.1")])
         ]);
 
         private static IReadOnlyList<EntrustmentScaleDto> Scales() =>
@@ -243,7 +259,7 @@ public sealed class SubSpecialityPageTests : TestContext
                 GetCollegeTreeQuery when TreeFailure is not null => throw TreeFailure,
                 GetCollegeTreeQuery => Tree(),
                 GetEntrustmentScalesListQuery => Scales(),
-                UpdateSubSpecialityCommand command => Record(command, () => new SubSpecialityDto(command.Id, command.SpecialityId, command.Name, command.Description, command.IsActive, command.DefaultEntrustmentScaleId)),
+                UpdateSubSpecialityCommand command => Record(command, () => new SubSpecialityDto(command.Id, command.SpecialityId, command.Name, command.Description, Active, command.DefaultEntrustmentScaleId)),
                 CreateSubSpecialityCommand command => CreateFailure is not null
                     ? Fail(command, CreateFailure)
                     : Record(command, () => new SubSpecialityDto(11, command.SpecialityId, command.Name, command.Description, true, command.DefaultEntrustmentScaleId)),

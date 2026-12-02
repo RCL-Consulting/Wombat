@@ -104,7 +104,10 @@ else
 
 @code {
   [SupplyParameterFromQuery(Name = "id")]
-  public int? Id { get; set; }
+  public string? IdText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? Id => QueryValue.Int(IdText);
 
   [SupplyParameterFromQuery(Name = "userId")]
   public string? UserId { get; set; }

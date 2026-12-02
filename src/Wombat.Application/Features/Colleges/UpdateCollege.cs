@@ -13,7 +13,6 @@ public sealed record UpdateCollegeCommand(
     string Name,
     string ShortCode,
     string? Description,
-    bool IsActive,
     ClaimsPrincipal Principal) : IRequest<CollegeDto>;
 
 public sealed class UpdateCollegeCommandValidator : AbstractValidator<UpdateCollegeCommand>
@@ -44,7 +43,7 @@ public sealed class UpdateCollegeCommandHandler : IRequestHandler<UpdateCollegeC
     public async Task<CollegeDto> Handle(UpdateCollegeCommand request, CancellationToken cancellationToken)
     {
         // Editing the College record itself is an Administrator action (a CollegeAdmin manages the catalogue,
-        // not the College's own metadata/active flag).
+        // not the College's own metadata). Its state is DeactivateCollegeCommand's and ReactivateCollegeCommand's (T401).
         if (!request.Principal.IsAdministrator())
         {
             throw new UnauthorizedAccessException("Only global administrators may update colleges.");
@@ -65,7 +64,6 @@ public sealed class UpdateCollegeCommandHandler : IRequestHandler<UpdateCollegeC
         college.Name = name;
         college.ShortCode = shortCode;
         college.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
-        college.IsActive = request.IsActive;
 
         await CollegeHolders.SaveAsync(_dbContext, request.Id, name, shortCode, cancellationToken);
 

@@ -263,16 +263,33 @@ public sealed class UsersListSmokeTests : WombatTestContext
     }
 
     [Theory]
-    [InlineData(15)]
-    [InlineData(20)]
-    public void F9_NoPager_OnFifteenOrTwenty(int count)
+    [InlineData("/admin/users?page=abc&size=1.5")]
+    [InlineData("/admin/users?page=99999999999&size=")]
+    public void T408_AMalformedPageOrSize_IsReadAsThoughTheAddressDidNotCarryIt(string address)
     {
+        // Blazor's own conversion threw on these, and a thrown render answered 500.
+        _sender.Users = _ => List(Ten(), total: 10);
+
+        Render(address);
+
+        var query = _sender.Received.OfType<ListUsersQuery>().Single();
+        query.Page.Should().Be(1);
+        query.PageSize.Should().Be(UsersFilterValues.DefaultPageSize);
+    }
+
+    [Theory]
+    [InlineData(10, false)]
+    [InlineData(15, true)]
+    [InlineData(20, true)]
+    public void F9_ThePager_OnlyPastTheSmallestSize_SoOneThatHoldsEveryRowKeepsIt(int count, bool drawn)
+    {
+        // T390 amended F9: past one page of the chosen size hid the select that set it; now past ten, the smallest offered.
         var rows = Enumerable.Range(1, count).Select(n => Zulu() with { UserId = $"p{n}", FirstName = $"Person{n}" }).ToArray();
         _sender.Users = _ => List(rows, total: count);
 
         var cut = Render();
 
-        cut.FindAll(".pager").Should().BeEmpty();
+        cut.FindAll(".pager").Should().HaveCount(drawn ? 1 : 0);
     }
 
     // ─── U11, U12: loading and a failed read ─────────────────────────────────

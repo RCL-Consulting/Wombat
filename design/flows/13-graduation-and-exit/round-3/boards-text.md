@@ -482,7 +482,7 @@ Loading your Home.
 Your training record
 
 ######## BOARD R3-H06-1280.dc.html — R3-H06 · Home · the load error · 1280
-> Flow 01's words and Try again; Try again focuses the h1 once the read is in.
+> Flow 01's words and Try again; once the read is in, its answer takes the focus: the region that replaces the error, not the h1 (DashboardFrame, C10 e; corrected by T386).
 Wombat
 Menu
 Close
@@ -498,7 +498,7 @@ Could not load your Home. Nothing has changed. Try again, or come back in a few 
 Try again
 
 ######## BOARD R3-H06-390.dc.html — R3-H06 · Home · the load error · 390
-> Flow 01's words and Try again; Try again focuses the h1 once the read is in.
+> Flow 01's words and Try again; once the read is in, its answer takes the focus: the region that replaces the error, not the h1 (DashboardFrame, C10 e; corrected by T386).
 Wombat
 Menu
 Close

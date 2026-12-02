@@ -11,6 +11,7 @@ using Wombat.Application.Common;
 using Wombat.Application.Features.Institutions;
 using Wombat.Application.Features.Institutions.Commands.CreateSpeciality;
 using Wombat.Application.Features.Institutions.Commands.DeactivateSpeciality;
+using Wombat.Application.Features.Institutions.Commands.ReactivateSpeciality;
 using Wombat.Application.Features.Institutions.Commands.UpdateSpeciality;
 using Wombat.Application.Features.Institutions.Queries.GetCollegeTree;
 using Wombat.Domain.Identity;
@@ -22,8 +23,9 @@ namespace Wombat.Web.Tests.Admin;
 
 /// <summary>
 /// T394 (flow 16, lane A): a speciality's record and Create speciality as R3-A03, A04, A09, A11, A17 and R2-A18b, A19b,
-/// A20b draw them. Titled by its name (S11), the kind in the subtitle (M8); the required line (M4); D56's Deactivate… and
-/// Save with Active unticked asking the same (N10, N20); the inactive line; refusals under Name (T324); the fixed failure
+/// A20b draw them. Titled by its name (S11), the kind in the subtitle (M8); the required line (M4); since T401 the state in
+/// a Status section of its own, Deactivate… and Reactivate… each asking first (D56, N10) and sending its own command, as
+/// flow 18's institution record (Q5); refusals under Name (T324); the fixed failure
 /// (T272, T393); Save and a create back to the tree by token (S13); Speciality and College unavailable (Q7).
 /// </summary>
 public sealed class SpecialityPageTests : TestContext
@@ -46,15 +48,18 @@ public sealed class SpecialityPageTests : TestContext
         cut.FindAll("a").Should().NotContain(link => Text(link).StartsWith("Back", StringComparison.Ordinal));
         cut.FindAll(".validation-summary-errors").Should().BeEmpty();
 
-        Text(cut.Find("fieldset legend")).Should().Be("Status");
-        cut.Find("#speciality-active").GetAttribute("aria-describedby").Should().Be("speciality-active-help");
-        Text(cut.Find("#speciality-active-help")).Should().Be(
-            "An inactive speciality cannot be named by a new invitation, and an institution can no longer give anyone a role for it. Nothing else reads it: its EPAs and curricula, and the registrars on them, carry on.");
+        cut.FindAll("input[type=checkbox], fieldset").Should().BeEmpty("T401: the state is not a field");
+        var status = cut.Find("section[aria-labelledby=speciality-status-heading]");
+        Text(status.QuerySelector("h2")!).Should().Be("Status");
+        Text(status.QuerySelector("p")!).Should().Be(
+            "Active A new invitation can name it, and an institution can give someone a role for it. Deactivating it changes only that: its EPAs and curricula, and the registrars on them, carry on.");
+        status.QuerySelectorAll("button").Select(Text).Should().Equal("Deactivate…");
 
         var cancel = cut.FindAll(".form-actions a").Single();
         Text(cancel).Should().Be("Cancel");
         cancel.GetAttribute("href").Should().Be("/admin/colleges/2/specialities#speciality-2");
-        cut.FindAll(".form-actions button").Where(b => b.Closest("dialog") is null).Select(Text).Should().Equal("Deactivate…", "Save");
+        cut.FindAll(".form-actions button").Where(b => b.Closest("dialog") is null).Select(Text).Should().Equal("Save");
+        cut.Find("button[type=submit]").HasAttribute("aria-haspopup").Should().BeFalse("Save never asks");
     }
 
     [Theory]
@@ -79,20 +84,22 @@ public sealed class SpecialityPageTests : TestContext
         var trigger = cut.Find("#speciality-deactivate");
         trigger.ClassList.Should().Contain("btn-outline").And.NotContain("btn-danger");
         trigger.GetAttribute("aria-haspopup").Should().Be("dialog");
-        Text(cut.Find("dialog h2")).Should().Be("Deactivate the speciality Paediatrics?");
-        cut.FindAll("dialog .dialog-body p").Select(Text).Should().Equal(
+        var dialog = Dialog(cut, "Deactivate");
+        Text(dialog.QuerySelector("h2")!).Should().Be("Deactivate the speciality Paediatrics?");
+        dialog.QuerySelectorAll(".dialog-body p").Select(Text).Should().Equal(
             "A new invitation will no longer be able to name it, and an institution can no longer give anyone a role for it or any of its sub-specialities. That is all it changes: its EPAs and curricula, and the registrars already on them, carry on.",
             "You can reactivate it on this page.");
-        cut.FindAll("dialog button").Select(Text).Should().Equal("Cancel", "Deactivate");
-        cut.Find("dialog button.btn-danger").TextContent.Trim().Should().Be("Deactivate");
+        dialog.QuerySelectorAll("button").Select(Text).Should().Equal("Cancel", "Deactivate");
+        dialog.QuerySelector("button.btn-danger")!.TextContent.Trim().Should().Be("Deactivate");
     }
 
     [Fact]
-    public void Deactivating_StaysOnTheRecord_TheResultFocused_ActiveUnticked_WithTheInactiveLine_AndNoDeactivate()
+    public void Deactivating_StaysOnTheRecord_TheResultFocused_TheSectionInactive_OfferingReactivate_TypingKept()
     {
         var sender = new Sender();
         var cut = Render(sender, 2);
 
+        cut.Find("#speciality-description").Change("Typed, not saved.");
         cut.Find("#speciality-deactivate").Click();
         cut.FindAll("dialog button").Single(button => Text(button) == "Deactivate").Click();
 
@@ -100,47 +107,39 @@ public sealed class SpecialityPageTests : TestContext
             "Speciality Paediatrics deactivated. A new invitation can no longer name it."));
         Text(cut.Find(".action-result .alert strong")).Should().Be("Speciality Paediatrics deactivated.");
         sender.Commands.Should().ContainSingle().Which.Should().BeOfType<DeactivateSpecialityCommand>();
-        cut.Find("#speciality-active").HasAttribute("checked").Should().BeFalse();
-        Text(cut.Find("#speciality-active-help")).Should().Be(
-            "Inactive. A new invitation cannot name it, and no institution can give anyone a role for it or any of its sub-specialities. Tick Active and save to reactivate it.");
+        Text(cut.Find("section[aria-labelledby=speciality-status-heading] p")).Should().Be(
+            "Inactive A new invitation cannot name it, and no institution can give anyone a role for it or any of its sub-specialities. Its EPAs and curricula, and the registrars on them, carry on.");
         cut.FindAll("#speciality-deactivate").Should().BeEmpty();
+        cut.Find("#speciality-reactivate").Should().NotBeNull();
+        cut.Find("#speciality-description").GetAttribute("value").Should().Be("Typed, not saved.");
         Services.GetRequiredService<NavigationManager>().Uri.Should().EndWith("/admin/colleges/2/specialities/2");
     }
 
     [Fact]
-    public void SaveWithActiveUnticked_SaysItOpensADialog_AndAsksTheSameQuestion_BeforeSaving()
+    public void AnInactiveRecord_OffersReactivate_WhichAsksFirst_ThenSendsItsOwnCommand_AndStays()
     {
-        var sender = new Sender();
-        var cut = Render(sender, 2);
-        cut.Find("button[type=submit]").HasAttribute("aria-haspopup").Should().BeFalse();
-
-        cut.Find("#speciality-active").Change(false);
-        cut.Find("button[type=submit]").GetAttribute("aria-haspopup").Should().Be("dialog");
-        cut.Find("form").Submit();
-
-        sender.Commands.Should().BeEmpty("the dialog asks first");
-        JSInterop.Invocations.Should().Contain(invocation => invocation.Identifier == "wombatDialog.showModal");
-        cut.FindAll("dialog button").Single(button => Text(button) == "Deactivate").Click();
-
-        cut.WaitForAssertion(() => sender.Commands.Should().ContainSingle().Which.Should().BeOfType<UpdateSpecialityCommand>()
-            .Which.IsActive.Should().BeFalse());
-        cut.WaitForAssertion(() => Text(cut.Find(".action-result .alert-success")).Should().StartWith("Speciality Paediatrics deactivated."));
-    }
-
-    [Fact]
-    public void AnInactiveRecord_OffersNoDeactivate_ShowsTheInactiveLine_AndTickingActiveAndSaving_AsksNothing()
-    {
+        // T401: until then a save with Active ticked reactivated it.
         var sender = new Sender { Active = false };
         var cut = Render(sender, 2);
 
         cut.FindAll("#speciality-deactivate").Should().BeEmpty();
-        Text(cut.Find("#speciality-active-help")).Should().StartWith("Inactive. A new invitation cannot name it");
-        cut.Find("#speciality-active").Change(true);
-        cut.Find("button[type=submit]").HasAttribute("aria-haspopup").Should().BeFalse();
-        cut.Find("form").Submit();
+        var trigger = cut.Find("#speciality-reactivate");
+        Text(trigger).Should().Be("Reactivate…");
+        trigger.GetAttribute("aria-haspopup").Should().Be("dialog");
+        var dialog = Dialog(cut, "Reactivate");
+        Text(dialog.QuerySelector("h2")!).Should().Be("Reactivate the speciality Paediatrics?");
+        Text(dialog.QuerySelector("p")!).Should().Be(
+            "A new invitation can name it again, and an institution can give someone a role for it again. Its EPAs and curricula are as they were.");
 
-        cut.WaitForAssertion(() => sender.Commands.Should().ContainSingle().Which.Should().BeOfType<UpdateSpecialityCommand>()
-            .Which.IsActive.Should().BeTrue());
+        trigger.Click();
+        sender.Commands.Should().BeEmpty("the dialog asks first");
+        cut.FindAll("dialog button").Single(button => Text(button) == "Reactivate").Click();
+
+        cut.WaitForAssertion(() => Text(cut.Find(".action-result .alert-success")).Should().Be(
+            "Speciality Paediatrics reactivated. A new invitation can name it again."));
+        sender.Commands.Should().ContainSingle().Which.Should().BeOfType<ReactivateSpecialityCommand>().Which.Id.Should().Be(2);
+        cut.Find("#speciality-deactivate").Should().NotBeNull();
+        Services.GetRequiredService<NavigationManager>().Uri.Should().EndWith("/admin/colleges/2/specialities/2");
     }
 
     [Fact]
@@ -302,6 +301,9 @@ public sealed class SpecialityPageTests : TestContext
         return cut;
     }
 
+    private static IElement Dialog(IRenderedFragment cut, string verb)
+        => cut.FindAll("dialog").Single(dialog => Text(dialog.QuerySelector("h2")!).StartsWith(verb, StringComparison.Ordinal));
+
     private static string Text(IElement element) => Regex.Replace(element.TextContent, @"\s+", " ").Trim();
 
     private sealed class Sender : IScopedSender
@@ -329,7 +331,7 @@ public sealed class SpecialityPageTests : TestContext
                     Commands.Add(command);
                     return UpdateFailure is not null
                         ? Task.FromException<TResponse>(UpdateFailure)
-                        : Task.FromResult((TResponse)(object)new SpecialityDto(command.Id, command.CollegeId, command.Name.Trim(), command.Description, command.IsActive));
+                        : Task.FromResult((TResponse)(object)new SpecialityDto(command.Id, command.CollegeId, command.Name.Trim(), command.Description, Active));
                 case CreateSpecialityCommand command:
                     Commands.Add(command);
                     return CreateFailure is not null

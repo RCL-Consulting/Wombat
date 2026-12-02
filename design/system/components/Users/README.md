@@ -24,7 +24,7 @@ The header: "Users", "Everyone with an account at ‹institution›: the roles e
 | Status | "Active", or **Locked out**, `span.badge.badge-declined.status-locked` with the `lock` icon (14px) and its word, the administrative lock only (K25), never a sign-in throttle |
 | (Actions) | **Manage**, `.btn .btn-outline .btn-sm`, a link to `PeopleLinks.User(id, back: this page's address)`, named "Manage ‹name›" (the address added where two share a name, T239) |
 
-- **The pager only when the matches run past one page** (F9, round-3-check Left 2: `MatchCount > PageSize`, 20 a page by default), so fourteen draw none. Its turn keeps the filter in the address and focuses the heading; a change of rows per page keeps the focus on its select.
+- **The pager only when the matches run past the smallest page size** (F9, round-3-check Left 2; T390: `PagerControls.Drawn(MatchCount)`, past 10), so ten draw none. Its turn keeps the filter in the address and focuses the heading; a change of rows per page keeps the focus on its select.
 
 ## States (U11 to U14, T329)
 

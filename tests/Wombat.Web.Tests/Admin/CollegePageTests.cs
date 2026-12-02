@@ -19,7 +19,9 @@ namespace Wombat.Web.Tests.Admin;
 /// T394 (flow 16, lane B): Colleges and a College's record as R3-B01–B12, B17b and R2-B13–B15b draw them. The list's row
 /// header, ISO South African day (N2) and row names; the record titled by name with "CNSA · Active" (S11, S15), no Back
 /// (Q9), refusals under their fields naming the holder (S10, T324), the fixed failure (T272), "College created." by the
-/// token (S13), Deactivate… and Save-unticked asking one question (D56, N20), the inactive line, and Unavailable (Q7).
+/// token (S13), and Unavailable (Q7). Since T401 the state is the record's Status section, as the institution's (flow 18,
+/// Q5): read out with its sentence, Deactivate… or Reactivate… each asking first and sending its own command; no Active
+/// box, and Save never asks.
 /// </summary>
 public sealed class CollegePageTests : TestContext
 {
@@ -103,14 +105,19 @@ public sealed class CollegePageTests : TestContext
         cut.FindAll("a").Should().NotContain(link => Text(link) == "Back to colleges");
         Text(cut.Find("p.field-help")).Should().Be("* marks a field you must fill in.");
         cut.Find("#college-name").GetAttribute("aria-required").Should().Be("true");
-        Text(cut.Find("#college-active-help")).Should().Be(
-            "An inactive College cannot be named by a new invitation. Nothing else reads it: its specialities, EPAs and curricula, and every institution that has adopted one of its curricula, carry on as they are.");
-        // T394 fix pass (pages S5): one label, so the box is named "Active"; the legend names the group.
-        cut.FindAll("label[for=college-active]").Select(Text).Should().Equal("Active");
-        Text(cut.Find("#college-active").Closest("fieldset.form-group")!.QuerySelector("legend")!).Should().Be("Status");
         cut.FindAll(".validation-summary-errors").Should().BeEmpty();
+        cut.FindAll("input[type=checkbox], fieldset").Should().BeEmpty("T401: the state is not a field");
         var actions = cut.FindAll(".form-actions > *").Where(control => control.Closest("dialog") is null).Select(Text).ToList();
-        actions.Should().Equal("Cancel", "Deactivate…", "Save");
+        actions.Should().Equal("Cancel", "Save");
+        cut.Find("form button[type=submit]").HasAttribute("aria-haspopup").Should().BeFalse("Save never asks");
+
+        // T401: the Status section, after the form, as the institution's.
+        var status = cut.Find("section[aria-labelledby=college-status-heading]");
+        Text(status.QuerySelector("h2#college-status-heading")!).Should().Be("Status");
+        Text(status.QuerySelector("p")!).Should().Be(
+            "Active A new invitation can name it. Deactivating it changes only that: its specialities, EPAs and curricula, and every institution that has adopted one of its curricula, carry on as they are.");
+        status.QuerySelectorAll("button").Select(Text).Should().Equal("Deactivate…");
+        status.Closest("form").Should().BeNull();
     }
 
     [Fact]
@@ -121,7 +128,7 @@ public sealed class CollegePageTests : TestContext
 
         Text(cut.Find("h1")).Should().Be("Create college");
         Text(cut.Find(".page-subtitle")).Should().Be("A national College keeps its own specialities, EPAs and curricula. It starts active.");
-        cut.FindAll("#college-active").Should().BeEmpty("a new College starts active");
+        cut.FindAll("#college-status-heading, #college-deactivate").Should().BeEmpty("a new College starts active");
         cut.Find("form").Submit();
 
         Text(cut.Find("#college-name-refusal")).Should().Be("Enter a name.");
@@ -211,36 +218,82 @@ public sealed class CollegePageTests : TestContext
         Text(trigger).Should().Be("Deactivate…");
         trigger.GetAttribute("aria-haspopup").Should().Be("dialog");
         trigger.ClassList.Should().Contain("btn-outline");
-        Text(cut.Find("dialog h2")).Should().Be("Deactivate College of Neurologists of South Africa?");
-        cut.FindAll("dialog .dialog-body p").Select(Text).Should().Equal(
+        var dialog = cut.FindAll("dialog").Single(candidate => Text(candidate.QuerySelector("h2")!).StartsWith("Deactivate", StringComparison.Ordinal));
+        Text(dialog.QuerySelector("h2")!).Should().Be("Deactivate College of Neurologists of South Africa?");
+        dialog.QuerySelectorAll(".dialog-body p").Select(Text).Should().Equal(
             "A new invitation will no longer be able to name it. That is all it changes: its specialities, EPAs and curricula stay as they are, every institution that has adopted one of its curricula carries on, and everyone already invited keeps their invitation.",
             "You can reactivate it on this page.");
-        cut.FindAll("dialog .form-actions button").Select(Text).Should().Equal("Cancel", "Deactivate");
+        dialog.QuerySelectorAll(".form-actions button").Select(Text).Should().Equal("Cancel", "Deactivate");
     }
 
     [Fact]
-    public void SaveWithActiveUnticked_AsksTheSameQuestion_AndItsConfirmSavesTheDeactivation()
+    public void DeactivatesConfirm_SendsItsOwnCommand_KeepsWhatWasTyped_AndTheSectionOffersReactivate()
     {
-        var sender = new Sender { College = Cnsa, Updated = Cnsa with { IsActive = false } };
+        // T401: the state's own command, never a save; the fields keep typing not yet saved (as the institution's, K17).
+        var sender = new Sender { College = Cnsa };
         var cut = Render(sender, 4);
 
-        cut.Find("#college-active").Change(false);
-        cut.Find("form button[type=submit]").GetAttribute("aria-haspopup").Should().Be("dialog", "N20: Save would deactivate");
-        cut.Find("form").Submit();
-
+        cut.Find("#college-description").Change("Typed, not saved.");
+        cut.Find("#college-deactivate").Click();
         JSInterop.Invocations.Should().Contain(call => call.Identifier == "wombatDialog.showModal");
-        sender.Sent.Should().BeEmpty("nothing is saved until the dialog's Deactivate");
+        sender.Sent.Should().BeEmpty("nothing is sent until the dialog's Deactivate");
 
-        cut.FindAll("dialog .form-actions button").Single(button => Text(button) == "Deactivate").Click();
+        Confirm(cut, "Deactivate");
 
         cut.WaitForAssertion(() => Text(cut.Find(".action-result .alert-success")).Should().Be(
             "College of Neurologists of South Africa deactivated. A new invitation can no longer name it."));
-        sender.Sent.OfType<UpdateCollegeCommand>().Single().IsActive.Should().BeFalse();
+        sender.Sent.Should().ContainSingle().Which.Should().BeOfType<DeactivateCollegeCommand>().Which.Id.Should().Be(4);
         Text(cut.Find(".page-subtitle")).Should().Be("CNSA · Inactive");
-        Text(cut.Find("#college-active-help")).Should().Be(
-            "Inactive. A new invitation cannot name this College. Tick Active and save to reactivate it.");
+        cut.Find("#college-description").GetAttribute("value").Should().Be("Typed, not saved.");
+        var status = cut.Find("section[aria-labelledby=college-status-heading]");
+        Text(status.QuerySelector("p")!).Should().Be(
+            "Inactive A new invitation cannot name it. Its specialities, EPAs and curricula, and every institution that has adopted one of its curricula, carry on as they are.");
+        status.QuerySelectorAll("button").Select(Text).Should().Equal("Reactivate…");
         cut.FindAll("#college-deactivate").Should().BeEmpty("Deactivate… only on a College stored active");
     }
+
+    [Fact]
+    public void ReactivateAsksFirst_ThenSendsItsOwnCommand()
+    {
+        var sender = new Sender { College = Cnsa with { IsActive = false } };
+        var cut = Render(sender, 4);
+
+        var trigger = cut.Find("#college-reactivate");
+        Text(trigger).Should().Be("Reactivate…");
+        trigger.GetAttribute("aria-haspopup").Should().Be("dialog");
+        var dialog = cut.FindAll("dialog").Single(candidate => Text(candidate.QuerySelector("h2")!).StartsWith("Reactivate", StringComparison.Ordinal));
+        Text(dialog.QuerySelector("h2")!).Should().Be("Reactivate College of Neurologists of South Africa?");
+        Text(dialog.QuerySelector("p")!).Should().Be(
+            "A new invitation can name it again. Its specialities, EPAs and curricula are as they were.");
+
+        trigger.Click();
+        Confirm(cut, "Reactivate");
+
+        cut.WaitForAssertion(() => Text(cut.Find(".action-result .alert-success")).Should().Be(
+            "College of Neurologists of South Africa reactivated. A new invitation can name it again."));
+        sender.Sent.Should().ContainSingle().Which.Should().BeOfType<ReactivateCollegeCommand>().Which.Id.Should().Be(4);
+        Text(cut.Find(".page-subtitle")).Should().Be("CNSA · Active");
+        cut.FindAll("#college-reactivate").Should().BeEmpty();
+        cut.Find("#college-deactivate").Should().NotBeNull();
+    }
+
+    [Fact]
+    public void AFailedReactivation_IsTheFixedSentence_AndTheStateIsUnchanged()
+    {
+        var sender = new Sender { College = Cnsa with { IsActive = false }, StateFailure = new InvalidOperationException("Npgsql: boom") };
+        var cut = Render(sender, 4);
+
+        cut.Find("#college-reactivate").Click();
+        Confirm(cut, "Reactivate");
+
+        cut.WaitForAssertion(() => Text(cut.Find(".action-result .alert-danger")).Should().Be(
+            "The College could not be reactivated. Nothing has changed. Try again, or come back in a few minutes."));
+        cut.Markup.Should().NotContain("Npgsql");
+        Text(cut.Find(".page-subtitle")).Should().Be("CNSA · Inactive");
+    }
+
+    private void Confirm(IRenderedComponent<CollegeEdit> cut, string label)
+        => cut.FindAll("dialog .form-actions button").Single(button => Text(button) == label).Click();
 
     [Fact]
     public void AnUnknownId_IsCollegeUnavailable_InThePagesOwnPlace()
@@ -284,6 +337,7 @@ public sealed class CollegePageTests : TestContext
         public CollegeDto? Updated { get; init; }
         public Exception? CreateFailure { get; init; }
         public Exception? UpdateFailure { get; init; }
+        public Exception? StateFailure { get; init; }
         public Exception? ReadFailure { get; init; }
         public Exception? ListFailure { get; init; }
         public bool HangList { get; init; }
@@ -343,7 +397,7 @@ public sealed class CollegePageTests : TestContext
         public Task Send(IRequest request, CancellationToken cancellationToken = default)
         {
             Sent.Add(request);
-            return Task.CompletedTask;
+            return StateFailure is null ? Task.CompletedTask : Task.FromException(StateFailure);
         }
     }
 }

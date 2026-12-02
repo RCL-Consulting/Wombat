@@ -5,6 +5,8 @@
   page that holds the pager moves the focus to its list's heading once the new page is drawn.
   Given a Label, the pager is a navigation landmark by that name ("Decided by you, pages", R3-C-Inbox; T350 build review,
   D2); without one, a plain block.
+  A list that hides it while it cannot page asks Drawn: past the smallest size offered, so the select stays while a size
+  can still change the view (T390).
 *@
 @if (TotalCount > 0)
 {
@@ -37,6 +39,16 @@
   </text>;
 
   private static readonly int[] _pageSizes = [10, 20, 50, 100];
+
+  /// <summary>The smallest size the select offers.</summary>
+  public static int SmallestPageSize => _pageSizes[0];
+
+  /// <summary>
+  /// Whether a list that draws its pager only when it can page draws it for this many rows: whenever they run past the
+  /// smallest size the select offers (T390). Judged against the chosen size, a size that held every row took the pager
+  /// away, and with it the select that could make the size smaller again.
+  /// </summary>
+  public static bool Drawn(int totalCount) => totalCount > SmallestPageSize;
 
   // The page-size select is named by its own label (T280, T364): one id an instance, so two pagers never share it.
   private readonly string _sizeId = $"pager-size-{Guid.NewGuid():N}";

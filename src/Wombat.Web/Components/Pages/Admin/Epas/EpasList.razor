@@ -18,7 +18,7 @@
     record (Q2).
   - Create EPA, with its plus (flow 15's round-3-check decision 4, its build review N13), only when it can be completed (Q12, S4); else, with nothing to
     list, Q12's empty state and Go to Curricula (R2-C01).
-  - The Administrator's list pages at 20 (P5), the pager only past one page; a page turn focuses the h1.
+  - The Administrator's list pages at 20 (P5), the pager only past the smallest page size (T390); a page turn focuses the h1.
   - The College admin's words (T394, flow 16, R3-E01, R2-E19): the College's name in the subtitle and the caption, no
     College column (T3), and, for an account that names no College, that said in place of the list, with no Create EPA.
   - Loading and a failed read (S7, S19, T329): fixed words, Try again, the exception logged.
@@ -124,7 +124,7 @@
         </tr>
       </Row>
     </DataTable>
-    @if (list.Epas.Count > _pageSize)
+    @if (PagerControls.Drawn(list.Epas.Count))
     {
       <PagerControls Page="_page" PageSize="_pageSize" TotalCount="list.Epas.Count"
                      Label="@EpaWords.PagerLabel" PageSizeLabel="@EpaWords.PageSizeLabel"

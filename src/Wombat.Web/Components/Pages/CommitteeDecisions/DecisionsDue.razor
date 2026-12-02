@@ -348,7 +348,10 @@
   private StatePanel? _panel;
 
   /// <summary>The Administrator's institution from the address.</summary>
-  [SupplyParameterFromQuery(Name = DecisionsDueText.InstitutionKey)] public int? Institution { get; set; }
+  [SupplyParameterFromQuery(Name = DecisionsDueText.InstitutionKey)] public string? InstitutionText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? Institution => QueryValue.Int(InstitutionText);
 
   /// <summary>The period from the address, "2026-1"; the current one when absent or not offered.</summary>
   [SupplyParameterFromQuery(Name = DecisionsDueText.PeriodKey)] public string? Period { get; set; }
@@ -360,7 +363,10 @@
   [SupplyParameterFromQuery(Name = DecisionsDueText.StatusKey)] public string? Status { get; set; }
 
   /// <summary>The EPA filter from the address: its id.</summary>
-  [SupplyParameterFromQuery(Name = DecisionsDueText.EpaKey)] public int? Epa { get; set; }
+  [SupplyParameterFromQuery(Name = DecisionsDueText.EpaKey)] public string? EpaText { get; set; }
+
+  // T408: the address's value read as a string, so one that does not parse is ignored, not a 500.
+  private int? Epa => QueryValue.Int(EpaText);
 
   /// <summary>The Decisions heading, which Show, a page turn and a Try again focus. A test matches a focus call to it.</summary>
   public ElementReference DecisionsHeading => _heading;

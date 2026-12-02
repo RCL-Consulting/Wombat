@@ -22,7 +22,7 @@ The header: "Assessors", "Everyone at ‹institution› who holds the Assessor r
 | Training completed | `.inv-when`: "2020-10-26"; "Not recorded" for a record with no date; "—" with no record |
 | (Actions) | `.col-actions--single`: **Record training** (no record) or **Edit training**, `.btn-outline .btn-sm`, named "… for ‹name›", to `PeopleLinks.UserTraining(id)` |
 
-- **The pager only when the holders fill more than a page** (`TotalCount > PageSize`, F9); a page turn focuses the heading, a change of rows per page keeps the focus on its select (build review P6).
+- **The pager only when the holders run past the smallest page size** (`PagerControls.Drawn`, F9, T390); a page turn focuses the heading, a change of rows per page keeps the focus on its select (build review P6).
 - A removed Assessor is not listed, with no note saying so (Q18, S11).
 
 ## States

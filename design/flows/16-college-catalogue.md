@@ -754,10 +754,11 @@ Do: Open the CPSA's Edit and read the record. Leave by Cancel without saving. Re
 Expect: The page is "College of Paediatricians of South Africa", and so is its tab, "College of Paediatricians of South
   Africa · Wombat" (T394, S11). It is subtitled "CPSA · Active", under the trail Home › Colleges › College of
   Paediatricians of South Africa, with no Back to colleges (Q9). Under "* marks a field you must fill in.", Name, Short
-  code and Description hold Step 1.2's values. Status has Active ticked, with the help "An inactive College cannot be
-  named by a new invitation. Nothing else reads it: its specialities, EPAs and curricula, and every institution that has
-  adopted one of its curricula, carry on as they are." (D56). Cancel, Deactivate… (an outline button that asks first)
-  and Save are offered. Leaving saves nothing, and the list is unchanged.
+  code and Description hold Step 1.2's values, then Cancel and Save; there is no Active box (T401). Under the form, a
+  section of its own, Status: Active, "A new invitation can name it. Deactivating it changes only that: its
+  specialities, EPAs and curricula, and every institution that has adopted one of its curricula, carry on as they
+  are.", with Deactivate… (an outline button that asks first) (D56; flow 18's Q5). Leaving saves nothing, and the list
+  is unchanged.
 
 Step 1.4 — The CPSA ladder has six rungs (act-1-setup.md)
 Role: Administrator — the platform operator
@@ -816,11 +817,10 @@ Expect: The page is "Paediatrics" (its tab too), subtitled "Sub-speciality of Pa
   - Default entrustment scale is set to `CPSA Paediatric Entrustment Scale v11.1`. The other choices are "No default —
     offer every scale" and `O-R Scale`.
   - The field's help reads "Committee STARs for this programme's trainees are limited to this scale's levels."
-  - Status has Active ticked, with the help "An inactive sub-speciality cannot be named by a new invitation, and an
-    institution can no longer give anyone a role for it. Nothing else reads it: its EPAs and curricula, and the
-    registrars on them, carry on." (D56).
-  - Cancel, Deactivate… (an outline button that asks first) and Save are offered. Cancel returns to the tree, at the
-    Paediatrics section.
+  - Cancel and Save are offered; there is no Active box (T401). Cancel returns to the tree, at the Paediatrics section.
+  - Under the form, a section of its own, Status: Active, "A new invitation can name it, and an institution can give
+    someone a role for it. Deactivating it changes only that: its EPAs and curricula, and the registrars on them, carry
+    on.", with Deactivate… (an outline button that asks first) (D56; flow 18's Q5).
   The seeder set this default when it created the sub-speciality, and never resets it (T187). So Act 4's STAR picker
   offers the six rungs only (T076).
 
@@ -1011,9 +1011,10 @@ Expect:
     specialities, their sub-specialities and the ladder each uses.", with one section, Paediatrics (T394, Q1).
   - The section's Edit opens "Paediatrics", subtitled "Speciality of College of Paediatricians of South Africa", under
     Home › Specialities › College of Paediatricians of South Africa › Paediatrics. Under "* marks a field you must fill
-    in.", Name and Description, then Status with Active ticked and the help "An inactive speciality cannot be named by a
-    new invitation, and an institution can no longer give anyone a role for it. Nothing else reads it: its EPAs and
-    curricula, and the registrars on them, carry on." (D56); then Cancel, Deactivate… and Save.
+    in.", Name and Description, then Cancel and Save; there is no Active box (T401). Under the form, a section of its
+    own, Status: Active, "A new invitation can name it, and an institution can give someone a role for it. Deactivating
+    it changes only that: its EPAs and curricula, and the registrars on them, carry on.", with Deactivate… (D56; flow
+    18's Q5).
   - Save returns to the tree with "Speciality saved." at its top, focused (S13), and the section's line reads
     "Specialist training in Paediatrics, and certificate training in its sub-specialities. · Active".
   - Neither page offers him a way to the colleges list, which he may not open (T211's rule: a page offers only what its
