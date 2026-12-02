@@ -1,11 +1,12 @@
 ---
 id: T359
 title: Staff cannot reassign a waiting request to another assessor
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: [T358]
 created: 2026-10-05
+completed: 2026-12-02
 ---
 
 # T359 — Staff cannot reassign a waiting request to another assessor
@@ -60,3 +61,5 @@ T358 (flow 06), D50 (whom the nudge skips), NomineeGate, `FieldPermissionEvaluat
 - **From flow 06's build review (R1, 2026-10-05).** A reminder's history and the same-day block are keyed by request, not by the nominee it was sent to (`WaitingForAssessorsReader`: `LastReminder`, `RemindedToday`; `SendActivityReminderCommand`; the unique index `IX_ActivityReminders_ActivityId_SentOnDay`). Unreachable today, since nobody may change a waiting request's assessor. A reassignment makes it real: after one, the new assessor would read "Reminded … by …" for a mail the old one got, and could not be reminded until the next South African day. Scope both to the current holder (`ActivityReminder.AssessorUserId`), or decide the rule stays per request, when building this task.
 
 - **2026-12-02, the operator decided: yes**, staff may reassign a waiting request to another assessor. No longer gated; ready to build.
+
+- **2026-12-02, second queue drain (`d675ffd5`; one Opus, one Sonnet review, no must).** Yes (decided). IActivityService.ReassignAsync, a staff-only platform action (design note: CUSTOMIZATION.md § Reassigning a waiting request): the waiting roles within scope, never on their own request; NomineeGate on the new nominee; a reserved reassign history row; the wait restarts; three mails after commit; reminders per holder (migration T359_ReminderPerAssessor). Tests: ActivityMoveNoticeTests.Reassign, ReassignmentReminderTests, ReassignActionTests, ActivityPageTests, ActivityWritePathTests. New steps A.5.15a-b (unreplayed: Dr Khumalo's inbox listing it waits on the replay). Institutional admins and Administrators cannot reassign: for the operator.

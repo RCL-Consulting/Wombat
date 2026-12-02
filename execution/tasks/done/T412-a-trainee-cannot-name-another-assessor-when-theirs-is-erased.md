@@ -1,12 +1,13 @@
 ---
 id: T412
 title: A trainee cannot name another assessor when theirs is erased
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-01
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -46,3 +47,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, second queue drain (`d675ffd5`; one Opus, one Sonnet review, no must).** Shares T359's mechanism: the author may name another assessor only while the named one can no longer be named (erased or no longer eligible). Tests: ActivityMoveNoticeTests.Reassign (author refused and allowed), ActivityPageTests.

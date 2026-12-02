@@ -1,12 +1,13 @@
 ---
 id: T413
 title: The erasure's result does not say how many activities it withdrew
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-01
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -46,3 +47,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 ## Notes
 
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
+
+- **2026-12-02, second queue drain (`d675ffd5`; one Opus, one Sonnet review, no must).** ErasureOutcome.ActivitiesWithdrawn, counted where a withdrawal applies; the result leads with it. Tests: DataRightsRequestPageTests, ErasureLeftoversPostgresTests, ErasureEndsOpenRecordsPostgresTests. A.1.12 Expect updated.
