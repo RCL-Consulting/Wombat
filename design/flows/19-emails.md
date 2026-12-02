@@ -1399,9 +1399,11 @@ Expect: mahlangu@kgk.wombat.local is emailed "1 draft waits for you to submit or
   waiting ‹n› days": Dr du Plessis's request still waits (Step A.5.10), so it is due. Each carries the opt-out
   sentence linking My data rights. ‹EPA› is the code of Step A.2.7's chosen EPA, which neither step fixes; the
   subjects name none. Each job logs one line counting whom it reminded and whom it skipped, and why (T151, T240),
-  ending " Sends failed 0." (T274); assessor-pending-nudge's counts "assessors nudged 2 (activities 2)".
+  ending " Sends failed 0." (T274); assessor-pending-nudge's counts "assessors nudged 2 (activities 2)". Opened after
+  the ageing, each aged activity's history agrees with its mail: every row of the draft's history is dated 15 days
+  back, and every row of the request's 6 days back, as is its status card's "asked you on …" (T409).
 
-Step A.2.9 — devadmin runs the other five jobs (appendix-cross-cutting.md:807)
+Step A.2.9 — devadmin runs the other five jobs (appendix-cross-cutting.md:812)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run each of the remaining jobs now, one at a time, and read each one's log line.
@@ -1416,7 +1418,7 @@ Expect: Each run reads Succeeded, and each job logs one line:
   - audit-log-retention: "complete. Total archived: 0.", since nothing is two years old.
   - scheduled-job-run-retention: "no old runs or mail outcomes to delete."
 
-Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:1031)
+Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:1036)
 Role: Anonymous — Dr Pieter du Plessis
 Route: /account/login → /account/forgot-password → /account/reset-password/start → /account/reset-password → /account/login
 Do: Follow "Forgotten your password?" from the sign-in page. Type his address and press Send reset link. Open the
@@ -1446,7 +1448,7 @@ Expect: "Reset your password" (h1 and tab): "Enter the email you sign in with. I
     ResetPasswordWithLinkCommand once false and once true, each naming him: never his address, the link's code or a
     password.
 
-Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1374)
+Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1379)
 Role: Coordinator and Administrator — Mr Pieter Smit and devadmin
 Route: /programme/waiting → /admin/users/{UserId} → /programme/waiting → /admin/users/{UserId} → /programme/waiting
 Do: On a scratch database (the Note), Mr Smit opens Waiting for assessors and leaves it open. devadmin locks Dr Khumalo
@@ -1463,7 +1465,7 @@ Expect: The first answer stands above the table and takes the focus: "Not sent. 
   Neither request moves: each keeps its state and its wait, and no "Reminded …" line is recorded. The log gains no
   reminder mail. A reminder is never refused because an assessor opted out of digest emails (E1).
 
-Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1712)
+Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1717)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: At 390 px, open Dr Dlamini's Mini-CEX from Activity inbox. Rate the supervision at `3b`, write the three

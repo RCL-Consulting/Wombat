@@ -21,7 +21,9 @@
 #                                                         environment variable, never printed. Nor does it read
 #                                                         appsettings.Development: there is no SMTP host, so mail goes to the
 #                                                         log whatever smtp says, and no dev accounts are seeded.
-#   tools\scenario-replay.ps1 stop [port]                 Stop whatever listens on <port> (default 5180).
+#   tools\scenario-replay.ps1 stop [port]                 Stop the app on <port> (default 5180): the Wombat.Web this script
+#                                                         started for it, found by its command line, else whatever listens
+#                                                         on the port by Get-NetTCPConnection, else by netstat -ano (T391).
 #   tools\scenario-replay.ps1 sql <db> "<query>"          Run a query and print the rows (unaligned, | separated).
 #   tools\scenario-replay.ps1 sql <db> <file.sql>         The same, reading the query from a file (use this from bash,
 #                                                         which strips the double quotes of "TableName" identifiers).
@@ -189,11 +191,40 @@ switch ($Command) {
         }
     }
     'stop' {
+        if ($Arg1 -and $Arg1 -notmatch '^\d+$') { throw "A port is a whole number: tools\scenario-replay.ps1 stop [port]" }
         $port = if ($Arg1) { [int]$Arg1 } else { 5180 }
-        $listener = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-        if (-not $listener) { Write-Host "Nothing listens on $port."; break }
-        Stop-Process -Id $listener.OwningProcess -Force
-        Write-Host "Stopped pid $($listener.OwningProcess) on $port."
+        # Get-NetTCPConnection alone missed a replay app that answered on its port (T391), so three lookups, in order:
+        #   1. the app this script started: a dotnet process whose command line names Wombat.Web.dll and
+        #      --Wombat:BaseUrl=http://localhost:<port> (the port followed by a space, a quote or the end, so 5180 is
+        #      never 51800);
+        #   2. Get-NetTCPConnection's listener on the port, IPv4 or IPv6;
+        #   3. netstat -ano's LISTENING line for the port, which reads the same table another way.
+        # The first that finds anything decides, and only what it found is stopped.
+        $how = $null
+        $pids = @()
+        $pattern = '(?i)Wombat\.Web\.dll.*--Wombat:BaseUrl=http://localhost:' + $port + '(?=[\s"/]|$)'
+        $apps = @(Get-CimInstance Win32_Process -Filter "Name = 'dotnet.exe'" -ErrorAction SilentlyContinue |
+            Where-Object { $_.CommandLine -and $_.CommandLine -match $pattern })
+        if ($apps.Count -gt 0) { $pids = @($apps | ForEach-Object { [int]$_.ProcessId }); $how = 'its command line' }
+        if ($pids.Count -eq 0) {
+            $pids = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue |
+                ForEach-Object { [int]$_.OwningProcess } | Where-Object { $_ -gt 0 })
+            if ($pids.Count -gt 0) { $how = 'Get-NetTCPConnection' }
+        }
+        if ($pids.Count -eq 0) {
+            $line = '^\s*TCP\s+\S+:' + $port + '\s+\S+\s+LISTENING\s+(\d+)\s*$'
+            $pids = @(@(& netstat -ano -p TCP 2>$null) + @(& netstat -ano -p TCPv6 2>$null) |
+                ForEach-Object { if ($_ -match $line) { [int]$matches[1] } } | Where-Object { $_ -gt 0 })
+            if ($pids.Count -gt 0) { $how = 'netstat' }
+        }
+        $pids = @($pids | Sort-Object -Unique)
+        if ($pids.Count -eq 0) { Write-Host "Nothing listens on $port, and no Wombat.Web started for it runs."; break }
+        foreach ($id in $pids) {
+            Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
+            Wait-Process -Id $id -Timeout 10 -ErrorAction SilentlyContinue
+            if (Get-Process -Id $id -ErrorAction SilentlyContinue) { throw "pid $id on $port did not stop." }
+        }
+        Write-Host "Stopped pid $($pids -join ', ') on $port (found by $how)."
     }
     'sql' {
         Assert-ScenarioName $Arg1

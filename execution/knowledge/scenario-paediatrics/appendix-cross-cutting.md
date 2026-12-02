@@ -774,10 +774,15 @@ Expect: mahlangu@kgk.wombat.local is emailed "1 draft waits for you to submit or
   waiting ‹n› days": Dr du Plessis's request still waits (Step A.5.10), so it is due. Each carries the opt-out
   sentence linking My data rights. ‹EPA› is the code of Step A.2.7's chosen EPA, which neither step fixes; the
   subjects name none. Each job logs one line counting whom it reminded and whom it skipped, and why (T151, T240),
-  ending " Sends failed 0." (T274); assessor-pending-nudge's counts "assessors nudged 2 (activities 2)".
+  ending " Sends failed 0." (T274); assessor-pending-nudge's counts "assessors nudged 2 (activities 2)". Opened after
+  the ageing, each aged activity's history agrees with its mail: every row of the draft's history is dated 15 days
+  back, and every row of the request's 6 days back, as is its status card's "asked you on …" (T409).
 Note: This is a stand-in for elapsed time, since both jobs read the real clock. Run
-  `UPDATE "Activities" SET "UpdatedOn" = "UpdatedOn" - interval '15 days' WHERE "Id" = <the draft>;` and the same with
-  `interval '6 days'` for the request. Both ids are in the activities' addresses.
+  `tools\scenario-replay.ps1 age <db> 15 <the draft>` and `tools\scenario-replay.ps1 age <db> 6 <the request>`; both
+  ids are in the activities' addresses. Each moves the activity's `UpdatedOn` and every one of its history rows'
+  `OccurredOn` back together, in one statement, and prints what it moved (T337), so the history does not contradict
+  the mail's "draft for 15 days" or "waiting 6 days". Never age with a bare `UPDATE "Activities"`: it leaves the
+  history rows where they were (T409). The Actual below predates T409; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): The ageing waited for the scheduler's 09:00
   activity-draft-nudge (09:00:16, "trainees reminded 0 (drafts 0)", no mail), so the step's mails are its Run now's.
   Stand-in as the Note prescribes: UpdatedOn −15 days on 26 (now 2026-11-14) and −6 days on 27 (now 2026-11-23). Run
