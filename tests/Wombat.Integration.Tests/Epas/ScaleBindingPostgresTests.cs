@@ -128,7 +128,7 @@ public sealed class ScaleBindingPostgresTests : IAsyncLifetime
                 await using var db = NewContext(schema);
                 var scale = await db.EntrustmentScales.AsNoTracking().Include(entity => entity.Levels)
                     .SingleAsync(entity => entity.SeedKey == seedKey);
-                var saved = await new UpdateEntrustmentScaleCommandHandler(db).Handle(
+                var saved = await new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
                     new UpdateEntrustmentScaleCommand(
                         scale.Id,
                         newName,
@@ -498,7 +498,7 @@ public sealed class ScaleBindingPostgresTests : IAsyncLifetime
         string schema, UpdateEntrustmentScaleCommand command, CommandLog commands, HandlerOutcome outcome)
     {
         await using var db = NewContext(schema, commands);
-        var handler = new UpdateEntrustmentScaleCommandHandler(db);
+        var handler = new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
 
         await new AuditPipelineBehavior<UpdateEntrustmentScaleCommand, UpdateEntrustmentScaleResult>(new AuditWriter(db), new FixedAuditContext())
             .Handle(

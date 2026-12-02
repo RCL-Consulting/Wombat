@@ -1141,7 +1141,7 @@ Expect: There is one email to `molefe@kgk.wombat.local` with the subject "Congra
   line under it). It does not say that the committee has ratified the final entrustment decisions, which Mark complete
   never checks (Q12, Q13).
 
-Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:939)
+Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:941)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics) on PAED-002 with:
@@ -1155,7 +1155,7 @@ Expect: The EPA list offers PAED-002, because its tool list includes the Mini-CE
   Mini-CEX (Paediatrics) · PAED-002" (R3-A01's shape), linking the activity (`/activities/24` in the T400 replay's
   numbering; T320, D58).
 
-Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1022)
+Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1024)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/edit → /admin/trainees
 Do: Open Dr du Plessis's profile from Current trainees (Edit Pieter du Plessis's profile) and set the last day in the

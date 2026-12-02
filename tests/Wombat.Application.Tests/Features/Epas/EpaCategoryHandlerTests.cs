@@ -65,7 +65,7 @@ public sealed class EpaCategoryHandlerTests
         await using var db = CreateDb();
         SeedCurriculum(db);
 
-        var handler = new AddCurriculumItemCommandHandler(db);
+        var handler = new AddCurriculumItemCommandHandler(db, new CurriculumLock(db), new EntrustmentScaleLock(db));
         var result = await handler.Handle(
             new AddCurriculumItemCommand(
                 CurriculumId: 1,

@@ -80,11 +80,13 @@ public sealed class AdoptCurriculumCommandHandler : IRequestHandler<AdoptCurricu
     public const string NotFoundRefusal = "The selected curriculum could not be found.";
 
     private readonly IApplicationDbContext _dbContext;
+    private readonly ICurriculumLock _curriculumLock;
     private readonly TimeProvider _timeProvider;
 
-    public AdoptCurriculumCommandHandler(IApplicationDbContext dbContext, TimeProvider? timeProvider = null)
+    public AdoptCurriculumCommandHandler(IApplicationDbContext dbContext, ICurriculumLock curriculumLock, TimeProvider? timeProvider = null)
     {
         _dbContext = dbContext;
+        _curriculumLock = curriculumLock;
         _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
@@ -94,6 +96,10 @@ public sealed class AdoptCurriculumCommandHandler : IRequestHandler<AdoptCurricu
         {
             throw new UnauthorizedAccessException("You do not have permission to manage adoptions for this institution.");
         }
+
+        // T396: the version shared, before it is read, so a change of its sub-speciality cannot pass its "has no adoption"
+        // read while this adopts it, nor this copy the sub-speciality it is moving from (ICurriculumLock).
+        await using var hold = await _curriculumLock.HoldForUseAsync(request.CurriculumId, cancellationToken);
 
         // Every refusal is read before anything is staged (T201: the audit pipeline commits a failed handler's staged rows).
         var curriculum = await _dbContext.Set<Curriculum>()
@@ -163,6 +169,7 @@ public sealed class AdoptCurriculumCommandHandler : IRequestHandler<AdoptCurricu
 
         _dbContext.Set<InstitutionCurriculumAdoption>().Add(adoption);
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await hold.CommitAsync(cancellationToken);
 
         return AdoptionMappings.ToDto(adoption, curriculum) with
         {

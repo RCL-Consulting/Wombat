@@ -59,7 +59,7 @@ public sealed class SeededScaleRenameTests
                 .SingleAsync(entity => entity.SeedKey == seedKey);
             scaleId = scale.Id;
 
-            var saved = await new UpdateEntrustmentScaleCommandHandler(dbContext).Handle(
+            var saved = await new UpdateEntrustmentScaleCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 new UpdateEntrustmentScaleCommand(
                     scale.Id,
                     newName,

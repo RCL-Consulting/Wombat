@@ -427,7 +427,7 @@
   {
     if (InvitationIssueRefusals.IsRefusal(exception))
     {
-      return RefusalText.Of(exception);
+      return RefusalText.WordsOf(exception);
     }
 
     Logger.LogError(exception, "Invitation {InvitationId} could not be {Action}.", invitationId, action);

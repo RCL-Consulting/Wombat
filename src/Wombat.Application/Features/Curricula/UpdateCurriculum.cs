@@ -82,14 +82,22 @@ public sealed class CurriculumSubSpecialityFixedException : InvalidOperationExce
 public sealed class UpdateCurriculumCommandHandler : IRequestHandler<UpdateCurriculumCommand, CurriculumDto>
 {
     private readonly IApplicationDbContext _dbContext;
+    private readonly ICurriculumLock _curriculumLock;
 
-    public UpdateCurriculumCommandHandler(IApplicationDbContext dbContext)
+    public UpdateCurriculumCommandHandler(IApplicationDbContext dbContext, ICurriculumLock curriculumLock)
     {
         _dbContext = dbContext;
+        _curriculumLock = curriculumLock;
     }
 
     public async Task<CurriculumDto> Handle(UpdateCurriculumCommand request, CancellationToken cancellationToken)
     {
+        // T396: the version is held before it is read, and so before Q19 asks whether it holds an item or an adoption,
+        // until the save commits: an item's add or an adoption committed between that read and the save would otherwise go
+        // unseen, and an adoption that read the version first would copy the sub-speciality this moves it from
+        // (ICurriculumLock). Before the first mutation, so a hold that gives up leaves nothing for the audit pipeline.
+        await using var hold = await _curriculumLock.HoldForChangeAsync(request.Id, cancellationToken);
+
         var curriculum = await CurriculumMappings.LoadCurriculumAsync(_dbContext, request.Id, cancellationToken);
 
         if (!request.Principal.CanAccessCollege(curriculum.SubSpeciality.Speciality.CollegeId))
@@ -142,6 +150,8 @@ public sealed class UpdateCurriculumCommandHandler : IRequestHandler<UpdateCurri
             // page as "The curriculum could not be saved. …".
             throw CurriculumFieldMessages.DuplicateUnder(nameof(UpdateCurriculumCommand.Version), exception);
         }
+
+        await hold.CommitAsync(cancellationToken);
 
         curriculum = await CurriculumMappings.LoadCurriculumAsync(_dbContext, request.Id, cancellationToken);
         return await CurriculumMappings.ToDtoAsync(_dbContext, curriculum, subSpeciality.SpecialityId, subSpeciality.SpecialityName, subSpeciality.Name, curriculum.SubSpeciality.Speciality.College.Name, request.Principal, cancellationToken);

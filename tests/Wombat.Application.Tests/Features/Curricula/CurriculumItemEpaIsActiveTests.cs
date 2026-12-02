@@ -6,6 +6,7 @@ using Wombat.Domain.Curricula;
 using Wombat.Domain.Epas;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Application.Tests.Features.Curricula;
 
@@ -54,7 +55,7 @@ public sealed class CurriculumItemEpaIsActiveTests
     {
         await using var db = await SeededAsync();
 
-        var curriculum = await new UpdateCurriculumItemCommandHandler(db).Handle(
+        var curriculum = await new UpdateCurriculumItemCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateCurriculumItemCommand(
                 CurriculumId, ActiveItemId, ActiveEpaId, 3, QuotaPeriod.Semester, 3, 12, null, null, null, null, null, false,
                 TestPrincipals.Administrator()),

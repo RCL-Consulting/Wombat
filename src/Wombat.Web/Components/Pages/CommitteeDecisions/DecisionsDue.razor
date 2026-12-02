@@ -507,7 +507,7 @@
     // Only the handler's own refusal: any other InvalidOperationException is the framework's (T364, build review R4).
     if (exception is CommitteeRefusedException or FluentValidation.ValidationException)
     {
-      return RefusalText.Of(exception);
+      return RefusalText.WordsOf(exception);
     }
 
     Logger.LogError(exception, "Decisions due could not be read.");

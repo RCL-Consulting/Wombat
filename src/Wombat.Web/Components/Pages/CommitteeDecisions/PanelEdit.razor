@@ -928,7 +928,7 @@
 
         if (lines.Count == 0)
         {
-          lines.Add((RefusalText.Of(exception), null));
+          lines.Add((RefusalText.WordsOf(exception), null));
         }
 
         break;
@@ -1208,7 +1208,7 @@
     {
       // Only a handler's own refusal is said in its words (T364, build review R4; T338).
       var refusal = exception is CommitteeRefusedException or UnauthorizedAccessException or FluentValidation.ValidationException
-        ? RefusalText.Of(exception)
+        ? RefusalText.WordsOf(exception)
         : null;
       if (refusal is null)
       {

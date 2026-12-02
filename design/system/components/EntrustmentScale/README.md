@@ -57,7 +57,7 @@ No new colour token. The required line, the levels' intro and the in-use line in
 
 ## Known gaps
 
-- **T396** (proposed): Q16's guard (and Q18's per-item checks) read whether the scale is in use and then save, with no lock between, so a pin committed between the read and the save lets a reorder through.
+- **T396** no longer occurs: the update holds the scale and its rungs (`IEntrustmentScaleLock.HoldForUpdateAsync`) from before Q16's and Q18's reads to its save, and a pin holds the scale shared, so a pin, a publish or any row naming the scale committed meanwhile is read, and refuses the reorder.
 - Q6's refusal, the ended record's and Put back are reached only by that kind of race: Remove is offered only on a scale nothing uses, and Q6 needs an item pinned to it. The runbook lists Q6's refusal as unreachable from the UI; no step or state captures it.
 - The decision refusal is the built T109 sentence: it does not open with "Not saved." as the other three do, and names no rung (build review pages, Words row 20, called it audit-only; the page's default branch shows it).
 - Up on the first rung and Down on the last are natively `disabled`, as R3-C04 draws them, where the system's rule for an unavailable action is `aria-disabled` with its reason.

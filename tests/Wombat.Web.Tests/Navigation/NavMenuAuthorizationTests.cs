@@ -369,6 +369,8 @@ public sealed partial class NavMenuAuthorizationTests : TestContext
     }
 
     // T269: the coordinator's MSF report page sends a campaign's subject to their own copy, whatever role brought them.
+    // A campaign's subject is always a trainee with a profile, so holds the record's claim; since T404 that claim, not the
+    // role, is what admits them to their copy (TraineeOrFormerTrainee), as it admits a graduate the release mail links there.
     [Theory]
     [MemberData(nameof(EveryRole))]
     public async Task EveryRoleTheCoordinatorsReportPageAdmits_IsAdmittedToTheTraineesCopy(string role)
@@ -378,7 +380,7 @@ public sealed partial class NavMenuAuthorizationTests : TestContext
             return;
         }
 
-        (await RefusalOf(PageFor("/msf/my-reports/1")!, role)).Should().BeNull(
+        (await RefusalOf(PageFor("/msf/my-reports/1")!, Holder([role], TraineeRecord()))).Should().BeNull(
             $"a {role} who is a campaign's subject is sent from /msf/reports/1 to /msf/my-reports/1");
     }
 

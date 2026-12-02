@@ -16,7 +16,7 @@ namespace Wombat.Application.Audit;
 /// A refusal is:
 /// <list type="bullet">
 /// <item>a FluentValidation <see cref="ValidationException" />, stored as its validators' messages, each once, in order
-/// (as <c>RefusalText.Of</c> reduces them on a page), never its "Validation failed: -- Property: …" log form;</item>
+/// (as <c>RefusalText.WordsOf</c> reduces them on a page), never its "Validation failed: -- Property: …" log form;</item>
 /// <item>an <see cref="UnauthorizedAccessException" /> <b>thrown by Wombat's own code</b>, whose message a handler writes
 /// for the caller (the operator's F1, 2026-11-11): the framework throws the same type for file access, with a path in its
 /// text ("Access to the path '…' is denied."), and that is not a refusal;</item>

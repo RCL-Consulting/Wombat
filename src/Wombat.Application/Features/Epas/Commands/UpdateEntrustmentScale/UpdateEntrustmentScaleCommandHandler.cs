@@ -1,4 +1,3 @@
-using System.Transactions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common;
@@ -12,10 +11,12 @@ namespace Wombat.Application.Features.Epas.Commands.UpdateEntrustmentScale;
 public sealed class UpdateEntrustmentScaleCommandHandler : IRequestHandler<UpdateEntrustmentScaleCommand, UpdateEntrustmentScaleResult>
 {
     private readonly IApplicationDbContext _dbContext;
+    private readonly IEntrustmentScaleLock _scaleLock;
 
-    public UpdateEntrustmentScaleCommandHandler(IApplicationDbContext dbContext)
+    public UpdateEntrustmentScaleCommandHandler(IApplicationDbContext dbContext, IEntrustmentScaleLock scaleLock)
     {
         _dbContext = dbContext;
+        _scaleLock = scaleLock;
     }
 
     /// <remarks>
@@ -30,6 +31,12 @@ public sealed class UpdateEntrustmentScaleCommandHandler : IRequestHandler<Updat
         {
             throw new UnauthorizedAccessException("Only global administrators may update entrustment scales.");
         }
+
+        // T396: the scale and its rungs are held before they are read, and so before "in use" is asked (Q16), until the save
+        // commits: a pin, a publish binding the scale, or any row naming it or a rung by a foreign key, committed between
+        // that read and the save, would otherwise go unseen (IEntrustmentScaleLock). Before the first mutation, so a hold
+        // that gives up leaves nothing for the audit pipeline.
+        await using var hold = await _scaleLock.HoldForUpdateAsync(request.Id, cancellationToken);
 
         var scale = await _dbContext.Set<EntrustmentScale>()
             .Include(entity => entity.Levels)
@@ -115,14 +122,12 @@ public sealed class UpdateEntrustmentScaleCommandHandler : IRequestHandler<Updat
         // single statement breaks a unique index, and a swap (4 to 5 and 5 to 4) has no such order: it gives up with a
         // circular dependency before anything is sent, which the in-memory provider, holding no index, never shows. So a
         // save that moves a stored rung first parks each moved rung at the negative of its new order (no stored order is
-        // negative, and the new ones are distinct) and deletes the removed rungs, then writes the rest; both in one
-        // ambient transaction, so a refusal of the second write (a taken name, T394 code N-7) undoes the first.
+        // negative, and the new ones are distinct) and deletes the removed rungs, then writes the rest; both in the hold's
+        // transaction (T396; until then an ambient one of their own), so a refusal of the second write (a taken name, T394
+        // code N-7) undoes the first when the hold is disposed uncommitted.
         var moved = request.Levels
             .Where(level => level.Id is { } id && id > 0 && storedOrderById.TryGetValue(id, out var stored) && stored != level.Order)
             .ToList();
-        using var transaction = moved.Count > 0
-            ? new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled)
-            : null;
 
         foreach (var removed in removedLevels)
         {
@@ -168,7 +173,7 @@ public sealed class UpdateEntrustmentScaleCommandHandler : IRequestHandler<Updat
 
         await EntrustmentScaleNameRace.SaveAsync(
             _dbContext, scale.Id, trimmedName, nameof(UpdateEntrustmentScaleCommand.Name), cancellationToken);
-        transaction?.Complete();
+        await hold.CommitAsync(cancellationToken);
 
         return new UpdateEntrustmentScaleResult(
             new EntrustmentScaleDto(

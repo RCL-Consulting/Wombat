@@ -270,6 +270,28 @@ public sealed class ActionFocusTests : TestContext
         FocusCalls().Should().BeEmpty("the page it leaves for moves the focus to its heading (FocusOnNavigate)");
     }
 
+    /// <summary>
+    /// T399: an exception that is no refusal (the framework's, written for a developer) is never shown in its own text on
+    /// any of these pages: each says its own fixed words instead, and the failure goes to the log.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(RefusableScenarios))]
+    public void OnceTheActionFails_ThePageSaysSo_NeverInTheExceptionsText(string name)
+    {
+        var scenario = Scenarios[name];
+        var hold = new Hold();
+        var cut = scenario.Render(this, hold);
+
+        scenario.Press(cut);
+        cut.WaitForAssertion(() => hold.Count.Should().Be(1));
+
+        hold.Fail();
+
+        cut.WaitForAssertion(() => cut.FindAll(".alert.alert-danger").Should().NotBeEmpty());
+        cut.Find(".alert.alert-danger").TextContent.Should().NotBeNullOrWhiteSpace("the page says the action failed");
+        cut.Markup.Should().NotContain(Hold.FailureText, "a failure's text is written for a developer");
+    }
+
     [Theory]
     [MemberData(nameof(RefusableScenarios))]
     public void OnceTheActionIsRefused_TheRefusalIsShown_AndTheFocusStaysWhereItWas(string name)
@@ -1959,8 +1981,35 @@ public sealed class ActionFocusTests : TestContext
         public void Release() => Pending.SetResult();
 
         // A handler's refusal in Wombat's words. The committee's own type (an InvalidOperationException), since a page may
-        // show only a refusal's words and treat any other exception as a failure (T366, R1).
-        public void Refuse() => Pending.SetException(new CommitteeRefusedException(Refusal));
+        // show only a refusal's words and treat any other exception as a failure (T366, R1). Thrown, as a handler throws
+        // it: a refusal is one Wombat's own code threw (RefusalText.IsRefusal, T399), and one never thrown has no throw site.
+        public void Refuse()
+        {
+            try
+            {
+                throw new CommitteeRefusedException(Refusal);
+            }
+            catch (CommitteeRefusedException refusal)
+            {
+                Pending.SetException(refusal);
+            }
+        }
+
+        /// <summary>The framework's own text, never a page's (T399).</summary>
+        public const string FailureText = "Sequence contains no elements";
+
+        // A failure that is no refusal: the framework's InvalidOperationException, thrown by LINQ, not by Wombat (T399).
+        public void Fail()
+        {
+            try
+            {
+                _ = Array.Empty<int>().First();
+            }
+            catch (InvalidOperationException failure)
+            {
+                Pending.SetException(failure);
+            }
+        }
 
         private TaskCompletionSource Pending => _pending ?? throw new InvalidOperationException("Nothing was sent.");
     }

@@ -422,7 +422,7 @@ else
     }
     catch (Exception exception) when (TraineeAdmissionRefusals.IsRefusal(exception))
     {
-      _refusal = NotAdmitted(RefusalText.Of(exception));
+      _refusal = NotAdmitted(RefusalText.WordsOf(exception));
       _result?.FocusAfterRender();
     }
     catch (Exception exception) when (exception is not OperationCanceledException and not NavigationException)

@@ -7,6 +7,7 @@ using Wombat.Domain.Curricula;
 using Wombat.Domain.Epas;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Application.Tests.Features.Curricula;
 
@@ -51,7 +52,7 @@ public sealed class CurriculumItemPermittedToolsTests
         {
             await SeedAsync(dbContext);
 
-            var result = await new AddCurriculumItemCommandHandler(dbContext).Handle(
+            var result = await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
                 AddCommand(SpareEpaId, ["MSF", " dops ", "cbd", "msf", "Cbd"], TestPrincipals.Administrator()),
                 CancellationToken.None);
 
@@ -76,7 +77,7 @@ public sealed class CurriculumItemPermittedToolsTests
         {
             await SeedAsync(dbContext);
 
-            await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 UpdateCommand(LocalItemId, LocalEpaId, ["Mini_Cex", "direct_observation", "MINI_CEX", " msf"], TestPrincipals.Administrator()),
                 CancellationToken.None);
         }
@@ -100,7 +101,7 @@ public sealed class CurriculumItemPermittedToolsTests
         {
             await SeedAsync(dbContext);
 
-            await new AddCurriculumItemCommandHandler(dbContext).Handle(
+            await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
                 AddCommand(SpareEpaId, sendEmptyList ? [] : null, TestPrincipals.Administrator()),
                 CancellationToken.None);
         }
@@ -121,7 +122,7 @@ public sealed class CurriculumItemPermittedToolsTests
         {
             await SeedAsync(dbContext);
 
-            await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 UpdateCommand(NationalItemId, NationalEpaId, sendEmptyList ? [] : null, TestPrincipals.Administrator()),
                 CancellationToken.None);
         }
@@ -144,7 +145,7 @@ public sealed class CurriculumItemPermittedToolsTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            var act = () => new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            var act = () => new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 UpdateCommand(NationalItemId, NationalEpaId, ["cbd", " OSCE "], TestPrincipals.Administrator(), requiredCount: 9),
                 CancellationToken.None);
 
@@ -177,7 +178,7 @@ public sealed class CurriculumItemPermittedToolsTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            var act = () => new AddCurriculumItemCommandHandler(dbContext).Handle(
+            var act = () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
                 AddCommand(SpareEpaId, ["viva", "msf", "OSCE"], TestPrincipals.Administrator()),
                 CancellationToken.None);
 
@@ -220,7 +221,7 @@ public sealed class CurriculumItemPermittedToolsTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 new UpdateCurriculumItemCommand(
                     CurriculumId,
                     loaded.Id,
@@ -272,7 +273,7 @@ public sealed class CurriculumItemPermittedToolsTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 new UpdateCurriculumItemCommand(
                     CurriculumId,
                     loaded.Id,
@@ -339,7 +340,7 @@ public sealed class CurriculumItemPermittedToolsTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            var act = () => new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            var act = () => new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 UpdateCommand(NationalItemId, NationalEpaId, ["mini_cex"], TestPrincipals.InstitutionalAdmin(InstitutionId)),
                 CancellationToken.None);
 
@@ -364,7 +365,7 @@ public sealed class CurriculumItemPermittedToolsTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 UpdateCommand(LocalItemId, LocalEpaId, ["CBD", "direct_observation"], TestPrincipals.InstitutionalAdmin(InstitutionId)),
                 CancellationToken.None);
         }
@@ -383,7 +384,7 @@ public sealed class CurriculumItemPermittedToolsTests
         {
             await SeedAsync(dbContext);
 
-            await new AddCurriculumItemCommandHandler(dbContext).Handle(
+            await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
                 AddCommand(SpareEpaId, ["msf", "cbd"], TestPrincipals.InstitutionalAdmin(InstitutionId)),
                 CancellationToken.None);
         }

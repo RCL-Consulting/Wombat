@@ -1,5 +1,5 @@
 @page "/msf/my-reports/{CampaignId:int}"
-@attribute [Authorize(Roles = "Trainee,Coordinator,Administrator")]
+@attribute [Authorize(Policy = "TraineeOrFormerTrainee")]
 @using Wombat.Web.Components.Shared.Progress
 @inject IScopedSender Sender
 @inject AuthenticationStateProvider AuthenticationStateProvider
@@ -13,7 +13,7 @@
   "{template}, released {date}". One column at the reading measure: Narrative, What your colleagues said, On your
   portfolio.
 
-  - Admits the roles MyMsfReports admits, for the reason given there (T269). Shown only when the handler marks the copy
+  - Admits whom MyMsfReports admits, for the reasons given there (T269, T404: a graduate opens the release mail's link). Shown only when the handler marks the copy
     the caller's own (IsSubjectsCopy, the answer that also leaves the teaching contexts unnamed, T164) and it is
     Released. Anything else, an unknown id included, goes to her list with one info alert, "That report could not be
     found." (M5, M11): an id confirms nothing. A failed read is the load error with Try again, never that alert (M10).

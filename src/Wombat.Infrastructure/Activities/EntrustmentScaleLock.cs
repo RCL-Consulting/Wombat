@@ -9,7 +9,8 @@ namespace Wombat.Infrastructure.Activities;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>FOR SHARE</c> for a publish and <c>FOR NO KEY UPDATE</c> for a delete. Shared locks do not conflict with one another,
+/// <c>FOR SHARE</c> for a publish or a pin, <c>FOR NO KEY UPDATE</c> for a delete, and <c>FOR UPDATE</c> for an update
+/// (T396, on <see cref="HoldForUpdateAsync" />). Shared locks do not conflict with one another,
 /// so two publishes binding one scale never wait for each other; each conflicts with the delete's lock, and two deletes
 /// conflict with each other. Not <c>FOR UPDATE</c>, for <see cref="EpaCreditLock" />'s reason:
 /// it also conflicts with <c>FOR KEY SHARE</c>, the lock a foreign-key check takes on the row it references, so every
@@ -66,6 +67,44 @@ public sealed class EntrustmentScaleLock : IEntrustmentScaleLock
             BindingBusy,
             cancellationToken);
     }
+
+    /// <summary>What an update of the scale is refused with when its hold gives up waiting (T396).</summary>
+    public const string UpdateBusy =
+        "This entrustment scale is being used or changed elsewhere right now, so nothing was saved. Save again in a moment.";
+
+    /// <summary>What a curriculum item's pin is refused with when its hold gives up waiting (T396).</summary>
+    public const string PinBusy =
+        "The entrustment scale this item is pinned to is being changed right now, so nothing was saved. Save again in a moment.";
+
+    /// <summary>
+    /// <c>FOR UPDATE</c>, not the delete's <c>FOR NO KEY UPDATE</c> (T396): the update must also wait for, and be waited
+    /// for by, every foreign-key check naming the scale or one of its rungs (a progress row, an MSF question, a
+    /// sub-speciality's default, a decision on a rung), each a use that makes a reorder change what a stored row means. The
+    /// scale first, then its rungs in id order, so two holders take them in the same order.
+    /// </summary>
+    public Task<ICreditHold> HoldForUpdateAsync(int scaleId, CancellationToken cancellationToken)
+        => CreditHolds.HoldAsync(
+            _dbContext,
+            async database =>
+                await database.ExecuteSqlInterpolatedAsync(
+                    $"SELECT 1 FROM \"EntrustmentScales\" WHERE \"Id\" = {scaleId} FOR UPDATE",
+                    cancellationToken)
+                + await database.ExecuteSqlInterpolatedAsync(
+                    $"SELECT 1 FROM \"EntrustmentLevels\" WHERE \"ScaleId\" = {scaleId} ORDER BY \"Id\" FOR UPDATE",
+                    cancellationToken),
+            UpdateBusy,
+            cancellationToken);
+
+    public Task<ICreditHold> HoldForPinAsync(int? scaleId, CancellationToken cancellationToken)
+        => scaleId is not { } id
+            ? Task.FromResult(CreditHolds.Nothing)
+            : CreditHolds.HoldAsync(
+                _dbContext,
+                database => database.ExecuteSqlInterpolatedAsync(
+                    $"SELECT 1 FROM \"EntrustmentScales\" WHERE \"Id\" = {id} FOR SHARE",
+                    cancellationToken),
+                PinBusy,
+                cancellationToken);
 
     public Task<ICreditHold> HoldForDeleteAsync(int scaleId, CancellationToken cancellationToken)
         => CreditHolds.HoldAsync(

@@ -16,6 +16,7 @@ using Wombat.Domain.Activities;
 using Wombat.Domain.Activities.Workflow;
 using Wombat.Infrastructure.Activities;
 using Wombat.Web.Components.Pages.Activities;
+using Wombat.Web.Components.Shared.Activities;
 using Wombat.Web.Services;
 
 namespace Wombat.Web.Tests.Activities;
@@ -337,6 +338,37 @@ public sealed class NewActivitySubmitFlowTests : TestContext
         Click(cut, "Submit");
 
         TakeNotice()!.Message.Should().Be("Saved as a draft, but not submitted: The EPA is closed.");
+    }
+
+    // T399: a failure that is no refusal (here the framework's, written for a developer) is fixed words, never its text.
+    private const string DeveloperText = "Index was out of range. Must be non-negative and less than the size of the collection.";
+
+    [Fact]
+    public void Submit_FailingAtTheCreate_SaysNothingWasSaved_InFixedWords_NeverTheExceptionsText()
+    {
+        var sender = new FlowSender(DraftBornWorkflow) { CreateFailure = new ArgumentOutOfRangeException("index", DeveloperText) };
+        var cut = SelectTheType(sender);
+
+        Click(cut, "Submit");
+
+        cut.WaitForAssertion(() => cut.Find("#refusal-summary").TextContent.Should()
+            .Contain("Nothing was saved.").And.Contain(RefusalWords.CreateFailed));
+        cut.Markup.Should().NotContain("Index was out of range");
+        sender.Transitions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Submit_FailingAfterTheCreate_SaysTheDraftIsSaved_InFixedWords_NeverTheExceptionsText()
+    {
+        var sender = new FlowSender(DraftBornWorkflow) { TransitionFailure = new ArgumentOutOfRangeException("index", DeveloperText) };
+        var cut = SelectTheType(sender);
+
+        Click(cut, "Submit");
+
+        var notice = TakeNotice()!;
+        notice.Kind.Should().Be("warning");
+        notice.Message.Should().Be($"Saved as a draft, but not submitted: {RefusalWords.SubmitAfterCreateFailed}");
+        notice.Message.Should().NotContain("Index was out of range");
     }
 
     [Theory]

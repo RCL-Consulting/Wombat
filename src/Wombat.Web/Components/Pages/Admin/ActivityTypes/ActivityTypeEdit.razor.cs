@@ -32,7 +32,7 @@ namespace Wombat.Web.Components.Pages.Admin.ActivityTypes;
 /// <remarks>
 /// <para>
 /// Refusals and failures (P1, build-lanes § "Refusals and failures"): this page tells one from the other itself and never
-/// calls <c>RefusalText.Of</c>. A refusal is an <see cref="IActivityTypeRefusal" /> (the three parse exceptions, and P2's
+/// calls <c>RefusalText</c>. A refusal is an <see cref="IActivityTypeRefusal" /> (the three parse exceptions, and P2's
 /// aggregate), a <see cref="FieldRefusalException" />, a <see cref="ValidationException" /> (Details' four words) or an
 /// <see cref="UnauthorizedAccessException" /> (the guard's sentence, in the region, no place). Anything else is a failure:
 /// the fixed sentence, logged, never the exception's text (T329, T393).

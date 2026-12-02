@@ -2,6 +2,7 @@ using FluentAssertions;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Wombat.Application.Common.Persistence;
 using Wombat.Web.Components.Shared;
 
@@ -9,7 +10,8 @@ namespace Wombat.Web.Tests.Design;
 
 /// <summary>
 /// A refusal is shown in its own words (T213): a validator's as its messages, never FluentValidation's log format, and any
-/// other exception's message as it is.
+/// other refusal's message as it is (<see cref="RefusalText.WordsOf" />). Since T399 an exception that is no refusal (one
+/// the framework threw) is the page's fixed sentence, logged (<see cref="RefusalText.Of(Exception, string, ILogger)" />).
 /// </summary>
 public sealed class RefusalTextTests
 {
@@ -24,12 +26,12 @@ public sealed class RefusalTextTests
         ]);
 
         refusal.Message.Should().StartWith("Validation failed:", "the exception itself is unchanged, for the audit row");
-        RefusalText.Of(refusal).Should().Be("A committee decision needs a quorum. 'Rationale' must not be empty.");
+        RefusalText.WordsOf(refusal).Should().Be("A committee decision needs a quorum. 'Rationale' must not be empty.");
     }
 
     [Fact]
     public void AValidatorsRefusalWithNoFailures_FallsBackToItsMessage()
-        => RefusalText.Of(new ValidationException("The request is not valid.")).Should().Be("The request is not valid.");
+        => RefusalText.WordsOf(new ValidationException("The request is not valid.")).Should().Be("The request is not valid.");
 
     public static TheoryData<Exception> DatabaseFailures() => new()
     {
@@ -52,8 +54,8 @@ public sealed class RefusalTextTests
     public void TheDatabasesOwnFailure_IsTheFixedSentence_NeverItsText(Exception failure)
     {
         // T272: the database's text is written for a developer.
-        RefusalText.Of(failure).Should().Be(DatabaseFailure.Sentence);
-        RefusalText.Of(failure).Should().NotContain(failure.Message);
+        RefusalText.WordsOf(failure).Should().Be(DatabaseFailure.Sentence);
+        RefusalText.WordsOf(failure).Should().NotContain(failure.Message);
     }
 
     [Fact]
@@ -64,7 +66,7 @@ public sealed class RefusalTextTests
         var busy = new Wombat.Application.Common.Interfaces.HoldBusyException(
             Wombat.Infrastructure.Activities.EpaCreditLock.ChangeBusy, new FakeDbException("Exception while reading from stream"));
 
-        RefusalText.Of(busy).Should().Be(Wombat.Infrastructure.Activities.EpaCreditLock.ChangeBusy);
+        RefusalText.WordsOf(busy).Should().Be(Wombat.Infrastructure.Activities.EpaCreditLock.ChangeBusy);
     }
 
     [Fact]
@@ -76,13 +78,106 @@ public sealed class RefusalTextTests
             Wombat.Application.Features.Activities.ActivityConcurrency.Changed,
             new DbUpdateConcurrencyException("affected 0 row(s)"));
 
-        RefusalText.Of(refusal).Should().Be(Wombat.Application.Features.Activities.ActivityConcurrency.Changed);
+        RefusalText.WordsOf(refusal).Should().Be(Wombat.Application.Features.Activities.ActivityConcurrency.Changed);
     }
 
     [Fact]
     public void AnyOtherRefusal_IsItsMessage()
-        => RefusalText.Of(new InvalidOperationException("Only the panel's chair can do this."))
+        => RefusalText.WordsOf(new InvalidOperationException("Only the panel's chair can do this."))
             .Should().Be("Only the panel's chair can do this.");
+
+    // ─── A refusal, or a failure (T399) ─────────────────────────────────────
+
+    private const string Failed = "That did not go through, so nothing has changed. Try again, or come back in a few minutes.";
+
+    [Fact]
+    public void ARefusalThrownByWombat_IsShownInItsWords_AndNotLogged()
+    {
+        var log = new RecordingLogger();
+        var refusal = Thrown(() => throw new InvalidOperationException("Only the panel's chair can do this."));
+
+        RefusalText.IsRefusal(refusal).Should().BeTrue();
+        RefusalText.Of(refusal, Failed, log).Should().Be("Only the panel's chair can do this.");
+        log.Errors.Should().Be(0, "a refusal is no failure");
+    }
+
+    [Fact]
+    public void AValidatorsRefusal_IsItsMessages_ThroughOf()
+        => RefusalText.Of(
+                new ValidationException([new ValidationFailure("Rationale", "'Rationale' must not be empty.")]), Failed, new RecordingLogger())
+            .Should().Be("'Rationale' must not be empty.");
+
+    public static TheoryData<Exception> Failures() => new()
+    {
+        // The framework's own InvalidOperationException, written for a developer: thrown by LINQ, not by Wombat.
+        Thrown(() => _ = Array.Empty<int>().First()),
+        Thrown(() => throw new NullReferenceException("Object reference not set to an instance of an object.")),
+        Thrown(() => throw new ArgumentException("Value does not fall within the expected range.")),
+        // Never thrown: no throw site, so nothing says Wombat wrote it.
+        new InvalidOperationException("Sequence contains no elements.")
+    };
+
+    [Theory]
+    [MemberData(nameof(Failures))]
+    public void AFailure_IsThePagesFixedSentence_NeverItsText_AndIsLogged(Exception failure)
+    {
+        var log = new RecordingLogger();
+
+        RefusalText.IsRefusal(failure).Should().BeFalse();
+        RefusalText.Of(failure, Failed, log).Should().Be(Failed).And.NotContain(failure.Message);
+        log.Errors.Should().Be(1, "the failure's text goes to the log instead");
+    }
+
+    [Theory]
+    [MemberData(nameof(DatabaseFailures))]
+    public void TheDatabasesOwnFailure_ThroughOf_IsItsFixedSentence_AndIsLogged(Exception failure)
+    {
+        var log = new RecordingLogger();
+
+        RefusalText.IsRefusal(failure).Should().BeFalse();
+        RefusalText.Of(failure, Failed, log).Should().Be(DatabaseFailure.Sentence);
+        log.Errors.Should().Be(1);
+    }
+
+    [Fact]
+    public void ALockThatGaveUpWaiting_ThroughOf_IsItsBusySentence()
+    {
+        var busy = Thrown(() => throw new Wombat.Application.Common.Interfaces.HoldBusyException(
+            Wombat.Infrastructure.Activities.EpaCreditLock.ChangeBusy, new FakeDbException("Exception while reading from stream")));
+
+        RefusalText.Of(busy, Failed, new RecordingLogger()).Should().Be(Wombat.Infrastructure.Activities.EpaCreditLock.ChangeBusy);
+    }
+
+    private static Exception Thrown(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception exception)
+        {
+            return exception;
+        }
+
+        throw new InvalidOperationException("The action threw nothing.");
+    }
+
+    private sealed class RecordingLogger : ILogger
+    {
+        public int Errors { get; private set; }
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel >= LogLevel.Error)
+            {
+                Errors++;
+            }
+        }
+    }
 
     private sealed class FakeDbException(string message) : System.Data.Common.DbException(message);
 }

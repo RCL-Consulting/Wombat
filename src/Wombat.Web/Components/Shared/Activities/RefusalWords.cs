@@ -21,6 +21,27 @@ public static class RefusalWords
     /// <summary>The title of a submit refused straight after the create that kept the draft (T127).</summary>
     public const string SavedNotSubmitted = "Saved as a draft, but not submitted.";
 
+    /// <summary>A move that failed, not refused (T399): fixed words, never the exception's text, which goes to the log.</summary>
+    public const string MoveFailed =
+        "That did not go through, so nothing has changed. Try again, or come back in a few minutes.";
+
+    /// <summary>A Save draft that failed, not refused (T399).</summary>
+    public const string SaveFailed =
+        "The draft could not be saved just now, so nothing has changed. Try again, or come back in a few minutes.";
+
+    /// <summary>A create on Log an activity that failed, not refused (T399): nothing was saved, and what was typed stays.</summary>
+    public const string CreateFailed =
+        "The activity could not be saved just now, so nothing was saved. Try again, or come back in a few minutes.";
+
+    /// <summary>
+    /// The submit straight after the create that failed, not refused (T399): the draft is saved, so the activity's page
+    /// offers the submit again.
+    /// </summary>
+    public const string SubmitAfterCreateFailed = "The submit did not go through. Submit it again from this page.";
+
+    /// <summary>Working out the next move straight after the create failed (T399): the activity's page offers its moves.</summary>
+    public const string NextStepFailed = "Saved, but the next step could not be worked out. Continue from this page.";
+
     /// <summary>A move refused for its fields: "Not submitted. It is still a draft." · "Fix the 2 fields below and submit again."</summary>
     public static RefusalHeading ForMove(ActivityActionDto action, string currentStateLabel, int fieldCount)
     {

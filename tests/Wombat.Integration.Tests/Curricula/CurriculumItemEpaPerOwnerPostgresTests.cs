@@ -12,6 +12,7 @@ using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
 using Wombat.Infrastructure.Persistence.Configurations;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Integration.Tests.Curricula;
 
@@ -213,6 +214,38 @@ public sealed class CurriculumItemEpaPerOwnerPostgresTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AnAddRefusedInsideItsHoldsTransaction_StillReadsBackTheHolder_AndNamesTheInstitution()
+    {
+        // T396 review: the add now saves inside its curriculum hold's transaction. A refused statement aborts a Postgres
+        // transaction (25P02 on the next read), so the read-back that names the holding institution (Q10) works only
+        // because EF rolls back to the savepoint it took before the save. Shown with the transaction seen open at the save.
+        try
+        {
+            var schema = await SeededSchemaAsync();
+            var world = await SeedWorldAsync(schema);
+            ApplicationDbContext? adding = null;
+            var inATransaction = false;
+
+            await using (var db = NewContext(schema, beforeFirstSave: async () =>
+            {
+                inATransaction = adding!.Database.CurrentTransaction is not null;
+                await InsertAsync(schema, Item(world.CurriculumId, world.Paed099, world.InstitutionA));
+            }))
+            {
+                adding = db;
+                var add = () => AddAsync(db, world, world.Paed099, CollegeAdmin(world.CollegeId));
+                var refusal = (await add.Should().ThrowAsync<InvalidOperationException>()).Which;
+                inATransaction.Should().BeTrue("the add saves inside its hold's transaction");
+                refusal.Message.Should().Be(NationalBesideLocal, "the holder was read back after the refused save");
+            }
+        }
+        finally
+        {
+            await _schemas.DropAllAsync();
+        }
+    }
+
+    [Fact]
     public async Task AnUpdateThatLosesTheRaceForItsEpa_IsRefusedInTheChecksWords_AndSavesNothing()
     {
         // Institution A moves its own item from PAED-098 to PAED-099, and the College adds PAED-099 nationally first.
@@ -235,7 +268,7 @@ public sealed class CurriculumItemEpaPerOwnerPostgresTests : IAsyncLifetime
 
             await using (var db = NewContext(schema, beforeFirstSave: () => InsertAsync(schema, Item(world.CurriculumId, world.Paed099, owner: null))))
             {
-                var update = () => new UpdateCurriculumItemCommandHandler(db).Handle(
+                var update = () => new UpdateCurriculumItemCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
                     new UpdateCurriculumItemCommand(world.CurriculumId, aItem.Id, world.Paed099, 7, QuotaPeriod.AcademicYear, 3, 12,
                         null, null, null, null, null, false, InstitutionalAdmin(world.InstitutionA)),
                     CancellationToken.None);
@@ -326,7 +359,7 @@ public sealed class CurriculumItemEpaPerOwnerPostgresTests : IAsyncLifetime
     }
 
     private static Task<CurriculumDto> AddAsync(ApplicationDbContext db, World world, int epaId, ClaimsPrincipal principal)
-        => new AddCurriculumItemCommandHandler(db).Handle(
+        => new AddCurriculumItemCommandHandler(db, new CurriculumLock(db), new EntrustmentScaleLock(db)).Handle(
             new AddCurriculumItemCommand(world.CurriculumId, epaId, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, null, false, principal),
             CancellationToken.None);
 

@@ -6,6 +6,7 @@ using Wombat.Domain.Curricula;
 using Wombat.Domain.Epas;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Application.Tests.Features.Curricula;
 
@@ -29,7 +30,7 @@ public sealed class CurriculumItemScalePinTests
         await using var dbContext = CreateDbContext();
         await SeedAsync(dbContext);
 
-        var result = await new AddCurriculumItemCommandHandler(dbContext).Handle(
+        var result = await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
             new AddCurriculumItemCommand(3000, 5000, 3, QuotaPeriod.AcademicYear, 4, 12, null, null, null, null, null, false, Administrator(), FiveRungScaleId),
             CancellationToken.None);
 
@@ -44,7 +45,7 @@ public sealed class CurriculumItemScalePinTests
         await using var dbContext = CreateDbContext();
         await SeedAsync(dbContext);
 
-        var result = await new AddCurriculumItemCommandHandler(dbContext).Handle(
+        var result = await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
             new AddCurriculumItemCommand(3000, 5000, 3, QuotaPeriod.AcademicYear, 4, 12, null, null, null, null, null, false, Administrator()),
             CancellationToken.None);
 
@@ -57,17 +58,17 @@ public sealed class CurriculumItemScalePinTests
         await using var dbContext = CreateDbContext();
         await SeedAsync(dbContext);
 
-        var added = await new AddCurriculumItemCommandHandler(dbContext).Handle(
+        var added = await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
             new AddCurriculumItemCommand(3000, 5000, 3, QuotaPeriod.AcademicYear, 4, 12, null, null, null, null, null, false, Administrator()),
             CancellationToken.None);
         var itemId = added.Items.Single().Id;
 
-        var pinned = await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+        var pinned = await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
             new UpdateCurriculumItemCommand(3000, itemId, 5000, 3, QuotaPeriod.AcademicYear, 4, 12, null, null, null, null, null, false, Administrator(), SixRungScaleId),
             CancellationToken.None);
         pinned.Items.Single().ScaleId.Should().Be(SixRungScaleId);
 
-        var unpinned = await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+        var unpinned = await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
             new UpdateCurriculumItemCommand(3000, itemId, 5000, 3, QuotaPeriod.AcademicYear, 4, 12, null, null, null, null, null, false, Administrator()),
             CancellationToken.None);
         unpinned.Items.Single().ScaleId.Should().BeNull("an administrator must be able to withdraw a pin they are unsure of");
@@ -80,7 +81,7 @@ public sealed class CurriculumItemScalePinTests
         await using var dbContext = CreateDbContext();
         await SeedAsync(dbContext);
 
-        var act = () => new AddCurriculumItemCommandHandler(dbContext).Handle(
+        var act = () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
             new AddCurriculumItemCommand(3000, 5000, 3, QuotaPeriod.AcademicYear, 6, 12, null, null, null, null, null, false, Administrator(), FiveRungScaleId),
             CancellationToken.None);
 
@@ -98,7 +99,7 @@ public sealed class CurriculumItemScalePinTests
         await using var dbContext = CreateDbContext();
         await SeedAsync(dbContext);
 
-        var act = () => new AddCurriculumItemCommandHandler(dbContext).Handle(
+        var act = () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
             new AddCurriculumItemCommand(3000, 5000, 3, QuotaPeriod.AcademicYear, 4, 12, null, """{"1":2,"4":6}""", null, null, null, false, Administrator(), FiveRungScaleId),
             CancellationToken.None);
 
@@ -119,7 +120,7 @@ public sealed class CurriculumItemScalePinTests
         await SeedAsync(dbContext);
         var itemId = await SeedPinnedItemAsync(dbContext, SixRungScaleId, 6, """{"1":3,"2":4,"3":5,"4":6}""");
 
-        var act = () => new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+        var act = () => new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
             new UpdateCurriculumItemCommand(3000, itemId, 5000, 3, QuotaPeriod.AcademicYear, 6, 12, null, """{"1":3,"2":4,"3":5,"4":6}""", null, null, null, false, Administrator(), FiveRungScaleId),
             CancellationToken.None);
 
@@ -149,7 +150,7 @@ public sealed class CurriculumItemScalePinTests
         await SeedAsync(dbContext);
         var itemId = await SeedPinnedItemAsync(dbContext, SixRungScaleId, 6, """{"1":3,"2":4,"3":5,"4":6}""");
 
-        var result = await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+        var result = await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
             new UpdateCurriculumItemCommand(3000, itemId, 5000, 3, QuotaPeriod.AcademicYear, 4, 12, null, """{"1":2,"2":3,"3":3,"4":4}""", null, null, null, false, Administrator(), FiveRungScaleId),
             CancellationToken.None);
 
@@ -170,7 +171,7 @@ public sealed class CurriculumItemScalePinTests
         await using var dbContext = CreateDbContext();
         await SeedAsync(dbContext);
 
-        var act = () => new AddCurriculumItemCommandHandler(dbContext).Handle(
+        var act = () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
             new AddCurriculumItemCommand(3000, 5000, 3, QuotaPeriod.AcademicYear, 4, 12, null, null, null, null, null, false, Administrator(), 4242),
             CancellationToken.None);
 

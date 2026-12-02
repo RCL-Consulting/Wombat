@@ -8,6 +8,7 @@ using Wombat.Domain.Curricula;
 using Wombat.Domain.Epas;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Application.Tests.Features.Curricula;
 
@@ -93,7 +94,7 @@ public sealed class CurriculumItemEpaOwnershipTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            var act = () => new AddCurriculumItemCommandHandler(dbContext).Handle(AddCommand(epaId, Principal(caller)), CancellationToken.None);
+            var act = () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(AddCommand(epaId, Principal(caller)), CancellationToken.None);
 
             var refusal = (await act.Should().ThrowAsync<InvalidOperationException>()).Which;
             refusal.Message.Should().StartWith(Refusal);
@@ -120,7 +121,7 @@ public sealed class CurriculumItemEpaOwnershipTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             await SeedAsync(dbContext);
-            await new AddCurriculumItemCommandHandler(dbContext).Handle(AddCommand(epaId, Principal(caller)), CancellationToken.None);
+            await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(AddCommand(epaId, Principal(caller)), CancellationToken.None);
         }
 
         await using var readContext = CreateDbContext(databaseName);
@@ -157,7 +158,7 @@ public sealed class CurriculumItemEpaOwnershipTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             // The target change rides along, so a refusal that came after the assignments would show as a Modified item.
-            var act = () => new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            var act = () => new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 UpdateCommand(itemId, epaId, Principal(caller), requiredCount: 9), CancellationToken.None);
 
             var refusal = (await act.Should().ThrowAsync<InvalidOperationException>()).Which;
@@ -189,7 +190,7 @@ public sealed class CurriculumItemEpaOwnershipTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             await SeedAsync(dbContext);
-            await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 UpdateCommand(itemId, epaId, Principal(caller), requiredCount: 9), CancellationToken.None);
         }
 
@@ -215,7 +216,7 @@ public sealed class CurriculumItemEpaOwnershipTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            var act = () => new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            var act = () => new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 UpdateCommand(NationalItemId, LocalAHere, TestPrincipals.Administrator(), requiredCount: 9), CancellationToken.None);
 
             (await act.Should().ThrowAsync<InvalidOperationException>()).WithMessage(Refusal + "*");
@@ -232,14 +233,14 @@ public sealed class CurriculumItemEpaOwnershipTests
         await using var dbContext = CreateDbContext(Guid.NewGuid().ToString());
         await SeedAsync(dbContext);
 
-        var national = () => new AddCurriculumItemCommandHandler(dbContext).Handle(
+        var national = () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
             AddCommand(LocalAHere, TestPrincipals.Administrator()), CancellationToken.None);
         // T392 (flow 15, F4): the EPA field's refusal, keyed by the command's property, so the item's page shows it under EPA.
         (await national.Should().ThrowAsync<FieldRefusalException>()).WithMessage(
             "This item cannot name the selected EPA. A national curriculum item names a national EPA of General Paediatrics.")
             .Which.Field.Should().Be(nameof(AddCurriculumItemCommand.EpaId));
 
-        var local = () => new AddCurriculumItemCommandHandler(dbContext).Handle(
+        var local = () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
             AddCommand(LocalBHere, TestPrincipals.InstitutionalAdmin(InstitutionA)), CancellationToken.None);
         (await local.Should().ThrowAsync<FieldRefusalException>()).WithMessage(
             "This item cannot name the selected EPA. An institution's own curriculum item names a national EPA of General Paediatrics, or one of that institution's local EPAs of General Paediatrics.")
@@ -345,7 +346,7 @@ public sealed class CurriculumItemEpaOwnershipTests
                 new ListCurriculumItemEpaOptionsQuery(CurriculumId, NationalItemId, college), CancellationToken.None);
             nationalEdit.Select(option => option.Code).Should().Equal(["PAED-001"], "an edit row keeps its own EPA, and nothing else is free");
 
-            var act = () => new AddCurriculumItemCommandHandler(dbContext).Handle(AddCommand(NationalHere, college), CancellationToken.None);
+            var act = () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(AddCommand(NationalHere, college), CancellationToken.None);
             // T394 (flow 16, Q10, T242, R3-F14): the refusal names the institution holding the EPA as its own item, so the
             // College knows whom to ask; until T394 it named neither.
             var refusal = (await act.Should().ThrowAsync<FieldRefusalException>()).Which;
@@ -365,7 +366,7 @@ public sealed class CurriculumItemEpaOwnershipTests
             options.Select(option => option.Code).Should().Equal(["LOC-B01", "PAED-009"],
                 "A's own item on PAED-009 holds it for A's trainees, not B's");
 
-            await new AddCurriculumItemCommandHandler(dbContext).Handle(AddCommand(NationalHere, institutionB), CancellationToken.None);
+            await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(AddCommand(NationalHere, institutionB), CancellationToken.None);
         }
 
         await using (var readContext = CreateDbContext(databaseName))
@@ -397,8 +398,8 @@ public sealed class CurriculumItemEpaOwnershipTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             Func<Task<CurriculumDto>> act = itemId is int id
-                ? () => new UpdateCurriculumItemCommandHandler(dbContext).Handle(UpdateCommand(id, CoreEpaId, Principal(caller), requiredCount: 9), CancellationToken.None)
-                : () => new AddCurriculumItemCommandHandler(dbContext).Handle(AddCommand(CoreEpaId, Principal(caller)), CancellationToken.None);
+                ? () => new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(UpdateCommand(id, CoreEpaId, Principal(caller), requiredCount: 9), CancellationToken.None)
+                : () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(AddCommand(CoreEpaId, Principal(caller)), CancellationToken.None);
 
             (await act.Should().ThrowAsync<InvalidOperationException>()).Which.Message.Should().Be(message);
             await AssertNothingForTheAuditSaveToCommitAsync(dbContext);
@@ -438,7 +439,7 @@ public sealed class CurriculumItemEpaOwnershipTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             // Moves the national item from PAED-001 to PAED-009: the one it held is free, the one it names is not.
-            await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 UpdateCommand(NationalItemId, NationalHere, administrator), CancellationToken.None);
         }
 
@@ -446,7 +447,7 @@ public sealed class CurriculumItemEpaOwnershipTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            await new AddCurriculumItemCommandHandler(dbContext).Handle(AddCommand(CoreEpaId, administrator), CancellationToken.None);
+            await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(AddCommand(CoreEpaId, administrator), CancellationToken.None);
         }
 
         (await AddPickerAsync()).Should().BeEmpty("both national EPAs are on the curriculum now");
@@ -594,11 +595,11 @@ public sealed class CurriculumItemEpaOwnershipTests
         {
             if (itemId is int id)
             {
-                await new UpdateCurriculumItemCommandHandler(dbContext).Handle(UpdateCommand(id, epaId, Principal(caller)), CancellationToken.None);
+                await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(UpdateCommand(id, epaId, Principal(caller)), CancellationToken.None);
             }
             else
             {
-                await new AddCurriculumItemCommandHandler(dbContext).Handle(AddCommand(epaId, Principal(caller)), CancellationToken.None);
+                await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(AddCommand(epaId, Principal(caller)), CancellationToken.None);
             }
 
             return true;

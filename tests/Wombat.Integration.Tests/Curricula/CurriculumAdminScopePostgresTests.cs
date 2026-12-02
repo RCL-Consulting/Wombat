@@ -11,6 +11,7 @@ using Wombat.Domain.Epas;
 using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Integration.Tests.Curricula;
 
@@ -250,7 +251,7 @@ public sealed class CurriculumAdminScopePostgresTests : IAsyncLifetime
                 (await ReadAsync(db, world.CurriculumId, InstitutionalAdmin(world.Adopter)))!.Items
                     .Should().OnlyContain(item => item.OwningInstitutionName == null, "every local item the adopter reads is its own");
 
-                var saved = await new UpdateCurriculumItemCommandHandler(db).Handle(
+                var saved = await new UpdateCurriculumItemCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
                     new UpdateCurriculumItemCommand(world.CurriculumId, world.AdopterItem, world.AdopterEpa, 2, QuotaPeriod.AcademicYear, 3, 12,
                         null, null, null, null, null, false, Administrator()),
                     CancellationToken.None);

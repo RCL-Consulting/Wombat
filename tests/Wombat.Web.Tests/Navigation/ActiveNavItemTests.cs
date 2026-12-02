@@ -227,6 +227,23 @@ public sealed class ActiveNavItemTests : TestContext
     public void HerMsfReport_LightsMsfReports_ForTheTrainee()
         => LitLabel(WombatRoles.Trainee, typeof(MyMsfReport)).Should().Be("MSF reports");
 
+    // T404: the report-released mail opens for a graduate, so her report and her list are under My progress for whoever's
+    // menu offers no MSF reports: a graduate with no role, or one acting as Assessor. Trail Home › My progress.
+    [Theory]
+    [InlineData(null)]
+    [InlineData(WombatRoles.Assessor)]
+    public void ForAFormerTrainee_HerMsfReportAndHerList_AreUnderMyProgress(string? role)
+    {
+        var menu = MenuFor(role, TraineeRecord());
+
+        foreach (var page in new[] { typeof(MyMsfReport), typeof(MyMsfReports) })
+        {
+            NavOwners.Lit(page, role, menu).Should().Be((NavItems.MyProgress, NavCurrent.Owner), page.Name);
+            NavOwners.TrailTo(page, role, menu).Should().Equal(
+                [new Crumb("Home", "/"), new Crumb("My progress", "/portfolio/progress")], page.Name);
+        }
+    }
+
     [Fact]
     public void CurriculumProgress_LightsCurricula_ForTheAdministrator()
         => LitLabel(WombatRoles.Administrator, typeof(CurriculumProgressRebuild)).Should().Be("Curricula");

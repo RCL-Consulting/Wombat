@@ -317,12 +317,15 @@ else
     _pageResultVersion++;
   }
 
-  /// <summary>A handler's refusal in its own words; anything else in fixed words, logged (T329).</summary>
+  /// <summary>
+  /// A handler's refusal in its own words; anything else in fixed words, logged (T329). A refusal is Wombat's own
+  /// (RefusalText.IsRefusal): an InvalidOperationException the framework threw is a failure, never its text (T399).
+  /// </summary>
   private string RefusalOrLogged(Exception exception, string what)
   {
-    if (exception is FluentValidation.ValidationException or UnauthorizedAccessException or InvalidOperationException)
+    if (RefusalText.IsRefusal(exception))
     {
-      return RefusalText.Of(exception);
+      return RefusalText.WordsOf(exception);
     }
 
     Logger.LogError(exception, "The user page's {Action} for {UserId} failed.", what, UserId);

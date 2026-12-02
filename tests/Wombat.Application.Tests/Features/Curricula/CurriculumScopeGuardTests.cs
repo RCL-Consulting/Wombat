@@ -5,6 +5,7 @@ using Wombat.Application.Tests.TestHelpers;
 using Wombat.Domain.Curricula;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Application.Tests.Features.Curricula;
 
@@ -106,7 +107,7 @@ public sealed class CurriculumScopeGuardTests : IAsyncLifetime
     [Fact]
     public async Task UpdateCurriculum_CollegeAdmin_RejectsOtherCollege()
     {
-        var handler = new UpdateCurriculumCommandHandler(_db);
+        var handler = new UpdateCurriculumCommandHandler(_db, new CurriculumLock(_db));
         var act = () => handler.Handle(
             new UpdateCurriculumCommand(_collegeBCurriculumId, _collegeBSubSpecialityId, "X", "1.0", new DateOnly(2026, 1, 1), null, true, TestPrincipals.CollegeAdmin(_collegeAId)),
             CancellationToken.None);

@@ -451,8 +451,9 @@
 
       // Nothing was created, so the page stays, keeps what was typed, and says that nothing was saved (T127). The remount
       // refreshes the form's option lists, since the person just refused may have fallen off them (T102), and marks the
-      // fields the refusal names (T263), each with its own part of it (C8). The summary takes the focus.
-      _refusal = RefusalText.Of(exception);
+      // fields the refusal names (T263), each with its own part of it (C8). The summary takes the focus. A failure that is
+      // no refusal is fixed words, its text to the log (T399).
+      _refusal = RefusalText.Of(exception, RefusalWords.CreateFailed, Logger);
       _refusedFieldKeys = ActivityFieldsRefusedException.FieldKeysOf(exception);
       _refusalLines = SplitRefusal(_refusal, _refusedFieldKeys);
       _formGeneration++;
@@ -528,10 +529,12 @@
     catch (Exception exception)
     {
       // What failed is working out the next move, not the create, so nothing is claimed beyond what is certain. The
-      // activity's page offers whatever moves it has.
+      // activity's page offers whatever moves it has. A refusal is said in its words; anything else is not (T399).
       return new ActivityNotice(
         "warning",
-        $"Saved, but the next step could not be worked out: {AsSentence(RefusalText.Of(exception))} Continue from this page.");
+        RefusalText.IsRefusal(exception)
+          ? $"Saved, but the next step could not be worked out: {AsSentence(RefusalText.WordsOf(exception))} Continue from this page."
+          : RefusalText.Of(exception, RefusalWords.NextStepFailed, Logger));
     }
 
     if (transitionKey is null)
@@ -573,7 +576,8 @@
       // initial state that leads on was theirs to take, so the activity is waiting on them: a draft, whatever its state
       // is called. The fields it names go with it, so the draft's page marks the ones "below" means (T263), and the
       // refusal's own words, for its summary's lines (C8).
-      var refusal = RefusalText.Of(exception);
+      // A failure that is no refusal is fixed words, logged (T399).
+      var refusal = RefusalText.Of(exception, RefusalWords.SubmitAfterCreateFailed, Logger);
       var refused = ActivityFieldsRefusedException.FieldKeysOf(exception);
       var message = refused.Count switch
       {

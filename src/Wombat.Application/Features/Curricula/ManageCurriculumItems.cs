@@ -179,14 +179,29 @@ internal static class StageOverridesValidation
 public sealed class AddCurriculumItemCommandHandler : IRequestHandler<AddCurriculumItemCommand, CurriculumDto>
 {
     private readonly IApplicationDbContext _dbContext;
+    private readonly ICurriculumLock _curriculumLock;
+    private readonly IEntrustmentScaleLock _scaleLock;
 
-    public AddCurriculumItemCommandHandler(IApplicationDbContext dbContext)
+    public AddCurriculumItemCommandHandler(IApplicationDbContext dbContext, ICurriculumLock curriculumLock, IEntrustmentScaleLock scaleLock)
     {
         _dbContext = dbContext;
+        _curriculumLock = curriculumLock;
+        _scaleLock = scaleLock;
     }
 
     public async Task<CurriculumDto> Handle(AddCurriculumItemCommand request, CancellationToken cancellationToken)
     {
+        // T396: the version shared, so a change of its sub-speciality cannot pass its "holds no item" read while this adds
+        // one, nor this read the sub-speciality it is moving from (ICurriculumLock); and the scale it pins shared, so an
+        // update of the scale's rungs cannot pass its "in use" read while this pins it (IEntrustmentScaleLock). Both before
+        // anything is read; the version first, as every holder of both takes them.
+        // The save below therefore runs in the hold's transaction. A refused save does not leave it aborted for the
+        // EPA-held read-back that follows (EpaHeldRefusalAsync): EF Core takes a savepoint before a save inside a caller's
+        // transaction and rolls back to it on failure, as the scale delete's read-back relies on (T271).
+        // CurriculumItemEpaPerOwnerPostgresTests holds the named words (Q10) under the hold.
+        await using var curriculumHold = await _curriculumLock.HoldForUseAsync(request.CurriculumId, cancellationToken);
+        await using var scaleHold = await _scaleLock.HoldForPinAsync(request.ScaleId, cancellationToken);
+
         var curriculum = await CurriculumMappings.LoadCurriculumAsync(_dbContext, request.CurriculumId, cancellationToken);
 
         // The curriculum's CollegeAdmin or an Administrator edits the national core; an InstitutionalAdmin adds an
@@ -244,6 +259,9 @@ public sealed class AddCurriculumItemCommandHandler : IRequestHandler<AddCurricu
                 _dbContext, curriculum.Id, request.EpaId, exceptItemId: null, owningInstitutionId, exception, cancellationToken);
         }
 
+        await scaleHold.CommitAsync(cancellationToken);
+        await curriculumHold.CommitAsync(cancellationToken);
+
         curriculum = await CurriculumMappings.LoadCurriculumAsync(_dbContext, request.CurriculumId, cancellationToken);
         return await CurriculumMappings.ToDtoAsync(_dbContext, curriculum, curriculum.SubSpeciality.SpecialityId, curriculum.SubSpeciality.Speciality.Name, curriculum.SubSpeciality.Name, curriculum.SubSpeciality.Speciality.College.Name, request.Principal, cancellationToken);
     }
@@ -260,14 +278,21 @@ public sealed class UpdateCurriculumItemCommandHandler : IRequestHandler<UpdateC
            "Add an item for the other EPA instead.";
 
     private readonly IApplicationDbContext _dbContext;
+    private readonly IEntrustmentScaleLock _scaleLock;
 
-    public UpdateCurriculumItemCommandHandler(IApplicationDbContext dbContext)
+    public UpdateCurriculumItemCommandHandler(IApplicationDbContext dbContext, IEntrustmentScaleLock scaleLock)
     {
         _dbContext = dbContext;
+        _scaleLock = scaleLock;
     }
 
     public async Task<CurriculumDto> Handle(UpdateCurriculumItemCommand request, CancellationToken cancellationToken)
     {
+        // T396: the scale it pins, shared, before anything is read, so an update of the scale's rungs cannot pass its "in
+        // use" read while this pins it (IEntrustmentScaleLock). The version needs no hold: it holds this item already, so
+        // its sub-speciality is fixed.
+        await using var scaleHold = await _scaleLock.HoldForPinAsync(request.ScaleId, cancellationToken);
+
         var curriculum = await CurriculumMappings.LoadCurriculumAsync(_dbContext, request.CurriculumId, cancellationToken);
 
         // Coarse gate (don't leak item existence): only the curriculum's CollegeAdmin or some InstitutionalAdmin
@@ -346,6 +371,8 @@ public sealed class UpdateCurriculumItemCommandHandler : IRequestHandler<UpdateC
             throw await CurriculumAdminScope.EpaHeldRefusalAsync(
                 _dbContext, curriculum.Id, request.EpaId, request.ItemId, item.OwningInstitutionId, exception, cancellationToken);
         }
+
+        await scaleHold.CommitAsync(cancellationToken);
 
         curriculum = await CurriculumMappings.LoadCurriculumAsync(_dbContext, request.CurriculumId, cancellationToken);
         return await CurriculumMappings.ToDtoAsync(_dbContext, curriculum, curriculum.SubSpeciality.SpecialityId, curriculum.SubSpeciality.Speciality.Name, curriculum.SubSpeciality.Name, curriculum.SubSpeciality.Speciality.College.Name, request.Principal, cancellationToken);

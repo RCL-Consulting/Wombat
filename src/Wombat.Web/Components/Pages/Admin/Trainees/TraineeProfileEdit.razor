@@ -668,7 +668,7 @@ else
     catch (Exception exception) when (exception is FluentValidation.ValidationException or UnauthorizedAccessException or Wombat.Domain.Identity.TraineeProfileRefusedException)
     {
       // The handler's own refusal, in its words (an archived record, P6); any other exception's text reaches nobody (T329).
-      ShowResult(Place.Details, RefusalText.Of(exception), refused: true);
+      ShowResult(Place.Details, RefusalText.WordsOf(exception), refused: true);
     }
     catch (Exception exception) when (exception is not OperationCanceledException)
     {
@@ -913,7 +913,7 @@ else
     catch (Exception exception) when (exception is UnauthorizedAccessException or Wombat.Domain.Identity.TraineeProfileRefusedException or FluentValidation.ValidationException)
     {
       // P07: the command's own check, behind the press-time one, in the same place; only its typed refusal (P6).
-      _endRefusal = RefusalText.Of(exception);
+      _endRefusal = RefusalText.WordsOf(exception);
       _focusEndDate = true;
     }
     catch (Exception exception) when (exception is not OperationCanceledException)

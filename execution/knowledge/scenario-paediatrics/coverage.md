@@ -187,8 +187,8 @@ institution, speciality or the record's own people; where that decides what a pe
 | `/msf/campaigns/new` | MultiSourceFeedback/NewCampaign.razor | Coordinator, Administrator | 3.34, 3.35, 3.38 |
 | `/msf/campaigns/{CampaignId:int}` | MultiSourceFeedback/CampaignEdit.razor | Coordinator, Administrator | 3.35, 3.36, 3.37, 3.38, 3.43, 3.44, A.7.5 |
 | `/msf/coverage` | MultiSourceFeedback/ProgrammeCoverage.razor | Coordinator, Administrator | 3.49 |
-| `/msf/my-reports` | MultiSourceFeedback/MyMsfReports.razor | Trainee, Coordinator, Administrator; a trainee reads only her own released reports | 3.47, 5.22 |
-| `/msf/my-reports/{CampaignId:int}` | MultiSourceFeedback/MyMsfReport.razor | Trainee, Coordinator, Administrator; only the subject's own released report, any other id goes to her list with one alert | 3.47 |
+| `/msf/my-reports` | MultiSourceFeedback/MyMsfReports.razor | Trainee, or a trainee record (`TraineeOrFormerTrainee`, T404); a trainee reads only her own released reports | 3.47, 5.22 |
+| `/msf/my-reports/{CampaignId:int}` | MultiSourceFeedback/MyMsfReport.razor | Trainee, or a trainee record (`TraineeOrFormerTrainee`, T404); only the subject's own released report, any other id goes to her list with one alert | 3.47 |
 | `/msf/reports/{CampaignId:int}` | MultiSourceFeedback/CampaignReport.razor | Coordinator, Administrator | 3.41, 3.44, 3.46 |
 | `/msf/respond` | MultiSourceFeedback/MsfRespond.razor | Anyone, signed in or not (a static page) | 3.39, 3.40, 3.42, 3.45 |
 | `/not-found` | NotFound.razor | Anyone, signed in or not | 3.31, A.5.4 |

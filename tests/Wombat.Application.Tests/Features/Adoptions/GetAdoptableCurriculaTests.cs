@@ -7,6 +7,7 @@ using Wombat.Domain.Epas;
 using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Application.Tests.Features.Adoptions;
 
@@ -140,7 +141,7 @@ public sealed class GetAdoptableCurriculaTests
             .Where(adoption => adoption.InstitutionId == Kgk && adoption.SubSpecialityId == subSpecialityId && adoption.IsActive)
             .Select(adoption => (int?)adoption.CurriculumId)
             .SingleOrDefaultAsync();
-        await new AdoptCurriculumCommandHandler(db).Handle(
+        await new AdoptCurriculumCommandHandler(db, new CurriculumLock(db)).Handle(
             new AdoptCurriculumCommand(Kgk, curriculumId, expected, TestPrincipals.InstitutionalAdmin(Kgk)), CancellationToken.None);
     }
 

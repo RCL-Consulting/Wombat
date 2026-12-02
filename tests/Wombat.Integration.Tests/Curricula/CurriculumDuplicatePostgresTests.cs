@@ -7,6 +7,7 @@ using Wombat.Domain.Curricula;
 using Wombat.Domain.Identity;
 using Wombat.Infrastructure.Persistence;
 using Wombat.Integration.Tests.TestSupport;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Integration.Tests.Curricula;
 
@@ -73,7 +74,7 @@ public sealed class CurriculumDuplicatePostgresTests : IAsyncLifetime
 
             await using (var db = NewContext(schema))
             {
-                var update = () => new UpdateCurriculumCommandHandler(db).Handle(
+                var update = () => new UpdateCurriculumCommandHandler(db, new CurriculumLock(db)).Handle(
                     new UpdateCurriculumCommand(secondId, subSpecialityId, Name, "11.1", new DateOnly(2026, 11, 2), null, false, Administrator()),
                     CancellationToken.None);
                 var refused = (await update.Should().ThrowAsync<FieldRefusalException>()).Which;

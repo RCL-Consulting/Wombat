@@ -1211,7 +1211,7 @@ already reaches most of them. A signed-out visitor is sent to the sign-in page i
 | `/admin/entrustment-scales/new`, `/admin/colleges/{Id:int}` | CollegeAdmin | Step 6.10 (the scales list admits him since T394, D57) |
 | `/committee/decisions-due` | CommitteeMember | Step 4.5 |
 | `/committee/reviews/{ReviewId:int}` | Trainee | Step 4.41 |
-| `/committee/my-reviews`, `/msf/my-reports` | former trainee | Step 5.22 (My authorisations admits her since T379) |
+| `/activities/new` | former trainee | Step 5.22 (My authorisations admits her since T379, My committee reviews since T403, MSF reports since T404) |
 | `/admin/users`, `/admin/jobs` | Trainee | Step A.5.1 |
 | `/admin/institutions`, `/admin/jobs` | InstitutionalAdmin | Step A.5.2 |
 | `/admin/institutions/new` | InstitutionalAdmin | Step 1.23 (T376, S12) |

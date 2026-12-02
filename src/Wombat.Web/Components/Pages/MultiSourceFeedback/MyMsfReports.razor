@@ -1,16 +1,19 @@
 @page "/msf/my-reports"
-@attribute [Authorize(Roles = "Trainee,Coordinator,Administrator")]
+@attribute [Authorize(Policy = "TraineeOrFormerTrainee")]
 @inject IScopedSender Sender
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject ILogger<MyMsfReports> Logger
 @inject IJSRuntime JS
 
-@* Coordinator is admitted (T269) because the coordinator's report page sends a campaign's subject to their own copy,
-   whatever role brought them there, and every role that page admits must be admitted here and on MyMsfReport, or the
-   subject would be sent to a refusal. A Coordinator who no longer holds Trainee still reads their own released reports:
-   the handlers admit the subject whatever their roles (MsfCampaignRules.CanReadReportAsync,
-   TraineeScopeResolver.MayReadAsync). A coordinator who is nobody's subject finds an empty list. The nav offers the page
-   to Trainee alone.
+@* Admits the Trainee role or a trainee record (TraineeOrFormerTrainee, T252), as My progress (T404). The report-released
+   mail links here and to MyMsfReport, so a registrar who graduates or withdraws before reading it still opens it: until
+   T404 the page admitted Trainee, Coordinator and Administrator by role, and refused a graduate who holds none. A
+   campaign's subject is always a trainee with a profile (MsfCampaignRules.EnsureSubjectIsInScopeAsync), so the record's
+   claim also admits whoever the coordinator's report page sends to their own copy, whatever role brought them there
+   (T269): a former trainee who now holds only Coordinator, or an Administrator who is the subject. A Coordinator or an
+   Administrator who never held a profile is nobody's subject and had only an empty list here; they are now refused, as
+   on My committee reviews (T403). The handlers admit the subject whatever their roles (MsfCampaignRules.CanReadReportAsync,
+   TraineeScopeResolver.MayReadAsync). The nav offers the page to Trainee; for anyone else it is under My progress.
 
    MSF reports (T369, flow 10, lane T; boards R3-M1, M2, M5–M7, M11; round 3 F3, S8; T270, T280, T323, T325, T329). The
    list only: each report opens on a page of its own, MyMsfReport (/msf/my-reports/{id}, S6).

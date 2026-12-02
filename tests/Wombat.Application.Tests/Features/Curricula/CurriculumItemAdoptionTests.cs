@@ -7,6 +7,7 @@ using Wombat.Domain.Curricula;
 using Wombat.Domain.Epas;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Application.Tests.Features.Curricula;
 
@@ -86,7 +87,7 @@ public sealed class CurriculumItemAdoptionTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            var act = () => new AddCurriculumItemCommandHandler(dbContext).Handle(
+            var act = () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
                 AddCommand(CurriculumId, epaId, TestPrincipals.InstitutionalAdmin(institutionId)), CancellationToken.None);
 
             (await act.Should().ThrowAsync<UnauthorizedAccessException>()).Which.Message.Should().Be(NotAdoptedByYours);
@@ -113,7 +114,7 @@ public sealed class CurriculumItemAdoptionTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             await SeedAsync(dbContext);
-            await new AddCurriculumItemCommandHandler(dbContext).Handle(
+            await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
                 AddCommand(curriculumId, epaId, TestPrincipals.InstitutionalAdmin(institutionId)), CancellationToken.None);
         }
 
@@ -136,7 +137,7 @@ public sealed class CurriculumItemAdoptionTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            var act = () => new AddCurriculumItemCommandHandler(dbContext).Handle(
+            var act = () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
                 AddCommand(CurriculumId, epaId, TestPrincipals.InstitutionalAdmin(InstitutionB)), CancellationToken.None);
 
             (await act.Should().ThrowAsync<CurriculumVersionSupersededException>()).Which.Message.Should().Be(
@@ -157,7 +158,7 @@ public sealed class CurriculumItemAdoptionTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             await SeedAsync(dbContext);
-            await new AddCurriculumItemCommandHandler(dbContext).Handle(
+            await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
                 AddCommand(NextVersionId, Paed009, TestPrincipals.CollegeAdmin(CollegeId)), CancellationToken.None);
         }
 
@@ -193,7 +194,7 @@ public sealed class CurriculumItemAdoptionTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             // The target change rides along, so a refusal that came after the assignments would show as a Modified item.
-            var act = () => new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            var act = () => new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 UpdateCommand(itemId, epaId, principal, requiredCount: 9), CancellationToken.None);
 
             (await act.Should().ThrowAsync<UnauthorizedAccessException>()).Which.Message.Should().Be(message);
@@ -219,7 +220,7 @@ public sealed class CurriculumItemAdoptionTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             await SeedAsync(dbContext);
-            await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 UpdateCommand(BItemId, LocB02, principal, requiredCount: 9), CancellationToken.None);
         }
 

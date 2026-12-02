@@ -11,6 +11,7 @@ using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
 using Wombat.Tests.Shared;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Application.Tests.Features.Adoptions;
 
@@ -22,7 +23,7 @@ public sealed class AdoptCurriculumTests
         await using var dbContext = CreateDbContext();
         Seed(dbContext);
 
-        var handler = new AdoptCurriculumCommandHandler(dbContext);
+        var handler = new AdoptCurriculumCommandHandler(dbContext, new CurriculumLock(dbContext));
 
         var result = await handler.Handle(
             new AdoptCurriculumCommand(10, 3000, null, TestPrincipals.InstitutionalAdmin(10)),
@@ -47,7 +48,7 @@ public sealed class AdoptCurriculumTests
         await using var dbContext = CreateDbContext();
         Seed(dbContext);
         AddCurriculumVersion(dbContext, id: 3001, version: "2027");
-        var handler = new AdoptCurriculumCommandHandler(dbContext);
+        var handler = new AdoptCurriculumCommandHandler(dbContext, new CurriculumLock(dbContext));
 
         await handler.Handle(new AdoptCurriculumCommand(10, 3000, null, TestPrincipals.InstitutionalAdmin(10)), CancellationToken.None);
         await handler.Handle(new AdoptCurriculumCommand(10, 3001, 3000, TestPrincipals.InstitutionalAdmin(10)), CancellationToken.None);
@@ -69,7 +70,7 @@ public sealed class AdoptCurriculumTests
         await using var dbContext = CreateDbContext();
         Seed(dbContext);
         AddCurriculumVersion(dbContext, id: 3001, version: "2027");
-        var handler = new AdoptCurriculumCommandHandler(dbContext);
+        var handler = new AdoptCurriculumCommandHandler(dbContext, new CurriculumLock(dbContext));
         await handler.Handle(new AdoptCurriculumCommand(10, 3000, null, TestPrincipals.InstitutionalAdmin(10)), CancellationToken.None);
         AddProfile(dbContext, 1, institutionId: 10, curriculumId: 3000, isActive: true);
         AddProfile(dbContext, 2, institutionId: 10, curriculumId: 3000, isActive: true);
@@ -91,7 +92,7 @@ public sealed class AdoptCurriculumTests
         await using var dbContext = CreateDbContext();
         Seed(dbContext);
         AddCurriculumVersion(dbContext, id: 3001, version: "2027");
-        var handler = new AdoptCurriculumCommandHandler(dbContext);
+        var handler = new AdoptCurriculumCommandHandler(dbContext, new CurriculumLock(dbContext));
         await handler.Handle(new AdoptCurriculumCommand(10, 3000, null, TestPrincipals.InstitutionalAdmin(10)), CancellationToken.None);
         await handler.Handle(new AdoptCurriculumCommand(10, 3001, 3000, TestPrincipals.InstitutionalAdmin(10)), CancellationToken.None);
 
@@ -107,7 +108,7 @@ public sealed class AdoptCurriculumTests
     {
         await using var dbContext = CreateDbContext();
         Seed(dbContext);
-        var handler = new AdoptCurriculumCommandHandler(dbContext);
+        var handler = new AdoptCurriculumCommandHandler(dbContext, new CurriculumLock(dbContext));
 
         await handler.Handle(new AdoptCurriculumCommand(10, 3000, null, TestPrincipals.InstitutionalAdmin(10)), CancellationToken.None);
 
@@ -127,7 +128,7 @@ public sealed class AdoptCurriculumTests
         Seed(dbContext);
         AddCurriculumVersion(dbContext, id: 3001, version: "2027");
         AddCurriculumVersion(dbContext, id: 3002, version: "2028");
-        var handler = new AdoptCurriculumCommandHandler(dbContext);
+        var handler = new AdoptCurriculumCommandHandler(dbContext, new CurriculumLock(dbContext));
         await handler.Handle(new AdoptCurriculumCommand(10, 3000, null, TestPrincipals.InstitutionalAdmin(10)), CancellationToken.None);
         dbContext.ChangeTracker.Clear();
 
@@ -148,7 +149,7 @@ public sealed class AdoptCurriculumTests
         await using var dbContext = CreateDbContext();
         Seed(dbContext);
 
-        var act = () => new AdoptCurriculumCommandHandler(dbContext)
+        var act = () => new AdoptCurriculumCommandHandler(dbContext, new CurriculumLock(dbContext))
             .Handle(new AdoptCurriculumCommand(10, 9999, null, TestPrincipals.InstitutionalAdmin(10)), CancellationToken.None);
 
         (await act.Should().ThrowAsync<AdoptionRefusedException>()).Which.Reason.Should().Be(AdoptionRefusal.NotFound);
@@ -162,7 +163,7 @@ public sealed class AdoptCurriculumTests
         await using var dbContext = CreateDbContext();
         Seed(dbContext);
         AddCurriculumVersion(dbContext, id: 3001, version: "2027", isActive: false);
-        var handler = new AdoptCurriculumCommandHandler(dbContext);
+        var handler = new AdoptCurriculumCommandHandler(dbContext, new CurriculumLock(dbContext));
         await handler.Handle(new AdoptCurriculumCommand(10, 3000, null, TestPrincipals.InstitutionalAdmin(10)), CancellationToken.None);
         dbContext.ChangeTracker.Clear();
 
@@ -186,11 +187,11 @@ public sealed class AdoptCurriculumTests
     {
         await using var dbContext = CreateDbContext();
         Seed(dbContext);
-        var adopted = await new AdoptCurriculumCommandHandler(dbContext)
+        var adopted = await new AdoptCurriculumCommandHandler(dbContext, new CurriculumLock(dbContext))
             .Handle(new AdoptCurriculumCommand(10, 3000, null, TestPrincipals.InstitutionalAdmin(10)), CancellationToken.None);
 
         // The College closes the version, as its edit page's "Open for adoption" box does.
-        var closed = await new UpdateCurriculumCommandHandler(dbContext).Handle(
+        var closed = await new UpdateCurriculumCommandHandler(dbContext, new CurriculumLock(dbContext)).Handle(
             new UpdateCurriculumCommand(3000, 1000, "Cardiology Registrar", "2026", new DateOnly(2026, 1, 1), null,
                 IsActive: false, TestPrincipals.CollegeAdmin(5)),
             CancellationToken.None);
@@ -225,7 +226,7 @@ public sealed class AdoptCurriculumTests
         Seed(dbContext);
         var lateEvening = new FixedClock(new DateTimeOffset(2026, 10, 29, 22, 30, 0, TimeSpan.Zero));
 
-        var result = await new AdoptCurriculumCommandHandler(dbContext, lateEvening)
+        var result = await new AdoptCurriculumCommandHandler(dbContext, new CurriculumLock(dbContext), lateEvening)
             .Handle(new AdoptCurriculumCommand(10, 3000, null, TestPrincipals.InstitutionalAdmin(10)), CancellationToken.None);
 
         result.AdoptedOn.Should().Be(new DateOnly(2026, 10, 30));
@@ -237,7 +238,7 @@ public sealed class AdoptCurriculumTests
     {
         await using var dbContext = CreateDbContext();
         Seed(dbContext);
-        var handler = new AdoptCurriculumCommandHandler(dbContext);
+        var handler = new AdoptCurriculumCommandHandler(dbContext, new CurriculumLock(dbContext));
 
         var act = () => handler.Handle(new AdoptCurriculumCommand(10, 3000, null, TestPrincipals.InstitutionalAdmin(99)), CancellationToken.None);
         await act.Should().ThrowAsync<UnauthorizedAccessException>();

@@ -183,9 +183,13 @@ public static class NavOwners
             [new(UnderAPersonalLink, NavItems.MyCommitteeReviews), new(UnderAPersonalLink, NavItems.MyProgress)],
         [typeof(MyReviews)] = [new(UnderAPersonalLink, NavItems.MyProgress)],
 
-        // Her own released MSF report (T369, flow 10, S6): Home › MSF reports › the report. Only the Trainee: the page
-        // admits a Coordinator and an Administrator too (T269), as the list does, but reads them nothing not their own.
-        [typeof(MyMsfReport)] = [new([WombatRoles.Trainee], NavItems.MsfReports)],
+        // Her own released MSF report (T369, flow 10, S6): Home › MSF reports › the report. Since T404 the page and its list
+        // admit a trainee record (TraineeOrFormerTrainee), so the report-released mail opens for a graduate: whoever's menu
+        // does not offer MSF reports (a graduate, a Trainee acting as another role) has the list and the report under My
+        // progress, a personal link, as My committee reviews' were before B1. Lit takes the first owner the menu offers.
+        [typeof(MyMsfReport)] =
+            [new(UnderAPersonalLink, NavItems.MsfReports), new(UnderAPersonalLink, NavItems.MyProgress)],
+        [typeof(MyMsfReports)] = [new(UnderAPersonalLink, NavItems.MyProgress)],
 
         // A trainee's STARs are part of their record, reached from Home: under My progress, a personal link, so for a
         // graduate who holds no role as for a Trainee (T379, flow 13, Q3; R3-R08: Home › My progress › My authorisations).

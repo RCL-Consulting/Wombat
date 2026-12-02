@@ -857,6 +857,17 @@ public static class ReviewWords
     /// Resolve appeal failed for a reason that is no refusal (a database or concurrency failure): a fixed sentence, the
     /// failure in the log, never its framework text (T366, R1; T338).
     /// </summary>
+    /// <summary>Start, Ratify, Close or Record that failed, not refused (T399): fixed words, the failure to the log.</summary>
+    public const string ActionFailed =
+        "That did not go through, so nothing on the review has changed. Try again, or come back in a few minutes.";
+
+    /// <summary>Staging an entrustment decision that failed, not refused (T399).</summary>
+    public const string StageFailed = "That did not go through, so nothing has changed. Try again, or come back in a few minutes.";
+
+    /// <summary>Removing a staged entrustment decision that failed, not refused (T399).</summary>
+    public const string RemoveFailed =
+        "The staged decision could not be removed just now, so nothing has changed. Try again, or come back in a few minutes.";
+
     public const string ResolveFailed = "The appeal could not be resolved just now. Try again, or come back in a few minutes.";
 
     /// <summary>A remit pressed with no replacement rationale, refused before any dialog.</summary>

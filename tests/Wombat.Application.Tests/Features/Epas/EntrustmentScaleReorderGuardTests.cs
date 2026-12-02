@@ -8,6 +8,7 @@ using Wombat.Domain.Curricula;
 using Wombat.Domain.Epas;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Application.Tests.Features.Epas;
 
@@ -206,7 +207,7 @@ public sealed class EntrustmentScaleReorderGuardTests
 
     private static async Task<UpdateEntrustmentScaleResult> Update(
         ApplicationDbContext db, EntrustmentScaleDto scale, string name, IReadOnlyList<EntrustmentLevelUpdate> levels)
-        => await new UpdateEntrustmentScaleCommandHandler(db).Handle(
+        => await new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateEntrustmentScaleCommand(scale.Id, name, scale.Description, levels, TestPrincipals.Administrator()),
             CancellationToken.None);
 

@@ -62,6 +62,6 @@ No new colour token. The owner line and the strip's terms `muted-text` (5.09:1 o
 
 - **The pinned line's verb is singular for several fields**: "Activities already filed stay on version 1, with Audience and Topic as they filed it." (`ActivityTypeEditWords.PinnedLine`; "them" for two or more). Found re-syncing, not fixed.
 - **The empty result region keeps a row** (inferred from app.css): the builder's column is `.user-page`, a flex column 24px apart, and the region is its first child with no `.activity-type-page .action-result:empty` rule (as the curriculum's, the EPA's and the speciality's pages have), so with no result the strip or the notice stands 24px lower than the page's other first blocks.
-- **Other pages still print an exception's text as a refusal** (T399, proposed): only the builder and the list tell a refusal from a failure.
+- **Other pages printing an exception's text as a refusal** (T399) no longer occurs: every page tells a refusal from a failure through `RefusalText.Of(exception, failed, Logger)`.
 - A save that only unticks Active stages a draft though the form, workflow and credit rules are as published, so Discard draft… and Publish version 2 appear with "Nothing on the form changes for activities already filed." (by design: `SaveDraft` stages whenever it is called; the build review's N6).
 - Not seen in the replay: whether a result still reads after a tab press (Step 1.30 re-opened the page; DESIGN.md says it stays).

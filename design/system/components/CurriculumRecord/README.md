@@ -58,7 +58,7 @@ No new colour token. The required line, the box's help, the read-out's help, the
 
 ## Known gaps
 
-- **T396** (proposed): Q19's lock reads whether the version holds an item or an adoption and then saves, with no lock between, so an adoption or an item committed between them lets the sub-speciality move.
+- **T396** no longer occurs: Q19's lock holds the version (`ICurriculumLock`) from before its read to its save, and an item's add and an adoption hold it shared, so neither can commit between the read and the save.
 - A New version's fields are filled from the first read only: after a save that changes Version or Effective from, New version still reads "11.1-copy" from the old start until the page is read again. Inferred from the code (`FillClone` runs in `LoadAsync` only); no step reaches it.
 - Hold back…, Save and Clone are natively disabled while another of them runs (build review pages N2, noted and not asked; flow 15's N6).
 - **T393** (proposed) no longer occurs on this page, nor do T392's unfiled faults for it (the doubled and unlinked messages, the 36 to 40px controls at 390, no result after a create or a clone): the operator's call to close.

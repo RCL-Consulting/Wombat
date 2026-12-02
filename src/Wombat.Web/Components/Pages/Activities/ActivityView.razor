@@ -812,10 +812,14 @@ else
     catch (Exception exception) when (exception is not OperationCanceledException)
     {
       // The working copy is deliberately left alone: a refused move must not discard what the actor typed. The remounted
-      // form marks the fields the refusal names (T263).
-      var message = RefusalText.Of(exception);
+      // form marks the fields the refusal names (T263). A failure that is no refusal is fixed words, logged (T399).
+      var message = RefusalText.Of(exception, RefusalWords.MoveFailed, Logger);
       var fields = ActivityFieldsRefusedException.FieldKeysOf(exception);
-      if (action.RequiresNote && string.IsNullOrWhiteSpace(request.Note) && fields.Count == 0)
+      if (!RefusalText.IsRefusal(exception))
+      {
+        _actionError = message;
+      }
+      else if (action.RequiresNote && string.IsNullOrWhiteSpace(request.Note) && fields.Count == 0)
       {
         // The note itself was refused: the panel says so, with its note, and takes the focus (A6).
         _noteRefusal = message;
@@ -903,7 +907,8 @@ else
     }
     catch (Exception exception) when (exception is not OperationCanceledException)
     {
-      var message = RefusalText.Of(exception);
+      // A failure that is no refusal is fixed words, logged (T399); it names no field.
+      var message = RefusalText.Of(exception, RefusalWords.SaveFailed, Logger);
       var fields = ActivityFieldsRefusedException.FieldKeysOf(exception);
       if (fields.Count > 0)
       {

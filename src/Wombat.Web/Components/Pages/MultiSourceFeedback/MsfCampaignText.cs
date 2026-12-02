@@ -504,7 +504,7 @@ public static class MsfCampaignText
     /// type too (T369, build review R1).
     /// </summary>
     public static string? RefusalOf(Exception exception)
-        => MsfRefusals.IsRefusal(exception) ? RefusalText.Of(exception) : null;
+        => MsfRefusals.IsRefusal(exception) ? RefusalText.WordsOf(exception) : null;
 
     private static string Count(int count, string one, string many)
         => count == 1 ? $"1 {one}" : $"{count.ToString(CultureInfo.InvariantCulture)} {many}";

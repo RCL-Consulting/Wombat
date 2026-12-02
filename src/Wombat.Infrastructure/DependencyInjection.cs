@@ -158,8 +158,10 @@ public static class DependencyInjection
         services.AddScoped<IEpaCreditLock, EpaCreditLock>();
         // T281: a completion's credit and the recording of its trainee's programme end are serialised on the profile's row.
         services.AddScoped<ITraineeCreditLock, TraineeCreditLock>();
-        // T271: a scale's delete and a publish binding the scale are serialised on the scale's row.
+        // T271: a scale's delete and a publish binding the scale are serialised on the scale's row; T396: its update and a pin too.
         services.AddScoped<IEntrustmentScaleLock, EntrustmentScaleLock>();
+        // T396: a curriculum version's change of sub-speciality and its first item or adoption are serialised on its row.
+        services.AddScoped<ICurriculumLock, CurriculumLock>();
         services.AddScoped<IPersonErasureLock, PersonErasureLock>();
 
         QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;

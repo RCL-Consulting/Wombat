@@ -685,15 +685,17 @@
       }
       catch (Exception exception) when (exception is not OperationCanceledException)
       {
+        // A refusal by the action's own rule where it has a fixed sentence (CommitteeRefusals), else by Wombat's
+        // (RefusalText.IsRefusal); anything else is fixed words, logged, never the exception's text (T399).
         string text;
-        if (failed is not null && !CommitteeRefusals.IsRefusal(exception))
+        if (failed is not null ? !CommitteeRefusals.IsRefusal(exception) : !RefusalText.IsRefusal(exception))
         {
           Logger.LogError(exception, "Committee review {ReviewId}'s {Action} failed.", ReviewId, name);
-          text = failed;
+          text = failed ?? ReviewWords.ActionFailed;
         }
         else
         {
-          var said = RefusalText.Of(exception);
+          var said = RefusalText.WordsOf(exception);
           text = refusal is null ? said : refusal(said);
         }
 
@@ -974,7 +976,8 @@
       }
       catch (Exception exception) when (exception is not OperationCanceledException)
       {
-        var refusal = RefusalText.Of(exception);
+        // A failure that is no refusal is fixed words, logged (T399).
+        var refusal = RefusalText.Of(exception, ReviewWords.StageFailed, Logger);
         draft.Refusal = refusal;
         if (refusal.Contains(ReviewWords.ExpiryRefusal, StringComparison.Ordinal))
         {
@@ -1035,7 +1038,8 @@
       }
       catch (Exception exception) when (exception is not OperationCanceledException)
       {
-        var refusal = RefusalText.Of(exception);
+        // A failure that is no refusal is fixed words, logged (T399).
+        var refusal = RefusalText.Of(exception, ReviewWords.RemoveFailed, Logger);
         await ReadAgainAsync(null);
         ShowResult(LinePlace(pending.EpaId), "danger", refusal);
         return;

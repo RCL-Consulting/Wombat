@@ -719,7 +719,7 @@ there, and its trail is Home › the page (§ Page-level patterns).
 | My activities (`/activities/mine`) | every acting role, and none: My progress (`UnderAPersonalLink`), for a former trainee, whose menu has no My activities; its trail Home › My progress › My activities (T379, flow 13, S18; R3-R07). A Trainee's menu offers it, so for them it lights itself |
 | A trainee's review (`/committee/my-reviews/{id}`) | My committee reviews wherever the menu offers it: the Trainee's own link, and a former trainee's personal link (T403, flow 19, B1); its trail Home › My committee reviews › the review ("2026 S2 annual progression review") (T366, flow 09, F8) · else My progress (`UnderAPersonalLink`), for a Trainee acting as another role; its trail Home › My progress › the review. Both owners name no role, and the shell lights the first the menu offers (`NavOwners.Lit`). The page and its list admit Trainee or former trainee (`TraineeOrFormerTrainee`, T403, flow 19, Q18), as My progress does, so a graduate opens the review the ratification mail links to; until T403 they admitted Trainee or Administrator, and the Administrator, who read nothing of their own there, reads the staff's Committee reviews |
 | My committee reviews (`/committee/my-reviews`) | a Trainee's menu offers it, and a former trainee's personal links (T403, flow 19, B1), so for both it lights itself · a Trainee acting as another role: My progress (`UnderAPersonalLink`); its trail Home › My progress › My committee reviews (T403, flow 19, Q18) |
-| Their MSF report (`/msf/my-reports/{id}`) | Trainee: MSF reports; its trail Home › MSF reports › the report ("Default MSF, released 2026-10-14"). The page admits a Coordinator and an Administrator too, as the list does (T269), but reads them nothing that is not their own (T369, flow 10, S6) |
+| Their MSF report (`/msf/my-reports/{id}`) | Trainee: MSF reports; its trail Home › MSF reports › the report ("Default MSF, released 2026-10-14"). The page and the list admit the Trainee role or a trainee record (`TraineeOrFormerTrainee`, T404), as My progress does, so the report-released mail opens for a graduate; for anyone whose menu offers no MSF reports, both are under My progress. Each reads nothing that is not the caller's own (T369, flow 10, S6) |
 
 Entrustment decisions is not in the table: for both speciality admins it is a list the menu offers, which lights itself
 (T358, R2-Menus m5); for every other role it admits, the Institutional admin's Home link included, it is under no list,
@@ -2049,12 +2049,17 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   - a warning or success that is **standing page content**, there on every visit (a banner, "credited nothing", a
     suppressed category), is `Role=""`, which renders none, or it is read out each time the page finishes loading.
   - Never hand-write `<div class="alert …">`: it skips the default.
-- **A refusal is shown in its own words** (T213). A page puts a caught exception in its error `Alert` through
-  `RefusalText.Of(exception)` (Components/Shared), never `exception.Message` directly: a command's validator refuses
-  with a FluentValidation `ValidationException`, whose message is written for a log ("Validation failed: -- Members: …
-  Severity: Error"), and the helper shows each failure's message once instead. Every other refusal's message is a
-  sentence already and is shown as it is. The committee pages use it throughout; other pages still print
-  `exception.Message` and move to it when next touched.
+- **A refusal is shown in its own words** (T213), **and a failure never is** (T399). A page puts a caught exception in
+  its error `Alert` through `RefusalText.Of(exception, failed, Logger)` (Components/Shared), never `exception.Message`
+  directly: a command's validator refuses with a FluentValidation `ValidationException`, whose message is written for a
+  log ("Validation failed: -- Members: … Severity: Error"), and the helper shows each failure's message once instead.
+  Every other refusal's message is a sentence already and is shown as it is. A refusal is the audit row's
+  (`AuditFailureText.RefusalOf`, T400): a validator's, or an `InvalidOperationException` or `UnauthorizedAccessException`
+  thrown by Wombat's own code. Anything else (the framework's "Sequence contains no elements", EF's, a null reference)
+  is the page's own fixed sentence, `failed` ("That did not go through, so nothing has changed. Try again, or come back
+  in a few minutes."), the exception to the log; the database's failure is `DatabaseFailure.Sentence`. A page that
+  judges a refusal by a narrower rule of its own (`CommitteeRefusals`, `InvitationIssueRefusals`, …) calls
+  `RefusalText.WordsOf` once it has. Since T399 no page prints a failure's text.
 - **An alert already on the page when it loads is not reliably announced**, whatever its role. When a page reloads with
   a refusal and puts focus in a field (sign-in, link account), give the `Alert` an `Id` and have the field name it with
   `aria-describedby`, so the refusal is read with the field. A refusal that names fields gives its `Alert` an `Id` the
@@ -2657,7 +2662,7 @@ refusal or navigation** on the page that holds it, and never restored (M5): noth
   nothing. Every other row's Resend, and every row's Revoke…, is disabled while it runs (the issue form is a page of
   its own since T373, Q1): the native `disabled` of T234's race rule above (§ Button system), which is not the
   `aria-disabled` and `.is-unavailable` of an action the design says is unavailable, since the rows are available again
-  the moment the resend answers (T373 fix pass, R3). Every refusal on the page is shown through `RefusalText.Of`.
+  the moment the resend answers (T373 fix pass, R3). Every refusal on the page is shown through `RefusalText`.
 
 **The MSF campaign list's row links** (T225, `/msf/campaigns`) are named by what their page lets the coordinator do in
 the row's state, in the campaign page's words (`MsfCampaignText.CampaignLinkLabel`, `ReportLinkLabel`), never "Edit" in
@@ -2752,7 +2757,7 @@ Its words are `MsfReportText`'s; every date ISO and every moment "2026-10-14 16:
   focus back on the button: "Not closed. …" in the status card's actions (R16), "Not released. … It is still Under
   review." above Release (R17). Once the report read again no longer offers that button (closed, released or withdrawn
   elsewhere, T246), the refusal heads the page instead and takes the focus. A handler's own refusal shows in its words
-  (`RefusalText.Of`); anything else is a fixed sentence and goes to the log. Neither action can be sent twice at once.
+  (`RefusalText.WordsOf`); anything else is a fixed sentence and goes to the log. Neither action can be sent twice at once.
 - **The release mail** (round 1 Q8): sent after the release's save through `AccountNotices`, only while the trainee is
   current (F4), naming the questionnaire, the day and the releaser, with a link to MSF reports and none of the feedback
   (`MsfReportReleasedEmail`). A failed send never fails the release.
@@ -3047,7 +3052,7 @@ ratified like any other; it is not a deferral.
 
 **A refusal never says whether an id exists** (T194). Every committee command and every read of a review authorises
 before it looks at anything else, and gives an id that names nothing the same sentence as one out of the caller's reach,
-before any state check. Each gate has one sentence, which the page prints as it is (`RefusalText.Of`): "The committee
+before any state check. Each gate has one sentence, which the page prints as it is (`RefusalText.WordsOf`): "The committee
 review could not be found among the reviews you can view." (the review page and its sibling reads, a trainee's own review
 before ratification included, and since T279 a member whose seat no longer counts), "…you can start." (the same
 member, T279), "…you chair." (every chair's action), "…whose appeals you resolve.",
@@ -3235,7 +3240,7 @@ no "System-managed", which means something else), shows no Add role, Reset passw
 standing info `Alert` (`#user-own-account-note`) that ends in a link, "Change your password", to
 `/account/change-password`, which asks for the current password. Its subtitle reads "Your own account's summary, roles
 and pending invitations.". Revoking the pending invitations to their own email is still offered: an invitation to an
-email that has an account cannot be accepted. Both pages show a refusal or a failed load through `RefusalText.Of`.
+email that has an account cannot be accepted. Both pages show a refusal through `RefusalText`, and a failure in fixed words (T399).
 
 **Trainee is system-managed on the user page, as PendingTrainee is** (T303). Admission (`AdmitTrainee`) grants it, with
 the profile and the adoption pin, and Mark complete (`CompleteTraineeProfile`) takes it away, so Add role never offers

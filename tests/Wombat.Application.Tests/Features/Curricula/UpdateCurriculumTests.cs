@@ -6,6 +6,7 @@ using Wombat.Domain.Curricula;
 using Wombat.Domain.Epas;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Application.Tests.Features.Curricula;
 
@@ -149,13 +150,13 @@ public sealed class UpdateCurriculumTests : IAsyncLifetime
     }
 
     private Task<CurriculumDto> UpdateAsync(int subSpecialityId, string name = "Neonatology EPA Curriculum", bool isActive = false)
-        => new UpdateCurriculumCommandHandler(_db).Handle(
+        => new UpdateCurriculumCommandHandler(_db, new CurriculumLock(_db)).Handle(
             new UpdateCurriculumCommand(Version, subSpecialityId, name, "1.0", new DateOnly(2026, 11, 2), null, isActive, TestPrincipals.CollegeAdmin(CollegeId)),
             CancellationToken.None);
 
     private async Task<CurriculumSubSpecialityFixedException> RefusedAsync()
     {
-        var act = () => new UpdateCurriculumCommandHandler(_db).Handle(
+        var act = () => new UpdateCurriculumCommandHandler(_db, new CurriculumLock(_db)).Handle(
             new UpdateCurriculumCommand(Version, Paediatrics, "Renamed", "9.9", new DateOnly(2026, 11, 3), null, true, TestPrincipals.CollegeAdmin(CollegeId)),
             CancellationToken.None);
         return (await act.Should().ThrowAsync<CurriculumSubSpecialityFixedException>()).Which;

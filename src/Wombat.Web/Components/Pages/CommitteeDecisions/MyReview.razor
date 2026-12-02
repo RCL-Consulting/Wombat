@@ -393,7 +393,7 @@
     }
     catch (FluentValidation.ValidationException validation)
     {
-      ShowResult("danger", RefusalText.Of(validation));
+      ShowResult("danger", RefusalText.WordsOf(validation));
     }
     catch (CommitteeRefusedException refusal)
     {

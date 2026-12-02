@@ -288,6 +288,60 @@ public sealed class MyMsfReportPagesTests : WombatTestContext
         cut.FindAll(".group-card, .narrative").Should().BeEmpty();
     }
 
+    // ─── Who is let in (T404) ────────────────────────────────────────────────
+
+    /// <summary>
+    /// T404: the report-released mail links a graduate to her list and her report, so both pages admit what My progress
+    /// admits (TraineeOrFormerTrainee): the Trainee role, or a trainee record. A campaign's subject always holds one, so the
+    /// Coordinator or Administrator who is the subject is let in by it; one who holds none is refused.
+    /// </summary>
+    [Fact]
+    public async Task BothPages_AdmitAGraduateAndATrainee_AndRefuseStaffWithNoRecord()
+    {
+        foreach (var page in new[] { typeof(MyMsfReports), typeof(MyMsfReport) })
+        {
+            (await Wombat.Web.Tests.Navigation.PageAccess.RefusalOf(page, Graduate())).Should().BeNull($"{page.Name}: a former trainee's record admits her");
+            (await Wombat.Web.Tests.Navigation.PageAccess.RefusalOf(page, WombatRoles.Trainee)).Should().BeNull(page.Name);
+            (await Wombat.Web.Tests.Navigation.PageAccess.RefusalOf(page, CoordinatorWithARecord())).Should().BeNull(
+                $"{page.Name}: a former trainee who now coordinates is sent here by the coordinator's page (T269)");
+            (await Wombat.Web.Tests.Navigation.PageAccess.RefusalOf(page, WombatRoles.Coordinator)).Should().NotBeNull(
+                $"{page.Name}: a Coordinator who holds no record is nobody's subject");
+            (await Wombat.Web.Tests.Navigation.PageAccess.RefusalOf(page, WombatRoles.Administrator)).Should().NotBeNull(page.Name);
+            (await Wombat.Web.Tests.Navigation.PageAccess.RefusalOf(page, WombatRoles.Assessor)).Should().NotBeNull(page.Name);
+        }
+    }
+
+    /// <summary>T404: a graduate, holding no role, reads her released report from the mail's link, and her list.</summary>
+    [Fact]
+    public void AGraduate_ReadsHerReleasedReport_AndHerList()
+    {
+        _auth.SetRoles();
+        _auth.SetClaims(
+            new Claim(ClaimTypes.NameIdentifier, TraineeUserId),
+            new Claim(Wombat.Application.Common.Security.WombatClaimTypes.TraineeRecord, "true"));
+        _sender.Report = Released(epas: [Recorded(Paed010)]);
+
+        var cut = HerReport();
+
+        cut.FindAll(".narrative").Should().ContainSingle();
+        cut.FindAll(".alert-danger").Should().BeEmpty();
+        Navigation.History.Should().BeEmpty("her own released report is shown, not sent to her list");
+    }
+
+    private static ClaimsPrincipal Graduate()
+        => new(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, TraineeUserId), new Claim(Wombat.Application.Common.Security.WombatClaimTypes.TraineeRecord, "true")],
+            "Test"));
+
+    private static ClaimsPrincipal CoordinatorWithARecord()
+        => new(new ClaimsIdentity(
+            [
+                new Claim(ClaimTypes.NameIdentifier, TraineeUserId),
+                new Claim(ClaimTypes.Role, WombatRoles.Coordinator),
+                new Claim(Wombat.Application.Common.Security.WombatClaimTypes.TraineeRecord, "true"),
+            ],
+            "Test"));
+
     // ─── Fixture ─────────────────────────────────────────────────────────────
 
     private const string Narrative =

@@ -876,15 +876,17 @@ Expect: My committee reviews opens (T403, Q18: its policy is `TraineeOrFormerTra
   (programme complete), then the annual progression review, Ratified, Satisfactory Progress, each with View. So the
   link in Step 5.6's mail still opens. The pre-graduation review opens under "Home › My committee reviews", Ratified,
   and its Appeal section offers no lodge block, no reason box and no Lodge appeal, only "Only a registrar in training
-  can lodge an appeal." (T403, B2: lodging still needs the Trainee role). MSF reports reads "You cannot open this page", "Your account
-  holds no role that opens this page." and "If you need it for your work, ask your institution's Wombat
-  administrator.", with Go to Home: it still requires the Trainee role (DESIGN § The NavMenu; T404).
+  can lodge an appeal." (T403, B2: lodging still needs the Trainee role). MSF reports opens (T404: its policy is
+  `TraineeOrFormerTrainee`, as My progress's, so the link in the report-released mail still opens after graduation),
+  under "Home › My progress" with My progress lit, listing the one released report of Step 3.47, Default MSF, with View;
+  View opens it under "Home › My progress", as Step 3.47 showed it.
   My authorisations opens (T379, Q3: its policy is `TraineeOrFormerTrainee`, as My progress's), under "Home › My
   progress › My authorisations" with My progress lit: In force holds the 15 cards as in Step 5.8, each with "Download
   certificate" named for its EPA, and PAED-001's certificate downloads as it did there.
   Nothing offers Dr Molefe an activity to file: there is no menu link and no dashboard action, and the new-activity
   page reads the same "You cannot open this page" when its address is typed. Only a registrar whose programme is running
   files (D55); the create refuses anyone else too.
+Note: The Actual below predates T404; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): My committee reviews from her menu opened (lit, no trail):
   "Your committee reviews, newest first": Pre-graduation, Ratified, Graduate (programme complete), then Annual
   progression, Ratified, Satisfactory Progress, each with View; so 5.6's link (/committee/my-reviews/7) still opens.

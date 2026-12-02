@@ -6,6 +6,7 @@ using Wombat.Domain.Curricula;
 using Wombat.Domain.Epas;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Application.Tests.Features.Curricula;
 
@@ -34,7 +35,7 @@ public sealed class CurriculumItemQuotaPeriodTests
         {
             await SeedAsync(dbContext);
 
-            var result = await new AddCurriculumItemCommandHandler(dbContext).Handle(
+            var result = await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
                 new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, QuotaPeriod.Semester, 4, 12, null, null, null, null, null, false, TestPrincipals.Administrator()),
                 CancellationToken.None);
 
@@ -57,7 +58,7 @@ public sealed class CurriculumItemQuotaPeriodTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             await SeedAsync(dbContext);
-            var added = await new AddCurriculumItemCommandHandler(dbContext).Handle(
+            var added = await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
                 new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, QuotaPeriod.Semester, 4, 12, null, null, null, null, null, false, TestPrincipals.Administrator()),
                 CancellationToken.None);
             itemId = added.Items.Single().Id;
@@ -65,7 +66,7 @@ public sealed class CurriculumItemQuotaPeriodTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            var updated = await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            var updated = await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 new UpdateCurriculumItemCommand(CurriculumId, itemId, FirstEpaId, 6, QuotaPeriod.AcademicYear, 4, 12, null, null, null, null, null, false, TestPrincipals.Administrator()),
                 CancellationToken.None);
 
@@ -88,7 +89,7 @@ public sealed class CurriculumItemQuotaPeriodTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             await SeedAsync(dbContext);
-            await new AddCurriculumItemCommandHandler(dbContext).Handle(
+            await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
                 new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, QuotaPeriod.Semester, 4, 12, 1.5, """{"1":2,"2":3}""", null, null, null, false, TestPrincipals.Administrator()),
                 CancellationToken.None);
         }
@@ -104,7 +105,7 @@ public sealed class CurriculumItemQuotaPeriodTests
 
         await using (var dbContext = CreateDbContext(databaseName))
         {
-            await new UpdateCurriculumItemCommandHandler(dbContext).Handle(
+            await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 new UpdateCurriculumItemCommand(
                     CurriculumId,
                     loaded.Id,

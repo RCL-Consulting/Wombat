@@ -16,6 +16,7 @@ using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
 using Wombat.Infrastructure.Persistence;
 using Wombat.Integration.Tests.TestSupport;
+using Wombat.Infrastructure.Activities;
 
 namespace Wombat.Integration.Tests.Curricula;
 
@@ -142,7 +143,7 @@ public sealed class CatalogueReadsPostgresTests : IAsyncLifetime
                     .Select(level => new EntrustmentLevelUpdate(level.Id, level.Order switch { 1 => 2, 2 => 1, _ => level.Order }, level.Label, level.Description))
                     .ToList();
 
-                var reorder = () => new UpdateEntrustmentScaleCommandHandler(db).Handle(
+                var reorder = () => new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
                     new UpdateEntrustmentScaleCommand(cpsaId, stored.Name, stored.Description, swapped, Administrator()), CancellationToken.None);
 
                 (await reorder.Should().ThrowAsync<EntrustmentScaleUpdateRefusedException>()).Which.Reason
@@ -185,7 +186,7 @@ public sealed class CatalogueReadsPostgresTests : IAsyncLifetime
                 var low = created.Levels.Single(level => level.Label == "Low");
                 var mid = created.Levels.Single(level => level.Label == "Mid");
                 var high = created.Levels.Single(level => level.Label == "High");
-                var result = await new UpdateEntrustmentScaleCommandHandler(db).Handle(
+                var result = await new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
                     new UpdateEntrustmentScaleCommand(created.Id, created.Name, null,
                         [new EntrustmentLevelUpdate(high.Id, 1, "High", null), new EntrustmentLevelUpdate(mid.Id, 2, "Mid", null),
                          new EntrustmentLevelUpdate(low.Id, 3, "Low", null), new EntrustmentLevelUpdate(null, 4, "Top", null)],
@@ -239,7 +240,7 @@ public sealed class CatalogueReadsPostgresTests : IAsyncLifetime
             {
                 var low = created.Levels.Single(level => level.Label == "Low");
                 var high = created.Levels.Single(level => level.Label == "High");
-                var update = () => new UpdateEntrustmentScaleCommandHandler(db).Handle(
+                var update = () => new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
                     new UpdateEntrustmentScaleCommand(created.Id, Taken, null,
                         [new EntrustmentLevelUpdate(high.Id, 1, "High", null), new EntrustmentLevelUpdate(low.Id, 2, "Low", null)],
                         Administrator()),

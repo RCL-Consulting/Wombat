@@ -414,7 +414,7 @@ public sealed class EndedCurriculumListTests
     }
 
     private static Task<CurriculumDto> UpdateAsync(ApplicationDbContext db, int itemId, int epaId, int requiredCount)
-        => new UpdateCurriculumItemCommandHandler(db).Handle(
+        => new UpdateCurriculumItemCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateCurriculumItemCommand(CurriculumId, itemId, epaId, requiredCount, QuotaPeriod.Semester,
                 MinimumLevelOrder: 5, WindowMonths: 12, Weight: null, MinimumLevelByStageJson: null, PermittedToolKeys: null,
                 DecisionCadence: null, DecisionBodyKey: null, DecisionIsOpportunistic: false, TestPrincipals.Administrator(),
@@ -445,7 +445,7 @@ public sealed class EndedCurriculumListTests
         var withoutTheTopRung = CpsaRungs.Take(5)
             .Select((label, index) => new EntrustmentLevelUpdate(4200 + index + 1, index + 1, label, null))
             .ToArray();
-        var update = () => new UpdateEntrustmentScaleCommandHandler(db).Handle(
+        var update = () => new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateEntrustmentScaleCommand(Cpsa, "CPSA Paediatric Entrustment Scale v11.1", null, withoutTheTopRung,
                 TestPrincipals.Administrator()),
             CancellationToken.None);
@@ -513,7 +513,7 @@ public sealed class EndedCurriculumListTests
         var withoutTheTopRung = CpsaRungs.Take(5)
             .Select((label, index) => new EntrustmentLevelUpdate(4200 + index + 1, index + 1, label, null))
             .ToArray();
-        return () => new UpdateEntrustmentScaleCommandHandler(db).Handle(
+        return () => new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateEntrustmentScaleCommand(Cpsa, "CPSA Paediatric Entrustment Scale v11.1", null, withoutTheTopRung,
                 TestPrincipals.Administrator()),
             CancellationToken.None);

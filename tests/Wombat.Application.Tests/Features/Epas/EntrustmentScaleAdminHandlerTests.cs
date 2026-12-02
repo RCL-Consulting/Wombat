@@ -101,7 +101,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         var firstId = seeded.Levels.Single(level => level.Order == 1).Id;
         var secondId = seeded.Levels.Single(level => level.Order == 2).Id;
 
-        var update = new UpdateEntrustmentScaleCommandHandler(db);
+        var update = new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
         var result = await update.Handle(
             new UpdateEntrustmentScaleCommand(
                 seeded.Id,
@@ -422,7 +422,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        var result = await new UpdateEntrustmentScaleCommandHandler(db).Handle(
+        var result = await new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateEntrustmentScaleCommand(
                 seeded.Id,
                 "Local Ladder v2",
@@ -454,7 +454,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        var result = await new UpdateEntrustmentScaleCommandHandler(db).Handle(
+        var result = await new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateEntrustmentScaleCommand(
                 ladder.Id,
                 "Paediatric ladder",
@@ -600,7 +600,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         });
         await db.SaveChangesAsync();
 
-        var update = new UpdateEntrustmentScaleCommandHandler(db);
+        var update = new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
         var action = async () => await update.Handle(
             new UpdateEntrustmentScaleCommand(
                 seeded.Id,
@@ -651,7 +651,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         db.ChangeTracker.Clear();
 
         var levelsById = seeded.Levels.ToDictionary(level => level.Order, level => level.Id);
-        var action = async () => await new UpdateEntrustmentScaleCommandHandler(db).Handle(
+        var action = async () => await new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateEntrustmentScaleCommand(
                 seeded.Id,
                 "Local Ladder v2",
@@ -689,7 +689,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         db.ChangeTracker.Clear();
 
         var foreignLevelId = other.Levels[1].Id;
-        var action = async () => await new UpdateEntrustmentScaleCommandHandler(db).Handle(
+        var action = async () => await new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateEntrustmentScaleCommand(
                 seeded.Id,
                 "Local Ladder v2",
@@ -720,7 +720,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         await using var db = CreateDb();
         var seeded = await SeedTwoLevelScaleAsync(db, "Unreferenced");
 
-        var update = new UpdateEntrustmentScaleCommandHandler(db);
+        var update = new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db));
         var result = await update.Handle(
             new UpdateEntrustmentScaleCommand(
                 seeded.Id,
@@ -783,7 +783,7 @@ public sealed class EntrustmentScaleAdminHandlerTests
         var scale = await SeedTwoLevelScaleAsync(db, "Paed Scale");
         db.ChangeTracker.Clear();
 
-        var act = () => new UpdateEntrustmentScaleCommandHandler(db).Handle(
+        var act = () => new UpdateEntrustmentScaleCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateEntrustmentScaleCommand(
                 scale.Id,
                 "Renamed",
