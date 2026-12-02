@@ -1,0 +1,829 @@
+ROUND 1 PICKED: the HYBRID on structure A's frame. From A: the condition part inside the field's and the section's own
+editor (Always / Only when…, a row a condition, the join as radios, the rule read in words in the editor and on the
+closed row); the "Section" part for Move to section inside the field's editor; Repeat as a note panel inside the
+section's editor, with its refusals before anything is written; the Workflow tab as captioned States and Moves tables
+with each editor opened in place under its row; the Credit tab as a card a rule, its editor in place, Add unavailable
+with its reason until the form has an EPA field setting; and the derived diagram, read-only, under the tables, DRAWN
+PROPERLY (round 1's A4 drew a pill row that repeated "Draft · start" for every move: that is a list of edges, not a
+diagram). From B: the copy chooser as a DIALOG WITH A FIELD on the list's header (no chooser page, no route but Q9's),
+and the KEPT-AS-WRITTEN rule on Form with "Edit this rule as JSON" and "Replace it". From C: the "FILL WITH" CHIPS under
+a move's "who" input, NEW (common rules that fill T418's input in one press; the input stays for anything else).
+Nothing else from B or C: no fifth row action (Move…, Repeat…), no list beside a panel, no delete that asks, no dialog
+for Move or Repeat, no "Replace this rule…" that asks, no "Start from" on Details, no Scope select for a one-scope
+caller, no state card.
+This round draws the hybrid at FULL FIDELITY: every screen of SCREENS 1–6 in every state below, at 1280 and at 390.
+Draw it on a new page of the canvas, "Round 2", and name every board R2-… (a 390 twin R2-…-390). Round 1's 20 boards
+(Main, Steps, A1–A6, B1–B6, C1–C6) are on no page today: put them on a page "Round 1", untouched (move none of their
+content, rename none). The brand mark is at the URL on the next line (this canvas's own copy): use it, never a drawn
+disc.
+  /_blob/b03bc47d27dd2148ccc3a7bd2f501717
+Every person, institution, College, type, key, label, option, state, move, version, date, id and count comes from this
+message (§ FIXTURES), round 1's message (its CONTENT and the twelve steps pasted in it) and the files under
+project/ref/; invent none. Where a value is not given, write a bracket ‹…›. Round 1's "Supervision" section and
+"Supervisor's comments" field (A2) were invented: they go (§ SCREEN 2 uses the built Add section's own values). A value
+round 1 marked SAMPLE stays marked SAMPLE until I choose the new steps' values (Q14); a state the story never reaches is
+an "Illustration", in its board title and as a chip on the board, and no board draws two states that cannot hold at
+once. Words marked NEW are this message's own (in neither the code, the brief nor round 1's boards): draw them as given
+and list them on the Spec as NEW, each beside the words it replaces, if any. Words and rules marked PROPOSED (THIS ASK,
+Tn) are choices this message makes that I have not yet seen: draw them as settled and list them on the Spec under that
+heading with their T number. A value a page does not read today is marked DATA.
+
+THE QUESTIONS ARE DECIDED. Q1, Q2, Q9 and Q10 were decided before round 1, and the pick, Q3–Q8 and Q11–Q13 with it
+  (2026-12-02, § DECISIONS). Each is a fact, never a question to reopen; a board that argues against one, or draws an
+  alternative to one, is a must-fix in the review. Round 1's Spec § 10 asked ten questions: each is answered below
+  (§ DECISIONS, § PROPOSED). Where you find a rule this message leaves open, decide it, draw one answer, and list it on
+  the Spec under "Settled on the canvas", one line each. Do not stop to ask. Q14 (the new runbook steps and their
+  values) is mine and comes after this round: draw the SAMPLE values as SAMPLE.
+
+THE STYLESHEET: write the round's shared stylesheet as a PROJECT FILE, project/f21r2.css (a file of the project, NOT an
+  asset, so the saved round holds it; round 1 did, f21r1.css). Every board's head links ds/wombat/tokens.css,
+  ds/wombat/components/bundle.css, then f21r2.css, in that order, and no /_blob/ stylesheet; a board's <style> holds
+  body{margin:0} at most. f21r2.css holds two kinds of rule and nothing else:
+  - canvas-only rules, named .cv-* (the board's frame and caption, the Illustration / NEW / PROPOSED / DATA / SAMPLE
+    chips, the focus marker, the notes card, the Spec's and Steps' tables), listed apart on the Spec as K rows and kept
+    off the components. No .wf-* rule: round 1's W1–W7 were the wireframe sheet and do not come forward. The shell is
+    drawn with the design system's own shell (flow 01's sidebar, top bar and phone bar from bundle.css), never a
+    stand-in.
+  - the shipped rules this round adds or changes, each named under § CLASSES with its Spec row. Nothing else: no new
+    colour token, no new badge, no new icon.
+
+THE REFERENCE FILES ARE THIS CANVAS'S OWN PROJECT FILES, the same ones round 1's Spec listed as opened. Read them again
+  before drawing a group:
+  - The captures, under project/ref/baseline/ (23): act-1/1.27-2-form-saved-preview.png,
+    act-1/1.27-1-duplicate-key-refused.png, act-1/1.25-5-overall-level-field-editor.png,
+    act-1/1.28-1-field-rule-refused.png, act-1/1.28-2-workflow-saved.png, act-1/1.25-3-mini-cex-workflow.png,
+    act-1/1.29-1-credit-tab.png, act-1/1.25-4-mini-cex-credit.png, act-1/1.26-1-new-type-default.png,
+    act-1/1.31-1-types-all.png, act-6/6.14a-1-kruger-activity-types.png, act-6/6.14a-2-kruger-msf-cpsa-open.png,
+    act-A/A.7.9-6-builder-390.png, act-1/1.31-4-types-390.png, act-3/3.18-1-teaching-log-form.png,
+    act-1/1.25-1-mini-cex-form.png, act-1/1.26-3-metadata-filled.png, act-1/1.30-3-publish-tab.png,
+    act-6/6.14a-3-new-type-scope.png, act-6/6.14a-5-draft-saved.png, act-A/A.7.14-6-builder-publish.png,
+    states/activity-type-edit--section-refused.png, states/activity-type-edit--release-draft.png.
+  - The nine seed files, under project/ref/seeds/: mini_cex_cpsa/, procedure_log/, qi_project/, each schema.json,
+    workflow.json and credit.json.
+  - The design system's own records, under ds/wombat/components/: ActivityTypeBuilder, ActivityTypeOutline,
+    ActivityTypeReadouts, ActivityTypes, ActivityForm, ConfirmDialog, RefusalSummary, DataTable, FormField, Alert. They
+    are version 62 and predate T407 and T418 (§ THE BUILDER'S PAGE says what changed); read their markup and draw from
+    it.
+  SAY ON THE SPEC BOARD, FIRST, BEFORE DRAWING, which of these you opened (list them) and which you could not read,
+  said plainly; draw nothing from memory in place of one that did not open. The captures are today's pages, defects
+  included, not the target; the Act 1 builder captures predate T418 and 6.14a-2 predates T407, as round 1's message
+  said.
+
+WHY THE HYBRID ON A: A keeps flow 17's one pattern (a row, Edit becoming Done, the editor in place under it, four row
+  actions) and writes every new part inside it, so the outline at 390 keeps one row of buttons a field (A.7.9's Expect
+  stands). It answers the most screens completely. B's copy dialog saves a route and lands on the same ?from=‹id›
+  draft; B's kept-as-written rule is the only answer to Q12 on Form that keeps what the T133 trap says to keep. C's
+  chips help Prof Mbatha, who is at ease with forms and not with the actor grammar: two presses against two rules typed.
+
+DECISIONS (the operator's: Q1, Q2, Q9, Q10 before round 1; the pick and the rest on 2026-12-02, as round 1's assessment
+  recommends):
+  Q1: on Workflow and Credit the tables and cards are the writer's editor; the JSON is behind an "Edit as JSON"
+    disclosure, closed by default, one source at a time (§ SCREEN 4, "Edit as JSON"); a reader gets no JSON.
+  Q2: one derived diagram, read-only, under the Workflow tables, a writer's only; drawn by Wombat from the states and
+    moves (hand-drawn SVG, as TrajectoryChart), never stored, no layout saved, no dragging.
+  Q3: the condition is a part of the field's and the section's own editor, after "Who fills in" and Required, under the
+    legend "Shown"; the closed row reads the rule in words under its meta line.
+  Q4: one level of groups in the editor: "all of these hold" / "any of these hold" as two radios above the rows, shown
+    once there are two rows; a deeper group from the grammar is kept as written (Q12).
+  Q5: the tests and value inputs per field type of § SCREEN 1's table, from T421's ShowIf.cs, and nothing else.
+  Q6: Move to section is the field editor's "Section" part: a select of the form's sections and a button "Move to
+    ‹section›"; the field lands at the end of the chosen section, its editor still open, the focus on the editor's
+    heading. Keys are global, so nothing that names the field changes.
+  Q7: a move's "Who moves it" is T418's input as built, with the NEW "Fill with" chips under it (§ SCREEN 4).
+  Q8: captioned States and Moves tables, each row Edit and Delete, the editor in place under its row (DataTable's
+    tr.is-editing, T176); the start state one select above the tables; Final a checkbox in the state's editor; a move's
+    From a set of checkboxes; Delete on a state asks nothing, and a save refuses a move that names a state no longer
+    declared, at that move.
+  Q9: "New from an existing type…" on the list's header beside New activity type (a dialog with a field), and "Copy to a
+    new type" on a type's own page (no dialog: the page is the source); the PUBLISHED version only (form, workflow,
+    credit) copied into a new unsaved draft at /admin/activity-types/new?from=‹id› (PROPOSED route); key blank; name
+    "‹source name› (copy)" (PROPOSED); the scope the caller's first writable one, a read-out where there is one (1.26's
+    "Institution · Kgosi Kgari Teaching Hospital" over "The one scope you can write in."); "This tool is" not copied but
+    asked, required, the source's named in its help; a system-managed type never offered; only types the caller may read.
+  Q10: Repeat this section writes N ordinary sections ("‹title› 1…N", "‹key›_1…N", fields "‹key›_‹n›_‹field›"), the
+    first keeping each field's Required and the rest optional, as qi_project holds them; nothing remembers the repeat;
+    N from 2 to 10; a key collision refused before anything is written; a condition inside the section naming one of
+    its own fields renumbered in each copy.
+  Q11: a rule a card; its EPA field fixed to the form's EPA field setting and shown as text; "Add a credit rule"
+    unavailable (aria-disabled, its reason beside it as text) until that setting is set; the level a Scale field of the
+    form or "No level"; the amount a whole number from 1.
+  Q12: a construct the editors cannot show is kept verbatim and said to be: on Form, B's kept rule with "Edit this rule
+    as JSON" (a one-rule box, closed) and "Replace it"; on Workflow and Credit, a card or row "Kept as written", changed
+    under Edit as JSON.
+  Q13: F2's refusals in RefusalSummary's form, a prefix naming the tab and the place, then the sentence; the words at
+    the place under the control; the tab's count. Words: § WORDS.
+
+CORRECTIONS (round 1's assessment § 8 and its findings; round 2's review checks each by number, with the boards that
+  fix it):
+  1 (M1; R2-F05): no Scope select for a one-scope caller. The copy's Details reads Scope as 1.26's read-out,
+    "Institution · Kgosi Kgari Teaching Hospital" over "The one scope you can write in.". Dr Kruger's copy offers 6.14a's
+    Speciality / Sub-speciality radios, starting on Speciality, Paediatrics a read-out.
+  2 (S1; R2-A11 to R2-A14, R2-E06, R2-E07): Q12 answered on Form with a drawn kept rule (a three-level group in
+    procedure_log's own fields), and on Credit (a fixed rating; a literal curriculum item); each says what is kept and
+    what a save writes back.
+  3 (S2; Steps): one counting rule, stated once, and all seven tasks recounted by it (§ STEPS BOARD).
+  4 (S9): every row action by its built name ("Edit field Topic", "Move field Topic up", "Move field Topic down",
+    "Delete field Topic", "Edit section Teaching session", "Move section Teaching session up", "Delete section Teaching
+    session", "View field Complication details", "Add field to section Teaching session"); Up on the first row and Down
+    on the last natively disabled, drawn so; at 390 the built "Show" choice, "Edit the form" / "Preview".
+  5 (S10): the preview is flow 03's ActivityForm, drawn from the design system's ActivityForm record (its classes and
+    markup, as act-3/3.18-1 shows the page), never boxes under a "placed" label. A field its condition hides is absent
+    from it, as on the filing page. The line naming what is hidden stands OUTSIDE the renderer (T3).
+  6 (S12): Edit as JSON's states drawn: closed; open; a table edit carried into the JSON; an edit in the JSON then
+    closed; a parse error; a reader's none (§ SCREEN 4).
+  7 (S11): the tests per field type answered from ShowIf.cs, with their words (§ SCREEN 1).
+  8: every state of § STATES TO DRAW.
+  9 (§ 1 of the assessment): a move from a final state. The editor does not offer a final state in a move's From;
+    today's parser does not refuse one (WorkflowParser reads `terminal` and checks nothing else), so a JSON-typed move
+    from a final state saves. No refusal is added this round (T14; mine to decide).
+  10: the words round 1 bracketed are answered: a state's blank "who" (§ SCREEN 4); a removed state's warning (T11);
+    today's duplicate-key words (built, § WORDS); what a copy carries (T17).
+  11 (S13): unmarked values marked SAMPLE or replaced: no "Supervision" section; "Date observed" in a refusal on a PDSA
+    draft goes (R2-C05 uses KGK's own "Date delivered"); C4's "Reviewed" is not drawn on a KGK board; the PDSA keys
+    pdsa, plan, do, study, act are the brief's (SCREEN 3) and need no mark.
+  12: the DESIGN.md text each change needs, written on the Spec (§ SPEC BOARD).
+  13: the runbook rows on the Steps board (§ STEPS BOARD): the Expects that change, and the new steps by number, their
+    values SAMPLE until I choose them.
+  Also: S3 (Add unavailable with its reason, never refused when pressed); S4 (a reader's View and closed row of
+  procedure_log's condition, R2-A15); S5 (the diagram, R2-D07, R2-D15, R2-D16, R2-D17); S6 (no chooser page); S7 (four
+  row actions); S8 (Delete asks nothing); S14, S15 stand; S16 (the heavy cases drawn, R2-A10, R2-D16); S17 (a chip that
+  replaces typed text says so in the read, T6).
+
+LESSONS FROM FLOWS 17–20 (BRIEF § 11; do not repeat them):
+  - No NEW class that duplicates a shipped one. Before naming a class NEW, search the design system's bundle for one
+    that already does the job: .form-outline, .outline-section, .outline-section-head, .field-row, .field-row-label,
+    .field-row-meta, .field-editor-inplace, .is-editing, .is-refused (the outline); .clinic-table tr.is-editing (T176: a
+    row open for editing, its form in the next row's spanning cell); .note-panel, .note-panel--form, .note-panel-title
+    (flow 12's form in place); .choice-group; .detail-list; .detail-card; .code-block; .font-mono; .list-unstyled;
+    .refusal-summary-list; .actions-cell; .tab-bar, .tab-bar-tab; .builder-two-col; .builder-owner-line, .builder-strip;
+    .muted, .text-sm; .badge and its tints. Reuse a shipped class as shipped; never redeclare one.
+  - A table that fits at 1280 can overflow just above its stacking breakpoint. Sweep the States, Moves and the credit
+    cards from 900 to 1100 px in 50 px steps against their CONTAINER (the builder's column, .user-page's 60rem), and
+    the Form tab's two columns with a condition editor open; say on the Spec what each measured. Then read every column
+    at 1280 (flow 16: a width fix moves the squeeze).
+  - A long value wraps in its own cell: "Supervision required for this encounter", "The registrar, or the person
+    Supervising consultant names", "A Speciality admin of the activity's speciality", a 100-character key. Measure at
+    1280, 1100, 768 and 390.
+  - A figure and its word inside a flex box get their space from gap, never from a space in the markup (flow 17).
+  - A read-out is dl.detail-list with dt and dd. A field's help outside its <label>, named by aria-describedby; a
+    refusal first in aria-describedby; a standing notice an Alert with Role=""; role="status" only for what arrives
+    with a result; a stacked table keeps DataTable's roles; aria-controls only to an element that exists.
+  - At 390 the system does the work, never an inline style: .user-page makes every button, input and select 44 px and
+    a lone .form-check's row 44 px; StackWide's buttons are 44 px from 900 px down; .dialog-card .form-actions stack
+    (column-reverse: the confirm on top, the safe button first in the DOM). Keep the 1280 DOM order.
+  - A sample value is read against the rule it illustrates (flow 19): a condition's read must say what its rows say; a
+    diagram must draw exactly the tables above it; a count must be the count of what is drawn.
+  - A canvas holds about 200 boards. This round is about 150 with its twins. If the canvas refuses for size, stop, and
+    say on the Spec which boards were drawn.
+
+THE BUILDER'S PAGE (flow 17's frame, built; every builder board follows it; draw it as the code holds it, which the
+  design system's v62 records predate in two places):
+  - The header: PageHeader; h1 "Edit KGK Teaching Session Log" to a writer, "Mini-CEX (Paediatrics)" to a reader, "New
+    activity type" on /new and /new?from=‹id›; subtitle "What a registrar fills in, who moves it on, and what it counts
+    towards."; the owner line (.builder-owner-line) "Kgosi Kgari Teaching Hospital · Institution", "CPSA · Speciality ·
+    Paediatrics"; trail Home › Activity types › ‹the h1›, Activity types lit; a writer's Save draft (btn-primary),
+    Publish (btn-success; aria-disabled with "Save a draft to publish." beside it when there is no draft), Discard
+    draft… (btn-outline, with a saved draft). No Back to list.
+  - Under it, in .user-page.activity-type-page: the result region (ActionResult: one result, refusal summary or failure,
+    focused); a reader's standing notice (T300's "Set by the College that owns Paediatrics. You can read this activity
+    type here, but not change it."), or T407's wording notice; the version strip (.builder-strip); the tabs (.tab-bar,
+    a writer's five, Details, Form, Workflow, Credit, Publish; a reader's four; a tab with refusals carries its count,
+    "Workflow 1 problem", the word hidden under 46rem of column); the selected tab's panel.
+  - Form: Form settings (by label, "Date delivered (delivered_on)"), then Sections and fields, the outline (.form-outline,
+    .outline-section with its head on --header-bg, li.field-row with its label, its meta line "Choice · audience ·
+    Required" and Edit, Up, Down, Delete); the editor in place (li.field-editor-inplace, its h4 "Field Supervising
+    consultant"; a section's div.field-editor-inplace[role="group"], h4 "Section Teaching session"), Edit becoming Done
+    with aria-expanded. The preview column: h2 "Live preview" over ActivityForm. Under 46.5rem of the card (to 1115
+    px) the two columns stack and the CSS-only choice "Show": "Edit the form" / "Preview" ("The form" to a reader)
+    hides the unchosen one.
+  - Built since v62 (draw it, it is not in the records): T418's "Who fills in this section" / "Who fills in this field"
+    (input.form-control.font-mono, the grammar as help, the read "The registrar, or whoever filed it (the usual)." /
+    "Whoever fills in its section (the usual)." / "Reads: ‹words›."); T407's wording-only mode (Edit alone on each row,
+    only the words as inputs, every key and other setting as text, under "Written by the MSF release. Only its words can
+    be changed here: field labels, help text, section titles and option labels. When the MSF release next changes this
+    form, its words replace yours. Nobody is offered it when filing an activity.").
+  - Loading, the load error and Unavailable are flow 17's: reuse them; draw none.
+
+SCREEN 1 — FORM TAB: A CONDITION (Prof Mbatha on KGK Teaching Session Log; devadmin and readers where marked)
+  The part (NEW, a writer's only): at the end of a field's editor, after "Who fills in this field" and Required, and at
+  the end of a section's editor, after "Who fills in this section": fieldset (legend "Shown") holding:
+  - a .choice-group of two radios under the legend "Show this field" ("Show this section" in a section's editor):
+    "Always" (how a field with no condition opens) and "Only when…". Choosing "Only when…" draws one condition row,
+    its Field focused. Choosing "Always" on a field holding conditions removes them, and the read says so (T5).
+  - Each condition row: three labelled controls in a row (stacked at 390, each 44 px): "Field" (a select of every field
+    of the form by label, the key after in the option's text, "Audience (audience)", grouped by section with
+    <optgroup label="‹section title›">; it leaves out the field the condition sits on, and in a section's editor that
+    section's own fields: a rule cannot read itself, T4); "Test" (a select of the tests the chosen field's type takes,
+    below; it opens on "is" where the type takes it, else "is filled in"); "Value" (the input the type takes, below;
+    absent for "is filled in" and "is not filled in", where the row reads "No value: this test needs none."). Then
+    Remove (btn-outline btn-sm, named "Remove condition 2 of Supervising consultant"), offered when there are two rows
+    or more; with one row, "Always" is how a condition goes.
+  - Once there are two rows: above them, a .choice-group under the legend "Shown when" with two radios, "all of these
+    hold" (how it opens) and "any of these hold".
+  - "Add a condition" (btn-outline btn-sm, Icon plus, named "Add a condition to Supervising consultant"); it adds a row
+    under the last and moves the focus to the new row's Field.
+  - Under the rows, the read (p.muted, id described by the fieldset): "Shown when Audience is Registrars." / "Shown when
+    any of: Audience is Registrars; Audience is Interns." / "Shown when all of: …". The read changes on a select's
+    change and on a value input's change (blur), never per keystroke.
+  - The warning, where the editor can tell (two "is" rows on one Choice or Multi-choice field under "all of", or "is X"
+    beside "is not X"): Alert warning in the part, "These can never all hold, so Supervising consultant would never
+    show." (PROPOSED words, round 1's, "both" made "all"). A warning, not a refusal: the save keeps the rule.
+  - The closed row: under the meta line, the read in words (the same sentence), .field-row-meta. On a section, the same
+    under the head's key line.
+  - The preview obeys the rule on the preview's own values: with Audience blank, Supervising consultant is absent from
+    ActivityForm; choose Registrars in the preview's Audience and it appears under Learning objectives. Above
+    ActivityForm, under h2 "Live preview", one line (p.muted.text-sm, outside the renderer, T3): "Hidden now by its
+    condition: Supervising consultant." (NEW); none when nothing is hidden.
+  The tests and their value inputs (from D/Schema/ShowIf.cs; the six of T421 and no other; the words PROPOSED, T2):
+  | Field type | Tests offered (stored operator) | Value input |
+  | Text, Long text | is (equals), is not (not_equals), is filled in (is_set), is not filled in (is_not_set) | a text input; compared as text, exactly |
+  | Number | is, is not, is more than (greater_than), is less than (less_than), is filled in, is not filled in | a number input; "is more than" and "is less than" refuse a value that is not a number (ShowIf.Create) |
+  | Date | is, is not, is filled in, is not filled in | a date input, ISO |
+  | Choice | is, is not, is filled in, is not filled in | a select of its options by label, storing the option's value ("Registrars"; procedure_log's "None" stores none) |
+  | Multi-choice | includes (equals: the chosen values include it), does not include (not_equals), is filled in, is not filled in | a select of its options by label |
+  | EPA | is, is not, is filled in, is not filled in | the type's own EPAs, "PAED-015 — Teaching and applying …", as the preview's picker (DATA: the EPA's id is stored; EpaOptions is read today for the preview) |
+  | Scale, Likert | is filled in, is not filled in | none |
+  | User, Procedure reference, File, Signature | is filled in, is not filled in | none |
+  "Filled in" is ShowIf's "set": present, not blank and not an empty list. "is more than" and "is less than" are offered
+  on Number alone. ShowIf would compare any value stored as a number (a Scale's or a Likert's rating is one, T417); I
+  have not chosen to offer them there (T2): say so on the Spec as the alternative.
+  Values in the reads: an option by its label ("Complication is not None"); a date ISO; an EPA as "PAED-015"; a number
+  as typed. A Multi-choice reads "‹label› includes ‹option›".
+  procedure_log's condition (a reader, Prof Mbatha, on the Demo College's Procedure Log; Illustration: no step opens it):
+  the closed row of Complication details reads "Shown when Complication is not None."; its View opens a dl.detail-list
+  whose rows gain "Shown", "When Complication is not None" (NEW row; after T418's row "Who fills it in"). No editor, no
+  JSON. The reader's preview obeys it.
+  Edge cases (draw as words on the Spec unless a board is named): a condition naming a field in a section that is itself
+  hidden reads as written and holds as ShowIf says (a hidden field is not filled in); two rows that can never all hold
+  (R2-A05); a rule on a field naming a field after it (order does not matter: no word).
+  KEPT AS WRITTEN (Q12, from B; Illustration: no seed holds a group deeper than one level): devadmin on Procedure Log,
+  whose Complication details carries, in procedure_log's own fields and values,
+    { "all_of": [ { "field": "complication", "operator": "not_equals", "value": "none" },
+                  { "any_of": [ { "field": "role", "operator": "equals", "value": "primary" },
+                                { "all_of": [ { "field": "supervision", "operator": "equals", "value": "independent" },
+                                              { "field": "patient_age_band", "operator": "equals", "value": "neonate" } ] } ] } ] }
+  (the group's shape, all_of and any_of around a list, is lane A's to build; mark it PROPOSED). The Shown part then
+  holds, in place of the rows: "Only when…" chosen and the rule read as a nested list (ul.list-unstyled inside ul),
+    "Shown when all of these hold:" / "Complication is not None" / "any of these holds:" / "Role is Primary operator" /
+    "all of these hold:" / "Supervision is Independent" / "Patient age band is Neonate";
+  then "This rule is three levels deep, and this editor writes one. Wombat keeps it as written." (PROPOSED, round 1's
+  B1, "deep; this" made "deep, and this"); then two buttons, btn-outline btn-sm: "Edit this rule as JSON" (aria-expanded,
+  aria-controls its box) and "Replace it".
+  - Edit this rule as JSON, open: a textarea.form-control.font-mono, label "This rule as JSON", holding the rule's
+    show_if laid out by Wombat one property a line; help "Save draft reads it. Wombat keeps it as you write it here."
+    (NEW); a parse error at Save draft under it, "The condition is not valid JSON. Check the brackets and commas near
+    line 4." (NEW, the built MalformedJson's pattern), with the summary line "Form, field Complication details: The
+    condition is not valid JSON. …" and "Form 1 problem"; a grammar refusal there in ShowIf's own words (an operator it
+    does not know: "Shown only when: 'between' is not a condition Wombat knows. Use one of: equals, not_equals, is_set,
+    is_not_set, greater_than, less_than.", built). Closing the box keeps what was typed.
+  - Replace it asks nothing (an unsaved change, Q8's rule; nothing is saved until Save draft): the part becomes the
+    one-level editor with "Only when…" and one empty row, its Field focused, and in place of the kept rule a line and a
+    button: "The rule kept as written goes when you save the draft." and "Put back the kept rule" (both NEW), which
+    restores it until Save draft.
+  - The closed row: "Shown by a rule kept as written: three levels deep." (NEW). A reader's View: the nested list.
+  - The T133 trap, said on the board: the builder carries the rule verbatim and writes it back unchanged at Save draft;
+    only the box or Replace it changes it. The parsers refuse a property they do not know (Obs:
+    FormSchemaParser.cs:661, WorkflowParser.cs:340, CreditRulesParser.cs:141), so "a property Wombat may add later" is
+    one the DSL will know and the editor will not show: it is carried the same way, and the editor in place lists it as
+    "Kept as written: ‹property›." (NEW; Illustration, words only on the Spec).
+
+SCREEN 2 — FORM TAB: MOVE TO SECTION (Prof Mbatha on KGK Teaching Session Log; Illustration: no step moves a field)
+  The two-section form is KGK's after Add section, as built: "Section 2" (section_2) holding "New field" (field_1). The
+  part (NEW, a writer's only): in a field's editor, after Shown, fieldset (legend "Section"): a select "Move to" of the
+  form's other sections by title (it opens on "Choose a section", no value) and a button, btn-outline btn-sm, "Move to
+  Section 2" once one is chosen ("Move" while none is, aria-disabled with its reason beside it, "Choose a section to
+  move it to." NEW); help "It goes to the end of that section. Its key, label and rules stay as they are, and so does
+  every condition, move and setting that names it." (NEW, round 1's shortened).
+  - After Move: the row stands at the end of Section 2, its editor still open under it; the focus on the editor's h4,
+    "Field Supervising consultant"; the line "Moved to Section 2, at its end." (PROPOSED, round 1's) in the editor's
+    head, role="status". Up and Down now work within Section 2 (Up enabled, Down natively disabled at its end).
+  - A one-section form: the part reads "This form has one section, so Supervising consultant cannot move. Add a section
+    to move it." (round 1's, PROPOSED) and offers no select.
+  - Publish, after Save draft: "Field 'Supervising consultant' moves from 'Teaching session' to 'Section 2'." (PROPOSED,
+    the built warnings' form; DATA: the published version's section of each field). Unsaved: the built "Save draft to
+    see what publishing changes.".
+  - At 390: the part's select and button stack full width, 44 px; after the move the page scrolls the moved editor's
+    heading into view.
+
+SCREEN 3 — FORM TAB: REPEAT THIS SECTION N TIMES (Illustration: Prof Mbatha on a draft type of her own, its key and
+  name ‹…›, with one section "PDSA cycle" (pdsa) of four required Long text fields, Plan (plan), Do (do), Study
+  (study), Act (act); and KGK Teaching Session Log for one refusal)
+  - In a section's editor, after Shown: a button, btn-outline btn-sm, "Repeat this section…" (NEW; aria-expanded,
+    aria-controls its panel; not offered in wording-only mode). It opens a .note-panel--form in place under it (flow
+    12's form in a note panel), .note-panel-title "Repeat PDSA cycle" (NEW), holding:
+    "How many times" * (a number input, 44 px at 390; empty as it opens; focused), help "From 2 to 10. Each copy is an
+    ordinary section: change any of them on its own, and nothing remembers they were repeated." (NEW, round 1's);
+    the list "It will write these sections in place of PDSA cycle:" (NEW), drawn once a number is entered (on change):
+    "PDSA cycle 1 (pdsa_1): Plan (pdsa_1_plan), Do (pdsa_1_do), Study (pdsa_1_study), Act (pdsa_1_act), required as now",
+    "PDSA cycle 2 (pdsa_2): … , optional", "PDSA cycle 3 (pdsa_3): … , optional" (keys in <code>);
+    then "The first copy keeps each field's Required; the others are optional, as QI Project holds them. A condition
+    naming a field of this section names the same field in each copy." (NEW);
+    then its .form-actions: "Repeat 3 times" (btn-primary, its count following the input; "Repeat" while empty) and
+    "Cancel" (btn-outline), which closes the panel, the focus back on "Repeat this section…".
+  - After: three ordinary sections in the outline, PDSA cycle 1–3, each with its four fields; the focus on PDSA cycle
+    1's h3; the line "Wrote 3 sections: PDSA cycle 1, PDSA cycle 2 and PDSA cycle 3. Nothing is saved until Save
+    draft." (PROPOSED, round 1's), said in place under PDSA cycle 1's head, role="status", not in the result region
+    (T7).
+  - Refused before anything is written, under "How many times" (FieldRefusal, the danger icon, first in its
+    aria-describedby), the panel open, the number kept, the focus on the input; no RefusalSummary and no tab count (it
+    is not a save):
+    the key collision (Illustration: after the repeat above she adds a section, gives it the key pdsa again and repeats
+    it twice): "Repeat would write pdsa_1 and pdsa_2, which this form already has. Change this section's key, or the
+    number of times." (PROPOSED);
+    the form setting (KGK Teaching Session Log's Teaching session holds Date delivered, the form's encounter date field):
+    "Repeat would copy Date delivered, the form's encounter date field. A form setting names one field, so a copy cannot
+    be one. Move it to another section first." (PROPOSED; the same for the EPA field and the rating field);
+    out of range: "Write a whole number from 2 to 10." (NEW).
+  - At 390: the panel's input and list full width; the actions stacked, Repeat on top.
+
+SCREEN 4 — WORKFLOW TAB: THE WORKFLOW EDITOR (Prof Mbatha on KGK Teaching Session Log at Step 1.28; Dr Kruger on
+  Mini-CEX (Paediatrics) as the heavy case; devadmin for QI Project's Review move)
+  A writer's panel, in order: h2 "Workflow"; the states line as built ("Draft, where a new one starts · Logged, final ·
+  Cancelled"), read from the draft's model as it stands; "A new activity starts in" * (a select of the states by
+  label); h3 "States" (NEW heading) over a DataTable captioned "States"; "Add state"; h3 "Moves" over a DataTable
+  captioned "Moves"; "Add move"; h3 "Drawn from the tables" (NEW) over the diagram; then "Edit as JSON".
+  - States table: columns State (th scope="row": the label, its key in <code> under it), Kind ("Where a new one
+    starts", "Final", or "—"), Who may write the form in it (in words), and the actions (Edit, Delete; "Edit state
+    Logged", "Delete state Cancelled"). The Who column reads, by FieldPermissionEvaluator (Obs, :65–80): a final state
+    "Nobody: it is final."; a state no move leaves "Nobody: no move leaves it."; a blank rule "The registrar, or whoever
+    filed it (the usual)." (a state's blank is subject|creator, :18 and :80); a written rule in ActorRuleWords' words
+    ("The person Assessor names"). (The two "Nobody" lines are NEW.)
+  - A state's editor (tr.is-editing, its form in the next row's spanning cell, h4 "State Logged"): Key * (help "Changing
+    it changes it in every move that names it." NEW, T9), Label *, Final (.form-check; help "The activity is finished
+    when it arrives here, and its credit, if any, is given then. Nobody writes the form in a final state." NEW), and,
+    on a state that is not final, "Who may write the form in this state" (NEW label; T418's input, the same component,
+    its grammar help as built but its last sentence "The workflow's state can narrow it further." replaced for a state
+    by "Each section's and field's own rule still applies: a person must meet both." (NEW); its read as built, blank
+    reading "The registrar, or whoever filed it (the usual)."; its refusals as built, "Wombat has no role called
+    'Assesor'." and the like).
+  - Add state adds a row "New state" (key state_‹n›, the next free number; NEW), not final, its editor open, Key focused.
+    Delete asks nothing (an outline button, Q8): the row goes, the focus to the next row's Edit, else Add state. A move
+    that named it is refused at Save draft at that move (below). Deleting the start state leaves the start select on
+    "Choose a state", invalid at Save draft.
+  - Moves table: columns Move (th scope="row": its label as the activity page makes it from its key, "Cancel", with the
+    key in <code> under it; T352 item 4: no label input), From ("Draft or Requested"), To, Who moves it (words), Checks
+    ("The whole form", "The mover's own fields", "Formats only"), Note ("Required" / "No"), Fields required (labels, or
+    "—"), and the actions ("Edit move Log", "Delete move Cancel"). StackWide.
+  - A move's editor (h4 "Move Cancel"): Key * (help "Its name on the activity page is made from its key: cancel reads
+    'Cancel'." NEW, round 1's), From * (fieldset of checkboxes, the states by label; a final state not listed, and a
+    line under them "A final state is not offered: nothing moves on from it." NEW), To * (a select of the states by
+    label), "Who moves it" * (T418's input as built, its grammar help, its read "Reads: The registrar, or whoever filed
+    it."), then FILL WITH (NEW, C's chips): a div role="group" labelled "Fill with" holding btn-outline btn-sm buttons,
+    each filling the input in one press and naming what it fills ("Fill Who moves it with: The registrar, or whoever
+    filed it"):
+      "The registrar, or whoever filed it" (subject|creator); "The registrar" (subject); one per User field of the form,
+      "The person Supervising consultant names" (field:supervisor_user_id) on KGK, "The person Assessor names"
+      (field:assessor_user_id) on Mini-CEX.
+    A press replaces the input's text; the focus moves to the input, whose read follows; where the input held other
+    text, the read adds "It replaced: subject|field:topic." (NEW, T6). The input stays for anything else (a role, a
+    scope: QI Project's Review, role:SpecialityAdmin+scope:speciality, reads "A Speciality admin of the activity's
+    speciality").
+    Then "How much of the form it checks" (a .choice-group: "The whole form", "The mover's own fields", "Formats only"),
+    "A note is required" (.form-check), and "Fields required" (fieldset; a checkbox a field, by label, grouped by
+    section under a legend per section title; help "Each must be filled in before this move is made." NEW).
+  - Add move adds a row named from its key, move_‹n› ("Move 1"; NEW), From none, To "Choose a state", Who blank, the whole
+    form, its editor open, Key focused. Delete asks nothing.
+  - THE DIAGRAM (Q2, drawn properly; NEW, .workflow-diagram): a <figure> holding an SVG (role="img",
+    aria-labelledby its figcaption) and the figcaption "Drawn by Wombat from the states and moves above, and never
+    saved. The tables are the same workflow in words." (NEW). Each state a box with its label; the start state marked
+    by an arrow coming in from nowhere and the word "start"; a final state with a double outline and the word "final";
+    each move an arrow from each of its From states to its To, labelled with the move's name once per arrow. Layout
+    (PROPOSED, T10): columns by the fewest moves from the start (the start alone in the first), states within a column
+    in the States table's order, an arrow back to an earlier column drawn below the boxes; below 641 px of column the
+    same drawing runs top to bottom. A state no move reaches stands apart with a dashed outline. Colours by token only;
+    "start" and "final" are words as well as marks. Draw it for KGK (3 states, 2 moves), Mini-CEX (5 states; Cancel's
+    two arrows, from Draft and from Requested), procedure_log (one box, start and final, no arrow) and the 12-state,
+    20-move Illustration. A reader gets none (Q2).
+  - EDIT AS JSON (Q1; NEW wording of the disclosure): a button, btn-outline, "Edit as JSON" (aria-expanded="false",
+    aria-controls its region), closed as the tab opens. Its states, each drawn:
+    closed: the tables are the editor;
+    open: the region holds the built "Workflow JSON" textarea.form-control.font-mono and its built help ("After each save
+      this shows the rules as they were saved, laid out by Wombat, one property a line."), filled from the tables as they
+      stand, unsaved edits included, laid out by Wombat (WorkflowParser.Serialize); an editor open in place closes,
+      its edits kept; the button reads "Close Edit as JSON"; the tables stay as a read, losing their Edit, Delete, Add
+      state, Add move, the start select and the chips, under the line "You are editing the JSON below. Close it to
+      edit the tables, which then read it." (NEW);
+    an edit in the JSON, then Close: the JSON is read; it parses, so the tables and the diagram show it;
+    a parse error on Close or on Save draft: the region stays open, the text as typed, the built "The workflow is not
+      valid JSON. Check the brackets and commas near line 12." under the box, focused, and at Save draft the summary
+      line "Workflow: The workflow is not valid JSON. …" and "Workflow 1 problem";
+    a reader: no button, no JSON.
+    Credit's Edit as JSON is the same with "Credit rules JSON".
+  - Heavy: Mini-CEX (Paediatrics), Dr Kruger: 5 states (Requested's Who "The person Assessor names"; Completed final,
+    "Nobody: it is final."; Declined and Cancelled "Nobody: no move leaves it."), 4 moves, Cancel's editor open with
+    Draft and Requested ticked. The 12-state, 20-move Illustration: states ‹State 1›…‹State 12›, moves ‹Move 1›…‹Move
+    20›, under h1 "Edit ‹a type with 12 states and 20 moves›": both tables long, nothing sideways, the diagram in
+    columns. procedure_log (devadmin, Illustration): one state, Logged, where a new one starts and final; the Moves
+    table's empty state "No moves: an activity of this type is finished when it is filed." (NEW); Add move offered
+    and no state to move from (its From line says so).
+
+SCREEN 5 — CREDIT TAB: THE CREDIT EDITOR (Prof Mbatha on KGK; Dr Kruger on Mini-CEX (Paediatrics))
+  A writer's panel: h2 "Credit"; either the built "Credits nothing." with its built line "An activity of this type
+  counts towards no curriculum item, and its encounter date may not be after today.", or a card a rule; then "Add a
+  credit rule"; then "Edit as JSON" (as Workflow's, with the built "Credit rules JSON").
+  - A rule's card (.detail-card; NEW only if measured, § CLASSES): h3 "Rule 1" (NEW; "rule", the word the built
+    sentences use, T13), its sentence as built ("Counts 1 towards the curriculum item for the EPA in EPA, at the level
+    Supervision required for this encounter records."), and Edit, Delete ("Edit credit rule 1", "Delete credit rule 1").
+    Its editor in place under the sentence (h4 "Rule 1"): "Counts" * (a number input, whole numbers from 1, 1 as a new
+    rule opens; help "A whole number, from 1." NEW); "Matches through", a read-out (dl.detail-list), "EPA (epa_id), the
+    form's EPA field setting" (NEW; not a choice, Q11); "Level from" (a select: "No level", then the form's Scale fields
+    by label with the key after, "Supervision required for this encounter (overall_level)"; a new rule opens on "No
+    level"); help "Wombat compares this rating with the curriculum item's own required level for the registrar's
+    stage. It is not a threshold you set." (NEW, round 1's). Delete asks nothing; the focus to the next card's Edit, else
+    Add a credit rule.
+  - Add a credit rule (btn-outline, Icon plus): adds Rule ‹n› with its editor open, Counts focused. Where the form has no
+    EPA field setting (a new type's default draft; Illustration: KGK before 1.27 sets one) it is aria-disabled, in the
+    tab order, with its reason beside it as text: "Choose the form's EPA field on the Form tab to add a credit rule."
+    (PROPOSED, round 1's A5; Q11). KGK after 1.27 has the setting, so Add is offered under "Credits nothing.".
+  - KEPT AS WRITTEN (Q12; Illustrations), each a card of its own, read in words where Wombat has them, with Delete but no
+    Edit, and the line "Wombat keeps this rule as written. Change it under Edit as JSON." (NEW):
+    a fixed rating, on Mini-CEX (Paediatrics) as Rule 2: "Counts 1 towards the curriculum item for the EPA in EPA, at
+      the fixed level ‹rating›." (minimum_level_fixed; the sentence PROPOSED);
+    a literal curriculum item, on a type whose form has NO EPA field setting (‹a type›, Illustration): "Counts 1 towards
+      ‹curriculum item›." (curriculum_item_id; DATA: the item's name, by id, from any curriculum). Not on Mini-CEX: a
+      literal item beside an EPA field setting is refused at save today ("Credit rule 2 credits ‹…›, but the form's
+      activities are filed against the EPA in 'epa_id'. …", EvidenceEpa.CreditProblems, built), so round 1's A5 drew a
+      state that cannot be saved.
+  - A reader: the built sentence a rule, "Credits nothing." otherwise; no card, no JSON.
+
+SCREEN 6 — THE LIST AND A NEW TYPE: NEW FROM AN EXISTING TYPE (Prof Mbatha after 1.31; Dr Kruger at 6.14a)
+  - The list's header: New activity type (a.btn.btn-primary, Icon plus, as built), then "New from an existing type…"
+    (button.btn.btn-outline, aria-haspopup="dialog"; NEW, Q9), both only once the rows have loaded and only where the
+    caller may create. With nothing to copy, it is aria-disabled with its reason beside it, "Nothing is published that
+    you can copy." (NEW; Illustration).
+  - The dialog (ConfirmDialog in action mode with a field, flow 09; DESIGN.md: the field takes the first focus): title
+    "New from an existing type" (NEW); body "Its published version is copied into a new draft in Kgosi Kgari Teaching
+    Hospital: the form, the workflow and the credit rules. Nothing is saved until you press Save draft." (NEW; Dr
+    Kruger's names "College of Paediatricians of South Africa"); the field "Copy which type?" * (a select, focused as the
+    dialog opens, starting on "Choose a type", grouped by who sets the type with <optgroup>: "Kgosi Kgari Teaching
+    Hospital", "CPSA", "DEMO-C", each by name; help "The published types you can read. A type a Wombat release writes is
+    not offered." NEW); Cancel and "Copy" (btn-primary). Copy pressed with no type: "Choose a type to copy." under the
+    field (NEW), focused, the dialog open. Cancel or Escape: the focus back on "New from an existing type…". Copy goes to
+    /admin/activity-types/new?from=11.
+    Prof Mbatha's 21 (after 1.30; § FIXTURES): KGK Teaching Session Log; the ten CPSA instruments the College writes;
+    the ten Demo types. Dr Kruger's 20: the ten CPSA and the ten Demo (his own draft is unpublished; the two
+    system-managed never).
+  - A type's own page: a header action "Copy to a new type" (a.btn.btn-outline, NEW, Q9) to anyone who may read it and
+    create somewhere, on a published type that is not system-managed: Mini-CEX (Paediatrics) to Prof Mbatha (a reader:
+    her only header action); KGK Teaching Session Log to her (a writer: after Discard draft…). Not on Multi-Source
+    Feedback (Paediatrics) (6.14a, wording-only), nor on CPSA Case Presentation Log (unpublished). No dialog: it goes
+    straight to /new?from=‹id›.
+  - The new draft at /admin/activity-types/new?from=11: h1 "New activity type", the trail's last crumb the same; the
+    owner line "Kgosi Kgari Teaching Hospital · Institution"; the strip "Not published" / "None"; Publish off with its
+    reason; opens on Details. Under the strip, a standing Alert info (Role=""): "A copy of Mini-CEX (Paediatrics),
+    version 1. Nothing is saved until you press Save draft." (PROPOSED, round 1's). Details as built, Key * blank and
+    FOCUSED (help as built "Fixed once published."); Name * "Mini-CEX (Paediatrics) (copy)" (Q9); Scope, the read-out
+    "Institution · Kgosi Kgari Teaching Hospital" over "The one scope you can write in." (correction 1); This tool is *
+    starting on "Choose…" (required here, unlike a blank new type's "Not a WBA instrument"), help "Not copied: choose
+    what this type is. Mini-CEX (Paediatrics) is a Mini-CEX." (PROPOSED, round 1's) before the built help;
+    Description blank and Active ticked, as a new type opens (T17). Form, Workflow and Credit hold version 1's form,
+    workflow and credit rules, every property as written (each field's Who fills in, Mini-CEX's Requested state's
+    field:assessor_user_id, the Entrustment scale binding), editable as any draft.
+  - The first Save draft: as 1.26's, the page moves to /admin/activity-types/‹id›, still on Details, "Draft saved."
+    focused, h1 "Edit Mini-CEX (Paediatrics) (copy)", the strip "Not published" / "Saved 2026-11-29 by Nolwazi Mbatha";
+    the info line gone. Its key ‹key›: mine to choose (Q14).
+  - Refused, nothing saved, everything typed kept (RefusalSummary, "Details 1 problem"): a key another type holds,
+    "Details: An activity type with key 'kgk_teaching_log' already exists." (built, KeyTaken) with, at Key, the same
+    sentence (Illustration); This tool is left on Choose…, "Details: Choose what this type is." and at the select
+    "Choose what this type is." (NEW). A name another type holds is NOT refused today (no rule; T18): the second copy
+    of Mini-CEX (Paediatrics) saves as "Mini-CEX (Paediatrics) (copy)" beside the first (Illustration, words only on the
+    Spec).
+  - Dr Kruger's copy (Illustration): Scope as 6.14a's radios, Speciality chosen, Paediatrics a read-out; the owner line
+    "CPSA · Speciality · Paediatrics"; the body's institution words name the College.
+  - At 390: the list header's two actions full width, 44 px; the dialog's select and actions full width, stacked, Copy
+    on top.
+
+FIXTURES (the T403 replay, D = 2026-11-29; use these words; § CONTENT of round 1's message holds the rest):
+  People: Nolwazi Mbatha, Institutional admin, Kgosi Kgari Teaching Hospital (KGK); top bar "Nolwazi Mbatha". Anton
+    Kruger, College admin, College of Paediatricians of South Africa (CPSA); top bar "Anton Kruger". devadmin, "Demo
+    Administrator". Pieter du Plessis, Trainee (flow 03's page; 3.18). No one else; no titles on a board.
+  Types (id; key; name): 11 mini_cex_cpsa Mini-CEX (Paediatrics), published Version 1, 2026-11-29, Wombat's catalogue;
+    21 msf_cpsa Multi-Source Feedback (Paediatrics), system-managed; 22 learner_feedback_cpsa Learner Feedback
+    (Paediatrics), system-managed; 23 kgk_teaching_log KGK Teaching Session Log (from 1.26: Not published / Saved
+    2026-11-29 by Nolwazi Mbatha; from 1.30: Version 1, 2026-11-29, Nolwazi Mbatha / None); 24 cpsa_case_presentation_log
+    CPSA Case Presentation Log (6.14a, unpublished); the Demo types Procedure Log (procedure_log) and QI Project
+    (qi_project), ids ‹…›.
+  KGK Teaching Session Log as 1.27–1.29 leave it: round 1's CONTENT (one section Teaching session (session); Topic
+    (topic, Text, required); EPA (epa_id, EPA, required); Date delivered (delivered_on, Date, required); Audience
+    (audience, Choice, required: Interns, Medical students, Nursing staff, Registrars); Learning objectives (objectives,
+    Long text, required); Supervising consultant (supervisor_user_id, User, Names an Assessor, not required)); form
+    settings Date delivered (delivered_on), None — this form asserts no entrustment level, EPA (epa_id).
+  The default draft Step 1.28 starts from (built): states Draft (where a new one starts) and Submitted (final); one move
+    Submit (submit), Draft to Submitted, "The registrar" (subject), "The whole form", Note No. KGK's after 1.28: Draft
+    (where a new one starts), Logged (final), Cancelled; Log (log), Draft to Logged, "The registrar, or whoever filed
+    it", "The whole form", No; Cancel (cancel), Draft to Cancelled, the same, "Formats only", No.
+  Mini-CEX (Paediatrics) (project/ref/seeds/mini_cex_cpsa/): sections Request (request: EPA, Assessor, Date observed,
+    Clinical setting, Presenting problem, Case complexity), Entrustment (assessment: Supervision required for this
+    encounter, Scale; Who fills it in field:assessor_user_id), Feedback (feedback: What was done well, Areas for
+    development, Agreed plan; Who fills it in field:assessor_user_id); states Draft, Requested (editable_by
+    field:assessor_user_id), Completed (final), Declined, Cancelled; moves Submit (submit; subject|creator; owned),
+    Complete (complete; field:assessor_user_id; all), Decline (decline; field:assessor_user_id; note required; draft),
+    Cancel (cancel; from draft and requested; subject|creator; draft); one rule: epa_field epa_id, amount 1,
+    minimum_level_field overall_level.
+  Procedure Log (project/ref/seeds/procedure_log/): one section Procedure log (procedure): Procedure, Date, Patient age
+    band (Neonate, Child, Adult, Older adult), Indication, Role (Primary operator, Assistant, Observer), Supervision
+    (Independent, Indirect, Direct), Complication (None, Minor, Major), Complication details (shown when Complication
+    is not None), Reflection; one state Logged (where a new one starts, final); no move; credits nothing.
+  QI Project (project/ref/seeds/qi_project/): Project; PDSA cycle 1–3 (pdsa_1…pdsa_3, pdsa_N_plan/do/study/act, cycle 1
+    required); Close out; states Draft, Submitted, Reviewed (final); Submit (subject; all) and Review
+    (role:SpecialityAdmin+scope:speciality; all).
+  The chooser's rows (Prof Mbatha after 1.30, 21, by name in each group): "Kgosi Kgari Teaching Hospital": KGK Teaching
+    Session Log. "CPSA": Case-Based Discussion (Paediatrics), Chart-Stimulated Recall (Paediatrics), Clinical Audit
+    (Paediatrics), Clinical Case Analysis (Paediatrics), Direct Observation (Paediatrics), DOPS (Paediatrics), Mini-CEX
+    (Paediatrics), Portfolio and Logbook Review (Paediatrics), Random Case Analysis (Paediatrics), Reflective Exercise
+    (Paediatrics). "DEMO-C": ACAT, Case-based Discussion, DOPS, Journal Club, Mini-CEX, Procedure Log, QI Project,
+    Reflective Note, Research Output, Teaching Session. Dr Kruger's 20: the CPSA and DEMO-C groups alone.
+  The read's words (built, ActorRuleWords): subject "The registrar"; creator "Whoever filed it"; subject|creator "The
+    registrar, or whoever filed it"; field:supervisor_user_id "The person Supervising consultant names";
+    subject|field:supervisor_user_id "The registrar, or the person Supervising consultant names";
+    role:SpecialityAdmin+scope:speciality "A Speciality admin of the activity's speciality"; a rule it cannot word, "Wombat
+    cannot put this rule in words; it is saved as written." and the rule in <code>.
+
+WORDS (every control and message by kind; built, round 1's PROPOSED, or NEW; draw them as given):
+  Results (ActionResult, focused): "Draft saved." (built); "Published version 1." (built); in place, role="status":
+    "Moved to Section 2, at its end." (round 1's); "Wrote 3 sections: PDSA cycle 1, PDSA cycle 2 and PDSA cycle 3.
+    Nothing is saved until Save draft." (round 1's).
+  The summary (RefusalSummary as built: "Nothing was saved." / "Everything you typed is kept."; each line a link that
+    switches to its tab, opens the editor in place and focuses the control). The prefixes: built "Form, field ‹label›:",
+    "Form, section ‹title›:", "Workflow, move ‹label›:", "Workflow:", "Details:"; NEW "Workflow, state ‹label›:" and
+    "Credit, rule ‹n›:" (the latter replacing the built "Credit:" now that each rule has a place; T13). The lines, the
+    tab's count, and the words at the place (under the control, the danger icon, first in its aria-describedby; the row
+    or card with .is-refused's stripe and the same words):
+    1 a condition naming a deleted field (Illustration: Audience deleted while Supervising consultant's condition names
+      it): "Form, field Supervising consultant: Its condition names 'audience', which is not a field of this form."
+      (NEW); at the Field select, which keeps "audience (not in the form)" chosen and invalid: "Its condition names
+      'audience', which is not a field of this form. Choose another field, or remove the condition." (NEW); "Form 1
+      problem".
+    2 "is more than" on a Choice (Illustration: a condition written while Audience was a Number, its type then changed):
+      "Form, field Supervising consultant: Its condition asks whether Audience is more than ‹n›, but Audience is a Choice
+      field. 'Is more than' and 'is less than' compare numbers." (NEW); at the Test select, "Audience is a Choice field,
+      so it cannot be more or less than a number. Choose another test." (NEW).
+    3 a move's fields required naming a deleted field (Illustration: Log requires Learning objectives, then it is
+      deleted): "Workflow, move Log: Fields required names 'objectives', which is not a field of this form." (NEW); at
+      its checkbox, kept ticked as "objectives (not in the form)": "Log requires 'objectives', which is not a field of
+      this form. Untick it, or add the field back." (NEW); "Workflow 1 problem".
+    4 a move to a state not declared (Cancelled deleted while Cancel names it): "Workflow, move Cancel: Transition 'cancel'
+      references undeclared target state 'cancelled'." (built sentence); at To, which keeps "cancelled (not a state)"
+      chosen: "Cancel moves to 'cancelled', which is not a state of this workflow. Add the state, or change where Cancel
+      goes." (PROPOSED, round 1's).
+    5 a state no move reaches (Cancel deleted, Cancelled kept): "Workflow, state Cancelled: Workflow contains
+      unreachable states: cancelled." (built sentence); at the state's row: "No move reaches Cancelled from Draft, where a
+      new one starts. Add a move to it, or delete it." (NEW).
+    6 a field: rule naming a non-User field (Step 1.28's slip, typed in Cancel's Who): "Workflow, move Cancel: Transition
+      'cancel' actor names 'field:topic', but 'topic' is not a User field; a field: rule must name a User field." (built);
+      under Who moves it in Cancel's editor, and on its row: "Move Cancel cannot be read: 'topic' (Topic) is not a User
+      field, so it names nobody." (built). The editor's own check before sending says the same (T418's
+      EditableByNotAPersonField, built); draw the save's.
+    7 a credit rating field that is not a Scale field (Illustration: Dr Kruger changes Supervision required for this
+      encounter's type to Choice, unsaved): "Credit, rule 1: Rule 1 takes its level from Supervision required for this
+      encounter, which is a Choice field. A level comes from a Scale field." (NEW); at Level from, which keeps it chosen
+      and invalid: "Supervision required for this encounter is a Choice field. Choose a Scale field, or No level." (NEW);
+      "Credit 1 problem".
+    8 a credit EPA field that is not the form's EPA field setting (Illustration: the setting changed to ‹another EPA
+      field›): "Credit, rule 1: Credit rule 1 reads its EPA from field 'epa_id', but the form's EPA field is '‹key›'. The
+      EPA an activity is filed against and the EPA it credits must be the same field." (built); at the card: "Rule 1
+      reads its EPA from 'epa_id', but this form's EPA field is '‹key›'. Use '‹key›'." (built).
+    9 Repeat writing a key that exists: § SCREEN 3 (under its input; not a save).
+    Also: a parse error in an Edit as JSON box (built MalformedJson, § SCREEN 4); a start state deleted: "Workflow:
+    Initial state 'draft' is not declared." (built) and at the select "Choose the state a new activity starts in."
+    (NEW); the built guard sentence never reached from a page that offers nothing.
+  Warnings and notices: the never-all-hold warning (§ SCREEN 1); the wording-only notice (built); T300's notice (built);
+    Publish's built "Save draft to see what publishing changes."; Publish's new warnings (PROPOSED, the built form):
+    "Field 'Supervising consultant' moves from 'Teaching session' to 'Section 2'."; "Field 'Supervising consultant' will
+    be shown only when Audience is Registrars."; "Field 'Complication details' will be shown always."; "State
+    'Cancelled' will be removed. Activities already filed stay on version 1, in the state they are in." (T11); "Move
+    'Cancel' will be removed."; DATA: the published workflow and credit, beside the schema GetPublishWarnings reads.
+  Hints and empty states: § SCREENS' help lines; "No moves: an activity of this type is finished when it is filed."; the
+    chooser's "Nothing is published that you can copy.".
+
+PROPOSED (THIS ASK: choices this message makes; list them on the Spec with their numbers):
+  T1 The condition part sits last in an editor, after Required (a field) or Who fills in (a section), so the built order
+    of every other input is unchanged.
+  T2 The tests' words: "is", "is not", "is filled in", "is not filled in", "is more than", "is less than"; on a
+    Multi-choice "includes", "does not include". They replace round 1's "is set" and "is greater than" (NEW beside
+    them). "is more than" / "is less than" on Number alone; Scale and Likert (stored as numbers, T417) could take them,
+    and do not (the alternative for the review).
+  T3 The preview's line "Hidden now by its condition: ‹labels›." stands under h2 Live preview, outside ActivityForm, so
+    the renderer stays flow 03's.
+  T4 A field's own condition picker leaves out the field itself and, in a section's editor, the section's own fields.
+  T5 Choosing "Always" on a field with conditions removes them at once (nothing is saved until Save draft), and the
+    read says "Shown always." until Save draft.
+  T6 A chip replaces the input's text; where it replaced other text, the read says "It replaced: ‹text›." until the next
+    change.
+  T7 Move's and Repeat's results are said in place (role="status" under the moved editor's head or the first copy's
+    head), not in the result region, which stays for save, publish and discard (DESIGN.md: "A result stays until the next
+    save, publish or discard").
+  T8 A state's Who column says "Nobody: it is final." and "Nobody: no move leaves it." as FieldPermissionEvaluator
+    decides; a final state's editor offers no Who input.
+  T9 Renaming a state's key renames it in every move that names it, and in the start select (the editor's model).
+  T10 The diagram's layout rule (§ SCREEN 4), its words, and its being a writer's only.
+  T11 A removed state's warning names what happens: activities already filed stay on their version, in their state
+    (T416); nothing moves them.
+  T12 Edit as JSON is a disclosure button (aria-expanded), not <details>: closing it reads the JSON on the server.
+  T13 A credit rule is "Rule ‹n›" on its card and "Credit, rule ‹n›:" in the summary, the word the built sentences use
+    ("Credit rule 1 reads its EPA …"), in place of the brief's "Credit, directive ‹n›:" (the alternative for the
+    review).
+  T14 No new refusal for a move from a final state (correction 9): the editor does not offer one, and a typed one saves.
+    Mine to decide whether a save should refuse it.
+  T15 "New from an existing type…" is aria-disabled with its reason when nothing is published that the caller can copy,
+    rather than absent.
+  T16 "Copy to a new type" is an a.btn (it navigates), offered to a reader too, on a published, not system-managed type.
+  T17 What a copy carries: the published version's form, workflow and credit rules, every property as written; not the
+    instrument (asked), the key (blank), the scope (the caller's), the description (blank) or Active (ticked, as a new
+    type opens). It does not copy the Demo or College types' seed ownership: a copy is the caller's own.
+  T18 A name another type holds is not refused (no rule today; flow 20's CR-3 records that two types sharing a name
+    merge in a portfolio). Mine to decide whether a copy's save should refuse it.
+  T19 Add state's "New state" (state_‹n›) and Add move's move_‹n› ("Move ‹n›"), each opening its editor with Key focused,
+    as Add field's "New field" (field_‹n›).
+  T20 A reader's Workflow read gains a States table, captioned "States, as saved" (State, Kind, Who may write the form
+    in it), above "Moves, as saved" (DATA: a state's editable_by is in workflow.json; the read does not show it today).
+    1.25's Expect changes with it.
+
+STATES TO DRAW (each at 1280 and 390, with the role's menu and the shell; R2-…-390 twins carry the same words; about
+  70 states, some 140 boards with their twins, the Spec and the Steps):
+  R2-A. Screen 1, a condition:
+    R2-A01 1.27b SAMPLE: Supervising consultant's editor open, Shown on Always (the part as it opens). R2-A02 "Only
+    when…": one row, Audience, is, Registrars (SAMPLE), the read; the preview with Audience blank, the field absent, the
+    hidden line (T3). R2-A03 the preview's Audience on Registrars: the field present, no hidden line (at 390 with
+    Preview chosen). R2-A04 a second row, any of (focus on its Field after Add). R2-A05 the same, all of, with the
+    warning. R2-A06 Done: the closed row's read, the focus on Edit. R2-A07 a section's condition (Illustration,
+    devadmin on QI Project: PDSA cycle 2 shown when Act (PDSA cycle 1) is filled in; the Field picker's optgroups make
+    Act's section plain). R2-A08 the tests and value inputs: one editor per type row of § SCREEN 1's table (Choice,
+    Number with "is more than", Text, Date, Multi-choice "includes", EPA, a set-only type), Illustration where KGK has no
+    such field. R2-A09 Test on "is filled in": the Value absent, its line. R2-A10 heavy: four rows, any of (Audience is
+    Interns, Medical students, Nursing staff, Registrars; Illustration), and the 6-section, 40-field form's Field
+    select open, grouped (Illustration, h1 "Edit ‹a type of 6 sections and 40 fields›", Hide fields on the heads).
+    R2-A11 kept as written (devadmin, Procedure Log, Complication details): the nested read, the line, the two buttons.
+    R2-A12 Edit this rule as JSON open. R2-A13 its parse error at Save draft (the summary, Form 1 problem, the box).
+    R2-A14 Replace it pressed: the one-level editor, "Put back the kept rule". R2-A15 a reader: Prof Mbatha on Procedure
+    Log, the closed row and the View with "Shown" (S4). R2-A16 refusal 1 (a deleted field). R2-A17 refusal 2 (a test on
+    the wrong type). R2-A18 wording-only: Dr Kruger on Multi-Source Feedback (Paediatrics), a field's wording editor:
+    no Shown, no Section, no Repeat; "Shown" read as text, "Always".
+  R2-B. Screen 2, Move to section:
+    R2-B01 Section 2 added; Supervising consultant's editor, its Section part, "Move to" on Section 2. R2-B02 after the
+    move: the row at Section 2's end, its editor open, the focus on its h4, the line. R2-B03 one section: the part's
+    sentence (the 1.27 form). R2-B04 the Publish tab after Save draft: the move's warning.
+  R2-C. Screen 3, Repeat:
+    R2-C01 the PDSA cycle section's editor with "Repeat this section…". R2-C02 the panel open, 3, the list. R2-C03 after:
+    three sections, the focus on PDSA cycle 1's h3, the line. R2-C04 the key collision. R2-C05 KGK's Teaching session:
+    the form-setting refusal. R2-C06 11: out of range.
+  R2-D. Screen 4, the workflow:
+    R2-D01 1.28 start: the default draft as tables (Draft, Submitted; Submit), the diagram (two boxes). R2-D02 Submitted's
+    editor, key and label changing to logged / Logged, Final ticked, no Who input (T8). R2-D03 Add state: "New state"
+    open, Key focused. R2-D04 Submit's editor (key log), Who with the chips, "The registrar, or whoever filed it"
+    pressed. R2-D05 Add move: cancel, From Draft (the final-state line), To Cancelled, Formats only. R2-D06 1.28's slip:
+    Cancel's Who "subject|field:topic", Save draft refused (refusal 6): the summary focused, Workflow 1 problem, the
+    words under Who and on the row. R2-D07 1.28 saved: "Draft saved."; States, Moves, the diagram, Edit as JSON closed.
+    R2-D08 Draft's editor: "Who may write the form in this state" blank, its read (the usual). R2-D09 a chip replacing
+    typed text: "It replaced: subject|field:topic." R2-D10 refusal 4 (Cancelled deleted). R2-D11 refusal 5
+    (unreachable). R2-D12 refusal 3 (fields required). R2-D13 Edit as JSON open: the tables a read, the line. R2-D14 its
+    parse error. R2-D15 heavy: Mini-CEX (Paediatrics), Dr Kruger, Cancel's editor (Draft and Requested), Requested's Who,
+    the diagram. R2-D16 the 12-state, 20-move Illustration. R2-D17 procedure_log, devadmin: one state, no move, the
+    diagram's one box. R2-D18 QI Project's Review, devadmin (Illustration): its Who read "A Speciality admin of the
+    activity's speciality". R2-D19 a reader: Prof Mbatha on Mini-CEX (Paediatrics): "States, as saved" (T20) and "Moves,
+    as saved", no diagram, no JSON. R2-D20 wording-only: MSF's Workflow, a reader's.
+  R2-E. Screen 5, credit:
+    R2-E01 1.29: KGK, "Credits nothing." with Add a credit rule offered. R2-E02 a new type's default draft: Add
+    unavailable with its reason. R2-E03 Mini-CEX (Paediatrics), Dr Kruger: Rule 1's card. R2-E04 its editor open.
+    R2-E05 adding it (Illustration: the rule deleted, then Add): Rule 1 new, Counts 1, Level from No level, then chosen.
+    R2-E06 kept: the fixed rating as Rule 2. R2-E07 kept: a literal curriculum item on ‹a type› with no EPA field
+    setting. R2-E08 refusal 7. R2-E09 refusal 8. R2-E10 Edit as JSON open on Credit. R2-E11 a reader (Prof Mbatha on
+    Mini-CEX (Paediatrics)): the sentence; and MSF's Credit to Dr Kruger, "Credits nothing.", a reader's.
+  R2-F. Screen 6, a copy:
+    R2-F01 1.31's list with "New from an existing type…". R2-F02 the dialog, the select focused. R2-F03 the select open,
+    its three groups (21). R2-F04 Copy pressed with no type: its refusal in the dialog. R2-F05 the new draft at
+    /new?from=11, Details, Key focused, the info line, Scope a read-out, This tool is on Choose…. R2-F06 its Form tab
+    (Mini-CEX's form copied). R2-F07 the first Save draft. R2-F08 the key refused. R2-F09 This tool is refused. R2-F10
+    Mini-CEX (Paediatrics) to Prof Mbatha, a reader, "Copy to a new type" in the header. R2-F11 Dr Kruger's dialog (20)
+    and the MSF page offering no Copy. R2-F12 the action unavailable, nothing to copy (Illustration). R2-F13 Dr Kruger's
+    copy's Details, Scope radios (Illustration).
+  R2-G. The frame:
+    R2-G01 the Publish tab with unsaved edits ("Save draft to see what publishing changes."). R2-G02 the Publish tab
+    after a draft that moves a field, adds a condition and removes a state (Illustration on KGK after 1.30): the
+    warnings. R2-G03 A.7.9: KGK's builder at 390 (390 only), the Workflow tab, both tables stacked, a move's editor
+    open, every control 44 px.
+
+ALSO, as flows 12–20's round 2 did:
+  - Every page: one h1 (PageHeader), then h2 per tab panel, h3 per section, state table, move table or rule, h4 per
+    editor in place, in order; every table captioned, not repeating its heading, scope on its headers and th
+    scope="row" on each row; every row action named for its row, no two alike; ISO dates; no sideways scroll at 1280,
+    768 or 390.
+  - Focus after every action, drawn with the focus marker: Edit to the editor's first input, Done back to Edit; Add a
+    condition to the new row's Field; Remove to the next row's Field, else the previous, else "Only when…"; Move to the
+    moved editor's h4; Repeat to the first copy's h3, Cancel to "Repeat this section…"; Add state and Add move to the
+    new Key; Delete to the next row's Edit, else Add; a chip to the input; Edit as JSON to the box, Close to the
+    button; Replace it to the new row's Field, Put back to "Edit this rule as JSON"; the dialog to its select, Cancel
+    and Escape to the trigger, Copy to the new draft's Key; every result and summary focused; a summary line to its
+    control.
+  - Keyboard: no drag, no per-keystroke work. Selects, radios and the number are read on change, a text value on blur.
+    The diagram is not interactive.
+  - Name every design-system component you use (PageHeader, the tabs, the outline, FormField, FieldHelp, FieldRefusal,
+    RefusalSummary, ActionResult, Alert with Role="" for a standing notice, DataTable with StackWide and tr.is-editing,
+    note-panel, choice-group, ConfirmDialog in action mode with a field, ActivityForm placed, Icon by its Lucide name:
+    plus), and mark anything else NEW (only § CLASSES' rows).
+  - Nothing of flows 01–20 drawn as changed but what this message names. The filing page (flow 03) has no board; 3.18b
+    is a Steps row.
+
+CLASSES (name each on the Spec's class table; every other class a board uses is the design system's, "reuses .x"):
+  - The condition part: fieldset.choice-group for the radios; the rows in a ul.list-unstyled; the read p.muted. NEW
+    .condition-row only if the three controls and Remove cannot sit in a .form-grid row: measure at 1280 in the
+    editor's own width (the outline column beside the preview) and say what it measured. The kept rule's
+    nested list: ul.list-unstyled with a NEW indent rule only if needed (.kept-rule).
+  - Move and Repeat: .form-grid; .note-panel.note-panel--form with .note-panel-title; .form-actions.
+  - Workflow: DataTable (.clinic-table, .clinic-table--stack-wide) with tr.is-editing (T176) for both tables; NEW
+    .workflow-diagram (the figure, its SVG's boxes, arrows and labels: strokes and fills by token) and .fill-with (the
+    chips' row: a flex wrap with gap, 44 px at 390) if .actions-cell or .filter-actions cannot do it.
+  - Credit: .detail-card a rule, or NEW .credit-rule if measured; dl.detail-list for "Matches through".
+  - The copy: ConfirmDialog with FieldContent; the list header's actions as built; Alert info for the copy's line.
+  - No .json-editor, .json-disclosure, .rule-table, .rule-editor-row, .list-panel, .state-card, .actor-choices,
+    .directive-fieldset, .copy-chooser or .repeat-preview (round 1's N5, N7–N9, N11–N14): each is a shipped class's job.
+  - Icons by Lucide name: plus (Add a condition, Add state, Add move, Add a credit rule, New activity type), and none on
+    a row action, a chip or a test.
+
+SPEC BOARD, "R2-0-spec" (more boards "R2-0-spec-2", … if it runs long):
+  - FIRST: which reference files you opened (the 23 captures, the nine seeds, the design system's records), and which
+    you could not read, said plainly.
+  - The decisions (Q1–Q13) in one table, each with the boards that draw it; then corrections 1–13 and S3–S17, each with
+    its board; then T1–T20; which boards are Illustrations; "Settled on the canvas", one line each.
+  - The changes the boards need, written as code changes, each PROPOSED (decided ones say their Q): the schema model
+    carrying a group and a kept rule (BuilderModels' three ShowIf strings become a tree; FormSchemaParser and Serialize;
+    ShowIf's FieldsRead and Holds for a group: lane A); the workflow model (F3) over WorkflowParser.Serialize, so
+    HasUnsavedEdits' canonical compare holds; the credit model over CreditRulesParser.Serialize; F2's cross-checks and
+    their RefusalKinds, placed by BuilderRefusal (which places by flat section key today); GetActivityTypeEditorQuery
+    opening a source type's published version for ?from=‹id› and listing the copyable types (DATA); a state's
+    editable_by in WorkflowReadout (DATA, T20); GetPublishWarnings comparing workflow and credit (DATA); the EPA ids for a
+    condition's value (EpaOptions, read today); the literal item's name (DATA).
+  - The class table: every class a board uses, "reuses .x", CHANGED or NEW and why (with what it measured); the K rows
+    (.cv-*) apart.
+  - The DESIGN.md text each changes, written out (correction 12): § Builder layout ("The outline": the read line on a
+    row; a field's and a section's editor gain Shown, and a field's Section; "Who fills it in": a workflow state's
+    editable_by now has the input, with its "Nobody" reads, and the sentence "A workflow state's editable_by stays in the
+    Workflow JSON: the builder has no state editor" goes; "Workflow and Credit": the tables and cards are the editor, the
+    JSON behind Edit as JSON, one source at a time, the diagram; T407's wording-only paragraph lists the new parts it
+    offers none of); § Form system's refusals (F2's lines and places, the new prefixes); § Table system's stacking
+    (States, Moves); § Button system (buttons that fill an input: the chips; a disclosure button that reads on close).
+  - The tokens: every colour an existing token; contrast checked (text 4.5:1, control boundaries and the focus ring
+    3:1): the diagram's strokes and words on the card, the dashed outline of an unreached state, the chips, the
+    refused stripe, the warning Alert.
+  - Accessibility review (WCAG 2.1 AA): headings, captions, named actions, focus after each action, refusals tied to
+    their inputs, 44 px at 390, the diagram's text alternative, the nested read's list semantics.
+  - The 390 and the sweep: each table's 900–1100 sweep against its container, the editor's condition rows at 1280, 768
+    and 390, the chips' wrap.
+  - LATER, NOT BUILT (a line each, never drawn as built): drag and drop; nested or repeatable data; the template
+    library; drawn signatures; a canvas workflow editor; a move label input (T352 item 4).
+
+STEPS BOARD, "R2-0-steps":
+  - One counting rule, said once at the top and used for every count (correction 3): a journey counts presses + fields.
+    A press is a click on a button, tab, link, checkbox or chip; a field is a text typed, or a choice made in a select or
+    a radio group, and is not also a press; a value that arrives chosen counts as none; Done is optional and not
+    counted (flow 17's S4); a page the app goes to by itself is no press. Each task names where it starts.
+  - The seven tasks, counted by that rule (this message's count; check each, and say where you differ and why):
+    1 one condition, from the Form tab, Supervising consultant's row closed: Edit; Only when…, Field Audience, Value
+      Registrars (Test arrives on "is"): 1 + 3.
+    2 a second, any of, from task 1's end: Add a condition; Field Audience, Value Interns, the join "any of these hold":
+      1 + 3 (from the tab with neither: 2 + 6).
+    3 move a field, from the Form tab of the two-section form, its row closed: Edit, Move to Section 2; the section
+      select: 2 + 1.
+    4 repeat 3 times, from the Form tab, the section's head closed: Edit, Repeat this section…, Repeat 3 times; How many
+      times: 3 + 1.
+    5 KGK's workflow (Step 1.28's, from the default draft, starting on the Form tab): Workflow, Edit state Submitted, Add
+      state, Edit move Submit, a chip, Add move, Draft's tick, a chip, Save draft; logged, Logged, cancelled, Cancelled,
+      log, cancel, To Cancelled, Formats only (Submit's To follows its renamed state, T9): 9 + 8. Typing both rules in
+      place of the chips: 7 + 10. Today: Workflow, Save draft; the JSON pasted: 2 + 1.
+    6 Mini-CEX's credit rule, from the Credit tab with no rule: Add a credit rule; Level from (Counts arrives 1, Matches
+      through fixed): 1 + 1.
+    7 copy Mini-CEX (Paediatrics) to a new KGK type and save, from the list: New from an existing type…, Copy, Save
+      draft; the type, Key, This tool is: 3 + 3 (the name kept). From its own page: Copy to a new type, Save draft; Key,
+      This tool is: 2 + 2.
+  - Each of the 12 steps, its board, and what its Expect will say once built ("unchanged" where so): 1.24 (the header
+    offers New from an existing type… beside New activity type); 1.25 (Workflow's read gains "States, as saved" with
+    Requested's "The person Assessor names", T20; a header action "Copy to a new type"; no condition on Mini-CEX, so
+    Form unchanged); 1.26 (a copy offered beside New activity type; the default draft unchanged); 1.27 (the field and
+    section editors end with Shown, a field's with Section, a section's with Repeat this section…; the Actual since
+    T418); 1.28 (rewritten as editor interactions, the slip typed in Cancel's Who and refused with today's words at the
+    move, then fixed with a chip); 1.29 ("Credits nothing." with Add a credit rule offered: KGK has an EPA field
+    setting); 1.30 (unchanged; a first publish has no warnings); 1.31 (the header's second action); 6.14a (the MSF type
+    offers none of the new parts; its page no Copy; his list's header offers New from an existing type…); A.7.9 (the
+    Workflow tab's tables stacked at 390, 44 px; the outline's rows unchanged); A.7.14 (unchanged, unless the chips or
+    the diagram add a pair to check: say which); 3.18 (unchanged, unless 1.27b's condition hides Supervising consultant
+    for Interns: then the form shows five fields, and 3.18b says so).
+  - The new steps by number, their values SAMPLE until I choose them (Q14): 1.27b (a condition on KGK's log), 1.27c
+    (Move to section and Repeat on a scratch type of Prof Mbatha's), 1.28 rewritten, 1.28b (a state's Who), 1.29b (a
+    credit rule on a scratch type), 1.32 (a copy of Mini-CEX (Paediatrics) into KGK), 6.14b (Dr Kruger's copy), 3.18b
+    (the condition on the filing page). One row each: Role, Route, Do in outline, the boards it uses.
+  - Search the runbook for the words that change, found by this message: "replace the Workflow JSON" (1.28 Do), "Workflow
+    JSON" and "laid out by Wombat" (1.28 Expect), "Credit rules JSON" (1.29), "a state's editable_by stays in the
+    Workflow JSON" (DESIGN.md, and 1.27's Expect if it quotes it), "New activity type is still offered" (1.24), "New
+    activity type is offered" (6.14a).
+
+CHECK BEFORE YOU STOP: one h1 a board; no inline style; no undefined class; no raw colour; no .wf-*; no fifth row
+  action; no list-and-panel; no dialog for Move or Repeat; no Scope select for Prof Mbatha; no chooser page; no delete
+  that asks; no invented section, field, option or person (Section 2 and New field are the built Add section's); every
+  test in § SCREEN 1's table and no other; "is more than" on a Number only; every row action by its built name, Up and
+  Down disabled at the ends; the preview drawn as ActivityForm with the hidden field absent; the diagram drawing
+  exactly its tables, the start state once; Edit as JSON closed as a tab opens and its six states drawn; every refusal
+  with its summary line, its words at the place, its tab count and aria-describedby; every kept rule saying what it
+  keeps; the wording-only mode offering none of the new parts; no JSON and no diagram for a reader; no gendered pronoun
+  for a person on any board; every bracket ‹…› still a bracket; every 390 twin carrying its 1280 board's words, every
+  control 44 px, nothing sideways; f21r2.css saved as a project file; round 1's boards on a "Round 1" page, untouched;
+  the Spec says first which reference files opened.

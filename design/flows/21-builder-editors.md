@@ -78,7 +78,8 @@ Code is cited at `1fb7707b` (no source change since the audit's `33b92bc6`). `W/
    (Repeat's maximum N is 10); the ask carries the answers.** Then **send § 1 and § 8 as ONE message**
    (`design/flows/21-builder-editors/round-1-ask.txt`). Read `project/canvas.json`'s version before and after: a send
    can draw nothing.
-4. **Pick a structure** and say why in a sentence. Then fidelity with every state.
+4. **Pick a structure** and say why in a sentence. Then fidelity with every state. **Picked 2026-12-02: the hybrid
+   on A's frame, with B's copy dialog and kept-as-written rule and C's "Fill with" chips (§ 6, "Round 1 decided").**
 5. **Review the fidelity round from the boards' text** (`Artifact read`): one reviewer on the code and the ask (what
    each editor can write in today's grammar; what is DATA or a rule change; the T133 trap), one on the cast and the
    runbook, one on the design system. Trace every drawn state to the step or command that produces it (§ 11, flow 18).
@@ -591,6 +592,25 @@ signatures. True nested or repeatable data is not built.
 
 Each with a recommendation, copied into the ask. **Q1, Q2, Q9 and Q10 are answered before round 1**; the canvas answers
 the rest in its structures, and the operator picks.
+
+**Round 1 decided (the operator, 2026-12-02), on round 1's assessment (`21-builder-editors/round-1-assessment.md`):**
+1. **The hybrid on A's frame**, as the assessment recommends: A's condition part in the field's and section's editor
+   (Always / Only when…, a row a condition, the join as radios, the read line in the editor and on the closed row); A's
+   "Section" picker for Move to section inside the field's editor; A's Repeat as a note panel in the section's editor,
+   with its refusals; A's Workflow as captioned States and Moves tables with each editor in place; A's credit cards, Add
+   unavailable with its reason until the form has an EPA field setting (Q11); and A's derived diagram, read-only, under
+   the tables, **drawn properly** (a real diagram, not A4's pill row that repeats the start state; S5). From B: the copy
+   chooser as a **dialog with a field** on the list's header (no second new route; S6), and **B's kept-as-written rule**
+   on Form with "Edit this rule as JSON" and "Replace it" (Q12; S1). B's fifth row action, list and panel, and delete
+   that asks are dropped; C's dialogs, Replace-only and Start from on Details are dropped.
+2. **C's "Fill with" chips** under a move's "who" input: a few common rules that fill T418's input in one press; the
+   input stays for anything else; marked NEW (Q7).
+3. **Every one of the assessment's § 8 corrections (13) applies, and its must and should findings are fixed** (M1's
+   Scope select is moot with C's page dropped, but the copy's Scope is still the read-out of the caller's one writable
+   scope, per 1.26 and Q9; S1 to S12). The operators each field type offers follow T421's closed set as
+   `D/Schema/ShowIf.cs` evaluates it (`equals` on a multi-choice means "the chosen values include it"; "set" means
+   present, not blank and not an empty list; `greater_than` and `less_than` only on numbers).
+Round 2's ask (`21-builder-editors/round-2-ask.txt`) states these as settled.
 
 1. **Q1. (The operator's; before round 1) Where the JSON goes.** *Recommendation:* the forms and tables are the
    writer's editor; the JSON moves behind an "Edit as JSON" disclosure on Workflow and Credit, closed by default, one

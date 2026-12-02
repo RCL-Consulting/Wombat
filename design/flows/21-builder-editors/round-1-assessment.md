@@ -1,5 +1,14 @@
 # Flow 21 round 1: assessment (T420)
 
+**Decided (the operator, 2026-12-02).** The pick is § 7's hybrid on A's frame: A's condition editor, A's "Section"
+picker for Move to section in the field's editor, A's Repeat as a note panel with its refusals, A's Workflow tables with
+editors in place, A's credit cards, and A's derived diagram (read-only, under the tables, drawn properly, S5); B's copy
+chooser as a dialog with a field (no second new route, S6); B's kept-as-written rule with "Edit this rule as JSON" and
+"Replace it" (S1). **C's "Fill with" chips are taken** (§ 7 item 3, Q7): common rules that fill T418's input under a
+move's "who" in one press, the input kept for anything else, marked NEW. **Every § 8 correction (1–13) applies, and M1
+and S1–S12 are fixed** (M1's Scope select is moot with C6 dropped; the copy's Scope is the read-out of 1.26 and Q9).
+The operators follow T421's `D/Schema/ShowIf.cs`. Round 2's ask is `round-2-ask.txt`, beside this file.
+
 Read-only, at HEAD `2308fc42`. Canvas "Wombat 21" (https://claude.ai/artifact/EHjQK7VWHXYoqprGFwXj5d, version
 `1796218025-c375`, design system `1796124042-b386`). Boards: `design/flows/21-builder-editors/round-1/` (Main, Steps,
 A1–A6, B1–B6, C1–C6, `canvas.json`, `f21r1.css`; every board's text and markup read). Against the brief
