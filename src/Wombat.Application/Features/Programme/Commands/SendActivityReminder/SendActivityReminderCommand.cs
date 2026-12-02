@@ -29,7 +29,8 @@ public enum ReminderOutcome
 
     /// <summary>
     /// Someone has reminded the assessor about this request today already, on the South African calendar: one reminder per
-    /// request per day, whoever sends it (round 3's settled rule; D6 when two meet the unique index).
+    /// request per assessor per day, whoever sends it (round 3's settled rule; D6 when two meet the unique index; T359: a
+    /// reassigned request's new assessor is not blocked by a reminder its former one got).
     /// </summary>
     RemindedToday,
 
@@ -218,7 +219,10 @@ public sealed class SendActivityReminderCommandHandler : IRequestHandler<SendAct
         var today = QuotaCalendar.Today(_clock);
         var todays = await _dbContext.Set<ActivityReminder>()
             .AsNoTracking()
-            .Where(reminder => reminder.ActivityId == activity.Id && reminder.SentOnDay == today)
+            // T359: the same-day block is the current holder's. A request reassigned today may be reminded about to its new
+            // assessor, though its old one was reminded this morning.
+            .Where(reminder => reminder.ActivityId == activity.Id && reminder.SentOnDay == today &&
+                               reminder.AssessorUserId == holder.UserId)
             .OrderBy(reminder => reminder.SentOn)
             .FirstOrDefaultAsync(cancellationToken);
         var (details, names) = await ActivityRowDetails.ResolveAsync(
@@ -312,7 +316,8 @@ public sealed class SendActivityReminderCommandHandler : IRequestHandler<SendAct
             _dbContext.Set<ActivityReminder>().Entry(row).State = EntityState.Detached;
             var landed = await _dbContext.Set<ActivityReminder>()
                 .AsNoTracking()
-                .Where(reminder => reminder.ActivityId == activity.Id && reminder.SentOnDay == today)
+                .Where(reminder => reminder.ActivityId == activity.Id && reminder.SentOnDay == today &&
+                                   reminder.AssessorUserId == assessorUserId)
                 .OrderBy(reminder => reminder.SentOn)
                 .FirstOrDefaultAsync(cancellationToken);
             var landedNames = landed is null

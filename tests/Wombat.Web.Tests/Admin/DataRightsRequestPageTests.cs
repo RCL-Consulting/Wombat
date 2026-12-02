@@ -362,7 +362,7 @@ public sealed class DataRightsRequestPageTests : DataRightsStaffPageTestBase
     {
         _forecast = Forecast();
         _command = request => request is ApproveDataRightsRequestCommand
-            ? new ApproveDataRightsResult(null!, new ErasureOutcome("deleted_user_0ae1d64b", 1, 0, 0, 1))
+            ? new ApproveDataRightsResult(null!, new ErasureOutcome("deleted_user_0ae1d64b", 0, 1, 0, 0, 1))
             : null;
         var cut = Open(Erasure(), Erasure(DataRightsRequestStatus.Completed) with
         {
@@ -387,11 +387,13 @@ public sealed class DataRightsRequestPageTests : DataRightsStaffPageTestBase
     }
 
     [Theory]
-    [InlineData(0, 0, 0, 0, "Nothing else was open to end.")]
-    [InlineData(2, 1, 1, 0, "2 committee reviews were withdrawn, 1 MSF campaign was withdrawn and 1 other data rights request was withdrawn.")]
-    [InlineData(0, 0, 2, 1, "2 other data rights requests were withdrawn and the programme ended today.")]
-    public void TheErasuresResult_NamesOnlyWhatItEnded(int reviews, int campaigns, int requests, int profiles, string ended)
-        => DataRightsRequestWords.Erased(new ErasureOutcome("deleted_user_1", reviews, campaigns, requests, profiles)).ToString()
+    [InlineData(0, 0, 0, 0, 0, "Nothing else was open to end.")]
+    [InlineData(0, 2, 1, 1, 0, "2 committee reviews were withdrawn, 1 MSF campaign was withdrawn and 1 other data rights request was withdrawn.")]
+    [InlineData(0, 0, 0, 2, 1, "2 other data rights requests were withdrawn and the programme ended today.")]
+    [InlineData(1, 0, 0, 0, 0, "1 activity in progress was withdrawn.")]
+    [InlineData(3, 1, 0, 0, 1, "3 activities in progress were withdrawn, 1 committee review was withdrawn and the programme ended today.")]
+    public void TheErasuresResult_NamesOnlyWhatItEnded(int activities, int reviews, int campaigns, int requests, int profiles, string ended)
+        => DataRightsRequestWords.Erased(new ErasureOutcome("deleted_user_1", activities, reviews, campaigns, requests, profiles)).ToString()
             .Should().Be($"The personal data is erased. The request is approved and completed. {ended} The account is now deleted_user_1; its open session ends within a minute.");
 
     [Fact]

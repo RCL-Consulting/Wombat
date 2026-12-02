@@ -331,6 +331,15 @@ public sealed record ActivityTransitionDto(
     /// transition and detail, and does no lookup.
     /// </summary>
     public string? ActorName { get; init; }
+
+    /// <summary>
+    /// On a reassignment row (<c>Workflow.ReassignTransitionKey</c>, T359, T412): whom it took the request from, by name,
+    /// for the history's From → to column. Filled by <c>GetActivityByIdQuery</c>; null on every other row.
+    /// </summary>
+    public string? ReassignedFromName { get; init; }
+
+    /// <summary>On a reassignment row: whom it gave the request to, by name. As <see cref="ReassignedFromName" />.</summary>
+    public string? ReassignedToName { get; init; }
 }
 
 public sealed record ActivityDto(

@@ -65,9 +65,10 @@ public sealed class ErasureLeftoversPostgresTests : IAsyncLifetime
             await using var services = root;
             var seeded = await ArrangeAsync(services);
 
+            ApproveDataRightsResult result;
             await using (var act = services.CreateAsyncScope())
             {
-                await Approver(act.ServiceProvider).Handle(
+                result = await Approver(act.ServiceProvider).Handle(
                     new ApproveDataRightsRequestCommand(seeded.RequestId, "Erased at the trainee's request.", Coordinator(seeded.HostId)),
                     CancellationToken.None);
             }
@@ -75,6 +76,10 @@ public sealed class ErasureLeftoversPostgresTests : IAsyncLifetime
             await using var read = services.CreateAsyncScope();
             var db = read.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var pseudonym = (await db.DataRightsErasureRecords.SingleAsync(record => record.UserId == ErasedUserId)).Pseudonym;
+
+            // T413: the result counts the activities it withdrew: the in-flight Mini-CEX alone (the submitted QI project
+            // has no withdrawal to take, and the completed Mini-CEX is settled).
+            result.Erasure!.ActivitiesWithdrawn.Should().Be(1);
 
             // In flight with a withdrawal its author may take: withdrawn, by whoever approved the erasure, in its words.
             var miniCex = await db.Activities.Include(activity => activity.Transitions).SingleAsync(activity => activity.Id == seeded.InFlightMiniCexId);

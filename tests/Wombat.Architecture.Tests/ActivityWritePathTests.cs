@@ -36,10 +36,10 @@ public class ActivityWritePathTests
     private const string ActivityServiceInterface = "Wombat.Application.Features.Activities.Services.IActivityService";
 
     /// <summary>
-    /// The members of <c>Activity</c> that replace its data: the <c>DataJson</c> setter, and <c>ApplyTransition</c>,
+    /// The members of <c>Activity</c> that replace its data: the <c>DataJson</c> setter, <c>RecordReassignment</c> (T359), and <c>ApplyTransition</c>,
     /// which writes the new payload with the move.
     /// </summary>
-    private static readonly string[] DataWritingMembers = ["set_DataJson", "ApplyTransition"];
+    private static readonly string[] DataWritingMembers = ["set_DataJson", "ApplyTransition", "RecordReassignment"];
 
     /// <summary>
     /// Every method <c>IActivityService</c> offers, and what each one is. A write method is one of the three guarded
@@ -51,7 +51,9 @@ public class ActivityWritePathTests
         ["TransitionAsync"] = "Write: the actor gate, the T070 merge, the self-nomination guard, Submit validation, the encounter-date bounds (T160), the EPA→tool gate and the nominee gate, before ApplyTransition.",
         ["SaveDraftAsync"] = "Write (T342, E3): the T101 read gate, the caller's writable set in the current state and a move of theirs that leads on from it (T342, R1), the T070 merge, the self-nomination guard, Draft validation, the encounter-date bounds (T160), the EPA→tool gate and the nominee gate on what the save changes, before the first mutation; no ApplyTransition, no credit.",
         ["StageCompletedAsync"] = "Write: BuildDraftActivity per row, the encounter-date future check (T160), the nominee gate, the actor gate and validation per row, and AddRange only after the whole batch has passed.",
-        ["GetDetailAsync"] = "Read: behind the T101 read gate. Writes nothing."
+        ["GetDetailAsync"] = "Read: behind the T101 read gate. Writes nothing.",
+        ["ReassignAsync"] = "Write (T359, T412): the T101 read gate, the caller as staff (reach settled by the handler) or as the author while the nominee can no longer be named, a state waiting on one named person, the expected state and last write, the nominee gate on every field written, before RecordReassignment; no credit.",
+        ["GetReassignOptionsAsync"] = "Read: behind the T101 read gate and the reassignment's own conditions. Writes nothing."
     };
 
     /// <summary>

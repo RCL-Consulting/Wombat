@@ -38,7 +38,9 @@ public static class ActivityMovedEmail
 
         var body = new List<EmailBlock>
         {
-            EmailParagraph.Of($"{how} and named you. It is now {content.ToStateLabel}, in your Activity inbox.")
+            EmailParagraph.Of(kind == ActivityRequestKind.Reassigned
+                ? $"{actor} reassigned {Article(type)} {type} to you on {EmailWords.DayAtTime(content.OccurredOnUtc)}. It is {content.ToStateLabel}, in your Activity inbox."
+                : $"{how} and named you. It is now {content.ToStateLabel}, in your Activity inbox.")
         };
         if (moves is not null)
         {
@@ -107,6 +109,78 @@ public static class ActivityMovedEmail
                 OptOutUrl: null));
 
         return Message(toEmail, document, ["activity", "activity-moved"]);
+    }
+
+    /// <summary>
+    /// To the person a reassignment took a request from (T359): "‹type› · ‹EPA› is no longer with you". It does not name
+    /// whom it went to, and carries no link: the request is no longer theirs to open.
+    /// </summary>
+    /// <param name="subjectName">Whose request it is, "Nomsa Mahlangu".</param>
+    public static EmailMessage BuildReassignedAway(string toEmail, ActivityMoveEmailContent content, string subjectName)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+
+        var actor = content.ActorName;
+        var type = content.ActivityTypeName;
+        var body = new List<EmailBlock>
+        {
+            EmailParagraph.Of(
+                $"{actor} reassigned {subjectName}'s {type} to someone else on {EmailWords.DayAtTime(content.OccurredOnUtc)}. " +
+                "It is no longer in your Activity inbox, and there is nothing more for you to do on it.")
+        };
+        AddFacts(body, content);
+
+        var document = new EmailDocument(
+            Subject: $"{TypeAndEpa(content)} is no longer with you",
+            Preheader: $"{actor} reassigned it. Nothing more for you to do.",
+            Heading: "A request is no longer with you",
+            Greeting: null,
+            Body: body,
+            Action: null,
+            AfterAction: [],
+            Footer: new EmailFooter(
+                EmailParagraph.Of($"You got this email because you were named on this request until {actor} reassigned it."),
+                actor == EmailWords.Unnamed ? null : EmailParagraph.Of($"Questions about it: ask {actor}."),
+                OptOutUrl: null));
+
+        return Message(toEmail, document, ["activity", "activity-reassigned"]);
+    }
+
+    /// <summary>To the subject whose request someone else reassigned (T359): "Your ‹type› · ‹EPA› is now with ‹new›".</summary>
+    /// <param name="toName">Whom it is with now, "Lindiwe Khumalo".</param>
+    public static EmailMessage BuildReassignedForSubject(
+        string toEmail,
+        ActivityMoveEmailContent content,
+        string toName,
+        string activityUrl)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+
+        var actor = content.ActorName;
+        var type = content.ActivityTypeName;
+        var body = new List<EmailBlock>
+        {
+            EmailParagraph.Of(
+                $"{actor} reassigned your {type} on {EmailWords.DayAtTime(content.OccurredOnUtc)}. It is {content.ToStateLabel}, " +
+                $"now with {toName}."),
+            EmailParagraph.Of("Read it on its page.")
+        };
+        AddFacts(body, content);
+
+        var document = new EmailDocument(
+            Subject: $"Your {TypeAndEpa(content)} is now with {toName}",
+            Preheader: $"{actor} reassigned it. Read it on its page.",
+            Heading: $"Your {type} is now with {toName}",
+            Greeting: null,
+            Body: body,
+            Action: new EmailAction($"Open the {type}", activityUrl, OneTime: false),
+            AfterAction: [],
+            Footer: new EmailFooter(
+                EmailParagraph.Of($"You got this email because {actor} reassigned an activity of yours."),
+                actor == EmailWords.Unnamed ? null : EmailParagraph.Of($"Questions about it: ask {actor}."),
+                OptOutUrl: null));
+
+        return Message(toEmail, document, ["activity", "activity-reassigned"]);
     }
 
     /// <summary>"Your moves on it: A or B." / "Your move on it: A." (K19); null for none (R3-A02).</summary>
@@ -219,5 +293,8 @@ public enum ActivityRequestKind
     Filed,
 
     /// <summary>Any other move that names a nominee: "‹Actor› chose ‹Move› on …" (build-contracts § 6 row 4).</summary>
-    Chose
+    Chose,
+
+    /// <summary>A reassignment that names the reader in place of someone else (T359, T412): "‹Actor› reassigned a ‹type› to you on …".</summary>
+    Reassigned
 }

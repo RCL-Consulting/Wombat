@@ -99,7 +99,7 @@ public sealed class ApproveDataRightsRequestHandlerTests
                 throw Throw;
             }
 
-            return new ErasureOutcome("deleted_user_x", 1, 0, 0, 1);
+            return new ErasureOutcome("deleted_user_x", 0, 1, 0, 0, 1);
         }
     }
 
@@ -174,7 +174,7 @@ public sealed class ApproveDataRightsRequestHandlerTests
 
         executor.Calls.Should().Be(1);
         result.Request.Status.Should().Be(DataRightsRequestStatus.Completed);
-        result.Erasure.Should().Be(new ErasureOutcome("deleted_user_x", 1, 0, 0, 1),
+        result.Erasure.Should().Be(new ErasureOutcome("deleted_user_x", 0, 1, 0, 0, 1),
             "the result carries what the erasure ended, for its sentence (T387, S6)");
 
         var mail = harness.Notices.Sender.Sent.Should().ContainSingle(

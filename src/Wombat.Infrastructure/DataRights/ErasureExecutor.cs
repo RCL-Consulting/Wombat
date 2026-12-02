@@ -161,6 +161,7 @@ public sealed class ErasureExecutor : IErasureExecutor
         var withdrawnBy = request.DecidedByUserId is { } decider && !string.Equals(decider, userId, StringComparison.Ordinal)
             ? decider
             : pseudonym;
+        var activitiesWithdrawn = 0;
         foreach (var activity in activitiesAsSubject)
         {
             if (!pinned.ContainsKey((activity.ActivityTypeId, activity.SchemaVersion)))
@@ -175,6 +176,7 @@ public sealed class ErasureExecutor : IErasureExecutor
                     subjectIsCreator: string.Equals(activity.CreatedByUserId, userId, StringComparison.Ordinal)) is { } withdrawal)
             {
                 activity.ApplyTransition(flow.Workflow, withdrawal.Key, withdrawnBy, activity.DataJson, erasedText, utcNow);
+                activitiesWithdrawn++;
             }
 
             activity.SubjectUserId = pseudonym;
@@ -588,7 +590,7 @@ public sealed class ErasureExecutor : IErasureExecutor
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         // What it ended, for the approval's result (T387, S6): counted here, where each was ended, never re-read.
-        return new ErasureOutcome(pseudonym, reviewsWithdrawn, campaignsWithdrawn, requestsWithdrawn, profilesEnded);
+        return new ErasureOutcome(pseudonym, activitiesWithdrawn, reviewsWithdrawn, campaignsWithdrawn, requestsWithdrawn, profilesEnded);
     }
 
     /// <summary>

@@ -949,8 +949,9 @@ Expect: The Administrator's queue holds every institution's requests: the subtit
     the focus back on Approve and erase…, and nothing has changed (R3-D08).
   - Erase and approve: "The personal data is erased. The request is approved and completed. 1 committee review was
     withdrawn and the programme ended today. The account is now deleted_user_0ae1d64b; its open session ends within a
-    minute." heads Decision and takes the focus, its first sentence bold (S6; R3-D09). The approval and the erasure are
-    one transaction (T258).
+    minute." heads Decision and takes the focus, its first sentence bold (S6; R3-D09). Any activity of his still in its
+    workflow is withdrawn by its author's move (T276) and counted first: "1 activity in progress was withdrawn, 1
+    committee review was withdrawn and …" (T413). The approval and the erasure are one transaction (T258).
   - The page now reads "Erasure request from deleted_user_0ae1d64b", with the standing notice "This person's personal
     data was erased on `D`, at this request. The request is kept as the record of it, under the pseudonym."; Requester
     deleted_user_0ae1d64b over "Erased `D`", no Email; the badge Completed; the Reason "Erased with the person's data on

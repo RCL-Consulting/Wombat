@@ -85,6 +85,70 @@ internal sealed class ActivityMoveNotices
     }
 
     /// <summary>
+    /// Mails a reassignment (T359, T412; CUSTOMIZATION.md § Reassigning a waiting request), after it has committed: the
+    /// request mail to the new person, "no longer with you" to the former one (skipped by the notice when erased or
+    /// deactivated), and, unless the subject made it, whom it is with now to the subject. Each inside the notice's try.
+    /// </summary>
+    public async Task SendReassignedAsync(
+        Activity activity,
+        Workflow workflow,
+        FormSchema schema,
+        string actorUserId,
+        string formerUserId,
+        string newUserId,
+        DateTime occurredOnUtc)
+    {
+        if (_notices is null)
+        {
+            return;
+        }
+
+        var move = new ActivityMove(
+            Workflow.ReassignTransitionKey, activity.CurrentState, activity.CurrentState, false, actorUserId, occurredOnUtc);
+        Task<MoveFacts>? facts = null;
+        Task<MoveFacts> Facts() => facts ??= ReadFactsAsync(activity, schema, move);
+        Task<string>? names = null;
+        var url = _notices.LinkTo(MailRoutes.Activity(activity.Id));
+
+        await _notices.SendAsync(newUserId, "activity reassigned to", async account =>
+            ActivityMovedEmail.BuildRequest(
+                account.Email,
+                Content(await Facts(), activity, workflow, move, ReaderMoves(workflow, activity, account)),
+                ActivityRequestKind.Reassigned,
+                url));
+
+        if (!string.Equals(formerUserId, newUserId, StringComparison.Ordinal))
+        {
+            await _notices.SendAsync(formerUserId, "activity reassigned away", async account =>
+                ActivityMovedEmail.BuildReassignedAway(
+                    account.Email,
+                    Content(await Facts(), activity, workflow, move, []),
+                    await (names ??= NameOfAsync(activity.SubjectUserId))));
+        }
+
+        if (!string.Equals(activity.SubjectUserId, actorUserId, StringComparison.Ordinal))
+        {
+            await _notices.SendAsync(activity.SubjectUserId, "activity reassigned", async account =>
+                ActivityMovedEmail.BuildReassignedForSubject(
+                    account.Email,
+                    Content(await Facts(), activity, workflow, move, ReaderMoves(workflow, activity, account)),
+                    await NameOfAsync(newUserId),
+                    url));
+        }
+    }
+
+    private async Task<string> NameOfAsync(string userId)
+    {
+        var user = await _dbContext.Set<WombatIdentityUser>()
+            .AsNoTracking()
+            .Where(entity => entity.Id == userId)
+            .Select(entity => new { entity.FirstName, entity.LastName })
+            .SingleOrDefaultAsync(CancellationToken.None);
+        var name = EmailWords.Name(user?.FirstName, user?.LastName);
+        return name.Length > 0 ? name : EmailWords.Unnamed;
+    }
+
+    /// <summary>
     /// The reader's own moves out of the activity's new state (flow 19 K5, S2; build settlement 4): each move whose actor
     /// rule names no <c>role:</c> and no <c>scope:</c> arm, asked of <see cref="ActorRuleMatcher" /> against the activity as
     /// saved, with a principal carrying only the reader's id and roles. A move for a role is left out: the mail is to one

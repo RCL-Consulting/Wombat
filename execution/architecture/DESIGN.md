@@ -878,6 +878,14 @@ Class order is **`.btn .btn-sm .btn-{variant} [spacing utilities]`**. The sizing
   The confirm button is never disabled for a blank field: pressed blank, the field's own message shows under it, named
   by its `aria-describedby`, and the field takes the focus (F3). Done, the result takes the focus once the dialog has
   closed (`OnClosed`).
+- **Reassign… is a dialog with a picker** (2026-12-02, T359; CUSTOMIZATION.md § Reassigning a waiting request): on
+  Waiting for assessors, after Send a reminder in the Waiting cell, an outline `.btn-sm` trigger with
+  `aria-haspopup="dialog"`, named "Reassign ‹the row's link›, now with ‹assessor›". Pressed, the picker is read and the
+  dialog "Reassign this request from ‹assessor›?" opens on the picker. Its safe button says what is kept ("Keep it with
+  ‹assessor›"), and its confirm is the primary "Reassign". It follows the dialog-with-a-field rule above. The answer
+  takes the focus in the page's one result region, above the list. On the activity page, its author's "Name another
+  assessor" (T412) is a detail card under the status card with the same picker. It shows only while the person named
+  can no longer be named.
 - A destructive row action on a list (Withdraw on the MSF campaign list, T206) is one `ConfirmDialog` for the page,
   whose body names the row it was opened from and says what cannot be undone. The row's button carries an `aria-label`
   that starts with its visible label's word and names the row ("Withdraw: the campaign for …", T369): a column of

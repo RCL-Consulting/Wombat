@@ -205,8 +205,10 @@ public sealed record DataRightsCorrectionDto(
     DateTime AppliedOn);
 
 /// <summary>What an erasure ended (T387, S6), counted where each was ended: the approval's result sentence reads it.</summary>
+/// <param name="ActivitiesWithdrawn">The person's activities still in their workflow that the erasure withdrew by their author's withdrawal move (T276, T413).</param>
 public sealed record ErasureOutcome(
     string Pseudonym,
+    int ActivitiesWithdrawn,
     int ReviewsWithdrawn,
     int CampaignsWithdrawn,
     int RequestsWithdrawn,

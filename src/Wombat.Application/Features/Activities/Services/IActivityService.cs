@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Wombat.Application.Features.Activities.Commands.ReassignActivity;
 using Wombat.Application.Features.Activities.Dtos;
 
 namespace Wombat.Application.Features.Activities.Services;
@@ -84,4 +85,22 @@ public interface IActivityService
     /// translate it into a message that distinguishes the two cases.
     /// </remarks>
     Task<ActivityDetailDto?> GetDetailAsync(int activityId, ClaimsPrincipal principal, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Hands a request waiting on one named person to another (T359, T412; CUSTOMIZATION.md § Reassigning a waiting
+    /// request). Staff reach is the caller's to settle first (<c>ReassignActivityCommandHandler</c>); this judges the rest:
+    /// that the request waits on one named person, the author's condition, the expected state, and the new person by
+    /// <c>NomineeGate</c>. Answers every refusal; throws only for a failure. Mails after the commit.
+    /// </summary>
+    Task<ReassignActivityResult> ReassignAsync(ReassignActivityInput input, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The picker for <see cref="ReassignAsync" />, under the same conditions; null when the caller may not reassign the
+    /// activity (staff reach is the caller's to settle first).
+    /// </summary>
+    Task<ReassignOptionsDto?> GetReassignOptionsAsync(
+        int activityId,
+        ReassignAs @as,
+        ClaimsPrincipal principal,
+        CancellationToken cancellationToken = default);
 }

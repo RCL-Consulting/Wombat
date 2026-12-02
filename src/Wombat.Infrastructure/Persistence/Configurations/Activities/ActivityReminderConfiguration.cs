@@ -21,10 +21,11 @@ public sealed class ActivityReminderConfiguration : IEntityTypeConfiguration<Act
             .HasForeignKey(entity => entity.ActivityId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // The same-day block (round 3's settled rule): one reminder per request per South African day, whoever sends it.
-        // The command checks first; two senders in the same instant meet this index, and the loser answers "already
-        // reminded today" (D6).
-        builder.HasIndex(entity => new { entity.ActivityId, entity.SentOnDay }).IsUnique();
+        // The same-day block (round 3's settled rule): one reminder per request per assessor per South African day,
+        // whoever sends it. The assessor is in the key since T359: a request reassigned today may be reminded about to its
+        // new assessor. The command checks first; two senders in the same instant meet this index, and the loser answers
+        // "already reminded today" (D6).
+        builder.HasIndex(entity => new { entity.ActivityId, entity.AssessorUserId, entity.SentOnDay }).IsUnique();
 
         // The last reminder of each row the waiting list reads.
         builder.HasIndex(entity => new { entity.ActivityId, entity.SentOn });

@@ -28,7 +28,7 @@ public sealed class ActivityReminderConfigurationTests
         reminder.GetTableName().Should().Be("ActivityReminders");
 
         var sameDay = reminder.GetIndexes().Single(index =>
-            index.Properties.Select(property => property.Name).SequenceEqual([nameof(ActivityReminder.ActivityId), nameof(ActivityReminder.SentOnDay)]));
+            index.Properties.Select(property => property.Name).SequenceEqual([nameof(ActivityReminder.ActivityId), nameof(ActivityReminder.AssessorUserId), nameof(ActivityReminder.SentOnDay)]));
         sameDay.IsUnique.Should().BeTrue("one reminder per request per South African day, whoever sends it");
 
         reminder.GetIndexes().Should().Contain(index =>

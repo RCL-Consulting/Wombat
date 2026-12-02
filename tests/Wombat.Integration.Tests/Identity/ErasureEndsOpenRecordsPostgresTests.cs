@@ -88,9 +88,9 @@ public sealed class ErasureEndsOpenRecordsPostgresTests : IAsyncLifetime
             var pseudonym = (await db.DataRightsErasureRecords.SingleAsync(record => record.UserId == ErasedUserId)).Pseudonym;
             pseudonym.Should().StartWith("deleted_user_");
 
-            // T387, S6: what it ended, counted where each was ended. Three open reviews, four campaigns not released, the
+            // T387, S6: what it ended, counted where each was ended. No activity (T413), three open reviews, four campaigns not released, the
             // two other open requests, the one active profile.
-            result.Erasure.Should().Be(new ErasureOutcome(pseudonym, 3, 4, 2, 1));
+            result.Erasure.Should().Be(new ErasureOutcome(pseudonym, 0, 3, 4, 2, 1));
 
             // T387, F3, Q11: every request of the person carries the pseudonym, the approving one included; the other open
             // ones (a submitted Access and an approved Rectification) are withdrawn; a settled one stays as it was. Where

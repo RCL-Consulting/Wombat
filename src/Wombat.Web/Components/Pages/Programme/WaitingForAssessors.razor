@@ -1,6 +1,7 @@
 @page "/programme/waiting"
 @attribute [Authorize(Roles = "SpecialityAdmin,SubSpecialityAdmin,Coordinator")]
 @rendermode InteractiveServer
+@using Wombat.Application.Features.Activities.Commands.ReassignActivity
 @using Wombat.Application.Features.Programme
 @using Wombat.Application.Features.Programme.Commands.SendActivityReminder
 @using Wombat.Application.Features.Programme.Waiting
@@ -28,6 +29,8 @@
   - The table is DataTable's Stack written out for its hidden caption, as the EPA page's is: Activity (the link, "from
     <registrar>", two that read the same told apart by ActivityRowNames.Waiting), With, State (the badge and Overdue
     beside it), Waiting ("8 days" over "since ... SAST", then ReminderAction for a role that may remind).
+  - Reassign… (T359) follows Send a reminder in the Waiting cell: its dialog picks who has the request instead, and its
+    answer is shown in the same result region, the list read again.
   - A reminder's answer, sent or refused, is shown above the table in this page's ActionResult once the list has been
     read again (the row's button giving way to "Reminded ... by ...", or a request moved meanwhile gone and the heading
     recounted), and takes the focus there (C4; round 3 item 23).
@@ -75,6 +78,15 @@
   {
     var refused = ReminderWords.IsRefusal(result);
     <div class="alert @(refused ? "alert-danger" : "alert-success")" role="@(refused ? "alert" : "status")"><strong>@ReminderWords.Lead(result)</strong> @ReminderWords.Detail(result)</div>
+  }
+  else if (_reassigned is { } reassigned)
+  {
+    var refused = ReassignWords.IsRefusal(reassigned);
+    <div class="alert @(refused ? "alert-danger" : "alert-success")" role="@(refused ? "alert" : "status")"><strong>@ReassignWords.Lead(reassigned)</strong> @ReassignWords.Detail(reassigned)</div>
+  }
+  else if (_reassignFailed)
+  {
+    <div class="alert alert-danger" role="alert">@ReassignWords.Failed</div>
   }
   else if (_sendFailed)
   {
@@ -157,6 +169,8 @@
                     @if (page.MayRemind && _role is not null)
                     {
                       <ReminderAction Item="item" ActingRole="@_role" SenderName="@(page.SenderName)" LinkName="@NameOf(item)" OnResult="ShowResultAsync" OnFailed="ShowFailureAsync" />
+                      @* T359: the same roles that remind may hand the request to someone else, beside Send a reminder. *@
+                      <ReassignAction Item="item" ActingRole="@_role" LinkName="@NameOf(item)" OnResult="ShowReassignedAsync" OnFailed="ShowReassignFailureAsync" />
                     }
                   </td>
                 </tr>
@@ -198,6 +212,8 @@
 
   private SendActivityReminderResult? _result;
   private bool _sendFailed;
+  private ReassignActivityResult? _reassigned;
+  private bool _reassignFailed;
 
   // Show was pressed: the answer's heading takes the focus once it is drawn. A page turn: the same, at once.
   private bool _focusOnNextLoad;
@@ -259,6 +275,8 @@
       // A new question: the last reminder's answer was about the list as it was.
       _result = null;
       _sendFailed = false;
+      _reassigned = null;
+      _reassignFailed = false;
     }
 
     _asked = asked;
@@ -381,13 +399,42 @@
   {
     _result = result;
     _sendFailed = false;
+    _reassigned = null;
+    _reassignFailed = false;
     await RereadAsync();
     _region?.FocusAfterRender();
+  }
+
+  /// <summary>
+  /// A reassignment answered (T359): the list is read again, so the row names its new assessor with its wait restarted,
+  /// and the answer takes the focus above the list.
+  /// </summary>
+  private async Task ShowReassignedAsync(ReassignActivityResult result)
+  {
+    _result = null;
+    _sendFailed = false;
+    _reassigned = result;
+    _reassignFailed = false;
+    await RereadAsync();
+    _region?.FocusAfterRender();
+  }
+
+  /// <summary>The reassignment failed (not a refusal): fixed words (T329), the list as it was.</summary>
+  private Task ShowReassignFailureAsync()
+  {
+    _result = null;
+    _sendFailed = false;
+    _reassigned = null;
+    _reassignFailed = true;
+    _region?.FocusAfterRender();
+    return Task.CompletedTask;
   }
 
   /// <summary>The send failed (not a refusal): fixed words (T329), the list as it was.</summary>
   private Task ShowFailureAsync()
   {
+    _reassigned = null;
+    _reassignFailed = false;
     _result = null;
     _sendFailed = true;
     _region?.FocusAfterRender();

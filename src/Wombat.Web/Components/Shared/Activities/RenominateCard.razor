@@ -1,0 +1,127 @@
+@using Wombat.Application.Features.Activities.Commands.ReassignActivity
+@inject IScopedSender Sender
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime JS
+@inject ILogger<RenominateCard> Logger
+
+@*
+  Name another assessor (T412; CUSTOMIZATION.md § Reassigning a waiting request): on the activity page, under the status
+  card, for the request's author while the person it names can no longer be named (erased, locked out, moved, or without
+  the role). One detail card: the sentence, the picker (NomineeDirectory's list, the person named left out), an optional
+  note, and Reassign. A refusal stays under the picker with the choice kept; anything else is handed to the page
+  (OnResult), which reads the activity again and shows the answer in its result region.
+*@
+<section class="detail-card" aria-labelledby="renominate-title">
+  <h2 id="renominate-title" class="activity-card-title">@ReassignWords.RenominateTitle</h2>
+  <p id="renominate-body">@ReassignWords.RenominateBody(Options.CurrentName, Options.FieldLabel)</p>
+  <form @onsubmit="ReassignAsync" @onsubmit:preventDefault="true" novalidate aria-describedby="renominate-body">
+    <FormField Label="@Options.FieldLabel" InputId="@PickerId" Required="true">
+      <select id="@PickerId" class="form-select @(_refusal is null ? null : "input-validation-error")"
+              aria-describedby="@(_refusal is null ? null : RefusalId)" aria-invalid="@(_refusal is null ? null : "true")"
+              @bind="_chosen">
+        <option value="">@ReassignWords.ChooseOption</option>
+        @foreach (var option in Options.Options)
+        {
+          <option value="@option.Value">@option.Label</option>
+        }
+      </select>
+      @if (Options.Options.Count == 0)
+      {
+        <p class="field-help">@ReassignWords.NobodyElse(Options.FieldLabel)</p>
+      }
+      @if (_refusal is not null)
+      {
+        <p id="@RefusalId" class="validation-message">@_refusal</p>
+      }
+    </FormField>
+    <FormField Label="@ReassignWords.NoteLabel" InputId="@NoteId" HelpText="@ReassignWords.NoteHelp">
+      <textarea id="@NoteId" class="form-control" rows="2" aria-describedby="@FieldHelp.Id(NoteId)" @bind="_note"></textarea>
+    </FormField>
+    <FormActions>
+      <button type="submit" class="btn btn-primary" aria-disabled="@InFlight.AriaDisabled(_sending)">
+        @(_sending ? ReassignWords.Reassigning : ReassignWords.Confirm)
+      </button>
+    </FormActions>
+  </form>
+</section>
+
+@code {
+  public const string PickerId = "renominate-to";
+  private const string NoteId = "renominate-note";
+  private const string RefusalId = "renominate-to-err";
+
+  private string _chosen = string.Empty;
+  private string? _note;
+  private string? _refusal;
+  private bool _sending;
+
+  // A refusal: the picker takes the focus once its message is drawn (DESIGN.md § Button system, F3).
+  private bool _focusPicker;
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (_focusPicker)
+    {
+      _focusPicker = false;
+      await PageFocus.FocusByIdAsync(JS, PickerId);
+    }
+  }
+
+  /// <summary>Whom the author may name instead, read by the page (GetReassignOptionsQuery as the author).</summary>
+  [Parameter, EditorRequired] public ReassignOptionsDto Options { get; set; } = default!;
+
+  /// <summary>The answer (reassigned, moved meanwhile, not found): the page reads the activity again and shows it.</summary>
+  [Parameter] public EventCallback<ReassignActivityResult> OnResult { get; set; }
+
+  /// <summary>The send failed (not a refusal): the page shows <see cref="ReassignWords.Failed" />.</summary>
+  [Parameter] public EventCallback OnFailed { get; set; }
+
+  private async Task ReassignAsync()
+  {
+    if (_sending)
+    {
+      return;
+    }
+
+    if (string.IsNullOrEmpty(_chosen))
+    {
+      _refusal = ReassignWords.ChooseSomeone;
+      _focusPicker = true;
+      return;
+    }
+
+    _sending = true;
+    ReassignActivityResult? result = null;
+    try
+    {
+      var principal = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+      result = await Sender.Send(new ReassignActivityCommand(
+          principal, null, Options.ActivityId, _chosen, _note, Options.State, Options.UpdatedOn));
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+      Logger.LogError(exception, "Activity {ActivityId} could not be given another assessor.", Options.ActivityId);
+    }
+    finally
+    {
+      _sending = false;
+    }
+
+    if (result is { Outcome: ReassignOutcome.Refused })
+    {
+      _refusal = result.Refusal;
+      _focusPicker = true;
+      return;
+    }
+
+    _refusal = null;
+    if (result is null)
+    {
+      await OnFailed.InvokeAsync();
+    }
+    else
+    {
+      await OnResult.InvokeAsync(result);
+    }
+  }
+}

@@ -97,6 +97,23 @@ public sealed class ActivityPageTests : TestContext
     }
 
     [Fact]
+    public void ARequestReassignedToTheViewer_NamesWhoReassignedIt()
+    {
+        // T359: the newest move is the reassignment; whoever made it asked, not the registrar.
+        SignIn(Assessor);
+        var reassignedAt = Submitted.AddDays(2);
+        var detail = Detail("requested", "Requested",
+            new ActivityHolderDto(ActivityHolderKind.Person, Assessor, "Fatima Khumalo", true, reassignedAt),
+            [CreateRow(), SubmitRow(), Row(3, "requested", "requested", "reassign", "Requested", "Requested", "smit", "Pieter Smit", reassignedAt)],
+            [new ActivityActionDto("complete", false), new ActivityActionDto("decline", true)]);
+
+        var cut = Render(new PageSender(detail));
+
+        Text(cut.Find(".activity-status"), ".activity-status-headline").Should().Be(
+            $"Your move. Pieter Smit reassigned it to you on {ActivityMoments.When(reassignedAt)}.");
+    }
+
+    [Fact]
     public void ARequestToTheViewer_IsTheirMove_NamingWhoAskedAndWhen()
     {
         SignIn(Assessor);

@@ -159,4 +159,39 @@ public sealed class Activity
         Transitions.Add(record);
         return record;
     }
+
+    /// <summary>
+    /// Records a reassignment (T359, T412): the data naming the new nominee, and a history row with the reserved key
+    /// <see cref="Workflow.Workflow.ReassignTransitionKey" /> from the current state to itself. The state does not move.
+    /// Which fields change, who may, and whom they may name are <c>ActivityService.ReassignAsync</c>'s to decide.
+    /// </summary>
+    /// <param name="occurredOn">The UTC instant of the reassignment: the row's time, and so the restarted wait's start.</param>
+    public ActivityTransition RecordReassignment(string actorUserId, string newDataJson, string? note, DateTime occurredOn)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(actorUserId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(newDataJson);
+        if (occurredOn.Kind != DateTimeKind.Utc)
+        {
+            throw new ArgumentException("A reassignment's moment is UTC.", nameof(occurredOn));
+        }
+
+        using var snapshotDocument = JsonDocument.Parse(newDataJson);
+        var normalizedDataJson = JsonUtilities.Normalize(snapshotDocument.RootElement);
+        DataJson = normalizedDataJson;
+        UpdatedOn = occurredOn;
+
+        var record = new ActivityTransition
+        {
+            FromState = CurrentState,
+            ToState = CurrentState,
+            TransitionKey = Workflow.Workflow.ReassignTransitionKey,
+            ActorUserId = actorUserId.Trim(),
+            OccurredOn = occurredOn,
+            Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
+            SnapshotJson = normalizedDataJson
+        };
+
+        Transitions.Add(record);
+        return record;
+    }
 }

@@ -4107,8 +4107,14 @@ fieldset.form-group fieldset.form-group > legend {
 /* Send a reminder (C4; round 3 items 22, 23): the tail of a waiting row's Waiting cell, under "8 days" and "since …
    SAST" (.waited-cell span) and the "Reminded …" record; or on a line of its own in the registrar page's row. A small
    outline button at 28px on a desk, secondary-color on the surface, 4.86:1. */
-.reminder-action {
+.reminder-action,
+.reassign-action {
   margin-top: var(--space-xs);
+}
+
+/* Reassign… (T359) after Send a reminder in the same cell: a gap between the two on one line. */
+.reminder-action + .reassign-action {
+  margin-left: var(--space-xs);
 }
 
 /* A list's filters, applied with Show (§ List page, the NEW pattern; round 3 items 25, 31): Show and, once a filter is
@@ -4126,6 +4132,7 @@ fieldset.form-group fieldset.form-group > legend {
   /* 44px and the row's width on a phone, wherever Send a reminder sits (round 3 item 22: the cell and the registrar
      page), and the filter bar's buttons, one under the other (item 25). */
   .reminder-action,
+  .reassign-action,
   .filter-actions .btn {
     min-height: 2.75rem;
     width: 100%;

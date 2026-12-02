@@ -92,6 +92,23 @@ public static class ActivityHolders
         return new ActivityHolderDto(ActivityHolderKind.Waiting, null, null, false, since);
     }
 
+    /// <summary>
+    /// The fields that name the holder when <see cref="Resolve" /> answers <see cref="ActivityHolderKind.Person" />: the
+    /// <c>field:</c> arms of the moves that lead on out of the state, other than the author's, in declaration order. What a
+    /// reassignment writes (T359, T412), so the new person holds every move the old one held. Empty for a workflow or a
+    /// state that names no one in a field.
+    /// </summary>
+    public static IReadOnlyList<string> HolderFields(Workflow? workflow, string currentState)
+        => workflow is null
+            ? []
+            : workflow.TransitionsLeadingOn(currentState)
+                .SelectMany(transition => ArmsOf(transition.Actor))
+                .Where(arm => !ActivityWaiting.IsAuthorArm(arm))
+                .Select(NamedField)
+                .OfType<string>()
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+
     /// <summary>The holder with its user's name filled in; unchanged for a holder that is no user.</summary>
     public static ActivityHolderDto WithName(ActivityHolderDto holder, Func<string, string> nameOf)
     {

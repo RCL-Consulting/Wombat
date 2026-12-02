@@ -467,8 +467,9 @@ Expect: The Administrator's queue holds every institution's requests: the subtit
     the focus back on Approve and erase…, and nothing has changed (R3-D08).
   - Erase and approve: "The personal data is erased. The request is approved and completed. 1 committee review was
     withdrawn and the programme ended today. The account is now deleted_user_0ae1d64b; its open session ends within a
-    minute." heads Decision and takes the focus, its first sentence bold (S6; R3-D09). The approval and the erasure are
-    one transaction (T258).
+    minute." heads Decision and takes the focus, its first sentence bold (S6; R3-D09). Any activity of his still in its
+    workflow is withdrawn by its author's move (T276) and counted first: "1 activity in progress was withdrawn, 1
+    committee review was withdrawn and …" (T413). The approval and the erasure are one transaction (T258).
   - The page now reads "Erasure request from deleted_user_0ae1d64b", with the standing notice "This person's personal
     data was erased on `D`, at this request. The request is kept as the record of it, under the pseudonym."; Requester
     deleted_user_0ae1d64b over "Erased `D`", no Email; the badge Completed; the Reason "Erased with the person's data on
@@ -487,7 +488,9 @@ Note: Without `Wombat__PseudonymSalt` the dialog's confirm is refused: "Nothing 
   on this server. The request is still Submitted. Ask whoever runs the server to set it up, then approve again." (N1,
   R3-D10), ready to approve again (T084). The SMTP sink shows the confirmation's address, so this step shows that it
   went to the address the account held before the erasure (F4); with the log sender, which never names an address
-  (T282), `ApproveDataRightsRequestHandlerTests` and `ErasureEndsOpenRecordsPostgresTests` hold it.
+  (T282), `ApproveDataRightsRequestHandlerTests` and `ErasureEndsOpenRecordsPostgresTests` hold it. The activities
+  clause is held by `ErasureLeftoversPostgresTests` and `DataRightsRequestPageTests`. The Actual below predates T413; the
+  next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): devadmin: subtitle "Requests from people at every institution
   about their personal data: decide each, and carry an approved correction through."; columns Submitted, Requester,
   Institution, Type, Status, Request id, Actions; "Requests (5)", all KGK's, Ndlovu's first. Erasure, Show: "Requests
@@ -1304,10 +1307,10 @@ Expect: The card, in the warning stripe, is badged "3 waiting, 1 overdue", and l
   - Dr Mahlangu's Mini-CEX of Step A.2.7, encounter `D−2`, Requested, not overdue, "With Fatima Khumalo", "Waiting 6
     days" (aged at Step A.2.8);
   - Dr du Plessis's CBD of Step 3.21, Requested, "With Fatima Khumalo".
-  Waiting for assessors lists the same three in that order under "3 waiting, 1 overdue", each with Send a reminder (none
-  is sent here). Nothing offers Reassign (C5).
+  Waiting for assessors lists the same three in that order under "3 waiting, 1 overdue", each with Send a reminder and
+  Reassign… (T359; neither is used here: Step A.5.15a plays Reassign… on a scratch copy).
 Note: Dr Mahlangu's request from A.2.7 has waited 6 days, under the 7 that make a request overdue, so it is listed
-  without Overdue.
+  without Overdue. The Actual below predates T359; the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Home's "Waiting for assessors" card (detail-card--warning)
   badged "3 waiting, 1 overdue", "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5.":
   "Portfolio and Logbook Review (Paediatrics) · PAED-015 · 2026-11-28, from Pieter du Plessis" (/activities/10),
@@ -1415,6 +1418,61 @@ Actual (2026-11-29, T403 replay, wombat_scenario_t403): On a scratch copy: the s
   scratch: ActivityReminders still 1 row; activities 9, 10 and 27 keep their UpdatedOn. The scratch log holds no Stub
   email, and the sink stayed at 97: the refused reminders sent nothing.
 Gap: none (E1, the opt-out, is not exercised: nobody here opted out)
+
+### Step A.5.15a — Dr Mokoena reassigns Dr Mahlangu's Mini-CEX to Dr Zulu
+Role: SpecialityAdmin and Assessor — Dr Refilwe Mokoena and Dr Thandi Zulu
+Route: /programme/waiting → /activities/{ActivityId:int} → /activities/inbox
+Note: Scratch only, as A.5.15: the story keeps the request with Dr Khumalo. A choice the nominee gate refuses (a
+  person locked out after the picker was read) is refused in the dialog in the gate's words; `ActivityMoveNoticeTests`
+  (T359) holds it, with the history row and the three mails. The wait restarts from the reassignment
+  (CUSTOMIZATION.md § Reassigning a waiting request).
+Do: On a scratch database (A.5.15's Note, a fresh copy), Dr Mokoena opens Waiting for assessors and chooses Reassign…
+  on Dr Mahlangu's Mini-CEX of Step A.2.7. She presses Reassign with nobody chosen; then chooses Thandi Zulu, types the
+  note "Dr Khumalo is on leave until February." and presses Reassign. She opens the Mini-CEX from its row and reads its
+  history. Dr Zulu, acting as Assessor, opens her Activity inbox.
+Expect: Each row's Waiting cell ends with Send a reminder, then Reassign… (an outline button, named "Reassign ‹the row's
+  link›, now with ‹assessor›"). On the Mini-CEX, Reassign… opens "Reassign this request from Fatima Khumalo?": "Mini-CEX
+  (Paediatrics) · PAED-002 · `D−2` from Nomsa Mahlangu waits for Fatima Khumalo. Whoever you choose has it in their
+  Activity inbox, and its wait starts again. Fatima Khumalo and Nomsa Mahlangu are emailed too." The focus is on the
+  Assessor picker (Choose…, then KGK's active assessors by surname, Fatima Khumalo left out). Under it is Note
+  (optional), "Kept in the request's history, which the registrar reads. Not in any email.", then Keep it with Fatima
+  Khumalo and Reassign (T359).
+  - Reassign with nobody chosen: "Choose who has it instead." under the picker, the dialog open, nothing sent.
+  - Reassign with Thandi Zulu: the dialog closes, and above the table, with the focus: "Reassigned. It is now with
+    Thandi Zulu, in their Activity inbox, and its wait starts again. Fatima Khumalo is no longer named on it." The list
+    is read again: the Mini-CEX's row reads "With Thandi Zulu", "Less than a day", with no "Reminded …" line and Send a
+    reminder offered; the heading still counts 3 waiting.
+  - The Mini-CEX's status card names Thandi Zulu. Its history ends with Reassign, "Fatima Khumalo → Thandi Zulu",
+    Refilwe Mokoena and the time, then the note row "Note: Dr Khumalo is on leave until February."
+  - Three mails (tags activity), none quoting the note: zulu@kgk.wombat.local, "Refilwe Mokoena asks you: Mini-CEX
+    (Paediatrics) · PAED-002", "Refilwe Mokoena reassigned a Mini-CEX (Paediatrics) to you on `D` at ‹time› SAST. It is
+    Requested, in your Activity inbox.", with "Your moves on it: Complete or Decline."; khumalo@kgk.wombat.local,
+    "Mini-CEX (Paediatrics) · PAED-002 is no longer with you", with no link; mahlangu@kgk.wombat.local, "Your Mini-CEX
+    (Paediatrics) · PAED-002 is now with Thandi Zulu", linking the Mini-CEX.
+  - Dr Zulu's Activity inbox lists the Mini-CEX from Nomsa Mahlangu, waiting less than a day.
+Actual: not yet replayed (T359 and T412 were built after the last replay; the next replay records it).
+Gap: none known
+
+### Step A.5.15b — Dr Mahlangu names another assessor once hers is locked out
+Role: Trainee and Administrator — Dr Nomsa Mahlangu and devadmin
+Route: /activities/{ActivityId:int} → /admin/users/{UserId} → /activities/{ActivityId:int} → /admin/users/{UserId}
+Note: Scratch only. An erased assessor is the case T412 was filed for. The erasure renames the nominee to the
+  pseudonym, which NomineeDirectory never lists, so the card reads "Someone no longer in Wombat can no longer be named …".
+  `ActivityMoveNoticeTests` (T412) holds the author's two cases.
+Do: On A.5.15a's scratch database, Dr Mahlangu opens the Mini-CEX. devadmin locks Dr Zulu out (Lock out…, then Lock out
+  Thandi Zulu). Dr Mahlangu reloads the Mini-CEX, chooses Fatima Khumalo under Name another assessor and presses
+  Reassign. devadmin then reactivates Dr Zulu (Reactivate user).
+Expect: Before the lock the page offers Dr Mahlangu no way to name anyone else: Thandi Zulu can still be named, so only
+  staff can reassign it, and she can cancel it (T412). After the lock, under the status card, a card "Name another
+  assessor": "Thandi Zulu can no longer be named as assessor on this request. Choose someone else; they have it in their
+  Activity inbox at once.", the Assessor picker (Thandi Zulu not offered), Note (optional) and Reassign. Reassign with
+  Fatima Khumalo: at the top of the page, with the focus, "Reassigned. It is now with Fatima Khumalo, in their Activity
+  inbox, and its wait starts again. Thandi Zulu is no longer named on it." The card is gone, the status card names
+  Fatima Khumalo, and the history ends with Reassign, "Thandi Zulu → Fatima Khumalo", Nomsa Mahlangu. One mail:
+  khumalo@kgk.wombat.local, "Nomsa Mahlangu asks you: Mini-CEX (Paediatrics) · PAED-002", "Nomsa Mahlangu reassigned a
+  Mini-CEX (Paediatrics) to you on `D` …". Dr Zulu is locked out, so she is not mailed, and Dr Mahlangu made the change.
+Actual: not yet replayed (T359 and T412 were built after the last replay; the next replay records it).
+Gap: none known
 
 ### Step A.5.16 — Mr Smit looks for registrars with nothing filed
 Role: Coordinator — Mr Pieter Smit

@@ -963,7 +963,7 @@ public sealed class ActionFocusTests : TestContext
                     DataRightsRequestPage(DataRightsRequestStatus.Submitted, DataRightsRequestType.Erasure),
                     DataRightsRequestPage(DataRightsRequestStatus.Completed, DataRightsRequestType.Erasure),
                     request => request is ApproveDataRightsRequestCommand
-                        ? new ApproveDataRightsResult(DataRightsRequest(DataRightsRequestStatus.Completed), new ErasureOutcome("deleted_user_0ae1d64b", 1, 0, 0, 1))
+                        ? new ApproveDataRightsResult(DataRightsRequest(DataRightsRequestStatus.Completed), new ErasureOutcome("deleted_user_0ae1d64b", 0, 1, 0, 0, 1))
                         : null,
                     new ErasureForecastDto("Tia Trainee", [], [], 0, [], [], null, []))),
                 parameters => parameters.Add(page => page.Id, RequestId)),

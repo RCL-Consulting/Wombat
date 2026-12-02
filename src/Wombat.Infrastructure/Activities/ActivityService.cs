@@ -20,7 +20,7 @@ using Wombat.Infrastructure.Identity;
 
 namespace Wombat.Infrastructure.Activities;
 
-public sealed class ActivityService : IActivityService
+public sealed partial class ActivityService : IActivityService
 {
     private const string EmptyObjectJson = "{}";
 

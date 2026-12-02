@@ -88,6 +88,7 @@ public sealed class GetActivityByIdQueryHandler : IRequestHandler<GetActivityByI
         var epaCode = epa?.Code;
 
         var form = PinnedForm.Parse(activity.SchemaJson, activity.WorkflowJson);
+        var reassigned = ReassignedPeople(form.Workflow, transitions);
         // The history's Actor column, by name, in the same one lookup as the card's names. Here rather than in
         // ActivityService.Map, which create and transition share and whose results no page shows as history.
         var (statuses, names) = await ActivityRowDetails.ResolveAsync(
@@ -97,7 +98,9 @@ public sealed class GetActivityByIdQueryHandler : IRequestHandler<GetActivityByI
             request.Principal,
             _users,
             cancellationToken,
-            alsoNamed: transitions.Select(transition => transition.ActorUserId).Append(activity.SubjectUserId));
+            alsoNamed: transitions.Select(transition => transition.ActorUserId)
+                .Append(activity.SubjectUserId)
+                .Concat(reassigned.Values.SelectMany(people => new[] { people.From, people.To })));
         var status = statuses[activity.Id];
 
         return detail with
@@ -105,7 +108,16 @@ public sealed class GetActivityByIdQueryHandler : IRequestHandler<GetActivityByI
             Activity = activity with
             {
                 Transitions = transitions
-                    .Select(transition => transition with { ActorName = names.NameOf(transition.ActorUserId) })
+                    .Select(transition => transition with
+                    {
+                        ActorName = names.NameOf(transition.ActorUserId),
+                        ReassignedFromName = reassigned.TryGetValue(transition.Id, out var people) && people.From is { } from
+                            ? names.NameOf(from)
+                            : null,
+                        ReassignedToName = reassigned.TryGetValue(transition.Id, out var again) && again.To is { } to
+                            ? names.NameOf(to)
+                            : null
+                    })
                     .ToList()
             },
             Holder = status.Holder,
@@ -117,5 +129,31 @@ public sealed class GetActivityByIdQueryHandler : IRequestHandler<GetActivityByI
             EpaTitle = epa?.Title,
             EpaInForce = epa?.IsActive
         };
+    }
+
+    /// <summary>
+    /// Whom each reassignment row took the request from and gave it to (T359, T412), by row id: the holder's field in the
+    /// snapshot of the row before it, and in its own. Ids, never names, are kept in history (erasure renames them).
+    /// </summary>
+    private static Dictionary<int, (string? From, string? To)> ReassignedPeople(
+        Domain.Activities.Workflow.Workflow? workflow,
+        IReadOnlyList<ActivityTransitionDto> transitions)
+    {
+        var result = new Dictionary<int, (string? From, string? To)>();
+        ActivityTransitionDto? previous = null;
+        foreach (var row in transitions.OrderBy(transition => transition.OccurredOn).ThenBy(transition => transition.Id))
+        {
+            if (string.Equals(row.TransitionKey, Domain.Activities.Workflow.Workflow.ReassignTransitionKey, StringComparison.Ordinal) &&
+                ActivityHolders.HolderFields(workflow, row.FromState).FirstOrDefault() is { } field)
+            {
+                result[row.Id] = (
+                    previous is null ? null : ActivityHolders.ReadUserField(previous.SnapshotJson, field),
+                    ActivityHolders.ReadUserField(row.SnapshotJson, field));
+            }
+
+            previous = row;
+        }
+
+        return result;
     }
 }

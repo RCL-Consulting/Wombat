@@ -80,7 +80,7 @@ public sealed class ActivityReminderPostgresTests : IAsyncLifetime
             (await Catalog.ColumnTypeAsync(schema, "TraineeProfiles", "AdmittedOn")).Should().Be("date");
             (await Catalog.TableExistsAsync(schema, "ActivityReminders")).Should().BeTrue();
             (await Catalog.IndexNamesAsync(schema, "ActivityReminders")).Should().Contain(
-                ["IX_ActivityReminders_ActivityId_SentOn", "IX_ActivityReminders_ActivityId_SentOnDay"]);
+                ["IX_ActivityReminders_ActivityId_SentOn", "IX_ActivityReminders_ActivityId_AssessorUserId_SentOnDay"]);
 
             await using (var db = NewContext(schema))
             {
@@ -138,14 +138,15 @@ public sealed class ActivityReminderPostgresTests : IAsyncLifetime
                     .Should().ThrowAsync<DbUpdateException>("a second sender, the same South African day");
                 var postgres = refused.Which.InnerException.Should().BeOfType<PostgresException>().Subject;
                 postgres.SqlState.Should().Be(PostgresErrorCodes.UniqueViolation);
-                postgres.ConstraintName.Should().Be("IX_ActivityReminders_ActivityId_SentOnDay");
+                postgres.ConstraintName.Should().Be("IX_ActivityReminders_ActivityId_AssessorUserId_SentOnDay");
             }
 
             // 22:01 UTC on 4 October is 00:01 on the 5th in South Africa: the next day, accepted. Another request the
-            // same day is its own.
+            // same day is its own. T359: the same request reassigned the same day may be reminded about to its new assessor.
             await using (var db = NewContext(schema))
             {
                 db.ActivityReminders.AddRange(
+                    ActivityReminder.Record(activityId, "mokoena", "khumalo", new DateTime(2026, 10, 4, 21, 0, 0, DateTimeKind.Utc)),
                     ActivityReminder.Record(activityId, "mokoena", "zulu", new DateTime(2026, 10, 4, 22, 1, 0, DateTimeKind.Utc)),
                     ActivityReminder.Record(otherActivityId, "smit", "patel", new DateTime(2026, 10, 4, 6, 30, 0, DateTimeKind.Utc)));
                 await db.SaveChangesAsync();
@@ -159,6 +160,7 @@ public sealed class ActivityReminderPostgresTests : IAsyncLifetime
                     .ToListAsync();
                 days.Should().Equal(
                     new { ActivityId = activityId, SentOnDay = new DateOnly(2026, 10, 4), SentByUserId = "smit" },
+                    new { ActivityId = activityId, SentOnDay = new DateOnly(2026, 10, 4), SentByUserId = "mokoena" },
                     new { ActivityId = activityId, SentOnDay = new DateOnly(2026, 10, 5), SentByUserId = "mokoena" },
                     new { ActivityId = otherActivityId, SentOnDay = new DateOnly(2026, 10, 4), SentByUserId = "smit" });
 

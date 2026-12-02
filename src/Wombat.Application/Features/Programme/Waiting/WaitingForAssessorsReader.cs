@@ -139,11 +139,19 @@ public static class WaitingForAssessorsReader
         // Every name the rows show, in one lookup (T142): the holders and nominees (the details), whose each row is, and
         // who sent each row's last reminder. sharesTheRest false, as the assessor's list: the page tells two rows that
         // read the same apart by their state and their wait (ActivityRowNames.Waiting, C11).
-        var lastReminders = waiting.ToDictionary(
+        // T359: a row's reminders are the ones sent to whoever holds it now. After a reassignment, "Reminded … by …" and
+        // the same-day block are about the new assessor, never a mail the former one got.
+        var holderReminders = waiting.ToDictionary(
             row => row.Activity.Id,
             row => reminders.TryGetValue(row.Activity.Id, out var sent)
-                ? sent.OrderByDescending(reminder => reminder.SentOn).ThenByDescending(reminder => reminder.Id).First()
-                : null);
+                ? sent.Where(reminder => string.Equals(reminder.AssessorUserId, row.Holder.UserId, StringComparison.Ordinal)).ToList()
+                : []);
+        var lastReminders = holderReminders.ToDictionary(
+            entry => entry.Key,
+            entry => entry.Value
+                .OrderByDescending(reminder => reminder.SentOn)
+                .ThenByDescending(reminder => reminder.Id)
+                .FirstOrDefault());
         var (details, names) = await ActivityRowDetails.ResolveAsync(
             facts,
             fact => forms[(fact.ActivityTypeId, fact.SchemaVersion)],
@@ -210,7 +218,7 @@ public static class WaitingForAssessorsReader
                     LastReminder = last is null
                         ? null
                         : new ActivityReminderDto(last.SentOn, last.SentOnDay, names.NameOf(last.SentByUserId)),
-                    RemindedToday = reminders.TryGetValue(activity.Id, out var sent) && sent.Any(reminder => reminder.SentOnDay == today),
+                    RemindedToday = holderReminders[activity.Id].Any(reminder => reminder.SentOnDay == today),
                     CannotRemind = ReminderRecipientRules.RefusalFor(accounts.GetValueOrDefault(row.Holder.UserId!))
                 };
             })

@@ -276,7 +276,7 @@ namespace Wombat.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ActivityId", "SentOn");
 
-                    b.HasIndex("ActivityId", "SentOnDay")
+                    b.HasIndex("ActivityId", "AssessorUserId", "SentOnDay")
                         .IsUnique();
 
                     b.ToTable("ActivityReminders", (string)null);

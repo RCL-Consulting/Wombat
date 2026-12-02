@@ -82,7 +82,13 @@ public static class DecidedByYou
                 .OrderByDescending(transition => transition.OccurredOn)
                 .ThenByDescending(transition => transition.Id)
                 .Select(transition => transition.TransitionKey)
-                .FirstOrDefault() != Workflow.CreateTransitionKey);
+                .FirstOrDefault() != Workflow.CreateTransitionKey)
+            // Nor is a reassignment (T359, T412): it hands the request on without deciding it.
+            .Where(activity => activity.Transitions
+                .OrderByDescending(transition => transition.OccurredOn)
+                .ThenByDescending(transition => transition.Id)
+                .Select(transition => transition.TransitionKey)
+                .FirstOrDefault() != Workflow.ReassignTransitionKey);
 
         // The pins those activities are on (a handful), and each one's open states: a move left and not finished.
         var pins = await lastMoved

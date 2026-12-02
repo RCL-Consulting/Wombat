@@ -325,7 +325,10 @@ public sealed class ActivityPageModel
                 return new ActivityStatusView(
                     ActivityStatusTone.Yours, badgeClass, badge,
                     holder.Since is { } asked
-                        ? $"Your move. {SubjectName} asked you on {ActivityMoments.When(asked)}."
+                        // T359, T412: a reassignment handed it to the viewer; whoever made it asked.
+                        ? LastMove is { TransitionKey: Wombat.Domain.Activities.Workflow.Workflow.ReassignTransitionKey } reassigned
+                            ? $"Your move. {reassigned.ActorName ?? SubjectName} reassigned it to you on {ActivityMoments.When(asked)}."
+                            : $"Your move. {SubjectName} asked you on {ActivityMoments.When(asked)}."
                         : "Your move.",
                     Body: YourMoves(),
                     Meta: meta);

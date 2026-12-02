@@ -1,0 +1,175 @@
+@using Wombat.Application.Features.Activities.Commands.ReassignActivity
+@using Wombat.Application.Features.Activities.Dtos
+@using Wombat.Web.Components.Shared.Activities
+@inject IScopedSender Sender
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime JS
+@inject ILogger<ReassignAction> Logger
+
+@*
+  Reassign… (T359; CUSTOMIZATION.md § Reassigning a waiting request; DESIGN.md § Button system, "A dialog with a field"):
+  the tail of a waiting row's Waiting cell, after Send a reminder. An outline trigger (aria-haspopup="dialog") named for
+  its row. Pressed, the picker is read (GetReassignOptionsQuery, under the command's own reach) and the ConfirmDialog opens
+  with the picker taking the first focus: who may be named instead (NomineeDirectory's list less the one named now), and
+  an optional note kept in the history. Its safe button keeps it with the one named; Reassign confirms. A refusal (no one
+  chosen, or the gate's sentence) shows inside the dialog under the field, what was chosen kept; anything else closes the
+  dialog and hands the answer to the host (OnResult), whose result region takes the focus. A failure is fixed words (T329).
+*@
+<button type="button" class="btn btn-outline btn-sm reassign-action" aria-haspopup="dialog" id="@TriggerId"
+        aria-label="@ReassignWords.ButtonName(LinkName ?? ActivityRowNames.WaitingLinkWords(Item), HolderName)"
+        @onclick="OpenAsync">@ReassignWords.Button</button>
+<ConfirmDialog @ref="_dialog"
+               Title="@ReassignWords.DialogTitle(HolderName)"
+               Body="@ReassignWords.DialogBody(Item.DisplayName ?? Item.ActivityTypeName, Item.SubjectName ?? string.Empty, HolderName)"
+               CancelLabel="@ReassignWords.Keep(HolderName)"
+               ConfirmLabel="@(_sending ? ReassignWords.Reassigning : ReassignWords.Confirm)"
+               InitialFocusId="@PickerId"
+               ReturnFocusId="@TriggerId"
+               OnConfirmClosesWhen="ReassignAsync">
+  <FieldContent>
+    @if (_options is { } options)
+    {
+      <FormField Label="@options.FieldLabel" InputId="@PickerId" Required="true">
+        <select id="@PickerId" class="form-select @(_refusal is null ? null : "input-validation-error")"
+                aria-describedby="@(_refusal is null ? null : RefusalId)" aria-invalid="@(_refusal is null ? null : "true")"
+                @bind="_chosen">
+          <option value="">@ReassignWords.ChooseOption</option>
+          @foreach (var option in options.Options)
+          {
+            <option value="@option.Value">@option.Label</option>
+          }
+        </select>
+        @if (options.Options.Count == 0)
+        {
+          <p class="field-help">@ReassignWords.NobodyElse(options.FieldLabel)</p>
+        }
+        @if (_refusal is not null)
+        {
+          <p id="@RefusalId" class="validation-message">@_refusal</p>
+        }
+      </FormField>
+      <FormField Label="@ReassignWords.NoteLabel" InputId="@NoteId" HelpText="@ReassignWords.NoteHelp">
+        <textarea id="@NoteId" class="form-control" rows="2" aria-describedby="@FieldHelp.Id(NoteId)" @bind="_note"></textarea>
+      </FormField>
+    }
+  </FieldContent>
+</ConfirmDialog>
+
+@code {
+  private ConfirmDialog? _dialog;
+  private ReassignOptionsDto? _options;
+  private string _chosen = string.Empty;
+  private string? _note;
+  private string? _refusal;
+  private bool _sending;
+
+  /// <summary>The waiting row: its activity, its holder and the state and last write the list read.</summary>
+  [Parameter, EditorRequired] public ActivitySummaryDto Item { get; set; } = default!;
+
+  /// <summary>The role the page reads as, which the command is sent as (E4).</summary>
+  [Parameter, EditorRequired] public string ActingRole { get; set; } = string.Empty;
+
+  /// <summary>The row link's own accessible name where <c>ActivityRowNames.Waiting</c> gave it one.</summary>
+  [Parameter] public string? LinkName { get; set; }
+
+  /// <summary>The answer (reassigned, moved meanwhile, not found), handed to the host once the dialog has closed.</summary>
+  [Parameter] public EventCallback<ReassignActivityResult> OnResult { get; set; }
+
+  /// <summary>The read or the send failed, or nothing could be offered: the host shows <see cref="ReassignWords.Failed" />.</summary>
+  [Parameter] public EventCallback OnFailed { get; set; }
+
+  private string HolderName => Item.Holder?.Name ?? Item.NomineeName ?? "the person named";
+  private string TriggerId => $"reassign-{Item.Id}";
+  private string PickerId => $"reassign-{Item.Id}-to";
+  private string NoteId => $"reassign-{Item.Id}-note";
+  private string RefusalId => $"reassign-{Item.Id}-to-err";
+
+  private async Task OpenAsync()
+  {
+    try
+    {
+      var principal = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+      _options = await Sender.Send(new GetReassignOptionsQuery(principal, ActingRole, Item.Id));
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+      Logger.LogError(exception, "The reassignment options for activity {ActivityId} could not be read.", Item.Id);
+      await OnFailed.InvokeAsync();
+      return;
+    }
+
+    if (_options is null)
+    {
+      // No longer reassignable by this caller: the host reads the list again and says so.
+      await OnResult.InvokeAsync(ReassignActivityResult.NotFound);
+      return;
+    }
+
+    _chosen = string.Empty;
+    _note = null;
+    _refusal = null;
+    if (_dialog is not null)
+    {
+      await _dialog.ShowAsync();
+    }
+  }
+
+  private async Task<bool> ReassignAsync()
+  {
+    if (_sending || _options is null)
+    {
+      return false;
+    }
+
+    if (string.IsNullOrEmpty(_chosen))
+    {
+      // Pressed blank: the field's own message under it, and the field takes the focus (DESIGN.md, F3).
+      _refusal = ReassignWords.ChooseSomeone;
+      StateHasChanged();
+      await PageFocus.FocusByIdAsync(JS, PickerId);
+      return false;
+    }
+
+    _sending = true;
+    ReassignActivityResult? result = null;
+    try
+    {
+      var principal = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+      result = await Sender.Send(new ReassignActivityCommand(
+          principal, ActingRole, Item.Id, _chosen, _note, _options.State, _options.UpdatedOn));
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+      Logger.LogError(exception, "Activity {ActivityId} could not be reassigned.", Item.Id);
+    }
+    finally
+    {
+      _sending = false;
+    }
+
+    if (result is { Outcome: ReassignOutcome.Refused })
+    {
+      _refusal = result.Refusal;
+      StateHasChanged();
+      await PageFocus.FocusByIdAsync(JS, PickerId);
+      return false;
+    }
+
+    if (_dialog is not null)
+    {
+      await _dialog.CloseAsync();
+    }
+
+    if (result is null)
+    {
+      await OnFailed.InvokeAsync();
+    }
+    else
+    {
+      await OnResult.InvokeAsync(result);
+    }
+
+    // Already closed: the host shows the answer.
+    return false;
+  }
+}

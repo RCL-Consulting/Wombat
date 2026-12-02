@@ -286,12 +286,18 @@ public static class DataRightsRequestWords
 
     /// <summary>
     /// The erasure's result (D09, D22; S6): what it ended, counted where each was ended, clause by clause, then the
-    /// pseudonym. "1 committee review was withdrawn and the programme ended today."; with nothing, "Nothing else was open
+    /// pseudonym. "2 activities in progress were withdrawn, 1 committee review was withdrawn and the programme ended today."; with nothing, "Nothing else was open
     /// to end."
     /// </summary>
     public static DataRightsMessage Erased(ErasureOutcome outcome)
     {
         var clauses = new List<string>();
+        if (outcome.ActivitiesWithdrawn > 0)
+        {
+            // T413: the activities still in their workflow, withdrawn by their author's move (T276).
+            clauses.Add(Count(outcome.ActivitiesWithdrawn, "activity in progress was withdrawn", "activities in progress were withdrawn"));
+        }
+
         if (outcome.ReviewsWithdrawn > 0)
         {
             clauses.Add(Count(outcome.ReviewsWithdrawn, "committee review was withdrawn", "committee reviews were withdrawn"));

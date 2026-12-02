@@ -105,6 +105,44 @@ public sealed class ActivityHistoryActorNameTests
         (result!.EpaCode, result.EpaTitle, result.EpaInForce).Should().Be(((string?)null, (string?)null, (bool?)null));
     }
 
+    [Fact]
+    public async Task AReassignmentRow_NamesWhomItTookTheRequestFromAndGaveItTo()
+    {
+        // T359, T412: the ids are read from the snapshots (the row before, and the row itself), never kept as names.
+        const string workflow = """
+            {
+              "version": 1, "initial_state": "draft",
+              "states": [
+                { "key": "draft", "label": "Draft" },
+                { "key": "requested", "label": "Requested", "editable_by": "field:assessor_user_id" },
+                { "key": "completed", "label": "Completed", "terminal": true },
+                { "key": "cancelled", "label": "Cancelled" }
+              ],
+              "transitions": [
+                { "key": "submit", "from": "draft", "to": "requested", "actor": "subject|creator" },
+                { "key": "complete", "from": "requested", "to": "completed", "actor": "field:assessor_user_id" },
+                { "key": "cancel", "from": ["draft", "requested"], "to": "cancelled", "actor": "subject|creator" }
+              ]
+            }
+            """;
+        var submit = Move(1, "trainee-1") with { TransitionKey = "submit", SnapshotJson = """{"assessor_user_id":"zulu"}""" };
+        var reassign = Move(2, "coordinator-1") with
+        {
+            TransitionKey = Wombat.Domain.Activities.Workflow.Workflow.ReassignTransitionKey,
+            SnapshotJson = """{"assessor_user_id":"khumalo"}"""
+        };
+        var detail = Detail(submit, reassign);
+        detail = detail with { Activity = detail.Activity with { WorkflowJson = workflow } };
+        var users = new FakeUserDirectory(("zulu", "Thandi Zulu"), ("khumalo", "Fatima Khumalo"), ("coordinator-1", "Pieter Smit"));
+
+        var result = await Handler(detail, users).Handle(new GetActivityByIdQuery(7, Caller), CancellationToken.None);
+
+        var rows = result!.Activity.Transitions;
+        (rows[1].ReassignedFromName, rows[1].ReassignedToName).Should().Be(("Thandi Zulu", "Fatima Khumalo"));
+        (rows[0].ReassignedFromName, rows[0].ReassignedToName).Should().Be(((string?)null, (string?)null));
+        users.Lookups.Should().ContainSingle("one lookup names the history, the reassigned people among it");
+    }
+
     private static ApplicationDbContext Database()
         => new(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())

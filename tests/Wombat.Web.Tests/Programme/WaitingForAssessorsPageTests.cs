@@ -361,7 +361,8 @@ public sealed class WaitingForAssessorsPageTests : WombatTestContext
         var cut = Render(new Sender(Always(Dto(RemindedToday(Three()), scope: Paediatrics(WombatRoles.SpecialityAdmin)))), acting: SpecialityAdmin());
 
         var cell = cut.FindAll("tbody tr").ToList()[1].QuerySelector(".waited-cell")!;
-        cell.QuerySelectorAll("button").Should().BeEmpty();
+        cell.QuerySelectorAll("button.reminder-action").Should().BeEmpty();
+        cell.QuerySelectorAll("button.reassign-action").Select(Text).Should().Equal(["Reassign…"], "a reminder today does not stop a reassignment (T359)");
         cell.QuerySelector(".progress-row-meta")!.TextContent.Should().Be("Reminded 2026-10-04 by Pieter Smit");
     }
 
@@ -468,7 +469,9 @@ public sealed class WaitingForAssessorsPageTests : WombatTestContext
             .Contain("Send Mohammed Patel a reminder about Mini-CEX (Paediatrics) · PAED-003 · 2026-09-24, from Nomsa Mahlangu (2 of 2)");
 
         var deactivated = cut.FindAll("tbody tr").ToList()[3].QuerySelector(".waited-cell")!;
-        deactivated.QuerySelectorAll("button").Should().BeEmpty();
+        deactivated.QuerySelectorAll("button.reminder-action").Should().BeEmpty();
+        deactivated.QuerySelectorAll("button.reassign-action").Select(Text).Should().Equal(["Reassign…"],
+            "a deactivated nominee's request is exactly the one to hand to someone else (T359)");
         deactivated.QuerySelector(".progress-row-meta")!.TextContent.Should().Be("No reminder: Fatima Khumalo's account is deactivated.");
 
         var pager = cut.Find("nav.pager");

@@ -421,6 +421,68 @@ in the activity history, and it is invisible to credit and to reports.
 `editable_by` can be written in the Workflow tab's JSON; a section's or field's cannot be written by an operator at
 all today, because the Form tab has no raw editor, so it comes only from a seed.
 
+## Reassigning a waiting request (T359, T412)
+
+While a request waits on its assessor, nobody may write the assessor field. The waiting state's `editable_by` names
+the assessor and the field's own rule names the author, so the conjunction (rule 3 above) admits no one. A request
+whose assessor is away, locked out or erased could only be cancelled and filed again. Reassigning hands it to someone
+else in place.
+
+**A platform action, not a workflow move.** `IActivityService.ReassignAsync` writes the nominee outside the DSL, for
+every type alike. Two designs were rejected:
+
+- A `reassign` transition (a self-move with a staff actor) declared in each seed. It would change twenty seed folders,
+  and every type an institution builds would need one. Its actor grammar cannot say "only while the named person can no
+  longer be named" (T412). It would also need the field-ownership conjunction loosened for staff.
+- A staff write through `editable_by`, for the same reasons.
+
+- **Which activities.** One whose current state waits on one named person, where `ActivityHolders.Resolve` answers
+  `Person`. Every arm of the moves that lead on, other than the author's, is a `field:` arm, and all of them name the
+  same user. The fields written are exactly those arms' fields (`ActivityHolders.HolderFields`), so the new person
+  holds every move the old one held. Never reassigned:
+  - a draft, which the author holds;
+  - a finished or closed activity;
+  - one waiting on a role;
+  - one whose subject was erased (`ActivityFilingRules.SubjectErased`).
+- **Who.**
+  - **Programme staff**, as one of `ProgrammeScope.WaitingRoles` (Speciality admin, Sub-speciality admin,
+    Coordinator), when the scope of that role reaches the activity. That is the reach of Waiting for assessors and of
+    Send a reminder: `ProgrammeScope.Activities` plus the read rule. Never on a request of their own. The Institutional
+    admin and the Administrator do not read that list and send no reminder, so they do not reassign either.
+  - **The author** (subject or creator), only while the person named can no longer be named (T412). That is when
+    `NomineeDirectory` no longer lists them: they were erased, are deactivated, lost the role or moved institution.
+  - Never the assessor, who declines instead.
+- **The new person** passes `NomineeGate` for every field written: an active holder of the field's roles at the
+  activity's stamped institution, and never the subject. A refusal uses the gate's own sentence. The new person cannot be
+  the one already named.
+- **Concurrency.** The command carries the state and `UpdatedOn` the page read. A request that moved or was saved since
+  is refused as moved meanwhile. A race past that check meets the activity's `xmin` token.
+- **History.**
+  - One `ActivityTransition` row with the reserved key `reassign` (`Workflow.ReassignTransitionKey`), from the current
+    state to itself. It records who reassigned the request and their optional note. Its snapshot is the data that names
+    the new person.
+  - The history calls the move "Reassign". Its From → to column names the two people, read from the previous row's
+    snapshot and this one.
+  - No name is kept in free text, because erasure renames ids inside snapshots.
+  - A reassignment never counts as a decision (Decided by you, Decided on yours), a filing, a return or a credit
+    evaluation.
+- **The wait restarts.** The reassignment row is the newest move, and `ActivityWaitClock` counts from it. The wait is how
+  long the current holder has had the request. The overdue badge, the nightly nudge and a reminder's "waited N days" are
+  about them. The history keeps the registrar's whole wait.
+- **Reminders follow the holder.** A reminder already records whom it went to (`ActivityReminder.AssessorUserId`). The
+  same-day block and the "Reminded … by …" line count only reminders sent to the current holder. The unique index is
+  (activity, assessor, South African day).
+- **Who is told.** The mails go after the commit, through `AccountNotices`, so a failed mail never fails the
+  reassignment. They carry no free text, not even the note.
+  - The new person gets the request mail ("‹mover› reassigned a Mini-CEX to you").
+  - The former person gets "no longer with you" when they can still be mailed. The notice skips an erased or
+    deactivated account.
+  - The subject is told whom it is with now, unless the subject made the change.
+- **Where.**
+  - Waiting for assessors: "Reassign…" in the row, beside Send a reminder. It opens a dialog with the picker and an
+    optional note.
+  - The activity page, for its author while the named person can no longer be named: "Name another assessor".
+
 ## Credit rules
 
 How a completed activity contributes toward curriculum progress is also data:

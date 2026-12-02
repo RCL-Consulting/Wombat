@@ -926,12 +926,13 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   Coordinator at Kgosi Kgari Teaching Hospital, sent you a reminder about a request that waits for you: Mini-CEX
   (Paediatrics) · PAED-004 · `D−10`, from Nomsa Mahlangu, waiting 8 days." and "The reminder moves nothing: the request
   is still Requested.", then Open the request, linking the Mini-CEX (`/activities/21` in the T400 replay's numbering),
-  and "Questions about it: ask Pieter Smit." Nomsa Mahlangu is sent nothing. No page offers
-  Reassign (C5). The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
+  and "Questions about it: ask Pieter Smit." Nomsa Mahlangu is sent nothing. Each row's Waiting cell also offers
+  Reassign…, after Send a reminder (T359; played at Step A.5.15a), not used here. The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
   flow 01).
 Note: A row waits from its last move, never a save (T351): an assessor who saves a field on a request without moving it
   leaves its wait, its order and its Overdue as they were. The Mini-CEX's encounter is `D−10` since T353. The Actual
-  below predates T351 and T353; the next replay records its own.
+  below predates T351 and T353; the next replay records its own. The Actual below predates T359; the next replay records
+  its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Menu as above, Waiting for assessors lit (aria-current);
   /programme/waiting, h1 focused: subtitle "Requests at Kgosi Kgari Teaching Hospital whose next move names an
   assessor, supervisor or reviewer, read as Coordinator. Your own requests are not listed."; filters Waiting (All /

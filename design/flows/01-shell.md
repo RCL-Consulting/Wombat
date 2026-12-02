@@ -531,7 +531,7 @@ Expect: Under the header an info alert reads "You are now acting as Assessor." a
   member · Semester N, YYYY" under Home's heading, and the alert "You are now acting as Committee member.", the
   role Step 3.33 starts from.
 
-Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX (act-3-operations.md:998)
+Step 3.33 — Dr Zulu switches to her assessor view and completes the stalled Mini-CEX (act-3-operations.md:999)
 Role: Assessor — Dr Thandi Zulu
 Route: / → /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int}
 Do: Dr Zulu's sessions open acting as a Committee member; choose Switch to Assessor in the sidebar. From "Waiting for you",
@@ -552,7 +552,7 @@ Expect: The sidebar first reads "Acting as Committee member", with "Switch to As
   Home card. mahlangu@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-004 moved to Completed" (R3-A02's
   shape), "Thandi Zulu chose Complete on …", linking the Mini-CEX (T320, D58).
 
-Step 3.52 — Dr Zulu's committee dashboard, and Programme Trainees (act-3-operations.md:1574)
+Step 3.52 — Dr Zulu's committee dashboard, and Programme Trainees (act-3-operations.md:1575)
 Role: CommitteeMember — Dr Thandi Zulu
 Route: / → /dashboard/switch/{role} → /
 Do: Choose Switch to Committee member in the sidebar and read the dashboard and the menu.
@@ -595,18 +595,18 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   Coordinator at Kgosi Kgari Teaching Hospital, sent you a reminder about a request that waits for you: Mini-CEX
   (Paediatrics) · PAED-004 · `D−10`, from Nomsa Mahlangu, waiting 8 days." and "The reminder moves nothing: the request
   is still Requested.", then Open the request, linking the Mini-CEX (`/activities/21` in the T400 replay's numbering),
-  and "Questions about it: ask Pieter Smit." Nomsa Mahlangu is sent nothing. No page offers
-  Reassign (C5). The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
+  and "Questions about it: ask Pieter Smit." Nomsa Mahlangu is sent nothing. Each row's Waiting cell also offers
+  Reassign…, after Send a reminder (T359; played at Step A.5.15a), not used here. The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
   flow 01).
 
-Step A.5.3 — A forged dashboard switch (appendix-cross-cutting.md:1183)
+Step A.5.3 — A forged dashboard switch (appendix-cross-cutting.md:1186)
 Role: Trainee — Dr Anele Dlamini
 Route: /dashboard/switch/{role} → /
 Do: Open `/dashboard/switch/Administrator`.
 Expect: She is back on her own dashboard, still acting as a Trainee. A switch to a role she does not hold changes
   nothing and says nothing (no "You are now acting as" alert), and the sidebar offers her no switch: she holds one role.
 
-Step A.5.1 — A registrar opens an administrator's pages (appendix-cross-cutting.md:1152)
+Step A.5.1 — A registrar opens an administrator's pages (appendix-cross-cutting.md:1155)
 Role: Trainee — Dr Anele Dlamini
 Route: /admin/users → /access-denied → /admin/jobs → /access-denied
 Do: Type the address of the Users page, then that of Scheduled jobs.
@@ -614,7 +614,7 @@ Expect: Each time, "You cannot open this page": "Your role (Trainee) does not op
   your work, ask your institution's Wombat administrator.", with Go to Home, which takes her home. Nothing of the page
   she asked for is shown or named, and no switch of role is offered (T335, D6).
 
-Step A.5.2 — Prof Mbatha opens the Administrator's own pages (appendix-cross-cutting.md:1166)
+Step A.5.2 — Prof Mbatha opens the Administrator's own pages (appendix-cross-cutting.md:1169)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/institutions → /access-denied → /admin/jobs → /access-denied
 Do: Type the address of the Institutions list, then that of Scheduled jobs.
@@ -622,7 +622,7 @@ Expect: For both, "You cannot open this page": "Your role (Institutional admin) 
   need it for your work, ask the platform administrator.", with Go to Home. They are the Administrator's alone, her menu
   offers neither, and nothing in it is lit on the refusal.
 
-Step A.6.3 — Prof Mbatha edits her own institution (appendix-cross-cutting.md:1495)
+Step A.6.3 — Prof Mbatha edits her own institution (appendix-cross-cutting.md:1553)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: / → /admin/institutions/{Id:int} → /
 Do: From Home, press Open Kgosi Kgari Teaching Hospital. Set its contact email to `hod.paediatrics@kgk.wombat.local`
@@ -635,7 +635,7 @@ Expect: The contact email starts at `paediatrics@kgk.wombat.local`, A.6.1's save
   `SELECT "Id","ContactEmail","IsActive" FROM "Institutions" WHERE "ShortCode"='KGK'` gives
   `2|hod.paediatrics@kgk.wombat.local|t`.
 
-Step A.5.4 — Addresses that do not exist (appendix-cross-cutting.md:1194)
+Step A.5.4 — Addresses that do not exist (appendix-cross-cutting.md:1197)
 Role: Trainee — Dr Anele Dlamini
 Route: /not-found → /not-found → /account/login → /not-found
 Do: Type the following addresses:
@@ -648,7 +648,7 @@ Expect: For each, the "Page not found" page: "There is no page at this address."
   - `/placeholder/recent-activities` is Page not found too: the placeholder page went with the stubs (T335, flow 01).
   - Signed out, the unknown address first asks her to sign in, then shows Page not found.
 
-Step A.5.5 — Another institution's records, by id (appendix-cross-cutting.md:1213)
+Step A.5.5 — Another institution's records, by id (appendix-cross-cutting.md:1216)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/institutions/{Id:int} → /admin/users/{UserId}
 Do: Open the Demo Institution's page by its id. Then open the page of the dev trainee `trainee@wombat.local` by that
@@ -660,7 +660,7 @@ Expect: The institution stays at its address and shows "Institution unavailable"
   Users › User, with Go to Users and no Back to users (T376, P23). Neither page confirms that the record exists
   (CLAUDE.md: 404, not 403).
 
-Step A.5.6 — Another registrar's activity, by id (appendix-cross-cutting.md:1236)
+Step A.5.6 — Another registrar's activity, by id (appendix-cross-cutting.md:1239)
 Role: Trainee — Dr Anele Dlamini
 Route: /activities/{ActivityId:int}
 Do: Open the address of Dr Mahlangu's submitted Mini-CEX from A.2.7.
@@ -668,7 +668,7 @@ Expect: The page is headed "Activity unavailable" and reads "This activity does 
   Go to My activities: the same page an id that does not exist shows, so nothing of the activity is shown and nothing
   tells her it exists (T101, C7).
 
-Step A.5.7 — A data-rights request that is not his, by id (appendix-cross-cutting.md:1249)
+Step A.5.7 — A data-rights request that is not his, by id (appendix-cross-cutting.md:1252)
 Role: Coordinator — Mr Pieter Smit
 Route: /admin/data-rights/{Id:guid}
 Do: Open the address of Dr Mahlangu's rejected request (A.1.8) with its last digit changed.
@@ -678,7 +678,7 @@ Expect: The page "Request unavailable": the tab "Request unavailable · Wombat",
   unknown id and another institution's request read the same, word for word, so the page does not tell them apart
   (T112, S14; R3-U02).
 
-Step A.5.8 — The error page (appendix-cross-cutting.md:1266)
+Step A.5.8 — The error page (appendix-cross-cutting.md:1269)
 Role: Trainee — Dr Anele Dlamini
 Route: /Error
 Do: Type `/Error`.
@@ -686,14 +686,14 @@ Expect: Typed, no request failed: "Nothing went wrong" and "This is Wombat's err
   failed, so there is nothing to report.", with Go to Home, no reference and no Try again. Signed out it reads the same,
   with no sign-in first: the page is open to everyone, and static (T321, T335).
 
-Step A.5.9 — Dr Patel's Recent Activities (appendix-cross-cutting.md:1286)
+Step A.5.9 — Dr Patel's Recent Activities (appendix-cross-cutting.md:1289)
 Role: Assessor — Dr Mohammed Patel
 Route: /
 Do: Read the menu.
 Expect: Home and Activity inbox, then My data rights. There is no Recent activities: the flow 01 pick dropped it, and
   the nav links to no page that is not built (DESIGN.md § The NavMenu).
 
-Step A.5.10 — Mr Smit's Stalled Activities (appendix-cross-cutting.md:1296)
+Step A.5.10 — Mr Smit's Stalled Activities (appendix-cross-cutting.md:1299)
 Role: Coordinator — Mr Pieter Smit
 Route: / → /programme/waiting
 Do: Read the dashboard's "Waiting for assessors" card, then open Waiting for assessors from its foot.
@@ -704,10 +704,10 @@ Expect: The card, in the warning stripe, is badged "3 waiting, 1 overdue", and l
   - Dr Mahlangu's Mini-CEX of Step A.2.7, encounter `D−2`, Requested, not overdue, "With Fatima Khumalo", "Waiting 6
     days" (aged at Step A.2.8);
   - Dr du Plessis's CBD of Step 3.21, Requested, "With Fatima Khumalo".
-  Waiting for assessors lists the same three in that order under "3 waiting, 1 overdue", each with Send a reminder (none
-  is sent here). Nothing offers Reassign (C5).
+  Waiting for assessors lists the same three in that order under "3 waiting, 1 overdue", each with Send a reminder and
+  Reassign… (T359; neither is used here: Step A.5.15a plays Reassign… on a scratch copy).
 
-Step A.5.11 — Dr Botha's Programme Trainees (appendix-cross-cutting.md:1323)
+Step A.5.11 — Dr Botha's Programme Trainees (appendix-cross-cutting.md:1326)
 Role: CommitteeMember — Dr Sarah Botha
 Route: /
 Do: Read the menu.
@@ -715,7 +715,7 @@ Expect: "Acting as Committee member", with "Switch to Assessor" under it, over H
   reviews and Decision panels, then My data rights. There is no Waiting for assessors: chasing work is not a Committee
   member's (T358, Q7).
 
-Step A.5.12 — Dr Mokoena's Programme Trainees and STAR Review Queue (appendix-cross-cutting.md:1335)
+Step A.5.12 — Dr Mokoena's Programme Trainees and STAR Review Queue (appendix-cross-cutting.md:1338)
 Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: /
 Do: Read the menu.
@@ -723,13 +723,13 @@ Expect: Home, Programme trainees, Waiting for assessors, Decisions due, Committe
   Entrustment decisions, then My data rights (T358, R2-Menus). The STAR review queue is not restored: Entrustment
   decisions, the programme's register of STARs, takes its place (DESIGN.md § The NavMenu).
 
-Step A.5.13 — devadmin's System page (appendix-cross-cutting.md:1347)
+Step A.5.13 — devadmin's System page (appendix-cross-cutting.md:1350)
 Role: Administrator — devadmin
 Route: /
 Do: Read the menu.
 Expect: The grouped menu of Step 1.1, with no System item: the flow 01 pick dropped it, with its placeholder.
 
-Step A.7.3 — Dr Dlamini on her phone (appendix-cross-cutting.md:1753)
+Step A.7.3 — Dr Dlamini on her phone (appendix-cross-cutting.md:1811)
 Role: Trainee — Dr Anele Dlamini
 Route: / → /portfolio/progress → /portfolio/progress/{EpaId:int} → /activities/mine → /account/data-rights
 Do: At 390 px, sign in and open her dashboard, My progress and one EPA's page from its index, My activities and My data
@@ -743,7 +743,7 @@ Expect: The dashboard's cards stack, each Furthest short row's figure under its 
   the row's Download is 44 px tall and the row's width (T387, R3-M04 at 390); each row's link or action stays
   reachable.
 
-Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2093)
+Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2151)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /account/login → / → /account/profile → /account/profile/submit → /account/profile → /account/change-password → /admin/users/{UserId} → /admin/activity-types/{ActivityTypeId:int} → /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: With a contrast checker (axe, or the browser's accessibility audit), check each pair below:

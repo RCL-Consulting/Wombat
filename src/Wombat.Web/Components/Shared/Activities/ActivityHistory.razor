@@ -2,7 +2,8 @@
 
 @*
   The activity's history (T342, flow 03; A7, B13, T325; R3-C-Activity). A real .clinic-table in a .table-container,
-  oldest first: Move, From → to, By, When, Credit. The create row reads "— → Draft". A note is its own full-width row
+  oldest first: Move, From → to, By, When, Credit. The create row reads "— → Draft"; a reassignment names the two people,
+  "Thabo Zulu → Lindiwe Khumalo" (T359). A note is its own full-width row
   (<td colspan>), under the move it came with, so a long reason never squeezes the columns. A late filing says so under
   its time (T160, D15). Every time is South African, with its zone. Below 641px the table hides and a native <details>
   ("All 3 moves") holds the same moves as stacked blocks.
@@ -89,9 +90,14 @@
 
   private IReadOnlyList<ActivityTransitionDto> Rows => ActivityPageModel.Ordered(Transitions);
 
-  // The create row runs from the initial state to itself; it is shown as coming from nothing (R3: "— → Draft").
+  // The create row runs from the initial state to itself; it is shown as coming from nothing (R3: "— → Draft"). A
+  // reassignment keeps its state, so it names the two people instead (T359, T412): "Thabo Zulu → Lindiwe Khumalo".
   private static string FromTo(ActivityTransitionDto row)
-    => string.Equals(row.TransitionKey, Wombat.Domain.Activities.Workflow.Workflow.CreateTransitionKey, StringComparison.Ordinal)
-      ? $"— → {row.ToStateLabel}"
-      : $"{row.FromStateLabel} → {row.ToStateLabel}";
+    => row.TransitionKey switch
+    {
+      Wombat.Domain.Activities.Workflow.Workflow.CreateTransitionKey => $"— → {row.ToStateLabel}",
+      Wombat.Domain.Activities.Workflow.Workflow.ReassignTransitionKey when row.ReassignedToName is not null
+        => $"{row.ReassignedFromName ?? "—"} → {row.ReassignedToName}",
+      _ => $"{row.FromStateLabel} → {row.ToStateLabel}"
+    };
 }

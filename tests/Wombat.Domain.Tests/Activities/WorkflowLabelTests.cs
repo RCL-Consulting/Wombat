@@ -103,6 +103,10 @@ public sealed class WorkflowLabelTests
         => Assert.Equal("Create", ClinicalAuditShape.TransitionLabel(Workflow.CreateTransitionKey));
 
     [Fact]
+    public void TheReassignmentRow_IsNamedAsThoughDeclared()
+        => Assert.Equal("Reassign", ClinicalAuditShape.TransitionLabel(Workflow.ReassignTransitionKey));
+
+    [Fact]
     public void ARecordedMoveTheWorkflowDoesNotDeclare_IsNamedByItsKey()
         // A row the pinned version cannot account for is shown as it was stored, not dressed up as a move it knows.
         => Assert.Equal("complete_legacy", ClinicalAuditShape.TransitionLabel("complete_legacy"));

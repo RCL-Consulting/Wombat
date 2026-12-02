@@ -13,6 +13,13 @@ public sealed record Workflow(
     public const string CreateTransitionKey = "create";
 
     /// <summary>
+    /// The key of the history row a reassignment writes (T359, T412; <c>ActivityService.ReassignAsync</c>): from the
+    /// current state to itself, naming the new nominee in its snapshot. Like <see cref="CreateTransitionKey" />, it is no
+    /// move a workflow declares, and <see cref="TransitionLabel" /> names it as though it were one ("Reassign").
+    /// </summary>
+    public const string ReassignTransitionKey = "reassign";
+
+    /// <summary>
     /// The label this workflow declares for a state, or the key itself when it declares none (T189).
     /// </summary>
     /// <remarks>
@@ -39,6 +46,7 @@ public sealed record Workflow(
     /// </remarks>
     public string TransitionLabel(string transitionKey)
         => string.Equals(transitionKey, CreateTransitionKey, StringComparison.Ordinal) ||
+           string.Equals(transitionKey, ReassignTransitionKey, StringComparison.Ordinal) ||
            Transitions.Any(transition => string.Equals(transition.Key, transitionKey, StringComparison.Ordinal))
             ? WorkflowTransition.LabelFor(transitionKey)
             : transitionKey;

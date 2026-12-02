@@ -26,7 +26,7 @@ namespace Wombat.Infrastructure.Tests.Activities;
 /// Each call runs on its own context over one InMemory store, as each request does. The recording sender opens another
 /// context when it is handed a mail and reads the activity as stored: what it finds is what the move committed.
 /// </remarks>
-public sealed class ActivityMoveNoticeTests
+public sealed partial class ActivityMoveNoticeTests
 {
     private const string Trainee = "trainee-1";
     private const string Assessor = "assessor-1";

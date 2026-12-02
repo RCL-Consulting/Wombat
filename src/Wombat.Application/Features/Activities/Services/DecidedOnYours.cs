@@ -80,6 +80,12 @@ public static class DecidedOnYours
                 .ThenByDescending(transition => transition.Id)
                 .Select(transition => transition.TransitionKey)
                 .FirstOrDefault() != Workflow.CreateTransitionKey)
+            // Nor is a reassignment (T359, T412): it hands the request on without deciding it.
+            .Where(activity => activity.Transitions
+                .OrderByDescending(transition => transition.OccurredOn)
+                .ThenByDescending(transition => transition.Id)
+                .Select(transition => transition.TransitionKey)
+                .FirstOrDefault() != Workflow.ReassignTransitionKey)
             .Select(activity => new
             {
                 activity.Id,
