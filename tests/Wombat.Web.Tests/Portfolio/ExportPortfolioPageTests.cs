@@ -62,6 +62,8 @@ public sealed partial class ExportPortfolioPageTests : WombatTestContext
 
         Field(cut, "export-from").Should().Be(("From date *required", "2023-01-15", "Your programme started on 2023-01-15."));
         Field(cut, "export-to").Should().Be(("To date *required", "2026-10-26", "Today, on the South African calendar."));
+        // T385: the start's date never breaks at its hyphens on a phone ("2023-01-" / "15.").
+        cut.Find("#export-from-help span.nowrap").TextContent.Should().Be("2023-01-15");
         // Q18 (T405, flow 20): the export carries its record day, so the same dates on another day give another file; the
         // note that said otherwise is gone.
         cut.FindAll("p.export-note").Should().BeEmpty();

@@ -12,6 +12,23 @@ public sealed partial class StylesheetRuleTests
     private const string Flow11Phone = "@media (max-width: 640.98px)";
     private const string Flow11Wide = "@media (max-width: 900px)";
 
+    /// <summary>
+    /// T375: a described radio's whole row chooses it (Invite a person's roles, Schedule review's types): the label's hit
+    /// area is stretched over the row, which is its containing block, so a tap on the help line lands on the label.
+    /// </summary>
+    [Fact]
+    public void ADescribedRadiosRow_IsItsLabelsHitArea()
+    {
+        var css = Stylesheet.AppCss();
+
+        css.Computed(".review-type-choice")["position"].Should().Be("relative");
+        var stretch = css.Computed(".review-type-choice label::after");
+        stretch["content"].Should().Be("\"\"");
+        stretch["position"].Should().Be("absolute");
+        stretch["inset"].Should().Be("0");
+        css.Computed(".review-type-choice label")["cursor"].Should().Be("pointer");
+    }
+
     /// <summary>The four pages' column: its parts 24px apart, the two form pages 48rem; the count in muted text.</summary>
     [Fact]
     public void TheOnboardingPageColumn_SpacesItsPartsOnTheScale()

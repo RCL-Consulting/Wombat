@@ -157,7 +157,8 @@ src/Wombat.Web/
         ├── DashboardFrame.razor                  ← a dashboard's grid, busy while it reads; one alert + Try again if it fails (T335)
         ├── RoleDashboard.cs                      ← base of a dashboard that reads one summary: the read, the retry, the log (T335)
         ├── ReferenceBlock.razor                  ← "Reference" + the trace id + the time in SAST, on the error page (T335)
-        └── Skeleton.razor                        ← <div class="skeleton" />
+        ├── Skeleton.razor                        ← <div class="skeleton" />
+        └── WholeDates.razor                      ← text whose ISO dates never break at a hyphen: each a .nowrap span (T385)
 ```
 
 `app.css` is the one global stylesheet. Component-scoped `.razor.css` files exist where a component has styles that do not belong in `app.css` (`MainLayout.razor.css`, `NavMenu.razor.css`, `NavItemLink.razor.css`, `ReconnectModal.razor.css`).
@@ -1525,6 +1526,9 @@ so a password typed in a circuit does not cross it keystroke by keystroke. It re
   `.form-check.review-type-choice` rows, each a native radio named by its label, the kind alone ("Pre-graduation review"),
   with its help under the label as a `small.page-subtitle.review-type-help` (`{id}-help`) that the radio names with
   `aria-describedby`, so the name stays short and the help is read as its description (T364, build review D7).
+  **The whole row chooses the radio** (T375): the row is `position: relative` and its label's `::after` covers it, so a
+  tap on the help line, or anywhere in a 44px row below the label, lands on the label; the name and description are
+  unchanged. Invite a person's Role radios use the same rows.
   **Preselected**: the choice the command takes when none is asked for is checked as the page opens
   (`CommitteeReviewTypes.DefaultFor`, F4), so the form never refuses a missing type. A kind chosen by hand is kept while a
   change of panel or period still offers it; one never chosen follows the default for the new panel and period (D4). A flag that changes the kind (the
@@ -1882,7 +1886,8 @@ Each dashboard card is a `<DashboardCard>` — a shared component that wraps `.d
   `section` named by its title.
 - **`IsLoading`** draws the card as its title and a skeleton (`.dashboard-card-skeleton`, three lines, `aria-hidden`),
   and not its content. A card that links is not a link while it loads, and a count is not shown: nothing is offered
-  before the read returns (R2-Landing-Loading).
+  before the read returns (R2-Landing-Loading). Nor is a stripe drawn: a card's tone can be the read's (Waiting for
+  assessors' warning is its overdue count), so until T368 the skeleton wore the emphasis stripe of a card about to warn.
 - **A row of a card's list is `li.list-row`**: flex, space-between, baseline, a small gap and `--space-xs` above and below;
   a badge keeps its pill. A row of buttons is `.actions-cell`, and figures side by side `.dashboard-metric-row`. Until
   T335 (T328) each dashboard wrote its rows as inline `display:flex` styles; `WaitingCardsTests` finds none left.
@@ -6051,7 +6056,7 @@ fieldset, fieldset legend, fieldset.form-group > legend, fieldset.form-group fie
 /* ── The committee calendar ─────────────────────── */
 "Flow 08: the committee calendar, shared (T364)": .status-cell, .period-window, .list-section-page, .list-section-count, .choice-row, .choice-group, .choice-group.is-invalid (+ forced colours: a border), .person-cell, .readonly-value (+ ≤640px, inside .committee-calendar: 44px form controls and full-width 44px row and form actions; its header actions and its 44px stack-wide row actions are flow 11's general rules since T373)
 "Flow 08: Decisions due (T364)": .trainee-line, .rung-legend > .table-container (+ ≤640px: the trainee line's button 44px)
-"Flow 08: the schedule and Committee reviews (T364)": .schedule-grid, .schedule-fields, .field-pair, .agenda-preview, .agenda-live, .agenda-count, .agenda-lines (+ <1100px: the Agenda under the fields)
+"Flow 08: the schedule and Committee reviews (T364)": .schedule-grid, .schedule-fields, .field-pair, .review-type-choice (+ label::after: the whole row is the label's hit area, T375), .agenda-preview, .agenda-live, .agenda-count, .agenda-lines (+ <1100px: the Agenda under the fields)
 "Flow 08: the panels (T364)": .panel-section, .form-section-title, .panel-seats, .panel-lock
 
 /* ── Outcomes, STARs and appeals ────────────────── */
@@ -6060,7 +6065,7 @@ fieldset, fieldset legend, fieldset.form-group > legend, fieldset.form-group fie
 "Flow 09: the STARs (T366)": .stars-section, .star-grid, .star-card, .star-rationale, .download-result, .issued-review, .clinic-table .has-note, .clinic-table .history-note (flow 03's note row, generalised; + ≤900px: the line joins its stacked row, its cell unpadded, D4; ≤640px, inside .my-authorisations and .entrustment-list: 44px buttons, a failed download's Try again among them (D7), and Issued's link, the cards' Download full width)
 
 /* ── The MSF campaign ───────────────────────────── */
-"Flow 10: the MSF pages, shared (T369)": .msf-page, .msf-page--measure, .section-title(--h3), .msf-stack-card, .msf-centre, .status-card, .status-head, .status-line, .status-note, .status-actions, .trainee-cell, .kind-line, .nowrap, .msf-inline-link, .msf-page dialog .dialog-body ul (+ ≤640px: .msf-header's actions stacked, 44px, full width; .msf-page buttons 44px; the status actions stacked; .msf-page td .actions-cell, a stacked list's row actions, a full-width column, written once here, D9; its dialog's stacked buttons, M10, and its 44px stack-wide row actions, D2, are flow 11's general rules since T373)
+"Flow 10: the MSF pages, shared (T369)": .msf-page, .msf-page .action-result:empty (T372), .msf-page--measure, .section-title(--h3), .msf-stack-card, .msf-centre, .status-card, .status-head, .status-line, .status-note, .status-actions, .trainee-cell, .kind-line, .nowrap, .msf-inline-link, .msf-page dialog .dialog-body ul (+ ≤640px: .msf-header's actions stacked, 44px, full width; .msf-page buttons 44px; the status actions stacked; .msf-page td .actions-cell, a stacked list's row actions, a full-width column, written once here, D9; its dialog's stacked buttons, M10, and its 44px stack-wide row actions, D2, are flow 11's general rules since T373)
 "Flow 10: the report (T369)": .threshold-list (.is-met, .is-short, .is-rule), .report-line, .sep, .group-card, .group-avg, .group-question, .group-comments, .groups-intro, .suppressed-line, .release-section, .release-actions, .msf-narrow-field, .stored (+ the report's uses of .section-title, .submit-check, .move-reasons, .alert inside .msf-page)
 "Flow 10: the campaign (T369)": .msf-gap-top, .msf-block, .status-split, .count-box, .count-table caption/th/tfoot, .anon-caption, .num, .links-part, .invitee-rows, .invitee-row, .invitee-address, .invitee-group, .add-form, .add-invitee (≤900px: one column, S14), .msf-facts, .msf-facts-wide, .msf-facts .epa-lines, .msf-form-column, .msf-form-cards, .msf-card-title, .template-fold, .template-form, .choice-stack, .epa-checks (+ ≤640px, inside .msf-page: 44px controls, .form-actions stacked, the add form's button full width, the fold's summary and the boxes 44px)
 "Flow 10: her reports, the respondent and coverage (T369)": .msf-measure, .my-report, .narrative, .portfolio-links, .respond-card, .account-brand(-mark), .respond-meta, .respond-privacy(-title, -list), .respond-form, .respond-label, .respond-optional, .respond-required, .coverage-windows, .coverage-programme, .coverage-table, .is-covered (+ /msf/respond's .error-summary, .scale-choices, .form-check inside .respond-card)

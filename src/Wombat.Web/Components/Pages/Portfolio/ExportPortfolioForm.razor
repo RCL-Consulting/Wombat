@@ -53,7 +53,7 @@
         }
         @if (FromHint is { } fromHint)
         {
-          <p class="field-help" id="@FieldHelp.Id(FromId)">@fromHint</p>
+          <p class="field-help" id="@FieldHelp.Id(FromId)"><WholeDates Text="@fromHint" /></p>
         }
       </div>
 
@@ -66,7 +66,7 @@
         {
           <div class="validation-message" id="@ErrorId(ToId)" role="alert">@toError</div>
         }
-        <p class="field-help" id="@FieldHelp.Id(ToId)">@ToHint</p>
+        <p class="field-help" id="@FieldHelp.Id(ToId)"><WholeDates Text="@ToHint" /></p>
       </div>
     </div>
 

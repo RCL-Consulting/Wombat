@@ -1,0 +1,51 @@
+@using System.Text.RegularExpressions
+@*
+  Text whose ISO dates ("2026-10-18") never break at their hyphens (T385): each date is a `.nowrap` span, the rest the text
+  as given, so a line may still wrap between words. A browser breaks after a hyphen, and a narrow cell split
+  "2026-10-" / "18" in an activity's link on My activities (901 and 1000px) and Export portfolio's From help (390px).
+  The words read the same to a screen reader; only the break opportunities change.
+*@
+@foreach (var (part, isDate) in Parts(Text))
+{
+  if (isDate)
+  {
+    <span class="nowrap">@part</span>
+  }
+  else
+  {
+    @part
+  }
+}
+
+@code {
+  /// <summary>The text, its ISO dates kept whole.</summary>
+  [Parameter, EditorRequired] public string? Text { get; set; }
+
+  private static readonly Regex IsoDate = new(@"\b\d{4}-\d{2}-\d{2}\b", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+  /// <summary>The text cut at its ISO dates, each part with whether it is one.</summary>
+  public static IEnumerable<(string Part, bool IsDate)> Parts(string? text)
+  {
+    if (string.IsNullOrEmpty(text))
+    {
+      yield break;
+    }
+
+    var at = 0;
+    foreach (Match match in IsoDate.Matches(text))
+    {
+      if (match.Index > at)
+      {
+        yield return (text[at..match.Index], false);
+      }
+
+      yield return (match.Value, true);
+      at = match.Index + match.Length;
+    }
+
+    if (at < text.Length)
+    {
+      yield return (text[at..], false);
+    }
+  }
+}

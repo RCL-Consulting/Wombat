@@ -129,6 +129,25 @@ public sealed class DashboardCardTests : TestContext
         cut.Find(".detail-card").ClassList.Should().Contain("detail-card--warning").And.NotContain("detail-card--emphasis");
     }
 
+    // T368: a card's tone can be its read's (an overdue count warns), so while it loads it draws neither stripe; once loaded
+    // it draws the one its data asks for.
+    [Fact]
+    public void ALoadingCard_DrawsNoStripe_UntilItsReadReturns()
+    {
+        var cut = RenderComponent<DashboardCard>(parameters => parameters
+            .Add(p => p.Title, "Waiting for assessors")
+            .Add(p => p.Emphasis, true)
+            .Add(p => p.Warning, false)
+            .Add(p => p.IsLoading, true)
+            .AddChildContent("<p>Rows</p>"));
+
+        cut.Find(".detail-card").ClassList.Should().NotContain(["detail-card--emphasis", "detail-card--warning"]);
+
+        cut.SetParametersAndRender(parameters => parameters.Add(p => p.IsLoading, false).Add(p => p.Warning, true));
+
+        cut.Find(".detail-card").ClassList.Should().Contain("detail-card--warning").And.NotContain("detail-card--emphasis");
+    }
+
     // T350: a card with a heading id is a section named by its title, so the Assessor's cards are regions.
     [Fact]
     public void ACardWithAHeadingId_IsASectionNamedByItsTitle()

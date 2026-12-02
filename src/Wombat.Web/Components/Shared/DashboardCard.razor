@@ -6,13 +6,20 @@
   is not rendered.
 
   One stripe per card (T350, flow 04, nit T15): a card that wants attention (Warning) draws the warning stripe in place of
-  the emphasis one, never both. A card with a HeadingId is a section named by its title (the Assessor's "Waiting for you",
-  #card-waiting), so a screen reader lists it as a region.
+  the emphasis one, never both. While it loads it draws no stripe at all (T368): its tone is the read's (a Warning is an
+  overdue count), so a stripe drawn before the read returns would say what is not yet known. This holds for every card,
+  a static Emphasis too.
+
+  A card with a HeadingId is a section named by its title (the Assessor's "Waiting for you", #card-waiting), so a screen
+  reader lists it as a region.
 *@
 @{
     var css = "detail-card";
-    if (Warning) css += " detail-card--warning";
-    else if (Emphasis) css += " detail-card--emphasis";
+    if (!IsLoading)
+    {
+        if (Warning) css += " detail-card--warning";
+        else if (Emphasis) css += " detail-card--emphasis";
+    }
     if (Span == 2) css += " dashboard-span-2";
     if (Span == 3) css += " dashboard-span-3";
     if (!string.IsNullOrWhiteSpace(Class)) css += $" {Class}";

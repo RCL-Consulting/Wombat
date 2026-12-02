@@ -137,6 +137,17 @@ public sealed class CoordinatorHomeTests : OversightHomeContext
     }
 
     [Fact]
+    public void Loading_WaitingForAssessors_DrawsNoStripe_NeverTheEmphasisOne()
+    {
+        // T368: the card was drawn as a skeleton with the emphasis stripe before its overdue count was known, which a read
+        // taken straight after sign-in saw in place of the warning one.
+        var cut = RenderDashboard<CoordinatorDashboard>(WombatRoles.Coordinator, null, Reads.Hang);
+
+        Section(cut, "card-waiting-assessors").ClassList
+            .Should().NotContain(["detail-card--emphasis", "detail-card--warning"]);
+    }
+
+    [Fact]
     public void ALoadError_IsTheFramesOneAlert()
     {
         // k6.

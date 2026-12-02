@@ -115,6 +115,20 @@ public sealed class MyActivitiesTests : TestContext
         links.Should().OnlyContain(link => !link.HasAttribute("aria-label"), "no two links read the same here");
     }
 
+    /// <summary>
+    /// T385: a link's date never breaks at its hyphens ("2026-10-" / "18" at 901 and 1000px): it is a nowrap span inside the
+    /// name, and the link reads as before.
+    /// </summary>
+    [Fact]
+    public void ALinksDate_IsKeptWhole()
+    {
+        var cut = RenderMine([], [ActivityRows.Row(1, observedOn: new DateOnly(2026, 10, 18))]);
+
+        var link = cut.Find("tbody a.activity-link");
+        link.QuerySelectorAll("span.nowrap").Select(span => span.TextContent).Should().Equal("2026-10-18");
+        link.TextContent.Should().Be("Mini-CEX (Paediatrics) · PAED-003 · 2026-10-18, to David Naidoo");
+    }
+
     /// <summary>T280: two links that would read the same are told apart by their state, in a name that starts with their words.</summary>
     [Fact]
     public void TwoLinksThatReadTheSame_AreToldApartByTheirState()

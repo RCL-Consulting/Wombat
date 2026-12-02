@@ -4934,6 +4934,19 @@ fieldset.form-group fieldset.form-group > legend {
    radio's edge so it lines up with the label (T364, build review D7). */
 .review-type-choice {
   flex-wrap: wrap;
+  position: relative;
+}
+
+/* The whole row chooses its radio (T375): the label's hit area is stretched over the row, help line included, so a tap
+   below the 24px label still lands on it. The label alone stays the radio's name; the help stays its description. */
+.review-type-choice label {
+  cursor: pointer;
+}
+
+.review-type-choice label::after {
+  content: "";
+  inset: 0;
+  position: absolute;
 }
 
 .review-type-choice .review-type-help {
@@ -5401,6 +5414,12 @@ fieldset.form-group fieldset.form-group > legend {
 :where(.msf-page p, .msf-page h2):not(dialog *),
 .msf-page :where(.alert):where(:not(dialog *)) {
   margin-block: 0;
+}
+
+/* A result region with nothing to say takes no row of the column, its 24px gap included (T372): the campaign page's
+   above its status card, and the ones inside its cards. */
+.msf-page .action-result:empty {
+  display: none;
 }
 
 /* The report's measure (R1–R11). */

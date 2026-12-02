@@ -24,6 +24,19 @@ public sealed partial class StylesheetRuleTests
     }
 
     /// <summary>
+    /// T372: an empty result region takes no row of the column, so the campaign page holds no 24px band above its status
+    /// card when there is no message; one with its alert is shown as before.
+    /// </summary>
+    [Fact]
+    public void AnEmptyResultRegion_OnAnMsfPage_TakesNoRow()
+    {
+        var css = Stylesheet.AppCss();
+
+        css.Computed(".msf-page .action-result:empty")["display"].Should().Be("none");
+        css.Computed(".msf-page .action-result").ContainsKey("display").Should().BeFalse("a region with its alert keeps its row");
+    }
+
+    /// <summary>
     /// M10: a ConfirmDialog on an MSF page, below 641px, shows its action on top and the safe button last on screen (the
     /// DOM has the safe button first, so it stays first in the tab order), each button 44px and full width. Since T373
     /// (flow 11, M8) that is the general rule on every dialog, which this section's scoped copy folded into
