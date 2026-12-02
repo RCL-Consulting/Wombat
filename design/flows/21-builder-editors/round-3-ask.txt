@@ -3,19 +3,19 @@ workflow editor, R2-E the credit editor, R2-F a copy, R2-G the frame). Three rev
 the seeds, the runbook and the design system; the merged list is design/flows/21-builder-editors/round-2-review.md (its
 M1–M11, S1–S38, N1–N27 and the operator's Q15–Q22). THIS ROUND DRAWS ABOUT 148 BOARDS: 67 boards redrawn at 1280 with
 their 67 twins at 390, R3-G03 at 390 only, 3 new states at 1280 and 390 (6), and about 7 check, Spec and Steps boards.
-The canvas "Wombat 21" already holds 187 (round 1's 20, round 2's 167); 187 + 148 is past a canvas's ceiling of about
-200, so ROUND 3 IS DRAWN ON A NEW CANVAS, "Wombat 21 · Round 3", on a page "Round 3", every board named R3-… after its R2
-name (R3-D07-390 for R2-D07-390). Round 2's boards are NOT on this canvas: draw each R3 board FRESH from its round 2 file,
-copied into this canvas's project as project/r2/R2-….ref.html (a .ref.html, so it does not show as a board): R3-D07
-from project/r2/R2-D07.ref.html, R3-D07-390 from project/r2/R2-D07-390.ref.html. Carry everything no item below changes
+The canvas "Wombat 21" holds round 1's 20 and round 2's 167 on pages "Round 1" and "Round 2"; a canvas holds 512
+files, so ROUND 3 IS DRAWN ON THIS SAME CANVAS, on a NEW page "Round 3" (id round-3), every board named R3-… after its
+R2 name (R3-D07-390 for R2-D07-390). Round 2's boards stay where they are, untouched: draw each R3 board FRESH from its
+round 2 file on this canvas (R3-D07 from project/R2-D07.dc.html, R3-D07-390 from project/R2-D07-390.dc.html), as a new
+file; never edit, move or delete an R2 or R1 board. Carry everything no item below changes
 exactly as that file has it, markup and words. Read the R2 files; never link or embed them. A new board starts from the
 R2 file its item names. Redraw ONLY the boards listed under BOARDS ROUND 3 DRAWS, each at every width round 2 drew it;
-then the new boards; then the check, Spec and Steps boards WHOLE. R2 boards not listed stand on "Wombat 21": the reviews
+then the new boards; then the check, Spec and Steps boards WHOLE. R2 boards not listed stand on page "Round 2": the reviews
 found them right, and the Spec says which they are.
 The design system is Wombat version 62 (namespace wombat) as installed on this canvas (ds/wombat/tokens.css,
 ds/wombat/components/bundle.css, its fonts): keep the files in the project so the saved round renders. The brand mark
-is at the URL on the next line (this canvas's own copy): use it, never a drawn disc, and never round 2's /_blob/ address.
-  {{MARK_URL}}
+is at the URL on the next line (this canvas's own copy): use it, never a drawn disc, and the same one rounds 1 and 2 used.
+  /_blob/b03bc47d27dd2148ccc3a7bd2f501717
 Every person, institution, College, type, key, label, option, state, move, version, date, id, count and order stays as
 round 2 drew it unless an item below changes it: three reviews checked them against the code, the seeds and the T403
 replay. Use round 2's FIXTURES (restated where a board needs them) and invent nothing; where a value is not given, write
@@ -24,7 +24,7 @@ PRONOUN ANYWHERE, the notes, captions, Spec and Steps included: the person's nam
 they / them / their. Words marked NEW are this message's own: draw them as given and list them on the Spec beside the
 words they replace. Choices marked PROPOSED (THIS ASK) are this message's settlement of a review row that the operator
 has not seen: draw them, chip the board that shows one (.cv-chip--prop, "PROPOSED"), and list them on the Spec under
-that heading. Lines marked "(RECOMMENDED, pending the operator)" draw the review's recommendation on a question the
+that heading. Lines marked "(decided by the operator, 2026-12-02)" draw the review's recommendation on a question the
 operator has not yet answered (Q15–Q22): draw each as settled, chip its board .cv-chip--prop with the words "Q‹n›,
 pending", and list them on the Spec apart, each with the alternatives the review gives, so a later round can flip one.
 
@@ -36,11 +36,11 @@ part), N26 (Q21), N27 (Q22).
 
 THE OPERATOR'S DECISIONS. The brief's § 6 Q1–Q14 and round 2's § DECISIONS (the pick, T2, T13, T14, T18) stand as round 2
   drew them, with round 2's T1–T20 as drawn but where an item below changes one: T5 by A5 (S20), T10 by A1 (M3), T8 by
-  A2 (S5). Q15–Q22 are PENDING: every line marked "(RECOMMENDED, pending the operator)" below draws the review's
+  A2 (S5). Q15–Q22 are PENDING: every line marked "(decided by the operator, 2026-12-02)" below draws the review's
   recommendation. A board that argues against a decided item is a must-fix in the check.
 
 THE STYLESHEET. Round 2 saved f21r2.css as a project file, rightly. Round 3 has ONE stylesheet, f21r3.css, a PROJECT FILE
-  at project/f21r3.css (a file of the project, NOT an asset): f21r2.css copied whole (from project/r2/f21r2.css), its
+  at project/f21r3.css (a file of the project, NOT an asset): f21r2.css copied whole (from project/f21r2.css), its
   canvas rules (.cv-*, K1–K8) kept as they are, its shipped rules S1–S4 kept but where these items change them, and
   these rows added, each quoted in full on the Spec beside its class-table row:
   R1 (NEW, M4): the refused row and card stripe. Write it exactly:
@@ -79,12 +79,12 @@ THE STYLESHEET. Round 2 saved f21r2.css as a project file, rightly. Round 3 has 
   rule. Every R3 board's head links ds/wombat/tokens.css, ds/wombat/components/bundle.css, then f21r3.css, in that order,
   and no /_blob/ stylesheet; a board's <style> holds body{margin:0} at most; no inline style=.
 
-THE REFERENCE FILES. This canvas's project holds, copied by the operator: round 2's 167 board files under project/r2/ as
-  R2-….ref.html, with project/r2/f21r2.css; the 23 captures under project/ref/baseline/ (the names round 2's ask
-  listed); the nine seed files under project/ref/seeds/ (mini_cex_cpsa/, procedure_log/, qi_project/, each schema.json,
-  workflow.json, credit.json) and a tenth, project/ref/seeds/msf_cpsa/workflow.json (for R3-D20, M7). SAY ON THE CHECK
+THE REFERENCE FILES. This canvas's project holds: round 2's 167 boards (project/R2-*.dc.html) with project/f21r2.css;
+  the 23 captures under project/ref/baseline/; the nine seed files under project/ref/seeds/ (mini_cex_cpsa/,
+  procedure_log/, qi_project/, each schema.json, workflow.json, credit.json) and a tenth,
+  project/ref/seeds/msf_cpsa/workflow.json (for R3-D20, M7). SAY ON THE CHECK
   BOARD, FIRST, which arrived and opened (list them), which you could not read, and draw nothing from memory in place of
-  one that did not open. If project/r2/ or f21r2.css is missing, say so first and stop: every R3 board starts from its
+  one that did not open. If an R2 board or f21r2.css is missing, say so first and stop: every R3 board starts from its
   R2 file. For the boards named, open and view these captures (today's pages, defects included; read them to check a
   board, never to draw from): act-1/1.26-3-metadata-filled.png (R3-F05 to F09, F13, F14: This tool is and its help, as
   the page was before T179's words); act-6/6.14a-3-new-type-scope.png (R3-F13: the Scope radios); act-1/1.30-3-publish-tab.png
@@ -134,7 +134,7 @@ ON EVERY BOARD THIS ROUND DRAWS (G1–G6; the check board counts each):
   G6 (M6, N22, S36) The Illustration chip by round 2's one rule: a state no step reaches, in its title and as a chip.
 
 MUST FIX:
-  M1. (code M3; Q15) Repeat refuses what it would leave dangling. (RECOMMENDED, pending the operator) Before anything is
+  M1. (code M3; Q15) Repeat refuses what it would leave dangling. (decided by the operator, 2026-12-02) Before anything is
       written, under "How many times" (FieldRefusal, first in its aria-describedby, the panel open, the number kept, the
       focus on the input, no summary, no tab count), one line per reference that names a key the repeat removes:
       "Repeat would give ‹field label› a new key in each copy, but ‹place› names it. Change that first." (NEW), where
@@ -149,7 +149,7 @@ MUST FIX:
         optional, as QI Project holds them. A condition inside this section that names one of its fields names that
         copy's field." (NEW, replaces "… A condition naming a field of this section names the same field in each copy.").
       - Spec: both refusals; the alternatives (b) offer to repoint each to the first copy, (c) repoint silently.
-  M2. (code M2; Q16) Publish's move line. (RECOMMENDED, pending the operator) R3-B04 and R3-G02 keep "Field 'Supervising
+  M2. (code M2; Q16) Publish's move line. (decided by the operator, 2026-12-02) R3-B04 and R3-G02 keep "Field 'Supervising
       consultant' moves from 'Teaching session' to 'Section 2'." (chip "Q16, pending"), and gain S28's pinned line.
       Spec § code: GetPublishWarnings and RemovedFieldLabels match a field by key across sections, so a moved field is
       never "removed" (needed whatever Q16 says); the alternative (b) drops the line.
@@ -182,7 +182,7 @@ MUST FIX:
   M8. (cast M4) G1.
   M9. (cast M5) R3-C04: the panel's title "Repeat Section 4" (the open section's title; T-rule "the title follows the
       section"). Its h5 under the editor's h4 as now.
-  M10. (code S6; Q17) "is not" holds while the field is blank. (RECOMMENDED, pending the operator) A read of an "is not"
+  M10. (code S6; Q17) "is not" holds while the field is blank. (decided by the operator, 2026-12-02) A read of an "is not"
       row adds ", or is blank" (NEW): R3-A15's closed row "Shown when Complication is not None, or is blank."; its View
       row "When Complication is not None, or is blank"; the kept rule's nested list on R3-A11 to A14 "Complication is not
       None, or is blank". R3-A15's preview (Complication blank) SHOWS Complication details and has no hidden line; its note
@@ -200,7 +200,7 @@ SHOULD FIX:
   S2. Spec (A10, PROPOSED): a field alone in its section offers no Move; the part reads "‹label› is the only field in
       ‹section›, and a section needs at least one. Add another field to ‹section› first." (NEW). No board.
   S3. Spec: replace "a hidden field is not filled in" with "a condition reads the stored value, hidden or not".
-  S4. (Q18) Spec, under the copy: (RECOMMENDED, pending the operator) /new?from=‹id› copies exactly what the chooser
+  S4. (Q18) Spec, under the copy: (decided by the operator, 2026-12-02) /new?from=‹id› copies exactly what the chooser
       offers (a published, not system-managed type the caller's list shows); any other id reads as flow 17's
       Unavailable. No board changes: R3-F11 keeps Dr Kruger's 20. The alternative (b) lets the editor's wider read rule
       decide.
@@ -277,7 +277,7 @@ SHOULD FIX:
   S27. R3-F13: Dr Kruger's Scope as 6.14a's built markup: fieldset.choice-group role="radiogroup" aria-required="true",
       legend "Scope" with its mark, the two radios, the target (the read-out "Paediatrics") inside the fieldset.
   S28. R3-B04 and R3-G02: the pinned line (FIXTURES) under the warnings, as the built Publish tab places it.
-  S29. (Q19) Every move editor's "Who moves it" help: (RECOMMENDED, pending the operator) the sentence "The workflow's
+  S29. (Q19) Every move editor's "Who moves it" help: (decided by the operator, 2026-12-02) the sentence "The workflow's
       state can narrow it further." is dropped, the help ending "… + for both.". R3-D04, D05, D06, D09, D10, D12, D15,
       D18, D21, D22. The state's own last sentence (round 2's NEW) and the section and field help (built) unchanged. The
       alternative (b) ends it "Who may make this move is this rule alone." (NEW).
@@ -289,7 +289,7 @@ SHOULD FIX:
       DATA: the item's name); a College copy of an institution's type (not offered: Q18); Move on a one-section form
       (R3-B03); Workflow's kept row (a move whose Who Wombat cannot word: its row reads the built "Wombat cannot put this
       rule in words; it is saved as written." with the rule as code, and the row is edited as any other).
-  S32. (Q20) (RECOMMENDED, pending the operator) A read adds the field's section in brackets only when another field of
+  S32. (Q20) (decided by the operator, 2026-12-02) A read adds the field's section in brackets only when another field of
       the form has the same label: R3-A07's "Act (PDSA cycle 1) is filled in" stands; KGK's reads stay "Audience is
       Registrars". Spec; the alternatives (b) always, (c) never.
   S33. R3-F05 to F09, F13, F14: This tool is offers "Choose…" (on the copy), "Not a WBA instrument", Mini-CEX, DOPS, CBD,
@@ -326,19 +326,19 @@ WHILE YOU'RE THERE (nits; on the boards this round draws, or a Spec or Steps lin
       header only."
   N23. "Choose…" with its noun where one exists: Value "Choose a value", This tool is "Choose what this type is" (the
       refusal's own words).
-  N26. (Q21) (RECOMMENDED, pending the operator) R3-F11's dialog body: "Its published version is copied into a new
+  N26. (Q21) (decided by the operator, 2026-12-02) R3-F11's dialog body: "Its published version is copied into a new
       draft in the College of Paediatricians of South Africa: the form, the workflow and the credit rules. Nothing is
       saved until you press Save draft." (NEW, adds "the"); Steps 6.14a: the list's subtitle "You can change the types the
       College of Paediatricians of South Africa sets; the others you can read." (a built-word change, ActivityTypesListWords.cs:51).
       The alternative (b) keeps the built subtitle and drops "the" from the dialog.
-  N27. (Q22) (RECOMMENDED, pending the operator) Spec: a condition typed under "Edit this rule as JSON" with an
+  N27. (Q22) (decided by the operator, 2026-12-02) Spec: a condition typed under "Edit this rule as JSON" with an
       operator Wombat does not know is refused in ShowIf.Create's built words, "The condition on 'complication_details'
       uses the operator 'between', which Wombat does not know. Use one of: equals, not_equals, is_set, is_not_set,
       greater_than, less_than." (replaces round 2's quoted "Shown only when: 'between' is not a condition Wombat
       knows. …"); the summary line "Form, field Complication details: " before it. No board draws it. The alternative
       (b) a builder sentence naming the tests' words.
 
-BOARDS ROUND 3 DRAWS (each R3 board from the R2 file of the same id in project/r2/; at every width round 2 drew it; every
+BOARDS ROUND 3 DRAWS (each R3 board from the R2 file of the same id, project/R2-….dc.html; at every width round 2 drew it; every
 board also takes G1–G6 where they apply):
   Redrawn, 67 at 1280 with their 67 twins at 390, and R3-G03 at 390 only (135 screens):
     R3-A01 (G2, G4), A02 (G3, G5, S38), A03 (G2), A04 (G1, G3, G5), A05 (G3, G5, M11's note), A07 (G3, S32), A08 (G3,
@@ -363,7 +363,7 @@ board also takes G1–G6 where they apply):
     F02, F03, F04, F06b, F11b, F12, G01.
 
 CHECK BOARD, "R3-0-check", FIRST on the page (more boards "R3-0-check-2", … if long): FIRST, the reference files (which
-  arrived and opened, project/r2/, f21r2.css and msf_cpsa/workflow.json included; which captures were viewed; any word a
+  arrived and opened, the R2 boards, f21r2.css and msf_cpsa/workflow.json included; which captures were viewed; any word a
   capture shows that a board contradicts). Then, item by item, every id of this message (G1–G6, M1–M11, S1–S36, S38, N3,
   N5, N7–N10, N12–N23, N26, N27, A1–A12, Q15–Q22): done or not done, the boards it was drawn on (or "Spec" / "Steps"),
   and for "not done" why. Then: the diagram table (M3: each diagram board, its form at each width, the SVG's width
@@ -373,7 +373,7 @@ CHECK BOARD, "R3-0-check", FIRST on the page (more boards "R3-0-check-2", … if
   against this message's (67 + 67 + 1, 6, 14 standing). Say what was checked by rendering and what by reading the markup;
   a number that was not measured says so.
 
-SPEC BOARD, "R3-0-spec" (-spec-2, …): round 2's three Spec boards restated WHOLE (from project/r2/), with these:
+SPEC BOARD, "R3-0-spec" (-spec-2, …): round 2's three Spec boards restated WHOLE (from project/R2-0-spec*.dc.html), with these:
   - § 1 the reference files as the check board says them; that round 3 is on its own canvas; which R2 boards stand on
     "Wombat 21" (the list above); the design system's version string (N21).
   - § 2 the decisions: Q1–Q14 and round 2's T1–T20 with T5, T8, T10 as changed here (S20, S5, M3); then "PENDING THE
@@ -397,7 +397,7 @@ SPEC BOARD, "R3-0-spec" (-spec-2, …): round 2's three Spec boards restated WHO
 
 STEPS BOARD, "R3-0-steps": round 2's Steps restated WHOLE, with: G1 (every pronoun gone: "Prof Mbatha's own, first, by
   name"; "Dr Kruger's header offers New from an existing type…"); N20 (no backticks); 6.14a's Expect gains N26's subtitle
-  (RECOMMENDED, pending the operator); 1.28's Do does not open Edit as JSON (S36: R3-D13 is an Illustration); 1.25's
+  (decided by the operator, 2026-12-02); 1.28's Do does not open Edit as JSON (S36: R3-D13 is an Illustration); 1.25's
   Expect, T20's "States, as saved" and the header's "Copy to a new type", unchanged; the counts unchanged (no item here
   changes a press or a field; S20's kept rows add none, since "Always" was not in a counted task). Say so in one line.
 

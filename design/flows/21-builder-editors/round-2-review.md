@@ -126,9 +126,9 @@ N5, N7 to N23); **BUILD 8** (S9, S10, S12; N1 to N4, N6); **OPERATOR 7** rows (M
 the **8 decisions** Q15 to Q22 (Q17 rides on M10, a FIX). Rows with a second disposition: M1 (FIX, BUILD), M2 (BUILD),
 M10 (OPERATOR), M11, S1, S2, S5, S6, S8, S11, S13, S14, S15, N19 (BUILD), S10, N3 (FIX), S12 (OPERATOR).
 
-## Decisions for the operator (Q15–Q22)
+## Decisions for the operator (Q15–Q22): all eight accepted as recommended, 2026-12-02
 
-Round 3 draws each RECOMMENDATION, marked "(RECOMMENDED, pending the operator)", so the main session can flip one
+Round 3 draws each RECOMMENDATION, marked "(decided by the operator, 2026-12-02)", so the main session can flip one
 before sending. Pronouns are not among them: every board uses names or they/them (M8).
 
 **Q15 (M1). Repeat, when a key it removes is named from outside the section.**
