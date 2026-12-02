@@ -1,12 +1,13 @@
 ---
 id: T372
 title: The MSF campaign page holds an empty band above its status card when there is no result message
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-19
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T372 — The MSF campaign page holds an empty band above its status card when there is no result message
@@ -44,3 +45,5 @@ T369 (flow 10); DESIGN.md's result-region pattern.
 ## Notes
 
 - Observed by T369's states pass; not yet checked in the code.
+
+- **2026-12-02, second queue drain (`7d690b79`; one Opus, one Sonnet review, no must).** . Test: StylesheetRuleTests.AnEmptyResultRegion_OnAnMsfPage_TakesNoRow. Checked in headless Chrome on a static page with the branch's app.css at 390 px; live captures left for the next replay.

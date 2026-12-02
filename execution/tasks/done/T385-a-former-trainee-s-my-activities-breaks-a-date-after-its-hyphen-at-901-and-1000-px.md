@@ -1,12 +1,13 @@
 ---
 id: T385
 title: A former trainee's My activities breaks a date after its hyphen at 901 and 1000 px
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-28
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T385 — A former trainee's My activities breaks a date after its hyphen at 901 and 1000 px
@@ -48,3 +49,5 @@ T379, T325.
   "15.", `states/export-portfolio--staff-narrow.png`). In that capture the word "until" in "Exporting the same dates again
   gives the same file, until the record changes." is blue, as a link; at 1280 it is grey, and the markup
   (`ExportPortfolioForm.razor:73`, `.export-note`) has no link or colour: needs confirmation in a real phone browser.
+
+- **2026-12-02, second queue drain (`7d690b79`; one Opus, one Sonnet review, no must).** WholeDates keeps ISO dates whole in ActivityLink and Export portfolio's help. Tests: WholeDatesTests, MyActivitiesTests.ALinksDate_IsKeptWhole, ExportPortfolioPageTests. Width sweep 120-400 px on static markup: 0 splits. The blue 'until' needs a real phone: left open.

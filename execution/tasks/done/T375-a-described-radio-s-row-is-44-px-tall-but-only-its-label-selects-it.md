@@ -1,12 +1,13 @@
 ---
 id: T375
 title: A described radio's row is 44 px tall but only its label selects it
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-20
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T375 — A described radio's row is 44 px tall but only its label selects it
@@ -46,3 +47,5 @@ label's hit area over the row. Keep the accessible name the label alone, as T364
 T373 (flow 11), T364 (flow 08, Review type); `app.css` `.review-type-choice`.
 
 ## Notes
+
+- **2026-12-02, second queue drain (`7d690b79`; one Opus, one Sonnet review, no must).** The label's ::after covers the row. Test: StylesheetRuleTests.ADescribedRadiosRow_IsItsLabelsHitArea. Taps on help lines checked in headless Chrome on static markup at 390 px, accessible names the label only; live check left for the next replay.

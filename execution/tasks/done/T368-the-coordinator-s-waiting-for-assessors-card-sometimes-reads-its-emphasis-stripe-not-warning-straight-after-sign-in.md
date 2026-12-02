@@ -1,12 +1,13 @@
 ---
 id: T368
 title: The Coordinator's Waiting for assessors card sometimes reads its emphasis stripe, not warning, straight after sign-in
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-14
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T368 — The Coordinator's Waiting for assessors card sometimes reads its emphasis stripe, not warning, straight after sign-in
@@ -43,3 +44,5 @@ Decide after the cause: if the card draws a tone before it knows, draw none (or 
 ## Verification
 
 - [ ] The cause stated from the code, and the card's first render checked with the read delayed (bUnit) — a test.
+
+- **2026-12-02, second queue drain (`7d690b79`; one Opus, one Sonnet review, no must).** DashboardCard draws no stripe while loading (every card). Tests: DashboardCardTests.ALoadingCard_DrawsNoStripe_UntilItsReadReturns, CoordinatorHomeTests.Loading_WaitingForAssessors_DrawsNoStripe_NeverTheEmphasisOne.

@@ -1,12 +1,13 @@
 ---
 id: T381
 title: Changing a curriculum item's EPA after a programme ended rewrites the closed record
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-27
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T381 — Changing a curriculum item's EPA after a programme ended rewrites the closed record
@@ -46,3 +47,5 @@ Refuse changing an item's EPA while an ended programme's list names it (as T312'
 T312, its B1 (`RemoveCurriculumItemCommandHandler`, `ProgrammeItems.EndedRecordsNamingAsync`).
 
 ## Notes
+
+- **2026-12-02, second queue drain (`81914646`; one Opus, one Sonnet review, no must).** An EPA change on an item an ended programme's list names is refused under the EPA field (FieldRefusalException, KeepsChoice); targets stay editable. Test: EndedCurriculumListTests.AnItemOnTheListAProgrammeEndedWith_CannotChangeItsEpa_ButKeepsItsTargetsEditable_AndAnotherCanChange.

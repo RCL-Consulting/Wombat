@@ -1,12 +1,13 @@
 ---
 id: T383
 title: MsfPreviousLinkTests fails between SAST midnight and UTC midnight (it reads the real clock)
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-28
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T383 — MsfPreviousLinkTests fails between SAST midnight and UTC midnight
@@ -44,3 +45,5 @@ Pin the clock in the test (a FixedClock, as other tests do), and check whether t
 T379, T325.
 
 ## Notes
+
+- **2026-12-02, second queue drain (`81914646`; one Opus, one Sonnet review, no must).** Test-only: MsfPreviousLinkTests pins a FixedClock and runs at 12:00 and 22:30 UTC; the rule already judged SAST.

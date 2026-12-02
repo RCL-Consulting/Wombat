@@ -1,12 +1,13 @@
 ---
 id: T382
 title: My activities says an undated activity was observed after the last day
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-10-27
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # T382 — My activities says an undated activity was observed after the last day
@@ -52,3 +53,5 @@ for an undated one (e.g. "Filed after your last day…"); decide which. Check `I
 T379 (flow 13, lane R's note row), T281, Step 5.28.
 
 ## Notes
+
+- **2026-12-02, second queue drain (`81914646`; one Opus, one Sonnet review, no must).** An undated row carries no after-end note (display only; credit unchanged). Test: ActivityListProjectionTests.SubjectList_AfterTheProgrammeEnded_AnUndatedRowCreatedAfterIt_IsNotSaidToBeObservedAfterIt. Steps 5.28 and 6.41 Expects updated.
