@@ -1,11 +1,12 @@
 ---
 id: T421
 title: show_if is evaluated in two places with different operators; one evaluator, refused unknown operators (F1, the builder plan)
-status: queued
+status: in_progress
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-02
+started: 2026-12-02
 ---
 
 # T421 — show_if is evaluated in two places that disagree on its operators
