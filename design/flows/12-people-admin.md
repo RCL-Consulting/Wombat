@@ -757,7 +757,8 @@ Expect: Before the change, the page is titled by the person's name, "Roles, sign
   Kgari Teaching Hospital, with assessor training for an Assessor.", and its account line reads Scope Paediatrics.
   - **Roles and scope** lists Committee member with an outline Remove… named "Remove Committee member from Thandi Zulu".
     Under it, Add a role… and "Trainee is not offered: a registrar becomes a trainee only when admitted, from Trainees
-    with 'Admit…'.", on every user's page.
+    with 'Admit…'.", on every user's page; then an outline "Admit to a programme…", named "Admit Thandi Zulu to a
+    programme", on the page of everyone with no running programme and no Trainee or Pending trainee role (D61, T374).
   - **Add a role…** opens a panel in place, the first choice focused: Role *, a group of radios by label, each with its
     description (Assessor's "Assesses the registrars who ask them, at this institution."): Institutional admin,
     Speciality admin, Sub-speciality admin, Coordinator and Assessor, never Administrator, College admin, Pending

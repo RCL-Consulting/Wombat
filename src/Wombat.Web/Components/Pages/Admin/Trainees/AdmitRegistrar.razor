@@ -117,7 +117,9 @@ else
       ? AdmissionText.Admit(candidate.FullName)
       : AdmissionText.AdmitARegistrar;
 
-  private string? Subtitle => _traineeNote is null && !_notFound && _loadError is null ? AdmissionText.AdmitSubtitle : null;
+  private string? Subtitle => _traineeNote is null && !_notFound && _loadError is null
+    ? _candidate is { IsExistingAccount: true } ? AdmissionText.AdmitExistingSubtitle : AdmissionText.AdmitSubtitle
+    : null;
 
   /// <summary>M04b, the owner table: the Administrator's menu has no Trainees, so its crumb is given here, nothing lit.</summary>
   private IReadOnlyList<Crumb>? AdministratorTrail => _isAdministrator ? TraineesCrumb : null;
@@ -137,8 +139,19 @@ else
         <dd>@Address(candidate.Email)</dd>
         <dt>Institution</dt>
         <dd>@(candidate.InstitutionName ?? Dash)</dd>
-        <dt>Invited as</dt>
-        <dd>@(candidate.InvitedAs ?? Dash)</dd>
+        @if (candidate.IsExistingAccount)
+        {
+          @* D61 (T374): an existing account's own scope and the roles it keeps, not an invitation's. *@
+          <dt>Scope</dt>
+          <dd>@(candidate.InvitedAs ?? Dash)</dd>
+          <dt>Roles</dt>
+          <dd>@(candidate.HeldRoles.Count == 0 ? "None" : string.Join(", ", candidate.HeldRoles.Select(WombatRoleLabels.For)))</dd>
+        }
+        else
+        {
+          <dt>Invited as</dt>
+          <dd>@(candidate.InvitedAs ?? Dash)</dd>
+        }
         <dt>Registered</dt>
         <dd>@(candidate.RegisteredOn is { } registered ? AdmissionText.Iso(registered) : Dash)</dd>
       </dl>
@@ -163,7 +176,9 @@ else
         <dl class="form-group">
           <dt>Curriculum</dt>
           <dd class="readonly-value">@curriculumLabel</dd>
-          <dd class="field-help">@AdmissionText.AdoptedFor(candidate.InstitutionName, candidate.InvitedAs)</dd>
+          <dd class="field-help">@(candidate.IsExistingAccount
+            ? AdmissionText.AdoptedForScope(candidate.InstitutionName, candidate.InvitedAs)
+            : AdmissionText.AdoptedFor(candidate.InstitutionName, candidate.InvitedAs))</dd>
         </dl>
       }
       else
@@ -179,7 +194,11 @@ else
               <option value="@curriculum.Id">@($"{curriculum.Name} ({curriculum.Version})")</option>
             }
           </select>
-          <p id="@($"{CurriculumField}-help")" class="field-help">@AdmissionText.ChooseFromAdopted(candidate.InstitutionName)</p>
+          <p id="@($"{CurriculumField}-help")" class="field-help">@(!candidate.IsExistingAccount
+            ? AdmissionText.ChooseFromAdopted(candidate.InstitutionName)
+            : candidate.SetsScope
+              ? AdmissionText.ChooseFromAdoptedNoRole(candidate.InstitutionName)
+              : AdmissionText.ChooseWithinScope(candidate.InstitutionName))</p>
           @FieldMessage(CurriculumField)
         </div>
       }
@@ -231,11 +250,16 @@ else
           {
             <li>@line</li>
           }
+          @if (candidate.IsExistingAccount)
+          {
+            <li>@AdmissionText.KeepsWhatItHolds(candidate.FullName, candidate.HeldRoles.Select(WombatRoleLabels.For).ToList())</li>
+          }
         </ul>
       </div>
 
       <FormActions>
-        <a class="btn btn-outline" href="@OnboardingLinks.BackFromAdmit(candidate.UserId)">Cancel</a>
+        @* D61 (T374): an existing account came from its user page, and goes back there. *@
+        <a class="btn btn-outline" href="@(candidate.IsExistingAccount ? OnboardingLinks.User(candidate.UserId) : OnboardingLinks.BackFromAdmit(candidate.UserId))">Cancel</a>
         @* Not disabled while it runs (T234): a second press sends nothing (AdmitAsync). *@
         <button type="submit" class="btn btn-primary" aria-disabled="@InFlight.AriaDisabled(_admitting)">@AdmissionText.Admit(candidate.FullName)</button>
       </FormActions>

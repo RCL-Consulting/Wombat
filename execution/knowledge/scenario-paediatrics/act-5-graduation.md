@@ -733,11 +733,13 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
     `D`; and View, named "View Lerato Molefe's record", which opens her ended record (no Edit).
   - Her user page's Roles and scope says "**Lerato Molefe holds no role: they completed the programme on `D`.** They can
     still sign in to read their training record (My progress) and their data rights." (T376, S2, Q13; D54), and its Add
-    a role… offers the six staff roles and no Trainee (T303). On Users her Roles cell reads "No role" over "A completed
-    or withdrawn registrar keeps an account and its records."
+    a role… offers the six staff roles and no Trainee (T303). Under it, an outline "Admit to a programme…", named "Admit
+    Lerato Molefe to a programme", links to Admit Lerato Molefe (D61, T374): she has no running programme now. On Users
+    her Roles cell reads "No role" over "A completed or withdrawn registrar keeps an account and its records."
   - No credit is taken back, because nothing of hers is observed after `D` (T281; Step 5.27 shows a take-back).
 Note: The completion runs under the trainee credit lock (T281), so any completion of hers that is in flight is waited
-  for first. The Actual below predates T306; the next replay records its own. Marking complete is 4 presses and no field at 1280 (Trainees, Edit Lerato Molefe's profile, Mark
+  for first. The Actual below predates T306; the next replay records its own. The Actual below predates T374; the next
+  replay records its own. Marking complete is 4 presses and no field at 1280 (Trainees, Edit Lerato Molefe's profile, Mark
   complete…, Mark complete), 5 at 390.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Last day 2026-12-01, Mark complete…: "Mark Lerato Molefe's
   programme complete?": "Record 2026-12-01 as Lerato Molefe's graduation day? The profile is archived, the Trainee role

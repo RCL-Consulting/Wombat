@@ -136,6 +136,10 @@ public interface IUserAdministrationService
         IReadOnlyCollection<int> specialityIds,
         IReadOnlyCollection<int> subSpecialityIds,
         CancellationToken cancellationToken = default);
+    /// <summary>
+    /// The admission's role change: Trainee given, PendingTrainee taken away when held, every other role kept (D61, T374).
+    /// Named for the pending registrar it was first written for; it also admits an account that was never pending.
+    /// </summary>
     Task PromotePendingTraineeAsync(string userId, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -152,7 +156,10 @@ public interface IUserAdministrationService
         return work(cancellationToken);
     }
 
+    /// <summary>Gives the role by hand, recorded as manual so an SSO group change does not take it away (T377).</summary>
     Task AddRoleAsync(string userId, string role, CancellationToken cancellationToken = default);
+
+    /// <summary>Takes the role away with every record of how it was given (T377).</summary>
     Task RemoveRoleAsync(string userId, string role, CancellationToken cancellationToken = default);
     Task ResetPasswordAsync(string userId, string newPassword, CancellationToken cancellationToken = default);
     Task SetLockoutAsync(string userId, bool locked, CancellationToken cancellationToken = default);

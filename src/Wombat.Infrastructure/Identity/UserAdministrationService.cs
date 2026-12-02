@@ -529,20 +529,37 @@ public sealed class UserAdministrationService : IUserAdministrationService
     public Task<T> InOneTransactionAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken = default)
         => IdentityTransaction.RunAsync(_dbContext, work, cancellationToken);
 
+    /// <summary>
+    /// The admission's role change: Trainee given, and PendingTrainee taken away when held. An account that was never
+    /// pending (a former trainee, or staff starting a programme: D61, T374) keeps every other role it holds. Refuses an
+    /// account that already holds Trainee, and a deactivated one (an erasure deactivates); who may be admitted at all is the admission's to judge, before this runs.
+    /// The provider's record of a PendingTrainee it gave at a first sign-in goes with the role (T377).
+    /// </summary>
     public async Task PromotePendingTraineeAsync(string userId, CancellationToken cancellationToken = default)
     {
         var user = await _userManager.FindByIdAsync(userId)
             ?? throw new InvalidOperationException("The user could not be found.");
 
-        if (!await _userManager.IsInRoleAsync(user, WombatRoles.PendingTrainee))
+        // Read again, so an erasure or a lock committed since the account was first read in this scope is seen (T276): an
+        // erased account holds no role, and since D61 nothing here needs PendingTrainee, so its absence no longer refuses.
+        await _dbContext.Entry(user).ReloadAsync(cancellationToken);
+        if (UserDeactivation.IsDeactivated(user.LockoutEnd))
         {
-            throw new InvalidOperationException("Only users in the PendingTrainee role can be admitted.");
+            throw new InvalidOperationException("The account is deactivated, so it was not admitted.");
         }
 
-        var removeResult = await _userManager.RemoveFromRoleAsync(user, WombatRoles.PendingTrainee);
-        if (!removeResult.Succeeded)
+        if (await _userManager.IsInRoleAsync(user, WombatRoles.Trainee))
         {
-            throw IdentityRefusal.Of(IdentityRefusal.NotAdmitted, removeResult, user.Id, _logger);
+            throw new InvalidOperationException("Only an account that does not hold the Trainee role can be admitted.");
+        }
+
+        if (await _userManager.IsInRoleAsync(user, WombatRoles.PendingTrainee))
+        {
+            var removeResult = await _userManager.RemoveFromRoleAsync(user, WombatRoles.PendingTrainee);
+            if (!removeResult.Succeeded)
+            {
+                throw IdentityRefusal.Of(IdentityRefusal.NotAdmitted, removeResult, user.Id, _logger);
+            }
         }
 
         var addResult = await _userManager.AddToRoleAsync(user, WombatRoles.Trainee);
@@ -551,9 +568,18 @@ public sealed class UserAdministrationService : IUserAdministrationService
             throw IdentityRefusal.Of(IdentityRefusal.NotAdmitted, addResult, user.Id, _logger);
         }
 
+        await ForgetAssignmentsAsync(user.Id, WombatRoles.PendingTrainee, cancellationToken);
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
         await _userManager.UpdateSecurityStampAsync(user);
     }
 
+    /// <summary>
+    /// Gives the role by hand, and records it as given by hand (T377): a <see cref="RoleAssignmentSource.Manual" /> row,
+    /// which the SSO group mapper reads before it takes away a role whose group stopped matching. Written also for a role
+    /// the account already holds (one the provider gave), so the administrator's choice outlives the group. Until T377
+    /// nothing wrote the row, and a hand-given role could go at the holder's next institutional sign-in.
+    /// </summary>
     public async Task AddRoleAsync(string userId, string role, CancellationToken cancellationToken = default)
     {
         var user = await _userManager.FindByIdAsync(userId)
@@ -561,6 +587,11 @@ public sealed class UserAdministrationService : IUserAdministrationService
 
         if (await _userManager.IsInRoleAsync(user, role))
         {
+            if (await RecordManualAsync(user.Id, role, cancellationToken))
+            {
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+
             return;
         }
 
@@ -570,9 +601,17 @@ public sealed class UserAdministrationService : IUserAdministrationService
             throw IdentityRefusal.Of(IdentityRefusal.RoleNotAdded, result, user.Id, _logger);
         }
 
+        // Staged only once the role is given, so a refusal leaves nothing for the audit pipeline's save to commit.
+        await RecordManualAsync(user.Id, role, cancellationToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
         await _userManager.UpdateSecurityStampAsync(user);
     }
 
+    /// <summary>
+    /// Takes the role away, with every record of how it was given (T377): the account no longer holds it, so neither a
+    /// manual row nor a provider's row has anything left to say. A provider whose group still matches gives it again at the
+    /// next institutional sign-in, as it gives any role its groups name.
+    /// </summary>
     public async Task RemoveRoleAsync(string userId, string role, CancellationToken cancellationToken = default)
     {
         var user = await _userManager.FindByIdAsync(userId)
@@ -580,6 +619,11 @@ public sealed class UserAdministrationService : IUserAdministrationService
 
         if (!await _userManager.IsInRoleAsync(user, role))
         {
+            if (await ForgetAssignmentsAsync(user.Id, role, cancellationToken))
+            {
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+
             return;
         }
 
@@ -589,7 +633,39 @@ public sealed class UserAdministrationService : IUserAdministrationService
             throw IdentityRefusal.Of(IdentityRefusal.RoleNotRemoved, result, user.Id, _logger);
         }
 
+        await ForgetAssignmentsAsync(user.Id, role, cancellationToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
         await _userManager.UpdateSecurityStampAsync(user);
+    }
+
+    /// <summary>Stages a <see cref="RoleAssignmentSource.Manual" /> row for the role unless one is there; true when staged.</summary>
+    private async Task<bool> RecordManualAsync(string userId, string role, CancellationToken cancellationToken)
+    {
+        if (await _dbContext.UserRoleAssignments.AnyAsync(
+                assignment => assignment.UserId == userId && assignment.Role == role && assignment.Source == RoleAssignmentSource.Manual,
+                cancellationToken))
+        {
+            return false;
+        }
+
+        _dbContext.UserRoleAssignments.Add(new UserRoleAssignment
+        {
+            UserId = userId,
+            Role = role,
+            Source = RoleAssignmentSource.Manual,
+            AssignedOn = DateTime.UtcNow
+        });
+        return true;
+    }
+
+    /// <summary>Stages the removal of every record of how the role was given; true when there was any.</summary>
+    private async Task<bool> ForgetAssignmentsAsync(string userId, string role, CancellationToken cancellationToken)
+    {
+        var assignments = await _dbContext.UserRoleAssignments
+            .Where(assignment => assignment.UserId == userId && assignment.Role == role)
+            .ToListAsync(cancellationToken);
+        _dbContext.UserRoleAssignments.RemoveRange(assignments);
+        return assignments.Count > 0;
     }
 
     public async Task ResetPasswordAsync(string userId, string newPassword, CancellationToken cancellationToken = default)

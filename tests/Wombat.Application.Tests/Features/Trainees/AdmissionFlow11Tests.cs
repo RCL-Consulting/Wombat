@@ -149,7 +149,12 @@ public sealed class AdmissionFlow11Tests
         users.Verify(service => service.PromotePendingTraineeAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>M08, S9: an unknown id, an account not waiting and one of another institution are one refusal, in words that name nobody.</summary>
+    /// <summary>
+    /// M08, S9: an unknown id, an account that cannot be admitted and one of another institution are one refusal, in words
+    /// that name nobody. Until D61 (T374) the second case was any account not waiting, an Assessor included; since D61 an
+    /// existing account with no Trainee role is admitted (<see cref="ExistingAccountAdmissionTests" />), so the case is an
+    /// account that holds Trainee with no profile.
+    /// </summary>
     [Theory]
     [InlineData("nobody")]
     [InlineData("assessor")]
@@ -159,7 +164,7 @@ public sealed class AdmissionFlow11Tests
         await using var db = Seeded();
         var users = Directory(
             Molefe(),
-            new UserIdentityDetails("assessor", "assessor@kgk", "Thabo", "Assessor", Kgk, [], [], [WombatRoles.Assessor]),
+            new UserIdentityDetails("assessor", "assessor@kgk", "Thabo", "Assessor", Kgk, [], [], [WombatRoles.Assessor, WombatRoles.Trainee]),
             new UserIdentityDetails("other-registrar", "x@other", "Nandi", "Other", Other, [Paediatrics], [GeneralPaediatrics], [WombatRoles.PendingTrainee]));
 
         var act = () => Handler(db, users).Handle(
@@ -334,7 +339,7 @@ public sealed class AdmissionFlow11Tests
         await using var db = Seeded();
         var users = Directory(
             Molefe(),
-            new UserIdentityDetails("assessor", "assessor@kgk", "Thabo", "Assessor", Kgk, [], [], [WombatRoles.Assessor]),
+            new UserIdentityDetails("assessor", "assessor@kgk", "Thabo", "Assessor", Kgk, [], [], [WombatRoles.Assessor, WombatRoles.Trainee]),
             new UserIdentityDetails("other-registrar", "x@other", "Nandi", "Other", Other, [Paediatrics], [GeneralPaediatrics], [WombatRoles.PendingTrainee]));
 
         var candidate = await new GetAdmissionCandidateQueryHandler(db, users.Object, Today)

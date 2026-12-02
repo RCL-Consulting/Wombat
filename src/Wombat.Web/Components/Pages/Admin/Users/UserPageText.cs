@@ -43,6 +43,15 @@ public static class UserPageText
         _ => $"{name} holds no role: they left the programme on {ended.EndedOn:yyyy-MM-dd}."
     };
 
+    /// <summary>
+    /// D61 (T374): the user page's link to Admit ‹name›, for an existing account with no running programme (a former
+    /// trainee, or staff starting one). Admission gives Trainee; Add a role never does (T303).
+    /// </summary>
+    public const string AdmitToProgramme = "Admit to a programme…";
+
+    /// <summary>The link's accessible name: "Admit Pieter du Plessis to a programme".</summary>
+    public static string AdmitToProgrammeName(string name) => $"Admit {name} to a programme";
+
     /// <summary>S2: what is still open to a person with no role.</summary>
     public static string NoRoleRest(EndedProgrammeDto? ended)
         => ended is null

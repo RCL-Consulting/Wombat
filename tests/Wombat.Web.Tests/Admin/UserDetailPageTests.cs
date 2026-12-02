@@ -594,6 +594,27 @@ public sealed class UserDetailPageTests : UserDetailPageTestBase
         section.HoldsAssessor.Should().BeTrue();
     }
 
+    // ─── D61 (T374): Admit to a programme ───────────────────────────────────
+
+    [Fact]
+    public void D61_AnAccountTheAdmissionWouldTake_LinksToAdmit_UnderRolesAndScope()
+    {
+        var cut = Open(DuPlessis() with { MayAdmitToProgramme = true });
+
+        var link = Section(cut, "Roles and scope").QuerySelector("a[href^='/admin/trainees/admit']")!;
+        link.GetAttribute("href").Should().Be("/admin/trainees/admit?userId=duplessis");
+        link.GetAttribute("aria-label").Should().Be("Admit Pieter du Plessis to a programme");
+        Text(link).Should().Be("Admit to a programme…");
+    }
+
+    [Fact]
+    public void D61_NoLink_WhenTheAdmissionWouldNotTakeTheAccount()
+    {
+        var cut = Open(DuPlessis());
+
+        cut.FindAll("a[href^='/admin/trainees/admit']").Should().BeEmpty();
+    }
+
     // ─── Fixture ────────────────────────────────────────────────────────────
 
     private static UserDetailDto Smit() => new(

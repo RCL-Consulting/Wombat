@@ -76,7 +76,8 @@ public sealed class GetAdmissionDatesQueryHandler : IRequestHandler<GetAdmission
         CancellationToken cancellationToken)
     {
         var user = string.IsNullOrWhiteSpace(userId) ? null : await _users.GetByIdAsync(userId, cancellationToken);
-        return AdmissionScope.IsWaitingInScope(user, principal) && user!.InstitutionId is { } institutionId
+        return await AdmissionScope.IsAdmissibleInScopeAsync(_dbContext, user, principal, cancellationToken)
+               && user!.InstitutionId is { } institutionId
             ? AdmissionCurricula.Offered(_dbContext, institutionId, user)
             : null;
     }

@@ -69,9 +69,11 @@ public sealed class AdmitTraineeCommandHandler : IRequestHandler<AdmitTraineeCom
     /// Every refusal is a <see cref="TraineeAdmissionRefusedException" /> (T373, flow 11, S9) thrown before anything is
     /// staged, so the audit pipeline, which saves what a failed handler left staged (T201), commits nothing. In order: no
     /// registrar waiting in the caller's scope (one reason for an unknown id, one not waiting and one out of scope, so the
-    /// audit row names nobody of another institution); an active profile (a second Admit from a stale tab, M09); Trainee
-    /// held already; a deactivated account (S6); no institution (M04b); nothing adopted (M04); a curriculum not offered
-    /// (F1); an empty completion whose derived date has passed (F4).
+    /// audit row names nobody of another institution); an active profile (a second Admit from a stale tab, M09); an
+    /// account that cannot be admitted (<see cref="AdmissionScope.IsAdmissible" />: since D61 (T374) an existing account
+    /// with no Trainee role is admitted as a waiting registrar is, keeping its other roles); Trainee held already; a
+    /// deactivated account (S6); no institution (M04b); nothing adopted (M04); a curriculum not offered (F1); an empty
+    /// completion whose derived date has passed (F4).
     /// </remarks>
     public async Task<TraineeProfileDto> Handle(AdmitTraineeCommand request, CancellationToken cancellationToken)
     {
@@ -79,7 +81,8 @@ public sealed class AdmitTraineeCommandHandler : IRequestHandler<AdmitTraineeCom
 
         var user = await _userAdministrationService.GetByIdAsync(request.UserId, cancellationToken);
 
-        // Out of scope reads as not waiting (T056, M08): the refusal says nothing about another institution's account.
+        // Out of scope reads as not waiting (T056, M08): the refusal says nothing about another institution's account. Since
+        // D61 (T374) an existing account that is not waiting is admissible too (AdmissionScope.IsAdmissible).
         if (user is null || !AdmissionScope.IsInScope(user, request.Principal))
         {
             throw new TraineeAdmissionRefusedException(TraineeAdmissionRefusal.NotPending);
@@ -94,7 +97,7 @@ public sealed class AdmitTraineeCommandHandler : IRequestHandler<AdmitTraineeCom
             throw new TraineeAdmissionRefusedException(TraineeAdmissionRefusal.AlreadyAdmitted);
         }
 
-        if (!user.Roles.Contains(WombatRoles.PendingTrainee, StringComparer.Ordinal))
+        if (!AdmissionScope.IsAdmissible(user, request.Principal))
         {
             throw new TraineeAdmissionRefusedException(TraineeAdmissionRefusal.NotPending);
         }
@@ -172,18 +175,38 @@ public sealed class AdmitTraineeCommandHandler : IRequestHandler<AdmitTraineeCom
         // taken away left a registrar with a profile and no role, whom a retry refused as already admitted.
         await _userAdministrationService.InOneTransactionAsync(async ct =>
         {
-            // T276: the account row, held from the transaction's first statement to its commit, against an erasure. An
-            // erasure that committed after the checks above has taken PendingTrainee away, so the role swap below fails
-            // and this rolls back; one that starts after this waits, and then reads the profile and ends it. Joined to the
-            // transaction this runs in, whose owner commits it and, on a failure, clears what it left tracked.
+            // T276: the account row, held from the transaction's first statement to its commit, against an erasure. One
+            // that starts after this waits, and then reads the profile and ends it. One that committed after the checks
+            // above is caught by reading the account again under the hold, before anything is staged: since D61 (T374) the
+            // role swap no longer needs PendingTrainee, so it would not fail on an erased account's missing role, as it did
+            // until then. Joined to the transaction this runs in, whose owner commits it and, on a failure, clears what it
+            // left tracked.
             await using var erasureHold = await _erasureLock.HoldForAccountChangeAsync(request.UserId, ct);
+
+            var held = await _userAdministrationService.GetByIdAsync(request.UserId, ct);
+            if (held is null || !AdmissionScope.IsAdmissible(held, request.Principal))
+            {
+                throw new TraineeAdmissionRefusedException(TraineeAdmissionRefusal.NotPending);
+            }
+
+            if (held.IsDeactivated)
+            {
+                throw new TraineeAdmissionRefusedException(TraineeAdmissionRefusal.Deactivated);
+            }
+
+            if (held.Roles.Contains(WombatRoles.Trainee, StringComparer.Ordinal))
+            {
+                throw new TraineeAdmissionRefusedException(TraineeAdmissionRefusal.HoldsTrainee);
+            }
 
             _dbContext.Set<TraineeProfile>().Add(profile);
             await _dbContext.SaveChangesAsync(ct);
 
-            // F1: the invited scope is kept; a registrar invited to none (M14) takes the scope of the curriculum chosen.
-            // Until T373 every admission rewrote the scope to the chosen curriculum's discipline.
-            if (!AdmissionCurricula.HasInvitedScope(user))
+            // F1: the invited scope is kept; a registrar invited to none (M14), and an existing account with no role (D61),
+            // takes the scope of the curriculum chosen. An existing account with other roles keeps its own, inside which
+            // it was offered the curriculum (AdmissionCurricula). Until T373 every admission rewrote the scope to the chosen
+            // curriculum's discipline.
+            if (AdmissionCurricula.SetsScope(user))
             {
                 await _userAdministrationService.UpdateScopeAsync(
                     request.UserId,

@@ -363,7 +363,8 @@ Expect: Before the change, the page is titled by the person's name, "Roles, sign
   Kgari Teaching Hospital, with assessor training for an Assessor.", and its account line reads Scope Paediatrics.
   - **Roles and scope** lists Committee member with an outline Remove… named "Remove Committee member from Thandi Zulu".
     Under it, Add a role… and "Trainee is not offered: a registrar becomes a trainee only when admitted, from Trainees
-    with 'Admit…'.", on every user's page.
+    with 'Admit…'.", on every user's page; then an outline "Admit to a programme…", named "Admit Thandi Zulu to a
+    programme", on the page of everyone with no running programme and no Trainee or Pending trainee role (D61, T374).
   - **Add a role…** opens a panel in place, the first choice focused: Role *, a group of radios by label, each with its
     description (Assessor's "Assesses the registrars who ask them, at this institution."): Institutional admin,
     Speciality admin, Sub-speciality admin, Coordinator and Assessor, never Administrator, College admin, Pending
@@ -380,6 +381,8 @@ Expect: Before the change, the page is titled by the person's name, "Roles, sign
     an activity's assessor."; and Add a role… no longer offers Assessor.
   - **Users** reads, for all three, Roles "Committee member" over "Assessor" and Scope Paediatrics / Paediatrics.
 Note: A role change ends any session the account still has open within a minute (T279). Step 2.10 signed everyone out.
+  Add role records the role as given by hand, so a later institutional sign-in whose groups stop naming it does not take
+  it away (T377). The Actual below predates T374; the next replay records its own.
   Adding a role with its scope is 3 presses (Add a role…, Assessor, Add role), at 1280 and at 390; abandoning it is 2
   (Add a role…, Cancel), at 1280.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Before (Zulu): titled "Thandi Zulu", "Roles, sign-in and

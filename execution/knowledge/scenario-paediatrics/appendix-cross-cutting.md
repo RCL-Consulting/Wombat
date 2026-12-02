@@ -2123,6 +2123,48 @@ Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 1280 px, ratios compu
   page. Every pair meets WCAG 2.1 AA.
 Gap: none
 
+## A.8 — Back into training
+
+A former trainee starts a second programme (D61, T374): staff admit an existing account with no running programme, which
+takes the Trainee role and a new profile and keeps any other role and the ended record. Played last, because it makes
+Dr du Plessis a trainee again.
+
+### Step A.8.1 — Prof Mbatha admits Dr du Plessis to a second programme
+Role: InstitutionalAdmin — Prof Nolwazi Mbatha
+Route: /admin/users → /admin/users/{UserId} → /admin/trainees/admit → /admin/trainees
+Do: Open Dr du Plessis in Users and press Admit to a programme…. Choose one of the curricula KGK has adopted, leave
+  Programme start at today and Expected completion empty, and press Admit Pieter du Plessis.
+Expect: His page's Roles and scope reads "Pieter du Plessis holds no role: they left the programme on …", then an
+  outline "Admit to a programme…", named "Admit Pieter du Plessis to a programme" (D61). It opens Admit Pieter du
+  Plessis with the subtitle "Admit an existing account into the institution's curriculum. Its other roles stay.".
+  - **Who is being admitted** reads Email, Institution Kgosi Kgari Teaching Hospital, Scope (his old programme's,
+    Paediatrics / Paediatrics), Roles "None" and Registered.
+  - **Programme** offers Curriculum as a select starting "Choose a curriculum", over "This account holds no role, so
+    choose from the curricula Kgosi Kgari Teaching Hospital has adopted. Admitting sets its scope from it.". "When you
+    admit:" adds a fourth line, "Any earlier training record of Pieter du Plessis's stays as it is, readable beside the
+    new one.".
+  - **Admitted**, Trainees says "Pieter du Plessis admitted to the ‹curriculum›, training year 1, from `D`." He is under
+    Current trainees; "Completed and closed" still lists his ended row, whose View opens the ended record unchanged.
+  - **His page** now lists Trainee, "System-managed", and no Admit to a programme…. He is emailed the admission.
+  - Before the admission, the same page for Dr Molefe offers it too; for Dr Dlamini (a trainee) and for Prof Mbatha's
+    own account it is not offered. Typing `/admin/trainees/admit?userId=` with Dr Dlamini's id shows "Registrar not
+    found".
+Note: An existing account that holds other roles keeps them and its scope, and is offered only the curricula inside that
+  scope (D61). Admission also takes away a Pending trainee role an institutional sign-in recorded (T377).
+Actual:
+Gap:
+
+### Step A.8.2 — Dr du Plessis signs in as a trainee again
+Role: Trainee — Dr Pieter du Plessis
+Route: /account/login → /account/login/submit → / → /portfolio/progress
+Do: Sign in, then read Home and My progress.
+Expect: The admission ended his open session (T279); he signs in as a Trainee. His menu is a trainee's again, with Log
+  an activity, and Home and My progress read the new programme, training year 1, with nothing filed in it. The record
+  of the programme he left in Act 5 is kept: its activities, reviews and profile are unchanged, and staff still read it
+  from Trainees' "Completed and closed".
+Actual:
+Gap:
+
 ## Outcome state
 
 Replay check (2026-11-12, T400 replay, wombat_scenario_t400): match. With <appendix start> = 2026-11-12 07:24:00+02:
@@ -2149,6 +2191,7 @@ The appendix changed shared state as follows:
 - Dr Dlamini has one more completed Mini-CEX, filed 20 days after its encounter.
 - Dr Khumalo's and Dr du Plessis's passwords have changed (recorded in `pwd_DO_NOT_COMMIT.txt`).
 - KGK's contact email is Prof Mbatha's choice.
+- Dr du Plessis is a trainee again (A.8): the Trainee role and a second, active profile beside the one he ended in Act 5.
 
 Everything else is as the appendix found it: every job enabled, Dr Patel active, Mr Smit sent the reminder emails again,
 KGK active, and no SSO mapping. Replace `<appendix start>` with the time noted before A.1.1.
@@ -2207,6 +2250,11 @@ GROUP BY r."Key" ORDER BY 1;                                                   -
 SELECT count(*) FROM "ScheduledJobRuns" WHERE "Status" = 2 AND "StartedAt" >= current_date;            -- 0
 
 SELECT count(*) FROM "SsoGroupRoleMappings";                                                           -- 0
+
+-- A.8: Dr du Plessis's two profiles, the one he left in Act 5 and the one he was admitted to again (D61).
+SELECT p."IsActive", p."DeactivatedOn" IS NOT NULL AS ended
+FROM "TraineeProfiles" p JOIN "AspNetUsers" u ON u."Id" = p."UserId"
+WHERE u."Email" = 'duplessis@kgk.wombat.local' ORDER BY p."Id";                      -- (false, true), (true, false)
 
 -- OptOutOfOptionalProcessing is gone (T387, T318): naming it is an error.
 SELECT "Email", "LockoutEnd", "OptOutOfDigestEmails" FROM "AspNetUsers"

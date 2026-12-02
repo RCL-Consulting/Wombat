@@ -427,6 +427,49 @@ public sealed class AdmissionPagesTests : TestContext
         cut.Find("#admit-result a").GetAttribute("href").Should().Be("/admin/users/molefe");
     }
 
+    /// <summary>
+    /// D61 (T374): an existing account is admitted on the same page. Who reads its Scope and the Roles it keeps, not an
+    /// invitation; the help says the choice sets its scope (an account with no role); and "When you admit:" adds what it
+    /// keeps.
+    /// </summary>
+    [Fact]
+    public void D61_AnExistingAccountWithNoRole_ReadsItsScopeAndRoles_AndChooses()
+    {
+        var sender = new Sender
+        {
+            Candidate = Molefe() with { FirstName = "Pieter", LastName = "du Plessis", HasInvitedScope = false }
+                with { IsExistingAccount = true, HeldRoles = [], SetsScope = true }
+        };
+        var cut = RenderAdmit(sender);
+
+        Text(cut.Find(".page-subtitle")).Should().Contain("Admit an existing account into the institution's curriculum. Its other roles stay.");
+        var terms = cut.FindAll(".detail-list dt").Select(Text).ToList();
+        terms.Should().Equal("Email", "Institution", "Scope", "Roles", "Registered");
+        Text(cut.FindAll(".detail-list dd").ToList()[3]).Should().Be("None");
+        Text(cut.Find("#admit-curriculum-help")).Should().Be(
+            "This account holds no role, so choose from the curricula Kgosi Kgari Teaching Hospital has adopted. Admitting sets its scope from it.");
+        cut.FindAll(".submit-check li").Select(Text).Last().Should().Be(
+            "Any earlier training record of Pieter du Plessis's stays as it is, readable beside the new one.");
+        cut.Find("a.btn-outline").GetAttribute("href").Should().Be("/admin/users/molefe", "it came from the user page");
+    }
+
+    [Fact]
+    public void D61_StaffWithRoles_KeepTheirRolesAndScope()
+    {
+        var sender = new Sender
+        {
+            Candidate = Molefe() with { FirstName = "Thandi", LastName = "Zulu" }
+                with { IsExistingAccount = true, HeldRoles = [WombatRoles.CommitteeMember, WombatRoles.Assessor], SetsScope = false }
+        };
+        var cut = RenderAdmit(sender);
+
+        Text(cut.FindAll(".detail-list dd").ToList()[3]).Should().Be("Committee member, Assessor");
+        Text(cut.Find("dd.field-help")).Should().Be(
+            "Adopted at Kgosi Kgari Teaching Hospital for Paediatrics / Paediatrics, the sub-speciality of this account's scope.");
+        cut.FindAll(".submit-check li").Select(Text).Last().Should().Be(
+            "Thandi Zulu keeps the roles they hold: Committee member, Assessor. Any earlier training record stays as it is.");
+    }
+
     [Fact]
     public void M14_InvitedToNone_ChoosesACurriculum_AndIsToldToBeforeAnythingIsSent()
     {

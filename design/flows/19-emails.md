@@ -682,7 +682,7 @@ Expect: No role is chosen until one is picked: Institutional admin is chosen her
   (R3-I02's shape), tagged `invitation`, reading "You are invited to Wombat as Institutional admin at Kgosi
   Kgari Teaching Hospital."; it names no inviter (issued by the Administrator, T403, Q14).
 
-Step 2.16 — Mbatha invites the five registrars, one to a mistyped address (act-2-onboarding.md:490)
+Step 2.16 — Mbatha invites the five registrars, one to a mistyped address (act-2-onboarding.md:493)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: From Invitations, press Invite a person. Invite `molefe@`, `dlamini@`, `duplessis@` and `mahlangu@kgk.wombat.local`
@@ -698,7 +698,7 @@ Expect: A Trainee invitation needs both speciality and sub-speciality: Specialit
   and Delivery "Sent" within seconds against the SMTP sink, the mail worker having reported each send (README § Mail);
   with the log sender, "Being sent" for an hour, then "Not delivered" (Step 2.26).
 
-Step 2.17 — Mbatha revokes the mistyped invitation and issues the right one (act-2-onboarding.md:520)
+Step 2.17 — Mbatha revokes the mistyped invitation and issues the right one (act-2-onboarding.md:523)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations → /admin/invitations/new → /account/register/start → /account/register
 Do: Press Revoke… on the `ndlvou@` row and confirm. From the result, press Invite another address as Trainee,
@@ -720,7 +720,7 @@ Expect:
   - **The revoked link:** "Invitation revoked" (its tab too): "This invitation has been revoked." and "Ask the person
     who invited you for a new invitation."; no form.
 
-Step 2.26 — Mbatha resends Dr du Plessis's invitation (act-2-onboarding.md:740)
+Step 2.26 — Mbatha resends Dr du Plessis's invitation (act-2-onboarding.md:743)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations
 Do: At least an hour after Step 2.16, open Invitations and press Resend on du Plessis's row. Copy the new link.
@@ -738,7 +738,7 @@ Expect: Dr du Plessis's is the only row left. Its Delivery reads "Not delivered"
   a new link. It replaces the link in the earlier email, which no longer works. It is yours alone, and it works until
   `D+14`.", with the new link. It names Nolwazi Mbatha, the original issuer, never the presser (T403, Q14).
 
-Step 2.29 — Mbatha admits four registrars (act-2-onboarding.md:843)
+Step 2.29 — Mbatha admits four registrars (act-2-onboarding.md:846)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/admit → /admin/trainees
 Do: Admit each from its Admit…, with its programme start and expected completion. Molefe starts `J−3y` and completes
@@ -1123,11 +1123,12 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
     `D`; and View, named "View Lerato Molefe's record", which opens her ended record (no Edit).
   - Her user page's Roles and scope says "**Lerato Molefe holds no role: they completed the programme on `D`.** They can
     still sign in to read their training record (My progress) and their data rights." (T376, S2, Q13; D54), and its Add
-    a role… offers the six staff roles and no Trainee (T303). On Users her Roles cell reads "No role" over "A completed
-    or withdrawn registrar keeps an account and its records."
+    a role… offers the six staff roles and no Trainee (T303). Under it, an outline "Admit to a programme…", named "Admit
+    Lerato Molefe to a programme", links to Admit Lerato Molefe (D61, T374): she has no running programme now. On Users
+    her Roles cell reads "No role" over "A completed or withdrawn registrar keeps an account and its records."
   - No credit is taken back, because nothing of hers is observed after `D` (T281; Step 5.27 shows a take-back).
 
-Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:765)
+Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:767)
 Role: System — the graduation email sent by Mark complete
 Route: n/a
 Do: Read the SMTP sink for the mail sent in Step 5.17.
@@ -1141,7 +1142,7 @@ Expect: There is one email to `molefe@kgk.wombat.local` with the subject "Congra
   line under it). It does not say that the committee has ratified the final entrustment decisions, which Mark complete
   never checks (Q12, Q13).
 
-Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:941)
+Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:943)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics) on PAED-002 with:
@@ -1155,7 +1156,7 @@ Expect: The EPA list offers PAED-002, because its tool list includes the Mini-CE
   Mini-CEX (Paediatrics) · PAED-002" (R3-A01's shape), linking the activity (`/activities/24` in the T400 replay's
   numbering; T320, D58).
 
-Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1024)
+Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1026)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/edit → /admin/trainees
 Do: Open Dr du Plessis's profile from Current trainees (Edit Pieter du Plessis's profile) and set the last day in the

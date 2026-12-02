@@ -463,6 +463,17 @@ else
           <p class="field-help">@UserAdministrationRules.TraineeRoleNotOffered</p>
         }
       }
+
+      @if (!IsOwnAccount && user.MayAdmitToProgramme)
+      {
+        @* D61 (T374): an existing account with no running programme is admitted from here, keeping its other roles. *@
+        <div class="actions-cell">
+          <a class="btn btn-outline" href="@OnboardingLinks.Admit(user.UserId)" aria-label="@UserPageText.AdmitToProgrammeName(user.Name)">
+            <Icon Name="graduation-cap" />
+            @UserPageText.AdmitToProgramme
+          </a>
+        </div>
+      }
     </section>
   };
 

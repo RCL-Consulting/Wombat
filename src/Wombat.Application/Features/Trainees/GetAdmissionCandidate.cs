@@ -5,6 +5,7 @@ using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.Curricula.Quota;
 using Wombat.Application.Features.Invitations;
+using Wombat.Application.Features.Users;
 using Wombat.Domain.Curricula;
 using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
@@ -14,9 +15,10 @@ namespace Wombat.Application.Features.Trainees;
 
 /// <summary>
 /// The registrar the Admit page admits (T373, flow 11, M01–M15): who they are, where and as what they were invited, when
-/// they registered, and the curriculum the admission offers (F1). Null for an id no registrar waiting in the caller's scope
-/// has: an unknown id, an account that holds no PendingTrainee, and one outside the caller's institution read alike (M08),
-/// so the page says nothing about another institution's account.
+/// they registered, and the curriculum the admission offers (F1). Since D61 (T374) also an existing account with no active
+/// trainee profile and no Trainee role (<see cref="AdmissionScope.IsAdmissible" />). Null for an id no admissible account
+/// in the caller's scope has: an unknown id, an account that cannot be admitted, and one outside the caller's institution
+/// read alike (M08), so the page says nothing about another institution's account.
 /// </summary>
 public sealed record GetAdmissionCandidateQuery(string UserId, ClaimsPrincipal Principal) : IRequest<AdmissionCandidateDto?>;
 
@@ -58,6 +60,18 @@ public sealed record AdmissionCandidateDto(
     DateOnly Today)
 {
     public string FullName => $"{FirstName} {LastName}".Trim();
+
+    /// <summary>
+    /// An existing account admitted to a programme (D61, T374), not a registrar waiting: a former trainee, or staff starting
+    /// one. <see cref="InvitedAs" /> then names its scope, and its other roles are kept.
+    /// </summary>
+    public bool IsExistingAccount { get; init; }
+
+    /// <summary>The roles the account holds and keeps, PendingTrainee aside; empty for a registrar waiting and a former trainee.</summary>
+    public IReadOnlyList<string> HeldRoles { get; init; } = [];
+
+    /// <summary>The admission sets the account's scope from the chosen curriculum (M14, D61).</summary>
+    public bool SetsScope { get; init; }
 }
 
 public sealed class GetAdmissionCandidateQueryHandler : IRequestHandler<GetAdmissionCandidateQuery, AdmissionCandidateDto?>
@@ -80,7 +94,7 @@ public sealed class GetAdmissionCandidateQueryHandler : IRequestHandler<GetAdmis
         var user = string.IsNullOrWhiteSpace(request.UserId)
             ? null
             : await _users.GetByIdAsync(request.UserId, cancellationToken);
-        if (!AdmissionScope.IsWaitingInScope(user, request.Principal))
+        if (!await AdmissionScope.IsAdmissibleInScopeAsync(_dbContext, user, request.Principal, cancellationToken))
         {
             return null;
         }
@@ -116,23 +130,69 @@ public sealed class GetAdmissionCandidateQueryHandler : IRequestHandler<GetAdmis
             curricula,
             standing,
             user.IsDeactivated,
-            QuotaCalendar.Today(_clock));
+            QuotaCalendar.Today(_clock))
+        {
+            IsExistingAccount = !AdmissionCurricula.IsWaiting(user),
+            HeldRoles = WombatRoleLabels.InOrder(user.Roles.Where(role => role != WombatRoles.PendingTrainee)),
+            SetsScope = AdmissionCurricula.SetsScope(user)
+        };
     }
 }
 
-/// <summary>Who the admission pages and the admission itself may act on (T373, flow 11).</summary>
+/// <summary>Who the admission pages and the admission itself may act on (T373, flow 11; D61, T374).</summary>
 internal static class AdmissionScope
 {
     /// <summary>
-    /// A registrar waiting for admission (PendingTrainee) whom the caller may admit: an Administrator any, an
-    /// Institutional admin one of their own institution. A registrar of no institution is the Administrator's alone, as
-    /// the Waiting list shows them (<see cref="ListPendingTraineesQuery" />): until T373 an Institutional admin who held
-    /// the id could admit such a registrar into their own institution.
+    /// An account the caller may admit, whatever its profiles (<see cref="IsAdmissibleInScopeAsync" /> asks those too): an
+    /// Administrator any, an Institutional admin one of their own institution (T056). Either a registrar waiting
+    /// (PendingTrainee), or, since D61 (T374), an existing account that holds no Trainee role: a former trainee (D54), or
+    /// staff starting a programme. Never the caller's own account (T278), and an account that holds Administrator only for
+    /// an Administrator. A registrar of no institution is the Administrator's alone, as the Waiting list shows them
+    /// (<see cref="ListPendingTraineesQuery" />): until T373 an Institutional admin who held the id could admit such a
+    /// registrar into their own institution.
     /// </summary>
-    public static bool IsWaitingInScope(UserIdentityDetails? user, ClaimsPrincipal principal)
-        => user is not null
-            && user.Roles.Contains(WombatRoles.PendingTrainee, StringComparer.Ordinal)
-            && IsInScope(user, principal);
+    public static bool IsAdmissible(UserIdentityDetails? user, ClaimsPrincipal principal)
+    {
+        if (user is null || !IsInScope(user, principal))
+        {
+            return false;
+        }
+
+        // Asked of every account, a waiting registrar's included: never the caller's own, and an Administrator's only for
+        // an Administrator.
+        if (UserAdministrationRules.IsCaller(principal, user.UserId)
+            || (!principal.IsAdministrator() && user.Roles.Contains(WombatRoles.Administrator, StringComparer.Ordinal)))
+        {
+            return false;
+        }
+
+        return user.Roles.Contains(WombatRoles.PendingTrainee, StringComparer.Ordinal)
+            || !user.Roles.Contains(WombatRoles.Trainee, StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// <see cref="IsAdmissible" />, and for an account that is not waiting, no active trainee profile: what the Admit page
+    /// and its date read serve, and the user page's Admit to a programme offers.
+    /// </summary>
+    public static async Task<bool> IsAdmissibleInScopeAsync(
+        IApplicationDbContext dbContext,
+        UserIdentityDetails? user,
+        ClaimsPrincipal principal,
+        CancellationToken cancellationToken)
+    {
+        if (!IsAdmissible(user, principal))
+        {
+            return false;
+        }
+
+        if (AdmissionCurricula.IsWaiting(user!))
+        {
+            return true;
+        }
+
+        return !await dbContext.Set<TraineeProfile>()
+            .AnyAsync(profile => profile.UserId == user!.UserId && profile.IsActive, cancellationToken);
+    }
 
     public static bool IsInScope(UserIdentityDetails user, ClaimsPrincipal principal)
         => principal.IsAdministrator()
@@ -143,16 +203,38 @@ internal static class AdmissionScope
 /// The curricula an admission offers (T373, flow 11, F1): the one rule the Admit page's read and the command share, so the
 /// page offers only what the command accepts (T304's rule, narrowed).
 /// </summary>
+/// <remarks>
+/// D61 (T374): an existing account is admitted as well as a waiting registrar. One that holds no role (a former trainee,
+/// D54) is offered as a registrar invited to none is, and takes the chosen curriculum's scope. One that holds other roles
+/// is offered only curricula inside the scope it already has, and keeps that scope: the scope is the account's, not a
+/// role's, so writing a new one would widen or narrow what its other roles reach.
+/// </remarks>
 internal static class AdmissionCurricula
 {
-    /// <summary>The registrar was invited to a sub-speciality, which the admission keeps (F1).</summary>
-    public static bool HasInvitedScope(UserIdentityDetails user) => user.SubSpecialityIds.Count > 0;
+    /// <summary>A registrar waiting for admission (PendingTrainee), as against an existing account (D61).</summary>
+    public static bool IsWaiting(UserIdentityDetails user) => user.Roles.Contains(WombatRoles.PendingTrainee, StringComparer.Ordinal);
+
+    /// <summary>An existing account that holds no role at all: offered every adopted curriculum, and its scope set from the one chosen.</summary>
+    public static bool IsReturningWithoutRole(UserIdentityDetails user) => !IsWaiting(user) && user.Roles.Count == 0;
 
     /// <summary>
-    /// The institution's active adoptions for the registrar's invited sub-speciality; for a registrar invited to none
-    /// (an SSO registrar, M14), every active adoption of the institution, within the invited speciality when there is one.
-    /// Until T373 the admission offered every active adoption to everyone, and moved the registrar's scope to whichever was
-    /// chosen (<c>AdmitTrainee.cs:129–134</c> at <c>69a7df20</c>).
+    /// The admission keeps the account's scope and offers its sub-speciality's adopted curriculum alone (F1): a registrar
+    /// invited to a sub-speciality, or an existing account with roles scoped to one.
+    /// </summary>
+    public static bool HasInvitedScope(UserIdentityDetails user) => !IsReturningWithoutRole(user) && user.SubSpecialityIds.Count > 0;
+
+    /// <summary>
+    /// The admission writes the chosen curriculum's speciality and sub-speciality as the account's scope: a registrar invited
+    /// to none (M14), and an existing account with no role. Never an account with other roles (see the remarks).
+    /// </summary>
+    public static bool SetsScope(UserIdentityDetails user)
+        => IsReturningWithoutRole(user) || (IsWaiting(user) && user.SubSpecialityIds.Count == 0);
+
+    /// <summary>
+    /// The institution's active adoptions for the account's sub-speciality scope; with none, every active adoption of the
+    /// institution, within the speciality scope when there is one. An existing account with no role is offered every active
+    /// adoption, its old scope aside. Until T373 the admission offered every active adoption to everyone, and moved the
+    /// registrar's scope to whichever was chosen (<c>AdmitTrainee.cs:129–134</c> at <c>69a7df20</c>).
     /// </summary>
     public static IQueryable<Curriculum> Offered(IApplicationDbContext dbContext, int institutionId, UserIdentityDetails user)
     {
@@ -165,7 +247,7 @@ internal static class AdmissionCurricula
 
         var adopted = adoptions.Select(adoption => adoption.CurriculumId);
         var curricula = dbContext.Set<Curriculum>().Where(curriculum => adopted.Contains(curriculum.Id));
-        if (!HasInvitedScope(user) && user.SpecialityIds.Count > 0)
+        if (!HasInvitedScope(user) && !IsReturningWithoutRole(user) && user.SpecialityIds.Count > 0)
         {
             var specialityIds = user.SpecialityIds.ToArray();
             curricula = curricula.Where(curriculum => specialityIds.Contains(curriculum.SubSpeciality.SpecialityId));

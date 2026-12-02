@@ -3247,7 +3247,11 @@ the profile and the adoption pin, and Mark complete (`CompleteTraineeProfile`) t
 it (`UserAdministrationRules.AssignableRoles`: InstitutionalAdmin to Assessor) and a held Trainee reads "System-managed"
 with no Remove. The Add role field's help text (`TraineeRoleNotOffered`, named by the select's `aria-describedby`) says
 where a registrar is made a trainee: Trainees, "Admit…" (T373; "Admit to curriculum" until then). Add role and Remove role refuse Trainee before the
-user is looked up (`DemandAssignableRole`, `TraineeRoleByAdmissionOnly`).
+user is looked up (`DemandAssignableRole`, `TraineeRoleByAdmissionOnly`). An existing account with no running programme and no Trainee or Pending
+trainee role (a former trainee, or staff starting a programme; D61, T374) has, under Roles and scope, an outline link
+"Admit to a programme…" (`graduation-cap`, named "Admit ‹name› to a programme", `UserDetailDto.MayAdmitToProgramme`) to
+Admit ‹name›; never on the caller's own page. Add role records the role as given by hand, so an institutional sign-in
+whose groups stop naming it does not take it away (T377).
 
 **Who is offered scheduling** (T216). The page reads it from `GetCommitteeReviewsAccessQuery`, never from the caller's
 roles: `MaySchedule` is the rule the scheduling command and the agenda preview demand first. A caller it refuses, a
@@ -4545,6 +4549,12 @@ asked before any read), the page is "Admit a registrar": no name before the read
 
 - **Who is being admitted** (h2, `.detail-list`): Email (with `<wbr>` after the @), Institution, Invited as
   (`InvitationScopeWords.Disciplines`, "—" with none), Registered (the used invitation's day, "—" with none).
+- **An existing account** (D61, T374; `AdmissionCandidateDto.IsExistingAccount`): the subtitle is "Admit an existing
+  account into the institution's curriculum. Its other roles stay."; Who reads Scope (its own, in the same words) and
+  Roles (labels, or "None") in place of Invited as; a role-less account chooses from every adopted curriculum ("This
+  account holds no role, so … Admitting sets its scope from it."), one with roles chooses, or has read out, only those
+  inside its scope, which it keeps; "When you admit:" adds a fourth line saying what it keeps
+  (`AdmissionText.KeepsWhatItHolds`); Cancel goes back to its user page, where it came from.
 - **Programme** (an `EditForm`, `aria-labelledby` its h2, `novalidate`): "* marks a field you must fill in."; the
   curriculum adopted for the invited sub-speciality read out (`dl.form-group`, `dd.readonly-value`, F1) with "Adopted at
   ‹institution› for ‹disciplines›, the invited sub-speciality."; only a registrar invited to none chooses, from a select

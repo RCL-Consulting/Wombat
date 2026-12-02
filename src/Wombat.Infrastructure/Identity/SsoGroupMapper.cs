@@ -9,7 +9,7 @@ namespace Wombat.Infrastructure.Identity;
 /// <summary>
 /// Synchronises Wombat roles from IdP group claims on each SSO login.
 /// Adds roles for matching groups, removes SSO-assigned roles that no longer match,
-/// and never touches manually-assigned roles.
+/// and never touches manually-assigned roles, nor a role the account held before the provider's group matched (T377).
 /// </summary>
 /// <remarks>
 /// A sign-in that changes the account's roles or scopes changes its security stamp too, as an administrator's change does
@@ -107,25 +107,29 @@ public sealed class SsoGroupMapper
         // Whether the account's roles or scopes, which its sessions' claims carry, change here.
         var changed = false;
 
-        // Add new roles
+        // Add new roles. The tracking row says the provider gave the role, so it is written only when the provider did
+        // (T377): a role the account already holds was given another way (by hand, by an invitation, by a seeder), and is
+        // not the provider's to take away when the group stops matching. Until T377 a row was written for a role already
+        // held, so a hand-given role whose holder also matched a group was removed when the group stopped matching.
         foreach (var role in rolesToAdd)
         {
             var currentRoles = await _userManager.GetRolesAsync(user);
-            if (!currentRoles.Contains(role))
+            if (currentRoles.Contains(role))
             {
-                var result = await _userManager.AddToRoleAsync(user, role);
-                if (!result.Succeeded)
-                {
-                    // The codes, not the descriptions: Identity's describe the value they refused, and adding a role
-                    // re-validates the user, whose user name is their address.
-                    _logger.LogWarning("Failed to add role '{Role}' to user '{UserId}': {ErrorCodes}",
-                        role, user.Id, string.Join("; ", result.Errors.Select(e => e.Code)));
-                    continue;
-                }
-
-                changed = true;
+                continue;
             }
 
+            var result = await _userManager.AddToRoleAsync(user, role);
+            if (!result.Succeeded)
+            {
+                // The codes, not the descriptions: Identity's describe the value they refused, and adding a role
+                // re-validates the user, whose user name is their address.
+                _logger.LogWarning("Failed to add role '{Role}' to user '{UserId}': {ErrorCodes}",
+                    role, user.Id, string.Join("; ", result.Errors.Select(e => e.Code)));
+                continue;
+            }
+
+            changed = true;
             _dbContext.UserRoleAssignments.Add(new UserRoleAssignment
             {
                 UserId = user.Id,
@@ -139,7 +143,8 @@ public sealed class SsoGroupMapper
         // Remove roles that were SSO-assigned and no longer match
         foreach (var role in rolesToRemove)
         {
-            // Only remove the Identity role if there is no manual assignment keeping it
+            // Only remove the Identity role if there is no manual assignment keeping it: an administrator's Add role
+            // writes one (T377, UserAdministrationService.AddRoleAsync), also for a role the provider gave first.
             var hasManualAssignment = await _dbContext.UserRoleAssignments
                 .AnyAsync(a => a.UserId == user.Id && a.Role == role && a.Source == RoleAssignmentSource.Manual,
                     cancellationToken);

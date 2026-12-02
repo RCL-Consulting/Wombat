@@ -60,6 +60,13 @@ public sealed record UserDetailDto(
     /// <summary>The account's institutional sign-ins, each by its provider's key and name (Q10, F7); no date is stored.</summary>
     public IReadOnlyList<InstitutionalSignIn> InstitutionalSignIns { get; init; } = [];
 
+    /// <summary>
+    /// The account can be admitted to a programme from its page (D61, T374): an existing account at an institution, not
+    /// deactivated, not waiting (a waiting registrar is admitted from Trainees), with no Trainee role and no active trainee
+    /// profile, whom the caller may admit (<c>AdmissionScope.IsAdmissible</c>). The page links to Admit ‹name›.
+    /// </summary>
+    public bool MayAdmitToProgramme { get; init; }
+
     /// <summary>"Thandi Zulu": the h1, the tab and every sentence that names the person.</summary>
     public string Name => $"{FirstName} {LastName}".Trim();
 }

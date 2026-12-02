@@ -112,6 +112,9 @@ public static class AdmissionText
 
     public const string AdmitSubtitle = "Admit a registrar who is waiting into the institution's curriculum.";
 
+    /// <summary>D61 (T374): the subtitle for an existing account, a former trainee or staff starting a programme.</summary>
+    public const string AdmitExistingSubtitle = "Admit an existing account into the institution's curriculum. Its other roles stay.";
+
     public const string NotFoundHeading = "Registrar not found";
 
     public const string NotFoundBody = "No registrar waiting for admission has this link.";
@@ -158,6 +161,27 @@ public static class AdmissionText
     /// <summary>F1's read-out help: "Adopted at Kgosi Kgari Teaching Hospital for Paediatrics / Paediatrics, the invited sub-speciality."</summary>
     public static string AdoptedFor(string? institution, string? invitedAs)
         => $"Adopted at {institution} for {invitedAs}, the invited sub-speciality.";
+
+    /// <summary>F1's read-out help for an existing account with roles scoped to one sub-speciality (D61, T374).</summary>
+    public static string AdoptedForScope(string? institution, string? scope)
+        => $"Adopted at {institution} for {scope}, the sub-speciality of this account's scope.";
+
+    /// <summary>D61's help for an existing account that holds no role: it chooses, and takes the curriculum's scope.</summary>
+    public static string ChooseFromAdoptedNoRole(string? institution)
+        => $"This account holds no role, so choose from the curricula {institution} has adopted. Admitting sets its scope from it.";
+
+    /// <summary>D61's help for an existing account with other roles: it chooses within its scope, which admitting keeps.</summary>
+    public static string ChooseWithinScope(string? institution)
+        => $"Choose from the curricula {institution} has adopted within this account's scope. Admitting keeps its scope and its other roles.";
+
+    /// <summary>
+    /// D61's fourth line of "When you admit:" for an existing account: what it keeps. "Thabo Mokoena keeps the roles they
+    /// hold: Assessor. Any earlier training record stays as it is."
+    /// </summary>
+    public static string KeepsWhatItHolds(string name, IReadOnlyList<string> roleLabels)
+        => roleLabels.Count == 0
+            ? $"Any earlier training record of {name}'s stays as it is, readable beside the new one."
+            : $"{name} keeps the roles they hold: {string.Join(", ", roleLabels)}. Any earlier training record stays as it is.";
 
     /// <summary>M14's help, for a registrar invited to no sub-speciality.</summary>
     public static string ChooseFromAdopted(string? institution)

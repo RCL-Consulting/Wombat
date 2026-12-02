@@ -444,6 +444,8 @@ ATTACHED: act-5/5.21-1-molefe-home-graduate.png, act-5/5.22-8-molefe-authorisati
 | 6.41 | `/portfolio/progress` → `/activities/mine` | Dr du Plessis (former) | still ended; the Mini-CEX credited None; **KGK-001 on his record too (T312)** |
 | A.7.4 | `/` → `/portfolio/progress` | Dr Molefe (former), 390 px | Home and the record fit; no "Acting as". **Home names no end (T311)** |
 | A.7.12 | `/account/login` → `/account/forgot-password` → `/portfolio/verify` | Anonymous, 390 px | the verify result fits, the ids wrapping |
+| A.8.1 | `/admin/users` → `/admin/users/{UserId}` → `/admin/trainees/admit` → `/admin/trainees` | Prof Mbatha | added after the flow (D61, T374): Admit to a programme… on a former trainee's page; Admit ‹name› for an existing account (Scope, Roles, the curriculum chosen); his ended row kept |
+| A.8.2 | `/account/login` → `/account/login/submit` → `/` → `/portfolio/progress` | Dr du Plessis (Trainee again) | added after the flow (D61, T374): a trainee's menu and the new programme; the ended record kept |
 
 ## 3. States to design
 
@@ -930,8 +932,9 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
     `D`; and View, named "View Lerato Molefe's record", which opens her ended record (no Edit).
   - Her user page's Roles and scope says "**Lerato Molefe holds no role: they completed the programme on `D`.** They can
     still sign in to read their training record (My progress) and their data rights." (T376, S2, Q13; D54), and its Add
-    a role… offers the six staff roles and no Trainee (T303). On Users her Roles cell reads "No role" over "A completed
-    or withdrawn registrar keeps an account and its records."
+    a role… offers the six staff roles and no Trainee (T303). Under it, an outline "Admit to a programme…", named "Admit
+    Lerato Molefe to a programme", links to Admit Lerato Molefe (D61, T374): she has no running programme now. On Users
+    her Roles cell reads "No role" over "A completed or withdrawn registrar keeps an account and its records."
   - No credit is taken back, because nothing of hers is observed after `D` (T281; Step 5.27 shows a take-back).
 
 Step 5.18 — Dr Molefe is emailed
