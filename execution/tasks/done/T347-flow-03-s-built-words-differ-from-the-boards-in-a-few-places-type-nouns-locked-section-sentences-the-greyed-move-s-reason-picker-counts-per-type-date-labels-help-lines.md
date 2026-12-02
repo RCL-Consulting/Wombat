@@ -44,3 +44,5 @@ T342 (flow 03), `design/flows/03-trainee-files-activity/build-review.md`.
 Observed by the T342 build review (code read at `t342`, 2026-09-29); not yet replayed.
 
 - **2026-12-01, queue drain (`8f2ad07d`; one Opus, one Sonnet review, no must).** About's date row takes the form's label; closed records' locked sections say why; ActivityPageTests. Kept, recorded in the component READMEs for the operator to confirm: nouns built from the type name, the pre-filing locked sentences and 'It holds', 'which you cannot fill in here', '7 types', the pickers' help lines (the boards' nouns need a short-noun property on activity types).
+
+- **2026-12-02, the operator accepted the build's words as kept** (no short-noun property).

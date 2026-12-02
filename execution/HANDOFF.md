@@ -29,7 +29,7 @@ q4 `b8785b63`, q1 `8f2ad07d`, q2 `72f78172`, q3 `c044412f`, q9 `af894d17`, q5 `9
 `f9f7c37b`, q7 `e802e599`. 44 tasks closed (21 found done by the flows), T116 dropped, T275 blocked (dev to PG 18).
 Migrations: T286_UniqueNormalizedEmail, q6's three (xmin, the staged instrument, the MSF scale FK),
 DropAuditSpecialityId. Final suites 958/4994/1266/58/5139/597, 0 warnings, no pending model changes.
-- **For review (the operator's):** T359 decided yes (12-02); all proposals promoted (12-02); T347's kept words (nouns from the
+- **For review (the operator's):** T359 decided yes (12-02); all proposals promoted (12-02); T347 and T352 accepted as built (12-02); was: T347 (nouns from the
   type name; a short-noun property would take the boards'); T352's heading inside summary; T340's choice that a reset
   clears a failed-password lockout, and that strangers can spend an address's three links an hour; the D59, D60 rows
   adopted on recommendation; the stuck erased activities kept out of every queue (T276).

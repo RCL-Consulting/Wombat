@@ -66,3 +66,5 @@ G3, G4, G5, R6, A6, A7, A8, A9). Observed in the code at `b5c0e837`.
 T350 (flow 04), `design/flows/04-assessor-inbox/build-review.md`; T349 (flow 03's polish).
 
 - **2026-12-01, queue drain (one Opus, one Sonnet review, no must).** Items 1-6 built (FormerAccounts tells an erased or missing account from a nameless active one); 7 accepted and recorded in DESIGN.md (headings inside summary, for the operator to overrule); 8 no change, as the task says.
+
+- **2026-12-02, the operator accepted** the heading inside the summary.
