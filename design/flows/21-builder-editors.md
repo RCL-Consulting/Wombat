@@ -74,8 +74,8 @@ Code is cited at `1fb7707b` (no source change since the audit's `33b92bc6`). `W/
    under `project/ref/seeds/`, keeping the staged paths, before round 1 (§ 11, flows 16 and 19). **Do not send the ask
    until the canvas lists them.** `round-1-ask.txt` carries the mark's URL already.
 3. **Answer § 6's Q1, Q2, Q9 and Q10 before round 1** (they decide what the structures draw: where the JSON goes, the
-   diagram, what a copy is, and what Repeat writes). The ask carries them as PENDING OPERATOR with the recommendation;
-   replace each with the answer before the send. Then **send § 1 and § 8 as ONE message**
+   diagram, what a copy is, and what Repeat writes). **Answered 2026-12-02, each as recommended
+   (Repeat's maximum N is 10); the ask carries the answers.** Then **send § 1 and § 8 as ONE message**
    (`design/flows/21-builder-editors/round-1-ask.txt`). Read `project/canvas.json`'s version before and after: a send
    can draw nothing.
 4. **Pick a structure** and say why in a sentence. Then fidelity with every state.
@@ -106,7 +106,7 @@ This is flow 21 of a RESTRUCTURE with UX in scope (design/BRIEF.md § 4). Flows 
   {{MARK_URL}}
   Every person, institution, College, type, key, label, state, move, version, count and id comes from this message,
   the seed files and the steps below; invent none. Where a value is not given, write a bracket ‹…›. Questions marked
-  PENDING OPERATOR carry my recommendation: draw the recommendation unless this message says otherwise.
+  "Mine" are decided; draw them as decided.
 
 THE SCREENSHOTS, THE SEED FILES AND THE STYLESHEET:
   - The files listed under ATTACHED are this canvas's own PROJECT FILES: the captures under project/ref/baseline/ (the
@@ -326,11 +326,11 @@ REQUIREMENTS FROM KNOWN DEFECTS (each is testable):
     of Supervising consultant"); focus after every add, delete, move and repeat; a refusal tied to its input; targets
     44 px at 390; no drag, no per-keystroke behaviour.
 
-QUESTIONS THE DESIGN MUST ANSWER (mine are marked PENDING OPERATOR until I answer; draw the recommendation):
-  1. (Mine, PENDING OPERATOR) The JSON on Workflow and Credit: the forms and tables become the writer's editor and the
+QUESTIONS THE DESIGN MUST ANSWER (mine were decided on 2026-12-02, each as recommended):
+  1. (Mine, DECIDED: behind an "Edit as JSON" disclosure, closed by default) The JSON on Workflow and Credit: the forms and tables become the writer's editor and the
      JSON moves behind an "Edit as JSON" disclosure (one source at a time: an edit in either is the draft), or the JSON
      stays beside the forms? Recommendation: behind the disclosure, closed by default; a reader still gets no JSON.
-  2. (Mine, PENDING OPERATOR) A derived diagram of the workflow (drawn by Wombat from the states and moves, never stored,
+  2. (Mine, DECIDED: one structure only, read-only, under the tables) A derived diagram of the workflow (drawn by Wombat from the states and moves, never stored,
      no layout to save, no dragging): none, read-only under the tables, or a reader's too? Recommendation: draw it in
      one structure only, read-only under the tables, so I can judge it against the tables; flow 17 chose words.
   3. Where a condition sits in the field and section editors, and how it reads when closed (on the row, in words).
@@ -347,18 +347,18 @@ QUESTIONS THE DESIGN MUST ANSWER (mine are marked PENDING OPERATOR until I answe
   8. The workflow editor's shape: tables with editors in place (as the outline), or a list beside an editor panel, or
      another; how a move's "from several states" is chosen; how the start state and final states are marked; what a
      state's delete does when a move names it (refused at save, placed).
-  9. (Mine, PENDING OPERATOR) New from an existing type: offered on the list's header beside New activity type, and as
+  9. (Mine, DECIDED: as written) New from an existing type: offered on the list's header beside New activity type, and as
      "Copy to a new type" on a type's own page; copies the PUBLISHED version only (form, workflow, credit) into a new
      draft at a PROPOSED address (/admin/activity-types/new?from=‹id›), not saved until Save draft; the key blank, the
      name "‹source name› (copy)" (PROPOSED), the scope the caller's first writable one; "This tool is" (the instrument)
      NOT copied but asked, required, with the source's named in its help; a system-managed type not offered and never
      copied as one; only types the caller may read. Recommendation: as written.
-  10. (Mine, PENDING OPERATOR) Repeat this section N times: a one-shot action in the section's editor that writes N
+  10. (Mine, DECIDED: as written, N from 2 to 10) Repeat this section N times: a one-shot action in the section's editor that writes N
      ordinary sections (title "‹title› 1…N", keys "‹key›_1…N", field keys "‹key›_‹n›_‹field›"), the first keeping
      Required and the rest optional, as qi_project holds them; afterwards each copy is independent (nothing remembers
-     they were repeated; editing one changes none of the others); N from 2 to ‹max›; a key collision refused before
+     they were repeated; editing one changes none of the others); N from 2 to 10; a key collision refused before
      anything is written; conditions inside the section that name its own fields renumbered per copy.
-     Recommendation: as written; the canvas asks for ‹max›.
+     Decided: as written, at most 10.
   11. The credit editor: one directive a row or card; the EPA field fixed to the form's EPA field setting (not a
      choice), and a directive not offered until that setting is set; the rating field picks Scale fields only, or
      "no level"; the amount a whole number from 1.
