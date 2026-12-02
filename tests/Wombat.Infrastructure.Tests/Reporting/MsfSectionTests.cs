@@ -23,7 +23,7 @@ public sealed class MsfSectionTests
     private const string Comment = "What should the trainee keep doing or improve?";
 
     /// <summary>Dr Molefe's campaign #1 (R3-P09, P10): 8 responses, the peer doctors' 2 withheld.</summary>
-    private static MsfCampaignAggregateReportDto MolefeCampaign(bool withGroups = true)
+    internal static MsfCampaignAggregateReportDto MolefeCampaign(bool withGroups = true)
     {
         static MsfCategoryAggregateDto Group(MsfRespondentCategory category, double average, params string[] comments)
             => new(category, 3, false,

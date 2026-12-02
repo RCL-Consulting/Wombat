@@ -1,3 +1,4 @@
+using QuestPDF.Elements.Table;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 
@@ -36,17 +37,19 @@ internal static class PdfParts
         // still draws its heading over the zero-height first item below. EnsureSpace compares the section's height on the
         // page with the bound: a heading and lead with nothing under them fall short of it, and the section moves whole. It
         // holds on the section's first page only, so a section that runs on is not held again.
-        container.EnsureSpace(KeepWithFirstContent(heading, lead)).Section(name).Decoration(decoration =>
+        // Tagged (T406): the section is a Sect, its h2 an H2 on its first page; the "(continued)" repeat is an artifact, so a
+        // screen reader meets the heading once.
+        container.EnsureSpace(KeepWithFirstContent(heading, lead)).Section(name).SemanticSection().Decoration(decoration =>
         {
             decoration.Before().Column(head =>
             {
-                head.Item().ShowOnce().PaddingBottom(PdfSpace.Xs).Text(heading).Style(PdfType.H2);
+                head.Item().ShowOnce().PaddingBottom(PdfSpace.Xs).SemanticHeading2().Text(heading).Style(PdfType.H2);
                 if (!string.IsNullOrWhiteSpace(lead))
                 {
                     head.Item().ShowOnce().Text(lead).Style(PdfType.SmallMuted);
                 }
 
-                head.Item().SkipOnce().PaddingBottom(PdfSpace.Xs).Text($"{heading} (continued)").Style(PdfType.H2);
+                head.Item().SkipOnce().PaddingBottom(PdfSpace.Xs).SemanticIgnore().Text($"{heading} (continued)").Style(PdfType.H2);
             });
             // A zero-height first item, so a section whose body is empty still prints its heading: QuestPDF drops a
             // decoration whose content is an empty column, heading and all (measured, QuestPDF 2026.2.4).
@@ -78,9 +81,13 @@ internal static class PdfParts
         return (headingLines * 18) + PdfSpace.Xs + (leadLines * 12) + PdfSpace.Sm + BodyOnFirstPage;
     }
 
-    /// <summary>A table's header cell: SemiBold on the header band over a 1 pt text-colour rule; 3 / 4.5 pt padding.</summary>
-    public static IContainer TableHeaderCell(this IContainer container)
-        => container
+    /// <summary>
+    /// A table's header cell: SemiBold on the header band over a 1 pt text-colour rule; 3 / 4.5 pt padding. Tagged a TH
+    /// (T406), so each body cell is read with its column's name.
+    /// </summary>
+    public static IContainer TableHeaderCell(this ITableCellContainer cell)
+        => cell
+            .SemanticHorizontalHeader()
             .Background(PdfPalette.HeaderBand)
             .BorderBottom(1)
             .BorderColor(PdfPalette.Text)
@@ -105,6 +112,12 @@ internal static class PdfParts
     /// when its shorter cells fit at a page's foot and its taller one moved on (T405 sweep, measured: Dr du Plessis's PAED-003
     /// code on page 2, its targets on page 3). The trail's last row (cdS8, build-s0 D1) is the same form.
     /// </summary>
+    /// <remarks>
+    /// Tagged (T406), the row is a TD spanning the table's columns that holds a one-row Table of the row's cells: QuestPDF
+    /// tags the cells it lays out, and these are laid out as a table of their own. A screen reader announces the cells by
+    /// column within the row, not under the outer table's TH; QuestPDF has no keep-a-row-whole that would let them be the
+    /// outer table's own cells.
+    /// </remarks>
     public static void KeptRow(
         this TableDescriptor table,
         uint columnCount,
@@ -114,7 +127,7 @@ internal static class PdfParts
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(columns);
         ArgumentNullException.ThrowIfNull(cells);
-        table.Cell().ColumnSpan(columnCount).KeptWhole().Table(row =>
+        table.Cell().ColumnSpan(columnCount).KeptWhole().SemanticTable().Table(row =>
         {
             columns(row);
             cells(row);
@@ -155,7 +168,8 @@ internal static class PdfParts
 
     /// <summary>
     /// A field table (the certificate's, <c>.pdf-cf</c>): each row a muted label in a <paramref name="labelWidth" /> column
-    /// and its value, 10 / 14, 4.5 pt above and below, over a 0.5 pt input-border rule (Q15).
+    /// and its value, 10 / 14, 4.5 pt above and below, over a 0.5 pt input-border rule (Q15). Tagged a Table whose labels
+    /// are row headers (T406).
     /// </summary>
     public static void FieldTable(
         this IContainer container,
@@ -163,7 +177,7 @@ internal static class PdfParts
         IEnumerable<(string Label, Action<IContainer> Value)> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        container.Table(table =>
+        container.SemanticTable().Table(table =>
         {
             table.ColumnsDefinition(columns =>
             {
@@ -173,7 +187,7 @@ internal static class PdfParts
 
             foreach (var (label, value) in rows)
             {
-                table.Cell().Element(FieldCell).PaddingRight(9).Text(label).Style(PdfType.Body.FontColor(PdfPalette.Muted));
+                table.Cell().SemanticHorizontalHeader().Element(FieldCell).PaddingRight(9).Text(label).Style(PdfType.Body.FontColor(PdfPalette.Muted));
                 table.Cell().Element(FieldCell).DefaultTextStyle(PdfType.Body).Element(value);
             }
         });

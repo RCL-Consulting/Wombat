@@ -97,7 +97,7 @@ public sealed class PdfFontsTests
         PdfFonts.EnsureRegistered();
         PdfFonts.EnsureRegistered();
 
-        QuestPDF.Settings.UseEnvironmentFonts.Should().BeFalse("no face is read from the host");
+        QuestPDF.Settings.UseSystemFonts.Should().BeFalse("no face is read from the host");
     }
 
     [Fact]

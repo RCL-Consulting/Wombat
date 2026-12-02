@@ -86,7 +86,7 @@ internal static class AuditAppendixComponent
         var before = entries.Take(entries.Count - kept).ToList();
         var last = entries.Skip(entries.Count - kept).ToList();
 
-        container.SectionHeading(Name, $"{Number} · {Heading}", Lead, content => content.Table(table =>
+        container.SectionHeading(Name, $"{Number} · {Heading}", Lead, content => content.SemanticTable().Table(table =>
         {
             Columns(table);
 
@@ -110,7 +110,7 @@ internal static class AuditAppendixComponent
             // The last row: the trail's last rows and the end box, one block kept whole (cdS8, D1).
             table.Cell().ColumnSpan(7).KeptWhole().Column(end =>
             {
-                end.Item().Table(tail =>
+                end.Item().SemanticTable().Table(tail =>
                 {
                     Columns(tail);
                     foreach (var entry in last)
@@ -176,7 +176,7 @@ internal static class AuditAppendixComponent
     private static void EndBox(IContainer container, PortfolioFrameData frame)
         => container.PaddingTop(PdfSpace.Lg).Box().Column(box =>
         {
-            box.Item().Text(EndHeading(frame)).Style(PdfType.H3);
+            box.Item().SemanticHeading3().Text(EndHeading(frame)).Style(PdfType.H3);
             box.Item().PaddingTop(PdfSpace.Sm).Text(text =>
             {
                 text.DefaultTextStyle(PdfType.Body);

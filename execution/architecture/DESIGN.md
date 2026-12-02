@@ -5892,8 +5892,8 @@ beside the application, never compiled into it: `Content` of `Wombat.Infrastruct
 the build and `dotnet publish` output, read from `AppContext.BaseDirectory`; a missing face or licence stops startup
 with a `FileNotFoundException` naming it. The mark is Wombat's own and stays an embedded resource,
 `Reporting/Brand/wombat-mark.svg`, a copy of `wwwroot/brand/wombat-mark.svg`. `PdfFonts.EnsureRegistered()` registers
-the five once per process, each under its family's name (`FontManager.RegisterFontWithCustomName`), and sets
-`QuestPDF.Settings.UseEnvironmentFonts = false`: no glyph is ever drawn from a host font. Adobe's static files are
+the five once per process (`FontManager.RegisterFontFromStream`), each under the family its file declares, checks that
+every family arrived, and sets `QuestPDF.Settings.UseSystemFonts = false`: no glyph is ever drawn from a host font. Adobe's static files are
 shipped, not an instance of the site's variable Source Sans 3, because its licence reserves the name "Source": an
 instance would be a Modified Version that may not carry it. Italic is not embedded (dsN1). `PdfFontsTests` pins every
 file's SHA-256.
@@ -5906,7 +5906,11 @@ file's SHA-256.
   `TimeProvider`.
 - The metadata is `PdfMetadata.For(title, subject)`: Author, Creator and Producer "Wombat", `Language = "en-ZA"`, the fixed
   2000-01-01 dates. Titles (T21): "‹name› · Portfolio · ‹institution›", "‹name› · Portfolio · data export ·
-  ‹institution›", "‹name› · STAR #n · ‹EPA› at level ‹l›". No PDF/UA conformance is claimed (Q4: later).
+  ‹institution›", "‹name› · STAR #n · ‹EPA› at level ‹l›". Every PDF claims PDF/UA-1 (`PdfMetadata.Settings`, T406);
+  the random id QuestPDF writes with it is replaced by one derived from the content (`PdfIdentifier`), so the claim
+  keeps the same bytes (QuestPDF 2026.9.2 still writes a random one). QuestPDF 2026.2.4's tagged writer corrupted its
+  output when a garbage collection ran mid-render; 2026.9.2 does not (T415, measured: `PdfUnderCollectionTests`), so
+  `QuestPdfRenderer` does nothing about collection.
 - Every list is ordered in memory with `ReportOrder.Text` (case-insensitive ordinal, then ordinal), ties by id (cdS5);
   never the database's or the culture's collation.
 - Same bytes is required per host, not across hosts (P1): Windows (DirectWrite) and Linux (FreeType) give different
@@ -5940,6 +5944,36 @@ file's SHA-256.
 | `Box` | 1 pt `InputBorder`, radius 4, padding 9 × 12 (the request box, "Checking this file"). |
 | `FieldTable(labelWidth, rows)` | The certificate's field table: a muted label column, 10/14 values, 4.5 pt rows over 0.5 pt rules. |
 | `LevelKey(scale, only)` | "Levels (‹scale›)" 4.5 pt under its table, one row per level, highest first: the label SemiBold `Text` in 15 pt, the description muted. One key per scale a section prints (Q23). |
+
+### Tagging (PDF/UA-1, T406, T415)
+
+Every PDF is tagged, and a new part is tagged as it is drawn. Two checks: `PdfTextLayer.PdfUaFaults` (Infrastructure
+tests, always run) reads the file for the faults a build can introduce, and `VeraPdfTests` runs veraPDF's PDF/UA-1
+profile (`--flavour ua1`) over `PdfCorpus` (the portfolio empty, Dr Molefe's record and a 600-move trail; the summary
+empty and over the record; the certificate in six states) when `WOMBAT_VERAPDF` names the launcher (skipped otherwise).
+On QuestPDF 2026.9.2 every file passes all 106 of veraPDF 1.30.4's ua1 rules (2026-12-02). veraPDF checks only the
+machine-checkable half of PDF/UA (the Matterhorn Protocol's human checks, such as whether alternative text and reading
+order make sense, are not automated): the claim rests on both. `PdfUnderCollectionTests` (`WOMBAT_PDF_GC_STRESS` = renders
+per document) renders the corpus while a thread forces collections and requires every file readable, fault-free and
+byte-identical.
+
+- **Headings** carry their level (`SemanticHeading1` to `SemanticHeading5`), set by the outline, not the style: the name
+  (portfolio) or the title (certificate) is the one H1; "Contents", "Checking this file" and each section's
+  "n · Heading" are H2; under a section, H3 (an instrument, a STARs table's heading, a review, a campaign, the end box),
+  then H4, then H5 (an activity's card is an H4 under its instrument though set as an h3; its form sections H5). No
+  level is skipped. The certificate's "What this statement says" is an H2 though set as an h3.
+- **A section** is a `Sect` (`SectionHeading`); **the contents** a TOC whose entries are links saying where they go
+  ("Go to section 1, Statements of Awarded Responsibility (STARs)").
+- **A table** is `SemanticTable()`; its header cells are `TableHeaderCell` (TH); a field table's and the title page's
+  facts' labels are row headers. A `KeptRow` is a TD spanning the columns holding a one-row table of the row's cells
+  (QuestPDF has no row kept whole that could stay the outer table's cells).
+- **Artifacts** (`SemanticIgnore()`), so a screen reader meets them never or once: the running header, the portfolio's
+  footer, the mark and "Wombat", every "(continued)" repeat. The certificate's footer is read (tagged) at the page's end:
+  for an Active STAR it is the one place the certificate names the Verify page.
+- **A no-break space** is drawn as the space glyph inside a `/Span` whose `/ActualText` is U+00A0 (QuestPDF 2026.9):
+  the text layer reads U+00A0, and the span, inside its tagged sequence, needs no MCID of its own.
+- Borders, backgrounds and rules are artifacts by themselves (QuestPDF). An image needs `SemanticImage(alt)` or
+  `SemanticIgnore()`: untagged, it is content outside the tree, a PDF/UA fault.
 
 ### The frame
 
@@ -6012,8 +6046,9 @@ What is built, where it differs from flow 20's round-3 boards (`design/flows/20-
   checking line sits at the body's foot (`ExtendVertical().AlignBottom()`), at least 12 pt under the fields. The
   campaign line drops "Multi-source feedback." (R3-C07); learner feedback keeps its kind first. `.pdf-nb` is not built
   (QuestPDF has no no-wrap span; no board's value wraps there).
-- **Faces**: registered by custom name (`RegisterFontWithCustomName`), so the three static weights are one family and
-  the Fraunces instance is "Fraunces" whichever name table a platform reads.
+- **Faces**: registered under their files' own typographic family (QuestPDF 2026.9 dropped custom names, T415): the three
+  static weights are one family "Source Sans 3", and the Fraunces instance is "Fraunces"; registration throws if either
+  name does not arrive.
 
 ## app.css section order
 

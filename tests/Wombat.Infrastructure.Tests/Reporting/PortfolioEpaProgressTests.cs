@@ -38,7 +38,7 @@ namespace Wombat.Infrastructure.Tests.Reporting;
 /// Renders run one at a time (<see cref="QuestPdfRenderingCollection" />).
 /// </remarks>
 [Collection(QuestPdfRenderingCollection.Name)]
-public sealed class PortfolioEpaProgressTests
+public sealed partial class PortfolioEpaProgressTests
 {
     static PortfolioEpaProgressTests()
     {

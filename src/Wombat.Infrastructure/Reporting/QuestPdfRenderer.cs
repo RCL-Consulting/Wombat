@@ -44,7 +44,8 @@ internal static class QuestPdfRenderer
         await Gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            return document.GeneratePdf();
+            // PDF/UA's id is random per render; the content-derived one keeps the same data the same bytes (T406).
+            return PdfIdentifier.MakeContentDerived(document.GeneratePdf());
         }
         finally
         {

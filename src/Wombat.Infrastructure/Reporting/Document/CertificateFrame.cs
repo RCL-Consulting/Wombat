@@ -23,7 +23,7 @@ internal static class CertificateFrame
             page.PageColor(PdfPalette.Surface);
             page.DefaultTextStyle(PdfType.Body);
             page.Content().Element(body);
-            page.Footer().Element(footer => PdfFooterComponent.Compose(footer, baseUrl));
+            page.Footer().Element(footer => PdfFooterComponent.Compose(footer, baseUrl, artifact: false));
         });
     }
 }

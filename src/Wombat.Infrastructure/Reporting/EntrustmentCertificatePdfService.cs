@@ -71,7 +71,8 @@ internal sealed class EntrustmentCertificatePdfService : IEntrustmentCertificate
         // names the STAR, never its status.
         PdfFonts.EnsureRegistered();
         var document = Document.Create(container => CertificateFrame.Compose(container, baseUrl, body => ComposeBody(body, data, baseUrl)))
-            .WithMetadata(PdfMetadata.For(MetadataTitle(data), Title));
+            .WithMetadata(PdfMetadata.For(MetadataTitle(data), Title))
+            .WithSettings(PdfMetadata.Settings);
 
         return QuestPdfRenderer.GeneratePdfAsync(document, cancellationToken);
     }
@@ -89,12 +90,13 @@ internal sealed class EntrustmentCertificatePdfService : IEntrustmentCertificate
         container.Column(column =>
         {
             column.Item().Text(data.InstitutionName).Style(PdfType.Issuer);
-            column.Item().PaddingTop(PdfSpace.Sm).Text(Title).Style(PdfType.CertTitle);
+            column.Item().PaddingTop(PdfSpace.Sm).SemanticHeading1().Text(Title).Style(PdfType.CertTitle);
             column.Item().Text(string.Create(CultureInfo.InvariantCulture, $"STAR #{data.DecisionId}")).Style(PdfType.CertStar);
 
             column.Item().PaddingTop(PdfSpace.Md).Element(box => StatusBox(box, data));
 
-            column.Item().PaddingTop(PdfSpace.Md).Text("What this statement says").Style(PdfType.H3);
+            // An H2 to the tags (T406): the title is the H1, and no level is skipped, though it is set as an h3.
+            column.Item().PaddingTop(PdfSpace.Md).SemanticHeading2().Text("What this statement says").Style(PdfType.H3);
             column.Item().PaddingTop(PdfSpace.Xs).Text(CertificateWords.Statement(data)).Style(PdfType.Statement);
 
             column.Item().PaddingTop(PdfSpace.Md).FieldTable(PdfSpace.ColumnLabel, Fields(data));

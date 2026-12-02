@@ -94,7 +94,7 @@ internal static class EntrustmentSummaryComponent
             }
 
             var inForce = data.InForce;
-            column.Item().PaddingTop(PdfSpace.Md).Text(InForceHeading(inForce.Count, frame.RecordDay)).Style(PdfType.H3);
+            column.Item().PaddingTop(PdfSpace.Md).SemanticHeading3().Text(InForceHeading(inForce.Count, frame.RecordDay)).Style(PdfType.H3);
             if (inForce.Count > 0)
             {
                 column.Item().PaddingTop(PdfSpace.Sm).Element(e => InForceTable(e, inForce));
@@ -104,7 +104,7 @@ internal static class EntrustmentSummaryComponent
             var gone = data.NoLongerInForce;
             if (gone.Count > 0)
             {
-                column.Item().PaddingTop(PdfSpace.Lg).Text(NoLongerInForceHeading(gone.Count)).Style(PdfType.H3);
+                column.Item().PaddingTop(PdfSpace.Lg).SemanticHeading3().Text(NoLongerInForceHeading(gone.Count)).Style(PdfType.H3);
                 column.Item().PaddingTop(PdfSpace.Sm).Text(NoLongerInForceLead).Style(PdfType.SmallMuted);
                 column.Item().PaddingTop(PdfSpace.Sm).Element(e => NoLongerInForceTable(e, gone));
                 Keys(column, gone, data.Levels);
@@ -113,7 +113,7 @@ internal static class EntrustmentSummaryComponent
     }
 
     private static void InForceTable(IContainer container, IReadOnlyList<StarRow> stars)
-        => container.Table(table =>
+        => container.SemanticTable().Table(table =>
         {
             InForceColumns(table);
 
@@ -155,7 +155,7 @@ internal static class EntrustmentSummaryComponent
         });
 
     private static void NoLongerInForceTable(IContainer container, IReadOnlyList<StarRow> stars)
-        => container.Table(table =>
+        => container.SemanticTable().Table(table =>
         {
             NoLongerInForceColumns(table);
 

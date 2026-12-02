@@ -15,7 +15,9 @@ internal static class RunningHeaderComponent
     public static void Compose(IContainer container, PortfolioFrameData frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
+        // A pagination artifact to the tags (T406): it repeats the title page on every page after it.
         container
+            .SemanticIgnore()
             .PaddingBottom(PdfSpace.Md)
             .BorderBottom(0.75f)
             .BorderColor(PdfPalette.Hairline)

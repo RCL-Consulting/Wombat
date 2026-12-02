@@ -11,15 +11,18 @@ namespace Wombat.Infrastructure.Reporting;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Why only these.</b> <see cref="QuestPDF.Settings.UseEnvironmentFonts" /> is off, so no face is read from the host:
+/// <b>Why only these.</b> <see cref="QuestPDF.Settings.UseSystemFonts" /> is off, so no face is read from the host:
 /// the same data gives the same bytes on one host (T078), and a character the faces lack cannot be drawn from whatever a
 /// machine happens to have. Cross-host bytes may differ (DirectWrite on Windows, FreeType on Linux; P1, accepted): a file
 /// is checked against the hashes the host that made it recorded.
 /// </para>
 /// <para>
-/// <b>Why a custom name.</b> Each face is registered under its family's name, so the three Source Sans 3 weights are one
-/// family whichever name table a platform's font library reads (the static SemiBold's legacy family is
-/// "Source Sans 3 Semibold"; the Fraunces instance's is "Fraunces 9pt SemiBold").
+/// <b>The family names are the files' own.</b> Since QuestPDF 2026.9 a face registers under the family its file declares
+/// (custom names are gone, T415), and QuestPDF reads the typographic family: the three Source Sans 3 weights are one
+/// family "Source Sans 3" (the static SemiBold's legacy family is "Source Sans 3 Semibold"), and the Fraunces instance is
+/// "Fraunces" (its legacy family is "Fraunces 9pt SemiBold"). Registration checks that every family in
+/// <see cref="Faces" /> arrived and throws if not, so a file whose name tables differ stops the host rather than letting
+/// the PDFs draw in QuestPDF's own fallback face.
 /// </para>
 /// <para>
 /// <b>A missing file stops the host.</b> Startup registers the faces (<c>DependencyInjection</c>); a face or its licence
@@ -38,7 +41,7 @@ internal static class PdfFonts
     /// <summary>The commands' face (".pdf-mono").</summary>
     public const string Mono = "Source Code Pro";
 
-    /// <summary>The faces, by file name, the family each is registered under, and the licence file beside it.</summary>
+    /// <summary>The faces, by file name, the family each file names (and is registered under), and the licence file beside it.</summary>
     internal static readonly IReadOnlyList<(string File, string Family, string Licence)> Faces =
     [
         ("SourceSans3-Regular.ttf", Body, "OFL-SourceSans3.txt"),
@@ -77,12 +80,23 @@ internal static class PdfFonts
 
     private static bool Register()
     {
-        QuestPDF.Settings.UseEnvironmentFonts = false;
-        foreach (var (file, family, licence) in Faces)
+        QuestPDF.Settings.UseSystemFonts = false;
+        foreach (var (file, _, licence) in Faces)
         {
             _ = PathOf(licence, FontDirectory);
             using var stream = File.OpenRead(PathOf(file, FontDirectory));
-            FontManager.RegisterFontWithCustomName(family, stream);
+            FontManager.RegisterFontFromStream(stream);
+        }
+
+        var families = FontManager.GetRegisteredFonts().Select(face => face.FamilyName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var (file, family, _) in Faces)
+        {
+            if (!families.Contains(family))
+            {
+                throw new InvalidOperationException(
+                    $"The PDF font file {file} did not register under the family \"{family}\" the PDFs draw with. QuestPDF "
+                    + "names a face by the family its file declares (T415); restore the shipped file.");
+            }
         }
 
         return true;

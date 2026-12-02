@@ -102,7 +102,7 @@ internal static class MsfSectionComponent
     {
         column.Item().PaddingTop(PdfSpace.Md).KeptWhole().Column(head =>
         {
-            head.Item().Text(string.Create(CultureInfo.InvariantCulture, $"{report.TemplateName} · campaign #{report.CampaignId}"))
+            head.Item().SemanticHeading3().Text(string.Create(CultureInfo.InvariantCulture, $"{report.TemplateName} · campaign #{report.CampaignId}"))
                 .Style(PdfType.H3);
 
             // T164: learner feedback is run on the same aggregate but is another instrument, and the section prints both.
@@ -119,7 +119,7 @@ internal static class MsfSectionComponent
             // The built label (cdN2).
             column.Item().PaddingTop(PdfSpace.Half).KeptWhole().Column(narrative =>
             {
-                narrative.Item().Text("Coordinator narrative").Style(PdfType.H4);
+                narrative.Item().SemanticHeading4().Text("Coordinator narrative").Style(PdfType.H4);
                 narrative.Item().Text(report.CoordinatorNarrative).Style(PdfType.Body);
             });
         }
@@ -203,7 +203,7 @@ internal static class MsfSectionComponent
         container.Column(column =>
         {
             // By the group's label, never its key (T225): "Peer doctor", not "PeerDoctor".
-            column.Item().Text($"{MsfRespondentCategories.Describe(category.Category)} · {Counted(category.ResponseCount, "response", "responses")}")
+            column.Item().SemanticHeading4().Text($"{MsfRespondentCategories.Describe(category.Category)} · {Counted(category.ResponseCount, "response", "responses")}")
                 .Style(PdfType.H4);
 
             column.Item().PaddingTop(PdfSpace.Quarter).Column(lines =>

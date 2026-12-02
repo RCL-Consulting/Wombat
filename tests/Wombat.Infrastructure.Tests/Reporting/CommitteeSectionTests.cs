@@ -19,7 +19,7 @@ public sealed class CommitteeSectionTests
         QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
     }
 
-    private static void MolefeReviews(Wombat.Infrastructure.Persistence.ApplicationDbContext db)
+    internal static void MolefeReviews(Wombat.Infrastructure.Persistence.ApplicationDbContext db)
     {
         MolefeStars(db);
         Ratified(

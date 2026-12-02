@@ -21,10 +21,17 @@ internal static class PdfFooterComponent
     public static string VerifyAddress(string? baseUrl)
         => string.IsNullOrWhiteSpace(baseUrl) ? NoBaseUrl : MailRoutes.Absolute(baseUrl, VerifyPath);
 
-    public static void Compose(IContainer container, string? baseUrl)
+    /// <param name="artifact">
+    /// True: a pagination artifact to the tags (T406), so a screen reader does not meet it on every page; the portfolio's
+    /// and the summary's, whose title page's checking box and end box say where to check the file. False: tagged, read at
+    /// the page's end; the certificate's, whose body names the Verify page only when the STAR is no longer in force (A9).
+    /// The mark and "Wombat" are an artifact either way.
+    /// </param>
+    public static void Compose(IContainer container, string? baseUrl, bool artifact)
     {
         var address = VerifyAddress(baseUrl);
         container
+            .Element(footer => artifact ? footer.SemanticIgnore() : footer)
             .PaddingTop(9)
             .BorderTop(0.75f)
             .BorderColor(PdfPalette.Hairline)
@@ -46,7 +53,7 @@ internal static class PdfFooterComponent
                     text.Span(" with its SHA-256");
                 });
                 row.ConstantItem(PdfSpace.Md);
-                row.AutoItem().AlignMiddle().Row(brand =>
+                row.AutoItem().AlignMiddle().SemanticIgnore().Row(brand =>
                 {
                     brand.AutoItem().AlignMiddle().Width(10).Height(10).Svg(PdfFonts.MarkSvg);
                     brand.ConstantItem(PdfSpace.Xs);

@@ -57,7 +57,7 @@ internal static class EpaProgressSectionComponent
                 return;
             }
 
-            column.Item().Table(table =>
+            column.Item().SemanticTable().Table(table =>
             {
                 Columns(table);
 

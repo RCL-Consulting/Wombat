@@ -85,11 +85,12 @@ internal sealed partial class PortfolioPdfService : IPortfolioPdfService
                 // No running header on the title page (T4).
                 page.Header().SkipOnce().Element(header => RunningHeaderComponent.Compose(header, frame));
                 page.Content().Element(content => ComposeContent(content, data));
-                page.Footer().Element(footer => PdfFooterComponent.Compose(footer, frame.BaseUrl));
+                page.Footer().Element(footer => PdfFooterComponent.Compose(footer, frame.BaseUrl, artifact: true));
             });
         }).WithMetadata(PdfMetadata.For(
             TitlePageComponent.MetadataTitle(frame),
-            frame.IsSummary ? "Data-export summary" : "Trainee portfolio"));
+            frame.IsSummary ? "Data-export summary" : "Trainee portfolio"))
+            .WithSettings(PdfMetadata.Settings);
     }
 
     /// <summary>The title page's contents, one line per section, each from its own component (T1's order).</summary>

@@ -112,7 +112,7 @@ internal static class ActivitiesSectionComponent
             // "(continued)" atop every page after the first the group draws on. The heading itself is not here: it is
             // drawn with the first card, because a decoration draws its header on a page its content moves from, which
             // left the heading alone at a page's foot (measured).
-            decoration.Before().SkipOnce().PaddingTop(PdfSpace.Md).Text($"{heading} (continued)").Style(PdfType.H3);
+            decoration.Before().SkipOnce().PaddingTop(PdfSpace.Md).SemanticIgnore().Text($"{heading} (continued)").Style(PdfType.H3);
             // The full width: a decoration draws its parts at its widest part's width, and a card of text alone measures
             // only as wide as its longest line, so without this every card and line on a page shrank to the widest of
             // them (T405 sweep).
@@ -125,7 +125,7 @@ internal static class ActivitiesSectionComponent
                     {
                         items.Item().Element(block => FirstBlock(block, heading, activity, data)).Column(first =>
                         {
-                            first.Item().PaddingTop(PdfSpace.Md).Text(heading).Style(PdfType.H3);
+                            first.Item().PaddingTop(PdfSpace.Md).SemanticHeading3().Text(heading).Style(PdfType.H3);
                             first.Item().Element(item => ComposeItem(item, activity, data, first: true));
                         });
                     }
@@ -279,8 +279,9 @@ internal static class ActivitiesSectionComponent
         {
             decoration.Before().Column(head =>
             {
-                head.Item().ShowOnce().Text(heading).Style(PdfType.H3);
-                head.Item().SkipOnce().Text($"{heading} (continued)").Style(PdfType.H3);
+                // Tagged (T406) one level under its instrument's h3, though it is set as one: an H4, its form sections H5.
+                head.Item().ShowOnce().SemanticHeading4().Text(heading).Style(PdfType.H3);
+                head.Item().SkipOnce().SemanticIgnore().Text($"{heading} (continued)").Style(PdfType.H3);
             });
             decoration.Content().Column(column =>
             {
@@ -289,7 +290,7 @@ internal static class ActivitiesSectionComponent
                 {
                     if (title is not null)
                     {
-                        column.Item().PaddingTop(PdfSpace.Half).Text(title).Style(PdfType.H4);
+                        column.Item().PaddingTop(PdfSpace.Half).SemanticHeading5().Text(title).Style(PdfType.H4);
                     }
 
                     column.Item().PaddingTop(PdfSpace.Quarter).Column(fields =>

@@ -46,7 +46,7 @@ internal static class TitlePageComponent
 
             // Upper-cased in code with the invariant culture, never by a style (dsS6).
             column.Item().PaddingTop(gap).Text(DocumentName(frame).ToUpperInvariant()).Style(PdfType.Eyebrow);
-            column.Item().PaddingTop(PdfSpace.Sm).Text(frame.TraineeName).Style(PdfType.TitleName);
+            column.Item().PaddingTop(PdfSpace.Sm).SemanticHeading1().Text(frame.TraineeName).Style(PdfType.TitleName);
 
             if (ProgrammeLine(frame) is { } programmeLine)
             {
@@ -212,7 +212,7 @@ internal static class TitlePageComponent
     public const string EveryCopy = "Every copy of this file checks the same way. A later export may be a different file, and checks on its own.";
 
     private static void ComposeFacts(IContainer container, PortfolioFrameData frame)
-        => container.Table(table =>
+        => container.SemanticTable().Table(table =>
         {
             table.ColumnsDefinition(columns =>
             {
@@ -225,7 +225,7 @@ internal static class TitlePageComponent
             {
                 var top = first ? 0 : PdfSpace.Xs;
                 first = false;
-                table.Cell().PaddingTop(top).PaddingRight(PdfSpace.Md).Text(label).Style(PdfType.Body.FontColor(PdfPalette.Muted));
+                table.Cell().SemanticHorizontalHeader().PaddingTop(top).PaddingRight(PdfSpace.Md).Text(label).Style(PdfType.Body.FontColor(PdfPalette.Muted));
                 table.Cell().PaddingTop(top).Text(value).Style(PdfType.Body);
             }
         });
@@ -233,35 +233,41 @@ internal static class TitlePageComponent
     private static void ComposeContents(IContainer container, IReadOnlyList<ContentsEntry> contents)
         => container.Column(column =>
         {
-            column.Item().PaddingBottom(PdfSpace.Xs).Text("Contents").Style(PdfType.H2);
-            foreach (var entry in contents)
+            column.Item().PaddingBottom(PdfSpace.Xs).SemanticHeading2().Text("Contents").Style(PdfType.H2);
+            column.Item().SemanticTableOfContents().Column(list =>
             {
-                column.Item().PaddingTop(PdfSpace.Xs).SectionLink(entry.SectionName).Row(row =>
+                foreach (var entry in contents)
                 {
-                    row.ConstantItem(PdfSpace.ColumnNumber).Text(Number(entry.Number)).Style(PdfType.Body);
-                    row.ConstantItem(PdfSpace.Sm);
-                    row.RelativeItem().Text(text =>
+                    // Tagged (T406): a TOCI holding a Link whose alternative text says where it goes.
+                    list.Item().PaddingTop(PdfSpace.Xs).SemanticTableOfContentsItem()
+                        .SemanticLink($"Go to section {Number(entry.Number)}, {entry.Title}").SectionLink(entry.SectionName).Row(row =>
                     {
-                        text.DefaultTextStyle(PdfType.Body);
-                        text.Span($"{entry.Title} · ");
-                        text.Span(entry.Count).FontColor(PdfPalette.Muted);
+                        row.ConstantItem(PdfSpace.ColumnNumber).Text(Number(entry.Number)).Style(PdfType.Body);
+                        row.ConstantItem(PdfSpace.Sm);
+                        row.RelativeItem().Text(text =>
+                        {
+                            text.DefaultTextStyle(PdfType.Body);
+                            text.Span($"{entry.Title} · ");
+                            text.Span(entry.Count).FontColor(PdfPalette.Muted);
+                        });
+                        row.ConstantItem(PdfSpace.Sm);
+                        // Source Sans 3's default digits are tabular (every digit's advance is equal; measured, dsS6), so the
+                        // right-aligned column lines up with no OpenType feature.
+                        row.ConstantItem(PdfSpace.ColumnPage).AlignRight().Text(text =>
+                        {
+                            text.DefaultTextStyle(PdfType.Body);
+                            text.BeginPageNumberOfSection(entry.SectionName);
+                        });
                     });
-                    row.ConstantItem(PdfSpace.Sm);
-                    // Source Sans 3's default digits are tabular (every digit's advance is equal; measured, dsS6), so the
-                    // right-aligned column lines up with no OpenType feature.
-                    row.ConstantItem(PdfSpace.ColumnPage).AlignRight().Text(text =>
-                    {
-                        text.DefaultTextStyle(PdfType.Body);
-                        text.BeginPageNumberOfSection(entry.SectionName);
-                    });
-                });
-            }
+                }
+            });
         });
 
     private static void ComposeCheckingBox(IContainer container, PortfolioFrameData frame)
         => container.Box().Column(column =>
         {
-            column.Item().Text("Checking this file").Style(PdfType.H3);
+            // An H2 to the tags (T406): a part of the title page beside the contents, not under them.
+            column.Item().SemanticHeading2().Text("Checking this file").Style(PdfType.H3);
             column.Item().PaddingTop(PdfSpace.Sm).Text(CheckingSentence(frame)).Style(PdfType.Body);
             column.Item().PaddingTop(PdfSpace.Sm).Text(text =>
             {

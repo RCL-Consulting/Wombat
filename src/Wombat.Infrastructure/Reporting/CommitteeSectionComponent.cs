@@ -177,7 +177,7 @@ internal static class CommitteeSectionComponent
     {
         container.Card().Column(column =>
         {
-            column.Item().Text(string.Create(CultureInfo.InvariantCulture, $"{review.TypeLine} · review #{review.Id}")).Style(PdfType.H3);
+            column.Item().SemanticHeading3().Text(string.Create(CultureInfo.InvariantCulture, $"{review.TypeLine} · review #{review.Id}")).Style(PdfType.H3);
 
             var appeal = review.Appeal;
             var head = new List<(string, string)> { ("Status", CommitteeDecisionWording.StateLabel(review.State)) };
@@ -201,14 +201,14 @@ internal static class CommitteeSectionComponent
 
             column.Item().CardPart().Column(part =>
             {
-                part.Item().Text("The committee’s decision").Style(PdfType.H4);
+                part.Item().SemanticHeading4().Text("The committee’s decision").Style(PdfType.H4);
                 var fields = DecisionFields(review.Decision, present: false).Concat(RatificationFields(review, review.Decision)).ToList();
                 part.Item().Element(e => RecordFields.Compose(e, fields));
             });
 
             column.Item().CardPart().Column(part =>
             {
-                part.Item().Text("The appeal").Style(PdfType.H4);
+                part.Item().SemanticHeading4().Text("The appeal").Style(PdfType.H4);
                 part.Item().PaddingTop(PdfSpace.Half).Column(lines =>
                 {
                     lines.Spacing(PdfSpace.Xs);
@@ -233,7 +233,7 @@ internal static class CommitteeSectionComponent
             {
                 column.Item().CardPart().Column(part =>
                 {
-                    part.Item().Text("The appeal body’s decision").Style(PdfType.H4);
+                    part.Item().SemanticHeading4().Text("The appeal body’s decision").Style(PdfType.H4);
                     var fields = DecisionFields(appealBody, present: true).ToList();
                     part.Item().Element(e => RecordFields.Compose(e, fields));
                 });

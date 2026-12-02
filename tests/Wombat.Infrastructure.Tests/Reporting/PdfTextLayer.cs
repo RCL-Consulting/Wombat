@@ -18,7 +18,7 @@ namespace Wombat.Infrastructure.Tests.Reporting;
 /// </para>
 /// <para>
 /// Only what QuestPDF (Skia's PDF backend) writes is read: plain objects, Flate streams with a direct <c>/Length</c>,
-/// <c>Tf</c>/<c>Tj</c>/<c>TJ</c> text, form XObjects. Anything else throws rather than reading as empty, so a change in
+/// <c>Tf</c>/<c>Tj</c>/<c>TJ</c> text, <c>/ActualText</c> spans, form XObjects. Anything else throws rather than reading as empty, so a change in
 /// the writer fails a test loudly instead of passing it vacuously. A glyph mapped to U+0000 reads as <c>\0</c>; a glyph
 /// with no mapping reads as U+FFFD.
 /// </para>
@@ -56,6 +56,9 @@ internal static partial class PdfTextLayer
 
         Font? font = null;
         var operands = new List<object>();
+        // One entry per open BMC/BDC: whether it, or one around it, replaces its glyphs with /ActualText (QuestPDF 2026.9
+        // draws a no-break space as the space glyph inside /Span <</ActualText <FEFF00A0>>> BDC, T415).
+        var replaced = new Stack<bool>();
         foreach (var token in Tokens(content))
         {
             if (token is not Operator op)
@@ -72,10 +75,26 @@ internal static partial class PdfTextLayer
                         ? named
                         : throw new InvalidDataException($"Font /{name} is not in the resources.");
                     break;
-                case "Tj" or "'" or "\"":
+                case "BMC":
+                    replaced.Push(replaced.Count > 0 && replaced.Peek());
+                    break;
+                case "BDC":
+                    var outer = replaced.Count > 0 && replaced.Peek();
+                    var actual = operands[^1] is Name { Value: var properties } ? ActualText(properties) : null;
+                    if (actual is not null && !outer)
+                    {
+                        text.Append(actual);
+                    }
+
+                    replaced.Push(outer || actual is not null);
+                    break;
+                case "EMC":
+                    replaced.Pop();
+                    break;
+                case "Tj" or "'" or "\"" when !(replaced.Count > 0 && replaced.Peek()):
                     Show(font, (byte[])operands[^1], text);
                     break;
-                case "TJ":
+                case "TJ" when !(replaced.Count > 0 && replaced.Peek()):
                     foreach (var shown in ((List<object>)operands[^1]).OfType<byte[]>())
                     {
                         Show(font, shown, text);
@@ -97,6 +116,26 @@ internal static partial class PdfTextLayer
 
             operands.Clear();
         }
+    }
+
+    /// <summary>A property list's <c>/ActualText</c> (a UTF-16BE hex string with its byte-order mark), or null when it has none.</summary>
+    private static string? ActualText(string properties)
+    {
+        if (!properties.Contains("/ActualText", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var match = Regex.Match(properties, @"/ActualText\s*<([0-9A-Fa-f\s]*)>");
+        if (!match.Success)
+        {
+            throw new InvalidDataException($"An /ActualText this reader does not model (only a hex string): {properties}");
+        }
+
+        var bytes = Convert.FromHexString(new string(match.Groups[1].Value.Where(Uri.IsHexDigit).ToArray()));
+        return bytes is [0xFE, 0xFF, ..]
+            ? Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2)
+            : throw new InvalidDataException($"An /ActualText with no UTF-16 byte-order mark: {properties}");
     }
 
     private static void Show(Font? font, byte[] codes, StringBuilder text)
@@ -258,13 +297,10 @@ internal static partial class PdfTextLayer
                 position++;
                 return new Operator(content[start].ToString());
             case '<' when position + 1 < content.Length && content[position + 1] == '<':
-                // A marked-content property list (QuestPDF tags layout artifacts: /Artifact <</Type /Layout>> BDC).
-                // It shows no text, unless it replaces the glyphs' text, which this reader does not model.
+                // A marked-content property list (QuestPDF tags layout artifacts: /Artifact <</Type /Layout>> BDC). It
+                // shows no text itself; an /ActualText in it replaces the text of the glyphs it encloses (ShowText).
                 position = DictionaryEnd(content, start);
-                var properties = content[start..position];
-                return properties.Contains("/ActualText", StringComparison.Ordinal)
-                    ? throw new InvalidDataException("/ActualText replaces the glyphs' text, which T200's reader does not model.")
-                    : new Name(properties);
+                return new Name(content[start..position]);
             case '<':
                 var close = content.IndexOf('>', position);
                 var hex = new string(content[(position + 1)..close].Where(Uri.IsHexDigit).ToArray());
