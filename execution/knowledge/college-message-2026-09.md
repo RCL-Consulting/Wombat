@@ -1,4 +1,4 @@
-# The next message to the College (draft, 2026-09-25)
+# The next message to the College (draft, 2026-09-25) — SUPERSEDED by `college-message-2026-12.md`, never sent
 
 Source: `EPA-PROGRAMME.md` § 3F. One line each; none blocks the build. Where Wombat has adopted a provisional answer,
 it says so, so the College can confirm or correct it.

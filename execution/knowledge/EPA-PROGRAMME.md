@@ -542,7 +542,7 @@ as such); an **academic-year** target is waived only for a start on or after 1 J
 
 ### 3F. The next message to the College — one line each
 
-A ready-to-send draft, with each interim answer Wombat has adopted, is `college-message-2026-09.md`.
+A ready-to-send draft, with each interim answer Wombat has adopted, is `college-message-2026-12.md` (2026-12-02; it supersedes the unsent `college-message-2026-09.md` and adds programme length, T139, and assessors from another institution, T152).
 
 Questions 1–5 were collected on 2026-09-23 and 2026-09-24. Questions 6–11 were added on 2026-09-24 from the EPA-stream
 survey and the task register; 8–10 were derived by the survey, not raised by the College or an earlier message. None
