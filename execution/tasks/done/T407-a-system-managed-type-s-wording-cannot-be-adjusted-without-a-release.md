@@ -1,12 +1,13 @@
 ---
 id: T407
 title: A system-managed type's wording cannot be adjusted without a release
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-01
 promoted: 2026-12-02
+completed: 2026-12-02
 ---
 
 # <id> — <one line that states the defect or the goal, not the solution>
@@ -48,3 +49,5 @@ _Task ids, decisions (`D<n>` for product, `W-<n>` for process), files, commits._
 _Observed facts, inferences, and unknowns. Label them when the difference matters._
 
 - **2026-12-02, the operator decided: wording only. Administrators may edit labels, help text, section titles and option labels; field keys, workflow and credit rules stay locked; the next release's refresh still applies over it.**
+
+- **2026-12-02, second queue drain (`d1285c82`; one Opus, one Sonnet review, no must).** Wording only (decided): SystemManagedWording strips labels, help, section titles and option labels and compares the rest canonically; the Administrator and the owning College's CollegeAdmin may save and publish words; the refresher keeps words while the seed is unchanged and publishes over them (discarding a words draft) when it changes. Design note: CUSTOMIZATION.md § "A system-managed type's words (T407)". Tests: SystemManagedWordingTests, SystemManagedActivityTypeTests (12 refusals), ActivityTypeSeedRefresherTests, ActivityTypeWordingTests. Step 6.14a updated. For the operator: CollegeAdmin admitted; name and description locked; a release discards a words draft.
