@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Domain.Activities;
+using Wombat.Domain.Activities.Schema;
 
 namespace Wombat.Web.Components.Pages.Admin.ActivityTypes;
 
@@ -225,6 +226,32 @@ internal sealed class BuilderRefusal
                     $"{ActivityTypeEditWords.FormPrefix} {place.Sentence}",
                     tab with { Section = holder.Section, Field = holder.Field }));
                 return;
+
+            // T421: a show_if the Domain refuses, worded at its field's row or its section's head.
+            case RefusalKind.InvalidShowIf when SectionWithKey(schema, place.SectionKey) is { } conditioned:
+            {
+                var words = place.UnknownOperator is { } unknown
+                    ? ActivityTypeEditWords.ShowIfUnknownOperator(unknown, ShowIf.OperatorNames)
+                    : place.Sentence;
+                var conditionedField = FieldsWithKey(schema, place.FieldKeys.FirstOrDefault())
+                    .FirstOrDefault(pair => ReferenceEquals(pair.Section, conditioned)).Field;
+                if (conditionedField is not null)
+                {
+                    Append(Fields, conditionedField, words);
+                    _lines.Add(new BuilderSummaryLine(
+                        BuilderTab.Form,
+                        $"{ActivityTypeEditWords.FormFieldPrefix(Name(conditionedField))} {words}",
+                        tab with { Section = conditioned, Field = conditionedField }));
+                    return;
+                }
+
+                Append(Sections, conditioned, words);
+                _lines.Add(new BuilderSummaryLine(
+                    BuilderTab.Form,
+                    $"{ActivityTypeEditWords.FormSectionPrefix(Name(conditioned))} {words}",
+                    tab with { Section = conditioned }));
+                return;
+            }
         }
 
         // Any other kind: its summary line alone, which still goes to its field or its section where it has one.

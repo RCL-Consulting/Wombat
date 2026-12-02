@@ -53,7 +53,7 @@ internal sealed class BuilderSchemaModel
                 Key = section.Key,
                 Title = section.Title,
                 ShowIfField = section.ShowIf?.Field,
-                ShowIfOperator = section.ShowIf?.Operator,
+                ShowIfOperator = section.ShowIf is { } sectionCondition ? ShowIf.OperatorName(sectionCondition.Operator) : null,
                 ShowIfValue = section.ShowIf?.Value,
                 EditableBy = RuleText(section.EditableBy),
                 Fields = section.Fields.Select(field => new BuilderFieldModel
@@ -73,7 +73,7 @@ internal sealed class BuilderSchemaModel
                     MinLength = field.Validation?.MinLength?.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     MaxLength = field.Validation?.MaxLength?.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     ShowIfField = field.ShowIf?.Field,
-                    ShowIfOperator = field.ShowIf?.Operator,
+                    ShowIfOperator = field.ShowIf is { } fieldCondition ? ShowIf.OperatorName(fieldCondition.Operator) : null,
                     ShowIfValue = field.ShowIf?.Value,
                     EditableBy = RuleText(field.EditableBy)
                 }).ToList()
@@ -128,7 +128,7 @@ internal sealed class BuilderSchemaModel
         return Sections.Select(section => new FormSection(
                 NormalizeKey(section.Key, "section"),
                 section.Title.Trim(),
-                BuildVisibility(section.ShowIfField, section.ShowIfOperator, section.ShowIfValue),
+                BuildVisibility(section, null),
                 section.Fields.Select(field => new FormField(
                     NormalizeKey(field.Key, "field"),
                     field.Type,
@@ -145,7 +145,7 @@ internal sealed class BuilderSchemaModel
                     // field, like PointerIfStillValid. (T102)
                     field.Type == FieldType.User ? NullIfWhiteSpace(field.NomineeRole) : null,
                     BuildValidation(field),
-                    BuildVisibility(field.ShowIfField, field.ShowIfOperator, field.ShowIfValue),
+                    BuildVisibility(section, field),
                     ParseRule(field.EditableBy)))
                 .ToList(),
                 ParseRule(section.EditableBy)))
@@ -377,14 +377,33 @@ internal sealed class BuilderSchemaModel
         => schema.Sections.SelectMany(section => section.Fields)
             .FirstOrDefault(field => string.Equals(field.Key, key, StringComparison.Ordinal))?.Label;
 
-    private static VisibilityCondition? BuildVisibility(string? field, string? @operator, string? value)
+    /// <summary>
+    /// The section's (or, with <paramref name="field" />, the field's) <c>show_if</c>, through the Domain's one reading of it
+    /// (T421): the operator is written by its canonical name, and one outside the set, or a value the operator cannot take,
+    /// refuses the save at the section or field that holds it, as the server's parse would.
+    /// </summary>
+    private static VisibilityCondition? BuildVisibility(BuilderSectionModel section, BuilderFieldModel? field)
     {
-        if (string.IsNullOrWhiteSpace(field) || string.IsNullOrWhiteSpace(@operator))
+        var (conditionField, @operator, value) = field is null
+            ? (section.ShowIfField, section.ShowIfOperator, section.ShowIfValue)
+            : (field.ShowIfField, field.ShowIfOperator, field.ShowIfValue);
+        if (string.IsNullOrWhiteSpace(conditionField) || string.IsNullOrWhiteSpace(@operator))
         {
             return null;
         }
 
-        return new VisibilityCondition(field.Trim(), @operator.Trim(), NullIfWhiteSpace(value));
+        var sectionKey = section.Key.Trim();
+        var fieldKey = field?.Key.Trim();
+        try
+        {
+            return ShowIf.Create(fieldKey ?? sectionKey, conditionField, @operator, NullIfWhiteSpace(value));
+        }
+        catch (SchemaParseException exception)
+        {
+            throw new SchemaParseException(
+                exception.Message,
+                [exception.Places[0] with { SectionKey = sectionKey, FieldKeys = fieldKey is null ? [] : [fieldKey] }]);
+        }
     }
 
     private static FieldValidation? BuildValidation(BuilderFieldModel field)

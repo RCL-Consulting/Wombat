@@ -481,7 +481,7 @@ public sealed class RatedEvidenceProfile
     private static bool IsRequiredOnArrival((FormSection Section, FormField Field) entry, string state, Workflow? workflow)
     {
         // SchemaValidator skips a hidden field, required or not, so a field that can be hidden is never guaranteed.
-        if (entry.Field.ShowIf is not null || entry.Section.ShowIf is not null)
+        if (ShowIf.CanHide(entry.Field.ShowIf) || ShowIf.CanHide(entry.Section.ShowIf))
         {
             return false;
         }

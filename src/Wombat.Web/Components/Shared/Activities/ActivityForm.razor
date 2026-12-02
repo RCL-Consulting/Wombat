@@ -1119,28 +1119,8 @@ else if (_schema is not null)
       : [];
   }
 
-  private bool IsVisible(VisibilityCondition? condition)
-  {
-    if (condition is null)
-    {
-      return true;
-    }
-
-    var value = GetString(condition.Field);
-    var hasValue = !string.IsNullOrWhiteSpace(value);
-    var target = condition.Value ?? string.Empty;
-
-    return condition.Operator switch
-    {
-      "equals" => string.Equals(value, target, StringComparison.Ordinal),
-      "not equals" or "not_equals" => !string.Equals(value, target, StringComparison.Ordinal),
-      "is set" or "is_set" => hasValue,
-      "is not set" or "is_not_set" => !hasValue,
-      "greater than" or "greater_than" => CompareNumeric(value, target) > 0,
-      "less than" or "less_than" => CompareNumeric(value, target) < 0,
-      _ => true
-    };
-  }
+  // T421: the one evaluator, which SchemaValidator asks too, so what the page hides is what the server does not require.
+  private bool IsVisible(VisibilityCondition? condition) => ShowIf.Holds(condition, _data);
 
   // A date is entered on change; the encounter date's notices show from then on (Spec § 1).
   private async Task ChangeDate(string key, string? value)
@@ -1353,15 +1333,4 @@ else if (_schema is not null)
   /// </remarks>
   private IReadOnlySet<string> ResolveNarrowedEpaFieldKeys(FormSchema schema)
     => CreditRuleFields.ResolveNarrowedEpaFieldKeys(CreditRulesJson, schema.EvidenceEpaField, WbaToolKey);
-
-  private static int CompareNumeric(string left, string right)
-  {
-    if (!decimal.TryParse(left, NumberStyles.Number, CultureInfo.InvariantCulture, out var leftValue) ||
-        !decimal.TryParse(right, NumberStyles.Number, CultureInfo.InvariantCulture, out var rightValue))
-    {
-      return 0;
-    }
-
-    return leftValue.CompareTo(rightValue);
-  }
 }

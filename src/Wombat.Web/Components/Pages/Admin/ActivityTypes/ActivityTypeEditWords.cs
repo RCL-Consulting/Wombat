@@ -526,6 +526,13 @@ public static class ActivityTypeEditWords
     /// <summary>NEW (build-contracts § 3): a User field declaring options.</summary>
     public const string UserFieldHasOptions = "A User field names a person, so it offers no options. Clear its options.";
 
+    /// <summary>
+    /// At a section's head or a field's row whose <c>show_if</c> is refused (T421): the operator Wombat does not know, or,
+    /// for a value the operator cannot take, the Domain's own sentence.
+    /// </summary>
+    public static string ShowIfUnknownOperator(string @operator, IReadOnlyList<string> known)
+        => $"Shown only when: '{@operator}' is not a condition Wombat knows. Use one of: {string.Join(", ", known)}.";
+
     public static string FieldRuleNotUserField(string move, string field, string? label)
         => label is null
             ? $"Move {move} cannot be read: '{field}' is not a User field, so it names nobody."

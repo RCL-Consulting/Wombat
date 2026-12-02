@@ -683,9 +683,10 @@ public partial class ActivityTypeEdit
         {
             return _builderSchema.ToJson();
         }
-        catch (InvalidOperationException)
+        catch (Exception exception) when (exception is InvalidOperationException or SchemaParseException)
         {
-            // A section or field with no key yet: the page refuses it at save, in its own words.
+            // A section or field with no key yet, or a show_if the Domain refuses (T421): the page refuses it at save, in
+            // its own words.
             return null;
         }
     }

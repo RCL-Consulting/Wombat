@@ -36,6 +36,19 @@ public sealed class SchemaParseException : Exception, IActivityTypeRefusal
     /// <summary>Whether the thrower named a place; false for the fallback the message alone gives.</summary>
     internal bool HasOwnPlace { get; }
 
+    private SchemaParseException(RefusalPlace place, bool hasOwnPlace)
+        : base(place.Sentence)
+    {
+        Places = [place];
+        HasOwnPlace = hasOwnPlace;
+    }
+
+    /// <summary>
+    /// One problem of a kind, its sentence the message, still to be placed by the enclosing section or field
+    /// (<see cref="PlacedAt" />), which keeps its kind (T421).
+    /// </summary>
+    internal static SchemaParseException Unplaced(RefusalPlace place) => new(place, hasOwnPlace: false);
+
     /// <summary>One problem at one place, its sentence the message.</summary>
     internal static SchemaParseException At(RefusalPlace place) => new(place.Sentence, [place]);
 

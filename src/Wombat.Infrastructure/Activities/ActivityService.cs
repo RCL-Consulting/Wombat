@@ -1238,7 +1238,7 @@ public sealed partial class ActivityService : IActivityService
     /// write, so that the actor's own move could hide it.
     /// </summary>
     /// <remarks>
-    /// Only the condition's key is read; whether it holds is still <c>SchemaValidator</c>'s call, on the data the move
+    /// Only the keys the condition reads are looked at (<c>ShowIf.FieldsRead</c>); whether it holds is still <c>SchemaValidator</c>'s call, on the data the move
     /// sends. It errs towards offering the action: when the actor could not in fact choose a hiding value, the server
     /// refuses the move as it did before T107.
     /// </remarks>
@@ -1247,8 +1247,9 @@ public sealed partial class ActivityService : IActivityService
             string.Equals(field.Key, fieldKey, StringComparison.Ordinal) &&
             (ReadsWritableField(field.ShowIf, writableFieldKeys) || ReadsWritableField(section.ShowIf, writableFieldKeys))));
 
+    // T421: through the evaluator's own list of what a condition reads, so a group (flow 21) is judged by every field in it.
     private static bool ReadsWritableField(VisibilityCondition? condition, IReadOnlySet<string> writableFieldKeys)
-        => condition is not null && writableFieldKeys.Contains(condition.Field);
+        => ShowIf.FieldsRead(condition).Any(writableFieldKeys.Contains);
 
     /// <summary>"A", "A and B", "A, B and C".</summary>
     private static string JoinLabels(IReadOnlyList<string> labels)

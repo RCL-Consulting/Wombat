@@ -239,40 +239,8 @@ public sealed class SchemaValidator : ISchemaValidator
         }
     }
 
-    private static bool IsVisible(VisibilityCondition? condition, JsonElement root)
-    {
-        if (condition is null)
-        {
-            return true;
-        }
-
-        var hasValue = root.TryGetProperty(condition.Field, out var value) && value.ValueKind != JsonValueKind.Null;
-        var stringValue = hasValue ? ToComparableString(value) : null;
-
-        return condition.Operator switch
-        {
-            "equals" or "eq" or "==" => string.Equals(stringValue, condition.Value, StringComparison.Ordinal),
-            "not_equals" or "neq" or "!=" => !string.Equals(stringValue, condition.Value, StringComparison.Ordinal),
-            "exists" => hasValue,
-            "not_exists" or "missing" => !hasValue,
-            "truthy" => hasValue && !string.Equals(stringValue, "false", StringComparison.OrdinalIgnoreCase) && !string.Equals(stringValue, "0", StringComparison.Ordinal),
-            "falsy" => !hasValue || string.Equals(stringValue, "false", StringComparison.OrdinalIgnoreCase) || string.Equals(stringValue, "0", StringComparison.Ordinal),
-            _ => true
-        };
-    }
-
-    private static string? ToComparableString(JsonElement value)
-    {
-        return value.ValueKind switch
-        {
-            JsonValueKind.String => value.GetString(),
-            JsonValueKind.True => "true",
-            JsonValueKind.False => "false",
-            JsonValueKind.Number => value.GetRawText(),
-            JsonValueKind.Array => string.Join(",", value.EnumerateArray().Select(ToComparableString)),
-            _ => value.GetRawText()
-        };
-    }
+    // T421: the one evaluator, which the form asks too, so what is required here is what the page shows.
+    private static bool IsVisible(VisibilityCondition? condition, JsonElement root) => ShowIf.Holds(condition, root);
 
     private static bool IsEmptyValue(JsonElement value)
     {

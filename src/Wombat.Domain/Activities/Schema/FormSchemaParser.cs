@@ -330,7 +330,7 @@ public static class FormSchemaParser
             return new FormSection(
                 key,
                 title,
-                ParseOptionalVisibilityCondition(element, "show_if"),
+                ParseOptionalVisibilityCondition(element, "show_if", key),
                 fields,
                 ParseOptionalActorRule(element, "editable_by"));
         }
@@ -367,7 +367,7 @@ public static class FormSchemaParser
                 GetOptionalTrimmedString(element, "scale_key"),
                 ParseOptionalNomineeRole(element, key, type),
                 ParseOptionalValidation(element, "validation"),
-                ParseOptionalVisibilityCondition(element, "show_if"),
+                ParseOptionalVisibilityCondition(element, "show_if", key),
                 ParseOptionalActorRule(element, "editable_by"));
         }
         catch (SchemaParseException exception) when (key is not null)
@@ -446,7 +446,11 @@ public static class FormSchemaParser
         }
     }
 
-    private static VisibilityCondition? ParseOptionalVisibilityCondition(JsonElement element, string propertyName)
+    /// <summary>
+    /// An optional <c>show_if</c> on the section or field <paramref name="ownerKey" />: the operator one of
+    /// <see cref="ShowIf.OperatorNames" />, never an alias, and a value only where it takes one (T421).
+    /// </summary>
+    private static VisibilityCondition? ParseOptionalVisibilityCondition(JsonElement element, string propertyName, string ownerKey)
     {
         if (!element.TryGetProperty(propertyName, out var conditionElement))
         {
@@ -456,7 +460,8 @@ public static class FormSchemaParser
         EnsureObject(conditionElement, $"'{propertyName}' must be an object.");
         EnsureAllowedProperties(conditionElement, ["field", "operator", "value"], propertyName);
 
-        return new VisibilityCondition(
+        return ShowIf.Create(
+            ownerKey,
             GetRequiredString(conditionElement, "field"),
             GetRequiredString(conditionElement, "operator"),
             GetOptionalTrimmedString(conditionElement, "value"));
@@ -635,7 +640,7 @@ public static class FormSchemaParser
         writer.WritePropertyName(propertyName);
         writer.WriteStartObject();
         writer.WriteString("field", condition.Field);
-        writer.WriteString("operator", condition.Operator);
+        writer.WriteString("operator", ShowIf.OperatorName(condition.Operator));
 
         if (condition.Value is not null)
         {

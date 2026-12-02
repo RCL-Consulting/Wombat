@@ -88,6 +88,28 @@ public sealed class UnavailableActionTests
     }
 
     [Fact]
+    public async Task ANumericCondition_DecidesTheMovesAvailability_ThroughTheSharedEvaluator()
+    {
+        // T421: the escalation section is required, Coordinator-only, and shown by `pain_score greater_than 7`, an operator
+        // the server did not know before. Shown, it flags the move; but `pain_score` is the trainee's own, so the trainee's
+        // submit can hide it (ShowIf.FieldsRead), and the move stays offered. A Coordinator-written condition would not.
+        var options = await SeededAsync();
+        await AddActivityAsync(options, 920, HidableTypeId, schemaVersion: 1,
+            """{ "case_summary": "Wheeze on the ward.", "pain_score": 9 }""", state: "draft");
+        await AddActivityAsync(options, 921, HidableTypeId, schemaVersion: 1,
+            """{ "case_summary": "Wheeze on the ward.", "pain_score": 3 }""", state: "draft");
+
+        Action(await DetailAsync(options, 920, TraineeId), "submit").UnavailableReason.Should().BeNull();
+
+        // Not vacuous: shown at 9, the plan is required; hidden at 3, it is not; and the move that lowers it is accepted.
+        var unpatched = () => TransitionAsync(options, 920, "submit", TraineeId);
+        (await unpatched.Should().ThrowAsync<InvalidOperationException>()).Which.Message.Should().Contain("Escalation plan: A value is required.");
+        (await TransitionAsync(options, 921, "submit", TraineeId)).CurrentState.Should().Be("submitted");
+        (await TransitionAsync(options, 920, "submit", TraineeId, dataPatchJson: """{ "pain_score": 5 }"""))
+            .CurrentState.Should().Be("submitted");
+    }
+
+    [Fact]
     public async Task TheSameTypesCurrentVersion_OffersComplete_ThoughTheRatingsAreStillEmpty()
     {
         // The flagged fields are the assessor's to fill in with the move, so they do not make it unavailable.
@@ -310,7 +332,17 @@ public sealed class UnavailableActionTests
               "fields": [
                 { "key": "case_summary", "type": "longtext", "label": "Case summary", "required": true },
                 { "key": "needs_review", "type": "choice", "label": "Needs review", "options": ["yes", "no"] },
-                { "key": "needs_countersign", "type": "choice", "label": "Needs countersign", "options": ["yes", "no"] }
+                { "key": "needs_countersign", "type": "choice", "label": "Needs countersign", "options": ["yes", "no"] },
+                { "key": "pain_score", "type": "number", "label": "Pain score" }
+              ]
+            },
+            {
+              "key": "escalation",
+              "title": "Escalation",
+              "editable_by": "role:Coordinator",
+              "show_if": { "field": "pain_score", "operator": "greater_than", "value": "7" },
+              "fields": [
+                { "key": "escalation_plan", "type": "longtext", "label": "Escalation plan", "required": true }
               ]
             },
             {

@@ -58,7 +58,14 @@ public enum RefusalKind
     /// <see cref="RefusalPlace.SectionKey" />, <see cref="RefusalPlace.FieldKeys" /> (empty for the section's own rule),
     /// and <see cref="RefusalPlace.UnknownRole" /> or <see cref="RefusalPlace.UnknownScope" />.
     /// </summary>
-    UnknownActorName
+    UnknownActorName,
+
+    /// <summary>
+    /// A section's or a field's <c>show_if</c> is refused (T421): an operator outside the set, or a value it cannot take;
+    /// <see cref="RefusalPlace.SectionKey" />, <see cref="RefusalPlace.FieldKeys" /> (empty for the section's own), and
+    /// <see cref="RefusalPlace.UnknownOperator" /> when the operator is the problem.
+    /// </summary>
+    InvalidShowIf
 }
 
 /// <summary>
@@ -95,6 +102,9 @@ public sealed record RefusalPlace(RefusalTab Tab, RefusalKind Kind, string Sente
 
     /// <summary>The scope a rule names that Wombat does not resolve (<see cref="RefusalKind.UnknownActorName" />).</summary>
     public string? UnknownScope { get; init; }
+
+    /// <summary>The <c>show_if</c> operator Wombat does not know, as written (<see cref="RefusalKind.InvalidShowIf" />).</summary>
+    public string? UnknownOperator { get; init; }
 
     /// <summary>The line of the JSON the reader stopped at, counted from 1; null when it gave none.</summary>
     public long? JsonLine { get; init; }
