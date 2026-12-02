@@ -1,6 +1,7 @@
 # T019-b to -g: the builder's later features: a plan (2026-12-02)
 
-**Status:** proposed, for the operator's decisions in § 6. Nothing is built from it yet.
+**Status:** adopted 2026-12-02. The operator answered "proceed", taking every recommendation in § 6: one flow (T420), structured workflow
+editing, "Repeat N times" over flat keys, the three drops, and F1 first (T421). T019-b to -g were dropped and point here.
 **Sources:** the audit `T019-builder-audit-2026-12.md` (beside this file); the six task files (`tasks/queued/T019-*.md`, written June 2026); a read-only audit of the code at
 `33b92bc6` (2026-12-02); flow 17's records (`design/flows/17-activity-type-builder.md`); `CUSTOMIZATION.md` § Builder
 scope; `DESIGN.md` § the activity-type builder.
