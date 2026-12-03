@@ -1498,6 +1498,41 @@ teach is here.
   re-rendering would change every hash the Verify examples quote, so it was disclosed instead. *Changed:* nothing
   yet; the next document flow renders the baseline it will publish with production's address.
 
+**Flow 21 (T420, 2026-12-02 to 12-03): what the twenty-first flow added**
+
+Flow 21 was the first flow inside an existing screen: the builder's editors (conditions with groups and Move to
+section, a credit editor, a workflow editor with a derived diagram, New from an existing type with Repeat). Three
+rounds (the hybrid on A with C's chips; Q1–Q22 and T2, T13, T14, T18 the operator's), the build (`1bd18cf4`) from
+§ 0 (F2's cross-checks, F3's builder models) and lanes A–D and W, the render sweep (eight faults), the Integration
+suite once on master (604), the replay of acts 1–3 on a fresh database with three later steps played out of order (no
+flow 21 fault), and the re-sync (design system version 67). Its record is `design/flows/21-builder-editors/`. Only
+what flows 01–20 did not already teach is here.
+
+- **Records written before the sweep are stale after it.** Observed: lane W wrote the design system's records from the
+  lanes' code; the sweep then changed eight things (a hidden legend, the narrow diagram, the warning as `Alert`), and
+  the re-sync found every one missing from the records and the bundle. *Changed:* nothing in the order; the re-sync
+  diffs the sweep's commits against the records before it publishes.
+- **The design system's version is the artifact's, and the type moves it.** Observed: the plan named version 63; the
+  Design System type's own releases had moved the count, and the index landed as version 67. *Changed:* plans name
+  "the next version"; the record names the number the publish returned.
+- **A drain that changes `wwwroot/icons` leaves the uploads stale.** Observed: T338 (the first drain) redrew thirteen
+  icons with Lucide's paths after version 62; their uploads in the system were still the T010 drawings until this
+  re-sync compared the index's sizes with the files and uploaded them again. *Changed:* every re-sync compares each
+  icon record's size with `wwwroot/icons` and re-uploads what differs, first.
+- **The integrator's check quotes the spec, not its memory.** Observed: the act 3 brief asked the agent to show that a
+  hidden field's typed value is not stored; the design says it is kept (round 1, line 91; review S3). The agent
+  checked, reported the contradiction, and the question went to the operator as T425. *Changed:* a check the
+  integrator adds to a replay cites the decision it tests.
+- **A capture is taken from the top of the page.** Observed: seventeen of act 1's captures, taken while the page was
+  scrolled, showed the sidebar half-way down; the helper now scrolls to the top first and each capture's top-left
+  pixel is checked for the sidebar's navy. *Changed:* the replay brief says so.
+- **A failure state needs the failure made.** Observed: headless Chrome copies to the clipboard even with the
+  permission cleared, so act 2's "copy failed" capture showed success; it was retaken with
+  `navigator.clipboard.writeText` stubbed to reject. *Changed:* nothing; a state's row says how the failure is made.
+- **A usage limit mid-act loses nothing committed.** Observed: act 1's agent hit the weekly limit; it was resumed
+  after the reset with its context, and the per-act commits and dumps meant nothing was replayed twice. *Changed:*
+  nothing; this is what § 11's flow 03 lesson bought.
+
 **What the brief keeps as it was**
 - The flows' order (§ 8), the invariants (§ 4.4) and the acceptance check (§ 9) held. The digest (§ 5.1) is restated
   for what flow 01 fixed: the shell, its components and the states it already designed. The brief template (§ 2.4)
