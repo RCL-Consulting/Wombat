@@ -1,12 +1,13 @@
 ---
 id: T420
 title: Flow 21: the builder's editors (conditions, credit, workflow, new-from-existing; Move to section; Repeat N times)
-status: in_progress
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-02
 started: 2026-12-02
+completed: 2026-12-03
 ---
 
 # T420 — Flow 21: the builder's editors
@@ -47,13 +48,14 @@ nested or repeatable data is not built; refile it when a form needs an unbounded
 
 ## Verification
 
-- [ ] Designed: brief and rounds 1–3 on a "Wombat 21" Design page (memory: one Design page per flow), boards for A–D,
-      390 px, refusals and words
-- [ ] Built in lanes after § 0, each reviewed (two Sonnet reviews for the lanes touching a DSL), suites green, the
-      integration suite run once on master
-- [ ] Replayed: builder steps 1.26–1.31, 6.14a, A.7.9, A.7.14, plus new steps for a condition, a copy and a repeat;
-      `states.md` captures refreshed
-- [ ] Design system re-synced; CUSTOMIZATION.md § Builder scope rewritten from the plan; BRIEF § 11 lessons
+- [x] Designed: brief and rounds 1–3 on a "Wombat 21" Design page (memory: one Design page per flow), boards for A–D,
+      390 px, refusals and words — canvas "Wombat 21", rounds 1–3 (`4fa0d235`, `1de98c56`, `5f9dd696`)
+- [x] Built in lanes after § 0, each reviewed (two Sonnet reviews for the lanes touching a DSL), suites green, the
+      integration suite run once on master — squash `1bd18cf4`, Integration 604 passed alone on master
+- [x] Replayed: builder steps 1.26–1.31, 6.14a, A.7.9, A.7.14, plus new steps for a condition, a copy and a repeat;
+      `states.md` captures refreshed — acts 1–3 fresh (`f7396ad0`, `42adb9de`, `a2b0090a`), 6.14a, A.7.9, A.7.14 and
+      every capture (`6b5bd8b8`, missing 0); no flow 21 fault; T424–T427 proposed
+- [x] Design system re-synced; CUSTOMIZATION.md § Builder scope rewritten from the plan; BRIEF § 11 lessons — version 67 (`5a08c5dd`, `a3363b8f`), CUSTOMIZATION in `1bd18cf4`, BRIEF `a2120eee`
 
 ## Related
 

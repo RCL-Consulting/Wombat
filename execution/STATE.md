@@ -12,18 +12,17 @@ programme oversight (T358), 07 the review sitting (T361, D53), 08 the committee 
 and appeals (T366, with T367), 10 the MSF campaign (T369), 11 onboarding (T373), 12 people admin (T376), 13 graduation
 and exit (T379), 14 data rights (T387), 15 an institution adopts the catalogue (T392), 16 the College keeps the
 national catalogue (T394), 17 the activity-type builder (T398), 18 platform operations (T400), 19 the emails (T403
-with T320), 20 the PDFs (T405 with T310, `9eb68678`), each designed, replayed and in the design system (version 62).
-Left: the deploy, the College's, T019's features. On GitHub (RCL-Consulting/Wombat, public).
+with T320), 20 the PDFs (T405 with T310, `9eb68678`), each designed, replayed and in the design system; and **flow 21, the builder's
+editors (T420, `1bd18cf4`; T019's features), done 2026-12-03, design system version 67**. Left: the deploy, the College's. On GitHub (RCL-Consulting/Wombat, public).
 
 ## Now
 
 - **The runbook** (`knowledge/scenario-paediatrics/`): replayed whole against flow 19 and an SMTP sink (T403,
-  2026-11-29); acts 4, 5, A.1 and A.7.12 against flow 20 (T405, `wombat_scenario_t405`, 2026-12-01): no regression.
-- **Open: 14 queued; none in progress; 2 blocked (T128, T275); 0 proposed.**
-  - **Two drains:** 2026-12-01 (44 closed, q1–q9) and 2026-12-02 (operator: "drain the queue again"; every proposal
-    promoted first): 35 closed (4 found done) in batches q10–q19, each reviewed. Left queued: T157; T019's six features,
-    T106; the College-gated below. T406 and T415 done: QuestPDF 2026.9.2, PDF/UA-1 passes veraPDF.
-- **Gated on the College or the operator:** T139, T170, T146, T152, T153, T171 (`knowledge/college-message-2026-09.md`).
+  2026-11-29); acts 4, 5, A.1 and A.7.12 against flow 20 (T405); acts 1-3 fresh against flow 21 (T420, 12-03): no regression.
+- **Open: 7 queued (T157 and the College-gated six); none in progress; 2 blocked (T128, T275); 6 proposed (T422–T427,
+  from flow 21: T425, a hidden field's typed value is stored, is the operator's call).**
+  - **Two drains** (2026-12-01, 12-02): 79 closed; then T106 split, T421 (F1), T420 (flow 21). T406, T415 done.
+- **Gated on the College or the operator:** T139, T170, T146, T152, T153, T171 (`knowledge/college-message-2026-12.md`, ready to send).
 
 ## Blockers
 
@@ -54,6 +53,8 @@ Left: the deploy, the College's, T019's features. On GitHub (RCL-Consulting/Womb
 
 ## Recent
 
+- **2026-12-03:** T420, flow 21 built, replayed (acts 1–3 fresh + 6.14a, A.7.9, A.7.14; no flow 21 fault),
+  design system version 67 (13 icons re-uploaded), BRIEF § 11; T424–T427 proposed.
 - **2026-12-02:** the second drain: 35 closed in q10–q19 (`81914646` … `d675ffd5`), incl. T359 (reassign), T374
   (D61), T407, T414; suites 975/5063/1294/58/5255/604.
-- **12-01 and before:** the first drain (q1–q9, T340, T276, T344), T341, T405 (flow 20, v62), T403 (flow 19, v58), T398 (flow 17, v52), T394 (flow 16, v49), T400 (flow 18, v55), T392 (flow 15, v45), T387 (flow 14, v41), T312 and T379 (flow 13, design system v37), T376 (flow 12), T373 (flow 11), T369 (flow 10); T290 (D54, D55); T366 (flow 09), T364, T361, T358, T355, T350, T342, T339, T335 (flows 08 to 01); the repo moved to GitHub. Earlier: `git log`.
+- **12-01 and before:** the first drain, T405 (flow 20) and flows 01–19; `git log`.
