@@ -60,8 +60,6 @@ BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
   16 left running (ClinicAssist; the old wombat copy and replay DBs stay there). Production's version not read (SSH
   refused here): the operator runs `deploy/verify/drift-check.sh`.
 - **For the deploy (T157):** two more migrations (T425, T428).
-- **Replay leftovers:** acts 4-6 and most of the appendix not replayed this time; 2.31's reload not played;
-  `replay-pw.env` holds two WB_PW_KRUGER lines (the last is right).
 
 - **The College answered (2026-12-03, pasted):** recorded in EPA-PROGRAMME § 3F. Operator decided: semester 2 and the
   year end 31 December (T429); six full months before a committee sitting (T430); neonatal routing removed, one CCC
@@ -69,4 +67,13 @@ BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
   Follow-up `knowledge/college-message-2026-12-followup.md`: seven points (Q1 date, finishing, length, audit, form,
   other-institution assessors, appeal window). The old wombat DBs on PG 16 dropped (26; ClinicAssist kept).
 
-**Next:** T429, T430, T431, T170 (operator to start); T157, the deploy (operator).
+- **The College's answers built (operator: "proceed with tasks that are now unblocked"):** q25-q28, one Opus each,
+  Sonnet reviews (two for T429 and T170), squashed: T429 `28ed134b` (31 December end; a November finish is now exempt),
+  T430 `200f1de4` (six months before a sitting; stored on the review), T170 `81b4cfd9` (self_assessment_cpsa, mentor
+  sign-off, committee slot, PDF row; runbook step 3.17a not yet played), T431 `74b61827` (decision bodies dropped).
+  Integration found T170's and T430's test pins (`b6ad3f3e`): 595/595 on PG 18. T432 proposed (Decisions due).
+- **For the deploy (T157):** now also migrations T430_ReviewAssessedBeforeSixMonths, T431_OneCommitteeDecidesEveryEpa.
+- **For the next replay:** acts 4-6 and the appendix (flow 21 played 1-3 only); 3.17a and 4.16's slot; act counts shifted by T170's seed; T431's rewritten steps; PDF baseline
+  predates T429; activity-type ids shift by one from msf_cpsa.
+
+**Next:** T157, the deploy (operator); the College follow-up (`knowledge/college-message-2026-12-followup.md`) to send.
