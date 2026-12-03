@@ -693,7 +693,7 @@ replay day (README § How to play). Step 1.24 points to a table of the twelve in
 1.28's workflow follows it.
 
 ```text
-Step 1.24 — The twelve CPSA instruments are published (act-1-setup.md:781)
+Step 1.24 — The twelve CPSA instruments are published (act-1-setup.md:710)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types
 Do: Open Activity types, search `cpsa`, press Show and read the list. Then press Clear.
@@ -711,7 +711,7 @@ Expect: The page is subtitled "The forms registrars file and assessors complete.
   learner-feedback campaign writes them, and nobody is offered them when filing an activity. Each row says so between
   its name and its key: "Written by the MSF release." and "Written by the learner-feedback release." (Q9).
 
-Step 1.25 — A College instrument is read-only to KGK (act-1-setup.md:829)
+Step 1.25 — A College instrument is read-only to KGK (act-1-setup.md:754)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types/{ActivityTypeId:int}
 Do: Open `Mini-CEX (Paediatrics)` from its View and read each tab, opening the `overall_level` field to read its
@@ -756,7 +756,7 @@ Expect: The page is headed "Mini-CEX (Paediatrics)", not "Edit …", and the bro
   would be refused by `ActivityTypeScopeGuard`: "You do not have permission to modify activity types in that
   speciality."
 
-Step 1.26 — Start KGK's teaching log (act-1-setup.md:896)
+Step 1.26 — Start KGK's teaching log (act-1-setup.md:818)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types → /admin/activity-types/new → /admin/activity-types/{ActivityTypeId:int}
 Do: Press New activity type and enter, on Details:
@@ -787,7 +787,7 @@ Expect: The list's header offers New activity type and, beside it, New from an e
   The strip reads Published "Not published", Draft "Saved `D` by Nolwazi Mbatha", and the header offers Save draft,
   Publish and Discard draft….
 
-Step 1.27 — The form, and a duplicate key refused (act-1-setup.md:943)
+Step 1.27 — The form, and a duplicate key refused (act-1-setup.md:863)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types/{ActivityTypeId:int}
 Do: On the Form tab, edit the Details section through its Edit: key `session`, title `Teaching session`. Edit its
@@ -837,7 +837,7 @@ Expect: Each Edit opens its editor in place, under its row, its key focused; Add
     offers an active Assessor at the registrar's institution, never the registrar." Whom it offers depends on the
     registrar filing it.
 
-Step 1.28 — The workflow, and a `field:` rule refused (act-1-setup.md:1077)
+Step 1.28 — The workflow, and a `field:` rule refused (act-1-setup.md:1018)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types/{ActivityTypeId:int}
 Do: Open the Workflow tab, which holds the default draft. Press Edit state Submitted; type the key `logged` and the label
@@ -900,7 +900,7 @@ The workflow Step 1.28 types (act-1-setup.md, under the step):
   ]
 }
 
-Step 1.29 — The credit rules (act-1-setup.md:1157)
+Step 1.29 — The credit rules (act-1-setup.md:1107)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types/{ActivityTypeId:int}
 Do: Open the Credit tab. Add no credit rule, and leave Edit as JSON closed.
@@ -913,7 +913,7 @@ Expect: The Credit tab reads "Credits nothing." and "An activity of this type co
   A type that credits nothing is held to one encounter-date rule only: the date may not be after today (T160). It is
   not held to the programme start, and it gets no 14-day late-filing warning (`EncounterDatePolicy.CanCredit`, D15).
 
-Step 1.30 — Publish version 1 (act-1-setup.md:1180)
+Step 1.30 — Publish version 1 (act-1-setup.md:1127)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types/{ActivityTypeId:int}
 Do: Press Publish, from the Credit tab, where Step 1.29 leaves it. Then open Details, and then the Publish tab.
@@ -930,7 +930,7 @@ Expect: "Published version 1." takes the focus above the tabs, and Credit stays 
     Versions, one row: 1, `D`, Nolwazi Mbatha, and "Activities filed under a version stay on it."; Publish version 2
     unavailable, with "Save a draft to publish." under it.
 
-Step 1.31 — KGK's type in the list (act-1-setup.md:1208)
+Step 1.31 — KGK's type in the list (act-1-setup.md:1154)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types
 Do: Press Activity types in the trail and read the list. Then search `KGK` and press Show.
@@ -948,7 +948,7 @@ Expect: "24 activity types." above the table, 24 rows, and no two share a name. 
   New from an existing type… (T420, R3-F01). The search leaves her two rows only, under "2 of 24 activity types match
   “KGK”.", which takes the focus. Which of these types a KGK registrar is offered is checked in Act 2.
 
-Step 6.14a — Dr Kruger drafts a College activity type (act-6-catalogue.md:424)
+Step 6.14a — Dr Kruger drafts a College activity type (act-6-catalogue.md:427)
 Role: CollegeAdmin — Dr Anton Kruger
 Route: /admin/activity-types → /admin/activity-types/{ActivityTypeId:int} → /admin/activity-types → /admin/activity-types/new → /admin/activity-types/{ActivityTypeId:int} → /admin/activity-types
 Do: Open Activity types from his menu and read the list. Press New from an existing type…, read what "Copy which type?"
@@ -1008,7 +1008,7 @@ Expect:
     activity type does not exist, or you cannot open it.", with Go to Activity types, Activity types lit in her menu and
     no id shown: a type she may neither write nor open is not listed (T300, T211, R2-B09).
 
-Step A.7.9 — Prof Mbatha on her phone (appendix-cross-cutting.md:1991)
+Step A.7.9 — Prof Mbatha on her phone (appendix-cross-cutting.md:1994)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: / → /admin/users → /admin/users/{UserId} → /admin/trainees → /admin/trainees/edit → /admin/activity-types/{ActivityTypeId:int}
 Do: At 390 px, read Home, then open Users and Dr Dlamini's account, Trainees and Dr Dlamini's profile, then the KGK
@@ -1040,7 +1040,7 @@ Expect: Nothing scrolls sideways on any of them (T323).
     Edit, Delete, Add state and Add move 44 px; under them "Drawn from the tables" draws the workflow top to bottom,
     since its two columns do not fit the card at 1:1, neither scaled nor scrolled; Edit as JSON closed.
 
-Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2158)
+Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2168)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /account/login → / → /account/profile → /account/profile/submit → /account/profile → /account/change-password → /admin/users/{UserId} → /admin/activity-types/{ActivityTypeId:int} → /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: With a contrast checker (axe, or the browser's accessibility audit), check each pair below:
@@ -1061,7 +1061,7 @@ Expect: Every pair meets WCAG 2.1 AA: text 4.5:1, large text 3:1, and 3:1 for a 
   ring. Muted text passes on the page background since T086, and so Publish's reason, muted text, meets 4.5:1; white on
   Publish is 5.88:1.
 
-Step 3.18 — Dr du Plessis logs a teaching session (act-3-operations.md:560)
+Step 3.18 — Dr du Plessis logs a teaching session (act-3-operations.md:562)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=kgk_teaching_log → /activities/{ActivityId:int}
 Do: Choose KGK Teaching Session Log, under Logged by you. Fill in the topic "Recognising the sick child: a triage

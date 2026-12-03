@@ -629,7 +629,7 @@ and Expect only), as the T400 replay left them (2026-11-12). `D` is the replay d
 says a mail is not sent, that is today's behaviour (§ 1, STEPS).
 
 ```text
-Step 1.5 — Invite Dr Kruger as the CPSA's CollegeAdmin (act-1-setup.md:165)
+Step 1.5 — Invite Dr Kruger as the CPSA's CollegeAdmin (act-1-setup.md:159)
 Role: Administrator — the platform operator
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: Open Invitations and press Invite a person. Enter `kruger@cmsa.wombat.local` and choose College admin. Press Issue
@@ -668,7 +668,7 @@ Expect:
     Wombat and the same link (`/account/register/start?token=…`). It names no inviter and has no "Questions about this
     invitation" line: the Administrator issued it (T403, Q14).
 
-Step 1.7 — Invite Prof Mbatha as KGK's InstitutionalAdmin (act-1-setup.md:270)
+Step 1.7 — Invite Prof Mbatha as KGK's InstitutionalAdmin (act-1-setup.md:250)
 Role: Administrator — the platform operator
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: Press Invite a person. Invite `mbatha@kgk.wombat.local` as Institutional admin at `Kgosi Kgari Teaching Hospital`.
@@ -682,7 +682,7 @@ Expect: No role is chosen until one is picked: Institutional admin is chosen her
   (R3-I02's shape), tagged `invitation`, reading "You are invited to Wombat as Institutional admin at Kgosi
   Kgari Teaching Hospital."; it names no inviter (issued by the Administrator, T403, Q14).
 
-Step 2.16 — Mbatha invites the five registrars, one to a mistyped address (act-2-onboarding.md:493)
+Step 2.16 — Mbatha invites the five registrars, one to a mistyped address (act-2-onboarding.md:469)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations → /admin/invitations/new → /admin/invitations
 Do: From Invitations, press Invite a person. Invite `molefe@`, `dlamini@`, `duplessis@` and `mahlangu@kgk.wombat.local`
@@ -698,7 +698,7 @@ Expect: A Trainee invitation needs both speciality and sub-speciality: Specialit
   and Delivery "Sent" within seconds against the SMTP sink, the mail worker having reported each send (README § Mail);
   with the log sender, "Being sent" for an hour, then "Not delivered" (Step 2.26).
 
-Step 2.17 — Mbatha revokes the mistyped invitation and issues the right one (act-2-onboarding.md:523)
+Step 2.17 — Mbatha revokes the mistyped invitation and issues the right one (act-2-onboarding.md:497)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations → /admin/invitations/new → /account/register/start → /account/register
 Do: Press Revoke… on the `ndlvou@` row and confirm. From the result, press Invite another address as Trainee,
@@ -720,7 +720,7 @@ Expect:
   - **The revoked link:** "Invitation revoked" (its tab too): "This invitation has been revoked." and "Ask the person
     who invited you for a new invitation."; no form.
 
-Step 2.26 — Mbatha resends Dr du Plessis's invitation (act-2-onboarding.md:743)
+Step 2.26 — Mbatha resends Dr du Plessis's invitation (act-2-onboarding.md:719)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations
 Do: At least an hour after Step 2.16, open Invitations and press Resend on du Plessis's row. Copy the new link.
@@ -738,7 +738,7 @@ Expect: Dr du Plessis's is the only row left. Its Delivery reads "Not delivered"
   a new link. It replaces the link in the earlier email, which no longer works. It is yours alone, and it works until
   `D+14`.", with the new link. It names Nolwazi Mbatha, the original issuer, never the presser (T403, Q14).
 
-Step 2.29 — Mbatha admits four registrars (act-2-onboarding.md:846)
+Step 2.29 — Mbatha admits four registrars (act-2-onboarding.md:818)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/admit → /admin/trainees
 Do: Admit each from its Admit…, with its programme start and expected completion. Molefe starts `J−3y` and completes
@@ -813,7 +813,7 @@ Expect: The inbox's row is its own link, "Mini-CEX (Paediatrics) · PAED-001 · 
   observed, and Open the Mini-CEX (Paediatrics), linking `/activities/1`; "You got this email because David Naidoo
   moved an activity of yours." It lists no move: Completed has none (T320, D58).
 
-Step 3.11 — Dr Khumalo declines the request, with a reason (act-3-operations.md:339)
+Step 3.11 — Dr Khumalo declines the request, with a reason (act-3-operations.md:342)
 Role: Assessor — Dr Fatima Khumalo
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: Open Dr Ndlovu's Mini-CEX. Press Decline and send it with the reason left empty. Then send it with the reason "I was
@@ -833,7 +833,7 @@ Expect: The status card reads "Your move. Sipho Ndlovu asked you on …". Declin
   Declined." and "Fatima Khumalo left a note: read it on its page.", linking the activity; it carries no word of the
   note (T101, D58). The empty decline, refused, mails nobody.
 
-Step 3.12 — Dr Ndlovu reads the decline and files the encounter again, naming Dr Botha (act-3-operations.md:373)
+Step 3.12 — Dr Ndlovu reads the decline and files the encounter again, naming Dr Botha (act-3-operations.md:375)
 Role: Trainee — Dr Sipho Ndlovu
 Route: / → /activities/{ActivityId:int} → /activities/new?from={ActivityId} → /activities/{ActivityId:int} → /
 Do: Open the declined Mini-CEX from Home's Recent decisions. Then file the same encounter again from its page, File it
@@ -861,7 +861,7 @@ Expect: Home's Recent decisions holds one row: the link "Mini-CEX (Paediatrics) 
   until Step 3.13 completes it. Your targets' Furthest short reads PAED-001 to PAED-005, each "0 of 3 this semester · 3
   more by 2026-11-30".
 
-Step 3.31 — Mr Smit sends Dr Zulu a reminder from Waiting for assessors (act-3-operations.md:917)
+Step 3.31 — Mr Smit sends Dr Zulu a reminder from Waiting for assessors (act-3-operations.md:936)
 Role: Coordinator — Mr Pieter Smit
 Route: / → /programme/waiting → /not-found
 Do: Open Waiting for assessors from the menu. On the Mini-CEX's row choose Send a reminder, read the dialog, then choose
@@ -891,7 +891,7 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   Reassign…, after Send a reminder (T359; played at Step A.5.15a), not used here. The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
   flow 01).
 
-Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md:975)
+Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md:991)
 Role: Administrator — devadmin@wombat.local
 Route: /admin/jobs
 Do: Run `assessor-pending-nudge` now.
@@ -908,7 +908,7 @@ Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nu
   "assessors nudged 2 (activities 2)" and skips nobody. Nothing else has waited five days, so nobody else is nudged: Dr
   du Plessis's CBD has waited less than a day.
 
-Step 3.37 — Mr Smit opens the campaign (act-3-operations.md:1170)
+Step 3.37 — Mr Smit opens the campaign (act-3-operations.md:1180)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/campaigns/{CampaignId:int}
 Do: Open the campaign.
@@ -925,7 +925,7 @@ Expect: The page reads "Campaign opened; links are being sent.", focused. The st
   window `D` to `D+14`, Give feedback with its own `/msf/respond` link, and "Questions about this request: ask Pieter
   Smit at Kgosi Kgari Teaching Hospital." (T403, K15).
 
-Step 3.43 — Mr Smit resends the undelivered link (act-3-operations.md:1308)
+Step 3.43 — Mr Smit resends the undelivered link (act-3-operations.md:1314)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/campaigns/{CampaignId:int}
 Do: At least an hour after the open, open the campaign and resend.
@@ -940,7 +940,7 @@ Expect: The status card reads "8 of 9 invitees have responded." The counts read 
   MSF), due by `D+14`" (R3-M03), with "This is a new link to the same request. Use this one: an earlier link may no
   longer work." and the new `/msf/respond` link.
 
-Step 3.46 — Mr Smit releases the report to Dr Molefe (act-3-operations.md:1399)
+Step 3.46 — Mr Smit releases the report to Dr Molefe (act-3-operations.md:1405)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/reports/{CampaignId:int} → /msf/campaigns
 Do: Write the narrative "Consistently strong feedback from nursing and consultant colleagues; keep documenting
@@ -1182,7 +1182,7 @@ Expect: The page, "Pieter du Plessis's programme", reads in End this programme "
   - in the same save, the credit from the `D−1` Mini-CEX is taken back (T281);
   - the Trainee role is taken away, as a completion takes it (T290), and he is not emailed.
 
-Step A.1.3 — Mr Smit approves the export from KGK's queue (appendix-cross-cutting.md:110)
+Step A.1.3 — Mr Smit approves the export from KGK's queue (appendix-cross-cutting.md:113)
 Role: Coordinator — Mr Pieter Smit
 Route: /admin/data-rights → /admin/data-rights/{Id:guid}
 Do: Open Data rights requests from the menu. Choose type Erasure and press Show. Then choose type Export and status
@@ -1218,7 +1218,7 @@ Expect: The queue holds only KGK's requests (T112): the subtitle "Requests from 
     data, on My data rights.", with Open My data rights (`/account/data-rights`). It names neither the note nor the
     decider (T403, T18).
 
-Step A.1.8 — Mr Smit reads the queue and rejects the correction (appendix-cross-cutting.md:276)
+Step A.1.8 — Mr Smit reads the queue and rejects the correction (appendix-cross-cutting.md:279)
 Role: Coordinator — Mr Pieter Smit
 Route: /admin/data-rights → /admin/data-rights/{Id:guid} → /admin/data-rights/{Id:guid}
 Do: Open Data rights requests from the menu, set both filters to All and press Show. Open Dr du Plessis's withdrawn
@@ -1240,7 +1240,7 @@ Expect: "Requests (3)" takes the focus, with no Clear filters (no filter is appl
     rejected": "Your Rectification request was rejected on `D`." and "Read the answer on My data rights.", with Open My
     data rights; no note, no decider.
 
-Step A.1.8a — Dr Mahlangu has a misspelt last name corrected through a Rectification (appendix-cross-cutting.md:313)
+Step A.1.8a — Dr Mahlangu has a misspelt last name corrected through a Rectification (appendix-cross-cutting.md:316)
 Role: Trainee and Coordinator — Dr Nomsa Mahlangu and Mr Pieter Smit
 Route: /account/profile → /account/profile/submit → /account/data-rights → /admin/data-rights → /admin/data-rights/{Id:guid} → /account/data-rights → /account/profile → /account/profile/submit → /admin/data-rights/{Id:guid} → /account/data-rights
 Do: Dr Mahlangu opens My account from the name in the top bar, sets Last name to "Mahlngu" and presses Save name.
@@ -1287,7 +1287,7 @@ Expect: The misspelling is saved: "Name saved." takes the focus and the top bar 
     data rights."
   - Dr Mahlangu's row reads Completed (green), "Completed on `D`. Corrected: Account › Last name." (R3-M09).
 
-Step A.1.12 — devadmin approves the erasure (appendix-cross-cutting.md:446)
+Step A.1.12 — devadmin approves the erasure (appendix-cross-cutting.md:449)
 Role: Administrator — devadmin
 Route: /admin/data-rights → /admin/data-rights/{Id:guid} → /admin/data-rights
 Do: Open Data rights requests, choose type Erasure and press Show, and review Dr Ndlovu's request. Type the note
@@ -1329,7 +1329,7 @@ Expect: The Administrator's queue holds every institution's requests: the subtit
     request from deleted_user_0ae1d64b, ‹its time›" (N5, R3-Q07). The filter is not kept across pages, so all five rows
     show.
 
-Step A.2.3 — Mr Smit opts out of digest emails (appendix-cross-cutting.md:640)
+Step A.2.3 — Mr Smit opts out of digest emails (appendix-cross-cutting.md:643)
 Role: Coordinator — Mr Pieter Smit
 Route: /account/data-rights
 Do: Open My data rights from the menu. Under Reminder emails, tick "Stop the regular reminder emails" and press Save.
@@ -1342,7 +1342,7 @@ Expect: The box is clear as the page opens. Its help names only mail that is sen
   and the box stays ticked (T387, Q24; R3-M11). Saving it again unchanged would say "Nothing changed: reminder emails
   are still stopped." (N3).
 
-Step A.2.4 — devadmin runs the weekly digest, and Mr Smit is skipped (appendix-cross-cutting.md:665)
+Step A.2.4 — devadmin runs the weekly digest, and Mr Smit is skipped (appendix-cross-cutting.md:668)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run weekly-coordinator-digest now, then read the application log and the SMTP sink.
@@ -1352,7 +1352,7 @@ Expect: "Ran weekly-coordinator-digest: Succeeded at ‹YYYY-MM-DD hh:mm› SAST
   digest emails", and ending " Sends failed 0." (T403, T274). No "Weekly digest: Kgosi Kgari Teaching Hospital, …" mail
   reaches smit@kgk.wombat.local.
 
-Step A.2.6 — devadmin runs the digest again, and Mr Smit gets it (appendix-cross-cutting.md:696)
+Step A.2.6 — devadmin runs the digest again, and Mr Smit gets it (appendix-cross-cutting.md:699)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run weekly-coordinator-digest now, then read the log.
@@ -1369,7 +1369,7 @@ Expect: smit@kgk.wombat.local is emailed "Weekly digest: Kgosi Kgari Teaching Ho
   Its footer reads "You get this digest on Mondays at 10:00 SAST because you are a Coordinator at Kgosi Kgari Teaching
   Hospital." and the opt-out sentence linking My data rights.
 
-Step A.2.7 — Dr Mahlangu leaves a draft and a request waiting (appendix-cross-cutting.md:732)
+Step A.2.7 — Dr Mahlangu leaves a draft and a request waiting (appendix-cross-cutting.md:735)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int} → /activities/new →
   /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int} → /activities/mine
@@ -1383,7 +1383,7 @@ Expect: The first reads "Draft saved. It has not been submitted. It is in nobody
   Mini-CEX (Paediatrics) · ‹EPA›" (R3-A01's shape), linking it (T320, D58), where ‹EPA› is the code of the EPA chosen,
   which this step leaves to the replay (no title); the draft mails nobody.
 
-Step A.2.8 — devadmin runs the two reminders against aged work (appendix-cross-cutting.md:763)
+Step A.2.8 — devadmin runs the two reminders against aged work (appendix-cross-cutting.md:766)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Age the draft by 15 days and the request by 6 (see the Note). Then run activity-draft-nudge and
@@ -1404,7 +1404,7 @@ Expect: mahlangu@kgk.wombat.local is emailed "1 draft waits for you to submit or
   the ageing, each aged activity's history agrees with its mail: every row of the draft's history is dated 15 days
   back, and every row of the request's 6 days back, as is its status card's "asked you on …" (T409).
 
-Step A.2.9 — devadmin runs the other five jobs (appendix-cross-cutting.md:815)
+Step A.2.9 — devadmin runs the other five jobs (appendix-cross-cutting.md:818)
 Role: Administrator — devadmin
 Route: /admin/jobs
 Do: Run each of the remaining jobs now, one at a time, and read each one's log line.
@@ -1419,7 +1419,7 @@ Expect: Each run reads Succeeded, and each job logs one line:
   - audit-log-retention: "complete. Total archived: 0.", since nothing is two years old.
   - scheduled-job-run-retention: "no old runs or mail outcomes to delete."
 
-Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:1039)
+Step A.4.4 — Dr du Plessis has forgotten his password (appendix-cross-cutting.md:1042)
 Role: Anonymous — Dr Pieter du Plessis
 Route: /account/login → /account/forgot-password → /account/reset-password/start → /account/reset-password → /account/login
 Do: Follow "Forgotten your password?" from the sign-in page. Type his address and press Send reset link. Open the
@@ -1449,7 +1449,7 @@ Expect: "Reset your password" (h1 and tab): "Enter the email you sign in with. I
     ResetPasswordWithLinkCommand once false and once true, each naming him: never his address, the link's code or a
     password.
 
-Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1382)
+Step A.5.15 — A reminder Wombat cannot send (appendix-cross-cutting.md:1385)
 Role: Coordinator and Administrator — Mr Pieter Smit and devadmin
 Route: /programme/waiting → /admin/users/{UserId} → /programme/waiting → /admin/users/{UserId} → /programme/waiting
 Do: On a scratch database (the Note), Mr Smit opens Waiting for assessors and leaves it open. devadmin locks Dr Khumalo
@@ -1466,7 +1466,7 @@ Expect: The first answer stands above the table and takes the focus: "Not sent. 
   Neither request moves: each keeps its state and its wait, and no "Reminded …" line is recorded. The log gains no
   reminder mail. A reminder is never refused because an assessor opted out of digest emails (E1).
 
-Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1775)
+Step A.7.2 — Dr Patel completes it on his phone (appendix-cross-cutting.md:1778)
 Role: Assessor — Dr Mohammed Patel
 Route: /activities/inbox → /activities/{ActivityId:int}
 Do: At 390 px, open Dr Dlamini's Mini-CEX from Activity inbox. Rate the supervision at `3b`, write the three
