@@ -37,6 +37,14 @@ speciality rather than the demo one. The `_cpsa` suffix is not decoration — se
   (the logbook, teaching, journal club). Its encounter date is the period's last day (`period_to`), so it
   falls in the committee window it is evidence for, as the audit (the day practice was measured) and the
   reflective exercise (the day of the case) are dated by what they are about, not by their sign-off.
+- `self_assessment_cpsa` (T170): page 8's fourth information source, "the candidate": **unrated, credits nothing,
+  and names no EPA**. The registrar writes it every six months (the College, 2026-12-03): the six months it covers
+  (`period_from`, `period_to`), a self-reflection on the milestones achieved and a learning plan, in page 8's words and
+  as free text until the College says whether it has a set form. They name their mentor (`mentor_user_id`, labelled
+  "Mentor", role Assessor; no new role), who signs it off with comments or returns it with a note. Its encounter date
+  is the six months' last day, so it falls in the committee window it is about. A second for the same six months is not
+  refused; the committee's snapshot reads the newest signed off (`SelfAssessmentEvidence`), and the portfolio's section
+  2 names it on that review's card.
 - `msf_cpsa`: **system-written, not hand-filed.** One row per EPA a released multi-source feedback
   campaign declared itself evidence for (T121). Its `record` transition and both its sections carry
   `role:Coordinator|role:Administrator`, so a trainee who creates a stray draft from `/activities/new`
@@ -60,7 +68,8 @@ instrument it is, or say `null`.
 
 - `mini_cex_cpsa` → `mini_cex`, `dops_cpsa` → `dops`, `cbd_cpsa` → `cbd`, `direct_observation_cpsa` →
   `direct_observation`, `msf_cpsa` → `msf`, and each later `<family>_cpsa` seed → `<family>` (`cca`, `rca`,
-  `chart_stimulated_recall`, `reflective_exercise`, `clinical_audit`, `portfolio_review`, `learner_feedback`); the generic `mini_cex`,
+  `chart_stimulated_recall`, `reflective_exercise`, `clinical_audit`, `portfolio_review`, `learner_feedback`,
+  `self_assessment`, the last on no EPA's list); the generic `mini_cex`,
   `dops` and `cbd` carry the same keys, because they are the same instruments. Everything else is `null`:
   unrestricted (D21).
 - The lists bind every instrument, crediting or not. An unrated one (`"counts_for": []`) is judged, and its EPA picker

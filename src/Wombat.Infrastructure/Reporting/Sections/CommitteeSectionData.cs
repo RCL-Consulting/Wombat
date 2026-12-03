@@ -19,6 +19,10 @@ internal sealed record CommitteeSectionData(IReadOnlyList<CommitteeReviewView> R
 /// <param name="StarsIssued">The STARs this review issued, by number (S4).</param>
 /// <param name="Appeal">The appeal against it, or null.</param>
 /// <param name="AppealBodyDecision">The decision a remitted appeal put in its place, or null.</param>
+/// <param name="SelfAssessment">
+/// The registrar's self-assessment and learning plan the review's snapshot froze, as one line
+/// (<see cref="CommitteeSectionComponent.SelfAssessmentLine" />, T170), or null when it froze none.
+/// </param>
 internal sealed record CommitteeReviewView(
     int Id,
     string TypeLine,
@@ -32,7 +36,8 @@ internal sealed record CommitteeReviewView(
     CommitteeDecisionView? Decision,
     IReadOnlyList<int> StarsIssued,
     CommitteeAppealView? Appeal,
-    CommitteeDecisionView? AppealBodyDecision)
+    CommitteeDecisionView? AppealBodyDecision,
+    string? SelfAssessment = null)
 {
     /// <summary>
     /// T25's order (round 2's S3, cdS5): newest first by scheduled day, then by ratification moment, then by id, so two

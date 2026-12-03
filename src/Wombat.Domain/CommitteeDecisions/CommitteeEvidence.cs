@@ -78,7 +78,9 @@ public sealed class CommitteeEvidence
 
     /// <summary>
     /// Who the pinned version names as the assessor (<c>RatedEvidenceProfile.AssessorFields</c>, D44), as the activity
-    /// held them when the review started, or null when the version names nobody or the field is empty. (T165)
+    /// held them when the review started, or null when the version names nobody or the field is empty. (T165) That is the
+    /// rater, or for an unrated line the person whose sign-off finishes it, where exactly one nominee field does: the
+    /// mentor who signs off a self-assessment (T170).
     /// </summary>
     /// <remarks>
     /// Frozen so the review page can say, from what the panel weighed, when every rated line was rated by the panel's

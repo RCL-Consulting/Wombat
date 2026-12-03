@@ -228,8 +228,9 @@ public sealed record CommitteeAppealDto(
 /// on a line frozen before T131. The page says when every item a staged decision names was unfinished; nothing refuses it.
 /// </param>
 /// <param name="AssessorUserId">
-/// Who the pinned version names as the assessor, as frozen at Start (T165); null when it names nobody. An id, used to
-/// compare with the panel's chair, never shown.
+/// Who the pinned version names as the assessor, as frozen at Start (T165): the rater, or for an unrated line the person
+/// whose sign-off finishes it (T170); null when it names nobody. An id, used to compare a rated line with the panel's
+/// chair, and named on the page by <see cref="CommitteeEvidenceDto.AssessorName" />.
 /// </param>
 public sealed record CommitteeEvidenceDto(
     int Id,
@@ -301,6 +302,13 @@ public sealed record CommitteeEvidenceDto(
     /// commands, whose mapper names nobody.
     /// </summary>
     public string? AssessorName { get; init; }
+
+    /// <summary>
+    /// For a self-assessment line (T170), the label its pinned version gives the field whose nominee signs it off
+    /// ("Mentor"), so a form an institution declares as the instrument with a "Supervisor" reads as such. Filled by
+    /// <c>GetCommitteeReviewByIdQuery</c>; null where the activity is gone or its version names no single such field.
+    /// </summary>
+    public string? SignOffLabel { get; init; }
 }
 
 public sealed record CommitteeReviewDetailDto(

@@ -441,10 +441,10 @@ Do: Open Activity types from his menu and read the list. Press New from an exist
 Expect:
   - **The list.** Activity types is in his menu, and lit (T300, D52). It is subtitled "The forms registrars file and
     assessors complete. You can change the types the College of Paediatricians of South Africa sets; the others you
-    can read." (T398, Q12; "the" since T420, Q21, N26). "22 activity types.": the twelve `*_cpsa` instruments and the
+    can read." (T398, Q12; "the" since T420, Q21, N26). "23 activity types.": the thirteen `*_cpsa` instruments and the
     ten Demo types (Act 1's 22; KGK's own types are not his to read). His own come first, then the rest in one run by
     name, interleaved, not grouped
-    (Q11): the twelve `*_cpsa` rows, each offering Edit, named for its row ("Edit Mini-CEX (Paediatrics)"); ten the
+    (Q11): the thirteen `*_cpsa` rows, each offering Edit, named for its row ("Edit Mini-CEX (Paediatrics)"); eleven the
     College writes, and `msf_cpsa` and `learner_feedback_cpsa`, whose words alone it may change (T407): the MSF and
     learner-feedback releases write them, and each row says so, "Written by the MSF release." and "Written by the
     learner-feedback release." (T334, Q9). The Demo types belong to
@@ -477,10 +477,10 @@ Expect:
     follows the scope chosen: "CPSA · Speciality · Paediatrics".
   - **The save.** Save draft is accepted. The page moves to the type's own address, headed "Edit CPSA Case
     Presentation Log", still on Details, and "Draft saved." takes the focus (T291 item 3); the strip reads Published
-    "Not published", Draft "Saved `D` by Anton Kruger". In the list, "23 activity types.", the type is among his own
+    "Not published", Draft "Saved `D` by Anton Kruger". In the list, "24 activity types.", the type is among his own
     rows, set by "CPSA" over "Speciality · Paediatrics", Published "Not published", Draft "Saved `D`", Active and Edit.
   - **Who sees the draft.** It is unpublished, so no registrar is offered it. Prof Mbatha's list leaves it out, still
-    "25 activity types." (Step 1.32's), and its address reads "Activity type unavailable" (the h1 and the tab) and "This
+    "26 activity types." (Step 1.32's), and its address reads "Activity type unavailable" (the h1 and the tab) and "This
     activity type does not exist, or you cannot open it.", with Go to Activity types, Activity types lit in her menu and
     no id shown: a type she may neither write nor open is not listed (T300, T211, R2-B09).
 Note: A College's CollegeAdmin, or an Administrator (`ActivityTypeScopeGuard`, D52). Save no draft on a seeded `*_cpsa`
@@ -1365,7 +1365,7 @@ Replay check (2026-11-12, T400 replay, wombat_scenario_t400): match. The 14 quer
     Status is Curricula's word for the College's Active flag (T392, T9): Open is released for adoption.
 
   - one activity type of the College's own, `CPSA Case Presentation Log` (`cpsa_case_presentation_log`), scoped to the
-    Paediatrics speciality, a draft with no published version (Step 6.14a). The twelve `*_cpsa` instruments are as
+    Paediatrics speciality, a draft with no published version (Step 6.14a). The thirteen `*_cpsa` instruments are as
     seeded, and none has a draft. (Added with Step 6.14a on 2026-09-26, after the T295 replay, so the
     `scenario-post-act6` snapshot does not hold it.)
 

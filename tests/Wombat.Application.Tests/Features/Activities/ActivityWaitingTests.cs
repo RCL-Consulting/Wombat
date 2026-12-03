@@ -45,6 +45,8 @@ public sealed class ActivityWaitingTests
             ["clinical_audit_cpsa"] = ["submitted"],
             ["portfolio_review_cpsa"] = ["submitted"],
             ["reflective_exercise_cpsa"] = ["submitted"],
+            // T170: the registrar's mentor signs it off.
+            ["self_assessment_cpsa"] = ["submitted"],
             ["qi_project"] = ["submitted"],
             ["reflective_note"] = ["submitted"],
             ["research_output"] = ["submitted"],

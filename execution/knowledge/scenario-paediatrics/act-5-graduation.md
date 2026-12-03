@@ -429,8 +429,8 @@ Expect: Page 1 is the title page (R3-P01, the running form), with no running hea
     Paediatric Entrustment Scale v11.1", and Issued by Kgosi Kgari Teaching Hospital;
   - Contents, six sections, each with its count and its page: "1 Statements of Awarded Responsibility (STARs) · 15 in
     force on `D`, 1 no longer in force", "2 Committee decisions · 2 reviews", "3 Progress per EPA · 15 EPAs, as on `D`",
-    "4 Activities · 8, in 5 instruments", "5 Multi-Source Feedback · 1 campaign, 8 responses" and "6 Audit trail · 22
-    moves on the 8 activities, and who made each";
+    "4 Activities · 9, in 6 instruments", "5 Multi-Source Feedback · 1 campaign, 8 responses" and "6 Audit trail · 25
+    moves on the 9 activities, and who made each" (8, 5, 22 and 8 before T170's Step 3.17a);
   - "Checking this file", with the commands for Windows, macOS and Linux, "Every copy of this file checks the same way.
     A later export may be a different file, and checks on its own." and "Wombat's Verify page names people by their
     user ids, not by name; Kgosi Kgari Teaching Hospital can say whose they are." (M3 a).
@@ -448,9 +448,10 @@ Expect: Page 1 is the title page (R3-P01, the running form), with no running hea
   - "2 · Committee decisions", "Each ratified review of this record, newest first, with its status on `D` and any
     appeal against it." (A2): "Pre-graduation review · review #7", Ratified, "Graduate (programme complete)", its
     rationale, Panel, Review period, Scheduled, Present "Thandi Zulu (chair), David Naidoo, Sarah Botha, John van
-    Rensburg (external)" (the chair, the members by name, the external member: T25), Ratified "`D` at hh:mm SAST by
+    Rensburg (external)" (the chair, the members by name, the external member: T25), Self-assessment "Self-Assessment
+    and Learning Plan (Paediatrics) #24 · Signed off · dated `D−1` · Mentor: Mohammed Patel" (T170), Ratified "`D` at hh:mm SAST by
     Thandi Zulu (chair)", the time of Step 5.6's ratification, and "STARs issued 13: STAR #6, #7, …, #18"; then
-    "Annual progression review · review #1", Satisfactory Progress, the same Present line, Ratified "`D` at hh:mm SAST
+    "Annual progression review · review #1", Satisfactory Progress, the same Self-assessment and Present lines, Ratified "`D` at hh:mm SAST
     by Thandi Zulu (chair)", the time of Step 4.27's ratification, and "STARs issued 3: STAR #1, #2, #3".
   - "3 · Progress per EPA", its lead the running paragraph, "Targets as on the trainee's progress page on <`D`>
     (training year 4). Each period's count is every encounter credited in that whole semester or academic year, newest
@@ -460,7 +461,8 @@ Expect: Page 1 is the title page (R3-P01, the running form), with no running hea
   - "4 · Activities", "Every activity with an encounter from `J−3y` to `D`, by instrument, each in its state on `D`."
     (A2): each instrument "‹name› · ‹n›", each card "#n · Completed · encounter ‹date›" with its form's sections and
     people by name; the two MSF records one line each, "#22 · Recorded · encounter `D` · evidence for PAED-010 · the
-    campaign's report is in section 5, page ‹p›" and #23 for PAED-012; the levels' key at the end (T6).
+    campaign's report is in section 5, page ‹p›" and #23 for PAED-012; the self-assessment's card, "#24 · Signed off ·
+    encounter `D−1`" (T170); the levels' key at the end (T6).
   - "5 · Multi-Source Feedback", once: the lead "This section holds aggregate reports only. No respondent is named;
     comments are listed without attribution." (M2), "Default MSF · campaign #1" with its window, Closed, Released by
     Pieter Smit, Responses 8 and Evidence for PAED-010, PAED-012, the coordinator narrative, then Consultant and Nurse,

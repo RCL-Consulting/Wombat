@@ -167,6 +167,15 @@ public static class ActivityTypeSeedCatalogue
             ActivityScope.Speciality, ActivityTypeSeedSource.PaediatricCollege, DisplayFieldsRule.None,
             WbaToolKey: "portfolio_review", SystemManaged: false),
 
+        // T170. Page 8's fourth information source, "the candidate": unrated, credits nothing, written by the registrar
+        // every six months (the College, 2026-12-03) and signed off by a mentor the registrar names (an Assessor, no new
+        // role). Dated by the last day of its six months, so it falls in the committee window it is evidence for. It names
+        // no EPA: it is about the registrar's milestones across them, so no EPA's tool list binds it.
+        new("self_assessment_cpsa", "Self-Assessment and Learning Plan (Paediatrics)",
+            "The registrar's six-monthly self-reflection on the milestones achieved, and a learning plan that promotes progressive milestone achievement, signed off by their mentor. Write it on or after the last day of the six months it covers.",
+            ActivityScope.Speciality, ActivityTypeSeedSource.PaediatricCollege, DisplayFieldsRule.None,
+            WbaToolKey: "self_assessment", SystemManaged: false),
+
         // System-written, never hand-filed. One row is created per EPA a released MSF campaign covers
         // (T121). SystemManaged (T162) keeps it off /activities/new and refuses a hand-made create. Behind
         // that, both its sections declare `editable_by: role:Coordinator|role:Administrator` and the

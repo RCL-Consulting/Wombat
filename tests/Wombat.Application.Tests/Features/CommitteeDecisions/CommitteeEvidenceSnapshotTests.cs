@@ -647,6 +647,92 @@ public sealed class CommitteeEvidenceSnapshotTests
 
     // ---- Fixture -------------------------------------------------------------------------------------------------
 
+    // ---- The registrar's self-assessment (T170) -------------------------------------------------------------------
+
+    [Fact]
+    public async Task ASelfAssessment_IsFrozenUnderItsInstrument_NamingItsMentor_AndTheOneSignedOffIsRead()
+    {
+        await using var db = CreateDb();
+        await SeedAsync(db);
+        db.WbaTools.Add(new WbaTool { Id = 5, Key = "self_assessment", Name = "Self-assessment and learning plan" });
+        var type = await SeedTypeAsync(db, "self_assessment_cpsa", "self_assessment", name: "Self-Assessment and Learning Plan (Paediatrics)");
+        var signedOff = AddActivity(db, type, "signed_off", SelfAssessmentData("2026-02-28"), epaId: null);
+        signedOff.ObservedOn = new DateOnly(2026, 2, 28);
+        var laterDraft = AddActivity(db, type, "draft", SelfAssessmentData("2026-03-31"), epaId: null);
+        laterDraft.ObservedOn = new DateOnly(2026, 3, 31);
+        var outsideTheWindow = AddActivity(db, type, "signed_off", SelfAssessmentData("2026-06-30"), epaId: null);
+        outsideTheWindow.ObservedOn = new DateOnly(2026, 6, 30);
+        await db.SaveChangesAsync();
+
+        var items = (await StartAsync(db)).EvidenceItems;
+
+        items.Select(item => item.ActivityId).Should().NotContain(outsideTheWindow.Id, "its six months end after the window");
+        var line = items.Single(item => item.ActivityId == signedOff.Id);
+        line.InstrumentKey.Should().Be("self_assessment");
+        line.InstrumentName.Should().Be("Self-assessment and learning plan");
+        line.EpaId.Should().BeNull();
+        line.IsRatedInstrument.Should().BeFalse();
+        line.AssessorUserId.Should().Be("mentor-1", "the mentor who signs it off is who the line names");
+        line.SourceStateLabel.Should().Be("Signed off");
+        line.SourceFinished.Should().BeTrue();
+        items.Single(item => item.ActivityId == laterDraft.Id).SourceFinished.Should().BeFalse();
+
+        SelfAssessmentEvidence.Latest(items)!.ActivityId.Should().Be(signedOff.Id, "one signed off is read before a later draft");
+
+        var read = await new GetCommitteeReviewByIdQueryHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
+            new GetCommitteeReviewByIdQuery(ReviewId, Chair()), CancellationToken.None);
+        read.EvidenceItems.Single(item => item.ActivityId == signedOff.Id).SignOffLabel
+            .Should().Be("Mentor", "the page names who signed it off by the form's own label for them");
+    }
+
+    [Fact]
+    public async Task AnUnratedLineFinishedByTwoNomineeFields_NamesNobody()
+    {
+        await using var db = CreateDb();
+        await SeedAsync(db);
+        // The self-assessment, with a second nominee who may also sign it off: the version no longer says who signed.
+        var type = await SeedTypeAsync(db, "self_assessment_cpsa", "self_assessment",
+            editSchema: schema => schema.Replace(
+                "\"key\": \"period_from\",",
+                "\"key\": \"deputy_user_id\", \"type\": \"user\", \"label\": \"Deputy\" }, { \"key\": \"period_from\",", StringComparison.Ordinal),
+            editWorkflow: workflow => workflow.Replace(
+                "\"actor\": \"field:mentor_user_id\",\n      \"validation\": \"all\"",
+                "\"actor\": \"field:mentor_user_id|field:deputy_user_id\",\n      \"validation\": \"all\"", StringComparison.Ordinal));
+        type.WorkflowJson.Should().Contain("field:deputy_user_id", "guard: the edit took");
+        var activity = AddActivity(db, type, "signed_off", SelfAssessmentData("2026-02-28"), epaId: null);
+        await db.SaveChangesAsync();
+
+        (await StartAsync(db)).EvidenceItems.Single(item => item.ActivityId == activity.Id).AssessorUserId.Should().BeNull();
+    }
+
+    [Fact]
+    public void TheSelfAssessmentRead_IsTheNewestSignedOff_ThenTheNewest_AndOnlyOfItsInstrument()
+    {
+        CommitteeEvidenceDto Line(int id, string? key, bool finished, int day)
+            => new(id, CommitteeEvidenceSourceType.Activity, id, null, null, $"#{id}", "", null,
+                InstrumentKey: key, ObservedOn: new DateOnly(2026, 3, day), SourceFinished: finished);
+
+        SelfAssessmentEvidence.Latest([Line(1, "self_assessment", true, 1), Line(2, "self_assessment", true, 9), Line(3, "self_assessment", false, 20)])!
+            .Id.Should().Be(2);
+        SelfAssessmentEvidence.Latest([Line(1, "self_assessment", false, 1), Line(2, " SELF_ASSESSMENT ", false, 9)])!
+            .Id.Should().Be(2, "a key is compared as the normaliser writes it");
+        SelfAssessmentEvidence.Latest([Line(1, "reflective_exercise", true, 1), Line(2, null, true, 9)]).Should().BeNull();
+        SelfAssessmentEvidence.Latest([new CommitteeEvidenceDto(
+            4, CommitteeEvidenceSourceType.MsfCampaign, null, 4, null, "#4", "", null, InstrumentKey: "self_assessment")]).Should().BeNull();
+    }
+
+    private static string SelfAssessmentData(string periodTo)
+        => $$"""
+            {
+              "mentor_user_id": "mentor-1",
+              "period_from": "2025-09-01",
+              "period_to": "{{periodTo}}",
+              "milestones_reflection": "Entrusted at 3b on PAED-001.",
+              "learning_plan": "A DOPS a month on the neonatal unit.",
+              "mentor_comments": "Agreed."
+            }
+            """;
+
     private static string Rated(int level, string assessor = "assessor-a")
         => $$"""{ "epa_id": 7, "assessor_user_id": "{{assessor}}", "observed_on": "2026-02-10", "overall_level": {{level}} }""";
 
@@ -728,6 +814,7 @@ public sealed class CommitteeEvidenceSnapshotTests
         string key,
         string? wbaToolKey,
         Func<string, string>? editSchema = null,
+        Func<string, string>? editWorkflow = null,
         string? name = null,
         string? typeKey = null,
         ActivityScope scope = ActivityScope.Global,
@@ -739,7 +826,12 @@ public sealed class CommitteeEvidenceSnapshotTests
             schema = editSchema(schema);
         }
 
-        var workflow = ReadSeedFile(key, "workflow.json");
+        var workflow = ReadSeedFile(key, "workflow.json").ReplaceLineEndings("\n");
+        if (editWorkflow is not null)
+        {
+            workflow = editWorkflow(workflow);
+        }
+
         var credit = ReadSeedFile(key, "credit.json");
         var type = new ActivityType
         {

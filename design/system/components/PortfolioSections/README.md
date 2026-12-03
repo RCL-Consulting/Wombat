@@ -33,7 +33,10 @@ on each later page, never alone at a page's foot. Sections are 24 pt apart.
 - Lead: "Each ratified review of this record, newest first, with its status on ‹day› and any appeal against it." Newest
   first by scheduled day, then ratification moment, then id.
 - One card a review (`Card`): "‹review type› · review #7" (H3), then Status, Decision ("Graduate (programme complete)"),
-  Rationale, Conditions (when set), Panel, Review period, Scheduled, Present ("Thandi Zulu (chair), …, John van Rensburg
+  Rationale, Conditions (when set), Panel, Review period, Scheduled, Self-assessment (T170; only where the review's snapshot
+  froze one: the one it read, "Self-Assessment and Learning Plan (Paediatrics) #41 · Signed off · dated 2026-06-30 ·
+  Mentor: David Naidoo", the sign-off named by the form's own label, else "Signed off by"; so a record without one prints
+  as before), Present ("Thandi Zulu (chair), …, John van Rensburg
   (external)"), Ratified ("2026-12-01 at 12:11 SAST by Thandi Zulu (chair)"; "(chair)" only when the ratifier sat as
   chair), STARs issued ("13: STAR #6, #7, …" or "None"). Under appeal, the card's parts: "The committee’s decision",
   "The appeal" ("Lodged ‹moment› by ‹name›.", "Reason:"; while open "The appeal body has not decided it on ‹day›."), "The

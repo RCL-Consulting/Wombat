@@ -1,11 +1,13 @@
 ---
 id: T170
 title: The candidate's milestone self-assessment and learning plan, page 8's fourth information source, have no instrument
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-24
+started: 2026-12-03
+completed: 2026-12-03
 ---
 
 # T170 — The candidate's milestone self-assessment and learning plan have no instrument
@@ -50,11 +52,13 @@ Then, on the answer:
 ## Verification
 
 - [x] The College's answer, or the operator's decision to proceed without one, is recorded here. (2026-12-03, below)
-- [ ] A trainee can file the instrument and a supervisor can record the discussion. Application tests, and a browser
-      run on dev.
-- [ ] It appears in the committee's evidence view for its period. Browser.
-- [ ] Seed tests updated deliberately; the refresher is idempotent over two boots. Test, and the startup log.
-- [ ] Full suite green, no `--no-build`.
+- [x] A trainee can file the instrument and a supervisor can record the discussion. Application tests (`SelfAssessmentTests`);
+      **browser run not done** — runbook step 3.17a plays it at the next replay
+- [x] It appears in the committee's evidence view for its period. bUnit (`EvidenceSnapshotGroupsTests`, the review page);
+      **browser at the next replay** (Step 4.16's Expect)
+- [x] Seed tests updated deliberately; the refresher is idempotent over two boots. Test (13 CPSA seeds Unchanged on both
+      boots); the startup log at the next dev start
+- [x] Full suite green, no `--no-build`.
 
 ## Related
 
@@ -67,3 +71,12 @@ mentor is a consultant the registrar names on the form (an Assessor-role nominee
 no new role. Whether the College has a set form is asked again in the follow-up; until then the instrument holds a
 self-reflection on the milestones achieved and a learning plan, as page 8 words them, written every six months (one
 per semester), signed off by the named mentor. Now buildable.
+
+## Outcome (2026-12-03)
+
+q28 (`8da7fdc3`, review `d624860a`): `self_assessment_cpsa`, "Self-Assessment and Learning Plan (Paediatrics)",
+WbaToolKey `self_assessment` (vocabulary key added, on no EPA's list), credits nothing; registrar writes a milestone
+reflection and a learning plan for a six-month period (dated by `period_to`), a named mentor (Assessor) signs off. The
+committee snapshot gives the newest signed-off one its own slot; a review's PDF card gains a row. An unrated line now
+freezes its one finishing nominee. No migration. Runbook: step 3.17a added (not yet played) and the counts it and the
+new seed shift. Domain 1215, Application 5190, Infrastructure 1373, Architecture 58, Web 5648.

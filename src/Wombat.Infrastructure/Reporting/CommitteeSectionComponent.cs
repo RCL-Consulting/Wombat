@@ -267,6 +267,46 @@ internal static class CommitteeSectionComponent
         yield return ("Panel", review.PanelName);
         yield return ("Review period", $"{EmailWords.Day(review.ReviewPeriodFrom)} to {EmailWords.Day(review.ReviewPeriodTo)}");
         yield return ("Scheduled", EmailWords.Day(review.ScheduledOn));
+
+        // T170: only where the snapshot froze one, so a record without a self-assessment prints as before.
+        if (review.SelfAssessment is { } selfAssessment)
+        {
+            yield return (SelfAssessmentLabel, selfAssessment);
+        }
+    }
+
+    /// <summary>The card's label for the self-assessment the review read (T170).</summary>
+    internal const string SelfAssessmentLabel = "Self-assessment";
+
+    /// <summary>
+    /// The self-assessment a review's snapshot froze, as its card prints it (T170): "Self-Assessment and Learning Plan
+    /// (Paediatrics) #41 · Signed off · dated 2026-06-30 · Mentor: Thandi Zulu", each part only where the line holds it.
+    /// The state is the one frozen when the review started, not the activity's state today. Who signed it off is named by
+    /// <paramref name="signOffLabel" />, the form's own label for them, else "Signed off by".
+    /// </summary>
+    internal static string SelfAssessmentLine(CommitteeEvidence line, IReadOnlyDictionary<string, string> names, string? signOffLabel = null)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        ArgumentNullException.ThrowIfNull(names);
+
+        var parts = new List<string> { line.SourceLabel };
+        if ((line.SourceStateLabel ?? line.SourceState) is { Length: > 0 } state)
+        {
+            parts.Add(state);
+        }
+
+        if (line.ObservedOn is { } dated)
+        {
+            parts.Add($"dated {EmailWords.Day(dated)}");
+        }
+
+        if (!string.IsNullOrEmpty(line.AssessorUserId))
+        {
+            var name = names.GetValueOrDefault(line.AssessorUserId, line.AssessorUserId);
+            parts.Add(string.IsNullOrWhiteSpace(signOffLabel) ? $"Signed off by {name}" : $"{signOffLabel}: {name}");
+        }
+
+        return string.Join(" · ", parts);
     }
 
     /// <summary>Present (the ratified decision's sitting), Ratified, STARs issued.</summary>

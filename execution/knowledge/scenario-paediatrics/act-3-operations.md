@@ -15,7 +15,7 @@ Credit (`CreditApplier`) is what fills the progress pages and the staff dashboar
 committee decides on.
 
 **Starting state (after Act 2).**
-- KGK has adopted `Paediatric EPA Curriculum` 11.1. The ten hand-filed `*_cpsa` instruments and Act 1's `KGK Teaching
+- KGK has adopted `Paediatric EPA Curriculum` 11.1. The eleven hand-filed `*_cpsa` instruments and Act 1's `KGK Teaching
   Session Log` (`kgk_teaching_log`) are published. `msf_cpsa` and `learner_feedback_cpsa` are written by the system and
   offered to nobody.
 - Everyone in the cast is registered and has their roles:
@@ -78,6 +78,7 @@ committee decides on.
 | R18–R20 | Dlamini | CBD, CCA, Mini-CEX | PAED-001 ×2, 004 | Zulu, Botha, Khumalo | D−9, D−6, D−2 | 3.27–3.28 | Completed |
 | R21 | Mahlangu | Mini-CEX | PAED-004 | Zulu | D−10 | 3.29–3.33 | Completed, 3a, after a stall |
 | R22–R23 | Molefe | Multi-Source Feedback (system) | PAED-010, 012 | — | D (the close) | 3.46 | Recorded |
+| R24 | Molefe | Self-Assessment and Learning Plan | — | Patel | D−1 (period's end) | 3.17a, played last | Signed off |
 
 ## Phase 3.A — Dr Dlamini's Mini-CEX, from draft to credit
 
@@ -87,7 +88,7 @@ Route: / → /activities/new → /activities/new?type=mini_cex_cpsa → /activit
 Do: From the dashboard, log an activity and choose Mini-CEX (Paediatrics) in the picker. Fill in the EPA PAED-001, the
   assessor Dr David Naidoo, the date observed `D−10`, the setting Emergency unit and the complexity Moderate. Leave the
   presenting problem empty, and save the draft.
-Expect: The picker offers eleven types, and no name appears twice: the ten hand-filed `*_cpsa` instruments and KGK
+Expect: The picker offers twelve types, and no name appears twice: the eleven hand-filed `*_cpsa` instruments and KGK
   Teaching Session Log, in Step 2.42's three groups. Multi-Source Feedback and Learner Feedback are not offered (T162).
   Mini-CEX (Paediatrics), under Rated by an assessor, opens its form, which has three sections: Request, Entrustment and
   Feedback. Only Request can be filled in. Entrustment and Feedback are locked, and once Dr Naidoo is named each reads
@@ -557,6 +558,28 @@ Actual (2026-12-03, T420 replay, wombat_scenario_t420): Inbox held the reflectio
   at 06:52 SAST: Awaiting discussion → Discussed.", "Read it on its page.", no move listed, /activities/4; From, no
   Reply-To, img 0, links agree, twin complete.
 Gap: none
+
+### Step 3.17a — Dr Molefe files her six-monthly self-assessment, and Dr Patel signs it off
+Role: Trainee — Dr Lerato Molefe; then Assessor — Dr Mohammed Patel
+Route: /activities/new → /activities/new?type=self_assessment_cpsa → /activities/{ActivityId:int} → /activities/inbox →
+  /activities/{ActivityId:int}
+Do: Play this step last in the act, after Step 3.57, so every other activity keeps the number the act gives it (R24).
+  As Dr Molefe, file a Self-Assessment and Learning Plan (Paediatrics): Mentor Dr Patel, Period from `D−182`, Period
+  to `D−1`, for the self-reflection "Entrusted in practice on PAED-001 and PAED-012; I still ask for help with
+  handover on a busy night", and for the learning plan "Lead the evening handover twice a week, with a Direct
+  Observation each month". Submit. Then, as Dr Patel, open it from Activity inbox, try Sign off with the comments
+  empty, then write "An honest account; we agreed the handover plan" and sign it off.
+Expect: The picker lists it under Discussed or reviewed, not rated. Its form has no EPA field and no Entrustment
+  section: Self-assessment (Mentor, Period from, Period to, Self-reflection on the milestones achieved, Learning plan)
+  and Mentor's sign-off, locked, "Mohammed Patel fills this in" once he is named. Period from and Period to read "From
+  the first day of the six months to the last." The Mentor picker offers exactly KGK's active Assessors, as Step 3.1's
+  does. No lateness warning shows: it credits nothing. Submit reads "Submitted. It is now Awaiting sign-off. It is in
+  Mohammed Patel's Activity inbox.", and patel@kgk.wombat.local is emailed the request (R3-A01's shape). Sign off with
+  the comments empty is refused, "Mentor's comments: A value is required."; with them it reads "Signed off. Nothing
+  else waits for you.", the state is Signed off and read-only to both, and the Sign off row is credited "—". Dr
+  Molefe's progress does not change.
+Actual: not yet played (T170).
+Gap: not yet played (T170).
 
 ## Phase 3.D — Logs, a DOPS and work left open
 
@@ -1867,11 +1890,12 @@ Replay check (2026-12-03, T420 replay, wombat_scenario_t420): match on all five 
   in Step 3.43's hour (open 03:21 UTC, resend 04:22 UTC). The review is activity 10 and the DOPS 11. No correction by
   SQL was needed (the two ageing UPDATEs of Step 3.30 ran).
 
-- **23 activities**:
+- **24 activities** (23 before T170's Step 3.17a):
   - 13 WBAs Completed;
   - 2 system-written MSF records;
   - 3 teaching sessions Logged;
   - 1 Declined, 1 Discussed and 1 Cancelled;
+  - Dr Molefe's self-assessment Signed off (Step 3.17a);
   - two left open: Dr du Plessis's CBD (Requested, Dr Khumalo) and his portfolio review (Awaiting review, Dr Patel,
     aged).
 - **8 curriculum progress rows**, all in the semester containing `D`.
@@ -1887,14 +1911,14 @@ Replay check (2026-12-03, T420 replay, wombat_scenario_t420): match on all five 
 - **Reminders:** one row in `ActivityReminders`, the Mini-CEX's, sent by Mr Smit to Dr Zulu on `D` (T358).
 
 ```sql
--- 1. Activities by instrument and state: 23 in 12 groups
+-- 1. Activities by instrument and state: 24 in 13 groups (23 in 12 before T170's Step 3.17a)
 SELECT t."Key", a."CurrentState", count(*)
 FROM "Activities" a JOIN "ActivityTypes" t ON t."Id" = a."ActivityTypeId"
 GROUP BY 1, 2 ORDER BY 1, 2;
 -- cbd_cpsa completed 3 · cbd_cpsa requested 1 · cca_cpsa completed 1 · direct_observation_cpsa completed 1
 -- dops_cpsa cancelled 1 · dops_cpsa completed 2 · kgk_teaching_log logged 3 · mini_cex_cpsa completed 6
 -- mini_cex_cpsa declined 1 · msf_cpsa recorded 2 · portfolio_review_cpsa submitted 1
--- reflective_exercise_cpsa discussed 1
+-- reflective_exercise_cpsa discussed 1 · self_assessment_cpsa signed_off 1
 
 -- 2. Credit: 8 rows, each in the academic year and semester containing D (2026, 2 in the window)
 SELECT u."Email", e."Code", p."AcademicYear", p."Semester", p."CountsSoFar", p."MinimumLevelReachedCount"
@@ -1939,6 +1963,8 @@ staged STAR to name at least one item of that snapshot.
   - PAED-012: two completed WBAs, both at rung 5.
   - PAED-010: one Direct Observation at rung 5.
   - A released MSF campaign covering PAED-010 and PAED-012, with no level stated.
+  - Her self-assessment and learning plan, signed off by Dr Patel and dated `D−1` (Step 3.17a): the review's slot for
+    page 8's fourth information source.
 - **Dr Dlamini (year 3)** can support at least one STAR:
   - PAED-001: three completed WBAs, two at year 3's minimum (rung 4). The target is met.
   - PAED-004: one completed WBA, at rung 4.

@@ -547,6 +547,16 @@ pins):
   Only an instrument is narrowed: a type with no key (a reflective note) keeps the claims filter (D21). The MSF
   release writes `msf_cpsa` rows through the staged path, which is not gated: a release covers every EPA the
   campaign declared (T121), and every v11.1 list names MSF anyway.
+- **The self-assessment names no EPA (T170):** `self_assessment_cpsa`, page 8's fourth information source, credits
+  nothing and declares no `evidence_epa_field`: it is the registrar's reflection on their milestones across every EPA.
+  So no list binds it and no picker narrows for it, though it is an instrument (`self_assessment`, in the vocabulary
+  and on no EPA's list). The committee snapshot finds it by that key, never by the type's: an institution's own form
+  declared as this instrument takes the same slot (`SelfAssessmentEvidence`), its sign-off named by that form's own
+  label for the field (`FinishingNominee`). **Known limits:** `period_from` after `period_to` is not refused (the DSL
+  has no cross-field rule; the fields' help says "From the first day of the six months to the last", and
+  `SelfAssessmentTests` pins the current behaviour); and a draft cannot be saved before `period_to`'s day, since the
+  encounter-date gate refuses a future date at every write. That is kept: `period_to` is what places it in the right
+  committee window, and the type's description says to write it on or after that day.
 - **Permissive by default (D21):** a type with no key, an item with no list (or an unparseable one), a subject with no
   trainee profile and an EPA with no item are all unrestricted. An institution's own types are therefore unrestricted
   until someone picks an instrument for them in the builder ("This tool is").

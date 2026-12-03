@@ -84,6 +84,76 @@ public sealed class EvidenceSnapshotGroupsTests
         view.ByEpa.Single().Instruments.Select(group => group.InstrumentName).Should().Equal("Reflection", "Reflection");
     }
 
+    // ─── The self-assessment's slot (T170) ───────────────────────────────────────
+
+    [Fact]
+    public void TheSelfAssessmentSignedOff_TakesTheSlot_BeforeALaterDraft_AndTheOthersAreListedNewestFirst()
+    {
+        var view = EvidenceSnapshotGroups.Build(
+        [
+            Line(1, 101, "Mini-CEX", typeId: 40, instrumentKey: "mini_cex", observedOn: 2),
+            SelfAssessment(2, 102, observedOn: 1, finished: true),
+            SelfAssessment(3, 103, observedOn: 20, finished: false),
+            SelfAssessment(4, 104, observedOn: 5, finished: true),
+        ]);
+
+        view.SelfAssessment!.ActivityId.Should().Be(104, "the latest signed off is read before a later draft");
+        view.EarlierSelfAssessments!.Select(line => line.ActivityId).Should().Equal(103, 102);
+        view.AcrossEpas.Should().BeEmpty("a self-assessment is in its slot, not among the lines about no single EPA");
+        view.ByEpa.Single().Instruments.Single().InstrumentName.Should().Be("Mini-CEX");
+    }
+
+    [Fact]
+    public void WithNoneSignedOff_TheNewestTakesTheSlot()
+    {
+        var view = EvidenceSnapshotGroups.Build(
+        [
+            SelfAssessment(2, 102, observedOn: 1, finished: false),
+            SelfAssessment(3, 103, observedOn: 9, finished: false),
+        ]);
+
+        view.SelfAssessment!.ActivityId.Should().Be(103);
+        view.IsEmpty.Should().BeFalse();
+    }
+
+    [Fact]
+    public void AWindowWithNoSelfAssessment_HasAnEmptySlot()
+    {
+        var view = EvidenceSnapshotGroups.Build([Line(1, 101, "Mini-CEX", typeId: 40, instrumentKey: "mini_cex", observedOn: 2)]);
+
+        view.SelfAssessment.Should().BeNull();
+        view.EarlierSelfAssessments.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ThePicker_KeepsTheSelfAssessmentAmongItsLines_SoADecisionMayRestOnIt()
+    {
+        var view = EvidenceSnapshotGroups.BuildPicker([SelfAssessment(2, 102, observedOn: 1, finished: true)], chosenEpaId: 7);
+
+        view.SelfAssessment.Should().BeNull();
+        view.AcrossEpas.Select(line => line.ActivityId).Should().Equal(102);
+    }
+
+    private static CommitteeEvidenceDto SelfAssessment(int id, int activityId, int observedOn, bool finished)
+        => new(
+            id,
+            CommitteeEvidenceSourceType.Activity,
+            activityId,
+            null,
+            null,
+            $"Self-Assessment and Learning Plan (Paediatrics) #{activityId}",
+            finished ? "Signed off" : "Draft",
+            new DateTime(2026, 2, 10, 9, 0, 0, DateTimeKind.Utc),
+            InstrumentKey: "self_assessment",
+            InstrumentName: "Self-assessment and learning plan",
+            IsRatedInstrument: false,
+            ObservedOn: new DateOnly(2026, 2, observedOn),
+            ObservedOnDeclared: true,
+            SourceState: finished ? "signed_off" : "draft",
+            SourceFinished: finished,
+            SourceStateLabel: finished ? "Signed off" : "Draft",
+            ActivityTypeId: 60);
+
     private static CommitteeEvidenceDto Line(
         int id,
         int activityId,

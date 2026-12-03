@@ -1410,6 +1410,43 @@
       {
         var snapshot = EvidenceSnapshotGroups.Build(review.EvidenceItems);
         <p class="muted">@ReviewWords.FrozenOn(review.StartedOn is DateTime started ? ActivityMoments.Date(started) : string.Empty, review.EvidenceItems.Count)</p>
+        @* T170: the registrar's self-assessment, page 8's fourth source for every EPA, in a slot of its own before the EPAs.
+           A snapshot frozen before lines named their instrument cannot say it holds none, so it is then shown only when found. *@
+        @if (snapshot.SelfAssessment is not null || snapshot.FrozenBeforeLinesNamedTheirEpa.Count == 0)
+        {
+          <h3 id="evidence-self-assessment" class="snapshot-group-heading">@ReviewWords.SelfAssessmentHeading</h3>
+          <p class="muted">@ReviewWords.SelfAssessmentLead</p>
+          @if (snapshot.SelfAssessment is { } self)
+          {
+            <ul class="list-unstyled" aria-labelledby="evidence-self-assessment">
+              <li id="@ReviewLinks.SnapshotLineId(self.Id)">
+                <a href="@ReviewLinks.ActivityFromReview(self.ActivityId!.Value, review.Id, self.Id)">@self.ItemLabel</a>
+                @if (ReviewWords.SignOffLine(self.SignOffLabel, self.AssessorName) is { } mentor)
+                {
+                  <span>@($" · {mentor}")</span>
+                }
+                <span>@($" · {self.Summary}")</span>
+              </li>
+            </ul>
+            @if (snapshot.EarlierSelfAssessments is { Count: > 0 } earlier)
+            {
+              <p id="evidence-self-assessment-earlier">@ReviewWords.EarlierSelfAssessments</p>
+              <ul class="list-unstyled" aria-labelledby="evidence-self-assessment-earlier">
+                @foreach (var item in earlier)
+                {
+                  <li id="@ReviewLinks.SnapshotLineId(item.Id)">
+                    <a href="@ReviewLinks.ActivityFromReview(item.ActivityId!.Value, review.Id, item.Id)">@item.ItemLabel</a>
+                    <span>@($" · {item.Summary}")</span>
+                  </li>
+                }
+              </ul>
+            }
+          }
+          else
+          {
+            <p>@ReviewWords.NoSelfAssessment</p>
+          }
+        }
         @foreach (var group in snapshot.ByEpa)
         {
           var headingId = $"evidence-epa-{group.EpaId}";

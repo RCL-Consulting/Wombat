@@ -1318,7 +1318,13 @@ snapshot (or an instrument in it) shares it, with whose it is by the portfolio's
 "Reflection, set by the platform". The table prints no group heading; where a type's name clashes, the line's item
 label (in the table and in the evidence picker) is that heading in place of the name, "Reflection, set by the platform
 #12" (`CommitteeEvidenceDto.ItemLabel`); a unique name reads as before. The owner's words are read with the page, not
-frozen.
+frozen. Before the EPAs, the registrar's **self-assessment and learning plan** has a slot of its own (T170; page 8's
+fourth source for every EPA's decision): an h3 (`.snapshot-group-heading`, `#evidence-self-assessment`), a muted line,
+then the one the panel reads (`SelfAssessmentEvidence.Latest`: the newest signed off, else the newest) as a list line,
+"‹item link› · Mentor: ‹name› · ‹summary›" (the form's own label for who signs it off, else "Signed off by ‹name›"), and
+under "Also in this window:" the others; or "None is dated within this review's window." Found by the instrument key `self_assessment`, never by a type. It is never also listed under
+"Not about a single EPA", and the evidence picker still offers it. In the portfolio, section 2's card for that review
+gains a "Self-assessment" field naming the one read, only where one was frozen, so no other file changes. No new class.
 
 **Users' table** (2026-10-23, T376, flow 12, lane U; S1, S2, S20): one scope per person, in its own column (Users) or the
 user page's who line, never a scope per role (Q4); exempt are Home's People card and flow 11's forms, which name a role's

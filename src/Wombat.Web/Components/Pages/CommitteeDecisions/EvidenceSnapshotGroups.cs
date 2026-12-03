@@ -28,10 +28,18 @@ public sealed record EvidenceEpaGroup(
 /// Activity lines frozen before T167, which recorded no EPA, instrument, rating or encounter date. They are listed as
 /// they were written, not under a heading that would claim they are about no EPA.
 /// </param>
+/// <param name="SelfAssessment">
+/// The registrar's self-assessment and learning plan the panel reads (T170, <see cref="SelfAssessmentEvidence.Latest(IEnumerable{CommitteeEvidenceDto})" />),
+/// or null when the window froze none. Lifted out of the lists above into its own slot, with
+/// <see cref="EarlierSelfAssessments" />, wherever <see cref="EvidenceSnapshotGroups.Build" /> is asked to.
+/// </param>
+/// <param name="EarlierSelfAssessments">The window's other self-assessments, newest first.</param>
 public sealed record EvidenceSnapshotView(
     IReadOnlyList<EvidenceEpaGroup> ByEpa,
     IReadOnlyList<CommitteeEvidenceDto> AcrossEpas,
-    IReadOnlyList<CommitteeEvidenceDto> FrozenBeforeLinesNamedTheirEpa)
+    IReadOnlyList<CommitteeEvidenceDto> FrozenBeforeLinesNamedTheirEpa,
+    CommitteeEvidenceDto? SelfAssessment = null,
+    IReadOnlyList<CommitteeEvidenceDto>? EarlierSelfAssessments = null)
 {
     /// <summary>Whether <see cref="AcrossEpas" /> holds an MSF campaign's report.</summary>
     public bool AcrossEpasHoldsACampaignReport
@@ -42,7 +50,7 @@ public sealed record EvidenceSnapshotView(
         => AcrossEpas.Any(line => line.SourceType == CommitteeEvidenceSourceType.Activity);
 
     /// <summary>Whether the view holds no line at all.</summary>
-    public bool IsEmpty => ByEpa.Count == 0 && AcrossEpas.Count == 0 && FrozenBeforeLinesNamedTheirEpa.Count == 0;
+    public bool IsEmpty => ByEpa.Count == 0 && AcrossEpas.Count == 0 && FrozenBeforeLinesNamedTheirEpa.Count == 0 && SelfAssessment is null;
 }
 
 /// <summary>
@@ -51,11 +59,26 @@ public sealed record EvidenceSnapshotView(
 /// </summary>
 public static class EvidenceSnapshotGroups
 {
-    public static EvidenceSnapshotView Build(IEnumerable<CommitteeEvidenceDto> items)
+    /// <param name="items">The review's frozen lines.</param>
+    /// <param name="liftSelfAssessments">
+    /// Whether the self-assessments take their own slot (T170), out of the EPA groups and the lines about no single EPA. The
+    /// snapshot does; the evidence picker does not, so a decision may still rest on one as on any line.
+    /// </param>
+    public static EvidenceSnapshotView Build(IEnumerable<CommitteeEvidenceDto> items, bool liftSelfAssessments = true)
     {
         ArgumentNullException.ThrowIfNull(items);
 
-        var lines = items.ToArray();
+        var all = items.ToArray();
+        var selfAssessments = liftSelfAssessments
+            ? all.Where(line => !line.FrozenBeforeLinesNamedTheirEpa && SelfAssessmentEvidence.IsSelfAssessment(line)).ToArray()
+            : [];
+        var latest = SelfAssessmentEvidence.Latest(selfAssessments);
+        var earlier = selfAssessments
+            .Where(line => !ReferenceEquals(line, latest))
+            .OrderByDescending(line => line.ObservedOn)
+            .ThenByDescending(line => line.ActivityId)
+            .ToArray();
+        var lines = all.Except(selfAssessments).ToArray();
 
         var frozenBefore = lines
             .Where(line => line.FrozenBeforeLinesNamedTheirEpa)
@@ -98,7 +121,7 @@ public static class EvidenceSnapshotGroups
             .ThenBy(line => line.Id)
             .ToArray();
 
-        return new EvidenceSnapshotView(byEpa, acrossEpas, frozenBefore);
+        return new EvidenceSnapshotView(byEpa, acrossEpas, frozenBefore, latest, earlier);
     }
 
     /// <summary>
@@ -115,7 +138,7 @@ public static class EvidenceSnapshotGroups
     {
         ArgumentNullException.ThrowIfNull(items);
 
-        var view = Build(items.Where(line => line.CanGroundADecision));
+        var view = Build(items.Where(line => line.CanGroundADecision), liftSelfAssessments: false);
         var byEpa = view.ByEpa
             .OrderBy(group => group.EpaId == chosenEpaId ? 0 : 1)
             .ToArray();

@@ -95,7 +95,7 @@ The P3 remainder is platform polish, listed in `DASHBOARD.md`, and none of it bl
 |---|---|---|---|
 | **Waiting on the College or the operator** | | | |
 | [T139] · P3 | `WindowMonths` and the completion date for a four-year registrar | NEEDS A DECISION: § 3F question 10 | College |
-| [T170] · P3 | The candidate's milestone self-assessment (page 8's fourth source) has no instrument | NEEDS A DECISION: § 3F question 11 | College |
+| [T170] · P3 | The candidate's milestone self-assessment (page 8's fourth source) has no instrument | BUILT (q28): `self_assessment_cpsa`, six-monthly, signed off by a named mentor; a committee slot and a portfolio line. Whether the College has a set form: follow-up | College |
 | [T146] · P3 | A crediting type from another discipline can credit a trainee's curriculum | NEEDS A DECISION (D43) | operator |
 | [T152] · P3 | A supervisor at another institution cannot be named | Deferred: D23's documented limit | operator |
 | [T153] · P3 | A trainee who left an institution still files there | NEEDS A DECISION: the rule | operator |
@@ -601,7 +601,7 @@ that message's, not this list's; the operator decided each change the same day):
 | 8 Chart-stimulated recall | "Not sure" | Interim stands (separate tools) |
 | 9 Learner feedback | "Not sure" | Interim stands (counted, reported, not gated; D35) |
 | 10 Audit on EPA 10 | "Will check for you" | Pending |
-| 11 Self-assessment | "Should be 6 monthly – sign off should be their mentor" | **[T170] unblocked**: every six months, signed off by a mentor the registrar names (a consultant, no new role; operator). Whether a set form exists: follow-up |
+| 11 Self-assessment | "Should be 6 monthly – sign off should be their mentor" | **[T170] built**: every six months, signed off by a mentor the registrar names (a consultant, no new role; operator). Free text (a self-reflection on the milestones achieved, a learning plan) until the College says whether a set form exists: follow-up |
 | 12 Other-institution assessors | (no answer) | Interim stands ([T152]); follow-up |
 | 13 Committees | "Each university will set up their own CCC – this includes neonatal. The neonatal EPAs will be evaluated by the same CCC" | **The neonatal-panel routing is removed**: EPAs 4 and 5 go to the institution's committee ([T431]) |
 | 14 Appeal window | (no answer) | Interim stands (any time); follow-up |
@@ -748,7 +748,9 @@ Three independent tracks. Start each as its decisions land.
   create.
 - **Still open in this wave:** [T154] (clinical audit and portfolio review; D34 and a design) and [T164] (learner
   feedback; D35). Between them they cover the three vocabulary instruments without a seed. [T170] (the candidate's
-  self-assessment) is page 8's fourth information source, not a vocabulary instrument, and waits on the College.
+  self-assessment) is page 8's fourth information source, not an Annexure A instrument; on the College's answer (§ 3F
+  question 11, 2026-12-03) it joined the vocabulary as `self_assessment`, on no EPA's list, and is seeded as
+  `self_assessment_cpsa`.
 
 **State the priority honestly:** none of the ten tools unlocks an EPA. Every one of the 15 already permits
 at least one seeded tool. The value here is tool-mix fidelity and the College's own allow-list — not

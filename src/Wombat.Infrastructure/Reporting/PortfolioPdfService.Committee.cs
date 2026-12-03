@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Wombat.Application.Features.Activities.Services;
+using Wombat.Application.Features.CommitteeDecisions;
 using Wombat.Application.Features.Reporting;
 using Wombat.Domain.CommitteeDecisions;
 using Wombat.Domain.EntrustmentDecisions;
@@ -44,16 +46,45 @@ internal sealed partial class PortfolioPdfService
             .GroupBy(decision => decision.IssuedByCommitteeReviewId)
             .ToDictionary(group => group.Key, group => (IReadOnlyList<int>)group.Select(decision => decision.Id).Order().ToList());
 
+        // T170: the self-assessment each review froze, the one its snapshot reads (SelfAssessmentEvidence.Latest). Read from
+        // the frozen lines, not the live activity, so the card says what the panel had. A review that froze none prints no
+        // line, so a record without one prints as it did before.
+        // Filtered in the query: Start freezes the key as WbaTool.NormalizeKey writes it, so the stored key is already in
+        // that form; SelfAssessmentEvidence.Latest compares it again, as every reader does.
+        var instrumentLines = await _dbContext.Set<CommitteeEvidence>()
+            .AsNoTracking()
+            .Where(line => reviewIds.Contains(line.ReviewId)
+                && line.SourceType == CommitteeEvidenceSourceType.Activity
+                && line.InstrumentKey == SelfAssessmentEvidence.WbaToolKey)
+            .ToListAsync(cancellationToken);
+        var selfAssessments = instrumentLines
+            .GroupBy(line => line.ReviewId)
+            .Select(group => SelfAssessmentEvidence.Latest(group))
+            .OfType<CommitteeEvidence>()
+            .ToDictionary(line => line.ReviewId);
+
+        // Who signs each off, by its own form's word for them ("Mentor"), from the activity's pinned version.
+        var signOffLabels = await FinishingNominee.LabelsByActivityAsync(
+            _dbContext, selfAssessments.Values.Select(line => line.ActivityId!.Value), cancellationToken);
+
         // Everyone the cards name, in one read (T142's rule: a person is named, not shown by id). The composer has no
         // database, so it is handed the views with their names in them.
         var names = await PortfolioPeople.LoadNamesAsync(
             _dbContext,
             reviews.SelectMany(review => review.Decisions.SelectMany(decision => decision.Attendees).Select(attendee => attendee.UserId)
                 .Append(review.RatifiedByUserId)
-                .Concat(review.Appeals.SelectMany(appeal => new[] { appeal.LodgedByUserId, appeal.ResolvedByUserId }))),
+                .Concat(review.Appeals.SelectMany(appeal => new[] { appeal.LodgedByUserId, appeal.ResolvedByUserId })))
+                .Concat(selfAssessments.Values.Select(line => line.AssessorUserId)),
             cancellationToken);
 
-        var views = reviews.Select(review => View(review, issuedByReview.GetValueOrDefault(review.Id) ?? [], names));
+        var views = reviews.Select(review => View(
+            review,
+            issuedByReview.GetValueOrDefault(review.Id) ?? [],
+            names,
+            selfAssessments.TryGetValue(review.Id, out var selfAssessment)
+                ? CommitteeSectionComponent.SelfAssessmentLine(
+                    selfAssessment, names, signOffLabels.GetValueOrDefault(selfAssessment.ActivityId!.Value))
+                : null));
         return new CommitteeSectionData(CommitteeReviewView.PrintOrder(views), names);
     }
 
@@ -65,7 +96,8 @@ internal sealed partial class PortfolioPdfService
     internal static CommitteeReviewView View(
         CommitteeReview review,
         IReadOnlyList<int> starsIssued,
-        IReadOnlyDictionary<string, string> names)
+        IReadOnlyDictionary<string, string> names,
+        string? selfAssessment = null)
     {
         var appeal = review.Appeals
             .OrderByDescending(item => item.LodgedOn)
@@ -105,7 +137,8 @@ internal sealed partial class PortfolioPdfService
                     appeal.Outcome,
                     appeal.ResolvedOn,
                     Named(appeal.ResolvedByUserId, replacement, names)),
-            replacement is null ? null : DecisionView(replacement, names));
+            replacement is null ? null : DecisionView(replacement, names),
+            selfAssessment);
     }
 
     private static CommitteeDecisionView DecisionView(CommitteeDecision decision, IReadOnlyDictionary<string, string> names)

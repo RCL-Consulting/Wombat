@@ -472,8 +472,8 @@ Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Choose Start review… in the sitting bar, read the dialog, and start the review.
 Expect:
-  - **The dialog** is titled "Start Lerato Molefe's review for `<P>`?" and reads "Starting freezes the evidence: the 9
-    items observed from `<Y>`-01-01 to `<Y>`-12-31 (8 activities and the MSF campaign report) become this review's
+  - **The dialog** is titled "Start Lerato Molefe's review for `<P>`?" and reads "Starting freezes the evidence: the 10
+    items observed from `<Y>`-01-01 to `<Y>`-12-31 (9 activities and the MSF campaign report) become this review's
     snapshot, each in the state it is in now. Anything finished later is not added." (round 3 item 11). No sentence
     about a campaign left out: the campaign is released (T173). The focus is on its safe button, "Not yet"; the confirm
     is "Start review".
@@ -481,7 +481,10 @@ Expect:
     "Present: the chair · one more member needed" and Go to the decision.
   - **Agenda:** its caption reads "15 EPAs for `<P>` · none staged". Each line counts its snapshot items and offers
     Stage only (D53).
-  - **Evidence snapshot:** "Frozen when the review started, `D` · 9 items", an h3 per EPA ("PAED-001 — …"), its lines
+  - **Evidence snapshot:** "Frozen when the review started, `D` · 10 items". It opens on "The registrar's
+    self-assessment and learning plan" with page 8's line under it, then Dr Molefe's from Step 3.17a, linked, "Mentor:
+    Mohammed Patel · Signed off · about no EPA · unrated · …"; it is not listed under "Not about a single EPA" (T170).
+    Then an h3 per EPA ("PAED-001 — …"), its lines
     by instrument A–Z (round 3 item 30). Every state is listed, and each line links to its activity and shows its
     assessor, rating, encounter date and state. The MSF campaign's report sits under "Not about a single EPA", and its
     per-EPA records are listed under each EPA.

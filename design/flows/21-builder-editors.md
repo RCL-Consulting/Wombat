@@ -693,21 +693,21 @@ replay day (README § How to play). Step 1.24 points to a table of the twelve in
 1.28's workflow follows it.
 
 ```text
-Step 1.24 — The twelve CPSA instruments are published (act-1-setup.md:710)
+Step 1.24 — The thirteen CPSA instruments are published (act-1-setup.md:710)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types
 Do: Open Activity types, search `cpsa`, press Show and read the list. Then press Clear.
 Expect: The page is subtitled "The forms registrars file and assessors complete. You can change the types you set; the
-  College sets its instruments." (T398, Q12). The search applies only on Show (Q7): "12 of 22 activity types match
-  “cpsa”." above the table takes the focus, and the table holds the twelve. Each is set by the College, its Set by
+  College sets its instruments." (T398, Q12). The search applies only on Show (Q7): "13 of 23 activity types match
+  “cpsa”." above the table takes the focus, and the table holds the thirteen. Each is set by the College, its Set by
   reading "CPSA" over "Speciality · Paediatrics", Published "Version 1", Draft "None" and Status Active, and each offers
   View, named for its row ("View Mini-CEX (Paediatrics)"), not Edit: the College's instruments are the College's, and
   she may not write them (T300, D52; T239 names each row's action). Clear empties the search and puts the focus back in
-  it: "22 activity types." and 22 rows, these twelve and the ten Demo types, by name. The Demo types also offer View,
+  it: "23 activity types." and 23 rows, these thirteen and the ten Demo types, by name. The Demo types also offer View,
   and their Set by reads the Demo College's short code, "DEMO-C", over "Speciality · General Medicine" (T291 item 5).
   New activity type is still offered, since she may create a type in her own institution, and beside it "New from an
   existing type…", a button with aria-haspopup "dialog" whose dialog Step 1.32 plays (T420, R3-F01).
-  Two of the twelve are system-managed (T162, T164): `msf_cpsa` and `learner_feedback_cpsa`. A released MSF or
+  Two of the thirteen are system-managed (T162, T164): `msf_cpsa` and `learner_feedback_cpsa`. A released MSF or
   learner-feedback campaign writes them, and nobody is offered them when filing an activity. Each row says so between
   its name and its key: "Written by the MSF release." and "Written by the learner-feedback release." (Q9).
 
@@ -780,7 +780,7 @@ Expect: The list's header offers New activity type and, beside it, New from an e
   Scope is a read-out, "Institution · Kgosi Kgari Teaching Hospital" over "The one scope you can write in.": she may
   save in KGK alone, and a new type starts there, never Global (T300, D52; DESIGN.md: a picker offers exactly what its
   command accepts). So the first Save draft is accepted with no scope chosen. This tool is offers `Not a WBA
-  instrument` and the twelve instruments.
+  instrument` and the thirteen instruments.
   Save draft moves the page to the type's own address, /admin/activity-types/`{ActivityTypeId}`, still on Details, and
   "Draft saved." takes the focus above the tabs (T291 item 3); the address carries no token. The page is then headed
   "Edit KGK Teaching Session Log", and the browser tab says the same: "Edit KGK Teaching Session Log · Wombat" (T190).
@@ -934,18 +934,18 @@ Step 1.31 — KGK's type in the list (act-1-setup.md:1154)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types
 Do: Press Activity types in the trail and read the list. Then search `KGK` and press Show.
-Expect: "24 activity types." above the table, 24 rows, and no two share a name. Her own two types come first, by name,
+Expect: "26 activity types." above the table, 25 rows, and no two share a name. Her own two types come first, by name,
   then the others by name in one run, interleaved, not grouped (T398, Q11: "Mini-CEX" and "Mini-CEX (Paediatrics)" are
   neighbours); the groups below are for reading, not the page's order:
   - `KGK QI Project`, set by "Kgosi Kgari Teaching Hospital" over "Institution", Published "Not published", Draft
     "Saved `D`", Active, and Edit ("Edit KGK QI Project"), from Step 1.27c;
   - `KGK Teaching Session Log`, set by "Kgosi Kgari Teaching Hospital" over "Institution", Published "Version 1", Draft
     "None", Active, and Edit, named for its row ("Edit KGK Teaching Session Log");
-  - the twelve `*_cpsa` types, set by "CPSA" over "Speciality · Paediatrics", the two system-managed ones with their
+  - the thirteen `*_cpsa` types, set by "CPSA" over "Speciality · Paediatrics", the two system-managed ones with their
     release's line;
   - the ten Demo types, set by "DEMO-C" over "Speciality · General Medicine" (T291 item 5).
   Her own types' rows offer Edit, and every other row View (T300). The header offers New activity type and, beside it,
-  New from an existing type… (T420, R3-F01). The search leaves her two rows only, under "2 of 24 activity types match
+  New from an existing type… (T420, R3-F01). The search leaves her two rows only, under "2 of 25 activity types match
   “KGK”.", which takes the focus. Which of these types a KGK registrar is offered is checked in Act 2.
 
 Step 6.14a — Dr Kruger drafts a College activity type (act-6-catalogue.md:427)
@@ -965,10 +965,10 @@ Do: Open Activity types from his menu and read the list. Press New from an exist
 Expect:
   - **The list.** Activity types is in his menu, and lit (T300, D52). It is subtitled "The forms registrars file and
     assessors complete. You can change the types the College of Paediatricians of South Africa sets; the others you
-    can read." (T398, Q12; "the" since T420, Q21, N26). "22 activity types.": the twelve `*_cpsa` instruments and the
+    can read." (T398, Q12; "the" since T420, Q21, N26). "23 activity types.": the thirteen `*_cpsa` instruments and the
     ten Demo types (Act 1's 22; KGK's own types are not his to read). His own come first, then the rest in one run by
     name, interleaved, not grouped
-    (Q11): the twelve `*_cpsa` rows, each offering Edit, named for its row ("Edit Mini-CEX (Paediatrics)"); ten the
+    (Q11): the thirteen `*_cpsa` rows, each offering Edit, named for its row ("Edit Mini-CEX (Paediatrics)"); eleven the
     College writes, and `msf_cpsa` and `learner_feedback_cpsa`, whose words alone it may change (T407): the MSF and
     learner-feedback releases write them, and each row says so, "Written by the MSF release." and "Written by the
     learner-feedback release." (T334, Q9). The Demo types belong to
@@ -1001,10 +1001,10 @@ Expect:
     follows the scope chosen: "CPSA · Speciality · Paediatrics".
   - **The save.** Save draft is accepted. The page moves to the type's own address, headed "Edit CPSA Case
     Presentation Log", still on Details, and "Draft saved." takes the focus (T291 item 3); the strip reads Published
-    "Not published", Draft "Saved `D` by Anton Kruger". In the list, "23 activity types.", the type is among his own
+    "Not published", Draft "Saved `D` by Anton Kruger". In the list, "24 activity types.", the type is among his own
     rows, set by "CPSA" over "Speciality · Paediatrics", Published "Not published", Draft "Saved `D`", Active and Edit.
   - **Who sees the draft.** It is unpublished, so no registrar is offered it. Prof Mbatha's list leaves it out, still
-    "25 activity types." (Step 1.32's), and its address reads "Activity type unavailable" (the h1 and the tab) and "This
+    "26 activity types." (Step 1.32's), and its address reads "Activity type unavailable" (the h1 and the tab) and "This
     activity type does not exist, or you cannot open it.", with Go to Activity types, Activity types lit in her menu and
     no id shown: a type she may neither write nor open is not listed (T300, T211, R2-B09).
 
@@ -1061,7 +1061,7 @@ Expect: Every pair meets WCAG 2.1 AA: text 4.5:1, large text 3:1, and 3:1 for a 
   ring. Muted text passes on the page background since T086, and so Publish's reason, muted text, meets 4.5:1; white on
   Publish is 5.88:1.
 
-Step 3.18 — Dr du Plessis logs a teaching session (act-3-operations.md:563)
+Step 3.18 — Dr du Plessis logs a teaching session (act-3-operations.md:586)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=kgk_teaching_log → /activities/{ActivityId:int}
 Do: Choose KGK Teaching Session Log, under Logged by you. Fill in the topic "Recognising the sick child: a triage

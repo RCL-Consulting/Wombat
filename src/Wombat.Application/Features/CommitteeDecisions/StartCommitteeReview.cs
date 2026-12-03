@@ -379,8 +379,13 @@ internal static class CommitteeEvidenceSnapshot
                 RatingOrder = rating,
                 RatingLabel = ratingLabel,
                 // T165: who the version names as the assessor, read in every state as the rating is, so the review page
-                // can tell the panel when every rated line was its own chair's.
-                AssessorUserId = profile.ReadAssessor(activity.DataJson),
+                // can tell the panel when every rated line was its own chair's. An unrated version names no rater (T416),
+                // so its line names the person whose sign-off finishes it instead, where exactly one nominee field does
+                // (FinishingNominee): the mentor who signs off a self-assessment (T170), the supervisor who discusses a
+                // reflection. Nothing that counts ratings reads an unrated line.
+                AssessorUserId = profile.IsRatedInstrument
+                    ? profile.ReadAssessor(activity.DataJson)
+                    : FinishingNominee.Read(_workflows[(activity.ActivityTypeId, activity.SchemaVersion)], activity.DataJson),
                 ObservedOn = activity.ObservedOn,
                 ObservedOnSource = activity.ObservedOnSource,
                 SourceState = activity.CurrentState,

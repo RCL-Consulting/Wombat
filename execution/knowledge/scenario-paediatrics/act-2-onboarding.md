@@ -1159,14 +1159,15 @@ Route: /activities/new → /activities/new?type=mini_cex_cpsa
 Do: Open Log an activity and read its instrument picker. Open each type in turn to see what it rates, going back by
   Choose another type, and save nothing.
 Expect: The page is headed "Log an activity", with "Choose what you are filing. Each opens its own form." under it, and
-  lists eleven types as links, no name twice, in three groups (T342, Q1). Each link opens its own form,
+  lists twelve types as links, no name twice, in three groups (T342, Q1). Each link opens its own form,
   `/activities/new?type=<key>`, and the form's subtitle names the type with Choose another type, which leads back.
   - **Rated by an assessor**, "7 types": "You name an assessor. They rate the encounter on 1, 2, 3a, 3b, 4, 5 and
     write feedback. Completed, it counts towards the EPA." Case-Based Discussion, Chart-Stimulated Recall, Clinical
     Case Analysis, Direct Observation, DOPS, Mini-CEX and Random Case Analysis, each "(Paediatrics)". Each of the seven
     rates on `1 2 3a 3b 4 5`.
-  - **Discussed or reviewed, not rated**, "3 types": "You name a supervisor or reviewer, who discusses or reviews it
-    with you. No rating." Clinical Audit, Portfolio and Logbook Review and Reflective Exercise, each "(Paediatrics)".
+  - **Discussed or reviewed, not rated**, "4 types": "You name a supervisor or reviewer, who discusses or reviews it
+    with you. No rating." Clinical Audit, Portfolio and Logbook Review, Reflective Exercise and Self-Assessment and Learning Plan, each
+    "(Paediatrics)" (T170).
   - **Logged by you**, "1 type": "Only you fill it in. It is logged at once, and credits nothing." `KGK Teaching
     Session Log`.
   Multi-Source Feedback and Learner Feedback (Paediatrics) are not offered, because only the system writes them (T162,

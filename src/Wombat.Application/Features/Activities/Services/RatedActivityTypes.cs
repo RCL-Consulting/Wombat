@@ -92,8 +92,8 @@ public static class RatedActivityTypes
     /// would have needed a migration and a catalogue field the College never wrote.
     /// </para>
     /// <para>
-    /// Every key of the vocabulary is stated, including the five that are no category of rated evidence
-    /// (MSF, reflective exercise, clinical audit, portfolio review, learner feedback), so a missing key is a
+    /// Every key of the vocabulary is stated, including the six that are no category of rated evidence
+    /// (MSF, reflective exercise, clinical audit, portfolio review, learner feedback, and T170's self-assessment), so a missing key is a
     /// decision nobody made rather than one made as "none". <c>SeedScaleKeyTests</c> holds this list against
     /// the catalogue's vocabulary.
     /// </para>
@@ -117,7 +117,8 @@ public static class RatedActivityTypes
             ["reflective_exercise"] = null,
             ["clinical_audit"] = null,
             ["portfolio_review"] = null,
-            ["learner_feedback"] = null
+            ["learner_feedback"] = null,
+            ["self_assessment"] = null
         };
 
     /// <summary>

@@ -20,7 +20,7 @@ written:
 - **The Demo world** (`DataSeeder`): the Demo College, the Demo Institution, their Internal Medicine catalogue, the
   five-level `O-R Scale` and ten generic activity types. It is ignored throughout.
 - **The CPSA's catalogue** (`PaediatricCatalogueSeeder`): the College, the Paediatrics speciality and its Paediatrics
-  sub-speciality, the six-rung ladder, PAED-001 to PAED-015, curriculum 11.1 with its 15 items, and the twelve `*_cpsa`
+  sub-speciality, the six-rung ladder, PAED-001 to PAED-015, curriculum 11.1 with its 15 items, and the thirteen `*_cpsa`
   instruments.
 - **Eight dev accounts** (`DevUserSeeder`):
   - `trainee@`, `assessor@`, `committee@`, `committee2@`, `coordinator@` and `instadmin@wombat.local`, all at the Demo
@@ -39,7 +39,7 @@ KGK does not exist yet. There are no invitations and no activities.
    - PAED-001 to PAED-015;
    - curriculum 11.1 and its 15 items.
 3. KGK has adopted curriculum 11.1, so Act 2 can admit registrars into it.
-4. Prof Mbatha has checked the twelve `*_cpsa` instruments and changed none. She has built three KGK types in the
+4. Prof Mbatha has checked the thirteen `*_cpsa` instruments and changed none. She has built three KGK types in the
    builder (T420):
    - `KGK Teaching Session Log` (`kgk_teaching_log`), its Supervising consultant shown only for Registrars, published;
    - `KGK QI Project` (`kgk_qi_project`), one PDSA cycle repeated three times, left a draft;
@@ -702,26 +702,26 @@ Gap: none
 ## Phase 1.F — The College's instruments, and one KGK type from the builder
 
 Each activity type bundles three things: a form schema, a workflow and credit rules (CUSTOMIZATION.md). The College's
-instruments are seeded as the twelve `*_cpsa` types, scoped to the Paediatrics speciality. Prof Mbatha reads them and
+instruments are seeded as the thirteen `*_cpsa` types, scoped to the Paediatrics speciality. Prof Mbatha reads them and
 changes none: they open read-only to her, because the College writes them (T300, D52; Dr Kruger does so in Step
 6.14a). KGK's own type is built in the builder, whose tabs are Details, Form, Workflow, Credit and Publish; a reader's
 are the first four (T398, Q1).
 
-### Step 1.24 — The twelve CPSA instruments are published
+### Step 1.24 — The thirteen CPSA instruments are published
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types
 Do: Open Activity types, search `cpsa`, press Show and read the list. Then press Clear.
 Expect: The page is subtitled "The forms registrars file and assessors complete. You can change the types you set; the
-  College sets its instruments." (T398, Q12). The search applies only on Show (Q7): "12 of 22 activity types match
-  “cpsa”." above the table takes the focus, and the table holds the twelve. Each is set by the College, its Set by
+  College sets its instruments." (T398, Q12). The search applies only on Show (Q7): "13 of 23 activity types match
+  “cpsa”." above the table takes the focus, and the table holds the thirteen. Each is set by the College, its Set by
   reading "CPSA" over "Speciality · Paediatrics", Published "Version 1", Draft "None" and Status Active, and each offers
   View, named for its row ("View Mini-CEX (Paediatrics)"), not Edit: the College's instruments are the College's, and
   she may not write them (T300, D52; T239 names each row's action). Clear empties the search and puts the focus back in
-  it: "22 activity types." and 22 rows, these twelve and the ten Demo types, by name. The Demo types also offer View,
+  it: "23 activity types." and 23 rows, these thirteen and the ten Demo types, by name. The Demo types also offer View,
   and their Set by reads the Demo College's short code, "DEMO-C", over "Speciality · General Medicine" (T291 item 5).
   New activity type is still offered, since she may create a type in her own institution, and beside it "New from an
   existing type…", a button with aria-haspopup "dialog" whose dialog Step 1.32 plays (T420, R3-F01).
-  Two of the twelve are system-managed (T162, T164): `msf_cpsa` and `learner_feedback_cpsa`. A released MSF or
+  Two of the thirteen are system-managed (T162, T164): `msf_cpsa` and `learner_feedback_cpsa`. A released MSF or
   learner-feedback campaign writes them, and nobody is offered them when filing an activity. Each row says so between
   its name and its key: "Written by the MSF release." and "Written by the learner-feedback release." (Q9).
 Note: The Actual below predates T420; the next replay records its own.
@@ -733,7 +733,7 @@ Actual (2026-12-03, T420 replay, wombat_scenario_t420): Activity types (lit), th
   all View; the Demo rows "DEMO-C" over "Speciality · General Medicine". States capture activity-types-list--search.
 Gap: none
 
-The twelve instruments come from `ActivityTypeSeedCatalogue`, which sets each one's key, name and instrument. No two
+The thirteen instruments come from `ActivityTypeSeedCatalogue`, which sets each one's key, name and instrument. No two
 seeded types share a name: the ten Demo types are named without "(Paediatrics)".
 
 | Key | Name | Instrument | Rating |
@@ -839,7 +839,7 @@ Expect: The list's header offers New activity type and, beside it, New from an e
   Scope is a read-out, "Institution · Kgosi Kgari Teaching Hospital" over "The one scope you can write in.": she may
   save in KGK alone, and a new type starts there, never Global (T300, D52; DESIGN.md: a picker offers exactly what its
   command accepts). So the first Save draft is accepted with no scope chosen. This tool is offers `Not a WBA
-  instrument` and the twelve instruments.
+  instrument` and the thirteen instruments.
   Save draft moves the page to the type's own address, /admin/activity-types/`{ActivityTypeId}`, still on Details, and
   "Draft saved." takes the focus above the tabs (T291 item 3); the address carries no token. The page is then headed
   "Edit KGK Teaching Session Log", and the browser tab says the same: "Edit KGK Teaching Session Log · Wombat" (T190).
@@ -1155,18 +1155,18 @@ Gap: none
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types
 Do: Press Activity types in the trail and read the list. Then search `KGK` and press Show.
-Expect: "24 activity types." above the table, 24 rows, and no two share a name. Her own two types come first, by name,
+Expect: "26 activity types." above the table, 25 rows, and no two share a name. Her own two types come first, by name,
   then the others by name in one run, interleaved, not grouped (T398, Q11: "Mini-CEX" and "Mini-CEX (Paediatrics)" are
   neighbours); the groups below are for reading, not the page's order:
   - `KGK QI Project`, set by "Kgosi Kgari Teaching Hospital" over "Institution", Published "Not published", Draft
     "Saved `D`", Active, and Edit ("Edit KGK QI Project"), from Step 1.27c;
   - `KGK Teaching Session Log`, set by "Kgosi Kgari Teaching Hospital" over "Institution", Published "Version 1", Draft
     "None", Active, and Edit, named for its row ("Edit KGK Teaching Session Log");
-  - the twelve `*_cpsa` types, set by "CPSA" over "Speciality · Paediatrics", the two system-managed ones with their
+  - the thirteen `*_cpsa` types, set by "CPSA" over "Speciality · Paediatrics", the two system-managed ones with their
     release's line;
   - the ten Demo types, set by "DEMO-C" over "Speciality · General Medicine" (T291 item 5).
   Her own types' rows offer Edit, and every other row View (T300). The header offers New activity type and, beside it,
-  New from an existing type… (T420, R3-F01). The search leaves her two rows only, under "2 of 24 activity types match
+  New from an existing type… (T420, R3-F01). The search leaves her two rows only, under "2 of 25 activity types match
   “KGK”.", which takes the focus. Which of these types a KGK registrar is offered is checked in Act 2.
 Note: The no-match state is read here too (states.md): searched for `zzz`, the page reads 'No activity types match
   "zzz".' and "The search is kept above. Clear it to see all 24.", with Clear the search, not the empty catalogue's
@@ -1199,14 +1199,14 @@ Expect: New from an existing type… (aria-haspopup "dialog") opens the dialog "
     Teaching Session Log (copy)"; Scope the read-out "Institution · Kgosi Kgari Teaching Hospital"; Description blank and
     Active ticked, as a new type opens (T17).
   - **This tool is** is required here and opens on "Choose what this type is", apart from "Not a WBA instrument" and the
-    twelve instruments (S12 c); its help is led by "Not copied: choose what this type is. KGK Teaching Session Log is
+    thirteen instruments (S12 c); its help is led by "Not copied: choose what this type is. KGK Teaching Session Log is
     not a WBA instrument.", then the built help, which says nothing of "T179" (N19).
   - **Form, Workflow and Credit** hold version 1 of KGK Teaching Session Log as published at Step 1.30, every property
     as written, editable as any draft (R2-F06b).
   - **Save draft** moves the page to /admin/activity-types/`{CopyId}`, still on Details, "Draft saved." focused, headed
     "Edit KGK Case Presentation Log"; the info line is gone, and This tool is reads "Not a WBA instrument" with the
     built help alone (R3-F07). The new type carries no instrument and is not system-managed.
-  - **The list** afterwards reads "25 activity types.", her three own first by name: KGK Case Presentation Log, KGK QI
+  - **The list** afterwards reads "26 activity types.", her three own first by name: KGK Case Presentation Log, KGK QI
     Project, KGK Teaching Session Log.
 Note: New with T420 (flow 21, lane D): no replay has played it. Copy to a new type, on a published type's own header,
   reaches the same address; no step presses it. A name another type she can read already holds is refused at Name
@@ -1250,8 +1250,8 @@ Beside the ignored Demo College, Demo Institution and their catalogue, the datab
 - **Two new accounts:** Dr Kruger, CollegeAdmin of the CPSA, and Prof Mbatha, InstitutionalAdmin of KGK, and KGK's only
   user. Both of their invitations are used.
 - **One adoption:** KGK adopted `Paediatric EPA Curriculum` 11.1, and the adoption is active.
-- **15 activity types in KGK's reach:**
-  - the twelve `*_cpsa` types, scoped to the Paediatrics speciality, two of them system-managed;
+- **16 activity types in KGK's reach:**
+  - the thirteen `*_cpsa` types, scoped to the Paediatrics speciality, two of them system-managed;
   - `kgk_teaching_log`, scoped to KGK, at version 1, with no draft; its Supervising consultant shown only when Audience
     is Registrars (Step 1.27b);
   - `kgk_qi_project` and `kgk_case_presentation_log`, scoped to KGK, drafts never published, with no instrument and not
@@ -1307,11 +1307,11 @@ SELECT i."ShortCode", c."Name", c."Version", a."AdoptedOn" = CURRENT_DATE AS tod
   -- KGK | Paediatric EPA Curriculum | 11.1 | t | t   (one row; AdoptedOn is the UTC date of Step 1.20)
 SELECT "Key", "Scope", "SystemManaged", "WbaToolKey", "Version", "StagingSchemaJson" IS NULL AS no_draft
   FROM "ActivityTypes" WHERE right("Key", 5) = '_cpsa' OR "Key" = 'kgk_teaching_log' ORDER BY "Key";
-  -- 13 rows, all Version 1 with no draft. Scope is 2 (Speciality) on the twelve seeded types and 1 (Institution) on
+  -- 14 rows, all Version 1 with no draft. Scope is 2 (Speciality) on the thirteen seeded types and 1 (Institution) on
   -- kgk_teaching_log. SystemManaged is set on msf_cpsa and learner_feedback_cpsa only, and WbaToolKey is null on
   -- kgk_teaching_log only.
 SELECT count(*) FROM "ActivityTypes";
-  -- 25
+  -- 26 (25 before T170 seeded self_assessment_cpsa)
 SELECT t."ScopeId" = i."Id" AS at_kgk,
        t."SchemaJson"->>'observation_date_field' AS date_field,
        t."SchemaJson"->>'evidence_epa_field' AS epa_field,
@@ -1364,7 +1364,7 @@ Act 1 it needs:
   | `{CurriculumId}` | `Paediatric EPA Curriculum` 11.1 | Step 1.17 |
   | `{ActivityTypeId}` | `kgk_teaching_log` | Step 1.26 |
 
-  Also record the ids of the ten `*_cpsa` types a registrar files, for Act 3. The list's Edit links carry them.
+  Also record the ids of the eleven `*_cpsa` types a registrar files, for Act 3. The list's Edit links carry them.
 - **What the teaching log asks for.** Its Supervising consultant field is optional, and it names an active Assessor at
   the registrar's institution. From Act 2 on, a KGK registrar's log may name one of the consultants Act 2 creates, or
   leave the field blank.

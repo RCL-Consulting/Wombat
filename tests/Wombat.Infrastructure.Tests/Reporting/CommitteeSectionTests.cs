@@ -238,6 +238,108 @@ public sealed class CommitteeSectionTests
             "appeal against it. No committee review of this record has been ratified. 3 · Progress per EPA"));
     }
 
+    /// <summary>
+    /// T170: a review whose snapshot froze the registrar's self-assessment says which one it read, in its state then, with
+    /// its mentor by name; a review that froze none prints no such line, so a record without one prints as before.
+    /// </summary>
+    [Fact]
+    public async Task AReviewThatFrozeASelfAssessment_NamesTheOneItRead_AndOneThatFrozeNone_PrintsNoLine()
+    {
+        await using var db = Db();
+        MolefeReviews(db);
+        db.Set<CommitteeEvidence>().AddRange(
+            SelfAssessmentLine(reviewId: 1, activityId: 41, "Signed off", finished: true, new DateOnly(2026, 6, 30)),
+            SelfAssessmentLine(reviewId: 1, activityId: 44, "Awaiting sign-off", finished: false, new DateOnly(2026, 11, 30)),
+            SelfAssessmentLine(reviewId: 1, activityId: 39, "Signed off", finished: true, new DateOnly(2025, 12, 31)));
+        await db.SaveChangesAsync();
+
+        // The activity gone (erased, say), its form's label is not known, so the sign-off reads "Signed off by".
+        (await LoadAsync(db, Molefe)).Committee.Reviews.Single(review => review.Id == 1).SelfAssessment.Should().Be(
+            "Self-Assessment and Learning Plan (Paediatrics) #41 · Signed off · dated 2026-06-30 · Signed off by David Naidoo");
+
+        AddSelfAssessmentActivity(db, activityId: 41);
+        await db.SaveChangesAsync();
+        var data = await LoadAsync(db, Molefe);
+
+        data.Committee.Reviews.Single(review => review.Id == 1).SelfAssessment.Should().Be(
+            "Self-Assessment and Learning Plan (Paediatrics) #41 · Signed off · dated 2026-06-30 · Mentor: David Naidoo",
+            "the sign-off is named by the form's own label for the field");
+        data.Committee.Reviews.Single(review => review.Id == 7).SelfAssessment.Should().BeNull();
+
+        var body = RecordSectionBoards.Body(
+            await RenderAsync(PortfolioDataFixture.Frame, committee: data.Committee), PortfolioDataFixture.Frame);
+        body.Should().Contain(RecordSectionBoards.Squeeze(
+            "Self-assessment Self-Assessment and Learning Plan (Paediatrics) #41 · Signed off · dated 2026-06-30 · Mentor: David Naidoo"));
+    }
+
+    /// <summary>The shipped self-assessment seed at v1, and activity <paramref name="activityId" /> of it, pinned there.</summary>
+    private static void AddSelfAssessmentActivity(Wombat.Infrastructure.Persistence.ApplicationDbContext db, int activityId)
+    {
+        static string Read(string file)
+            => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Activities", "Seeds", "self_assessment_cpsa", file));
+
+        var type = new Wombat.Domain.Activities.ActivityType
+        {
+            Id = 60,
+            Key = "self_assessment_cpsa",
+            Name = "Self-Assessment and Learning Plan (Paediatrics)",
+            Scope = Wombat.Domain.Activities.ActivityScope.Global,
+            Version = 1,
+            IsActive = true,
+            WbaToolKey = "self_assessment",
+            SchemaJson = Read("schema.json"),
+            WorkflowJson = Read("workflow.json"),
+            CreditRulesJson = Read("credit.json"),
+            OwnerUserId = "seed-system",
+            CreatedOn = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+        };
+        type.Versions.Add(new Wombat.Domain.Activities.ActivityTypeVersion
+        {
+            Version = 1,
+            WbaToolKey = "self_assessment",
+            SchemaJson = type.SchemaJson,
+            WorkflowJson = type.WorkflowJson,
+            CreditRulesJson = type.CreditRulesJson,
+            PublishedByUserId = "seed-system",
+            PublishedOn = type.CreatedOn
+        });
+        db.ActivityTypes.Add(type);
+        db.Activities.Add(new Wombat.Domain.Activities.Activity
+        {
+            Id = activityId,
+            ActivityTypeId = 60,
+            SchemaVersion = 1,
+            InstitutionId = 1,
+            SubjectUserId = Molefe,
+            CreatedByUserId = Molefe,
+            CurrentState = "signed_off",
+            DataJson = $$"""{ "mentor_user_id": "{{Naidoo}}" }""",
+            CreatedOn = type.CreatedOn,
+            UpdatedOn = type.CreatedOn,
+            ObservedOn = new DateOnly(2026, 6, 30)
+        });
+    }
+
+    private static CommitteeEvidence SelfAssessmentLine(
+        int reviewId, int activityId, string state, bool finished, DateOnly periodTo)
+        => new()
+        {
+            ReviewId = reviewId,
+            SourceType = CommitteeEvidenceSourceType.Activity,
+            ActivityId = activityId,
+            SourceLabel = $"Self-Assessment and Learning Plan (Paediatrics) #{activityId}",
+            Summary = state,
+            InstrumentKey = "self_assessment",
+            InstrumentName = "Self-assessment and learning plan",
+            IsRatedInstrument = false,
+            AssessorUserId = Naidoo,
+            ObservedOn = periodTo,
+            ObservedOnSource = Wombat.Domain.Activities.ObservationDateSource.Declared,
+            SourceState = finished ? "signed_off" : "submitted",
+            SourceStateLabel = state,
+            SourceFinished = finished
+        };
+
     [Fact]
     public async Task TheSection_IsTheSameBytesTwice_AndPrintsNoGuid()
     {

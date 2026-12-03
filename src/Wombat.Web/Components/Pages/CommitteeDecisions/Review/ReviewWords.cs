@@ -830,6 +830,27 @@ public static class ReviewWords
     public const string AcrossEpasHeading = "Not about a single EPA";
     public const string FrozenBeforeHeading = "Frozen before lines named their EPA";
 
+    /// <summary>The self-assessment's slot (T170): page 8's fourth information source, "the candidate".</summary>
+    public const string SelfAssessmentHeading = "The registrar's self-assessment and learning plan";
+
+    public const string SelfAssessmentLead =
+        "Page 8's fourth source for every EPA's decision: the registrar's self-reflection on the milestones achieved and " +
+        "their learning plan, written every six months and signed off by their mentor.";
+
+    public const string NoSelfAssessment = "None is dated within this review's window.";
+
+    /// <summary>
+    /// "Mentor: Thandi Zulu", by the form's own label for the person who signs it off, or "Signed off by Thandi Zulu" where
+    /// it is not known; nothing when the line names nobody.
+    /// </summary>
+    public static string? SignOffLine(string? label, string? name)
+        => string.IsNullOrWhiteSpace(name) ? null
+            : string.IsNullOrWhiteSpace(label) ? $"Signed off by {name}"
+            : $"{label}: {name}";
+
+    /// <summary>"Also in this window:" before the earlier ones' links.</summary>
+    public const string EarlierSelfAssessments = "Also in this window:";
+
     // ─── The other sections ──────────────────────────────────────────────────────
 
     public const string StandingHeading = "Entrustment against Annexure A";

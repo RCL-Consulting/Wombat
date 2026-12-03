@@ -33,8 +33,17 @@ public sealed class SeedPublishabilityTests
         "cca_cpsa", "rca_cpsa", "chart_stimulated_recall_cpsa", "reflective_exercise_cpsa",
         // T154. The audit's supervisor and the portfolio's reviewer are the same field, and declare the Assessor role
         // outright rather than by default: a supervisor, not a committee member, signs each off.
-        "clinical_audit_cpsa", "portfolio_review_cpsa"
+        "clinical_audit_cpsa", "portfolio_review_cpsa",
+        // T170. The self-assessment names the registrar's mentor, an Assessor (no new role), in a field called what it is.
+        "self_assessment_cpsa"
     ];
+
+    /// <summary>The nominee field of a seed in <see cref="SeedsWithANomineeField" />: <c>assessor_user_id</c> but where named here.</summary>
+    private static string NomineeFieldOf(string seedKey) => seedKey switch
+    {
+        "self_assessment_cpsa" => "mentor_user_id",
+        _ => "assessor_user_id"
+    };
 
     public static TheoryData<string> SeedDirectories
     {
@@ -111,14 +120,15 @@ public sealed class SeedPublishabilityTests
             return;
         }
 
-        roles.Keys.Should().Equal(new[] { "assessor_user_id" }, "'{0}' names its assessor and nobody else", seedKey);
-        roles["assessor_user_id"].Should().Equal(WombatRoles.Assessor);
+        var nominee = NomineeFieldOf(seedKey);
+        roles.Keys.Should().Equal(new[] { nominee }, "'{0}' names its assessor and nobody else", seedKey);
+        roles[nominee].Should().Equal(WombatRoles.Assessor);
 
         var declarations = schema.Sections.SelectMany(section => section.Fields)
-            .Where(field => field.Key == "assessor_user_id")
+            .Where(field => field.Key == nominee)
             .ToList();
         declarations.Should().ContainSingle().Which.Type.Should().Be(FieldType.User);
-        ActorFieldRules.ActorFieldNames(schema, workflow).Should().Equal("assessor_user_id");
+        ActorFieldRules.ActorFieldNames(schema, workflow).Should().Equal(nominee);
     }
 
     /// <summary>

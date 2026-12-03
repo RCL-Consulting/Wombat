@@ -602,7 +602,7 @@ built, re-pasted by `design/tools/sync_verbatim_steps.py`, and Step 5.14a is new
 replay's until step 6.
 
 ```text
-Step 4.35 — Prof Mbatha reads the issued STARs (act-4-annual-review.md:1033)
+Step 4.35 — Prof Mbatha reads the issued STARs (act-4-annual-review.md:1036)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: / → /admin/entrustment-decisions
 Do: Open Entrustment decisions from the menu, under Reviews. Download Dr Molefe's PAED-010 certificate, and keep the
@@ -644,7 +644,7 @@ Expect:
   - **The filter** applies on Show (T366, F9) and leaves Molefe's three rows: the caption "… · 3 shown", a status line
     "3 shown" for a screen reader (S11), and Clear filters beside Show.
 
-Step 4.37 — Dr Sithole reads the list and what must be decided again (act-4-annual-review.md:1152)
+Step 4.37 — Dr Sithole reads the list and what must be decided again (act-4-annual-review.md:1155)
 Role: SubSpecialityAdmin — Dr Kabelo Sithole
 Route: /admin/entrustment-decisions → /committee/decisions-due
 Do: Open Entrustment decisions from the menu. Set Status to Revoked and press Show, then to Active and press Show.
@@ -669,7 +669,7 @@ Expect:
   - **By EPA:** PAED-002 reads Decided 0, Not decided 4 and To schedule 1.
   - **Count, default filter:** "71 of 75 decisions due in `<P>` shown."
 
-Step 4.39 — Dr Molefe reads her STARs and downloads a certificate (act-4-annual-review.md:1229)
+Step 4.39 — Dr Molefe reads her STARs and downloads a certificate (act-4-annual-review.md:1232)
 Role: Trainee — Dr Lerato Molefe
 Route: / → /portfolio/authorisations
 Do: From her Home's My authorisations card, Open My authorisations. Download the PAED-001 certificate.
@@ -688,7 +688,7 @@ Expect: Home's My authorisations card reads "2 at or above · 1 below · 12 with
   ratification; and its two evidence lines, Mini-CEX (Paediatrics) #12 and Case-Based Discussion (Paediatrics) #13,
   each "… · last changed `D` hh:mm SAST", the time of that activity's last move on the South African clock (T26).
 
-Step 4.42 — Dr Dlamini reads what stands after the revocation (act-4-annual-review.md:1335)
+Step 4.42 — Dr Dlamini reads what stands after the revocation (act-4-annual-review.md:1338)
 Role: Trainee — Dr Anele Dlamini
 Route: / → /portfolio/authorisations → /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: From her Home's My authorisations card, Open My authorisations. Then open My committee reviews and view her review.
@@ -766,8 +766,8 @@ Expect: Page 1 is the title page (R3-P01, the running form), with no running hea
     Paediatric Entrustment Scale v11.1", and Issued by Kgosi Kgari Teaching Hospital;
   - Contents, six sections, each with its count and its page: "1 Statements of Awarded Responsibility (STARs) · 15 in
     force on `D`, 1 no longer in force", "2 Committee decisions · 2 reviews", "3 Progress per EPA · 15 EPAs, as on `D`",
-    "4 Activities · 8, in 5 instruments", "5 Multi-Source Feedback · 1 campaign, 8 responses" and "6 Audit trail · 22
-    moves on the 8 activities, and who made each";
+    "4 Activities · 9, in 6 instruments", "5 Multi-Source Feedback · 1 campaign, 8 responses" and "6 Audit trail · 25
+    moves on the 9 activities, and who made each" (8, 5, 22 and 8 before T170's Step 3.17a);
   - "Checking this file", with the commands for Windows, macOS and Linux, "Every copy of this file checks the same way.
     A later export may be a different file, and checks on its own." and "Wombat's Verify page names people by their
     user ids, not by name; Kgosi Kgari Teaching Hospital can say whose they are." (M3 a).
@@ -785,9 +785,10 @@ Expect: Page 1 is the title page (R3-P01, the running form), with no running hea
   - "2 · Committee decisions", "Each ratified review of this record, newest first, with its status on `D` and any
     appeal against it." (A2): "Pre-graduation review · review #7", Ratified, "Graduate (programme complete)", its
     rationale, Panel, Review period, Scheduled, Present "Thandi Zulu (chair), David Naidoo, Sarah Botha, John van
-    Rensburg (external)" (the chair, the members by name, the external member: T25), Ratified "`D` at hh:mm SAST by
+    Rensburg (external)" (the chair, the members by name, the external member: T25), Self-assessment "Self-Assessment
+    and Learning Plan (Paediatrics) #24 · Signed off · dated `D−1` · Mentor: Mohammed Patel" (T170), Ratified "`D` at hh:mm SAST by
     Thandi Zulu (chair)", the time of Step 5.6's ratification, and "STARs issued 13: STAR #6, #7, …, #18"; then
-    "Annual progression review · review #1", Satisfactory Progress, the same Present line, Ratified "`D` at hh:mm SAST
+    "Annual progression review · review #1", Satisfactory Progress, the same Self-assessment and Present lines, Ratified "`D` at hh:mm SAST
     by Thandi Zulu (chair)", the time of Step 4.27's ratification, and "STARs issued 3: STAR #1, #2, #3".
   - "3 · Progress per EPA", its lead the running paragraph, "Targets as on the trainee's progress page on <`D`>
     (training year 4). Each period's count is every encounter credited in that whole semester or academic year, newest
@@ -797,7 +798,8 @@ Expect: Page 1 is the title page (R3-P01, the running form), with no running hea
   - "4 · Activities", "Every activity with an encounter from `J−3y` to `D`, by instrument, each in its state on `D`."
     (A2): each instrument "‹name› · ‹n›", each card "#n · Completed · encounter ‹date›" with its form's sections and
     people by name; the two MSF records one line each, "#22 · Recorded · encounter `D` · evidence for PAED-010 · the
-    campaign's report is in section 5, page ‹p›" and #23 for PAED-012; the levels' key at the end (T6).
+    campaign's report is in section 5, page ‹p›" and #23 for PAED-012; the self-assessment's card, "#24 · Signed off ·
+    encounter `D−1`" (T170); the levels' key at the end (T6).
   - "5 · Multi-Source Feedback", once: the lead "This section holds aggregate reports only. No respondent is named;
     comments are listed without attribution." (M2), "Default MSF · campaign #1" with its window, Closed, Released by
     Pieter Smit, Responses 8 and Evidence for PAED-010, PAED-012, the coordinator narrative, then Consultant and Nurse,
@@ -811,7 +813,7 @@ Expect: Page 1 is the title page (R3-P01, the running form), with no running hea
     different file, and checks on its own."
   The replay records the page count and the contents' page numbers (M4): no board gives them.
 
-Step 5.12 — Mr Smit reproduces the export (act-5-graduation.md:525)
+Step 5.12 — Mr Smit reproduces the export (act-5-graduation.md:527)
 Role: Coordinator — Mr Pieter Smit
 Route: /committee/reviews → /committee/reviews/{ReviewId:int} → /portfolio/export/{TraineeUserId}
 Do: Open Committee reviews and Dr Molefe's pre-graduation review ("Lerato Molefe · 2026 S2", Pre-graduation). Press
@@ -823,7 +825,7 @@ Expect: The review page offers "Export Lerato Molefe's portfolio" in its header,
   h1 "Export Lerato Molefe's portfolio", the subtitle and dates as in Step 5.10. The result names the file as there: the
   same name as those from Steps 5.9 and 5.10, identical to both byte for byte.
 
-Step 5.13 — A verifier checks the genuine PDF (act-5-graduation.md:548)
+Step 5.13 — A verifier checks the genuine PDF (act-5-graduation.md:550)
 Role: Anonymous — a credentialing officer at Dr Molefe's new hospital
 Route: /portfolio/verify
 Do: In a private window, without signing in, open the verification page. Compute the SHA-256 of the PDF that Dr Molefe
@@ -848,7 +850,7 @@ Expect: The page works signed out, as a static page, under the signed-out bar: t
   Mr Smit's copy has the same SHA-256 and gets the same answer. So does the hash in upper case, kept in the field as
   typed (T313).
 
-Step 5.14 — The verifier checks a tampered copy (act-5-graduation.md:593)
+Step 5.14 — The verifier checks a tampered copy (act-5-graduation.md:595)
 Role: Anonymous — a credentialing officer at Dr Molefe's new hospital
 Route: /portfolio/verify
 Do: Change one byte in a copy of the PDF, compute the copy's SHA-256 and verify it. Then press Verify with only spaces
@@ -859,7 +861,7 @@ Expect: The tampered copy gets, above the form and focused, "**No matching file 
   answer: "Enter the content hash to check." stands under the field, which is marked invalid, names the refusal first
   and takes the focus (`autofocus`, N4, N15). Neither leads to an error page.
 
-Step 5.14a — The verifier checks a STAR certificate that is no longer in force (act-5-graduation.md:613)
+Step 5.14a — The verifier checks a STAR certificate that is no longer in force (act-5-graduation.md:615)
 Role: Anonymous — the credentialing officer of Step 5.13
 Route: /portfolio/verify
 Do: In a private window, without signing in, compute the SHA-256 of the PAED-010 certificate that Prof Mbatha
@@ -879,7 +881,7 @@ Expect: The answer stands above the form and takes the focus: "**Certificate ver
     say whose they are." (M3 b).
   Never a name, and never a reason. The page's subtitle reads as in Step 5.13.
 
-Step 5.22 — What a graduate can no longer open (act-5-graduation.md:873)
+Step 5.22 — What a graduate can no longer open (act-5-graduation.md:875)
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /portfolio/authorisations → /msf/my-reports → /access-denied → /activities/new → /access-denied
 Do: Open My committee reviews from her menu, and View the pre-graduation review. Then type the addresses of My
@@ -900,7 +902,7 @@ Expect: My committee reviews opens (T403, Q18: its policy is `TraineeOrFormerTra
   page reads the same "You cannot open this page" when its address is typed. Only a registrar whose programme is running
   files (D55); the create refuses anyone else too.
 
-Step 5.23 — Dr Molefe exports her portfolio as a graduate (act-5-graduation.md:908)
+Step 5.23 — Dr Molefe exports her portfolio as a graduate (act-5-graduation.md:910)
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
 Route: / → /portfolio/export → /portfolio/verify
 Do: Open Export portfolio from her menu (or Home's card), check that the dates read `J−3y` and `D`, and export. Then

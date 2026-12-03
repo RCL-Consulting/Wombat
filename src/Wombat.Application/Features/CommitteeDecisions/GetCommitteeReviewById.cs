@@ -5,6 +5,7 @@ using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Security;
 using Wombat.Application.Common.Users;
 using Wombat.Application.Features.Activities;
+using Wombat.Application.Features.Activities.Services;
 using Wombat.Domain.Activities;
 using Wombat.Domain.CommitteeDecisions;
 using Wombat.Domain.Curricula;
@@ -147,6 +148,12 @@ public sealed class GetCommitteeReviewByIdQueryHandler : IRequestHandler<GetComm
         // T428: the heading of each instrument-less type's group, by the rule the portfolio's headings share.
         var typeHeadings = await TypeHeadingsAsync(dbContext, detail.EvidenceItems, cancellationToken);
 
+        // T170: who signs off a self-assessment, by its own form's word for them, read from each line's pinned version.
+        var signOffLabels = await FinishingNominee.LabelsByActivityAsync(
+            dbContext,
+            detail.EvidenceItems.Where(SelfAssessmentEvidence.IsSelfAssessment).Select(item => item.ActivityId!.Value),
+            cancellationToken);
+
         return detail with
         {
             TraineeName = names.NameOf(review.TraineeUserId),
@@ -191,6 +198,9 @@ public sealed class GetCommitteeReviewByIdQueryHandler : IRequestHandler<GetComm
                 .Select(item => item.AssessorUserId is { } assessor ? item with { AssessorName = names.NameOf(assessor) } : item)
                 .Select(item => item.ActivityTypeId is { } typeId && typeHeadings.TryGetValue(typeId, out var heading)
                     ? item with { TypeHeading = heading }
+                    : item)
+                .Select(item => item.ActivityId is { } activityId && signOffLabels.TryGetValue(activityId, out var label)
+                    ? item with { SignOffLabel = label }
                     : item)
                 .ToArray(),
             Decisions = detail.Decisions

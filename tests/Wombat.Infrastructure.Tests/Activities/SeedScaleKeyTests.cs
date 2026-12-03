@@ -179,6 +179,8 @@ public sealed class SeedScaleKeyTests
             ["reflective_exercise_cpsa"] = "reflective_exercise_cpsa",
             ["reflective_note"] = "reflective_note",
             ["research_output"] = "research_output",
+            // T170. Unrated, about no EPA, its own source like the T154 pair.
+            ["self_assessment_cpsa"] = "self_assessment_cpsa",
             ["teaching_session"] = "teaching_session"
         };
 

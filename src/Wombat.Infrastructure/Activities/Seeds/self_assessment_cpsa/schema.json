@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "observation_date_field": "period_to",
+  "sections": [
+    {
+      "key": "self_assessment",
+      "title": "Self-assessment",
+      "fields": [
+        {
+          "key": "mentor_user_id",
+          "type": "user",
+          "label": "Mentor",
+          "required": true,
+          "role": "Assessor",
+          "help_text": "The consultant who mentors you. They read this self-assessment and learning plan, discuss it with you, and sign it off."
+        },
+        {
+          "key": "period_from",
+          "type": "date",
+          "label": "Period from",
+          "required": true,
+          "help_text": "From the first day of the six months to the last."
+        },
+        {
+          "key": "period_to",
+          "type": "date",
+          "label": "Period to",
+          "required": true,
+          "help_text": "From the first day of the six months to the last. Write one every six months, on or after its last day: it is dated that day, which cannot be after today, and the committee review whose window holds that day reads it."
+        },
+        {
+          "key": "milestones_reflection",
+          "type": "longtext",
+          "label": "Self-reflection on the milestones achieved",
+          "required": true,
+          "help_text": "Where you stand on your EPAs' milestones, what you achieved in these six months, and the evidence for it. No patient names or record numbers."
+        },
+        {
+          "key": "learning_plan",
+          "type": "longtext",
+          "label": "Learning plan",
+          "required": true,
+          "help_text": "What you will do in the next six months to reach your next milestones, and how you and your mentor will know."
+        }
+      ]
+    },
+    {
+      "key": "sign_off",
+      "title": "Mentor's sign-off",
+      "editable_by": "field:mentor_user_id",
+      "fields": [
+        {
+          "key": "mentor_comments",
+          "type": "longtext",
+          "label": "Mentor's comments",
+          "required": true,
+          "help_text": "What you discussed and agreed about the self-assessment and the plan. A self-assessment is not rated."
+        }
+      ]
+    }
+  ]
+}

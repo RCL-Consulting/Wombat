@@ -132,7 +132,7 @@ SCREENS, in order (today's names; a variation may merge, split or rename them):
   - "Activity unavailable. The requested activity could not be loaded."
   - "No activities yet" / "Inbox clear"
 
-STEPS: 2.42, 2.43, 3.1, 3.2, 3.3, 3.6, 3.7, 3.8, 3.9, 3.10, 3.12, 3.14, 3.16, 3.18, 3.19, 3.20, 3.21, 3.22, 3.23,
+STEPS: 2.42, 2.43, 3.1, 3.2, 3.3, 3.6, 3.7, 3.8, 3.9, 3.10, 3.12, 3.14, 3.16, 3.17a, 3.18, 3.19, 3.20, 3.21, 3.22, 3.23,
   3.25, 3.27, 3.29, 5.24, 6.16, 6.20, 6.27, 6.37, A.2.7, A.6.6, A.7.1. Pasted verbatim below (Role / Route / Do /
   Expect). Where an Expect quotes today's wording, that is today's page, not a requirement on the new one.
 
@@ -469,20 +469,21 @@ Route: /activities/new → /activities/new?type=mini_cex_cpsa
 Do: Open Log an activity and read its instrument picker. Open each type in turn to see what it rates, going back by
   Choose another type, and save nothing.
 Expect: The page is headed "Log an activity", with "Choose what you are filing. Each opens its own form." under it, and
-  lists eleven types as links, no name twice, in three groups (T342, Q1). Each link opens its own form,
+  lists twelve types as links, no name twice, in three groups (T342, Q1). Each link opens its own form,
   `/activities/new?type=<key>`, and the form's subtitle names the type with Choose another type, which leads back.
   - **Rated by an assessor**, "7 types": "You name an assessor. They rate the encounter on 1, 2, 3a, 3b, 4, 5 and
     write feedback. Completed, it counts towards the EPA." Case-Based Discussion, Chart-Stimulated Recall, Clinical
     Case Analysis, Direct Observation, DOPS, Mini-CEX and Random Case Analysis, each "(Paediatrics)". Each of the seven
     rates on `1 2 3a 3b 4 5`.
-  - **Discussed or reviewed, not rated**, "3 types": "You name a supervisor or reviewer, who discusses or reviews it
-    with you. No rating." Clinical Audit, Portfolio and Logbook Review and Reflective Exercise, each "(Paediatrics)".
+  - **Discussed or reviewed, not rated**, "4 types": "You name a supervisor or reviewer, who discusses or reviews it
+    with you. No rating." Clinical Audit, Portfolio and Logbook Review, Reflective Exercise and Self-Assessment and Learning Plan, each
+    "(Paediatrics)" (T170).
   - **Logged by you**, "1 type": "Only you fill it in. It is logged at once, and credits nothing." `KGK Teaching
     Session Log`.
   Multi-Source Feedback and Learner Feedback (Paediatrics) are not offered, because only the system writes them (T162,
   T164). Nor are the Demo types, which belong to another discipline.
 
-Step 2.43 — The Mini-CEX link and whom it may name (act-2-onboarding.md:1182)
+Step 2.43 — The Mini-CEX link and whom it may name (act-2-onboarding.md:1183)
 Role: Trainee — Dr Lerato Molefe
 Route: /activities/new?type=mini_cex_cpsa
 Do: Open `/activities/new?type=mini_cex_cpsa`. Read the EPA and Assessor pickers, then leave without saving.
@@ -495,13 +496,13 @@ Expect: The Mini-CEX (Paediatrics) form opens at once, its name under the headin
   offers exactly Botha, Khumalo, Naidoo, Patel and Zulu, each with their email. It does not offer van Rensburg, Molefe
   herself or any Demo account (T102). Nothing is saved.
 
-Step 3.1 — Dr Dlamini starts a Mini-CEX and saves it as a draft (act-3-operations.md:84)
+Step 3.1 — Dr Dlamini starts a Mini-CEX and saves it as a draft (act-3-operations.md:85)
 Role: Trainee — Dr Anele Dlamini
 Route: / → /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: From the dashboard, log an activity and choose Mini-CEX (Paediatrics) in the picker. Fill in the EPA PAED-001, the
   assessor Dr David Naidoo, the date observed `D−10`, the setting Emergency unit and the complexity Moderate. Leave the
   presenting problem empty, and save the draft.
-Expect: The picker offers eleven types, and no name appears twice: the ten hand-filed `*_cpsa` instruments and KGK
+Expect: The picker offers twelve types, and no name appears twice: the eleven hand-filed `*_cpsa` instruments and KGK
   Teaching Session Log, in Step 2.42's three groups. Multi-Source Feedback and Learner Feedback are not offered (T162).
   Mini-CEX (Paediatrics), under Rated by an assessor, opens its form, which has three sections: Request, Entrustment and
   Feedback. Only Request can be filled in. Entrustment and Feedback are locked, and once Dr Naidoo is named each reads
@@ -514,7 +515,7 @@ Expect: The picker offers eleven types, and no name appears twice: the ten hand-
   "Who has it now", is badged Draft and reads "With you. Not submitted yet."; there is no "State:" line and no summary
   card (T342).
 
-Step 3.2 — Dr Dlamini reopens the draft, and a submit with a field missing is refused (act-3-operations.md:113)
+Step 3.2 — Dr Dlamini reopens the draft, and a submit with a field missing is refused (act-3-operations.md:114)
 Role: Trainee — Dr Anele Dlamini
 Route: /activities/mine → /activities/{ActivityId:int}
 Do: Find the draft in My activities and open it. Press Submit without filling in the presenting problem.
@@ -530,7 +531,7 @@ Expect: My activities opens with Needs you, badged 1: the draft, linked as "Mini
   below and submit again." takes the focus, and its line "Presenting problem: A value is required." links to the field,
   which is marked and reads "A value is required." (T263). The activity stays a draft.
 
-Step 3.3 — Dr Dlamini completes the request and submits it (act-3-operations.md:138)
+Step 3.3 — Dr Dlamini completes the request and submits it (act-3-operations.md:139)
 Role: Trainee — Dr Anele Dlamini
 Route: /activities/{ActivityId:int}
 Do: Type the presenting problem "Two-year-old with bronchiolitis and rising work of breathing" and submit.
@@ -546,7 +547,7 @@ Expect: The focused result reads "Submitted. It is now Requested. It is in David
     Open the Mini-CEX (Paediatrics), linking `/activities/1`; then "You got this email because Anele Dlamini named you
     on this request." and "Questions about it: ask Anele Dlamini." Dr Dlamini, the mover, is not emailed (T320, D58).
 
-Step 3.6 — Dr Dlamini sees the completed Mini-CEX in My Activities (act-3-operations.md:226)
+Step 3.6 — Dr Dlamini sees the completed Mini-CEX in My Activities (act-3-operations.md:227)
 Role: Trainee — Dr Anele Dlamini
 Route: /activities/mine → /activities/{ActivityId:int} → /portfolio/progress/{EpaId:int}
 Do: Open My activities, then the Mini-CEX. Then follow its status card's Open My progress.
@@ -559,7 +560,7 @@ Expect: Needs you is gone. Under All activities the row reads Who has it now "Do
   progress lands on PAED-001's page, `/portfolio/progress/{EpaId}`, whose h1, "PAED-001 — Providing paediatric emergency
   care to children", takes the focus; the menu's My progress is lit.
 
-Step 3.7 — Dr Dlamini's progress counts the Mini-CEX against this semester's target (act-3-operations.md:247)
+Step 3.7 — Dr Dlamini's progress counts the Mini-CEX against this semester's target (act-3-operations.md:248)
 Role: Trainee — Dr Anele Dlamini
 Route: /portfolio/progress → /portfolio/progress/{EpaId:int}
 Do: Open My progress from the menu, then PAED-001 from its index.
@@ -578,7 +579,7 @@ Expect: My progress's subtitle reads "Training year 3 · Semester 2, 2026". The 
   At the minimum.", its chart marking Today, and its table one row: `D−10`, 4, "At or above (4, training year 3)", the
   Mini-CEX, David Naidoo. Activities on this EPA lists the Mini-CEX, Completed, Credit "1 item".
 
-Step 3.8 — A future encounter date is refused (act-3-operations.md:284)
+Step 3.8 — A future encounter date is refused (act-3-operations.md:285)
 Role: Trainee — Dr Sipho Ndlovu
 Route: /activities/new → /activities/new?type=mini_cex_cpsa
 Do: Start a Mini-CEX (Paediatrics) for an encounter on the ward, from Log an activity's picker. Fill in the EPA
@@ -589,7 +590,7 @@ Expect: The submit is refused. The summary "Nothing was saved. Everything you ty
   "The date cannot be after today (`D`).", and names the summary; everything typed is kept (T160, T263, C8). No activity
   exists.
 
-Step 3.9 — A date before the programme started is refused (act-3-operations.md:300)
+Step 3.9 — A date before the programme started is refused (act-3-operations.md:301)
 Role: Trainee — Dr Sipho Ndlovu
 Route: /activities/new?type=mini_cex_cpsa
 Do: Change the date observed to `J−1d`, the day before his programme started (2026-01-14 on a replay in 2026), and
@@ -600,7 +601,7 @@ Expect: Once the date is entered, the field is marked, and below it reads "This 
   (`J`)." A Mini-CEX can credit, so its date is held to the programme start (T160, T192). No activity exists. An
   assessor or the committee reading such a form reads "the trainee's programme" instead.
 
-Step 3.10 — A late filing is warned about and recorded, never refused (act-3-operations.md:317)
+Step 3.10 — A late filing is warned about and recorded, never refused (act-3-operations.md:318)
 Role: Trainee — Dr Sipho Ndlovu
 Route: /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: Change the date observed to `D−20`, the day the encounter happened, and submit.
@@ -613,7 +614,7 @@ Expect: Changing the date drops the last refusal's mark at once (T263), and the 
   khumalo@kgk.wombat.local is emailed "Sipho Ndlovu asks you: Mini-CEX (Paediatrics) · PAED-002" (R3-A01's shape, D58),
   "Your moves on it: Complete or Decline.", Date observed `D−20`, linking the activity; Dr Ndlovu is not.
 
-Step 3.12 — Dr Ndlovu reads the decline and files the encounter again, naming Dr Botha (act-3-operations.md:375)
+Step 3.12 — Dr Ndlovu reads the decline and files the encounter again, naming Dr Botha (act-3-operations.md:376)
 Role: Trainee — Dr Sipho Ndlovu
 Route: / → /activities/{ActivityId:int} → /activities/new?from={ActivityId} → /activities/{ActivityId:int} → /
 Do: Open the declined Mini-CEX from Home's Recent decisions. Then file the same encounter again from its page, File it
@@ -641,7 +642,7 @@ Expect: Home's Recent decisions holds one row: the link "Mini-CEX (Paediatrics) 
   until Step 3.13 completes it. Your targets' Furthest short reads PAED-001 to PAED-005, each "0 of 3 this semester · 3
   more by 2026-12-31".
 
-Step 3.14 — Dr Ndlovu submits a reflective exercise to Dr Botha (act-3-operations.md:449)
+Step 3.14 — Dr Ndlovu submits a reflective exercise to Dr Botha (act-3-operations.md:450)
 Role: Trainee — Dr Sipho Ndlovu
 Route: /activities/new → /activities/new?type=reflective_exercise_cpsa → /activities/{ActivityId:int}
 Do: File a Reflective Exercise (Paediatrics) on a critical incident. Fill in the EPA PAED-001, the supervisor
@@ -657,7 +658,7 @@ Expect: Dr Ndlovu finds it under Discussed or reviewed, not rated. The EPA picke
   inbox.", and the Submit row carries no lateness note. botha@kgk.wombat.local is emailed "Sipho Ndlovu asks you:
   Reflective Exercise (Paediatrics) · PAED-001" (R3-A01's shape), linking the reflection (T320, D58).
 
-Step 3.16 — Dr Ndlovu finds the returned reflection in his inbox and submits it again (act-3-operations.md:508)
+Step 3.16 — Dr Ndlovu finds the returned reflection in his inbox and submits it again (act-3-operations.md:509)
 Role: Trainee — Dr Sipho Ndlovu
 Route: / → /activities/{ActivityId:int} → /activities/inbox
 Do: From the dashboard's Needs you card, open the reflection. Expand "What I will do differently": "Start the sepsis
@@ -676,7 +677,27 @@ Expect: Needs you, badged 1, lists the reflection alone, linked as "Reflective E
   discuss or review. Your drafts and work returned to you are under My activities, in Needs you.", with Open My
   activities (T342).
 
-Step 3.18 — Dr du Plessis logs a teaching session (act-3-operations.md:563)
+Step 3.17a — Dr Molefe files her six-monthly self-assessment, and Dr Patel signs it off (act-3-operations.md:562)
+Role: Trainee — Dr Lerato Molefe; then Assessor — Dr Mohammed Patel
+Route: /activities/new → /activities/new?type=self_assessment_cpsa → /activities/{ActivityId:int} → /activities/inbox →
+  /activities/{ActivityId:int}
+Do: Play this step last in the act, after Step 3.57, so every other activity keeps the number the act gives it (R24).
+  As Dr Molefe, file a Self-Assessment and Learning Plan (Paediatrics): Mentor Dr Patel, Period from `D−182`, Period
+  to `D−1`, for the self-reflection "Entrusted in practice on PAED-001 and PAED-012; I still ask for help with
+  handover on a busy night", and for the learning plan "Lead the evening handover twice a week, with a Direct
+  Observation each month". Submit. Then, as Dr Patel, open it from Activity inbox, try Sign off with the comments
+  empty, then write "An honest account; we agreed the handover plan" and sign it off.
+Expect: The picker lists it under Discussed or reviewed, not rated. Its form has no EPA field and no Entrustment
+  section: Self-assessment (Mentor, Period from, Period to, Self-reflection on the milestones achieved, Learning plan)
+  and Mentor's sign-off, locked, "Mohammed Patel fills this in" once he is named. Period from and Period to read "From
+  the first day of the six months to the last." The Mentor picker offers exactly KGK's active Assessors, as Step 3.1's
+  does. No lateness warning shows: it credits nothing. Submit reads "Submitted. It is now Awaiting sign-off. It is in
+  Mohammed Patel's Activity inbox.", and patel@kgk.wombat.local is emailed the request (R3-A01's shape). Sign off with
+  the comments empty is refused, "Mentor's comments: A value is required."; with them it reads "Signed off. Nothing
+  else waits for you.", the state is Signed off and read-only to both, and the Sign off row is credited "—". Dr
+  Molefe's progress does not change.
+
+Step 3.18 — Dr du Plessis logs a teaching session (act-3-operations.md:586)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=kgk_teaching_log → /activities/{ActivityId:int}
 Do: Choose KGK Teaching Session Log, under Logged by you. Fill in the topic "Recognising the sick child: a triage
@@ -691,7 +712,7 @@ Expect: The form is Act 1's: one section, Teaching session, with five fields, a 
   log credits nothing, and nobody else acts on it." The history's Log row reads Draft → Logged, credited "—", and no
   lateness is recorded.
 
-Step 3.19 — Dr du Plessis logs two more sessions, one from before his programme (act-3-operations.md:615)
+Step 3.19 — Dr du Plessis logs two more sessions, one from before his programme (act-3-operations.md:638)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=kgk_teaching_log → /activities/{ActivityId:int}
 Do: Log two more sessions:
@@ -708,7 +729,7 @@ Expect: Each reads "Logged.". `J−1y−56d` is before his programme started (`J
   that dropped it (the value is on that row's `DroppedJson`, SQL; no drop is silent). A shown consultant is stored: were Registrars kept, Dr Zulu's id
   would be in `DataJson` (T425's tests; 3.18b's scratch check).
 
-Step 3.20 — Dr du Plessis abandons a draft started on the wrong instrument (act-3-operations.md:643)
+Step 3.20 — Dr du Plessis abandons a draft started on the wrong instrument (act-3-operations.md:666)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=dops_cpsa → /activities/{ActivityId:int} → /activities/mine
 Do: Start a DOPS (Paediatrics) by mistake. Choose only the EPA PAED-002 and save the draft. Then cancel it from its page.
@@ -721,7 +742,7 @@ Expect: The draft saves with its other required fields empty, because saving a d
   beside the three Logged sessions, each "Done". Nothing is emailed: a draft awaits nobody, and a cancel by the
   registrar whose activity it is mails nobody (T320, D58).
 
-Step 3.21 — Dr du Plessis asks Dr Khumalo for a CBD (act-3-operations.md:666)
+Step 3.21 — Dr du Plessis asks Dr Khumalo for a CBD (act-3-operations.md:689)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=cbd_cpsa → /activities/{ActivityId:int}
 Do: File a Case-Based Discussion (Paediatrics). Fill in the EPA PAED-002, the assessor Dr Khumalo, the date `D−5`, the
@@ -730,7 +751,7 @@ Expect: Submit to Fatima Khumalo reads "Submitted. It is now Requested. It is in
   khumalo@kgk.wombat.local is emailed "Pieter du Plessis asks you: Case-Based Discussion (Paediatrics) · PAED-002"
   (R3-A01's shape), linking the CBD (T320, D58). The CBD ends Requested. It stays that way to the end of the act; Step 3.51 reads it from Dr Khumalo's side.
 
-Step 3.22 — Dr du Plessis asks Dr Patel to review his portfolio (act-3-operations.md:681)
+Step 3.22 — Dr du Plessis asks Dr Patel to review his portfolio (act-3-operations.md:704)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=portfolio_review_cpsa → /activities/{ActivityId:int}
 Do: File a Portfolio and Logbook Review (Paediatrics). Fill in the EPA PAED-015, the reviewer Dr Patel, the review
@@ -745,7 +766,7 @@ Expect: The EPA picker offers PAED-015 only, the one EPA whose list names the po
   reads Review period to `D−1`, the period's last day, under the form's own label for it (T347), and Credit "None: a
   portfolio and logbook review credits nothing". The review stays Awaiting review to the end of the act.
 
-Step 3.23 — Dr Mahlangu files a DOPS, and the EPA picker follows the tool lists (act-3-operations.md:707)
+Step 3.23 — Dr Mahlangu files a DOPS, and the EPA picker follows the tool lists (act-3-operations.md:730)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /activities/new → /activities/new?type=dops_cpsa → /activities/{ActivityId:int}
 Do: File a DOPS (Paediatrics) for a lumbar puncture on a four-month-old with suspected meningitis. First look for
@@ -758,7 +779,7 @@ Expect: Request's fields follow the seed: EPA, Assessor, Date observed, Procedur
   patel@kgk.wombat.local is emailed "Nomsa Mahlangu asks you: DOPS (Paediatrics) · PAED-002" (R3-A01's shape). The DOPS
   ends Requested.
 
-Step 3.25 — Dr Molefe files six workplace-based assessments (act-3-operations.md:756)
+Step 3.25 — Dr Molefe files six workplace-based assessments (act-3-operations.md:779)
 Role: Trainee — Dr Lerato Molefe
 Route: /activities/new → /activities/new?type=… → /activities/{ActivityId:int} → /activities/mine
 Do: File and submit each of these, filling in every Request field. The clinical context below is the presenting
@@ -781,7 +802,7 @@ Expect: Each ends Requested, with no lateness warning, since all six are within 
   Patel "Lerato Molefe asks you: DOPS (Paediatrics) · PAED-001"; Dr Botha "Lerato Molefe asks you: Mini-CEX
   (Paediatrics) · PAED-012"; Dr Khumalo "Lerato Molefe asks you: Case-Based Discussion (Paediatrics) · PAED-012".
 
-Step 3.27 — Dr Dlamini files three more (act-3-operations.md:831)
+Step 3.27 — Dr Dlamini files three more (act-3-operations.md:854)
 Role: Trainee — Dr Anele Dlamini
 Route: /activities/new → /activities/new?type=… → /activities/{ActivityId:int}
 Do: File and submit:
@@ -796,7 +817,7 @@ Expect: Each ends Requested, its result adding its assessor's inbox: Thandi Zulu
   Case-Based Discussion (Paediatrics) · PAED-001", Dr Botha "Anele Dlamini asks you: Clinical Case Analysis
   (Paediatrics) · PAED-001" and Dr Khumalo "Anele Dlamini asks you: Mini-CEX (Paediatrics) · PAED-004".
 
-Step 3.29 — Dr Mahlangu asks Dr Zulu for a Mini-CEX, which is left unrated (act-3-operations.md:881)
+Step 3.29 — Dr Mahlangu asks Dr Zulu for a Mini-CEX, which is left unrated (act-3-operations.md:904)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics): PAED-004, Dr Zulu, `D−10`, Neonatal unit, "Term neonate with jaundice on day three",
@@ -805,7 +826,7 @@ Expect: Submit to Thandi Zulu reads "Submitted. It is now Requested. It is in Th
   zulu@kgk.wombat.local is emailed "Nomsa Mahlangu asks you: Mini-CEX (Paediatrics) · PAED-004" (R3-A01's shape),
   linking it (T320, D58). The Mini-CEX ends Requested.
 
-Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:945)
+Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:947)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics) on PAED-002 with:

@@ -33,7 +33,7 @@ namespace Wombat.Infrastructure.Tests.Persistence;
 /// </para>
 /// <para>
 /// Two neighbours share the vocabulary: every seeded activity type states which instrument it is
-/// (<c>WbaToolKey</c>), and the seeder inserts the College's twelve instruments as <see cref="WbaTool" /> rows. A seeded
+/// (<c>WbaToolKey</c>), and the seeder inserts the College's thirteen instruments (Annexure A's twelve and page 8's self-assessment, T170) as <see cref="WbaTool" /> rows. A seeded
 /// type with the wrong key, or none, is refused or unrestricted on every EPA with a list, so the keys are pinned here
 /// too. The seeders never write a list or a key into a row that already exists; they warn instead, and those warnings
 /// are pinned as the behaviour they are.
@@ -103,7 +103,10 @@ public sealed class PaediatricCatalogueToolSeedTests
         ("PAED-015", ["cbd", "direct_observation", "learner_feedback", "msf", "portfolio_review"]),
     ];
 
-    /// <summary>The College's twelve instruments, as keys, in ordinal order.</summary>
+    /// <summary>
+    /// The College's thirteen instruments, as keys, in ordinal order: Annexure A's twelve, and page 8's fourth information
+    /// source, the candidate's self-assessment, which is on no EPA's list (T170).
+    /// </summary>
     private static readonly string[] VocabularyKeys =
     [
         "cbd",
@@ -118,6 +121,7 @@ public sealed class PaediatricCatalogueToolSeedTests
         "portfolio_review",
         "rca",
         "reflective_exercise",
+        "self_assessment",
     ];
 
     /// <summary>
@@ -127,7 +131,7 @@ public sealed class PaediatricCatalogueToolSeedTests
     private static readonly string[] UndefinedOnPage8 = ["chart_stimulated_recall", "learner_feedback", "portfolio_review"];
 
     /// <summary>
-    /// Which instrument every seeded activity type is. The twelve CPSA seeds, the generic Mini-CEX, DOPS and CBD (the
+    /// Which instrument every seeded activity type is. The thirteen CPSA seeds, the generic Mini-CEX, DOPS and CBD (the
     /// same instruments: unkeyed, they would be unrestricted on every EPA with a list), and null for the seven generic
     /// types that are not College-named instruments (D21). Every seed entry is listed, so a new seed forces a decision
     /// here.
@@ -147,6 +151,8 @@ public sealed class PaediatricCatalogueToolSeedTests
         ("portfolio_review_cpsa", "portfolio_review"),
         // T164: the system-written learner-feedback record. Its key is what PAED-015's list names.
         ("learner_feedback_cpsa", "learner_feedback"),
+        // T170: page 8's fourth information source, on no EPA's list.
+        ("self_assessment_cpsa", "self_assessment"),
         ("mini_cex", "mini_cex"),
         ("dops", "dops"),
         ("cbd", "cbd"),
@@ -349,11 +355,12 @@ public sealed class PaediatricCatalogueToolSeedTests
     }
 
     /// <summary>
-    /// Twelve instruments, no more. Learner feedback stays distinct from MSF (the College has not declared it an
-    /// alias), and the two aliases are not instruments of their own (D4, D12).
+    /// Thirteen instruments, no more: Annexure A's twelve and page 8's self-assessment (T170). Learner feedback stays
+    /// distinct from MSF (the College has not declared it an alias), and the two aliases are not instruments of their
+    /// own (D4, D12).
     /// </summary>
     [Fact]
-    public async Task TheVocabulary_IsExactlyTheCollegesTwelveInstruments()
+    public async Task TheVocabulary_IsExactlyTheCollegesThirteenInstruments()
     {
         var catalogue = await PaediatricCatalogueSeeder.ReadCatalogueForTestsAsync();
 
@@ -416,7 +423,7 @@ public sealed class PaediatricCatalogueToolSeedTests
 
         using var document = JsonDocument.Parse(File.ReadAllText(CataloguePath));
         var entries = document.RootElement.GetProperty("wbaToolVocabulary").EnumerateArray().ToArray();
-        entries.Should().HaveCount(12);
+        entries.Should().HaveCount(13);
 
         var problems = FindUnaccountedKeys(
             entries, VocabularyEntryLabel, declared, DeliberatelyUnreadVocabularyEntryKeys, "WbaToolSeed", "vocabulary entry");
@@ -537,7 +544,7 @@ public sealed class PaediatricCatalogueToolSeedTests
     /// with page 8's definition where there is one and nothing invented where there is not.
     /// </summary>
     [Fact]
-    public async Task TheVocabularyRows_AreTheTwelveInstruments_NamedAndDefinedAsTheCatalogueSays()
+    public async Task TheVocabularyRows_AreTheThirteenInstruments_NamedAndDefinedAsTheCatalogueSays()
     {
         var catalogue = await PaediatricCatalogueSeeder.ReadCatalogueForTestsAsync();
         var database = new SeedDatabase();
@@ -559,7 +566,7 @@ public sealed class PaediatricCatalogueToolSeedTests
         tools.Where(tool => UndefinedOnPage8.Contains(tool.Key))
             .Should().HaveCount(3).And.OnlyContain(tool => tool.Description == null, "page 8 defines none of these three");
         tools.Where(tool => !UndefinedOnPage8.Contains(tool.Key))
-            .Should().HaveCount(9).And.OnlyContain(tool => !string.IsNullOrWhiteSpace(tool.Description), "page 8 defines the other nine");
+            .Should().HaveCount(10).And.OnlyContain(tool => !string.IsNullOrWhiteSpace(tool.Description), "page 8 defines the other ten");
     }
 
     /// <summary>
@@ -579,7 +586,7 @@ public sealed class PaediatricCatalogueToolSeedTests
         await database.BootAsync(catalogueLog, dataLog);
 
         var after = await database.ReadToolRowsAsync();
-        after.Should().HaveCount(12).And.Equal(before);
+        after.Should().HaveCount(13).And.Equal(before);
         catalogueLog.Warnings.Should().BeEmpty();
         dataLog.Warnings.Should().BeEmpty();
     }
@@ -759,8 +766,8 @@ public sealed class PaediatricCatalogueToolSeedTests
 
             results.Where(result => ActivityTypeSeedCatalogue.For(ActivityTypeSeedSource.PaediatricCollege)
                     .Any(entry => entry.Key == result.Key))
-                // Twelve since T164 seeded learner_feedback_cpsa.
-                .Should().HaveCount(12)
+                // Thirteen since T170 seeded self_assessment_cpsa.
+                .Should().HaveCount(13)
                 .And.OnlyContain(result => result.Outcome == ActivityTypeSeedRefreshOutcome.Unchanged, "boot {0}", boot);
         }
 
@@ -785,8 +792,8 @@ public sealed class PaediatricCatalogueToolSeedTests
     }
 
     /// <summary>
-    /// Every one of the College's twelve instruments has a CPSA seed. T154 seeded the last two a person files, and T164
-    /// the last of all, learner feedback, which is system-written like MSF (D35). A new instrument in the vocabulary, or a
+    /// Every one of the College's thirteen instruments has a CPSA seed. T154 seeded the last two of Annexure A's a person
+    /// files, T164 learner feedback, which is system-written like MSF (D35), and T170 page 8's self-assessment. A new instrument in the vocabulary, or a
     /// seed withdrawn, changes this deliberately.
     /// </summary>
     [Fact]
@@ -810,7 +817,7 @@ public sealed class PaediatricCatalogueToolSeedTests
         var vocabulary = catalogue.WbaToolVocabulary.Select(tool => tool.Key).ToHashSet(StringComparer.Ordinal);
 
         var entries = ActivityTypeSeedCatalogue.For(ActivityTypeSeedSource.PaediatricCollege).ToArray();
-        entries.Should().HaveCount(12);
+        entries.Should().HaveCount(13);
 
         using var scope = new AssertionScope();
         foreach (var entry in entries)

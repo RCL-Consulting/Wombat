@@ -9,6 +9,7 @@ using Wombat.Application.Features.Activities.Services;
 using Wombat.Application.Features.CommitteeDecisions;
 using Wombat.Domain.CommitteeDecisions;
 using Wombat.Web.Components.Shared;
+using Wombat.Web.Components.Pages.CommitteeDecisions.Review;
 using Wombat.Web.Components.Shared.Activities;
 using Wombat.Web.Services;
 using Wombat.Web.Tests.Activities;
@@ -109,6 +110,8 @@ public sealed partial class ReviewPageStatesTests : ReviewPageTestBase
         Text(cut.Find("#evidence-snapshot h2")).Should().Be("Evidence snapshot");
         Text(cut.Find("#evidence-snapshot p.muted")).Should().Be("Frozen when the review started, 2026-10-05 · 6 items");
         cut.FindAll("#evidence-snapshot h3").Select(Text).Should().Equal(
+            // T170: the self-assessment's slot comes first, and says so when the window froze none.
+            "The registrar's self-assessment and learning plan",
             "PAED-001 — Providing paediatric emergency care to children",
             "PAED-010 — Leading and operating within a clinical team",
             "Not about a single EPA");
@@ -122,6 +125,59 @@ public sealed partial class ReviewPageStatesTests : ReviewPageTestBase
         line.QuerySelector("a")!.GetAttribute("href").Should().Be("/activities/12?from=review-30&at=snap-12");
         Text(cut.Find("#snap-1")).Should().Be("Default MSF #1 · Released · 6 responses");
     }
+
+    [Fact]
+    public void TheSnapshot_SaysWhenTheWindowFrozeNoSelfAssessment()
+    {
+        var cut = Render(Review());
+
+        Text(cut.Find("#evidence-self-assessment + p.muted")).Should().StartWith("Page 8's fourth source for every EPA's decision");
+        Text(cut.Find("#evidence-snapshot")).Should().Contain("None is dated within this review's window.");
+    }
+
+    /// <summary>
+    /// T170: the self-assessment the panel reads has a slot of its own before the EPAs, naming its mentor, and the window's
+    /// others are listed under it; none of them is among the lines about no single EPA.
+    /// </summary>
+    [Fact]
+    public void TheSnapshot_ShowsTheLatestSelfAssessment_InItsSlot_WithItsMentor_AndTheOthersUnderIt()
+    {
+        var review = Review() with
+        {
+            EvidenceItems = [.. Snapshot(), SelfAssessment(31, new DateOnly(2026, 6, 30)), SelfAssessment(32, new DateOnly(2025, 12, 31))]
+        };
+
+        var cut = Render(review);
+
+        cut.FindAll("#evidence-snapshot h3").Select(Text).First().Should().Be("The registrar's self-assessment and learning plan");
+        var line = cut.Find("#snap-31");
+        Text(line).Should().Be(
+            "Self-Assessment and Learning Plan (Paediatrics) #31 · Mentor: David Naidoo · Signed off · about no EPA · unrated");
+        line.QuerySelector("a")!.GetAttribute("href").Should().Be("/activities/31?from=review-30&at=snap-31");
+        Text(cut.Find("#evidence-self-assessment-earlier")).Should().Be("Also in this window:");
+        Text(cut.Find("#snap-32")).Should().StartWith("Self-Assessment and Learning Plan (Paediatrics) #32");
+        cut.FindAll("#evidence-across-epas ~ ul li a").Select(Text).Should().NotContain(text => text.Contains("Self-Assessment"));
+    }
+
+    [Theory]
+    [InlineData("Mentor", "David Naidoo", "Mentor: David Naidoo")]
+    [InlineData("Supervisor", "David Naidoo", "Supervisor: David Naidoo")]
+    [InlineData(null, "David Naidoo", "Signed off by David Naidoo")]
+    [InlineData("Mentor", null, null)]
+    public void TheSelfAssessmentsSignOff_IsNamedByItsFormsOwnLabel(string? label, string? name, string? expected)
+        => ReviewWords.SignOffLine(label, name).Should().Be(expected);
+
+    private static CommitteeEvidenceDto SelfAssessment(int id, DateOnly periodTo)
+        => new(
+            id, CommitteeEvidenceSourceType.Activity, id, null, null, $"Self-Assessment and Learning Plan (Paediatrics) #{id}",
+            "Signed off · about no EPA · unrated", new DateTime(2026, 9, 30, 8, 0, 0, DateTimeKind.Utc),
+            InstrumentKey: "self_assessment", InstrumentName: "Self-assessment and learning plan", IsRatedInstrument: false,
+            ObservedOn: periodTo, ObservedOnDeclared: true, SourceState: "signed_off", SourceFinished: true,
+            AssessorUserId: Naidoo, SourceStateLabel: "Signed off", ActivityTypeId: 60)
+        {
+            AssessorName = "David Naidoo",
+            SignOffLabel = "Mentor"
+        };
 
     [Fact]
     public void OpenedAtASnapshotLine_ThePageTakesTheFocusThere_OnceTheLineIsDrawn()
