@@ -63,4 +63,10 @@ BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
 - **Replay leftovers:** acts 4-6 and most of the appendix not replayed this time; 2.31's reload not played;
   `replay-pw.env` holds two WB_PW_KRUGER lines (the last is right).
 
-**Next:** T157, the deploy (operator).
+- **The College answered (2026-12-03, pasted):** recorded in EPA-PROGRAMME § 3F. Operator decided: semester 2 and the
+  year end 31 December (T429); six full months before a committee sitting (T430); neonatal routing removed, one CCC
+  (T431); T170's mentor is a consultant the registrar names. MSF stays off the trajectory (our advice, in the follow-up).
+  Follow-up `knowledge/college-message-2026-12-followup.md`: seven points (Q1 date, finishing, length, audit, form,
+  other-institution assessors, appeal window). The old wombat DBs on PG 16 dropped (26; ClinicAssist kept).
+
+**Next:** T429, T430, T431, T170 (operator to start); T157, the deploy (operator).

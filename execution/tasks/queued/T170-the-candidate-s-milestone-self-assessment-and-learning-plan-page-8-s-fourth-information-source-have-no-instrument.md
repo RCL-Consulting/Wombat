@@ -49,7 +49,7 @@ Then, on the answer:
 
 ## Verification
 
-- [ ] The College's answer, or the operator's decision to proceed without one, is recorded here.
+- [x] The College's answer, or the operator's decision to proceed without one, is recorded here. (2026-12-03, below)
 - [ ] A trainee can file the instrument and a supervisor can record the discussion. Application tests, and a browser
       run on dev.
 - [ ] It appears in the committee's evidence view for its period. Browser.
@@ -59,3 +59,11 @@ Then, on the answer:
 ## Related
 
 [T120] (the precedent for seeding an unrated instrument), [T129] (the College message), [T131], [T167], [T169].
+
+## The College's answer (2026-12-03)
+
+Q11 of `college-message-2026-12.md`: "Should be 6 monthly – sign off should be their mentor." The operator decided the
+mentor is a consultant the registrar names on the form (an Assessor-role nominee, as `reflective_exercise_cpsa` does),
+no new role. Whether the College has a set form is asked again in the follow-up; until then the instrument holds a
+self-reflection on the milestones achieved and a learning plan, as page 8 words them, written every six months (one
+per semester), signed off by the named mentor. Now buildable.

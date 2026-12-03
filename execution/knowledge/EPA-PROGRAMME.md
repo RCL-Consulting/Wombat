@@ -519,7 +519,8 @@ what the column means is § 3F question 10). *Rejected:* `currency` (breaks Anne
 Annexure B's split may be planning guidance rather than a hard per-semester target.
 
 **D40 — The calendar: semester 1 is January–June, semester 2 July–December; June is semester 1; December folds
-into semester 2.** The resolver must be total — it runs inside credit, and nothing bounds an encounter date — so a
+into semester 2.** *Revised 2026-12-03 by the College's answer ("July – December"): semester 2 and the academic year end
+on 31 December, so December is no longer a fold-in and the nominal 30 November end goes ([T429]).* The resolver must be total — it runs inside credit, and nothing bounds an encounter date — so a
 December encounter lands in semester 2 of its year and the page shows the College's nominal end (30 November) as
 the period's end, with a December notice. The boundary lives in one month-and-day constant on `AcademicPeriod`,
 so a mid-June answer is expressible; changing it is one line plus a rebuild. *Rejected:* December as next year's
@@ -533,7 +534,8 @@ is still stamped with what it credited (a suppressed credit would stamp 0 and ra
 curriculum). *Rejected:* rows at each item's own grain (stranded by an edit), and a per-activity ledger (cleaner,
 but it replaces the table under every reader for a benefit the rebuild already gives).
 
-**D42 — What "part-way through" means for D14 (provisional).** D14 was asked about "a registrar who starts
+**D42 — What "part-way through" means for D14 (provisional; the semester rule confirmed by the College 2026-12-03,
+which adds that a registrar is first assessed after six full months, [T430]).** D14 was asked about "a registrar who starts
 mid-year" and says nothing about how late is late. A literal reading exempts a registrar who starts on the first
 working day of January — 1 January is a public holiday — from a whole year's annual targets. So: a **semester**
 target applies if the programme started within the semester's first calendar month (an invented tolerance, named
@@ -577,6 +579,27 @@ optional. 11 gates [T170], which does not invent the form. They are listed so th
     learning plan, how often is it written, and who signs it off?
 12. **Clinical audit on EPA 10** ([T154], D45): descriptor 10.5 says "Conduct a clinical audit", but Annexure A's list for EPA 10 does not name the audit, so Wombat refuses an audit filed against PAED-010. Should the list include it?
 13. **An appeal window** ([T366], flow 09, *new 2026-10-14*): may a registrar appeal a ratified committee decision at any time, as Wombat allows now, or within a set period after it is ratified? If there is one, how long, and from which date?
+
+**The College's answers, 2026-12-03** (to `college-message-2026-12.md`, pasted by the operator; question numbers are
+that message's, not this list's; the operator decided each change the same day):
+
+| Q | The College's answer (verbatim where short) | What Wombat does |
+|---|---|---|
+| 1 June | "It is a date set out for Semester 1 review" | Not a fixed date: follow-up asks which date and who sets it. Interim (30 June) stands |
+| 2 December | "July – December" | **Semester 2 and the academic year end on 31 December** (D40 revised; [T429]) |
+| 3 Per-semester | "Not sure" | Interim stands (a target each semester, D39) |
+| 4 Part-way | Starting mid-period (e.g. April): "must only be assessed after a full 6 month of completion of training at next review date – that would be December" | D42's semester rule confirmed (a January start is held to semester 1, a later one is exempt); **a registrar reaches a committee sitting only after six full months of training** ([T430]). Finishing part-way: unanswered |
+| 5 Programme length | (no answer) | Interim stands; follow-up |
+| 6 Currency | "Not sure" | Interim stands (a decision cadence, not an expiry) |
+| 7 Clinical observed interaction | "Keep as separate tools" | Confirms D12 and [T122] as built |
+| 8 Chart-stimulated recall | "Not sure" | Interim stands (separate tools) |
+| 9 Learner feedback | "Not sure" | Interim stands (counted, reported, not gated; D35) |
+| 10 Audit on EPA 10 | "Will check for you" | Pending |
+| 11 Self-assessment | "Should be 6 monthly – sign off should be their mentor" | **[T170] unblocked**: every six months, signed off by a mentor the registrar names (a consultant, no new role; operator). Whether a set form exists: follow-up |
+| 12 Other-institution assessors | (no answer) | Interim stands ([T152]); follow-up |
+| 13 Committees | "Each university will set up their own CCC – this includes neonatal. The neonatal EPAs will be evaluated by the same CCC" | **The neonatal-panel routing is removed**: EPAs 4 and 5 go to the institution's committee ([T431]) |
+| 14 Appeal window | (no answer) | Interim stands (any time); follow-up |
+| 15 MSF on the trajectory | "Not sure. Advice please" | Advice given: keep it as evidence only (D36): an MSF level summarises many people's impressions over a period, not one observed encounter by a named assessor, which is what the trajectory plots. Follow-up offers it |
 
 ### 3D. Decisions inside one task
 

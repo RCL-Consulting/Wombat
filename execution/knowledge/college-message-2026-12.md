@@ -1,5 +1,8 @@
 # Message to the College (December 2026)
 
+**Sent and answered 2026-12-03.** The answers are in `EPA-PROGRAMME.md` § 3F; the follow-up is `college-message-2026-12-followup.md`.
+
+
 Replaces the unsent September draft (`college-message-2026-09.md`). The message runs from **Subject** to the signature;
 everything under "For us" below the second rule is internal and is not sent.
 
