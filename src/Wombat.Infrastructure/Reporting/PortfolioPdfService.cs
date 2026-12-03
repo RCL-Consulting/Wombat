@@ -143,7 +143,7 @@ internal sealed partial class PortfolioPdfService : IPortfolioPdfService
         var progress = await LoadEpaProgressAsync(request, traineeProfile, cancellationToken);
         var activities = await LoadActivitiesAsync(request, read, cancellationToken);
         var msf = await LoadMsfAsync(request, frame, cancellationToken);
-        var audit = await LoadAuditAsync(request, read, cancellationToken);
+        var audit = await LoadAuditAsync(request, read, activities.Groups, cancellationToken);
 
         return new PortfolioData(frame, stars, committee, progress, activities, msf, audit);
     }

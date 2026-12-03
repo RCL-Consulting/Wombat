@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using Wombat.Application.Features.Activities;
 using Wombat.Application.Features.Activities.Services;
 using Wombat.Application.Features.Epas;
 using Wombat.Domain.Activities;
@@ -344,11 +345,8 @@ public sealed partial class ActivitiesSectionTests
             db, ["seed:cpsa:scale:v11.1", "Other Scale"], CancellationToken.None);
         var levels = await PortfolioLevels.LoadAsync(db, [ScaleId, OtherScaleId], subSpecialityId: null);
 
-        var ordered = activities
-            .OrderBy(activity => activity.ActivityType.Name, ReportOrder.Text)
-            .ThenByDescending(activity => activity.ObservedOn)
-            .ThenBy(activity => activity.Id)
-            .ToList();
+        var groups = PortfolioTypeGroups.Build(activities, new Dictionary<int, ActivityTypeOwnerWords>());
+        var ordered = groups.SelectMany(group => group.Activities).ToList();
         var references = new PortfolioFieldReferences(
             new Dictionary<int, string>
             {
@@ -361,7 +359,7 @@ public sealed partial class ActivitiesSectionTests
 
         return new ActivitiesSectionData(
             ordered,
-            ordered.GroupBy(activity => activity.ActivityType.Name).ToDictionary(group => group.Key, group => group.ToList()),
+            groups,
             [],
             versions,
             workflows,

@@ -37,7 +37,7 @@ internal static class PortfolioDataFixture
     /// <summary>An empty activities section.</summary>
     public static ActivitiesSectionData NoActivities { get; } = Activities([]);
 
-    /// <summary>The activities section holding <paramref name="activities" />, grouped by their type's name.</summary>
+    /// <summary>The activities section holding <paramref name="activities" />, as one group headed <paramref name="typeName" />.</summary>
     public static ActivitiesSectionData Activities(
         IReadOnlyList<Activity> activities,
         Dictionary<(int ActivityTypeId, int Version), ActivityTypeVersion>? schemaVersions = null,
@@ -47,7 +47,7 @@ internal static class PortfolioDataFixture
             activities.ToList(),
             activities.Count == 0
                 ? []
-                : new Dictionary<string, List<Activity>> { [typeName] = activities.ToList() },
+                : [new PortfolioTypeGroup(activities[0].ActivityTypeId, typeName, activities.ToList())],
             [],
             schemaVersions ?? [],
             workflows ?? new Dictionary<(int ActivityTypeId, int Version), Workflow?>(),

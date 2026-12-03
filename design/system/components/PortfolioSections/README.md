@@ -69,6 +69,11 @@ on each later page, never alone at a page's foot. Sections are 24 pt apart.
   a person by name ("Unknown person" for one not held). A Multi-Source Feedback activity is one line, "#22 · Recorded ·
   encounter 2026-11-29 · evidence for PAED-010 · the campaign’s report is in section 5, page 9". The section's level key
   last.
+- One group an activity type, never a name (T423): a type's activities on different versions are one group; two types
+  sharing a name are two, each heading saying whose it is in the type list's Set by words, "Mini-CEX, set by CPSA · 2",
+  "Mini-CEX, set by Kgosi Kgari Teaching Hospital · 1" (then the discipline, "…, set by CPSA for Paediatrics /
+  Neonatology", where the owner alone does not tell them apart; then "(1 of 2)"). A name no other group shares prints
+  plain.
 - None: "No activity has an encounter in this period." ("No activity is on record." with no period).
 
 ## 5 · Multi-Source Feedback

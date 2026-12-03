@@ -6271,7 +6271,14 @@ What is built, where it differs from flow 20's round-3 boards (`design/flows/20-
   all; `PreventPageBreak` left the heading at the foot), except a first card whose upper-bound height passes 540 pt,
   which is `PreventPageBreak` and may leave its heading at a foot. An EPA field prints "PAED-012 · ‹title›". The MSF
   record's "section 5, page ‹p›" is formatted explicitly (`Format`): a forward section-page number with QuestPDF's
-  default placeholder broke the layout.
+  default placeholder broke the layout. **A group is an activity type, never a name** (T423, CR-3;
+  `PortfolioTypeGroups`): keyed by the type's id, so one type's activities pinned to different versions stay one group,
+  and two types sharing a name (an institution's and the College's, which the builder's name rule cannot see across)
+  are two. The heading prints the type's name; where another group of the file shares it (trimmed, case folded), each
+  says whose it is in the activity-type list's Set by words, "Mini-CEX, set by CPSA · 2", "Mini-CEX, set by Kgosi Kgari
+  Teaching Hospital · 1", "…, set by the platform"; where the owner does not tell them apart, the discipline too, "…, set
+  by CPSA for Paediatrics / Neonatology"; any still alike, "(1 of 2)" in id order. A name no other group shares prints
+  plain. Groups by heading (`ReportOrder`), then id.
 - **Section 5** prints no lead when no report is released (R3-D05, U04). Its groups keep the aggregation's order
   (Consultant before Nurse), every average "of 5". Learner feedback is labelled "Learner feedback" under the campaign and
   "Teaching contexts" (the longer label wrapped in the 96 pt column); its rules are 0.5 pt `InputBorder`, not the

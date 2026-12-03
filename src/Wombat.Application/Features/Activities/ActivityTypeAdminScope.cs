@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.Activities.Dtos;
+using Wombat.Application.Features.Activities.Queries.GetActivityTypeEditor;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Institutions;
 
@@ -173,6 +174,38 @@ public static class ActivityTypeAdminScope
         ActivityScope.Institution => new ActivityTypeOwnerDto(ActivityTypeOwnerKind.Institution, target.Name),
         _ => new ActivityTypeOwnerDto(ActivityTypeOwnerKind.Platform, null)
     };
+
+    /// <summary>
+    /// Whose each of these types is, in the words the list's Set by and the copy chooser name an owner in
+    /// (<see cref="OwnerOf" />, then <c>ActivityTypeListRule.OwnerWords</c>): the College by its short code, the institution
+    /// by its name, "the platform"; with the discipline a College type is set for ("Paediatrics", "Paediatrics /
+    /// Neonatology"), null for any other. For a reader outside the admin pages that must tell two types sharing a name
+    /// apart (T423: the portfolio PDF's instrument headings). At most three queries, none for Global types alone.
+    /// </summary>
+    /// <remarks>
+    /// It takes no principal and judges no access: it names the owner of whatever types it is given. A caller must already
+    /// have authorised its reader to see those types' activities (the portfolio export reads only what
+    /// <c>WhereReadableBy</c> admits), and must not use it to reveal types the reader could not otherwise see.
+    /// </remarks>
+    public static async Task<IReadOnlyDictionary<int, ActivityTypeOwnerWords>> OwnerWordsAsync(
+        IApplicationDbContext dbContext,
+        IReadOnlyCollection<(int ActivityTypeId, ActivityScope Scope, int? ScopeId)> types,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        var targets = await ScopeTargetsAsync(
+            dbContext, types.Select(type => (type.Scope, type.ScopeId)).ToList(), cancellationToken);
+        var words = new Dictionary<int, ActivityTypeOwnerWords>();
+        foreach (var (id, scope, scopeId) in types)
+        {
+            var target = targets(scope, scopeId);
+            words[id] = new ActivityTypeOwnerWords(
+                ActivityTypeListRule.OwnerWords(OwnerOf(scope, target)),
+                scope is ActivityScope.Speciality or ActivityScope.SubSpeciality ? target.Name : null);
+        }
+
+        return words;
+    }
 
     /// <summary>
     /// The scopes the caller may put a type in, each with every target the caller may put it at, in the order the Scope
@@ -366,6 +399,16 @@ public static class ActivityTypeAdminScope
 /// sub-speciality. All null for a target that does not exist.
 /// </summary>
 internal readonly record struct ScopeTarget(string? Name, int? OwningCollegeId, string? OwningCollegeShortCode);
+
+/// <summary>
+/// Whose an activity type is, in words (T423): <see cref="ActivityTypeAdminScope.OwnerWordsAsync" />.
+/// </summary>
+/// <param name="Owner">The owner as the list's Set by names it, for a sentence: "CPSA", "Kgosi Kgari Teaching Hospital", "the platform".</param>
+/// <param name="Discipline">
+/// The speciality ("Paediatrics") or "Speciality / Sub-speciality" a College's type is set for; null for an institution's
+/// or the platform's type, and for a target that no longer exists.
+/// </param>
+public sealed record ActivityTypeOwnerWords(string Owner, string? Discipline);
 
 /// <summary>What a caller the guard admits may change (T407).</summary>
 public enum ActivityTypeWriteMode

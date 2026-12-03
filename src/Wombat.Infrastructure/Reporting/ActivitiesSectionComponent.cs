@@ -25,8 +25,9 @@ namespace Wombat.Infrastructure.Reporting;
 /// with its first card, and repeats with "(continued)" atop a page its cards run onto (R3-P07, X09).
 /// </para>
 /// <para>
-/// <b>Order</b> (cdS5): the loader's, instrument by <see cref="ReportOrder" />, newest encounter first, then id; the groups
-/// by the same comparer.
+/// <b>Order</b> (cdS5): the loader's (<see cref="PortfolioTypeGroups" />): a group per activity type, never per name
+/// (T423), by heading with <see cref="ReportOrder" />, then the type's id; in each, newest encounter first, then id. Two
+/// types sharing a name each say whose they are: "Mini-CEX, set by CPSA · 2".
 /// </para>
 /// </remarks>
 internal static class ActivitiesSectionComponent
@@ -50,7 +51,7 @@ internal static class ActivitiesSectionComponent
         var count = data.Activities.Count;
         return count == 0
             ? "none"
-            : $"{count.ToString(CultureInfo.InvariantCulture)}, in {EmailWords.Count(data.ActivitiesByType.Count, "instrument", "instruments")}";
+            : $"{count.ToString(CultureInfo.InvariantCulture)}, in {EmailWords.Count(data.Groups.Count, "instrument", "instruments")}";
     }
 
     /// <summary>
@@ -88,9 +89,9 @@ internal static class ActivitiesSectionComponent
 
         container.SectionHeading(Name, $"{Number} · {Heading}", Lead(frame), content => content.Column(column =>
         {
-            foreach (var (typeName, activities) in data.ActivitiesByType.OrderBy(pair => pair.Key, ReportOrder.Text))
+            foreach (var group in data.Groups)
             {
-                column.Item().Element(group => ComposeGroup(group, typeName, activities, data));
+                column.Item().Element(slot => ComposeGroup(slot, group.Heading, group.Activities, data));
             }
 
             foreach (var (scale, labels) in PrintedLevels(data))
