@@ -149,3 +149,36 @@ address and hold no exception. Dump `recovery/scenario-r1203-post-act2.dump` (0.
 - Ids: panel 1 (Paed Annual Review Panel); trainee profiles Molefe 2, Dlamini 3, du Plessis 4, Mahlangu 5, Ndlovu 6;
   Zulu's assessor profile 1; EPA ids PAED-001 … 015 are 2 … 16. Act 1's ids hold.
 - Khumalo is "Fatima" since 2.41. All Chrome profiles under `<G>\profiles` are stopped.
+
+### Act 3 (played 2026-12-03, 16:26–16:59 SAST)
+
+**D = 2026-12-03** (the same day). The app was started at 16:22 with `start wombat_scenario_r1203 5186 smtp=keep` (sink
+at 23). The T420 replay's act-3 scripts were copied into `<G>\act-3` (paths, database, the sitting's start 16:26 SAST /
+14:26 UTC in `outcome.sql`, `s3_55`, `s3_57`); `ch.sh` starts and stops each person's Chrome (`a3-<name>` profiles),
+at most five at once. Steps in order, 3.17a last; 3.43 by the Note's stand-in four minutes after the open; the
+`my-msf-reports--foreign` capture (3.50's Note) taken before the release.
+
+**Played:** all 62 steps. Gap: none on 56 (six carry T429's December wording, as the Notes ask). 3.17a (T170): filed,
+refused empty, signed off; one **runbook-wrong**, fixed `78f46bdc` (the sign-off reads "Signed off. 1 more waits for
+you.": Dr Patel still holds 3.22's review; the act's refusals count five), and one **new-defect**, not fixed: the noun
+reads "a Self-Assessment and learning plan" (`ActivityPageModel.LowerFirstWords` keeps a hyphenated word with an inner
+capital). 3.18b holds; 3.19 (T425) holds: the hidden consultant is not stored, the Create row's `DroppedJson` holds Dr
+Zulu's id and the history reads "Removed when hidden: Supervising consultant". **Harness** at 3.38: a rerun created a
+second du Plessis draft (campaign 3); a SQL delete was refused, so it was withdrawn in the page too, and MSF Withdrawn
+reads 2, 3.55's "Msf" 21. 3.43: harness (the stand-in, not the hour), as before.
+
+**End.** Outcome queries: 24 activities in 13 groups; 8 progress rows; recorded 15, late 2; MSF Released 1, Withdrawn 2,
+8 responses, 9 invitations / 0 addresses, 1 template, 1 reminder; failed since 14:26 UTC Create 2, Transition 3. Sink
+**73**: act 3's seq 24–73 (requests, moves, 57 the reminder, 58–59 the nudges, 61–69 invitations, 70 the resent link,
+71 the release, 72–73 the self-assessment's request and sign-off), each From Wombat, no Reply-To, img 0. The act's log
+(`wombat_scenario_r1203.log`, from 16:22) names no cast address and holds no fail line. Dump
+`recovery/scenario-r1203-post-act3.dump` (0.24 MB).
+
+**For act 4's agent.**
+- Database `wombat_scenario_r1203` (state: the post-act3 dump). The app is **stopped**; start it with `start
+  wombat_scenario_r1203 5186 smtp=keep` after `mail.py status` answers (73 mails). The sink is left running (pid 25836).
+- Ids: activities R1–R21 are 1–21 as the act's table (R2 2 declined, R3 3, R4 4, R5–R7 5–7, R8 8, R9 9 the open CBD,
+  R10 10 the open review, R11 11, R12–R17 12–17, R18–R20 18–20, R21 21); MSF records 22 (PAED-010), 23 (PAED-012);
+  self-assessment 24 (Signed off, period 2026-06-04 to 2026-12-02). MSF campaign 1 Released (Molefe); 2 and 3 Withdrawn
+  (du Plessis). Zulu and Botha act as Committee member; Naidoo as Assessor.
+- Chrome profiles `a3-*` under `<G>\profiles`, all stopped.
