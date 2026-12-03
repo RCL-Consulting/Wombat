@@ -1,5 +1,8 @@
 # Act 6 — After graduation: the catalogue is maintained
 
+**The T420 replay (2026-12-03) played only Step 6.14a of this act**, out of order, after acts 1 to 3 (the operator's
+"Acts 1–3 fresh + 3 checks"). Every other step's Actual is an earlier replay's.
+
 **Scenario date.** In the story, early 2027, in the weeks after Dr Molefe's graduation (Act 5). The story's dates are
 narrative only: every date a step types is relative to the replay day `D` (README, "The clock").
 
@@ -486,30 +489,34 @@ Note: A College's CollegeAdmin, or an Administrator (`ActivityTypeScopeGuard`, D
   the exception (T407): its words may be changed, and its release still applies over them, discarding a words draft;
   the replay changes none. The Actual below predates T407; the next replay records its own. The Actual below predates
   T420; the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Activity types in his menu, lit: /admin/activity-types,
-  subtitled "The forms registrars file and assessors complete. You can change the types College of Paediatricians of
-  South Africa sets; the others you can read.", New activity type offered; "22 activity types."; columns Name, Set by,
-  Published, Draft, Status, Actions. His ten rows first, by name, each "CPSA" over "Speciality · Paediatrics", "Version
-  1", "None", Active and Edit named for its row ("Edit Mini-CEX (Paediatrics)"); then the other twelve in one run by
-  name, interleaved, each View: learner_feedback_cpsa and msf_cpsa carry "Written by the learner-feedback release." and
-  "Written by the MSF release.", the Demo rows "DEMO-C" over "Speciality · General Medicine". No KGK Teaching Session
-  Log. View Multi-Source Feedback (Paediatrics) opened /admin/activity-types/21, h1 "Multi-Source Feedback
-  (Paediatrics)", owner line "CPSA · Speciality · Paediatrics", under "Written by the MSF release. Its form changes
-  only with a release of Wombat. Nobody is offered it when filing an activity."; Published "Version 1, 2026-11-29,
-  Wombat's catalogue", Draft "None"; four tabs, no Save draft, Discard draft… or Publish, eight View buttons; no save
-  control, so N10's refusal was not sent. The trail's Activity types returned to the list. New activity type opened
-  /admin/activity-types/new, "New activity type", on Details (five tabs), owner line "CPSA · Speciality · Paediatrics",
-  strip "Not published" / "None"; Form holds the default draft (section Details). Scope is a required radio group
-  ("Scope * required") of Speciality (checked) and Sub-speciality only, Speciality read out as "Paediatrics";
-  Sub-speciality shows a required select of "Paediatrics / Neonatology" (chosen first) and "Paediatrics / Paediatrics",
-  the owner line then "CPSA · Sub-speciality · Paediatrics / Neonatology". Back on Speciality and filled as the Do
-  says, Save draft went to /admin/activity-types/24, "Edit CPSA Case Presentation Log", still on Details, "Draft
-  saved." with the focus; the strip Published "Not published", Draft "Saved 2026-11-29 by Anton Kruger". The trail's
-  Activity types: "23 activity types.", the new row fifth among his own, "CPSA" over "Speciality · Paediatrics", "Not
-  published", "Saved 2026-11-29", Active, Edit ("Edit CPSA Case Presentation Log"). Prof Mbatha's list: "23 activity
-  types.", without it (KGK Teaching Session Log among them); /admin/activity-types/24 reads h1 and tab "Activity type
+Actual (2026-12-03, T420 replay, wombat_scenario_t420): Played out of order, on the database act 3 left (acts 4 to 6 not
+  replayed): Step 6.12's Neonatology and 6.14's corrected title were not made, and nothing was set up. Activity types in
+  his menu, lit, subtitled "The forms registrars file and assessors complete. You can change the types the College of
+  Paediatricians of South Africa sets; the others you can read.", with New activity type and New from an existing type…;
+  "22 activity types.". His twelve `*_cpsa` rows first by name, each "CPSA" over "Speciality · Paediatrics", "Version
+  1", "None", Active and Edit named for its row ("Edit Mini-CEX (Paediatrics)"); msf_cpsa and learner_feedback_cpsa
+  carry "Written by the MSF release." and "Written by the learner-feedback release."; then the ten Demo rows, "DEMO-C"
+  over "Speciality · General Medicine", each View. No KGK type. The dialog: "New from an existing type", its body word
+  for word; "Copy which type?" required (aria-required) and focused, on "Choose a type"; groups CPSA (the ten the
+  College writes, neither release type) and DEMO-C (the ten Demo types). Cancel closed it, the focus back on New from an
+  existing type…. Edit Multi-Source Feedback (Paediatrics): /admin/activity-types/21, on Form, headed "Edit Multi-Source
+  Feedback (Paediatrics)" under the standing notice word for word; Save draft, and Publish aria-disabled with "Save a
+  draft to publish."; no Discard draft…, no Copy to a new type. Workflow "States, as saved" and "Moves, as saved", no
+  control, diagram or JSON; Credit "Credits nothing." and its line, no control. Form: the settings as text, no Add
+  section, Up, Down or Delete; each section and field offers Edit alone; the section's editor its Title, the key as
+  text, Shown "Always" as text; EPA's its Label and Help text, key, type and Required as text, Shown "Always". Nothing
+  saved. The trail back; New activity type: /admin/activity-types/new, "New activity type" focused, on Details, owner
+  line "CPSA · Speciality · Paediatrics", Form the default draft (section Details, field Title). Scope "Scope required",
+  a radio group of Speciality (checked) and Sub-speciality only, Speciality read out as Paediatrics. Sub-speciality:
+  with one sub-speciality (6.12 not played) it is read out as text, "Paediatrics / Paediatrics", not offered as a
+  select; the owner line "CPSA · Sub-speciality · Paediatrics / Paediatrics". Back on Speciality and filled as the Do
+  says, Save draft went to /admin/activity-types/26, "Edit CPSA Case Presentation Log", on Details, "Draft saved."
+  focused; the strip Published "Not published", Draft "Saved 2026-12-03 by Anton Kruger". The trail: "23 activity
+  types.", the row sixth of his own, "CPSA" over "Speciality · Paediatrics", "Not published", "Saved 2026-12-03",
+  Active, Edit. Prof Mbatha: "25 activity types.", without it; /admin/activity-types/26 reads h1 and tab "Activity type
   unavailable", "This activity type does not exist, or you cannot open it.", Go to Activity types, Activity types lit,
-  no id shown. SQL: cpsa_case_presentation_log, id 24, no version.
+  no id shown. SQL: cpsa_case_presentation_log is id 26 (not 24: act 1's copies took 24 and 25), no version, no tool
+  key, active.
 Gap: none
 
 ## Phase 6.D — An EPA paused and restored

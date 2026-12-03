@@ -1,5 +1,8 @@
 # Appendix — cross-cutting
 
+**The T420 replay (2026-12-03) played only Steps A.7.9 and A.7.14 of this appendix**, out of order, after acts 1 to 3
+and Step 6.14a (the operator's "Acts 1–3 fresh + 3 checks"). Every other step's Actual is an earlier replay's.
+
 **Actuals before T361.** An Actual dated before the T361 replay describes the review page with deferral, which D53
 removed; the Expects are the page as built.
 
@@ -2021,19 +2024,26 @@ Expect: Nothing scrolls sideways on any of them (T323).
     since its two columns do not fit the card at 1:1, neither scaled nor scrolled; Edit as JSON closed.
 Note: Since T392 (flow 15, Q1) her menu has no Curriculum adoptions, and Home's Curriculum card ends in Open Curricula;
   the menu the Actual below lists predates it. The Actual below predates T420; the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px: no sideways scroll on Home, Users, the user page,
-  Trainees, the profile or the builder (390 in 390); nothing under 44 px in main on any. The bar "Acting as
-  Institutional admin". Home: People, Curriculum and Your institution stack at 16 to 374; Invite a person, Open Users,
-  Open Curricula and Open Kgosi Kgari Teaching Hospital 44 px. Users: Name or email, Role, Status stack (41 to 349, 44
-  px), Show and Clear full width, 44 px; a grid block per person. Dr Dlamini's account: Roles and scope "Trainee" and
-  "System-managed" apart, Add a role…; Password, Institutional sign-in and Lockout one under another; Lockout's trainee
-  line ("They are not a current trainee. ...") and the reminders line; no Back to users. Trainees: Current trainees and
-  Completed and closed stacked (grid blocks), each Edit and View 44 px. Her profile (/admin/trainees/edit?id=3), "Anele
-  Dlamini's programme", no Back to trainees, "Export Anele Dlamini's portfolio" 44 px (16 to 374) in its header;
-  Curriculum, Programme start date, Expected completion date, then the last day with Mark complete… and Deactivate… (44
-  px). The builder (Activity types → "Edit KGK Teaching Session Log", /admin/activity-types/23): one row of five tabs
-  at y485, each 44 px, Form role "tab" and aria-selected true, the others false; Form's Show offers "Edit the form" and
-  "Preview"; choosing Preview put "Live preview" at y734, the page unscrolled (scrollY 0).
+Actual (2026-12-03, T420 replay, wombat_scenario_t420): Played out of order, after acts 1 to 3 and 6.14a only (acts 4 to
+  6 and A.1 to A.7.8a not replayed; nothing set up). At 390 px (375 inside the scrollbar): nothing scrolls sideways on
+  Home, Users, the user page, Trainees, the profile, or the builder on Form, Preview, Edit the form and Workflow
+  (scrollWidth equal to clientWidth on each), and nothing in main is under 44 px. Home: the three cards stacked; Invite
+  a person, Open Users, Open Curricula and Open Kgosi Kgari Teaching Hospital 44 px, People's counts 58. Users: Name or
+  email, Role and Status stacked, Show and Clear, a block per person. Dr Dlamini's account: Roles and scope "Trainee"
+  and "System-managed" apart, Add a role…; Password, Institutional sign-in and Lockout one under another, Show 44 px;
+  Lockout's trainee line ("They are not a current trainee. …") and the reminders line; no Back to users. Trainees: five
+  current, a block each with Edit 44 px; Completed and closed reads "No programme has ended yet." (act 5 not played, so
+  no block to check). Her profile (/admin/trainees/edit?id=3), "Anele Dlamini's programme", no Back to trainees, "Export
+  Anele Dlamini's portfolio" (16 to 359, 44 px) in its header; Curriculum, Programme start date, Expected completion
+  date, then the last day with Mark complete… and Deactivate… (44 px). The builder (Activity types → "Edit KGK Teaching
+  Session Log", /admin/activity-types/23): five tabs in one row at y537, each 44 px, Form role "tab" and aria-selected
+  true; Show offers "Edit the form" and "Preview" (44 px labels); Preview put "Live preview" at y786, the page
+  unscrolled. Edit the form: each row's Edit, Up, Down and Delete; Supervising consultant's reads "Shown when Audience
+  is Registrars.". Workflow: States and Moves stacked, a block per row (display grid), the label over its key, cells
+  labelled "Kind:", "Who may write the form in it:", "From:", "To:", "Who moves it:", "Checks:", "Note:", "Fields
+  required:"; every Edit, Delete, Add state, Add move 44 px; under them "Drawn from the tables", the one-column top to
+  bottom drawing (222×348 at 1:1 in a 293 px card; the two-column one, 296 wide, hidden), not scaled or scrolled; Edit
+  as JSON closed. Captured `states/activity-type-edit--workflow-narrow.png`.
 Gap: none
 
 ### Step A.7.10 — Dr Kruger on his phone
@@ -2180,18 +2190,21 @@ Note: Since 2026-09-27 (T335, flow 01; T322), `Design/ContrastTests` computes ev
   the state's colour on the edge. White (`--on-fill`) is 5.95:1 on the danger button and 5.88:1 on the success one. The
   focus ring is 4.61:1 on the page background, and an input's border 3.60:1 there. The nav's controls take
   `--nav-focus-ring`, 14.07:1 on the gradient's start.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 1280 px, ratios computed from the rendered colours (no axe
-  here). Sign-in: #333 on white 12.63; Sign in white on #2D6CDF 4.86; input border #7B848D 3.80; Show pressed
-  (aria-pressed true), white on #2D6CDF, 4.86. The nav gradient (#052767 to #3A0647): items #D7D7D7 9.78 and 11.25; the
-  current item white on the .32 fill. Muted on the page #686F77 on #F8F9FA 4.83. Committee reviews' badges: "Withdrawn"
-  #333 on #FFF5F5 11.81 (edge 5.95); "Ratified" and "Closed" on #E8F5E9 11.23 (edge #1A7340 5.88). Review 7's
-  "Ratified", "Decided" 11.23. "Name saved." (My account's name saved unchanged) 11.23 (edge 5.88); "Your password was
-  not changed. The password confirmation does not match." 11.81 (edge 5.95), nothing changed; an invalid input's border
-  5.95. Lock out Mohammed Patel (btn-danger) white on #B8322A 5.95, then Keep access (4.86), Dr Patel still Active. The
-  builder (KGK Teaching Session Log, no draft): Publish btn-success, aria-disabled true, not disabled, white on #1A7340
-  5.88; its reason "Save a draft to publish." #686F77 on #F8F9FA 4.83. Focus ring #2D6CDF 4.86 on white, 4.61 on the
-  page. Every pair meets WCAG 2.1 AA.
-Gap: none
+Actual (2026-12-03, T420 replay, wombat_scenario_t420): Played out of order, after acts 1 to 3, 6.14a and A.7.9 only
+  (acts 4 to 6 not replayed, so no committee review exists); nothing set up. At 1280 px, ratios computed from the
+  rendered colours (no axe here). Sign-in: #333 on white 12.63; Sign in white on #2D6CDF 4.86; input border #7B848D
+  3.80; Show pressed (aria-pressed true), white on #2D6CDF 4.86. The nav gradient (#052767 to #3A0647): items #D7D7D7
+  9.78 and 11.25; the current item white on the .32 fill 5.27 and 6.08. Muted on the page #686F77 on #F8F9FA 4.83. "Name
+  saved." (My account from the top bar's name, saved unchanged) #333 on #E8F5E9 11.23, edge #1A7340; "Your password was
+  not changed. The password confirmation does not match." #333 on #FFF5F5 11.81, edge #B8322A, nothing changed; the
+  invalid input's border 5.95. Lock out Mohammed Patel (btn-danger) white on #B8322A 5.95, then Keep access (4.86), Dr
+  Patel still Active. The builder (KGK Teaching Session Log, no draft): Publish btn-success, aria-disabled true, not
+  disabled, white on #1A7340 5.88; "Save a draft to publish." #686F77 on #F8F9FA 4.83. Focus ring #2D6CDF 4.86 on white,
+  4.61 on the page. Committee reviews: "No reviews yet", no badge; Decisions due: its "Not scheduled" and "As
+  opportunity allows" badges #333 on #F1F3F5 11.36. Review 7 does not exist. Every badge class app.css defines, drawn on
+  an element made on the page: 11.23 to 11.89. Every pair read meets WCAG 2.1 AA.
+Gap: not-played: the badges on a committee review and on Committee reviews' rows (Dr Molefe's review 7): act 4 was not
+  replayed, so there is none; app.css's badge classes were read instead, and `Design/ContrastTests` covers them.
 
 ## A.8 — Back into training
 

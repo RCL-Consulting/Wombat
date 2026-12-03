@@ -602,7 +602,11 @@ Actual (2026-12-03, T420 replay, wombat_scenario_t420): A new KGK Teaching Sessi
   "Supervising consultant" with no * (not required, no aria-required), a person picker offering Select… then Sarah
   Botha, Fatima Khumalo, David Naidoo, Mohammed Patel and Thandi Zulu by name and address: KGK's five active
   assessors, never Pieter du Plessis; the primary button stayed Log. Interns took it away again (no control, no
-  label). Left with nothing saved: no activity created (the next filed is 6), no audit row, no mail.
+  label). Left with nothing saved: no activity created (the next filed is 6), no audit row, no mail. Checked on a
+  scratch (wombat_scenario_t420_s2, from the post-actA dump, 2026-12-03): Dr Dlamini filed one with Audience
+  Registrars and David Naidoo picked, and Logged it (activity 24): the page shows "Supervising consultant David
+  Naidoo", and DataJson stores `"supervisor_user_id": "73d34f09-…"`, his id, beside `"audience": "Registrars"`: the
+  shown value is stored.
 Gap: none
 
 ### Step 3.19 — Dr du Plessis logs two more sessions, one from before his programme
