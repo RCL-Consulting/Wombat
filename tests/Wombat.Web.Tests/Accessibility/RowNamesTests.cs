@@ -106,7 +106,7 @@ public sealed class RowNamesTests
             Review(11, "General CCC", semester: 2, scheduledOn: new DateOnly(2026, 12, 7)),
             Review(12, "General CCC", semester: 2, scheduledOn: new DateOnly(2026, 9, 1), formative: true),
             Review(13, "General CCC", semester: 2, scheduledOn: new DateOnly(2026, 9, 1), formative: true),
-            Review(14, "Neonatal CCC", semester: 2)
+            Review(14, "Paediatrics CCC", semester: 2)
         ], withTrainee: false);
 
         names.Values.Should().OnlyHaveUniqueItems();
@@ -114,7 +114,7 @@ public sealed class RowNamesTests
         names[11].Should().Be("the 2026 S2 review before General CCC, scheduled 2026-12-07");
         names[12].Should().Be("the 2026 S2 formative review before General CCC, review #12");
         names[13].Should().Be("the 2026 S2 formative review before General CCC, review #13");
-        names[14].Should().Be("the 2026 S2 review before Neonatal CCC");
+        names[14].Should().Be("the 2026 S2 review before Paediatrics CCC");
     }
 
     [Fact]

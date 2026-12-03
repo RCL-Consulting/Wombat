@@ -57,9 +57,9 @@ public sealed class UpdateDecisionPanelCommandHandler : IRequestHandler<UpdateDe
 
         // Every panel carries its institution now (T182). This check used to be skipped for a panel without one, which
         // let any panel administrator in the country rewrite that panel's members. Its speciality is read too (T131
-        // slice 3): a Surgery SpecialityAdmin could name the chair of the Paediatrics panel, and so of the neonatal CCC
-        // that decides EPAs 4 and 5 for every paediatric trainee there. Before the member list is touched: the audit
-        // pipeline saves the request's context from its catch.
+        // slice 3): a Surgery SpecialityAdmin could name the chair of the Paediatrics panel that decides every paediatric
+        // trainee's EPAs there. Before the member list is touched: the audit pipeline saves the request's context from its
+        // catch.
         if (!await CommitteeDecisionAuthorization.MayAdministerPanelAsync(
                 _dbContext, request.Principal, panel.InstitutionId, panel.Scope, panel.SpecialityId, cancellationToken))
         {
@@ -83,7 +83,6 @@ public sealed class UpdateDecisionPanelCommandHandler : IRequestHandler<UpdateDe
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return DecisionPanelBodies.ToDetailDto(
-            panel, await DecisionPanelBodies.NameOfAsync(_dbContext, panel.DecisionBodyKey, cancellationToken));
+        return DecisionPanelReads.ToDetailDto(panel);
     }
 }

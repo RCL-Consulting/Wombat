@@ -557,8 +557,8 @@ public static class TraineeScopeResolver
     /// refuse them in any seat, and a decision cannot record one as present;</item>
     /// <item>administering a decision panel (<c>CommitteeDecisionAuthorization.MayAdministerPanels</c> and
     /// <c>PanelReachAsync</c>, T256): creating or changing a panel, opening one to change it, the panel form's offer and
-    /// pickers, the panel list's Edit, and saying which College committee a panel sits as, which such a caller is refused,
-    /// and not offered, for every panel, the one that reviews them included;</item>
+    /// pickers and the panel list's Edit, which such a caller is refused, and not offered, for every panel, the one that
+    /// reviews them included;</item>
     /// <item>administering users (<c>UserAdministrationRules.MayAdministerUsers</c>, T278): listing and opening users, and
     /// changing anyone's roles, lockout, password or pending invitations, which such a caller is refused, and the Users
     /// pages say so and offer nothing, their own account included. Nobody else changes their own roles, lockout or

@@ -1205,7 +1205,7 @@ Route: /admin/curricula → /admin/curricula/{Id:int}/items → /admin/curricula
 Do: On 11.2's items:
   1. Add PAED-016:
      - target: 1 per academic year;
-     - decided each academic year, by the trainee's general panel;
+     - decided each academic year;
      - the suggested scale, and minimum level 4;
      - year-by-year minima: 2, 3a, 3b and 4 for years 1 to 4;
      - tools: Mini-CEX, CBD and MSF.

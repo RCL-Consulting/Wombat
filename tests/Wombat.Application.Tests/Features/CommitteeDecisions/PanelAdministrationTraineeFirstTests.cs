@@ -14,8 +14,8 @@ namespace Wombat.Application.Tests.Features.CommitteeDecisions;
 
 /// <summary>
 /// Someone who holds Trainee administers no decision panel, whatever role they hold beside it, the Administrator's
-/// included: they create none, change none, open none to change it, are offered nothing by the panel form or the panel
-/// list, and say which College committee no panel sits as. (T256)
+/// included: they create none, change none, open none to change it, and are offered nothing by the panel form or the
+/// panel list. (T256)
 /// </summary>
 /// <remarks>
 /// <para>
@@ -166,37 +166,6 @@ public sealed class PanelAdministrationTraineeFirstTests
             .Should().ContainSingle(role).Which.CallerMayManage.Should().BeTrue(role);
     }
 
-    // ─── The College committee a panel sits as ──────────────────────────────
-
-    public static TheoryData<string> DecisionBodyRoles => new()
-    {
-        WombatRoles.Administrator,
-        WombatRoles.InstitutionalAdmin
-    };
-
-    [Theory]
-    [MemberData(nameof(DecisionBodyRoles))]
-    public async Task ATraineeWhoCouldOtherwiseSayWhichCommitteeAPanelSitsAs_IsRefused_AndNothingIsWritten(string role)
-    {
-        // The tag chooses which panel decides EPAs 4 and 5 for every trainee it covers, the caller among them.
-        await using var db = await SeededDbAsync();
-        var before = await SnapshotAsync();
-
-        var tag = () => new SetDecisionPanelBodyCommandHandler(db).Handle(
-            new SetDecisionPanelBodyCommand(PanelId, "neonatal", Caller(role, holdsTrainee: true)), CancellationToken.None);
-
-        (await tag.Should().ThrowAsync<UnauthorizedAccessException>(role))
-            .Which.Message.Should().Be(TraineeManagesNoPanel);
-        await SaveAndClearAsAuditPipelineWouldAsync(db);
-        (await SnapshotAsync()).Should().Equal(before, role);
-
-        // The control: the same caller without Trainee tags the panel.
-        await new SetDecisionPanelBodyCommandHandler(db).Handle(
-            new SetDecisionPanelBodyCommand(PanelId, "neonatal", Caller(role, holdsTrainee: false)), CancellationToken.None);
-        await using var read = CreateDb();
-        (await read.DecisionPanels.SingleAsync(panel => panel.Id == PanelId)).DecisionBodyKey.Should().Be("neonatal", role);
-    }
-
     // ─── Who is told it is the Trainee role ─────────────────────────────────
 
     [Fact]
@@ -287,7 +256,6 @@ public sealed class PanelAdministrationTraineeFirstTests
         db.Curricula.Add(new Curriculum { Id = 100, SubSpecialityId = GeneralPaediatrics, Name = "General Paediatrics", Version = "11.1" });
         // A trains it: a speciality panel is created only for a speciality its institution has adopted (T245).
         AdoptionSeed.Adopt(db, 1, InstitutionA, 100, GeneralPaediatrics);
-        db.Set<DecisionBody>().Add(new DecisionBody { Key = "neonatal", Name = "Neonatal team Clinical Competency Committee" });
         db.DecisionPanels.Add(new DecisionPanel
         {
             Id = PanelId,
@@ -319,13 +287,13 @@ public sealed class PanelAdministrationTraineeFirstTests
         db.ChangeTracker.Clear();
     }
 
-    /// <summary>Every panel as stored, its body and its members: what a refused panel command must leave as it was.</summary>
+    /// <summary>Every panel as stored, and its members: what a refused panel command must leave as it was.</summary>
     private async Task<IReadOnlyList<string>> SnapshotAsync()
     {
         await using var read = CreateDb();
         var rows = new List<string>();
         rows.AddRange(await read.DecisionPanels.OrderBy(panel => panel.Id)
-            .Select(panel => $"panel {panel.Id}:{panel.Name}:{panel.Scope}:{panel.InstitutionId}:{panel.SpecialityId}:{panel.DecisionBodyKey}")
+            .Select(panel => $"panel {panel.Id}:{panel.Name}:{panel.Scope}:{panel.InstitutionId}:{panel.SpecialityId}")
             .ToListAsync());
         rows.AddRange(await read.Set<DecisionPanelMember>().OrderBy(member => member.PanelId).ThenBy(member => member.UserId)
             .Select(member => $"member {member.PanelId}:{member.UserId}:{member.Role}")

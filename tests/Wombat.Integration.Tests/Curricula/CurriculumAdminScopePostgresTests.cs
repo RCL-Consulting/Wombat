@@ -253,7 +253,7 @@ public sealed class CurriculumAdminScopePostgresTests : IAsyncLifetime
 
                 var saved = await new UpdateCurriculumItemCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
                     new UpdateCurriculumItemCommand(world.CurriculumId, world.AdopterItem, world.AdopterEpa, 2, QuotaPeriod.AcademicYear, 3, 12,
-                        null, null, null, null, null, false, Administrator()),
+                        null, null, null, null, false, Administrator()),
                     CancellationToken.None);
                 saved.Items.Single(item => item.Id == world.AdopterItem).OwningInstitutionName
                     .Should().Be("Adopting Academic", "a command's returned curriculum names the owners as the read does");

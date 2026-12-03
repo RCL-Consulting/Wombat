@@ -99,9 +99,7 @@ public sealed class ListDecisionPanelsQueryHandler : IRequestHandler<ListDecisio
                     panel.Scope,
                     panel.InstitutionId,
                     panel.SpecialityId,
-                    panel.Members.Count,
-                    panel.DecisionBodyKey,
-                    panel.DecisionBody == null ? null : panel.DecisionBody.Name),
+                    panel.Members.Count),
                 Members = panel.Members
                     .Select(member => new { member.Id, member.UserId, member.Role })
                     .ToList()

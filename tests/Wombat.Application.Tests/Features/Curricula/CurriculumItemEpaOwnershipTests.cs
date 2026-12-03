@@ -659,10 +659,10 @@ public sealed class CurriculumItemEpaOwnershipTests
     }
 
     private static AddCurriculumItemCommand AddCommand(int epaId, ClaimsPrincipal principal)
-        => new(CurriculumId, epaId, 3, QuotaPeriod.Semester, 4, 12, null, null, null, null, null, false, principal);
+        => new(CurriculumId, epaId, 3, QuotaPeriod.Semester, 4, 12, null, null, null, null, false, principal);
 
     private static UpdateCurriculumItemCommand UpdateCommand(int itemId, int epaId, ClaimsPrincipal principal, int requiredCount = 3)
-        => new(CurriculumId, itemId, epaId, requiredCount, QuotaPeriod.Semester, 4, 12, null, null, null, null, null, false, principal);
+        => new(CurriculumId, itemId, epaId, requiredCount, QuotaPeriod.Semester, 4, 12, null, null, null, null, false, principal);
 
     private static ApplicationDbContext CreateDbContext(string databaseName)
         => new(new DbContextOptionsBuilder<ApplicationDbContext>()

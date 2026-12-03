@@ -6,9 +6,8 @@ using Wombat.Domain.Curricula;
 namespace Wombat.Application.Features.CommitteeDecisions;
 
 /// <summary>
-/// A trainee's seat before a committee: what a panel sits as at its institution, the College committee it carries
-/// (<see cref="DecisionPanel.DecisionBodyKey" />) or none, the trainee's general committee. A trainee has one open binding
-/// review per period in each seat (T131 slice 4 review): the scheduling handler refuses a second
+/// A trainee's seat before a committee: their institution's committee, whichever of its panels sits (T431: one committee
+/// decides every EPA). A trainee has one open binding review per period in that seat (T131 slice 4 review): the scheduling handler refuses a second
 /// (<see cref="ScheduleCommitteeReviewCommandHandler" />), and the decisions-due page points to the first instead of
 /// offering Schedule (T131 slice 6 review). Both ask these, so the page offers nothing the handler refuses.
 /// </summary>
@@ -24,13 +23,9 @@ internal static class CommitteeReviewSeats
                                         review.State == CommitteeReviewState.Decided));
     }
 
-    /// <summary>Whether panels carrying these two bodies, at one institution, are the same seat.</summary>
-    public static bool SameSeat(string? bodyKey, string? otherBodyKey)
-        => string.Equals(DecisionBody.NormalizeKey(bodyKey), DecisionBody.NormalizeKey(otherBodyKey), StringComparison.Ordinal);
-
     /// <summary>
     /// The open binding review of this trainee for this period before a panel in <paramref name="panel" />'s seat, if any:
-    /// a panel at the same institution sitting as the same College committee, or as none. Includes the panel itself, which
+    /// a panel at the same institution. Includes the panel itself, which
     /// is what the database's index allows one of. The lowest id first, so every caller names the same review.
     /// </summary>
     /// <remarks>
@@ -49,14 +44,12 @@ internal static class CommitteeReviewSeats
         ArgumentNullException.ThrowIfNull(panel);
 
         var institutionId = panel.InstitutionId;
-        var bodyKey = DecisionBody.NormalizeKey(panel.DecisionBodyKey);
 
         return dbContext.Set<CommitteeReview>()
             .AsNoTracking()
             .OpenBinding()
             .Where(entity => entity.TraineeUserId == traineeUserId &&
                              entity.Panel.InstitutionId == institutionId &&
-                             entity.Panel.DecisionBodyKey == bodyKey &&
                              entity.AcademicYear == period.Year &&
                              entity.Semester == period.Semester)
             .OrderBy(entity => entity.Id)

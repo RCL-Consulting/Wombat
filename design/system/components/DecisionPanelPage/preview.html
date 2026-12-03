@@ -1,4 +1,4 @@
-<!-- @dsCard group="Committee" height=3500 width=974 subtitle="A decision panel's page, titled by the panel: created, About this panel and what cannot change, Who sits on it, Decides for with its select, its lock while a review is open, or as text; New panel's one form; not found" -->
+<!-- @dsCard group="Committee" height=3500 width=974 subtitle="A decision panel's page, titled by the panel: created, About this panel and what cannot change, Who sits on it; New panel's one form; not found" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<p class="pv-cap">Nolwazi Mbatha, Institutional admin, after Create panel (Step 2.22): the trail, the h1 the panel's name, the subtitle what it covers, the result focused, About this panel, Who sits on it (SeatPicker) and Decides for</p>
+<p class="pv-cap">Nolwazi Mbatha, Institutional admin, after Create panel (Step 2.22): the trail, the h1 the panel's name, the subtitle what it covers, the result focused, About this panel and Who sits on it (SeatPicker)</p>
 <div class="committee-calendar">
   <nav aria-label="Breadcrumb">
     <ol class="breadcrumbs">
@@ -90,50 +90,6 @@
       <button type="submit" class="btn btn-primary">Save panel</button>
     </div>
   </form>
-
-  <section class="form-container panel-section" aria-labelledby="panel-body-title">
-    <h2 id="panel-body-title" class="form-section-title">Decides for</h2>
-    <form>
-      <div class="form-group">
-        <label for="panel-body">Decides for</label>
-        <select id="panel-body" class="form-select" aria-describedby="panel-body-help"><option selected>General panel</option><option>Neonatal team Clinical Competency Committee</option></select>
-        <small class="page-subtitle" id="panel-body-help">A panel sitting as a College committee decides the EPAs the College gives that committee (the neonatal CCC decides EPAs 4 and 5), and nothing else. Where no panel sits as it, the general panels decide them. It cannot change while a review before the panel is scheduled, in progress or awaiting ratification.</small>
-      </div>
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Save committee</button>
-      </div>
-    </form>
-  </section>
-</div>
-
-<p class="pv-cap">While a review before the panel is open (Step 4.13, F5): no select; the value as text, then the lock said first, in the refusal's words, with the review linked</p>
-<div class="committee-calendar">
-  <section class="detail-card panel-section" aria-labelledby="panel-about-title-2">
-    <h2 id="panel-about-title-2">About this panel</h2>
-    <dl class="details-list">
-      <div><dt>Scope</dt><dd>Speciality: Paediatrics</dd></div>
-      <div><dt>Institution</dt><dd>Kgosi Kgari Teaching Hospital</dd></div>
-      <div><dt>Open reviews</dt><dd><a href="#">Review #1 (2026 S2, scheduled)</a></dd></div>
-    </dl>
-    <p class="muted">Its name, scope, institution and speciality cannot change once it is created. Its members can, even while its reviews are open.</p>
-  </section>
-  <section class="form-container panel-section" aria-labelledby="panel-body-title-2">
-    <h2 id="panel-body-title-2" class="form-section-title">Decides for</h2>
-    <p class="readonly-value" id="panel-body-value">General panel</p>
-    <div class="alert alert-info panel-lock" id="panel-body-lock">
-      <p><strong>It cannot change now.</strong> Review #1 (2026 S2, scheduled) still sits before this panel. What a review decides, and its agenda, follow the College committee the panel sat as when it was scheduled, so the panel keeps what it sits as until its open reviews are ratified, or closed if formative.</p>
-      <p><a href="#">Open review #1</a></p>
-    </div>
-  </section>
-</div>
-
-<p class="pv-cap">Refilwe Mokoena, Speciality admin: Decides for read-only, and who may change it</p>
-<div class="committee-calendar">
-  <section class="form-container panel-section" aria-labelledby="panel-body-title-3">
-    <h2 id="panel-body-title-3" class="form-section-title">Decides for</h2>
-    <p class="readonly-value">General panel</p>
-    <p class="muted">Only an institutional administrator can change which College committee a panel sits as.</p>
-  </section>
 </div>
 
 <p class="pv-cap">New panel, a speciality admin (Step 2.25): one scope offered, said as text with why; Who sits on it under About this panel; Cancel and Create panel</p>

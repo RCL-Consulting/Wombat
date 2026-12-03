@@ -83,12 +83,5 @@ public sealed class CurriculumItemConfiguration : IEntityTypeConfiguration<Curri
         // written, so compare it only through CurriculumItem.ParsePermittedTools. No foreign key can reach inside
         // it; both writers validate the keys against WbaTools instead.
         builder.Property(entity => entity.PermittedToolsJson).HasColumnType("jsonb");
-
-        // T131. Restrict, like the scale pin: deleting a body must not silently send an EPA back to the general panel.
-        builder.Property(entity => entity.DecisionBodyKey).HasMaxLength(DecisionBody.KeyMaxLength);
-        builder.HasOne(entity => entity.DecisionBody)
-            .WithMany()
-            .HasForeignKey(entity => entity.DecisionBodyKey)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }

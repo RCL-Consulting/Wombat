@@ -720,7 +720,7 @@ Expect:
   - **The revoked link:** "Invitation revoked" (its tab too): "This invitation has been revoked." and "Ask the person
     who invited you for a new invitation."; no form.
 
-Step 2.26 — Mbatha resends Dr du Plessis's invitation (act-2-onboarding.md:719)
+Step 2.26 — Mbatha resends Dr du Plessis's invitation (act-2-onboarding.md:720)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/invitations
 Do: At least an hour after Step 2.16, open Invitations and press Resend on du Plessis's row. Copy the new link.
@@ -738,7 +738,7 @@ Expect: Dr du Plessis's is the only row left. Its Delivery reads "Not delivered"
   a new link. It replaces the link in the earlier email, which no longer works. It is yours alone, and it works until
   `D+14`.", with the new link. It names Nolwazi Mbatha, the original issuer, never the presser (T403, Q14).
 
-Step 2.29 — Mbatha admits four registrars (act-2-onboarding.md:818)
+Step 2.29 — Mbatha admits four registrars (act-2-onboarding.md:819)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/admit → /admin/trainees
 Do: Admit each from its Admit…, with its programme start and expected completion. Molefe starts `J−3y` and completes
@@ -965,7 +965,7 @@ Expect:
   - **The list:** the row reads Released, Invitations 9, Responses 8, with "View campaign" and "View report" and no
     Withdraw.
 
-Step 4.27 — Dr Zulu ratifies, and the STARs are issued (act-4-annual-review.md:753)
+Step 4.27 — Dr Zulu ratifies, and the STARs are issued (act-4-annual-review.md:751)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Choose Ratify… in the sitting bar, read the dialog, and confirm.
@@ -994,7 +994,7 @@ Expect:
     healthcare teams: level 5", in EPA-code order; "Read the decision on your review’s page. Each STAR is on My
     authorisations."; Read your review, linking `/committee/my-reviews/1`. It holds no rationale (T101, D58).
 
-Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs (act-4-annual-review.md:1108)
+Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs (act-4-annual-review.md:1106)
 Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: /admin/entrustment-decisions
 Do: Open Entrustment decisions from the menu. Choose Revoke on Dr Dlamini's PAED-002 decision. Press Revoke the STAR
@@ -1021,7 +1021,7 @@ Expect:
     paediatric presentations", Level 3b, and Open My authorisations (`/portfolio/authorisations`), without the reason
     (T367). The blank press mails nobody.
 
-Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1361)
+Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1359)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /committee/my-reviews
 Do: View her ratified review and read it. Press Lodge appeal with the reason blank. Then give the reason "The single
@@ -1053,7 +1053,7 @@ Expect:
     `/committee/reviews/4`. It carries no word of the reason (T403, Q17; T101). Nobody else is emailed; the blank
     press mails nobody.
 
-Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1482)
+Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1480)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Keep Remitted, Satisfactory with Observations, and the rationale "The stalled Mini-CEX was the assessor's delay;
@@ -1078,7 +1078,7 @@ Expect:
     your review’s page.", with Read your review, linking `/committee/my-reviews/4`. It holds neither the rationale nor
     the conditions (T101, D58).
 
-Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1524)
+Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1522)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: Open My committee reviews and view the review.

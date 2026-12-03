@@ -97,7 +97,7 @@ public abstract partial class ReviewPageTestBase : WombatTestContext
     ];
 
     protected static CommitteeAgendaDto Agenda(IReadOnlyList<CommitteeAgendaLineDto>? lines = null, bool decidesProgression = true)
-        => new(ReviewId, 2026, 2, "2026 S2", false, lines ?? Lines(), [])
+        => new(ReviewId, 2026, 2, "2026 S2", false, lines ?? Lines())
         {
             DecidesProgression = decidesProgression
         };

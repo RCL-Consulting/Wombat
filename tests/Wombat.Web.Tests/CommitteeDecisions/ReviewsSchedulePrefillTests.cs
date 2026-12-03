@@ -23,7 +23,6 @@ namespace Wombat.Web.Tests.CommitteeDecisions;
 public sealed class ReviewsSchedulePrefillTests : TestContext
 {
     private const int GeneralPanel = 10;
-    private const int NeonatalPanel = 11;
 
     /// <summary>2026-10-13 10:00 in South Africa: 2026 S2, and 2026 S1 has ended.</summary>
     private static readonly DateTimeOffset Now = new(2026, 10, 13, 8, 0, 0, TimeSpan.Zero);
@@ -87,19 +86,6 @@ public sealed class ReviewsSchedulePrefillTests : TestContext
         cut.FindAll("#review-period-note").Should().BeEmpty();
         cut.Markup.Should().NotContain("ends in November");
         cut.Find("#review-period").GetAttribute("aria-describedby").Should().Be("review-period-help");
-    }
-
-    [Fact]
-    public void BeforeACollegeCommittee_TheReviewTypeIsItsOneBindingType_Preselected()
-    {
-        Navigate(NeonatalPanel, "paeds-a", "2026-2");
-
-        var cut = RenderForm();
-
-        TypeValues(cut).Should().Equal(nameof(CommitteeReviewType.EntrustmentOnly), ScheduleReview.FormativeKey);
-        cut.Find("#review-type-EntrustmentOnly").HasAttribute("checked").Should().BeTrue("F4: preselected");
-        cut.Find("#review-type-EntrustmentOnly-help").TextContent.Should().Contain(
-            "Neonatal CCC sits as the Neonatal team Clinical Competency Committee, which decides entrustment only");
     }
 
     [Fact]
@@ -189,16 +175,13 @@ public sealed class ReviewsSchedulePrefillTests : TestContext
             {
                 ListDecisionPanelsQuery => new[]
                 {
-                    new DecisionPanelSummaryDto(GeneralPanel, "General CCC", DecisionPanelScope.Institution, 1, null, 3),
-                    new DecisionPanelSummaryDto(
-                        NeonatalPanel, "Neonatal CCC", DecisionPanelScope.Institution, 1, null, 2, "neonatal",
-                        "Neonatal team Clinical Competency Committee")
+                    new DecisionPanelSummaryDto(GeneralPanel, "General CCC", DecisionPanelScope.Institution, 1, null, 3)
                 },
                 GetCommitteeReviewsAccessQuery => new CommitteeReviewsAccessDto(MaySchedule: true, TraineeNote: null),
                 ListSchedulableTraineesQuery => new[] { new SchedulableTraineeDto("paeds-a", "Palesa Paeds") },
                 GetSchedulingSeatQuery => null,
                 PreviewCommitteeAgendaQuery query => new CommitteeAgendaPreviewDto(
-                    query.AcademicYear, query.Semester, $"{query.AcademicYear} S{query.Semester}", true, [], [], []),
+                    query.AcademicYear, query.Semester, $"{query.AcademicYear} S{query.Semester}", true, [], []),
                 _ => throw new NotSupportedException($"Unhandled request: {request.GetType().Name}")
             };
 

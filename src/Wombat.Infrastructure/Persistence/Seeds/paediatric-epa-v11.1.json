@@ -149,13 +149,6 @@
       "note": "Not an Annexure A instrument and on no EPA's list: page 8's fourth standard information source for every EPA's summative decision (\"The candidate — self-reflection on the milestones achieved, and learning plans that promote progressive milestone achievement\"). The College answered on 2026-12-03 (T170): written every six months, signed off by the registrar's mentor."
     }
   ],
-  "decisionBodyVocabulary": [
-    {
-      "key": "neonatal",
-      "name": "Neonatal team Clinical Competency Committee",
-      "note": "Annexure B: \"For EPAs 4 and 5 the decision is taken by the neonatal team Clinical Competency Committee.\""
-    }
-  ],
   "epas": [
     {
       "code": "PAED-001",
@@ -202,7 +195,6 @@
         "reflective_exercise"
       ],
       "decisionCadence": "semester",
-      "decisionBody": null,
       "decisionOpportunistic": false,
       "currency": "Essential — each semester (six months)"
     },
@@ -256,7 +248,6 @@
         "rca"
       ],
       "decisionCadence": "semester",
-      "decisionBody": null,
       "decisionOpportunistic": false,
       "currency": "Essential — each semester (six months)"
     },
@@ -306,7 +297,6 @@
         "reflective_exercise"
       ],
       "decisionCadence": "annual",
-      "decisionBody": null,
       "decisionOpportunistic": false,
       "currency": "Essential — annually (12 months)"
     },
@@ -354,7 +344,6 @@
         "msf"
       ],
       "decisionCadence": "semester",
-      "decisionBody": "neonatal",
       "decisionOpportunistic": false,
       "currency": "Essential — each semester (six months)"
     },
@@ -395,7 +384,6 @@
         "msf"
       ],
       "decisionCadence": "semester",
-      "decisionBody": "neonatal",
       "decisionOpportunistic": false,
       "currency": "Essential — each semester (six months)"
     },
@@ -437,7 +425,6 @@
         "msf"
       ],
       "decisionCadence": "annual",
-      "decisionBody": null,
       "decisionOpportunistic": false,
       "currency": "Essential — annually (12 months)"
     },
@@ -478,7 +465,6 @@
       ],
       "wbaToolsNote": "direct_observation is not in Annexure A's cell for this EPA. The College added it on 2026-09-20: EPA 7 does not exclude general Direct observation (D12).",
       "decisionCadence": "annual",
-      "decisionBody": null,
       "decisionOpportunistic": false,
       "currency": "Essential — annually (each year for progression)"
     },
@@ -519,7 +505,6 @@
         "reflective_exercise"
       ],
       "decisionCadence": "annual",
-      "decisionBody": null,
       "decisionOpportunistic": true,
       "currency": "Essential — annually (as rotation allows)"
     },
@@ -556,7 +541,6 @@
         "msf"
       ],
       "decisionCadence": "annual",
-      "decisionBody": null,
       "decisionOpportunistic": true,
       "currency": "Required — opportunity with adolescents with LTHCs"
     },
@@ -595,7 +579,6 @@
         "msf"
       ],
       "decisionCadence": "semester",
-      "decisionBody": null,
       "decisionOpportunistic": false,
       "currency": "Essential — each semester (six months)"
     },
@@ -632,7 +615,6 @@
         "msf"
       ],
       "decisionCadence": "annual",
-      "decisionBody": null,
       "decisionOpportunistic": false,
       "currency": "Essential — annually (12 months)"
     },
@@ -675,7 +657,6 @@
         "msf"
       ],
       "decisionCadence": "semester",
-      "decisionBody": null,
       "decisionOpportunistic": false,
       "currency": "Essential — each semester (six months)"
     },
@@ -714,7 +695,6 @@
         "msf"
       ],
       "decisionCadence": "annual",
-      "decisionBody": null,
       "decisionOpportunistic": true,
       "currency": "Essential — annually (as opportunity allows)"
     },
@@ -752,7 +732,6 @@
         "reflective_exercise"
       ],
       "decisionCadence": "annual",
-      "decisionBody": null,
       "decisionOpportunistic": false,
       "currency": "Required — annually (12 months)"
     },
@@ -796,7 +775,6 @@
         "portfolio_review"
       ],
       "decisionCadence": "annual",
-      "decisionBody": null,
       "decisionOpportunistic": false,
       "currency": "Essential — observed each semester; annual entrustment decision"
     }

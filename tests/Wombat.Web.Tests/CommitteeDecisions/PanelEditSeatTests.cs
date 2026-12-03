@@ -51,8 +51,6 @@ public sealed class PanelEditSeatTests : TestContext
             // chosen, and neither institution here has adopted any (T245 review).
             .On<GetDecisionPanelFormOptionsQuery>(query => new DecisionPanelFormOptionsDto(
                 MayCreateInstitutionWide: true, Specialities: query.InstitutionId is null ? null : []))
-            // An Administrator may say which College committee a panel sits as (T131 slice 3), so the form reads the list.
-            .On<GetDecisionBodiesQuery>(_ => new[] { new DecisionBodyDto("neonatal", "Neonatal team Clinical Competency Committee") })
             // An Administrator is offered nobody until an institution is chosen, as the handler does.
             .On<ListPanelMemberCandidatesQuery>(query => query.InstitutionId == InstitutionA
                 ? new[]
@@ -89,7 +87,7 @@ public sealed class PanelEditSeatTests : TestContext
         Options(cut).Should().Equal("zulu", "naidoo");
         Listed(cut).Should().Equal("Thandi Zulu", "Priya Naidoo");
 
-        // The members' own form: an Administrator also sees the College committee form below it (T131 slice 3).
+        // The members' own form.
         cut.FindAll("form").Single(form => form.QuerySelector("#panel-chair") is not null).Submit();
 
         _sender.Received.OfType<UpdateDecisionPanelCommand>().Should().ContainSingle().Which.Members

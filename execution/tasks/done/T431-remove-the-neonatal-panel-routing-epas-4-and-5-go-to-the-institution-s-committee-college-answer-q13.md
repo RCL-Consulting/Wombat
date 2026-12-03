@@ -1,11 +1,13 @@
 ---
 id: T431
 title: Remove the neonatal-panel routing: EPAs 4 and 5 go to the institution's committee (College answer, Q13)
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-03
+started: 2026-12-03
+completed: 2026-12-03
 ---
 
 # T431 — Remove the neonatal-panel routing: EPAs 4 and 5 go to the institution's committee (College answer, Q13)
@@ -35,10 +37,18 @@ remove or reword each.
 
 ## Verification
 
-- [ ] EPAs 4 and 5 route to the institution's general committee — Application test
-- [ ] No `DecisionBody`/neonatal routing left in src, DESIGN.md or the runbook (grep) — migration read before keeping
-- [ ] Runbook and design tools clean; suites green; Integration once on master
+- [x] EPAs 4 and 5 route to the institution's general committee — Application test
+- [x] No `DecisionBody`/neonatal routing left in src, DESIGN.md or the runbook (grep) — migration read before keeping
+- [x] Runbook and design tools clean; suites green; Integration once on master
 
 ## Related
 
 T131 (panels and routing), flow 07/08; `DecisionRouting.cs`, `GetCommitteeRouting.cs`.
+
+## Outcome (2026-12-03)
+
+q27 (`ae783f1f`, merge `f8cfc465`, review nit `fff4ef1d`): the decision-body concept removed end to end (migration
+`20261203110000_T431_OneCommitteeDecidesEveryEpa` drops `DecisionBodies` and both `DecisionBodyKey` columns;
+`has-pending-model-changes`: none). Every eligible panel decides every EPA; one open binding review per trainee, period and
+institution; review types by semester only. Runbook steps 2.20-2.25, 4.13, 4.14, 6.26, 6.30, A.7.7 rewritten, their
+Actuals noted "predates T431". Domain 1212, Application 5136, Infrastructure 1368, Architecture 58, Web 5622.

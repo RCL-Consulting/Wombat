@@ -417,21 +417,19 @@ public static class DecisionsDueText
     }
 
     /// <summary>
-    /// A seat free: "No open review holds 2026 S2.", naming the panel when the trainee has more than one line ("No open
-    /// review before Neonatal CCC holds 2026 S2.").
+    /// The seat free: "No open review holds 2026 S2." A trainee has one seat: one committee decides every EPA (T431).
     /// </summary>
-    public static string FreeLine(DecisionsDueSeatLineDto line, string periodLabel, bool namePanel)
-        => namePanel ? $"No open review before {line.PanelName} holds {periodLabel}." : $"No open review holds {periodLabel}.";
+    public static string FreeLine(string periodLabel) => $"No open review holds {periodLabel}.";
 
-    /// <summary>The free line's link: "Schedule a review", or "Schedule a review before Neonatal CCC" beside another line.</summary>
-    public static string FreeLineLink(DecisionsDueSeatLineDto line, bool namePanel)
-        => namePanel ? $"Schedule a review before {line.PanelName}" : "Schedule a review";
+    /// <summary>The free line's link.</summary>
+    public const string FreeLineLink = "Schedule a review";
 
-    /// <summary>The free line's link's accessible name: its words first (S7), then whose and for when.</summary>
-    public static string FreeLineLabel(DecisionsDueSeatLineDto line, string traineeName, string periodLabel, bool namePanel)
-        => namePanel
-            ? $"Schedule a review before {line.PanelName} of {traineeName} for {periodLabel}"
-            : $"Schedule a review of {traineeName} for {periodLabel} before {line.PanelName}";
+    /// <summary>The free line's link's accessible name: its words first (S7), then whose, for when, and before which panel.</summary>
+    public static string FreeLineLabel(DecisionsDueSeatLineDto line, string traineeName, string periodLabel)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return $"Schedule a review of {traineeName} for {periodLabel} before {line.PanelName}";
+    }
 
     /// <summary>The held line's link's accessible name: "Open review #1 of Lerato Molefe".</summary>
     public static string HeldLineLabel(int reviewId, string traineeName) => $"Open review #{reviewId} of {traineeName}";

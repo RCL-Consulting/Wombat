@@ -35,7 +35,7 @@ public sealed partial class DecisionsDuePageTests : WombatTestContext
 
     private const string Route = "/committee/decisions-due";
     private const int Panel = 10;
-    private const int NeonatalPanel = 11;
+    private const int SecondPanel = 11;
 
     private readonly DueSender _sender = new();
     private readonly CommitteeReviewPeriodOptionDto _current = CommitteeReviewPeriods.Current(QuotaCalendar.Today());
@@ -279,7 +279,7 @@ public sealed partial class DecisionsDuePageTests : WombatTestContext
         (Text(open), open.GetAttribute("href"), open.GetAttribute("aria-label")).Should().Be(
             ("Open review #42", "/committee/reviews/42", "Open review #42 for Ada Trainee, PAED-004"));
         Text(row.QuerySelector(".status-cell p")!).Should().Be(
-            "On the agenda of review #42 before Neonatal CCC, which is still open.");
+            "On the agenda of review #42 before Paediatrics CCC, which is still open.");
         row.QuerySelector(".status-cell p a")!.GetAttribute("href").Should().Be("/committee/reviews/42");
     }
 
@@ -382,27 +382,21 @@ public sealed partial class DecisionsDuePageTests : WombatTestContext
     }
 
     [Fact]
-    public void OneTraineeFiltered_WhoseSeatIsHeld_TheLineNamesTheReview_AndASecondPanelsLineNamesItsPanel()
+    public void OneTraineeFiltered_WhoseSeatIsHeld_TheLineNamesTheReview_AndTheirCheckIn()
     {
         var cut = Render($"{Route}?trainee=trainee-a");
 
         var lines = cut.FindAll(".trainee-line").ToList();
-        lines.Should().HaveCount(3);
+        lines.Should().HaveCount(2, "one seat (T431) and the open check-in");
         Text(lines[0].QuerySelector("p")!).Should().Be(
             $"Review #42 (annual progression) holds {PeriodLabel} before Paed Annual Review Panel, scheduled on 2026-10-12.");
         var open = lines[0].QuerySelector("a")!;
         (Text(open), open.GetAttribute("href"), open.GetAttribute("aria-label")).Should().Be(
             ("Open review #42", "/committee/reviews/42", "Open review #42 of Ada Trainee"));
 
-        Text(lines[1].QuerySelector("p")!).Should().Be($"No open review before Neonatal CCC holds {PeriodLabel}.");
-        var schedule = lines[1].QuerySelector("a")!;
-        (Text(schedule), schedule.GetAttribute("aria-label")).Should().Be(
-            ("Schedule a review before Neonatal CCC", $"Schedule a review before Neonatal CCC of Ada Trainee for {PeriodLabel}"));
-        schedule.GetAttribute("href").Should().StartWith($"/committee/reviews/new?panel={NeonatalPanel}&trainee=trainee-a&period={PeriodKey}");
-
         // A formative check-in takes no seat (S7: its link's name keeps its visible words).
-        Text(lines[2].QuerySelector("p")!).Should().Be("Formative check-in #6 is open: it takes no seat.");
-        var checkIn = lines[2].QuerySelector("a")!;
+        Text(lines[1].QuerySelector("p")!).Should().Be("Formative check-in #6 is open: it takes no seat.");
+        var checkIn = lines[1].QuerySelector("a")!;
         (Text(checkIn), checkIn.GetAttribute("aria-label")).Should().Be(("Open check-in #6", "Open check-in #6 of Ada Trainee"));
     }
 
@@ -545,8 +539,8 @@ public sealed partial class DecisionsDuePageTests : WombatTestContext
             Row("trainee-a", "Ada Trainee", 3, "PAED-003", "Ward round", EntrustmentDecisionDueStatus.Revoked, year,
                 reviewId: 3, mayOpen: false, starId: 7, periodKey: PeriodKey, periodLabel: PeriodLabel),
             Row("trainee-a", "Ada Trainee", 4, "PAED-004", "Newborn", EntrustmentDecisionDueStatus.Scheduled, window,
-                reviewId: 42, mayOpen: true, schedulePanelId: NeonatalPanel, schedulePanelName: "Neonatal CCC",
-                periodKey: PeriodKey, periodLabel: PeriodLabel, reviewPanel: "Neonatal CCC"),
+                reviewId: 42, mayOpen: true, schedulePanelId: SecondPanel, schedulePanelName: "Paediatrics CCC",
+                periodKey: PeriodKey, periodLabel: PeriodLabel, reviewPanel: "Paediatrics CCC"),
             Row("trainee-late", "Lerato Late", 1, "PAED-001", "Acute admission", EntrustmentDecisionDueStatus.NotScheduled, window,
                 periodKey: PeriodKey, periodLabel: PeriodLabel)
         ];
@@ -575,8 +569,8 @@ public sealed partial class DecisionsDuePageTests : WombatTestContext
             periodKey, periodLabel, holdingReviewId, mayOpenHolding, reviewPanel, holdingPanel);
 
     /// <summary>
-    /// The answer: Ada's general seat held by review #42 before Paed Annual Review Panel, her neonatal seat free, and
-    /// check-in #6 open; Lerato's one seat free.
+    /// The answer: Ada's seat held by review #42 before Paed Annual Review Panel, and check-in #6 open; Lerato's seat
+    /// free.
     /// </summary>
     private static EntrustmentDecisionsDueDto Result(
         int year, int semester, IReadOnlyList<EntrustmentDecisionDueDto> rows, bool hasEnded = false)
@@ -587,8 +581,7 @@ public sealed partial class DecisionsDuePageTests : WombatTestContext
                 "Ada Trainee",
                 [
                     new DecisionsDueSeatLineDto(
-                        Panel, "General CCC", 42, "Annual progression", "Paed Annual Review Panel", new DateOnly(2026, 10, 12), true),
-                    new DecisionsDueSeatLineDto(NeonatalPanel, "Neonatal CCC", null, null, null, null, false)
+                        Panel, "General CCC", 42, "Annual progression", "Paed Annual Review Panel", new DateOnly(2026, 10, 12), true)
                 ],
                 [new DecisionsDueCheckInDto(6, true)]),
             new DecisionsDueTraineeDto(

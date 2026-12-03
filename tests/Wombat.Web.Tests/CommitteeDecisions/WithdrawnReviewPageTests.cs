@@ -139,7 +139,7 @@ public sealed partial class WithdrawnReviewPageTests : TestContext
     /// <summary>A review decided, with this category, and then withdrawn by an erasure.</summary>
     private static CommitteeReviewDetailDto Withdrawn(CommitteeReviewType type, CommitteeDecisionCategory? category)
         => new CommitteeReviewDetailDto(
-            30, "deleted_user_1a2b3c4d", 20, "Neonatal CCC", new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30),
+            30, "deleted_user_1a2b3c4d", 20, "Paediatrics CCC", new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30),
             new DateOnly(2026, 7, 2), CommitteeReviewState.Withdrawn, new DateTime(2026, 7, 2, 9, 0, 0, DateTimeKind.Utc),
             "chair-1", null, null, null,
             [new CommitteeDecisionDto(41, category, "Decision 41.", null, new DateTime(2026, 7, 3, 9, 0, 0, DateTimeKind.Utc), "chair-1", null)],
@@ -160,7 +160,7 @@ public sealed partial class WithdrawnReviewPageTests : TestContext
         };
 
     private static CommitteeReviewListItemDto ListItem(int id, CommitteeReviewState state, bool formative)
-        => new(id, "deleted_user_1a2b3c4d", 20, "Neonatal CCC", new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30),
+        => new(id, "deleted_user_1a2b3c4d", 20, "Paediatrics CCC", new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30),
             new DateOnly(2026, 7, 2), state, CurrentDecisionCategory: null, RatifiedOn: null, IsFormative: formative)
         {
             AcademicYear = 2026,

@@ -1759,7 +1759,7 @@ public sealed class ActionFocusTests : TestContext
 
     private static CurriculumItemDto Item(int id, int epaId, string code) => new(
         id, epaId, code, $"{code} title", 1, Wombat.Domain.Curricula.QuotaPeriod.AcademicYear, 3, 12, null, null, null, true,
-        null, null, null, null, null, false)
+        null, null, null, false)
     {
         CanEdit = true
     };
@@ -1830,8 +1830,7 @@ public sealed class ActionFocusTests : TestContext
                     [
                         AgendaLine(1, "PAED-001", CommitteeAgendaLineStatus.Due, CommitteeAgendaLineState.Due),
                         AgendaLine(4, "PAED-004", CommitteeAgendaLineStatus.AsOpportunityAllows, CommitteeAgendaLineState.Due)
-                    ],
-                []),
+                    ]),
             PanelMembers =
             [
                 new CommitteePersonDto("chair-1", DecisionPanelMemberRole.Chair) { Name = "Thandi Zulu", MaySit = true },

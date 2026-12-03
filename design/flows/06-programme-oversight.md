@@ -500,7 +500,7 @@ A.5.14–A.5.16 and A.7.9, but the runbook's own 3.55–3.57 (the audit trail) a
 those numbers, so the new ones take a letter after the step they follow, as Step 6.14a did. `D` is the replay day.
 
 ```text
-Step 2.32 — Mr Smit, Coordinator (act-2-onboarding.md:925)
+Step 2.32 — Mr Smit, Coordinator (act-2-onboarding.md:926)
 Role: Coordinator — Mr Pieter Smit
 Route: /account/login → / → /admin/invitations → /access-denied → /committee/panels → /committee/panels/new → /access-denied
 Do: Sign in and read the dashboard and nav. Type the invitations address. Open Decision panels from the menu, then type
@@ -521,7 +521,7 @@ Expect: Home reads "Coordinator · Semester N, YYYY", with the header action "St
   panel and no Edit column, and Decision panels is lit there (T358, C10). The panel form reads "You cannot open this
   page" in the same words: the Coordinator reads panels, and edits none (D4).
 
-Step 2.33 — Dr Zulu's first view: committee member (act-2-onboarding.md:957)
+Step 2.33 — Dr Zulu's first view: committee member (act-2-onboarding.md:958)
 Role: CommitteeMember + Assessor — Dr Thandi Zulu
 Route: /account/login → /
 Do: Sign in and read the dashboard and nav.
@@ -540,7 +540,7 @@ Expect: Home reads "Committee member · Semester N, YYYY" under its heading. The
   The menu is the Committee member's alone, never the union of Dr Zulu's roles: Home, Programme trainees, Committee
   reviews and Decision panels, then My data rights.
 
-Step 2.35 — Dr Naidoo and Dr Botha (act-2-onboarding.md:1014)
+Step 2.35 — Dr Naidoo and Dr Botha (act-2-onboarding.md:1015)
 Role: CommitteeMember + Assessor — Dr David Naidoo and Dr Sarah Botha
 Route: /account/login → / → /committee/panels
 Do: Each signs in, reads the dashboard and opens Decision panels.
@@ -548,7 +548,7 @@ Expect: Dr Naidoo and Dr Botha each see what Dr Zulu saw in Step 2.33: the same 
   in its order, and "0 of 5" for every EPA on Targets by EPA. Decision panels lists the panel both sit on, Scope
   "Speciality · Paediatrics" and its four members by name, with no New panel and no Edit.
 
-Step 2.37 — Dr van Rensburg, external committee member (act-2-onboarding.md:1042)
+Step 2.37 — Dr van Rensburg, external committee member (act-2-onboarding.md:1045)
 Role: CommitteeMember — Dr John van Rensburg
 Route: /account/login → / → /committee/panels
 Do: Sign in, read the dashboard and open Decision panels.
@@ -560,7 +560,7 @@ Expect: Dr van Rensburg sees "Committee member · Semester N, YYYY" on Home, and
   rights. Decision panels lists the panel Dr van Rensburg sits on as external member, its Members marking him
   "(external)", with no New panel and no Edit.
 
-Step 2.38 — Dr Mokoena's and Dr Sithole's dashboards (act-2-onboarding.md:1065)
+Step 2.38 — Dr Mokoena's and Dr Sithole's dashboards (act-2-onboarding.md:1068)
 Role: SpecialityAdmin and SubSpecialityAdmin — Dr Refilwe Mokoena and Dr Kabelo Sithole
 Route: /
 Do: Each opens Home, now that the registrars are admitted.
@@ -881,8 +881,8 @@ Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: / → /committee/panels → /committee/decisions-due → /admin/entrustment-decisions
 Do: At 390 px, open the dashboard, then Decision panels, Decisions due and Entrustment decisions from the menu.
 Expect: Home stacks Waiting for assessors, badged "3 waiting, 1 overdue", Registrars, badged "2 registrars", and Targets
-  by EPA, KGK-001 first among the EPAs neither registrar has met, by code (T358). Decision panels' list and Who
-  decides each EPA stack, a block per panel and per row of EPAs (T364), and Decisions due reads as at Step A.7.5.
+  by EPA, KGK-001 first among the EPAs neither registrar has met, by code (T358). Decision panels' list stacks, a
+  block per panel (T364; T431 took Who decides each EPA away), and Decisions due reads as at Step A.7.5.
   Entrustment decisions is in the menu, lit on its page, with no trail: it is a list the menu offers (R2-Menus m5).
   It is captioned "Issued STARs (entrustment decisions) · 18 shown" (M10), and its eighteen rows stack, each a block:
   the trainee, then EPA, Level, Issued with its "review #n" link (44 px), Expires, Status and its actions (44 px). The

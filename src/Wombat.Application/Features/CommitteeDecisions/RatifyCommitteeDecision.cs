@@ -92,8 +92,7 @@ public sealed class RatifyCommitteeDecisionCommandHandler : IRequestHandler<Rati
         // whose window another sitting has decided since is read now, by the window rule the agenda page reads, and is
         // settled so when the agenda closes. Read before the first mutation, so none of this review's STARs is among the
         // records: the window is decided by another sitting's.
-        var decidedElsewhere = (await AgendaPlanner.PlanForReviewAsync(
-                _dbContext, review, ProgrammeCalendar.DateOf(utcNow), cancellationToken))
+        var decidedElsewhere = (await AgendaPlanner.PlanForReviewAsync(_dbContext, review, cancellationToken))
             .DecidedElsewhere;
 
         // T167: ratifying is what turns a staged decision into a STAR, so each is held to the trainee's curriculum again

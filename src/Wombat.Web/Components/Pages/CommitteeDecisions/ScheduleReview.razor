@@ -141,7 +141,7 @@
               <ValidationContent>@FieldMessage(ScheduledId)</ValidationContent>
             </FormField>
 
-            @* T131 slice 5: the types the handler accepts for this panel and period (CommitteeReviewTypes.Allowed), and no
+            @* T131 slice 5: the types the handler accepts for this period (CommitteeReviewTypes.Allowed), and no
                other, preselected on its default (F4); then Formative check-in, which Formative only became (T309 item 3). *@
             <fieldset class="form-group" aria-describedby="@(HasError(TypeId) ? $"{MessageId(TypeId)} {SummaryId}" : null)">
               <legend>Review type</legend>
@@ -424,23 +424,19 @@
   /// <summary>The semester the types are judged for: the period chosen, else today's.</summary>
   private int Semester => SelectedPeriod?.Semester ?? CommitteeReviewPeriods.Current(_today).Semester;
 
-  private bool SitsAsBody => SelectedPanel?.DecisionBodyKey is not null;
-
-  private string DefaultTypeKey => CommitteeReviewTypes.DefaultFor(SitsAsBody, Semester).ToString();
+  private string DefaultTypeKey => CommitteeReviewTypes.DefaultFor(Semester).ToString();
 
   /// <summary>The binding types the handler accepts here, the default first, then Formative check-in (F4, S1).</summary>
   private IEnumerable<TypeChoice> TypeChoices
   {
     get
     {
-      var panelName = SelectedPanel?.Name ?? "The panel";
-      var bodyName = SelectedPanel is { DecisionBodyKey: { } key } panel ? panel.DecisionBodyName ?? key : null;
-      foreach (var type in CommitteeReviewTypes.Allowed(SitsAsBody, Semester))
+      foreach (var type in CommitteeReviewTypes.Allowed(Semester))
       {
         yield return new TypeChoice(
             type.ToString(),
             CommitteeDecisionWording.ReviewTypeLabel(type),
-            CommitteeDecisionWording.ReviewTypeHelp(type, panelName, bodyName, Semester));
+            CommitteeDecisionWording.ReviewTypeHelp(type, Semester));
       }
 
       yield return new TypeChoice(FormativeKey, CommitteeDecisionWording.FormativeTypeLabel, CommitteeDecisionWording.FormativeCheckInHelp);
@@ -793,7 +789,7 @@
       var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
       var formative = IsFormative;
       var type = formative
-          ? CommitteeReviewTypes.DefaultFor(SitsAsBody, period.Semester)
+          ? CommitteeReviewTypes.DefaultFor(period.Semester)
           : Enum.Parse<CommitteeReviewType>(_model.TypeKey);
       var review = await Sender.Send(new ScheduleCommitteeReviewCommand(
           _model.TraineeUserId,

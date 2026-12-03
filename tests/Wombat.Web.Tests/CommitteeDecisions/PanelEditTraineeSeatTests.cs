@@ -198,7 +198,6 @@ public sealed partial class PanelEditTraineeSeatTests : TestContext
                     await new GetDecisionPanelFormOptionsQueryHandler(db).Handle(query, cancellationToken),
                 GetInstitutionsListQuery query => await new GetInstitutionsListQueryHandler(db).Handle(query, cancellationToken),
                 GetSpecialitiesListQuery query => await new GetSpecialitiesListQueryHandler(db).Handle(query, cancellationToken),
-                GetDecisionBodiesQuery query => await new GetDecisionBodiesQueryHandler(db).Handle(query, cancellationToken),
                 GetDecisionPanelByIdQuery query => await new GetDecisionPanelByIdQueryHandler(db, _users).Handle(query, cancellationToken),
                 ListPanelMemberCandidatesQuery query =>
                     await new ListPanelMemberCandidatesQueryHandler(_users).Handle(query, cancellationToken),

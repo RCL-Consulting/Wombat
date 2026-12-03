@@ -314,7 +314,7 @@ public sealed class CurriculumAdminScopeTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             var updated = await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
-                new UpdateCurriculumItemCommand(Adopted, ALocalItem, LocA01, 2, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, null, false, administrator),
+                new UpdateCurriculumItemCommand(Adopted, ALocalItem, LocA01, 2, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, false, administrator),
                 CancellationToken.None);
             Owners(updated).Should().BeEquivalentTo(expected);
         }
@@ -329,7 +329,7 @@ public sealed class CurriculumAdminScopeTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             var byInstitution = await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
-                new AddCurriculumItemCommand(Adopted, LocA02, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, null, false, Principal(Caller.InstitutionalAdminA)),
+                new AddCurriculumItemCommand(Adopted, LocA02, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, false, Principal(Caller.InstitutionalAdminA)),
                 CancellationToken.None);
             byInstitution.Items.Should().OnlyContain(item => item.OwningInstitutionName == null, "institution A is told none");
         }
@@ -404,7 +404,7 @@ public sealed class CurriculumAdminScopeTests
                 "of the national EPAs and A's own, only LOC-A02 and PAED-003 are not yet on the curriculum for A");
 
             var added = await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
-                new AddCurriculumItemCommand(Adopted, LocA02, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, null, false, principal),
+                new AddCurriculumItemCommand(Adopted, LocA02, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, false, principal),
                 CancellationToken.None);
             added.Items.Single(item => item.EpaId == LocA02).OwningInstitutionId.Should().Be(InstitutionA);
             added.CanEditCurriculum.Should().BeFalse();
@@ -452,7 +452,7 @@ public sealed class CurriculumAdminScopeTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             var added = await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
-                new AddCurriculumItemCommand(Adopted, LocA02, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, null, false, principal),
+                new AddCurriculumItemCommand(Adopted, LocA02, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, false, principal),
                 CancellationToken.None);
 
             var newItem = added.Items.Single(item => item.EpaId == LocA02);
@@ -464,7 +464,7 @@ public sealed class CurriculumAdminScopeTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             var updated = await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
-                new UpdateCurriculumItemCommand(Adopted, ALocalItem, LocA01, 2, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, null, false, principal),
+                new UpdateCurriculumItemCommand(Adopted, ALocalItem, LocA01, 2, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, false, principal),
                 CancellationToken.None);
 
             AssertCutToInstitutionA(updated);
@@ -482,7 +482,7 @@ public sealed class CurriculumAdminScopeTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             var byCollege = await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
-                new UpdateCurriculumItemCommand(Adopted, NationalItem, Paed001, 2, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, null, false, Principal(Caller.CollegeAdmin)),
+                new UpdateCurriculumItemCommand(Adopted, NationalItem, Paed001, 2, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, false, Principal(Caller.CollegeAdmin)),
                 CancellationToken.None);
 
             byCollege.CanEditCurriculum.Should().BeTrue();
@@ -502,7 +502,7 @@ public sealed class CurriculumAdminScopeTests
         await using var dbContext = await SeededAsync();
 
         var act = () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
-            new AddCurriculumItemCommand(Adopted, Paed002, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, null, false, Principal(Caller.CollegeAdmin)),
+            new AddCurriculumItemCommand(Adopted, Paed002, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, false, Principal(Caller.CollegeAdmin)),
             CancellationToken.None);
 
         // T392 (flow 15, F4): the EPA field's refusal, so the item's page shows it under EPA.
@@ -524,7 +524,7 @@ public sealed class CurriculumAdminScopeTests
         await using var dbContext = await SeededAsync();
 
         var act = () => new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
-            new AddCurriculumItemCommand(Adopted, Paed002, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, null, false, Principal(caller)),
+            new AddCurriculumItemCommand(Adopted, Paed002, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, false, Principal(caller)),
             CancellationToken.None);
 
         var refusal = (await act.Should().ThrowAsync<FieldRefusalException>()).Which;
@@ -542,7 +542,7 @@ public sealed class CurriculumAdminScopeTests
         await using var dbContext = await SeededAsync();
 
         var act = () => new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
-            new UpdateCurriculumItemCommand(Adopted, ANationalEpaItem, epaId, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, null, false, Principal(Caller.InstitutionalAdminA)),
+            new UpdateCurriculumItemCommand(Adopted, ANationalEpaItem, epaId, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, false, Principal(Caller.InstitutionalAdminA)),
             CancellationToken.None);
 
         var refused = (await act.Should().ThrowAsync<FieldRefusalException>()).Which;
@@ -561,7 +561,7 @@ public sealed class CurriculumAdminScopeTests
         {
             await SeedAsync(dbContext);
             var updated = await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
-                new UpdateCurriculumItemCommand(Adopted, ANationalEpaItem, Paed003, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, null, false, Principal(Caller.InstitutionalAdminA)),
+                new UpdateCurriculumItemCommand(Adopted, ANationalEpaItem, Paed003, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, false, Principal(Caller.InstitutionalAdminA)),
                 CancellationToken.None);
             updated.Items.Single(item => item.Id == ANationalEpaItem).EpaId.Should().Be(Paed003);
             updated.Items.Should().NotContain(item => item.Id == BNationalEpaItem, "B's item is B's business, as before");

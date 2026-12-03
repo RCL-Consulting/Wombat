@@ -22,7 +22,7 @@ namespace Wombat.Application.Tests.Features.CommitteeDecisions;
 /// </summary>
 /// <remarks>
 /// The curriculum is the agenda tests' miniature of v11.1: PAED-001, 002, 004 and 005 decided each semester (004 and 005 by
-/// the neonatal committee), 003 annually, 008 annually as opportunity allows, 020 with no cadence, 030 another
+/// the same committee as every other EPA, T431), 003 annually, 008 annually as opportunity allows, 020 with no cadence, 030 another
 /// institution's local item, 040's EPA deactivated. A Surgery trainee at A follows a curriculum of one EPA. Today is
 /// 24 September 2026: semester 1 has ended, semester 2 and the year have not.
 /// </remarks>
@@ -31,7 +31,6 @@ public sealed class EntrustmentDecisionsDueHandlerTests
     private const int InstitutionA = 1;
     private const int InstitutionB = 2;
     private const int GeneralPanel = 10;
-    private const int NeonatalPanel = 11;
     private const int PanelAtB = 20;
     private const int PaedsCurriculum = 100;
     private const int SurgeryCurriculum = 200;
@@ -45,7 +44,6 @@ public sealed class EntrustmentDecisionsDueHandlerTests
     private const string Leaver = "trainee-left";
     private const string SurgeryTrainee = "trainee-surgery";
     private const string TraineeAtB = "trainee-b";
-    private const string Neonatal = "neonatal";
     private const int Level = 3;
 
     private static readonly DateOnly Today = new(2026, 9, 24);
@@ -72,7 +70,7 @@ public sealed class EntrustmentDecisionsDueHandlerTests
             ("PAED-008", "2026", EntrustmentDecisionDueStatus.AsOpportunityAllows));
         Row(due, Trainee, "PAED-001").TraineeName.Should().Be("Ada Trainee");
         Row(due, Trainee, "PAED-001").ReviewId.Should().BeNull();
-        Row(due, Trainee, "PAED-004").SchedulePanelId.Should().Be(GeneralPanel, "no neonatal panel covers the trainee");
+        Row(due, Trainee, "PAED-004").SchedulePanelId.Should().Be(GeneralPanel, "one committee decides every EPA (T431)");
         Row(due, Trainee, "PAED-004").SchedulePanelName.Should().Be("General CCC");
     }
 
@@ -428,32 +426,28 @@ public sealed class EntrustmentDecisionsDueHandlerTests
     }
 
     [Fact]
-    public async Task AnOpenReviewHoldsOnlyItsOwnSeat_AndOnlyForItsPeriod()
+    public async Task AnOpenReviewHoldsTheTraineesSeat_ForEveryEpa_AndOnlyForItsPeriod()
     {
-        await using var db = await SeededDbAsync(withNeonatalPanel: true);
+        await using var db = await SeededDbAsync();
         var general = await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 2);
 
         var semester2 = await DueAsync(db, 2026, 2);
         Row(semester2, Trainee, "PAED-001").HoldingReviewId.Should().Be(general.Id);
-        Row(semester2, Trainee, "PAED-004").HoldingReviewId.Should().BeNull("the neonatal CCC is another seat");
+        Row(semester2, Trainee, "PAED-004").HoldingReviewId.Should().Be(general.Id, "one committee decides EPAs 4 and 5 too (T431)");
         Row(await DueAsync(db, 2026, 1), Trainee, "PAED-001").HoldingReviewId.Should().BeNull("it sits for 2026 S2");
-
-        var neonatal = await ScheduleAsync(db, NeonatalPanel, Trainee, 2026, 2);
-        Row(await DueAsync(db, 2026, 2), Trainee, "PAED-004").HoldingReviewId.Should().Be(neonatal.Id);
     }
 
     [Fact]
-    public async Task ANeonatalReview_DoesNotHoldTheGeneralSeat_NorDoesAFormativeReviewHoldAny()
+    public async Task AFormativeReview_HoldsNoSeat()
     {
-        await using var db = await SeededDbAsync(withNeonatalPanel: true);
-        var neonatal = await ScheduleAsync(db, NeonatalPanel, Trainee, 2026, 2);
+        await using var db = await SeededDbAsync();
         await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 2, formative: true);
 
         var due = await DueAsync(db, 2026, 2);
 
-        Row(due, Trainee, "PAED-004").HoldingReviewId.Should().Be(neonatal.Id);
         Row(due, Trainee, "PAED-001").HoldingReviewId.Should().BeNull(
-            "the neonatal CCC is another seat, and a formative review is not a binding one: scheduling is not refused");
+            "a formative review is not a binding one: scheduling is not refused");
+        Row(due, Trainee, "PAED-004").HoldingReviewId.Should().BeNull();
     }
 
     [Fact]
@@ -468,18 +462,6 @@ public sealed class EntrustmentDecisionsDueHandlerTests
         // which they schedule: before, they were linked to nothing unless they sat on the panel.
         (specialityAdmin.HoldingReviewId, specialityAdmin.MayOpenHoldingReview).Should().Be(
             (open.Id, true), "the Paediatrics SpecialityAdmin of A opens the reviews of A's Paediatrics trainees");
-    }
-
-    [Fact]
-    public async Task WhereANeonatalPanelCoversTheTrainee_Epas4And5_AreScheduledBeforeIt()
-    {
-        await using var db = await SeededDbAsync(withNeonatalPanel: true);
-
-        var due = await DueAsync(db, 2026, 2);
-
-        (Row(due, Trainee, "PAED-004").SchedulePanelId, Row(due, Trainee, "PAED-004").SchedulePanelName)
-            .Should().Be((NeonatalPanel, "Neonatal CCC"));
-        Row(due, Trainee, "PAED-001").SchedulePanelId.Should().Be(GeneralPanel);
     }
 
     [Fact]
@@ -507,7 +489,7 @@ public sealed class EntrustmentDecisionsDueHandlerTests
     {
         // T259: the holding review may sit before another panel in the same seat than the one routing gives the EPA to.
         await using var db = await SeededDbAsync();
-        db.DecisionPanels.Add(Panel(12, "Second CCC", InstitutionA, null, "chair-a", "member-a"));
+        db.DecisionPanels.Add(Panel(12, "Second CCC", InstitutionA, "chair-a", "member-a"));
         await SaveAndClearAsync(db);
         var review = await ScheduleAsync(db, 12, Trainee, 2026, 2);
 
@@ -573,9 +555,10 @@ public sealed class EntrustmentDecisionsDueHandlerTests
     [Fact]
     public async Task TheTraineeLine_NamesTheReviewHoldingEachSeat_OrNone_AndEachOpenCheckIn()
     {
-        // T364, C2: one line for each panel that can hold the period, read by the scheduling handler's seat rule
-        // (CommitteeReviewSeats); a formative check-in takes no seat, and is named on a line of its own.
-        await using var db = await SeededDbAsync(withNeonatalPanel: true);
+        // T364, C2: the trainee's seat for the period, read by the scheduling handler's seat rule (CommitteeReviewSeats);
+        // one committee decides every EPA (T431), so there is one seat. A formative check-in takes no seat, and is named
+        // on a line of its own.
+        await using var db = await SeededDbAsync();
         var general = await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 2);
         var checkIn = await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 2, formative: true);
         await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 1, formative: true);
@@ -586,13 +569,12 @@ public sealed class EntrustmentDecisionsDueHandlerTests
         ada.Name.Should().Be("Ada Trainee");
         ada.SeatLines.Should().Equal(
             new DecisionsDueSeatLineDto(
-                GeneralPanel, "General CCC", general.Id, "Annual progression", "General CCC", new DateOnly(2026, 7, 2), true),
-            new DecisionsDueSeatLineDto(NeonatalPanel, "Neonatal CCC", null, null, null, null, false));
+                GeneralPanel, "General CCC", general.Id, "Annual progression", "General CCC", new DateOnly(2026, 7, 2), true));
         ada.CheckIns.Should().Equal(new DecisionsDueCheckInDto(checkIn.Id, true));
 
         var late = due.Trainees.Single(trainee => trainee.UserId == LateStarter);
         late.SeatLines.Select(line => (line.PanelId, line.HoldingReviewId))
-            .Should().Equal((GeneralPanel, (int?)null), (NeonatalPanel, (int?)null));
+            .Should().Equal((GeneralPanel, (int?)null));
         late.CheckIns.Should().BeEmpty("the check-ins are Ada's");
 
         due.Trainees.Single(trainee => trainee.UserId == FutureStarter).SeatLines
@@ -1062,7 +1044,7 @@ public sealed class EntrustmentDecisionsDueHandlerTests
         ("PAED-020", 20), ("PAED-030", 30), ("PAED-040", 40)
     ];
 
-    private async Task<ApplicationDbContext> SeededDbAsync(bool withNeonatalPanel = false)
+    private async Task<ApplicationDbContext> SeededDbAsync()
     {
         var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(_databaseName)
@@ -1080,7 +1062,6 @@ public sealed class EntrustmentDecisionsDueHandlerTests
         db.Curricula.AddRange(
             new Curriculum { Id = PaedsCurriculum, SubSpecialityId = 11, Name = "General Paediatrics", Version = "11.1" },
             new Curriculum { Id = SurgeryCurriculum, SubSpecialityId = 21, Name = "General Surgery", Version = "1" });
-        db.DecisionBodies.Add(new DecisionBody { Key = Neonatal, Name = "Neonatal team Clinical Competency Committee" });
         db.EntrustmentScales.Add(new EntrustmentScale { Id = 1, Name = "CPSA ladder" });
         db.EntrustmentLevels.AddRange(Enumerable.Range(1, 5).Select(order =>
             new EntrustmentLevel { Id = order, ScaleId = 1, Order = order, Label = order.ToString(System.Globalization.CultureInfo.InvariantCulture) }));
@@ -1096,8 +1077,8 @@ public sealed class EntrustmentDecisionsDueHandlerTests
             Item(1, QuotaPeriod.Semester),
             Item(2, QuotaPeriod.Semester),
             Item(3, QuotaPeriod.AcademicYear),
-            Item(4, QuotaPeriod.Semester, Neonatal),
-            Item(5, QuotaPeriod.Semester, Neonatal),
+            Item(4, QuotaPeriod.Semester),
+            Item(5, QuotaPeriod.Semester),
             Item(8, QuotaPeriod.AcademicYear, opportunistic: true),
             Item(20, cadence: null),
             Item(30, QuotaPeriod.Semester, owningInstitutionId: InstitutionB),
@@ -1116,12 +1097,8 @@ public sealed class EntrustmentDecisionsDueHandlerTests
             Profile(5, SurgeryTrainee, InstitutionA, new DateOnly(2025, 1, 15), SurgeryCurriculum),
             Profile(6, TraineeAtB, InstitutionB, new DateOnly(2025, 1, 15)));
 
-        db.DecisionPanels.Add(Panel(GeneralPanel, "General CCC", InstitutionA, null, "chair-a", "member-a"));
-        db.DecisionPanels.Add(Panel(PanelAtB, "B's CCC", InstitutionB, null, "chair-b"));
-        if (withNeonatalPanel)
-        {
-            db.DecisionPanels.Add(Panel(NeonatalPanel, "Neonatal CCC", InstitutionA, Neonatal, "chair-n", "member-n"));
-        }
+        db.DecisionPanels.Add(Panel(GeneralPanel, "General CCC", InstitutionA, "chair-a", "member-a"));
+        db.DecisionPanels.Add(Panel(PanelAtB, "B's CCC", InstitutionB, "chair-b"));
 
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
@@ -1142,7 +1119,7 @@ public sealed class EntrustmentDecisionsDueHandlerTests
         };
 
     private static CurriculumItem Item(
-        int epaId, QuotaPeriod? cadence, string? body = null, bool opportunistic = false, int? owningInstitutionId = null)
+        int epaId, QuotaPeriod? cadence, bool opportunistic = false, int? owningInstitutionId = null)
         => new()
         {
             Id = 100 + epaId,
@@ -1151,19 +1128,17 @@ public sealed class EntrustmentDecisionsDueHandlerTests
             RequiredCount = 1,
             MinimumLevelOrder = 3,
             DecisionCadence = cadence,
-            DecisionBodyKey = body,
             DecisionIsOpportunistic = opportunistic,
             OwningInstitutionId = owningInstitutionId
         };
 
-    private static DecisionPanel Panel(int id, string name, int institutionId, string? body, string chair, string? member = null)
+    private static DecisionPanel Panel(int id, string name, int institutionId, string chair, string? member = null)
         => new()
         {
             Id = id,
             Name = name,
             Scope = DecisionPanelScope.Institution,
             InstitutionId = institutionId,
-            DecisionBodyKey = body,
             CreatedOn = DateTime.UtcNow,
             Members = member is null
                 ? [new DecisionPanelMember { UserId = chair, Role = DecisionPanelMemberRole.Chair }]

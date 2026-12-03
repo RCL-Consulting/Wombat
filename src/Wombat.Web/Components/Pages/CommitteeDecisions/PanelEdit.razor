@@ -21,10 +21,6 @@
     committee member, "Not seated / Member / External member", with the name over the whole address. It replaces the two
     native multi-selects. The count under it says "1 seat" (S7). A member who can no longer sit is in no control, and the
     warning names them (M6); after Save panel it is read again from the saved panel (C12).
-  - Decides for: the College committee the panel sits as. A select and Save committee for an InstitutionalAdmin or an
-    Administrator, read-only for anyone else, and, while a review is open before the panel, the lock said first in the
-    refusal's own words with the review linked (F5). A change refused by a review scheduled meanwhile (a second tab, C13)
-    is said in the section's summary and beside the select, which goes back to what is saved.
   - Every refusal is in a summary above the form, which takes the focus, and beside its field (C7, T324). An unexpected
     failure is fixed words, the failure logged (T338).
 *@
@@ -130,20 +126,6 @@
               <small class="page-subtitle" id="@FieldHelp.Id("panel-speciality")">@SpecialityHelpText</small>
             </div>
           }
-          @if (_mayChooseBody)
-          {
-            <div class="form-group">
-              <label for="panel-body">@PanelWords.DecidesForTitle</label>
-              <InputSelect id="panel-body" class="form-select" aria-describedby="@FieldHelp.Id("panel-body")" @bind-Value="_model.DecisionBodyKey">
-                <option value="">@PanelWords.GeneralPanel</option>
-                @foreach (var body in _bodies)
-                {
-                  <option value="@body.Key">@body.Name</option>
-                }
-              </InputSelect>
-              <small class="page-subtitle" id="@FieldHelp.Id("panel-body")">@PanelWords.DecidesForHelpNew</small>
-            </div>
-          }
         </div>
 
         <h2 class="form-section-title">@PanelWords.SeatsTitle</h2>
@@ -215,8 +197,6 @@
           <button type="submit" class="btn btn-primary" aria-disabled="@InFlight.AriaDisabled(Busy)">@(_saving ? PanelWords.Saving : PanelWords.SavePanel)</button>
         </div>
       </EditForm>
-
-      @DecidesFor(panel)
     }
   </StatePanel>
 </div>
@@ -241,20 +221,17 @@
 
   private const string SeatsMessageId = "panel-seats-msg";
   private const string RefusalId = "panel-refusal";
-  private const string BodyRefusalId = "panel-body-refusal";
 
   private bool _loading = true;
   private string? _loadError;
   private bool _notFound;
   private bool _saving;
-  private bool _savingBody;
   private bool _isAdministrator;
-  private bool _mayChooseBody;
   private System.Security.Claims.ClaimsPrincipal _user = new();
   private ActionResult? _result;
 
   /// <summary>A save has been sent and has not answered, so nothing else may be sent. (T234)</summary>
-  private bool Busy => _saving || _savingBody;
+  private bool Busy => _saving;
 
   private string? _statusLead;
   private string? _statusText;
@@ -264,9 +241,7 @@
   // invalid (.invalid, aria-invalid; DESIGN.md § Form system, T236). Made again whenever the model is (T364, T324).
   private EditContext _editContext = new(new PanelFormModel());
   private ValidationMessageStore? _messages;
-  private string? _bodyKey;
   private DecisionPanelDetailDto? _panel;
-  private IReadOnlyList<DecisionBodyDto> _bodies = [];
   private IReadOnlyList<InstitutionDto> _institutions = [];
 
   /// <summary>
@@ -285,14 +260,6 @@
   private readonly Dictionary<string, string> _fieldErrors = new(StringComparer.Ordinal);
   private ElementReference _refusalElement;
   private bool _focusRefusal;
-
-  // Decides for's refusal (C13): what is still saved, the summary's line, and the words beside the select.
-  private string? _bodyRefusalTitle;
-  private string? _bodyRefusalLink;
-  private string? _bodyRefusalRest;
-  private string? _bodyBeside;
-  private ElementReference _bodyRefusalElement;
-  private bool _focusBodyRefusal;
 
   private bool _focusResult;
 
@@ -334,14 +301,12 @@
     _statusLead = null;
     _statusText = null;
     ClearRefusal();
-    ClearBodyRefusal();
     UseModel(new PanelFormModel());
 
     try
     {
       _user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
       _isAdministrator = _user.IsInRole(WombatRoles.Administrator);
-      _mayChooseBody = _isAdministrator || _user.IsInRole(WombatRoles.InstitutionalAdmin);
 
       // What a panel may be, by the rule creating one demands (T194), asked first for a new panel and an existing one
       // alike: someone who holds Trainee beside a role that manages panels is told why nothing is offered, and nothing
@@ -369,11 +334,6 @@
         {
           _model.SpecialityId = OfferedSpecialities[0].Id;
         }
-      }
-
-      if (_mayChooseBody)
-      {
-        _bodies = await Sender.Send(new GetDecisionBodiesQuery());
       }
 
       if (PanelId.HasValue)
@@ -411,7 +371,7 @@
     }
   }
 
-  /// <summary>The form holds the panel as saved: its chair and seats, and the committee it sits as.</summary>
+  /// <summary>The form holds the panel as saved: its chair and seats.</summary>
   private void UsePanel(DecisionPanelDetailDto panel)
   {
     _panel = panel;
@@ -423,10 +383,8 @@
       SpecialityId = panel.SpecialityId,
       ChairUserId = panel.Members.FirstOrDefault(member => member.Role == DecisionPanelMemberRole.Chair)?.UserId ?? string.Empty,
       MemberUserIds = panel.Members.Where(member => member.Role == DecisionPanelMemberRole.Member).Select(member => member.UserId).ToHashSet(StringComparer.Ordinal),
-      ExternalUserIds = panel.Members.Where(member => member.Role == DecisionPanelMemberRole.External).Select(member => member.UserId).ToHashSet(StringComparer.Ordinal),
-      DecisionBodyKey = panel.DecisionBodyKey
+      ExternalUserIds = panel.Members.Where(member => member.Role == DecisionPanelMemberRole.External).Select(member => member.UserId).ToHashSet(StringComparer.Ordinal)
     });
-    _bodyKey = panel.DecisionBodyKey;
   }
 
   /// <summary>
@@ -830,8 +788,7 @@
           _model.InstitutionId,
           _model.Scope == DecisionPanelScope.Speciality ? _model.SpecialityId : null,
           members,
-          _user,
-          _mayChooseBody ? _model.DecisionBodyKey : null));
+          _user));
 
         // Step 2.22: the panel's own page, which says it was created and takes the focus there.
         NavigationManager.NavigateTo($"/committee/panels/{created.Id}?created=1");
@@ -1098,144 +1055,6 @@
 
   private async Task FocusFieldAsync(string id) => await PageFocus.FocusByIdAsync(JS, id);
 
-  // ─── Decides for ─────────────────────────────────────────────────────────
-
-  private RenderFragment DecidesFor(DecisionPanelDetailDto panel) => __builder =>
-  {
-    <section class="form-container panel-section" aria-labelledby="panel-body-title">
-      <h2 id="panel-body-title" class="form-section-title">@PanelWords.DecidesForTitle</h2>
-      @if (!_mayChooseBody)
-      {
-        @* Which College committee the panel sits as (T131): only an InstitutionalAdmin or an Administrator may change it,
-           so a SpecialityAdmin who manages this panel's members reads it. *@
-        <p class="readonly-value" id="panel-body-value">@PanelWords.DecidesFor(panel.DecisionBodyName)</p>
-        <p class="muted">@PanelWords.DecidesForReadOnly</p>
-      }
-      else if (panel.DecisionBodyLock is { } locked && _bodyRefusalTitle is null)
-      {
-        @* F5, step 4.13: while a review is open before the panel, no select is offered; the lock is said first, in the
-           words Save committee would be refused with, and the review is linked. *@
-        <p class="readonly-value" id="panel-body-value">@PanelWords.DecidesFor(panel.DecisionBodyName)</p>
-        <div class="alert alert-info panel-lock" id="panel-body-lock">
-          <p><strong>@PanelWords.CannotChangeNow</strong> @locked</p>
-          @if (panel.OpenReviews.FirstOrDefault() is { MayOpen: true } first)
-          {
-            <p><a href="@ReviewLinks.Review(first.Id)">@PanelWords.OpenReviewLink(first.Id)</a></p>
-          }
-        </div>
-      }
-      else
-      {
-        <EditForm Model="_model" OnSubmit="SaveBodyAsync" FormName="committee-panel-body">
-          @if (_bodyRefusalTitle is not null)
-          {
-            <div @ref="_bodyRefusalElement" id="@BodyRefusalId" class="validation-summary-errors error-summary" tabindex="-1" role="alert">
-              <strong>@_bodyRefusalTitle</strong>
-              <ul class="refusal-summary-list">
-                <li><a href="#panel-body" @onclick="() => FocusFieldAsync(BodySelectId)" @onclick:preventDefault>@_bodyRefusalLink</a>@_bodyRefusalRest</li>
-              </ul>
-            </div>
-          }
-          <div class="form-group">
-            <label for="@BodySelectId">@PanelWords.DecidesForTitle</label>
-            <select id="@BodySelectId" class="@(_bodyBeside is null ? "form-select" : "form-select input-validation-error")"
-                    aria-invalid="@(_bodyBeside is null ? null : "true")"
-                    aria-describedby="@FieldHelp.DescribedBy(BodySelectId, PanelWords.DecidesForHelp, _bodyBeside is null ? null : "panel-body-msg")"
-                    value="@(_bodyKey ?? string.Empty)" @onchange="OnBodyChanged">
-              <option value="">@PanelWords.GeneralPanel</option>
-              @foreach (var body in _bodies)
-              {
-                <option value="@body.Key">@body.Name</option>
-              }
-            </select>
-            @if (_bodyBeside is not null)
-            {
-              <div class="validation-message" id="panel-body-msg">@_bodyBeside</div>
-            }
-            <small class="page-subtitle" id="@FieldHelp.Id(BodySelectId)">@PanelWords.DecidesForHelp</small>
-          </div>
-          <div class="form-actions">
-            @* Never natively disabled, while either form saves (T364, build review D3; T234): aria-disabled, and Busy ignores a
-               second press. *@
-            <button type="submit" class="btn btn-primary" aria-disabled="@InFlight.AriaDisabled(Busy)">@(_savingBody ? PanelWords.Saving : PanelWords.SaveCommittee)</button>
-          </div>
-        </EditForm>
-      }
-    </section>
-  };
-
-  private const string BodySelectId = "panel-body";
-
-  private void OnBodyChanged(ChangeEventArgs e)
-  {
-    var value = e.Value?.ToString();
-    _bodyKey = string.IsNullOrEmpty(value) ? null : value;
-  }
-
-  private async Task SaveBodyAsync()
-  {
-    if (!PanelId.HasValue || Busy || _panel is null)
-    {
-      return;
-    }
-
-    _savingBody = true;
-    ClearBodyRefusal();
-    _statusLead = null;
-    _statusText = null;
-    var saved = _panel;
-
-    try
-    {
-      var result = await Sender.Send(new SetDecisionPanelBodyCommand(PanelId.Value, _bodyKey, _user));
-      _bodyKey = result.DecisionBodyKey;
-      _panel = saved with { DecisionBodyKey = result.DecisionBodyKey, DecisionBodyName = result.DecisionBodyName };
-      _statusLead = PanelWords.CommitteeSaved(result.DecisionBodyName);
-      _focusResult = true;
-    }
-    catch (DecisionBodyLockedException locked)
-    {
-      // C13, a scratch state (a second tab): a review was scheduled before this panel since the page was read. The
-      // select goes back to what is saved; the refusal is said in the section's summary and beside the select.
-      _bodyKey = saved.DecisionBodyKey;
-      _bodyRefusalTitle = PanelWords.CommitteeNotSaved(saved.DecisionBodyName);
-      _bodyRefusalLink = PanelWords.RaceClause(locked.ReviewId);
-      _bodyRefusalRest = PanelWords.RaceExplained;
-      _bodyBeside = PanelWords.RaceBeside(locked.ReviewId, locked.Period, locked.StateInSentence);
-      _focusBodyRefusal = true;
-    }
-    catch (Exception exception) when (exception is not OperationCanceledException)
-    {
-      // Only a handler's own refusal is said in its words (T364, build review R4; T338).
-      var refusal = exception is CommitteeRefusedException or UnauthorizedAccessException or FluentValidation.ValidationException
-        ? RefusalText.WordsOf(exception)
-        : null;
-      if (refusal is null)
-      {
-        Logger.LogError(exception, "Decision panel {PanelId}'s committee could not be saved.", PanelId);
-      }
-
-      _bodyKey = saved.DecisionBodyKey;
-      _bodyRefusalTitle = PanelWords.CommitteeNotSaved(saved.DecisionBodyName);
-      _bodyRefusalLink = $"{PanelWords.DecidesForTitle}: {refusal ?? PanelWords.SaveFailed}";
-      _bodyRefusalRest = null;
-      _bodyBeside = PanelWords.NotSavedBecause(refusal ?? PanelWords.SaveFailed);
-      _focusBodyRefusal = true;
-    }
-    finally
-    {
-      _savingBody = false;
-    }
-  }
-
-  private void ClearBodyRefusal()
-  {
-    _bodyRefusalTitle = null;
-    _bodyRefusalLink = null;
-    _bodyRefusalRest = null;
-    _bodyBeside = null;
-  }
-
   protected override async Task OnAfterRenderAsync(bool firstRender)
   {
     if (_loading)
@@ -1247,11 +1066,6 @@
     {
       _focusRefusal = false;
       await _refusalElement.FocusAsync();
-    }
-    else if (_focusBodyRefusal && _bodyRefusalTitle is not null)
-    {
-      _focusBodyRefusal = false;
-      await _bodyRefusalElement.FocusAsync();
     }
     else if (_focusResult && _result is not null)
     {
@@ -1269,8 +1083,5 @@
     public string ChairUserId { get; set; } = string.Empty;
     public HashSet<string> MemberUserIds { get; set; } = new(StringComparer.Ordinal);
     public HashSet<string> ExternalUserIds { get; set; } = new(StringComparer.Ordinal);
-
-    /// <summary>The College committee a new panel sits as; blank for a general panel.</summary>
-    public string? DecisionBodyKey { get; set; }
   }
 }

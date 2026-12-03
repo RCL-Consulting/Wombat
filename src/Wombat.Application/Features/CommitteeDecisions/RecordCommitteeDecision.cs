@@ -114,8 +114,7 @@ public sealed class RecordCommitteeDecisionCommandHandler : IRequestHandler<Reco
                 .Where(pending => pending.ReviewId == review.Id)
                 .Select(pending => pending.EpaId)
                 .ToListAsync(cancellationToken);
-            decidedElsewhere = (await AgendaPlanner.PlanForReviewAsync(
-                    _dbContext, review, ProgrammeCalendar.DateOf(DateTime.UtcNow), cancellationToken))
+            decidedElsewhere = (await AgendaPlanner.PlanForReviewAsync(_dbContext, review, cancellationToken))
                 .DecidedElsewhere;
         }
 

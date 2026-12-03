@@ -24,7 +24,6 @@ namespace Wombat.Application.Features.Curricula;
 /// nullable: <see cref="QuotaPeriod.AcademicYear" /> is the zero value, so a defaulted or non-nullable argument would make
 /// an EPA due every year without anyone choosing it.
 /// </param>
-/// <param name="DecisionBodyKey">The body that decides this EPA, by key, or null for the general panel (T131). Required, not defaulted, for the same reason.</param>
 /// <param name="DecisionIsOpportunistic">Whether the EPA is decided as opportunity allows (T131, O7). Needs a cadence.</param>
 public sealed record AddCurriculumItemCommand(
     int CurriculumId,
@@ -37,7 +36,6 @@ public sealed record AddCurriculumItemCommand(
     string? MinimumLevelByStageJson,
     IReadOnlyList<string>? PermittedToolKeys,
     QuotaPeriod? DecisionCadence,
-    string? DecisionBodyKey,
     bool DecisionIsOpportunistic,
     ClaimsPrincipal Principal,
     int? ScaleId = null) : IRequest<CurriculumDto>;
@@ -45,7 +43,6 @@ public sealed record AddCurriculumItemCommand(
 /// <param name="QuotaPeriod">Required, not defaulted: see <see cref="AddCurriculumItemCommand" />. An edit that omitted it would reset a semester item to a yearly one.</param>
 /// <param name="PermittedToolKeys">Required, not defaulted: see <see cref="AddCurriculumItemCommand" />. An edit that omitted it would let every instrument credit this EPA.</param>
 /// <param name="DecisionCadence">Required, not defaulted, null allowed: see <see cref="AddCurriculumItemCommand" />. An edit that omitted it would clear the cadence, or make the EPA due every year.</param>
-/// <param name="DecisionBodyKey">Required, not defaulted, null allowed. An edit that omitted it would send EPAs 4 and 5 back to the general panel.</param>
 /// <param name="DecisionIsOpportunistic">Required, not defaulted. An edit that omitted it would make EPAs 8, 9 and 13 closing lines.</param>
 public sealed record UpdateCurriculumItemCommand(
     int CurriculumId,
@@ -59,7 +56,6 @@ public sealed record UpdateCurriculumItemCommand(
     string? MinimumLevelByStageJson,
     IReadOnlyList<string>? PermittedToolKeys,
     QuotaPeriod? DecisionCadence,
-    string? DecisionBodyKey,
     bool DecisionIsOpportunistic,
     ClaimsPrincipal Principal,
     int? ScaleId = null) : IRequest<CurriculumDto>;
@@ -93,7 +89,6 @@ public sealed class AddCurriculumItemCommandValidator : AbstractValidator<AddCur
             .WithMessage("Stage overrides must be a JSON object keyed by training year, with integer levels 1-20.");
         RuleForEach(command => command.PermittedToolKeys).NotEmpty().MaximumLength(64);
         RuleFor(command => command.DecisionCadence).IsInEnum();
-        RuleFor(command => command.DecisionBodyKey).MaximumLength(DecisionBody.KeyMaxLength);
         RuleFor(command => command.DecisionIsOpportunistic)
             .Equal(false)
             .When(command => command.DecisionCadence is null)
@@ -117,7 +112,6 @@ public sealed class UpdateCurriculumItemCommandValidator : AbstractValidator<Upd
             .WithMessage("Stage overrides must be a JSON object keyed by training year, with integer levels 1-20.");
         RuleForEach(command => command.PermittedToolKeys).NotEmpty().MaximumLength(64);
         RuleFor(command => command.DecisionCadence).IsInEnum();
-        RuleFor(command => command.DecisionBodyKey).MaximumLength(DecisionBody.KeyMaxLength);
         RuleFor(command => command.DecisionIsOpportunistic)
             .Equal(false)
             .When(command => command.DecisionCadence is null)
@@ -229,7 +223,6 @@ public sealed class AddCurriculumItemCommandHandler : IRequestHandler<AddCurricu
         await CurriculumMappings.EnsureScaleCanExpressMinimaAsync(
             _dbContext, request.ScaleId, request.MinimumLevelOrder, request.MinimumLevelByStageJson, currentScaleId: null, cancellationToken);
         await CurriculumMappings.EnsurePermittedToolsExistAsync(_dbContext, request.PermittedToolKeys, cancellationToken);
-        await CurriculumMappings.EnsureDecisionBodyExistsAsync(_dbContext, request.DecisionBodyKey, cancellationToken);
 
         curriculum.Items.Add(new CurriculumItem
         {
@@ -244,7 +237,6 @@ public sealed class AddCurriculumItemCommandHandler : IRequestHandler<AddCurricu
             ScaleId = request.ScaleId,
             PermittedToolsJson = CurriculumItem.NormalizePermittedToolsJson(request.PermittedToolKeys),
             DecisionCadence = request.DecisionCadence,
-            DecisionBodyKey = DecisionBody.NormalizeKey(request.DecisionBodyKey),
             DecisionIsOpportunistic = request.DecisionIsOpportunistic
         });
 
@@ -346,7 +338,6 @@ public sealed class UpdateCurriculumItemCommandHandler : IRequestHandler<UpdateC
         await CurriculumMappings.EnsureScaleCanExpressMinimaAsync(
             _dbContext, request.ScaleId, request.MinimumLevelOrder, request.MinimumLevelByStageJson, item.ScaleId, cancellationToken);
         await CurriculumMappings.EnsurePermittedToolsExistAsync(_dbContext, request.PermittedToolKeys, cancellationToken);
-        await CurriculumMappings.EnsureDecisionBodyExistsAsync(_dbContext, request.DecisionBodyKey, cancellationToken);
 
         item.EpaId = request.EpaId;
         item.RequiredCount = request.RequiredCount;
@@ -358,7 +349,6 @@ public sealed class UpdateCurriculumItemCommandHandler : IRequestHandler<UpdateC
         item.ScaleId = request.ScaleId;
         item.PermittedToolsJson = CurriculumItem.NormalizePermittedToolsJson(request.PermittedToolKeys);
         item.DecisionCadence = request.DecisionCadence;
-        item.DecisionBodyKey = DecisionBody.NormalizeKey(request.DecisionBodyKey);
         item.DecisionIsOpportunistic = request.DecisionIsOpportunistic;
 
         try

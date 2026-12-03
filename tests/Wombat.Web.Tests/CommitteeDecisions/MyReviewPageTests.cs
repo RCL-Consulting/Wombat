@@ -603,7 +603,7 @@ public sealed partial class MyReviewPageTests : TestContext
         => new(userId, role) { Name = name };
 
     private static CommitteeAgendaDto Agenda(params CommitteeAgendaLineDto[] lines)
-        => new(ReviewId, 2026, 2, "2026 S2", false, lines, []);
+        => new(ReviewId, 2026, 2, "2026 S2", false, lines);
 
     private static CommitteeAgendaLineDto Line(int epaId, string code, CommitteeAgendaLineStatus status, int? starId = null, int? semester = 2)
         => new(

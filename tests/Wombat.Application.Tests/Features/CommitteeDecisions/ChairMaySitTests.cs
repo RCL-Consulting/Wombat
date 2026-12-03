@@ -397,7 +397,7 @@ public sealed class ChairMaySitTests
     private static Task<CommitteeReviewDetailDto> ReadAsync(
         ApplicationDbContext db, int reviewId, ClaimsPrincipal caller, IUserAdministrationService users)
         => new GetCommitteeReviewByIdQueryHandler(db, users).Handle(
-            new GetCommitteeReviewByIdQuery(reviewId, caller, new DateOnly(2027, 1, 8)), CancellationToken.None);
+            new GetCommitteeReviewByIdQuery(reviewId, caller), CancellationToken.None);
 
     private static Task<int> EvidenceLineIdAsync(ApplicationDbContext db, int reviewId)
         => db.CommitteeEvidenceItems.Where(line => line.ReviewId == reviewId).Select(line => line.Id).SingleAsync();

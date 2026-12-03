@@ -333,7 +333,7 @@ public sealed partial class ReviewDetailQuorumTests : TestContext
             staged, false, null, 0);
 
     private static CommitteeAgendaDto Agenda(params CommitteeAgendaLineDto[] lines)
-        => new(30, 2026, 1, "2026 S1", false, lines, []);
+        => new(30, 2026, 1, "2026 S1", false, lines);
 
     private void SignInAs(string userId)
     {

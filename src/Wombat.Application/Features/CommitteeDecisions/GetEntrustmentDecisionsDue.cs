@@ -156,7 +156,7 @@ public sealed record DecisionsDueCheckInDto(int ReviewId, bool MayOpen);
 /// A current trainee in the caller's reach: the Trainee filter's option, and, once the filter names them, the trainee line
 /// (T364, Q2, C2).
 /// </summary>
-/// <param name="SeatLines">One per panel that can hold the period, the general committee's first.</param>
+/// <param name="SeatLines">The trainee's seat for the period: one line, or none where no panel the caller may schedule before covers them (T431).</param>
 /// <param name="CheckIns">The open formative check-ins for the period, oldest first.</param>
 public sealed record DecisionsDueTraineeDto(
     string UserId,
@@ -252,8 +252,8 @@ public sealed record EntrustmentDecisionsDueDto(
 /// T259), since scheduling another would be refused.
 /// </para>
 /// <para>
-/// <b>The trainees</b> (T364, Q2, C2): every current trainee in reach, by surname, with one seat line for each panel their
-/// rows route to (the panels a Schedule link names), read by the same seat rule, and their open formative check-ins for
+/// <b>The trainees</b> (T364, Q2, C2): every current trainee in reach, by surname, with a seat line for the panel their
+/// rows name for Schedule, read by the same seat rule, and their open formative check-ins for
 /// the period, which take no seat.
 /// </para>
 /// <para>
@@ -347,7 +347,6 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
                     item.Epa.Code,
                     item.Epa.Title,
                     item.DecisionCadence!.Value,
-                    item.DecisionBodyKey,
                     item.DecisionIsOpportunistic))
                 .ToListAsync(cancellationToken);
         }
@@ -373,7 +372,6 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
                 .Select(review => new OpenSeatReview(
                     review.Id,
                     review.TraineeUserId,
-                    review.Panel.DecisionBodyKey,
                     review.Panel.Name,
                     review.ReviewType,
                     review.ScheduledOn))
@@ -455,31 +453,25 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
     }
 
     /// <summary>
-    /// The trainee line's seats (T364, C2): one for each panel the trainee's rows name for Schedule, the panels routing gives
-    /// their EPAs to and the caller may schedule before, one per seat, the general committee's first; each with the open
-    /// binding review holding that seat for the period, by <see cref="CommitteeReviewSeats.SameSeat" />, the rule the rows
-    /// and the scheduling handler read.
+    /// The trainee line's seat (T364, C2): the panel the trainee's rows name for Schedule, which the caller may schedule
+    /// before, with the open binding review holding the trainee's seat at the institution for the period, the rule the rows
+    /// and the scheduling handler read (<see cref="CommitteeReviewSeats" />). One committee decides every EPA (T431), so a
+    /// trainee has one seat.
     /// </summary>
     private static IReadOnlyList<DecisionsDueSeatLineDto> SeatLines(
         IEnumerable<EntrustmentDecisionDueDto> rows,
         IReadOnlyList<DecisionPanel> panels,
         IEnumerable<OpenSeatReview> openReviews)
     {
-        var reviews = openReviews.ToArray();
+        var holding = openReviews.MinBy(review => review.Id);
         var panelIds = rows.Select(row => row.SchedulePanelId).OfType<int>().ToHashSet();
 
         return panels
             .Where(panel => panelIds.Contains(panel.Id))
-            .GroupBy(panel => DecisionBody.NormalizeKey(panel.DecisionBodyKey), StringComparer.Ordinal)
-            .Select(seat => seat.OrderBy(panel => panel.Id).First())
-            .OrderBy(panel => panel.DecisionBodyKey is null ? 0 : 1)
-            .ThenBy(panel => panel.Name, StringComparer.CurrentCultureIgnoreCase)
-            .ThenBy(panel => panel.Id)
+            .OrderBy(panel => panel.Id)
+            .Take(1)
             .Select(panel =>
             {
-                var holding = reviews
-                    .Where(review => CommitteeReviewSeats.SameSeat(review.BodyKey, panel.DecisionBodyKey))
-                    .MinBy(review => review.Id);
                 return new DecisionsDueSeatLineDto(
                     panel.Id,
                     panel.Name,
@@ -567,10 +559,10 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
 
         var (reviewId, starId) = ReferenceOf(status, stars, standings, window.End, today);
 
-        // The panel the Schedule link fills in: the one routing gives the EPA to for this trainee, and only when the
-        // scheduling rule would accept the caller putting the trainee before it (picker = gate).
+        // The panel the Schedule link fills in: one eligible for this trainee, and only when the scheduling rule would accept
+        // the caller putting the trainee before it (picker = gate).
         var schedulePanel = panels
-            .Where(panel => DecisionRouting.RoutesTo(item.BodyKey, panel, trainee.Scope, panels))
+            .Where(panel => DecisionRouting.IsEligible(panel, trainee.Scope))
             .OrderBy(panel => panel.Scope == DecisionPanelScope.Speciality ? 0 : 1)
             .ThenBy(panel => panel.Id)
             .FirstOrDefault(panel => CommitteeTraineeScope.MayScheduleFor(principal, panel, trainee.Scope));
@@ -579,12 +571,8 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
         // are this period's.
         var schedulePeriod = period;
 
-        // One open binding review per trainee, period and seat: where one holds the seat, Schedule would be refused.
-        var holding = schedulePanel is null
-            ? null
-            : openReviews
-                .Where(review => CommitteeReviewSeats.SameSeat(review.BodyKey, schedulePanel.DecisionBodyKey))
-                .MinBy(review => review.Id);
+        // One open binding review per trainee, period and institution: where one holds the seat, Schedule would be refused.
+        var holding = schedulePanel is null ? null : openReviews.MinBy(review => review.Id);
 
         return new EntrustmentDecisionDueDto(
             trainee.UserId,
@@ -723,7 +711,6 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
         string Code,
         string Title,
         QuotaPeriod Cadence,
-        string? BodyKey,
         bool IsOpportunistic);
 
     /// <summary>
@@ -733,7 +720,6 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
     private sealed record OpenSeatReview(
         int Id,
         string TraineeUserId,
-        string? BodyKey,
         string PanelName,
         CommitteeReviewType ReviewType,
         DateOnly ScheduledOn);

@@ -113,7 +113,7 @@ public sealed class EntrustmentOnlyReviewPostgresTests : IAsyncLifetime
                 };
                 var panel = new DecisionPanel
                 {
-                    Name = "Neonatal CCC",
+                    Name = "Paediatrics CCC",
                     Scope = DecisionPanelScope.Institution,
                     InstitutionId = institution.Id,
                     CreatedOn = DateTime.UtcNow,

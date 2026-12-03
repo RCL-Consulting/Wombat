@@ -192,7 +192,6 @@
 
           @if (FilteredTrainee is { } trainee)
           {
-            var namePanel = trainee.SeatLines.Count > 1;
             @foreach (var line in trainee.SeatLines)
             {
               <div class="trainee-line" id="@($"due-line-{line.PanelId}")">
@@ -207,9 +206,9 @@
                 }
                 else
                 {
-                  <p>@DecisionsDueText.FreeLine(line, result.PeriodLabel, namePanel)</p>
+                  <p>@DecisionsDueText.FreeLine(result.PeriodLabel)</p>
                   <a class="btn btn-outline btn-sm" href="@ReviewLinks.Schedule(line.PanelId, trainee.UserId, PeriodKeyOf(result), ReturnTo)"
-                     aria-label="@DecisionsDueText.FreeLineLabel(line, trainee.Name, result.PeriodLabel, namePanel)">@DecisionsDueText.FreeLineLink(line, namePanel)</a>
+                     aria-label="@DecisionsDueText.FreeLineLabel(line, trainee.Name, result.PeriodLabel)">@DecisionsDueText.FreeLineLink</a>
                 }
               </div>
             }

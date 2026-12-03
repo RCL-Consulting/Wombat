@@ -693,7 +693,7 @@ replay day (README § How to play). Step 1.24 points to a table of the twelve in
 1.28's workflow follows it.
 
 ```text
-Step 1.24 — The thirteen CPSA instruments are published (act-1-setup.md:710)
+Step 1.24 — The thirteen CPSA instruments are published (act-1-setup.md:712)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types
 Do: Open Activity types, search `cpsa`, press Show and read the list. Then press Clear.
@@ -711,7 +711,7 @@ Expect: The page is subtitled "The forms registrars file and assessors complete.
   learner-feedback campaign writes them, and nobody is offered them when filing an activity. Each row says so between
   its name and its key: "Written by the MSF release." and "Written by the learner-feedback release." (Q9).
 
-Step 1.25 — A College instrument is read-only to KGK (act-1-setup.md:754)
+Step 1.25 — A College instrument is read-only to KGK (act-1-setup.md:756)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types/{ActivityTypeId:int}
 Do: Open `Mini-CEX (Paediatrics)` from its View and read each tab, opening the `overall_level` field to read its
@@ -756,7 +756,7 @@ Expect: The page is headed "Mini-CEX (Paediatrics)", not "Edit …", and the bro
   would be refused by `ActivityTypeScopeGuard`: "You do not have permission to modify activity types in that
   speciality."
 
-Step 1.26 — Start KGK's teaching log (act-1-setup.md:818)
+Step 1.26 — Start KGK's teaching log (act-1-setup.md:820)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types → /admin/activity-types/new → /admin/activity-types/{ActivityTypeId:int}
 Do: Press New activity type and enter, on Details:
@@ -787,7 +787,7 @@ Expect: The list's header offers New activity type and, beside it, New from an e
   The strip reads Published "Not published", Draft "Saved `D` by Nolwazi Mbatha", and the header offers Save draft,
   Publish and Discard draft….
 
-Step 1.27 — The form, and a duplicate key refused (act-1-setup.md:863)
+Step 1.27 — The form, and a duplicate key refused (act-1-setup.md:865)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types/{ActivityTypeId:int}
 Do: On the Form tab, edit the Details section through its Edit: key `session`, title `Teaching session`. Edit its
@@ -837,7 +837,7 @@ Expect: Each Edit opens its editor in place, under its row, its key focused; Add
     offers an active Assessor at the registrar's institution, never the registrar." Whom it offers depends on the
     registrar filing it.
 
-Step 1.28 — The workflow, and a `field:` rule refused (act-1-setup.md:1018)
+Step 1.28 — The workflow, and a `field:` rule refused (act-1-setup.md:1020)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types/{ActivityTypeId:int}
 Do: Open the Workflow tab, which holds the default draft. Press Edit state Submitted; type the key `logged` and the label
@@ -900,7 +900,7 @@ The workflow Step 1.28 types (act-1-setup.md, under the step):
   ]
 }
 
-Step 1.29 — The credit rules (act-1-setup.md:1107)
+Step 1.29 — The credit rules (act-1-setup.md:1109)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types/{ActivityTypeId:int}
 Do: Open the Credit tab. Add no credit rule, and leave Edit as JSON closed.
@@ -913,7 +913,7 @@ Expect: The Credit tab reads "Credits nothing." and "An activity of this type co
   A type that credits nothing is held to one encounter-date rule only: the date may not be after today (T160). It is
   not held to the programme start, and it gets no 14-day late-filing warning (`EncounterDatePolicy.CanCredit`, D15).
 
-Step 1.30 — Publish version 1 (act-1-setup.md:1127)
+Step 1.30 — Publish version 1 (act-1-setup.md:1129)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types/{ActivityTypeId:int}
 Do: Press Publish, from the Credit tab, where Step 1.29 leaves it. Then open Details, and then the Publish tab.
@@ -930,7 +930,7 @@ Expect: "Published version 1." takes the focus above the tabs, and Credit stays 
     Versions, one row: 1, `D`, Nolwazi Mbatha, and "Activities filed under a version stay on it."; Publish version 2
     unavailable, with "Save a draft to publish." under it.
 
-Step 1.31 — KGK's type in the list (act-1-setup.md:1154)
+Step 1.31 — KGK's type in the list (act-1-setup.md:1156)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types
 Do: Press Activity types in the trail and read the list. Then search `KGK` and press Show.

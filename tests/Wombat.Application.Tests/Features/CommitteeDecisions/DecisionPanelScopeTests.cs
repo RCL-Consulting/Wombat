@@ -157,8 +157,7 @@ public sealed class DecisionPanelScopeTests
         { "SpecialityAdmin", DecisionPanelScope.Institution, InstitutionA },
         { "SubSpecialityAdmin", DecisionPanelScope.Institution, InstitutionA },
         // The Paediatrics panel at their own institution, for another speciality's administrator (T131 slice 3). Its
-        // chair decides for every paediatric trainee there, and for EPAs 4 and 5 ahead of every other panel once it
-        // sits as the neonatal CCC.
+        // chair decides for every paediatric trainee there.
         { "SpecialityAdmin of Surgery", DecisionPanelScope.Speciality, InstitutionA },
         { "SubSpecialityAdmin of General Surgery", DecisionPanelScope.Speciality, InstitutionA },
         { "SpecialityAdmin of Surgery with a Paediatrics sub-speciality", DecisionPanelScope.Speciality, InstitutionA }

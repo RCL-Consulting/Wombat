@@ -163,10 +163,6 @@ public sealed record CurriculumItemDto(
     /// every year, and an editor that re-saved the DTO would store it.
     /// </summary>
     Wombat.Domain.Curricula.QuotaPeriod? DecisionCadence,
-    /// <summary>The key of the body that decides this EPA, or null for the general panel (T131).</summary>
-    string? DecisionBodyKey,
-    /// <summary>That body's name, for display; null with the key.</summary>
-    string? DecisionBodyName,
     /// <summary>Whether the EPA is decided as opportunity allows, so its decision is never overdue (T131, O7).</summary>
     bool DecisionIsOpportunistic,
     /// <summary>The entrustment scale the minima above are expressed on, or null when unpinned (T109).</summary>

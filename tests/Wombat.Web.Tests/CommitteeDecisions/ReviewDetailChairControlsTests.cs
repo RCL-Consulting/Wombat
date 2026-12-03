@@ -563,8 +563,7 @@ public sealed partial class ReviewDetailChairControlsTests : TestContext
                 [
                     Line(1, "PAED-001", CommitteeAgendaLineStatus.Due, CommitteeAgendaLineState.Due),
                     Line(4, "PAED-004", CommitteeAgendaLineStatus.AsOpportunityAllows, CommitteeAgendaLineState.Due)
-                ],
-                []),
+                ]),
             PanelMembers =
             [
                 Person("chair-1", DecisionPanelMemberRole.Chair, "Thandi Zulu"),

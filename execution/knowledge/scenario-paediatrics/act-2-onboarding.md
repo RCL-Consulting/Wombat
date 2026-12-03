@@ -26,7 +26,7 @@ consultants with the roles they work in, registrars admitted to the adopted curr
 3. Five registrars registered and admitted to curriculum 11.1, pinned to KGK's adoption (T091), in training years 4, 3,
    2, 1 and 1.
 4. One decision panel, `Paed Annual Review Panel`: Zulu chairs, Naidoo and Botha are members and van Rensburg is the
-   external member. It is a general panel (T131).
+   external member. It decides every EPA for KGK's paediatric registrars, the neonatal EPAs 4 and 5 included (T431).
 5. Every role has signed in once and seen its dashboard, nav and account before any activity exists.
 
 **Dates in this act.** `D` is the replay day. `J` is the latest 15 January on or before `D` (2026-01-15 for a replay in
@@ -594,10 +594,11 @@ While the registrars' links age (Step 2.26 needs an hour), Mbatha forms the pane
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /committee/panels
 Do: Open Decision panels.
-Expect: While the page reads, the header shows at once over skeletons: no New panel yet, and Who decides each EPA draws
-  skeletons, never a sentence saying there is no routing (T329). Then the page reads "No decision panels" / "Create a
-  panel before scheduling reviews." and offers New panel in the header. "Who decides each EPA" names `Paediatric EPA
-  Curriculum 11.1` in one row, "PAED-001 to PAED-015", against "No panel at this institution covers this programme."
+Expect: While the page reads, the header shows at once over skeletons: no New panel yet, and never a sentence about
+  what it has not read (T329). Then the page reads "No decision panels" / "Create a panel before scheduling reviews."
+  and offers New panel in the header. There is no "Who decides each EPA": one committee decides every EPA, the neonatal
+  EPAs 4 and 5 included (T431).
+Note: The Actual below predates T431; the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): Navigated from Home (client-side), sampling the DOM every 25
   ms: the header at once ("Decision panels" / "The panels that take entrustment and progression decisions.") over
   "Loading Decision panels." and five skeletons, with no New panel and no sentence under "Who decides each EPA". Then
@@ -610,14 +611,14 @@ Gap: none
 ### Step 2.21 — The new-panel form, and a panel of one refused
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /committee/panels/new
-Do: Name it "Paed Annual Review Panel", with Scope Speciality, Speciality Paediatrics and Decides for General panel.
+Do: Name it "Paed Annual Review Panel", with Scope Speciality and Speciality Paediatrics.
   Under Who sits on it, seat Zulu and Naidoo as Member, then choose Zulu as Chair. Set Naidoo to Not seated, leaving the
   chair alone, and press Create panel.
 Expect: The page reads "New panel": "A panel takes entrustment and progression decisions for the trainees it covers. Its
   name, scope, institution and speciality cannot change once it is created."
   - Scope offers Institution and Speciality and starts on Speciality. Speciality offers Paediatrics alone ("The panel
-    runs at your institution. Only the specialities it has adopted a curriculum in are listed."). Decides for offers
-    General panel and the Neonatal team Clinical Competency Committee.
+    runs at your institution. Only the specialities it has adopted a curriculum in are listed."). There is no Decides
+    for field (T431).
   - Chair, and the seat picker under it (one row a person: Not seated, Member or External member), each list exactly
     Botha, Naidoo, van Rensburg and Zulu, by surname, each with the whole address (van Rensburg's on
     `sun.wombat.local`): active committee members at KGK who are not trainees (T165, T237).
@@ -626,6 +627,7 @@ Expect: The page reads "New panel": "A panel takes entrustment and progression d
   - Create panel is refused and nothing is created: "The panel was not created. Everything you chose is kept below.",
     with "Seats: A panel needs at least two members: the chair and at least one other, so that no decision is one
     person's." (D46). The summary takes the focus, and the seats are marked with the same sentence.
+Note: The Actual below predates T431; the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): "New panel" with the quoted sentence. Scope Institution and
   Speciality, on Speciality; Speciality offered Paediatrics with the quoted help; Decides for General panel and the
   Neonatal team Clinical Competency Committee. Chair and the seat picker (Not seated / Member / External member) each
@@ -651,8 +653,8 @@ Expect: The panel's own page opens, and names the panel: its h1 and tab read "Pa
   - **Who sits on it:** Chair Zulu; Naidoo Member, van Rensburg External member, Botha Not seated; "3 seats: the chair,
     1 member and 1 external member." The externals' help says external members sit with the chair on the panel's
     appeal body, and that cross-institution externals are not yet supported.
-  - **Decides for:** General panel, with Save committee and the rule under it.
-  There is no "Back to panels".
+  There is no "Back to panels", and no Decides for section (T431).
+Note: The Actual below predates T431; the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): Naidoo Member, van Rensburg External member ("3 seats: the
   chair, 1 member and 1 external member."), Create panel: /committee/panels/1?created=1, h1 and tab "Paed Annual
   Review Panel", "Speciality panel · Paediatrics · Kgosi Kgari Teaching Hospital"; "Paed Annual Review Panel was
@@ -669,11 +671,11 @@ Route: /account/login → / → /committee/panels → /committee/panels/{PanelId
 Do: Sign in, open Decision panels and Edit the panel. Seat Botha as Member, press Save panel, then go back to Decision
   panels from the menu.
 Expect: The list offers her New panel and an Edit on this panel, a Speciality-scoped panel in her speciality at her
-  institution (T194). On the panel's page Decides for is read-only: "General panel", with "Only an institutional
-  administrator can change which College committee a panel sits as." Save panel reads "Panel members updated. Thandi
-  Zulu chairs, with 2 members and 1 external member.", with the focus on it. Back on the list, Members names the four,
-  "4: Thandi Zulu (chair), …, John van Rensburg (external)", with Sarah Botha, then David Naidoo, between (the members
-  in the picker's surname order).
+  institution (T194). The panel's page has no Decides for section (T431). Save panel reads "Panel members updated.
+  Thandi Zulu chairs, with 2 members and 1 external member.", with the focus on it. Back on the list, Members names the
+  four, "4: Thandi Zulu (chair), …, John van Rensburg (external)", with Sarah Botha, then David Naidoo, between (the
+  members in the picker's surname order).
+Note: The Actual below predates T431; the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): The list offered her New panel and "Edit Paed Annual Review
   Panel" (Members "3: Thandi Zulu (chair), David Naidoo, John van Rensburg (external)"). On the panel's page Decides
   for read-only, "General panel", with "Only an institutional administrator can change which College committee a panel
@@ -683,16 +685,15 @@ Actual (2026-12-03, T420 replay, wombat_scenario_t420): The list offered her New
 Gap: runbook-wrong: the members are listed by display name since T370 (`PanelWords.MembersCell`, "Thandi Zulu (chair),
   David Naidoo, Sarah Botha, …"), so David Naidoo comes before Sarah Botha, not the picker's surname order.
 
-### Step 2.24 — Who decides each EPA now
+### Step 2.24 — The panel on the list
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /committee/panels
-Do: Read the list and Who decides each EPA.
-Expect: One row: Paed Annual Review Panel, Scope "Speciality · Paediatrics", Decides for General panel, and Members
-  naming the four (the chair first, van Rensburg marked external), with an Edit. Who decides each EPA has two rows:
-  "PAED-001 to PAED-003, PAED-006 to PAED-015" go to Paed Annual Review Panel, and "PAED-004, PAED-005" to "Paed Annual
-  Review Panel. No panel covering this programme sits as the Neonatal team Clinical Competency Committee, so the
-  general panel decides." (T131).
-Note: KGK has no neonatal CCC, so "Decides for" stays General panel. Act 4 schedules every review on this panel.
+Do: Read the list.
+Expect: One row: Paed Annual Review Panel, Scope "Speciality · Paediatrics", and Members naming the four (the chair
+  first, van Rensburg marked external), with an Edit. There is no Decides for column and no "Who decides each EPA": this
+  panel decides every EPA for KGK's paediatric registrars, the neonatal EPAs 4 and 5 included (T431, the College's
+  answer to Q13).
+Note: Act 4 schedules every review on this panel. The Actual below predates T431; the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): One row: Paed Annual Review Panel, "Speciality · Paediatrics",
   General panel, "4: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)", with Edit. Who
   decides each EPA: "PAED-001 to PAED-003, PAED-006 to PAED-015" to Paed Annual Review Panel, and "PAED-004, PAED-005"
@@ -707,7 +708,7 @@ Do: Sign in, open Decision panels, press New panel and read the form. Then Cance
 Expect: The list offers him New panel and an Edit on the panel. The form's Scope reads "Speciality" as text, with "A
   sub-speciality administrator creates Speciality-scoped panels for the speciality of the sub-speciality.": a
   sub-speciality administrator manages the Speciality-scoped panels of his sub-speciality's speciality (T194, T245).
-  Speciality offers Paediatrics. There is no Decides for field. Cancel returns to Decision panels; nothing is created.
+  Speciality offers Paediatrics. Cancel returns to Decision panels; nothing is created.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): The list offered him New panel and "Edit Paed Annual Review
   Panel". The form's Scope read "Speciality" as text with "A sub-speciality administrator creates Speciality-scoped
   panels for the speciality of the sub-speciality." (no radios); Speciality offered Paediatrics; no Decides for field.
@@ -1018,6 +1019,8 @@ Do: Each signs in, reads the dashboard and opens Decision panels.
 Expect: Dr Naidoo and Dr Botha each see what Dr Zulu saw in Step 2.33: the same menu, the five registrars on Registrars
   in its order, and "0 of 5" for every EPA on Targets by EPA. Decision panels lists the panel both sit on, Scope
   "Speciality · Paediatrics" and its four members by name, with no New panel and no Edit.
+Note: The Actual below predates T431 (its "General panel" cell and Who-decides card are gone); the next replay records
+  its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): Each: Home, "Committee member · Semester 2, 2026", "Acting as
   Committee member" with "Switch to Assessor", Zulu's menu, Registrars badged "5 registrars" in Zulu's order at "0 of
   10" / "0 of 5", Targets by EPA PAED-001 to 015 each "0 of 5". Decision panels (lit) lists Paed Annual Review Panel
@@ -1238,7 +1241,7 @@ admissions), the log no cast address. Earlier (2026-11-12, T400 replay, wombat_s
 expected: 15 users with the roles
 listed; scopes mbatha, smit, vanrensburg 0 | 0, mokoena 1 | 0, the other eleven 1 | 1; five profiles active and pinned,
 J-3y to J with the completion dates of Steps 2.29-2.30; assessor dates D-8y, D-6y and D-1 month from 2026-11-12; the
-panel 1 zulu, 2 botha, 2 naidoo, 3 vanrensburg, Scope 2, no DecisionBodyKey; invitations 15 | 1 | 0; activities and
+panel 1 zulu, 2 botha, 2 naidoo, 3 vanrensburg, Scope 2, no DecisionBodyKey (a column T431 dropped); invitations 15 | 1 | 0; activities and
 reviews 0 | 0. The log holds 23 stubs: 18 invitations (Act 1's two among them) and 5 admissions; no weekly digest stub
 was written.
 
@@ -1249,7 +1252,7 @@ was written.
   training, one Provisional.
 - **5 trainee profiles** on curriculum 11.1, each pinned to KGK's adoption. They start on `J−3y`, `J−2y`, `J−1y`, `J`
   and `J`, which gives training years 4, 3, 2, 1 and 1.
-- **1 decision panel,** `Paed Annual Review Panel`: Speciality · Paediatrics, a general panel. Zulu chairs, Naidoo and
+- **1 decision panel,** `Paed Annual Review Panel`: Speciality · Paediatrics. Zulu chairs, Naidoo and
   Botha are members and van Rensburg is external.
 - **No active invitation;** the mistyped one is revoked. No activities, reviews, decisions or STARs.
 
@@ -1300,12 +1303,12 @@ SELECT u."Email", a."TrainingStatus", a."TrainingCompletedOn"
   -- 5 rows: botha 3, no date; khumalo 2, D−1 month; naidoo 3, D−6 years; patel 1, no date; zulu 3, D−8 years
 
 -- The panel (Scope 2 = Speciality; Role 1 = Chair, 2 = Member, 3 = External)
-SELECT p."Name", p."Scope", p."DecisionBodyKey", m."Role", u."Email"
+SELECT p."Name", p."Scope", m."Role", u."Email"
   FROM "DecisionPanels" p
   JOIN "DecisionPanelMembers" m ON m."PanelId" = p."Id"
   JOIN "AspNetUsers" u ON u."Id" = m."UserId"
  WHERE p."Name" = 'Paed Annual Review Panel' ORDER BY m."Role", u."Email";
-  -- 4 rows, Scope 2, DecisionBodyKey null: 1 zulu; 2 botha; 2 naidoo; 3 vanrensburg
+  -- 4 rows, Scope 2: 1 zulu; 2 botha; 2 naidoo; 3 vanrensburg
 
 -- Invitations at KGK
 SELECT count(*) FILTER (WHERE v."UsedOn" IS NOT NULL) AS used,

@@ -5,8 +5,8 @@ using Wombat.Web.Components.Shared;
 namespace Wombat.Web.Components.Pages.CommitteeDecisions;
 
 /// <summary>
-/// A committee review as a list row's action names it (T239): "the 2026 S2 review before Neonatal CCC", and on the
-/// schedule, whose rows are many trainees', "the 2026 S2 review of Thandi Nkosi before Neonatal CCC".
+/// A committee review as a list row's action names it (T239): "the 2026 S2 review before Paediatrics CCC", and on the
+/// schedule, whose rows are many trainees', "the 2026 S2 review of Thandi Nkosi before Paediatrics CCC".
 /// </summary>
 /// <remarks>
 /// The name is built from what the row shows: the period it sits for, the panel, and the trainee where the list is more

@@ -846,7 +846,7 @@ Route: /admin/curricula → /admin/curricula/{Id:int}/items → /admin/curricula
 Do: Open 11.1's items, press "Add your institution's own item", and add KGK's own item:
   - EPA: KGK-001;
   - target: 1 per academic year;
-  - no decision cadence, decided by the trainee's general panel;
+  - no decision cadence;
   - the suggested scale, minimum level 3a, and no year-by-year minima;
   - completion window: 12;
   - tools: Direct observation only.
@@ -866,7 +866,8 @@ Expect:
     academic year" over "No decision cadence", 3a, "—" by training year, Direct observation, with Edit and Remove…
     ("Edit KGK-001", "Remove KGK-001"). The national rows still offer View beside "Set by the College.".
   - **Curricula again.** 11.1's Items read "15 national · 1 your own".
-Note: The owning InstitutionalAdmin, and only on a curriculum the institution has adopted (T223).
+Note: The owning InstitutionalAdmin, and only on a curriculum the institution has adopted (T223). The Actual below
+  predates T431 (the form then had a Decided by field); the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): Her curricula list shows 11.1 ("15 national · 0 your own",
   "Adopted on 2026-11-29") with Items only; no Edit, no Create curriculum (Open for adoption offers IM Core with
   Adopt). 11.1's items read "Items (15)" with "Add your institution's own item" beside it. It opened
@@ -1000,7 +1001,7 @@ Route: /admin/curricula → /admin/curricula/{Id:int}/items → /admin/curricula
 Do: On 11.2's items:
   1. Add PAED-016:
      - target: 1 per academic year;
-     - decided each academic year, by the trainee's general panel;
+     - decided each academic year;
      - the suggested scale, and minimum level 4;
      - year-by-year minima: 2, 3a, 3b and 4 for years 1 to 4;
      - tools: Mini-CEX, CBD and MSF.
@@ -1018,7 +1019,8 @@ Expect:
     same subtitle, its EPA a select offering PAED-011 alone (R3-B24). Save item returns to the list with "Curriculum
     item saved." at its top, focused, and the row reads "2 per academic year". 11.1's PAED-011 still reads 1 (outcome
     SQL).
-Note: The College's CollegeAdmin, or an Administrator.
+Note: The College's CollegeAdmin, or an Administrator. The Actual below predates T431 (the form then had a Decided by
+  field); the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): 11.2's items ("College of Paediatricians of South Africa ·
   Paediatrics / Paediatrics · effective 2026-11-29") hold 15 rows identical to 11.1's (row text compared, equal),
   "Items (15)" with "Add item"; the warning opens in bold "No institution has adopted this version yet.". Add item

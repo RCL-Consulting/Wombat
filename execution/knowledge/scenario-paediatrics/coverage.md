@@ -258,7 +258,7 @@ state, `states.md` is where it belongs.
 | MSF patient respondents | `CreateMsfTemplateCommandValidator` requires patient responses to be off, so the Patient group is never offered (3.36). | By design |
 | An MSF report blocked from release (short of responses or groups); `/msf/respond` refusing an expired, revoked or unrecognised link | The story's campaign is released. Only "already used" (3.40) and "request closed" (3.45) are played. | `states.md` |
 | The MSF auto-close and expiry-reminder jobs acting on a campaign | The appendix runs both with no open campaign (A.2.9). | `states.md` |
-| An entrustment-only review; a panel sitting as the neonatal CCC; "Decided by another panel"; the sitting-order warning (T131 slice 5) | KGK has no neonatal panel, so PAED-004 and 005 fall back to the general panel (2.24, 4.14). | `states.md`, with a second panel |
+| An entrustment-only review (T131 slice 5) | Act 4 schedules only progression reviews; one committee decides every EPA, so no panel sits as another committee (T431). | `states.md`, a semester-1 entrustment-only review |
 | Agenda lines "Decided elsewhere" and "no longer decided", and Remove of a STAR that no longer fits (T235) | Each needs two sittings in one window, a STAR revoked mid-review, or a curriculum change between recording and ratifying. | `states.md` |
 | Appeal outcome Dismissed | The story's one appeal is remitted (4.47); 4.45 reads the other outcome on the form. There is no Upheld (T307, D51). | `states.md` |
 | The review page's sitting sentence (`#sitting-sentence`) for a chair who can no longer act, with Start refused then (T256, E2), and for a trainee now elsewhere (T182, T213) | Nobody in the story loses the role, moves or is deactivated mid-review. | `states.md` |
@@ -385,8 +385,8 @@ and Assessor) appears under each role for the jobs done in it.
 | Give a consultant a second role | 2.13 | `/admin/users`, `/admin/users/{UserId}` |
 | Record each assessor's training status, on their page | 2.14, 2.15 | `/admin/assessors`, `/admin/users/{UserId}`, `/admin/assessors/edit` |
 | Admit registrars to the curriculum, with their programme dates | 2.28, 2.29, 2.30 | `/admin/trainees`, `/admin/trainees/admit`, `/admin/trainees/edit` |
-| Form the review panel, and see who decides each EPA | 2.20, 2.21, 2.22, 2.24 | `/committee/panels`, `/committee/panels/new`, `/committee/panels/{PanelId:int}` |
-| Change which College committee a panel sits as | 4.13 | `/committee/panels`, `/committee/panels/{PanelId:int}` |
+| Form the review panel, which decides every EPA | 2.20, 2.21, 2.22, 2.24 | `/committee/panels`, `/committee/panels/new`, `/committee/panels/{PanelId:int}` |
+| See which reviews are open before the panel | 4.13 | `/committee/panels`, `/committee/panels/{PanelId:int}` |
 | Read my institution's audit trail | 3.55, 3.56, 4.38 | `/admin/audit`, `/admin/audit/{Id:guid}` |
 | See what the committee must decide this period, and what is scheduled | 4.2, 4.12, 4.34 | `/committee/decisions-due`, `/committee/reviews/new`, `/committee/reviews` |
 | Read a decided review before the chair ratifies it | 4.26 | `/committee/reviews`, `/committee/reviews/{ReviewId:int}` |
@@ -473,7 +473,7 @@ and Assessor) appears under each role for the jobs done in it.
 | Read one registrar's progress, standing and trajectories, and what waits for an assessor | 3.54b | `/programme/trainees`, `/programme/trainees/{ProfileId:int}` |
 | Find that another institution's registrar, or an erased one, is no page at all | A.5.14 | `/programme/trainees/{ProfileId:int}` |
 | Switch between my committee and assessor dashboards, to rate and back | 2.34, 3.13, 3.33, 3.52 | `/`, `/dashboard/switch/{role}`, `/account/logout/submit`, `/account/login` |
-| Check who sits on my panel and which EPAs it decides | 4.14 | `/committee/panels` |
+| Check who sits on my panel | 4.14 | `/committee/panels` |
 | Find that scheduling is not mine | 4.5 | `/committee/decisions-due`, `/access-denied` |
 | List my panel's reviews and open one | 4.11 | `/committee/reviews`, `/committee/reviews/{ReviewId:int}` |
 | (Chair) Read a registrar's evidence, standing and MSF before the sitting | 4.15, 5.3 | `/committee/reviews`, `/committee/reviews/{ReviewId:int}` |

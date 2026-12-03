@@ -102,7 +102,7 @@ public sealed partial class ReviewsScheduleAgendaPreviewTests : TestContext
             .And.Contain("PAED-001 is due at this sitting.")
             .And.NotContain("defer")
             .And.Contain("PAED-003 — Paediatric ward round · Due by year end")
-            .And.Contain("PAED-004 and PAED-005 are decided by Neonatal CCC: schedule them separately.")
+            .And.NotContain("schedule them separately", "one committee decides every EPA (T431)")
             .And.Contain("Already decided in this window, so not on the agenda: PAED-006.");
     }
 
@@ -150,7 +150,7 @@ public sealed partial class ReviewsScheduleAgendaPreviewTests : TestContext
         Text(cut.Find("#agenda-preview")).Should().Contain(
             "Already decided in this window, so not on the agenda: PAED-001 and PAED-002.");
 
-        CommitteeAgendaText.PreviewSentences(new CommitteeAgendaPreviewDto(2026, 2, "2026 S2", true, [], [], []))
+        CommitteeAgendaText.PreviewSentences(new CommitteeAgendaPreviewDto(2026, 2, "2026 S2", true, [], []))
             .Should().Equal(["No EPA this panel decides is due for 2026 S2."], "with nothing decided, none is due");
     }
 
@@ -346,10 +346,6 @@ public sealed partial class ReviewsScheduleAgendaPreviewTests : TestContext
             [
                 Line(1, "PAED-001", "Acute admission", closing: true, CommitteeAgendaLineStatus.Due, label),
                 Line(3, "PAED-003", "Paediatric ward round", closing: false, CommitteeAgendaLineStatus.DueByYearEnd, $"{year}")
-            ],
-            [
-                new CommitteeAgendaElsewhereDto(4, "PAED-004", "Newborn", 11, "Neonatal CCC", label, CommitteeAgendaElsewhereStatus.NotYetDecided),
-                new CommitteeAgendaElsewhereDto(5, "PAED-005", "Sick newborn", 11, "Neonatal CCC", label, CommitteeAgendaElsewhereStatus.NotYetDecided)
             ],
             ["PAED-006"]);
     }

@@ -157,7 +157,7 @@ public sealed class EntrustmentDecisionsDuePostgresTests : IAsyncLifetime
                 .Should().OnlyContain(item => item.Status == EntrustmentDecisionDueStatus.DueByYearEnd);
             mine1.Where(item => item.EpaCode is "PAED-008" or "PAED-009" or "PAED-013")
                 .Should().OnlyContain(item => item.Status == EntrustmentDecisionDueStatus.AsOpportunityAllows);
-            decided.SchedulePanelId.Should().Be(panelId, "no neonatal panel: the general panel decides every EPA");
+            decided.SchedulePanelId.Should().Be(panelId, "one committee decides every EPA (T431)");
 
             var mine2 = semester2.Items.Where(item => item.TraineeUserId == TraineeUserId).ToArray();
             mine2.Should().HaveCount(15);

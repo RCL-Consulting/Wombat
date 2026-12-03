@@ -73,11 +73,6 @@ public static class PanelWords
     /// <summary>An institution-wide panel's scope.</summary>
     public const string WholeInstitution = "Whole institution";
 
-    /// <summary>What a panel decides for: the College committee it sits as, or "General panel".</summary>
-    public static string DecidesFor(string? decisionBodyName) => decisionBodyName ?? GeneralPanel;
-
-    public const string GeneralPanel = "General panel";
-
     /// <summary>
     /// The Members cell: the count, then who sits by name, the chair and the external members marked: "4: Thandi Zulu
     /// (chair), David Naidoo, Sarah Botha, John van Rensburg (external)" (round 3 M8).
@@ -97,132 +92,6 @@ public static class PanelWords
             _ => member.Name
         });
         return $"{count}: {string.Join(", ", names)}";
-    }
-
-    // ─── Who decides each EPA ────────────────────────────────────────────────
-
-    public const string RoutingTitle = "Who decides each EPA";
-
-    public static string RoutingIntro(string institutionName)
-        => $"Which panel takes each EPA's entrustment decision for a trainee of each programme at {institutionName}. An EPA " +
-           "the College gives to a named committee (EPAs 4 and 5 to the neonatal CCC) goes to a panel sitting as it, one " +
-           "covering the trainee's speciality before an institution-wide one, and to the general panels while none does.";
-
-    public const string RoutingChooseInstitution = "Choose an institution to see which panel decides each EPA there.";
-
-    public const string RoutingNone = "There is no committee routing to show for your institution.";
-
-    public static string RoutingNoProgramme(string institutionName)
-        => $"No programme is adopted or followed at {institutionName} yet.";
-
-    /// <summary>Who decides each EPA could not be read (T329, T338).</summary>
-    public const string RoutingLoadFailed =
-        "Could not load who decides each EPA. Nothing has changed. Try again, or come back in a few minutes.";
-
-    public static string RoutingCaption(string programme) => $"Who decides each EPA of {programme}";
-
-    public const string NoPanelCovers = "No panel at this institution covers this programme.";
-
-    /// <summary>
-    /// One row of Who decides each EPA: its codes, as ranges ("PAED-001 to PAED-003, PAED-006 to PAED-015"), and who
-    /// decides them, in one sentence.
-    /// </summary>
-    public sealed record RouteRow(string Codes, string DecidedBy);
-
-    /// <summary>
-    /// The rows of one programme: the EPAs that go to the same panels for the same reason share a row, and where no panel
-    /// covers the programme every EPA shares one, "PAED-001 to PAED-015" (board R2-1, step 2.20). Rows read in the order of
-    /// their first EPA.
-    /// </summary>
-    public static IReadOnlyList<RouteRow> RoutesOf(CommitteeRoutingProgrammeDto programme)
-    {
-        ArgumentNullException.ThrowIfNull(programme);
-
-        return programme.Lines
-            .GroupBy(line => line.Panels.Count == 0
-                ? "none"
-                : $"{line.DecisionBodyKey}|{line.FallsBackToGeneral}|{string.Join(",", line.Panels.Select(panel => panel.Id))}")
-            .Select(group => (Codes: group.Select(line => line.EpaCode).ToArray(), Line: group.First()))
-            .OrderBy(row => row.Codes.Min(StringComparer.Ordinal), StringComparer.Ordinal)
-            .Select(row => new RouteRow(Ranges(row.Codes), DecidedBy(row.Line)))
-            .ToArray();
-    }
-
-    private static string DecidedBy(CommitteeRoutingLineDto line)
-    {
-        if (line.Panels.Count == 0)
-        {
-            return NoPanelCovers;
-        }
-
-        var panels = string.Join(", ", line.Panels.Select(panel => panel.Name));
-        if (line.DecisionBodyName is not { } body)
-        {
-            return panels;
-        }
-
-        // The fallback names the panels before it; "covering this programme": a panel sitting as the body may exist for
-        // another speciality, and "no panel sits as it" would then be untrue.
-        return line.FallsBackToGeneral
-            ? $"{panels}. No panel covering this programme sits as the {body}, so " +
-              (line.Panels.Count == 1 ? "the general panel decides." : "the general panels decide.")
-            : $"{panels}, sitting as the {body}.";
-    }
-
-    /// <summary>
-    /// Codes as ranges: three or more in a row of one prefix read "PAED-006 to PAED-015", two read "PAED-004, PAED-005",
-    /// and a code with no number stands alone.
-    /// </summary>
-    public static string Ranges(IEnumerable<string> codes)
-    {
-        var parsed = codes
-            .Distinct(StringComparer.Ordinal)
-            .Select(code => (Code: code, Prefix: Prefix(code, out var number, out var width), Number: number, Width: width))
-            .OrderBy(code => code.Prefix, StringComparer.Ordinal)
-            .ThenBy(code => code.Number ?? int.MaxValue)
-            .ThenBy(code => code.Code, StringComparer.Ordinal)
-            .ToList();
-
-        var parts = new List<string>();
-        var index = 0;
-        while (index < parsed.Count)
-        {
-            var end = index;
-            while (end + 1 < parsed.Count &&
-                   parsed[end].Number is int current &&
-                   parsed[end + 1].Number == current + 1 &&
-                   string.Equals(parsed[end + 1].Prefix, parsed[index].Prefix, StringComparison.Ordinal))
-            {
-                end++;
-            }
-
-            var length = end - index + 1;
-            if (length >= 3)
-            {
-                parts.Add($"{parsed[index].Code} to {parsed[end].Code}");
-            }
-            else
-            {
-                parts.AddRange(parsed.Skip(index).Take(length).Select(code => code.Code));
-            }
-
-            index = end + 1;
-        }
-
-        return string.Join(", ", parts);
-    }
-
-    private static string Prefix(string code, out int? number, out int width)
-    {
-        var digits = 0;
-        while (digits < code.Length && char.IsAsciiDigit(code[code.Length - 1 - digits]))
-        {
-            digits++;
-        }
-
-        width = digits;
-        number = digits > 0 && digits < 9 ? int.Parse(code[^digits..], System.Globalization.CultureInfo.InvariantCulture) : null;
-        return code[..^digits];
     }
 
     // ─── A panel's page ──────────────────────────────────────────────────────
@@ -271,8 +140,6 @@ public static class PanelWords
     public const string AboutTitle = "About this panel";
 
     public const string SeatsTitle = "Who sits on it";
-
-    public const string DecidesForTitle = "Decides for";
 
     /// <summary>Under About this panel (Q8).</summary>
     public const string PanelRules =
@@ -401,45 +268,6 @@ public static class PanelWords
     public static string SeatedAgain(string name, bool asExternal)
         => $"{name} is seated as {(asExternal ? "an external member" : "a member")} again.";
 
-    public const string DecidesForHelpNew =
-        "A panel sitting as a College committee decides the EPAs the College gives that committee (the neonatal CCC decides " +
-        "EPAs 4 and 5), and nothing else. Where no panel sits as it, the general panels decide them.";
-
-    public const string DecidesForHelp =
-        DecidesForHelpNew + " It cannot change while a review before the panel is scheduled, in progress or awaiting " +
-        "ratification.";
-
-    public const string DecidesForReadOnly =
-        "Only an institutional administrator can change which College committee a panel sits as.";
-
-    /// <summary>The lock, said first (F5, step 4.13), before the refusal's own sentence.</summary>
-    public const string CannotChangeNow = "It cannot change now.";
-
-    /// <summary>Save committee's result.</summary>
-    public static string CommitteeSaved(string? decisionBodyName)
-        => decisionBodyName is null ? "The panel is a general panel." : $"The panel sits as the {decisionBodyName}.";
-
-    /// <summary>Decides for, not saved: the summary's title, saying what the panel still is (C13).</summary>
-    public static string CommitteeNotSaved(string? savedBodyName)
-        => savedBodyName is null
-            ? "Not saved. The panel is still a general panel."
-            : $"Not saved. The panel still sits as the {savedBodyName}.";
-
-    /// <summary>The race's short clause, the summary's link (C13; S4: a short clause, not the paragraph).</summary>
-    public static string RaceClause(int reviewId) => $"Decides for: review #{reviewId} now sits before this panel";
-
-    /// <summary>The rest of the race's summary line, after its link.</summary>
-    public const string RaceExplained =
-        ". What a review decides, and its agenda, follow the College committee the panel sat as when it was scheduled, so " +
-        "the panel keeps what it sits as until its open reviews are ratified, or closed if formative.";
-
-    /// <summary>Beside the select, refused by the race (C13).</summary>
-    public static string RaceBeside(int reviewId, string period, string state)
-        => $"Not saved: review #{reviewId} ({period}, {state}) now sits before this panel. The select shows what is saved.";
-
-    /// <summary>Beside the select, any other refusal: the handler's own words.</summary>
-    public static string NotSavedBecause(string refusal) => $"Not saved: {refusal}";
-
     // ─── The panel form's refusals (C7, T324, S4) ────────────────────────────
 
     public const string NotCreated = "The panel was not created.";
@@ -459,8 +287,6 @@ public static class PanelWords
     public const string CreatePanel = "Create panel";
 
     public const string SavePanel = "Save panel";
-
-    public const string SaveCommittee = "Save committee";
 
     public const string Saving = "Saving…";
 

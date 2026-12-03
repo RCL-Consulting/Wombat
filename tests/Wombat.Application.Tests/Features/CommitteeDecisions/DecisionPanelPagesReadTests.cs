@@ -93,11 +93,10 @@ public sealed class DecisionPanelPagesReadTests
         panel.Members.Select(member => $"{member.UserId}:{member.Name}").Should().Equal(
             "zulu:Thandi Zulu", "naidoo:David Naidoo", "botha:Sarah Botha", "vanrensburg:John van Rensburg");
         panel.OpenReviews.Should().BeEmpty();
-        panel.DecisionBodyLock.Should().BeNull("no review holds what the panel sits as");
     }
 
     [Fact]
-    public async Task APanelsPage_ListsItsOpenReviews_OldestFirst_AndSaysFirstWhyItsCommitteeCannotChange()
+    public async Task APanelsPage_ListsItsOpenReviews_OldestFirst()
     {
         await using var db = await SeededDbAsync();
         var first = await SeedReviewAsync(db, PanelA, CommitteeReviewState.Scheduled);
@@ -109,10 +108,6 @@ public sealed class DecisionPanelPagesReadTests
 
         panel!.OpenReviews.Select(review => $"{review.Id} {review.Period} {review.StateInSentence}")
             .Should().Equal($"{first} 2026 S2 scheduled", $"{second} 2026 S2 in progress");
-        panel.DecisionBodyLock.Should().Be(
-            $"Review #{first} (2026 S2, scheduled) still sits before this panel. What a review decides, and its agenda, " +
-            "follow the College committee the panel sat as when it was scheduled, so the panel keeps what it sits as until " +
-            "its open reviews are ratified, or closed if formative.");
     }
 
     [Fact]
@@ -132,27 +127,6 @@ public sealed class DecisionPanelPagesReadTests
 
         (await ReadAsync(db, PanelB, TestPrincipals.InstitutionalAdmin(InstitutionA))).Should().BeNull();
         (await ReadAsync(db, 999, TestPrincipals.InstitutionalAdmin(InstitutionA))).Should().BeNull();
-    }
-
-    // ─── Decides for, refused by a race (C13) ────────────────────────────────
-
-    [Fact]
-    public async Task TheCommitteeChange_RefusedByAnOpenReview_NamesTheReview_ItsPeriodAndState()
-    {
-        await using var db = await SeededDbAsync();
-        db.DecisionBodies.Add(new DecisionBody { Key = "neonatal", Name = "Neonatal team Clinical Competency Committee" });
-        await db.SaveChangesAsync();
-        var open = await SeedReviewAsync(db, InstitutionPanelA, CommitteeReviewState.Scheduled);
-
-        var act = () => new SetDecisionPanelBodyCommandHandler(db).Handle(
-            new SetDecisionPanelBodyCommand(InstitutionPanelA, "neonatal", TestPrincipals.InstitutionalAdmin(InstitutionA)),
-            CancellationToken.None);
-
-        var refusal = (await act.Should().ThrowAsync<DecisionBodyLockedException>()).Which;
-        refusal.ReviewId.Should().Be(open);
-        refusal.Period.Should().Be("2026 S2");
-        refusal.StateInSentence.Should().Be("scheduled");
-        refusal.Message.Should().StartWith($"Review #{open} (2026 S2, scheduled) still sits before this panel.");
     }
 
     // ─── The form's options ──────────────────────────────────────────────────

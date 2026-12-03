@@ -14,15 +14,15 @@ using Wombat.Infrastructure.Persistence.Migrations;
 namespace Wombat.Integration.Tests.Curricula;
 
 /// <summary>
-/// T131 slice 2 on a real PostgreSQL server: the migration that gives each curriculum item Annexure B's decision cadence,
-/// its deciding body and its opportunistic flag, and stamps the catalogue's fifteen items on a database that already holds
-/// them; and the seeder that writes the same values on create.
+/// T131 slice 2 on a real PostgreSQL server: the migration that gives each curriculum item Annexure B's decision cadence
+/// and its opportunistic flag, and stamps the catalogue's fifteen items on a database that already holds them; and the
+/// seeder that writes the same values on create. The deciding body the T131 migration also added (the neonatal CCC on
+/// EPAs 4 and 5) is dropped by T431's migration: one committee decides every EPA, so the latest schema carries none.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The unit suites run on EF InMemory, which never runs a migration and enforces no foreign key or check. The migration's
-/// two hand-written statements, the restricting foreign key into <c>DecisionBodies</c> and the check on the cadence are
-/// exercised only here. The stamp touches nothing on a fresh database, because the seeders run after migrations, so it is
+/// hand-written statements and the check on the cadence are exercised only here. The stamp touches nothing on a fresh database, because the seeders run after migrations, so it is
 /// rehearsed on a schema stopped at the last migration before it and filled in its shape by raw SQL.
 /// </para>
 /// <para>
@@ -36,26 +36,25 @@ public sealed class DecisionCadenceMigrationPostgresTests : IAsyncLifetime
     private const string LastMigrationBeforeThis = "20260924173137_T131_EvidenceProvenance";
     private const string CurriculumName = "Paediatric EPA Curriculum";
     private const string CatalogueVersion = "11.1";
-    private const string NeonatalName = "Neonatal team Clinical Competency Committee";
 
-    /// <summary>Annexure B's decision cells: (code, cadence, body, opportunistic).</summary>
-    private static readonly (string Code, QuotaPeriod? Cadence, string? Body, bool Opportunistic)[] AnnexureB =
+    /// <summary>Annexure B's decision cells: (code, cadence, opportunistic).</summary>
+    private static readonly (string Code, QuotaPeriod? Cadence, bool Opportunistic)[] AnnexureB =
     [
-        ("PAED-001", QuotaPeriod.Semester, null, false),
-        ("PAED-002", QuotaPeriod.Semester, null, false),
-        ("PAED-003", QuotaPeriod.AcademicYear, null, false),
-        ("PAED-004", QuotaPeriod.Semester, "neonatal", false),
-        ("PAED-005", QuotaPeriod.Semester, "neonatal", false),
-        ("PAED-006", QuotaPeriod.AcademicYear, null, false),
-        ("PAED-007", QuotaPeriod.AcademicYear, null, false),
-        ("PAED-008", QuotaPeriod.AcademicYear, null, true),
-        ("PAED-009", QuotaPeriod.AcademicYear, null, true),
-        ("PAED-010", QuotaPeriod.Semester, null, false),
-        ("PAED-011", QuotaPeriod.AcademicYear, null, false),
-        ("PAED-012", QuotaPeriod.Semester, null, false),
-        ("PAED-013", QuotaPeriod.AcademicYear, null, true),
-        ("PAED-014", QuotaPeriod.AcademicYear, null, false),
-        ("PAED-015", QuotaPeriod.AcademicYear, null, false),
+        ("PAED-001", QuotaPeriod.Semester, false),
+        ("PAED-002", QuotaPeriod.Semester, false),
+        ("PAED-003", QuotaPeriod.AcademicYear, false),
+        ("PAED-004", QuotaPeriod.Semester, false),
+        ("PAED-005", QuotaPeriod.Semester, false),
+        ("PAED-006", QuotaPeriod.AcademicYear, false),
+        ("PAED-007", QuotaPeriod.AcademicYear, false),
+        ("PAED-008", QuotaPeriod.AcademicYear, true),
+        ("PAED-009", QuotaPeriod.AcademicYear, true),
+        ("PAED-010", QuotaPeriod.Semester, false),
+        ("PAED-011", QuotaPeriod.AcademicYear, false),
+        ("PAED-012", QuotaPeriod.Semester, false),
+        ("PAED-013", QuotaPeriod.AcademicYear, true),
+        ("PAED-014", QuotaPeriod.AcademicYear, false),
+        ("PAED-015", QuotaPeriod.AcademicYear, false),
     ];
 
     private readonly TestSchemas _schemas = new();
@@ -65,7 +64,7 @@ public sealed class DecisionCadenceMigrationPostgresTests : IAsyncLifetime
     public Task DisposeAsync() => _schemas.DropAllAsync();
 
     [Fact]
-    public async Task MigrateAsync_OnAFreshDatabase_AddsTheColumnsTheBodiesTable_AndTheConstraintsThatGuardThem()
+    public async Task MigrateAsync_OnAFreshDatabase_LeavesTheDecisionColumns_AndTheCadenceCheck_ButNoDecisionBody()
     {
         try
         {
@@ -88,42 +87,27 @@ public sealed class DecisionCadenceMigrationPostgresTests : IAsyncLifetime
                     Default: reader.IsDBNull(4) ? null : reader.GetString(4)));
 
             columns.Should().Equal(
-                ("DecisionBodyKey", "character varying", (int?)32, "YES", (string?)null),
                 ("DecisionCadence", "integer", (int?)null, "YES", (string?)null),
                 ("DecisionIsOpportunistic", "boolean", (int?)null, "NO", (string?)"false"));
 
-            (await ScalarAsync<string>(
+            // T431: no decision body on an item or a panel, and no vocabulary of them.
+            (await ScalarAsync<long>(
                     schema,
                     """
-                    SELECT con.confdeltype::text
-                    FROM pg_constraint con
-                    JOIN pg_class rel ON rel.oid = con.conrelid
-                    JOIN pg_class ref ON ref.oid = con.confrelid
-                    JOIN pg_namespace ns ON ns.oid = rel.relnamespace
-                    WHERE ns.nspname = current_schema() AND con.contype = 'f'
-                      AND rel.relname = 'CurriculumItems' AND ref.relname = 'DecisionBodies'
+                    SELECT COUNT(*) FROM information_schema.columns
+                    WHERE table_schema = current_schema() AND column_name = 'DecisionBodyKey'
                     """))
-                .Should().Be("r", "a body in use cannot be deleted from under the items that name it (restrict)");
+                .Should().Be(0, "one committee decides every EPA (T431)");
+            (await ScalarAsync<bool>(
+                    schema,
+                    """SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'DecisionBodies')"""))
+                .Should().BeFalse();
 
-            (await QueryAsync(schema, """SELECT "Key", "Name" FROM "DecisionBodies" """, reader => (reader.GetString(0), reader.GetString(1))))
-                .Should().Equal(new[] { ("neonatal", NeonatalName) }, "the migration inserts the body its stamp names, before the seeder runs");
-
-            // The two constraints, each on an otherwise valid item.
+            // The cadence's check, on an otherwise valid item.
             var itemId = await InsertBareCatalogueItemAsync(schema);
 
             var badCadence = () => ExecuteAsync(schema, """UPDATE "CurriculumItems" SET "DecisionCadence" = 5 WHERE "Id" = $1""", itemId);
             (await badCadence.Should().ThrowAsync<PostgresException>()).Which.SqlState.Should().Be(PostgresErrorCodes.CheckViolation);
-
-            var unknownBody = () => ExecuteAsync(schema, """UPDATE "CurriculumItems" SET "DecisionBodyKey" = 'paediatric_icu' WHERE "Id" = $1""", itemId);
-            (await unknownBody.Should().ThrowAsync<PostgresException>()).Which.SqlState.Should().BeOneOf(PostgresErrors.ForeignKeyViolationStates);
-
-            var deleteInUse = async () =>
-            {
-                await ExecuteAsync(schema, """UPDATE "CurriculumItems" SET "DecisionBodyKey" = 'neonatal' WHERE "Id" = $1""", itemId);
-                await ExecuteAsync(schema, """DELETE FROM "DecisionBodies" WHERE "Key" = 'neonatal'""");
-            };
-            (await deleteInUse.Should().ThrowAsync<PostgresException>()).Which.SqlState.Should().BeOneOf(
-                PostgresErrors.ForeignKeyViolationStates, "a RESTRICT key: 23001 on PostgreSQL 18 (T243)");
         }
         finally
         {
@@ -151,7 +135,6 @@ public sealed class DecisionCadenceMigrationPostgresTests : IAsyncLifetime
             var secondBoot = await BootAsync(schema);
             secondBoot.Should().BeEmpty("a second boot finds every item as the catalogue says, and warns about nothing");
             (await CatalogueDecisionsAsync(schema)).Should().Equal(afterFirst);
-            (await ScalarAsync<long>(schema, """SELECT COUNT(*) FROM "DecisionBodies" """)).Should().Be(1);
         }
         finally
         {
@@ -170,12 +153,12 @@ public sealed class DecisionCadenceMigrationPostgresTests : IAsyncLifetime
 
             var stamped = await DecisionsByIdAsync(fixture.Schema);
             fixture.CatalogueItems.OrderBy(pair => pair.Key, StringComparer.Ordinal)
-                .Select(pair => (pair.Key, stamped[pair.Value].Cadence, stamped[pair.Value].Body, stamped[pair.Value].Opportunistic))
+                .Select(pair => (pair.Key, stamped[pair.Value].Cadence, stamped[pair.Value].Opportunistic))
                 .Should().Equal(AnnexureB);
 
             foreach (var (decoy, itemId) in fixture.Decoys)
             {
-                stamped[itemId].Should().Be(((QuotaPeriod?)null, (string?)null, false), "{0} is not an item of the College's v11.1 catalogue", decoy);
+                stamped[itemId].Should().Be(((QuotaPeriod?)null, false), "{0} is not an item of the College's v11.1 catalogue", decoy);
             }
 
             var boot = await BootAsync(fixture.Schema);
@@ -183,32 +166,6 @@ public sealed class DecisionCadenceMigrationPostgresTests : IAsyncLifetime
                 "the migration's literals equal what the seeder would have written");
             (await DecisionsByIdAsync(fixture.Schema)).Where(pair => stamped.ContainsKey(pair.Key))
                 .Should().BeEquivalentTo(stamped, "the seeder never writes a decision onto an item that already exists");
-        }
-        finally
-        {
-            await _schemas.DropAllAsync();
-        }
-    }
-
-    [Fact]
-    public async Task TheStamp_RunAgainAfterAnEdit_OverwritesNothingAlreadySet()
-    {
-        // Every column is created by the same migration, so on its one real run the guard always holds. It matters only if
-        // the SQL is ever replayed, on a restored dump for instance, after an administrator has changed an item.
-        try
-        {
-            var fixture = await ArrangePopulatedDatabaseAsync();
-            await MigrateToLatestAsync(fixture.Schema);
-
-            var paed004 = fixture.CatalogueItems["PAED-004"];
-            await ExecuteAsync(fixture.Schema, """UPDATE "CurriculumItems" SET "DecisionBodyKey" = NULL WHERE "Id" = $1""", paed004);
-
-            var stamp = new T131_DecisionCadenceAndBodies().UpOperations.OfType<SqlOperation>()
-                .Select(operation => operation.Sql)
-                .Single(sql => sql.Contains("UPDATE \"CurriculumItems\"", StringComparison.Ordinal));
-            (await ExecuteAsync(fixture.Schema, stamp)).Should().Be(0);
-
-            (await DecisionsByIdAsync(fixture.Schema))[paed004].Should().Be(((QuotaPeriod?)QuotaPeriod.Semester, (string?)null, false));
         }
         finally
         {
@@ -279,7 +236,7 @@ public sealed class DecisionCadenceMigrationPostgresTests : IAsyncLifetime
             """INSERT INTO "SubSpecialities" ("SpecialityId", "Name", "IsActive") VALUES ($1, 'Neonatology', TRUE) RETURNING "Id" """, paediatricsId);
 
         var epaIds = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var (code, _, _, _) in AnnexureB)
+        foreach (var (code, _, _) in AnnexureB)
         {
             epaIds[code] = await InsertEpaAsync(connection, paediatricsSubId, code, owningInstitutionId: null);
         }
@@ -293,7 +250,7 @@ public sealed class DecisionCadenceMigrationPostgresTests : IAsyncLifetime
         var researchTrack = await InsertCurriculumAsync(connection, paediatricsSubId, "Paediatric Research Track", CatalogueVersion);
         var neonatalCurriculum = await InsertCurriculumAsync(connection, neonatologySubId, CurriculumName, CatalogueVersion);
 
-        foreach (var (code, _, _, _) in AnnexureB)
+        foreach (var (code, _, _) in AnnexureB)
         {
             catalogueItems[code] = await InsertCurriculumItemAsync(connection, catalogue, epaIds[code], owningInstitutionId: null);
         }
@@ -347,24 +304,24 @@ public sealed class DecisionCadenceMigrationPostgresTests : IAsyncLifetime
 
     // ---- reads and boots ------------------------------------------------------------------------------------------------
 
-    private async Task<List<(string Code, QuotaPeriod? Cadence, string? Body, bool Opportunistic)>> CatalogueDecisionsAsync(string schema)
+    private async Task<List<(string Code, QuotaPeriod? Cadence, bool Opportunistic)>> CatalogueDecisionsAsync(string schema)
     {
         await using var db = NewContext(schema);
         var rows = await db.CurriculumItems.AsNoTracking()
             .Where(item => item.Curriculum.Name == CurriculumName && item.Curriculum.Version == CatalogueVersion && item.OwningInstitutionId == null)
-            .Select(item => new { item.Epa.Code, item.DecisionCadence, item.DecisionBodyKey, item.DecisionIsOpportunistic })
+            .Select(item => new { item.Epa.Code, item.DecisionCadence, item.DecisionIsOpportunistic })
             .ToListAsync();
 
         return rows.OrderBy(row => row.Code, StringComparer.Ordinal)
-            .Select(row => (row.Code, row.DecisionCadence, row.DecisionBodyKey, row.DecisionIsOpportunistic))
+            .Select(row => (row.Code, row.DecisionCadence, row.DecisionIsOpportunistic))
             .ToList();
     }
 
-    private async Task<Dictionary<int, (QuotaPeriod? Cadence, string? Body, bool Opportunistic)>> DecisionsByIdAsync(string schema)
+    private async Task<Dictionary<int, (QuotaPeriod? Cadence, bool Opportunistic)>> DecisionsByIdAsync(string schema)
     {
         await using var db = NewContext(schema);
         return await db.CurriculumItems.AsNoTracking()
-            .ToDictionaryAsync(item => item.Id, item => (item.DecisionCadence, item.DecisionBodyKey, item.DecisionIsOpportunistic));
+            .ToDictionaryAsync(item => item.Id, item => (item.DecisionCadence, item.DecisionIsOpportunistic));
     }
 
     /// <summary>One startup's seeding, as <c>Program.cs</c> runs it. Returns the catalogue seeder's warnings.</summary>

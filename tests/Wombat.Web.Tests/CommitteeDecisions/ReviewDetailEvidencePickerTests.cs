@@ -384,7 +384,7 @@ public sealed class ReviewDetailEvidencePickerTests : TestContext
                     "2026 S1", true, false, CommitteeAgendaLineState.Due, CommitteeAgendaLineStatus.Due, false, false, null, 1),
                 new CommitteeAgendaLineDto(108, 8, "PAED-002", "Ward round", CommitteeAgendaLineOrigin.Cadence, 2026, 1,
                     "2026 S1", true, false, CommitteeAgendaLineState.Due, CommitteeAgendaLineStatus.Due, false, false, null, 1)
-            ], [])
+            ])
         };
 
     private sealed class FakeSender : IScopedSender

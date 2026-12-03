@@ -10,8 +10,7 @@ namespace Wombat.Application.Features.CommitteeDecisions;
 /// the review, its decisions, its appeals and its agenda as she reads them, the appeal body named while it is still
 /// Ratified, and the panel's institution by name. Null, never a refusal, for anything else.
 /// </summary>
-/// <param name="Today">The day the agenda's "missed" is judged on; the programme's today when null.</param>
-public sealed record GetMyCommitteeReviewQuery(int ReviewId, ClaimsPrincipal Principal, DateOnly? Today = null)
+public sealed record GetMyCommitteeReviewQuery(int ReviewId, ClaimsPrincipal Principal)
     : IRequest<CommitteeReviewDetailDto?>;
 
 /// <remarks>
@@ -50,7 +49,7 @@ public sealed class GetMyCommitteeReviewQueryHandler : IRequestHandler<GetMyComm
         }
 
         return await GetCommitteeReviewByIdQueryHandler.DescribeAsync(
-            _dbContext, _users, review!, request.Principal, request.Today, forItsTrainee: true, cancellationToken);
+            _dbContext, _users, review!, request.Principal, forItsTrainee: true, cancellationToken);
     }
 
     /// <summary>The caller's own review, ratified, under appeal or closed: whatever role they act in (F8).</summary>

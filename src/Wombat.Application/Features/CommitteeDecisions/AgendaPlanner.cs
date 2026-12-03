@@ -11,7 +11,6 @@ namespace Wombat.Application.Features.CommitteeDecisions;
 /// <summary>What a sitting's agenda would hold. Built by <see cref="AgendaPlanner" />; nothing in it is tracked.</summary>
 /// <param name="TraineeHasCurriculum">False when the trainee holds no profile, so nothing can be planned.</param>
 /// <param name="Lines">The cadence lines the review's panel decides at this sitting, in code order. Unattached.</param>
-/// <param name="RoutedElsewhere">The EPAs due in the period that a panel sitting as a College committee decides instead.</param>
 /// <param name="DecidedInWindow">
 /// The EPAs this panel decides, due in the period, that a STAR already decided in their window, whether or not an agenda
 /// line records it (<see cref="CommitteeAgendaStatus.IsDecided" />, T215), in code order: not planned.
@@ -24,14 +23,13 @@ namespace Wombat.Application.Features.CommitteeDecisions;
 internal sealed record AgendaPlan(
     bool TraineeHasCurriculum,
     IReadOnlyList<CommitteeAgendaLine> Lines,
-    IReadOnlyList<CommitteeAgendaElsewhereDto> RoutedElsewhere,
     IReadOnlyList<DecidedEpa> DecidedInWindow,
     bool PanelDecidesAnything)
 {
-    public static readonly AgendaPlan Empty = new(false, [], [], [], false);
+    public static readonly AgendaPlan Empty = new(false, [], [], false);
 
     /// <summary>The plan for a panel the trainee is no longer eligible for: nothing, and nothing about anyone else.</summary>
-    public static readonly AgendaPlan Stranded = new(true, [], [], [], false);
+    public static readonly AgendaPlan Stranded = new(true, [], [], false);
 
     /// <summary>
     /// Of <see cref="Lines" />, the EPAs whose window was decided and has lost that decision
@@ -82,11 +80,9 @@ internal sealed record DecidedEpa(int EpaId, string Code);
 /// and optional (<see cref="CommitteeAgendaLine.ClosesAt" />).
 /// </para>
 /// <para>
-/// <b>The panel</b> is <see cref="DecisionRouting" />'s: an item comes onto this panel's agenda only when it routes to
-/// this panel for this trainee, so a general review leaves EPAs 4 and 5 off wherever a neonatal panel covers the trainee.
-/// An item whose window is already decided is skipped, and named (<see cref="AgendaPlan.DecidedInWindow" />). What
-/// another panel sitting as a College committee owes in the period is reported beside the agenda, read-only, with its
-/// standing in the window.
+/// <b>The panel</b> is <see cref="DecisionRouting" />'s: a panel eligible for the trainee decides every EPA on their
+/// curriculum (T431: one committee, the neonatal EPAs included). An item whose window is already decided is skipped, and
+/// named (<see cref="AgendaPlan.DecidedInWindow" />).
 /// </para>
 /// <para>
 /// <b>A review its trainee has left.</b> A panel plans, and reports, nothing for a trainee it is not eligible for
@@ -138,7 +134,6 @@ internal static class AgendaPlanner
 {
     /// <summary>What a sitting of <paramref name="panel" /> for <paramref name="sitting" /> would put on its agenda.</summary>
     /// <param name="sittingOn">The day the panel sits (<see cref="CommitteeReview.ScheduledOn" />): six full months are read on it (T430).</param>
-    /// <param name="today">The programme's today (<see cref="ProgrammeCalendar.DateOf" />): only "missed" reads it.</param>
     /// <param name="byHand">
     /// The EPAs due are put on the agenda although the sitting falls before the trainee's six full months of training
     /// (T430): asked for by a coordinator, never assumed.
@@ -149,10 +144,9 @@ internal static class AgendaPlanner
         DecisionPanel panel,
         AcademicPeriod sitting,
         DateOnly sittingOn,
-        DateOnly today,
         bool byHand,
         CancellationToken cancellationToken)
-        => PlanAsync(dbContext, traineeUserId, panel, sitting, SixMonthsRule.ReadOn(sittingOn, byHand), today, held: [], cancellationToken);
+        => PlanAsync(dbContext, traineeUserId, panel, sitting, SixMonthsRule.ReadOn(sittingOn, byHand), held: [], cancellationToken);
 
     /// <summary>
     /// What Start adds to a review's agenda (T131 slice 4): the plan for its sitting, by the six months rule the review
@@ -162,12 +156,11 @@ internal static class AgendaPlanner
     public static Task<AgendaPlan> PlanForStartAsync(
         IApplicationDbContext dbContext,
         CommitteeReview review,
-        DateOnly today,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(review);
         return PlanAsync(
-            dbContext, review.TraineeUserId, review.Panel, review.Period, SixMonthsRule.StoredOn(review), today, held: [], cancellationToken);
+            dbContext, review.TraineeUserId, review.Panel, review.Period, SixMonthsRule.StoredOn(review), held: [], cancellationToken);
     }
 
     /// <summary>
@@ -177,11 +170,9 @@ internal static class AgendaPlanner
     /// review, which carries no agenda. Reads only.
     /// </summary>
     /// <param name="review">The review, with its <see cref="CommitteeReview.Panel" /> and agenda lines loaded.</param>
-    /// <param name="today">The programme's today: only "missed" reads it.</param>
     public static Task<AgendaPlan> PlanForReviewAsync(
         IApplicationDbContext dbContext,
         CommitteeReview review,
-        DateOnly today,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(review);
@@ -194,7 +185,6 @@ internal static class AgendaPlanner
                 review.Panel,
                 review.Period,
                 SixMonthsRule.StoredOn(review),
-                today,
                 review.AgendaLines.ToArray(),
                 cancellationToken);
     }
@@ -224,7 +214,6 @@ internal static class AgendaPlanner
         DecisionPanel panel,
         AcademicPeriod sitting,
         SixMonthsRule sixMonths,
-        DateOnly today,
         IReadOnlyCollection<CommitteeAgendaLine> held,
         CancellationToken cancellationToken)
     {
@@ -271,18 +260,17 @@ internal static class AgendaPlanner
                 item.Epa.Code,
                 item.Epa.Title,
                 item.DecisionCadence,
-                item.DecisionBodyKey,
                 item.DecisionIsOpportunistic))
             .ToListAsync(cancellationToken);
-        var panelDecidesAnything = items.Any(item => DecisionRouting.RoutesTo(item.BodyKey, panel, context.Trainee, context.Panels));
+
+        // The panel is eligible, so it decides every EPA on the trainee's curriculum (T431).
+        var panelDecidesAnything = items.Count > 0;
 
         var records = await DecisionWindowRecords.LoadAsync(dbContext, [traineeUserId], sitting.Year, cancellationToken);
-        var institutionId = context.Trainee.InstitutionId;
 
         var decidedElsewhere = DecidedElsewhereOf(held, records, traineeUserId);
 
         var lines = new List<CommitteeAgendaLine>();
-        var elsewhere = new List<CommitteeAgendaElsewhereDto>();
         var decided = new List<DecidedEpa>();
         var noLongerDecided = new List<CommitteeAgendaEpaDto>();
 
@@ -297,60 +285,26 @@ internal static class AgendaPlanner
                 continue;
             }
 
-            var windowSemester = DecisionWindowRecords.WindowSemesterOf(window);
-            var inWindow = records.LinesIn(traineeUserId, item.EpaId, window);
-
-            // The window's STARs, whether or not a line records them (T215): a STAR is the trainee's, and goes with them.
-            var starsInWindow = records.StarStandingsIn(traineeUserId, item.EpaId, window);
-
-            if (DecisionRouting.RoutesTo(item.BodyKey, panel, context.Trainee, context.Panels))
+            if (records.IsDecided(traineeUserId, item.EpaId, window))
             {
-                if (records.IsDecided(traineeUserId, item.EpaId, window))
-                {
-                    decided.Add(new DecidedEpa(item.EpaId, item.Code));
-                }
-                else
-                {
-                    lines.Add(CommitteeAgendaLine.ForCadence(
-                        item.CurriculumItemId, item.EpaId, item.Code, item.Title, item.IsOpportunistic, window, sitting));
-
-                    // T235: planned because its window lost the decision a STAR gave it.
-                    if (records.HasLostItsDecision(traineeUserId, item.EpaId, window))
-                    {
-                        noLongerDecided.Add(new CommitteeAgendaEpaDto(item.EpaId, item.Code, item.Title));
-                    }
-                }
-
+                decided.Add(new DecidedEpa(item.EpaId, item.Code));
                 continue;
             }
 
-            // Only a panel sitting as a College committee is reported: a neonatal review is not told about the thirteen EPAs
-            // the general panel takes, but a general review is told what the neonatal CCC still owes.
-            var bodyPanel = DecisionRouting.BodyPanelFor(item.BodyKey, context.Trainee, context.Panels);
-            if (bodyPanel is not null && bodyPanel.Id != panel.Id)
+            lines.Add(CommitteeAgendaLine.ForCadence(
+                item.CurriculumItemId, item.EpaId, item.Code, item.Title, item.IsOpportunistic, window, sitting));
+
+            // T235: planned because its window lost the decision a STAR gave it.
+            if (records.HasLostItsDecision(traineeUserId, item.EpaId, window))
             {
-                elsewhere.Add(new CommitteeAgendaElsewhereDto(
-                    item.EpaId,
-                    item.Code,
-                    item.Title,
-                    bodyPanel.Id,
-                    bodyPanel.Name,
-                    CommitteeAgendaLine.WindowLabelOf(window.AcademicYear, windowSemester),
-                    CommitteeAgendaStatus.Elsewhere(
-                        inWindow
-                            .Where(line => line.State == CommitteeAgendaLineState.Decided || line.PanelInstitutionId == institutionId)
-                            .Select(line => records.Standing(line, window)),
-                        starsInWindow,
-                        mayBeMissed: !item.IsOpportunistic && window.Status == QuotaWindowStatus.Counting,
-                        window.End,
-                        today)));
+                noLongerDecided.Add(new CommitteeAgendaEpaDto(item.EpaId, item.Code, item.Title));
             }
         }
 
         // T430: before six full months, nothing is planned unless a hand asked for it; the plan says how much it held back.
         var heldBack = sixMonthsEndOn is not null && !sixMonths.ByHand ? lines.Count : 0;
 
-        return new AgendaPlan(true, heldBack > 0 ? [] : lines, elsewhere, decided, panelDecidesAnything)
+        return new AgendaPlan(true, heldBack > 0 ? [] : lines, decided, panelDecidesAnything)
         {
             NoLongerDecided = heldBack > 0 ? [] : noLongerDecided,
             DecidedElsewhere = decidedElsewhere,
@@ -376,8 +330,7 @@ internal static class AgendaPlanner
 
     /// <summary>
     /// The line the chair adds by staging a decision on an EPA the review's agenda does not hold, or why the panel may not
-    /// decide it: the item must route to this panel for this trainee (<see cref="DecisionRouting.RoutesTo(string?, DecisionPanel, TraineeScope?, IEnumerable{DecisionPanel})" />,
-    /// Decision 3). Reads only. The staging handler runs it after <see cref="StarCurriculum.DemandAsync" /> and before its
+    /// decide it: the panel must be eligible for this trainee (<see cref="DecisionRouting.IsEligible" />, Decision 3). Reads only. The staging handler runs it after <see cref="StarCurriculum.DemandAsync" /> and before its
     /// first mutation.
     /// </summary>
     /// <param name="review">The review, with its <see cref="CommitteeReview.Panel" /> loaded.</param>
@@ -397,7 +350,7 @@ internal static class AgendaPlanner
             ? null
             : await StarCurriculum.AdmittedItems(dbContext, context.CurriculumId, context.Trainee.InstitutionId)
                 .Where(candidate => candidate.EpaId == epa.Id)
-                .Select(candidate => new { candidate.Id, candidate.DecisionCadence, candidate.DecisionBodyKey })
+                .Select(candidate => new { candidate.Id, candidate.DecisionCadence })
                 .FirstOrDefaultAsync(cancellationToken);
 
         if (context is null || item is null)
@@ -405,30 +358,15 @@ internal static class AgendaPlanner
             return (null, $"{epa.Code} is not on this trainee's curriculum, so it cannot be added to the agenda.");
         }
 
-        if (!DecisionRouting.RoutesTo(item.DecisionBodyKey, review.Panel, context.Trainee, context.Panels))
+        if (!DecisionRouting.IsEligible(review.Panel, context.Trainee))
         {
-            return (null, NotThisPanels(epa.Code, item.DecisionBodyKey, review.Panel, context));
+            return (null, $"{epa.Code} is not on this review's agenda, and this panel does not cover the trainee's " +
+                          "programme, so it cannot decide it.");
         }
 
         // An item with no cadence is decided in the sitting's own semester: the window the line records.
         var window = QuotaWindow.For(item.DecisionCadence ?? QuotaPeriod.Semester, review.Period.End, context.ProgrammeStart);
         return (CommitteeAgendaLine.ForChair(item.Id, epa.Id, epa.Code, epa.Title, window), null);
-    }
-
-    private static string NotThisPanels(string code, string? bodyKey, DecisionPanel panel, PlanningContext context)
-    {
-        if (!DecisionRouting.IsEligible(panel, context.Trainee))
-        {
-            return $"{code} is not on this review's agenda, and this panel does not cover the trainee's programme, so it " +
-                   "cannot decide it.";
-        }
-
-        var bodyPanel = DecisionRouting.BodyPanelFor(bodyKey, context.Trainee, context.Panels);
-        return bodyPanel is not null
-            ? $"{code} is not on this review's agenda: {bodyPanel.Name} decides it for this trainee. Stage it at a review " +
-              "before that panel."
-            : $"{code} is not on this review's agenda: {panel.Name} sits as a College committee and decides only the EPAs " +
-              "the College gives it. Stage it at a review before the trainee's general panel.";
     }
 
     private static async Task<PlanningContext?> LoadContextAsync(
@@ -453,20 +391,13 @@ internal static class AgendaPlanner
             return null;
         }
 
-        // Every panel at the trainee's institution: routing ignores the rest, and needs the body panels among these.
-        var panels = await dbContext.Set<DecisionPanel>()
-            .AsNoTracking()
-            .Where(entity => entity.InstitutionId == trainee.InstitutionId)
-            .ToListAsync(cancellationToken);
-
-        return new PlanningContext(trainee, profile.CurriculumId, profile.ProgrammeStartDate, panels);
+        return new PlanningContext(trainee, profile.CurriculumId, profile.ProgrammeStartDate);
     }
 
     private sealed record PlanningContext(
         TraineeScope Trainee,
         int CurriculumId,
-        DateOnly ProgrammeStart,
-        IReadOnlyList<DecisionPanel> Panels);
+        DateOnly ProgrammeStart);
 
     private sealed record PlannableItem(
         int CurriculumItemId,
@@ -474,6 +405,5 @@ internal static class AgendaPlanner
         string Code,
         string Title,
         QuotaPeriod? Cadence,
-        string? BodyKey,
         bool IsOpportunistic);
 }

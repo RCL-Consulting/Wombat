@@ -117,16 +117,6 @@ public sealed class CurriculumItem
     public QuotaPeriod? DecisionCadence { get; set; }
 
     /// <summary>
-    /// The <see cref="Curricula.DecisionBody" /> that decides this EPA, by key, or null for the trainee's general panel
-    /// (T131, Decision 2). <c>neonatal</c> on the catalogue's EPAs 4 and 5, from Annexure B.
-    /// </summary>
-    /// <remarks>
-    /// On the item, not on the EPA, for the reason <see cref="ScaleId" /> is: an EPA row is shared by every curriculum
-    /// version that uses it. A restricting foreign key: a body in use cannot be deleted.
-    /// </remarks>
-    public string? DecisionBodyKey { get; set; }
-
-    /// <summary>
     /// Whether the College has this EPA decided as opportunity allows (T131, open question O7). EPAs 8, 9 and 13 in the
     /// catalogue: Annexure A's "as rotation allows", "opportunity with adolescents" and "as opportunity allows".
     /// </summary>
@@ -139,7 +129,6 @@ public sealed class CurriculumItem
     public Curriculum Curriculum { get; set; } = null!;
     public Wombat.Domain.Epas.Epa Epa { get; set; } = null!;
     public Wombat.Domain.Epas.EntrustmentScale? Scale { get; set; }
-    public DecisionBody? DecisionBody { get; set; }
 
     public int GetMinimumLevelForStage(int? traineeStage)
     {

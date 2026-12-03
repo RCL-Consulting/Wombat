@@ -14,48 +14,28 @@ public sealed class EntrustmentOnlyReviewTests
     // ─── Which types a review may take ───────────────────────────────────────
 
     [Fact]
-    public void BeforeACollegeCommittee_EveryReviewIsEntrustmentOnly_InEitherSemester()
-    {
-        Assert.Equal([CommitteeReviewType.EntrustmentOnly], CommitteeReviewTypes.Allowed(sitsAsDecisionBody: true, semester: 1));
-        Assert.Equal([CommitteeReviewType.EntrustmentOnly], CommitteeReviewTypes.Allowed(sitsAsDecisionBody: true, semester: 2));
-        Assert.Equal(CommitteeReviewType.EntrustmentOnly, CommitteeReviewTypes.DefaultFor(sitsAsDecisionBody: true, semester: 2));
-    }
-
-    [Fact]
-    public void AGeneralPanelsSemester1Sitting_MayDecideEntrustmentOnly_ButItsSemester2SittingDecidesProgression()
+    public void ASemester1Sitting_MayDecideEntrustmentOnly_ButASemester2SittingDecidesProgression()
     {
         Assert.Equal(
             [CommitteeReviewType.AnnualProgression, CommitteeReviewType.PreGraduation, CommitteeReviewType.EntrustmentOnly],
-            CommitteeReviewTypes.Allowed(sitsAsDecisionBody: false, semester: 1));
+            CommitteeReviewTypes.Allowed(semester: 1));
         Assert.Equal(
             [CommitteeReviewType.AnnualProgression, CommitteeReviewType.PreGraduation],
-            CommitteeReviewTypes.Allowed(sitsAsDecisionBody: false, semester: 2));
-        Assert.Equal(CommitteeReviewType.AnnualProgression, CommitteeReviewTypes.DefaultFor(sitsAsDecisionBody: false, semester: 1));
-    }
-
-    [Theory]
-    [InlineData(CommitteeReviewType.AnnualProgression, 1)]
-    [InlineData(CommitteeReviewType.PreGraduation, 2)]
-    public void AProgressionReview_BeforeACollegeCommittee_IsRefused_NamingTheCommittee(CommitteeReviewType type, int semester)
-    {
-        var refusal = CommitteeReviewTypes.Refusal(type, "Neonatal team Clinical Competency Committee", semester);
-
-        Assert.Equal(
-            "The Neonatal team Clinical Competency Committee decides entrustment only: a review before it is an " +
-            "entrustment-only review, which records no progression category. The trainee's progression is decided by " +
-            "their general committee.",
-            refusal);
+            CommitteeReviewTypes.Allowed(semester: 2));
+        Assert.Equal(CommitteeReviewType.AnnualProgression, CommitteeReviewTypes.DefaultFor(semester: 1));
+        Assert.Equal(CommitteeReviewType.AnnualProgression, CommitteeReviewTypes.DefaultFor(semester: 2));
     }
 
     [Fact]
-    public void AnEntrustmentOnlyReview_AtAGeneralPanelsSemester2Sitting_IsRefused()
+    public void AnEntrustmentOnlyReview_AtASemester2Sitting_IsRefused()
     {
         Assert.Equal(
             CommitteeReviewTypes.EntrustmentOnlyNotAtSemester2,
-            CommitteeReviewTypes.Refusal(CommitteeReviewType.EntrustmentOnly, decisionBodyName: null, semester: 2));
-        Assert.Null(CommitteeReviewTypes.Refusal(CommitteeReviewType.EntrustmentOnly, decisionBodyName: null, semester: 1));
-        Assert.Null(CommitteeReviewTypes.Refusal(CommitteeReviewType.EntrustmentOnly, "Neonatal CCC", semester: 2));
-        Assert.Equal(CommitteeReviewTypes.UnknownType, CommitteeReviewTypes.Refusal((CommitteeReviewType)99, null, 1));
+            CommitteeReviewTypes.Refusal(CommitteeReviewType.EntrustmentOnly, semester: 2));
+        Assert.Null(CommitteeReviewTypes.Refusal(CommitteeReviewType.EntrustmentOnly, semester: 1));
+        Assert.Null(CommitteeReviewTypes.Refusal(CommitteeReviewType.AnnualProgression, semester: 1));
+        Assert.Null(CommitteeReviewTypes.Refusal(CommitteeReviewType.PreGraduation, semester: 2));
+        Assert.Equal(CommitteeReviewTypes.UnknownType, CommitteeReviewTypes.Refusal((CommitteeReviewType)99, 1));
     }
 
     [Fact]

@@ -54,7 +54,7 @@ public sealed class ReviewsScheduleTraineePickerTests : TestContext
             })
             .On<GetSchedulingSeatQuery>(_ => null)
             .On<PreviewCommitteeAgendaQuery>(query => new CommitteeAgendaPreviewDto(
-                query.AcademicYear, query.Semester, $"{query.AcademicYear} S{query.Semester}", true, [], [], []))
+                query.AcademicYear, query.Semester, $"{query.AcademicYear} S{query.Semester}", true, [], []))
             .On<ScheduleCommitteeReviewCommand>(command => new CommitteeReviewListItemDto(
                 77, command.TraineeUserId, command.PanelId, "A's annual review panel",
                 command.ReviewPeriodFrom, command.ReviewPeriodTo, command.ScheduledOn,

@@ -317,7 +317,7 @@ public sealed class ReviewDetailEvidenceGroupingTests : TestContext
             CallerChairs = true,
             CallerResolvesAppeals = true,
             // The foot form, which holds the STAR picker, sits under the agenda (T361).
-            Agenda = new CommitteeAgendaDto(30, 2026, 1, "2026 S1", false, [], [])
+            Agenda = new CommitteeAgendaDto(30, 2026, 1, "2026 S1", false, [])
         };
 
     private sealed class FakeSender : IScopedSender

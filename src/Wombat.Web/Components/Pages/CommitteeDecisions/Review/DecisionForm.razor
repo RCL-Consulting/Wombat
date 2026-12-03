@@ -112,12 +112,6 @@
       </fieldset>
     </div>
 
-    @* O8: a warning about a progression decision before another panel's entrustment decisions, never a refusal. *@
-    @if (Review.DecidesProgression && CommitteeAgendaText.SittingOrderWarning(Agenda) is { } sittingOrder)
-    {
-      <p id="sitting-order-warning" class="field-warning">@sittingOrder</p>
-    }
-
     var reason = UnavailableReason;
     <div class="decision-actions">
       <button type="button" id="record-decision"

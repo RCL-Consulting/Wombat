@@ -23,21 +23,19 @@ namespace Wombat.Application.Features.CommitteeDecisions;
 /// has come due since.
 /// </para>
 /// <para>
-/// <b>One open binding review per trainee, period and seat</b> (T131 slice 4 review). A seat is what a panel sits as at
-/// its institution: the College committee it carries (<see cref="DecisionPanel.DecisionBodyKey" />), or none, which is
-/// the trainee's general committee. Routing gives an EPA with no body to every eligible general panel, so an
-/// institution-wide panel and a speciality panel would otherwise each hold the same closing lines for the same period,
-/// and each ratify a STAR on them, the second superseding the first. A neonatal CCC and a general panel are different
-/// seats, and a panel at another institution is never in the way: a trainee who moved has stranded that review (T182).
+/// <b>One open binding review per trainee, period and institution</b> (T131 slice 4 review): the trainee's seat before
+/// their institution's committee. Routing gives every EPA to every eligible panel (T431), so an institution-wide panel and
+/// a speciality panel would otherwise each hold the same closing lines for the same period, and each ratify a STAR on
+/// them, the second superseding the first. A panel at another institution is never in the way: a trainee who moved has
+/// stranded that review (T182).
 /// The check runs before the first mutation and names the review in the way. The database's partial unique index holds
 /// the same panel against a race; two different panels of one seat scheduled at the same instant are not held by it.
 /// </para>
 /// <para>
 /// <b>What the review decides</b> (T131 slice 5): <paramref name="ReviewType" /> must be one
-/// <see cref="CommitteeReviewTypes.Allowed" /> gives for the panel and the semester. Before a panel sitting as a College
-/// committee that is entrustment-only and nothing else; a general panel's semester-2 sitting decides progression. Null
-/// asks for the panel's default (<see cref="CommitteeReviewTypes.DefaultFor" />): entrustment-only before a College
-/// committee, annual progression before a general panel. The scheduling form offers exactly the allowed types. A binding
+/// <see cref="CommitteeReviewTypes.Allowed" /> gives for the semester: a semester-2 sitting decides progression. Null asks
+/// for the default (<see cref="CommitteeReviewTypes.DefaultFor" />), annual progression. The scheduling form offers
+/// exactly the allowed types. A binding
 /// entrustment-only review is refused before a panel that decides no EPA on the trainee's curriculum, which is nothing it
 /// could put on its agenda (<see cref="AgendaPlan.PanelDecidesAnything" />).
 /// </para>
@@ -127,18 +125,14 @@ public sealed class ScheduleCommitteeReviewCommandHandler : IRequestHandler<Sche
 
         var period = new AcademicPeriod(request.AcademicYear, request.Semester);
 
-        // T131 slice 5: what the review decides. Before a College committee, entrustment only; a general panel's
-        // semester-2 sitting decides progression. Judged from the panel as it is now; the review keeps its type after.
-        var bodyName = panel.DecisionBodyKey is { } bodyKey
-            ? await DecisionPanelBodies.NameOfAsync(_dbContext, bodyKey, cancellationToken) ?? bodyKey
-            : null;
-        var reviewType = request.ReviewType ?? CommitteeReviewTypes.DefaultFor(bodyName is not null, period.Semester);
-        if (CommitteeReviewTypes.Refusal(reviewType, bodyName, period.Semester) is { } typeRefusal)
+        // T131 slice 5: what the review decides. A semester-2 sitting decides progression; the review keeps its type after.
+        var reviewType = request.ReviewType ?? CommitteeReviewTypes.DefaultFor(period.Semester);
+        if (CommitteeReviewTypes.Refusal(reviewType, period.Semester) is { } typeRefusal)
         {
             throw new CommitteeRefusedException(typeRefusal);
         }
 
-        // One open binding review per trainee, period and seat (see the remarks): named, so the scheduler can open it
+        // One open binding review per trainee, period and institution (see the remarks): named, so the scheduler can open it
         // instead. The index holds the same panel against a race.
         IReadOnlyList<CommitteeAgendaLine> agenda = [];
         DateOnly? sixMonthsEndOn = null;
@@ -156,7 +150,6 @@ public sealed class ScheduleCommitteeReviewCommandHandler : IRequestHandler<Sche
                 panel,
                 period,
                 request.ScheduledOn,
-                ProgrammeCalendar.DateOf(DateTime.UtcNow),
                 request.AssessBeforeSixMonths,
                 cancellationToken);
 

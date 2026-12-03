@@ -17,13 +17,13 @@ using Wombat.Tests.Shared;
 namespace Wombat.Application.Tests.Features.CommitteeDecisions;
 
 /// <summary>
-/// T131 slice 5 (O4): a review before a panel sitting as a College committee decides entrustment only. It is scheduled as
-/// one, records and ratifies its decision with no progression category, and an appeal against it is remitted with none;
-/// a general panel's progression review still needs one, at each step.
+/// T131 slice 5 (O4): an entrustment-only review, which a semester-1 sitting may be, records and ratifies its decision
+/// with no progression category, and an appeal against it is remitted with none; a progression review still needs one, at
+/// each step.
 /// </summary>
 /// <remarks>
-/// A miniature of the v11.1 shape: PAED-001 is decided each semester by the trainee's general committee, PAED-004 and 005
-/// each semester by the neonatal CCC. Every refusal is followed by the save the audit pipeline makes from its catch and a
+/// A miniature of the v11.1 shape: PAED-001, 004 and 005 are decided each semester by the trainee's committee, the one
+/// committee that decides every EPA (T431). Every refusal is followed by the save the audit pipeline makes from its catch and a
 /// cleared tracker, and the store is read back through a second context: a check that ran after a mutation would have the
 /// refusal commit it.
 /// </remarks>
@@ -31,14 +31,11 @@ public sealed class EntrustmentOnlyReviewHandlerTests
 {
     private const int InstitutionA = 1;
     private const int GeneralPanel = 10;
-    private const int NeonatalPanel = 11;
     private const int CurriculumId = 100;
     private const string Trainee = "trainee-a";
 
-    /// <summary>A trainee on a curriculum with no neonatal EPA: the neonatal CCC decides nothing for them.</summary>
-    private const string TraineeWithoutNeonatal = "trainee-b";
-    private const string Neonatal = "neonatal";
-    private const string NeonatalCcc = "Neonatal team Clinical Competency Committee";
+    /// <summary>A trainee on a curriculum with no EPA on it: no panel decides anything for them.</summary>
+    private const string TraineeWithoutEpas = "trainee-b";
     private const int Level = 3;
 
     private static readonly (string Code, int Id)[] Epas = [("PAED-001", 1), ("PAED-004", 4), ("PAED-005", 5)];
@@ -46,36 +43,6 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     private readonly string _databaseName = Guid.NewGuid().ToString();
 
     // ─── Scheduling: what the review decides ─────────────────────────────────
-
-    [Fact]
-    public async Task AReviewBeforeTheNeonatalCcc_IsEntrustmentOnly_WhenNoTypeIsAsked()
-    {
-        await using var db = await SeededDbAsync();
-
-        var review = await ScheduleAsync(db, NeonatalPanel, semester: 1, type: null);
-
-        review.ReviewType.Should().Be(CommitteeReviewType.EntrustmentOnly);
-        review.DecidesProgression.Should().BeFalse();
-        await using var read = CreateDb();
-        (await read.CommitteeReviews.SingleAsync()).ReviewType.Should().Be(CommitteeReviewType.EntrustmentOnly);
-    }
-
-    [Theory]
-    [InlineData(CommitteeReviewType.AnnualProgression, 1)]
-    [InlineData(CommitteeReviewType.PreGraduation, 2)]
-    public async Task AProgressionReviewBeforeTheNeonatalCcc_IsRefused_NamingIt_AndWritesNothing(CommitteeReviewType type, int semester)
-    {
-        await using var db = await SeededDbAsync();
-
-        var act = () => ScheduleAsync(db, NeonatalPanel, semester, type);
-
-        (await act.Should().ThrowAsync<InvalidOperationException>()).Which.Message
-            .Should().StartWith($"The {NeonatalCcc} decides entrustment only");
-        await SaveAndClearAsAuditPipelineWouldAsync(db);
-        await using var read = CreateDb();
-        (await read.CommitteeReviews.CountAsync()).Should().Be(0);
-        (await read.CommitteeAgendaLines.CountAsync()).Should().Be(0);
-    }
 
     [Fact]
     public async Task AGeneralPanel_MaySitEntrustmentOnlyInSemester1_ButNotInSemester2_WhereItDecidesProgression()
@@ -108,7 +75,7 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     public void TheScheduleValidator_RefusesATypeThatIsNoneOfTheTypes()
     {
         var result = new ScheduleCommitteeReviewCommandValidator().Validate(new ScheduleCommitteeReviewCommand(
-            Trainee, NeonatalPanel, 2026, 1, new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30), new DateOnly(2026, 7, 2),
+            Trainee, GeneralPanel, 2026, 1, new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30), new DateOnly(2026, 7, 2),
             TestPrincipals.Coordinator(InstitutionA), ReviewType: (CommitteeReviewType)99));
 
         result.Errors.Select(error => error.ErrorMessage).Should().Contain(CommitteeReviewTypes.UnknownType);
@@ -120,21 +87,21 @@ public sealed class EntrustmentOnlyReviewHandlerTests
         // Its decision is what its agenda holds, and nothing on this trainee's curriculum could ever be put there: the review
         // could never be recorded. The preview says so first (picker = gate).
         await using var db = await SeededDbAsync();
-        await AddTraineeWithoutNeonatalEpasAsync(db);
+        await AddTraineeWithoutEpasAsync(db);
 
         var preview = await new PreviewCommitteeAgendaQueryHandler(db, FakeUserDirectory.TraineesOf(db)).Handle(
-            new PreviewCommitteeAgendaQuery(TraineeWithoutNeonatal, NeonatalPanel, 2026, 1, TestPrincipals.Coordinator(InstitutionA)),
+            new PreviewCommitteeAgendaQuery(TraineeWithoutEpas, GeneralPanel, 2026, 1, TestPrincipals.Coordinator(InstitutionA)),
             CancellationToken.None);
-        var act = () => ScheduleAsync(db, NeonatalPanel, semester: 1, type: null, TraineeWithoutNeonatal);
+        var act = () => ScheduleAsync(db, GeneralPanel, semester: 1, CommitteeReviewType.EntrustmentOnly, TraineeWithoutEpas);
 
         preview.TraineeHasCurriculum.Should().BeTrue();
         preview.PanelDecidesAnything.Should().BeFalse();
         preview.NothingToDecide.Should().Be(
-            "Neonatal CCC decides no EPA on this trainee's curriculum, so an entrustment-only review before it would have " +
+            "General CCC decides no EPA on this trainee's curriculum, so an entrustment-only review before it would have " +
             "nothing to decide.",
             "the preview says the handler's own sentence first (T364, S1)");
         (await act.Should().ThrowAsync<InvalidOperationException>()).Which.Message.Should().Be(
-            "Neonatal CCC decides no EPA on this trainee's curriculum, so an entrustment-only review before it would have " +
+            "General CCC decides no EPA on this trainee's curriculum, so an entrustment-only review before it would have " +
             "nothing to decide.");
         await SaveAndClearAsAuditPipelineWouldAsync(db);
         await using (var read = CreateDb())
@@ -142,12 +109,12 @@ public sealed class EntrustmentOnlyReviewHandlerTests
             (await read.CommitteeReviews.CountAsync()).Should().Be(0);
         }
 
-        // The control: the general panel decides PAED-001 for the same trainee, so an entrustment-only sitting may be held
-        // before it, and a progression review before either panel is never refused for it.
-        (await ScheduleAsync(db, GeneralPanel, semester: 1, CommitteeReviewType.EntrustmentOnly, TraineeWithoutNeonatal))
-            .ReviewType.Should().Be(CommitteeReviewType.EntrustmentOnly);
+        // The control: a progression review is never refused for it, and for a trainee whose curriculum holds EPAs the same
+        // panel decides every one of them, so an entrustment-only sitting may be held before it.
+        (await ScheduleAsync(db, GeneralPanel, semester: 1, CommitteeReviewType.AnnualProgression, TraineeWithoutEpas))
+            .ReviewType.Should().Be(CommitteeReviewType.AnnualProgression);
         var general = await new PreviewCommitteeAgendaQueryHandler(db, FakeUserDirectory.TraineesOf(db)).Handle(
-            new PreviewCommitteeAgendaQuery(TraineeWithoutNeonatal, GeneralPanel, 2026, 2, TestPrincipals.Coordinator(InstitutionA)),
+            new PreviewCommitteeAgendaQuery(Trainee, GeneralPanel, 2026, 1, TestPrincipals.Coordinator(InstitutionA)),
             CancellationToken.None);
         general.PanelDecidesAnything.Should().BeTrue();
         general.NothingToDecide.Should().BeNull();
@@ -156,15 +123,15 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     // ─── Recording and ratifying ─────────────────────────────────────────────
 
     [Fact]
-    public async Task AReviewBeforeTheNeonatalCcc_RecordsAndRatifiesWithNoCategory_AndIssuesItsStar()
+    public async Task AnEntrustmentOnlyReview_RecordsAndRatifiesWithNoCategory_AndIssuesItsStar()
     {
         await using var db = await SeededDbAsync();
-        var review = await ScheduleAsync(db, NeonatalPanel, semester: 1, type: null);
+        var review = await ScheduleAsync(db, GeneralPanel, semester: 1, CommitteeReviewType.EntrustmentOnly);
         await StartWithEvidenceAsync(db, review.Id);
         await StageAsync(db, review.Id, EpaIdOf("PAED-004"));
 
-        var decided = await RecordAsync(db, review.Id, NeonatalChair(), category: null, "chair-n", "member-n");
-        var ratified = await RatifyAsync(db, review.Id, NeonatalChair());
+        var decided = await RecordAsync(db, review.Id, GeneralChair(), category: null, "chair-a", "member-a");
+        var ratified = await RatifyAsync(db, review.Id, GeneralChair());
 
         decided.State.Should().Be(CommitteeReviewState.Decided);
         ratified.State.Should().Be(CommitteeReviewState.Ratified);
@@ -179,6 +146,7 @@ public sealed class EntrustmentOnlyReviewHandlerTests
         (await read.CommitteeAgendaLines.SingleAsync(line => line.EpaCode == "PAED-004")).State
             .Should().Be(CommitteeAgendaLineState.Decided);
         // T361, D53: PAED-005, due here and left unstaged, did not hold Record or Ratify back; ratify wrote it Not decided.
+        // One committee decides every EPA (T431), so PAED-004 and 005 sit on this panel's agenda.
         (await read.CommitteeAgendaLines.SingleAsync(line => line.EpaCode == "PAED-005")).State
             .Should().Be(CommitteeAgendaLineState.NotDecided);
     }
@@ -187,11 +155,11 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     public async Task AnEntrustmentOnlyReview_RefusesAProgressionCategory_AndWritesNothing()
     {
         await using var db = await SeededDbAsync();
-        var review = await ScheduleAsync(db, NeonatalPanel, semester: 1, type: null);
+        var review = await ScheduleAsync(db, GeneralPanel, semester: 1, CommitteeReviewType.EntrustmentOnly);
         await StartWithEvidenceAsync(db, review.Id);
         await StageAsync(db, review.Id, EpaIdOf("PAED-004"));
 
-        var act = () => RecordAsync(db, review.Id, NeonatalChair(), CommitteeDecisionCategory.SatisfactoryProgress, "chair-n", "member-n");
+        var act = () => RecordAsync(db, review.Id, GeneralChair(), CommitteeDecisionCategory.SatisfactoryProgress, "chair-a", "member-a");
 
         (await act.Should().ThrowAsync<InvalidOperationException>()).Which.Message
             .Should().Be(CommitteeReview.EntrustmentOnlyRecordsNoCategory);
@@ -253,14 +221,14 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     [Fact]
     public async Task AnEntrustmentOnlyReview_WithNothingStaged_IsNotRecorded_UntilADecisionIsStaged()
     {
-        // T361, E4: PAED-004 and PAED-005 are on the agenda and nothing is staged. Without the refusal, D53 would record
+        // T361, E4: PAED-001, 004 and 005 are on the agenda and nothing is staged. Without the refusal, D53 would record
         // both as not decided and the review would issue nothing.
         await using var db = await SeededDbAsync();
-        var review = await ScheduleAsync(db, NeonatalPanel, semester: 1, type: null);
+        var review = await ScheduleAsync(db, GeneralPanel, semester: 1, CommitteeReviewType.EntrustmentOnly);
         await StartWithEvidenceAsync(db, review.Id);
 
         var agenda = await AgendaAsync(db, review.Id);
-        var act = () => RecordAsync(db, review.Id, NeonatalChair(), category: null, "chair-n", "member-n");
+        var act = () => RecordAsync(db, review.Id, GeneralChair(), category: null, "chair-a", "member-a");
 
         agenda.Lines.Should().NotBeEmpty();
         agenda.RecordBlockedReason.Should().Be(
@@ -279,21 +247,21 @@ public sealed class EntrustmentOnlyReviewHandlerTests
         // Staging PAED-004 lets the decision be recorded.
         await StageAsync(db, review.Id, EpaIdOf("PAED-004"));
         (await AgendaAsync(db, review.Id)).RecordBlockedReason.Should().BeNull();
-        await RecordAsync(db, review.Id, NeonatalChair(), category: null, "chair-n", "member-n");
+        await RecordAsync(db, review.Id, GeneralChair(), category: null, "chair-a", "member-a");
     }
 
     [Fact]
     public async Task AnEntrustmentOnlyReview_WithNothingOnItsAgenda_IsNotRecorded_UntilADecisionIsStagedOnIt()
     {
-        // PAED-004 and 005 route to the neonatal CCC but carry no cadence here, so nothing is due and the agenda starts
-        // empty: the panel still decides them, so the review is scheduled, and the chair stages the one it re-decides.
+        // The EPAs carry no cadence here, so nothing is due and the agenda starts empty: the panel still decides them, so
+        // the review is scheduled, and the chair stages the one it re-decides.
         await using var db = await SeededDbAsync();
-        await ClearCadenceAsync(db, "PAED-004", "PAED-005");
-        var review = await ScheduleAsync(db, NeonatalPanel, semester: 1, type: null);
+        await ClearCadenceAsync(db, "PAED-001", "PAED-004", "PAED-005");
+        var review = await ScheduleAsync(db, GeneralPanel, semester: 1, CommitteeReviewType.EntrustmentOnly);
         await StartWithEvidenceAsync(db, review.Id);
 
         var agenda = await AgendaAsync(db, review.Id);
-        var act = () => RecordAsync(db, review.Id, NeonatalChair(), category: null, "chair-n", "member-n");
+        var act = () => RecordAsync(db, review.Id, GeneralChair(), category: null, "chair-a", "member-a");
 
         agenda.Lines.Should().BeEmpty();
         agenda.RecordBlockedReason.Should().Be(CommitteeReview.NothingStagedOnEntrustmentOnly, "the page shows it beside Record");
@@ -304,7 +272,7 @@ public sealed class EntrustmentOnlyReviewHandlerTests
         db.ChangeTracker.Clear();
         await StageAsync(db, review.Id, EpaIdOf("PAED-004"));
         (await AgendaAsync(db, review.Id)).RecordBlockedReason.Should().BeNull();
-        await RecordAsync(db, review.Id, NeonatalChair(), category: null, "chair-n", "member-n");
+        await RecordAsync(db, review.Id, GeneralChair(), category: null, "chair-a", "member-a");
     }
 
     [Fact]
@@ -312,7 +280,7 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     {
         // Its decision is its category: an empty agenda blocks nothing.
         await using var db = await SeededDbAsync();
-        await ClearCadenceAsync(db, "PAED-001");
+        await ClearCadenceAsync(db, "PAED-001", "PAED-004", "PAED-005");
         var review = await ScheduleAsync(db, GeneralPanel, semester: 1, CommitteeReviewType.AnnualProgression);
         await StartWithEvidenceAsync(db, review.Id);
 
@@ -321,64 +289,15 @@ public sealed class EntrustmentOnlyReviewHandlerTests
         (await RatifyAsync(db, review.Id, GeneralChair())).State.Should().Be(CommitteeReviewState.Ratified);
     }
 
-    // ─── The panel's committee, under a review still open ────────────────────
-
-    [Fact]
-    public async Task AGeneralPanel_IsNotTaggedAsTheNeonatalCcc_WhileAReviewBeforeItIsOpen_NamingIt_AndNothingIsWritten()
-    {
-        // Its open progression review would sit before the neonatal CCC, and Start would add the committee's EPAs to it. A
-        // ratified review before the panel does not stand in the way.
-        await using var db = await SeededDbAsync();
-        await RatifiedGeneralReviewAsync(db);
-        var open = await ScheduleAsync(db, GeneralPanel, semester: 2, CommitteeReviewType.AnnualProgression);
-        await SetBodyAsync(db, NeonatalPanel, null, InstitutionalAdmin());
-
-        var act = () => SetBodyAsync(db, GeneralPanel, Neonatal, InstitutionalAdmin());
-
-        (await act.Should().ThrowAsync<InvalidOperationException>()).Which.Message.Should().Be(
-            $"Review #{open.Id} (2026 S2, scheduled) still sits before this panel. What a review decides, and its agenda, " +
-            "follow the College committee the panel sat as when it was scheduled, so the panel keeps what it sits as until " +
-            "its open reviews are ratified, or closed if formative.");
-        await SaveAndClearAsAuditPipelineWouldAsync(db);
-        (await StoredBodiesAsync()).Should().Equal(new Dictionary<int, string?> { [GeneralPanel] = null, [NeonatalPanel] = null });
-
-        // The control: once the open review is ratified, the panel takes the committee.
-        await StartWithEvidenceAsync(db, open.Id);
-        await StageAsync(db, open.Id, EpaIdOf("PAED-001"));
-        await StageAsync(db, open.Id, EpaIdOf("PAED-004"));
-        await StageAsync(db, open.Id, EpaIdOf("PAED-005"));
-        await RecordAsync(db, open.Id, GeneralChair(), CommitteeDecisionCategory.SatisfactoryProgress, "chair-a", "member-a");
-        await RatifyAsync(db, open.Id, GeneralChair());
-        (await SetBodyAsync(db, GeneralPanel, Neonatal, InstitutionalAdmin())).DecisionBodyKey.Should().Be(Neonatal);
-    }
-
-    [Fact]
-    public async Task TheNeonatalCcc_IsNotMadeGeneral_WhileAnEntrustmentOnlyReviewBeforeItIsOpen_ButKeepsItsOwnCommittee()
-    {
-        // Made general, the panel would hold an entrustment-only review at a semester-2 sitting, which the rule allows no
-        // general panel. Saving the committee it already sits as changes nothing, and is not refused.
-        await using var db = await SeededDbAsync();
-        var open = await ScheduleAsync(db, NeonatalPanel, semester: 2, type: null);
-        await StartWithEvidenceAsync(db, open.Id);
-
-        var act = () => SetBodyAsync(db, NeonatalPanel, null, InstitutionalAdmin());
-
-        (await act.Should().ThrowAsync<InvalidOperationException>()).Which.Message
-            .Should().StartWith($"Review #{open.Id} (2026 S2, in progress) still sits before this panel.");
-        await SaveAndClearAsAuditPipelineWouldAsync(db);
-        (await StoredBodiesAsync())[NeonatalPanel].Should().Be(Neonatal);
-        (await SetBodyAsync(db, NeonatalPanel, Neonatal, InstitutionalAdmin())).DecisionBodyKey.Should().Be(Neonatal);
-    }
-
     // ─── An appeal that remits the decision ──────────────────────────────────
 
     [Fact]
     public async Task ARemittedAppeal_OnAnEntrustmentOnlyReview_ReplacesItsDecisionWithOneThatRecordsNoCategory()
     {
-        await using var db = await AppealedDbAsync(NeonatalPanel);
+        await using var db = await AppealedDbAsync(entrustmentOnly: true);
         var originalId = await db.Set<CommitteeDecision>().Select(decision => decision.Id).SingleAsync();
 
-        var resolved = await ResolveAsync(db, NeonatalPanel, NeonatalChair(), category: null, "chair-n", "member-n");
+        var resolved = await ResolveAsync(db, GeneralChair(), category: null, "chair-a", "member-a");
 
         resolved.State.Should().Be(CommitteeReviewState.Final);
         resolved.Decisions.Should().HaveCount(2);
@@ -393,9 +312,9 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     [Fact]
     public async Task ARemittedAppeal_OnAnEntrustmentOnlyReview_WithAProgressionCategory_IsRefused_AndWritesNothing()
     {
-        await using var db = await AppealedDbAsync(NeonatalPanel);
+        await using var db = await AppealedDbAsync(entrustmentOnly: true);
 
-        var act = () => ResolveAsync(db, NeonatalPanel, NeonatalChair(), CommitteeDecisionCategory.SatisfactoryProgress, "chair-n", "member-n");
+        var act = () => ResolveAsync(db, GeneralChair(), CommitteeDecisionCategory.SatisfactoryProgress, "chair-a", "member-a");
 
         (await act.Should().ThrowAsync<InvalidOperationException>()).Which.Message
             .Should().Be(CommitteeReview.EntrustmentOnlyRecordsNoCategory);
@@ -406,9 +325,9 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     public async Task ARemittedAppeal_OnAProgressionReview_WithNoCategory_IsRefused_AndWritesNothing()
     {
         // The validator used to demand the category; it cannot see the review's type, so the domain does now.
-        await using var db = await AppealedDbAsync(GeneralPanel);
+        await using var db = await AppealedDbAsync(entrustmentOnly: false);
 
-        var act = () => ResolveAsync(db, GeneralPanel, GeneralChair(), category: null, "chair-a", "member-a");
+        var act = () => ResolveAsync(db, GeneralChair(), category: null, "chair-a", "member-a");
 
         (await act.Should().ThrowAsync<InvalidOperationException>()).Which.Message
             .Should().Be(CommitteeReview.ProgressionNeedsACategory);
@@ -420,7 +339,7 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     [Fact]
     public async Task TheTrainee_ReadsTheRatifiedEntrustmentOnlyReview_AsDecided_WithNoCategory()
     {
-        await using var db = await RatifiedDbAsync(NeonatalPanel);
+        await using var db = await RatifiedDbAsync(entrustmentOnly: true);
         var trainee = TestPrincipals.Trainee(Trainee, InstitutionA);
 
         var listed = (await new ListReviewsForTraineeQueryHandler(db).Handle(
@@ -454,36 +373,9 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     private static async Task<CommitteeAgendaDto> AgendaAsync(ApplicationDbContext db, int reviewId)
     {
         var agenda = await new GetCommitteeAgendaQueryHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
-            new GetCommitteeAgendaQuery(reviewId, await ChairOfAsync(db, reviewId)), CancellationToken.None);
+            new GetCommitteeAgendaQuery(reviewId, GeneralChair()), CancellationToken.None);
         db.ChangeTracker.Clear();
         return agenda;
-    }
-
-    private static async Task<DecisionPanelDetailDto> SetBodyAsync(
-        ApplicationDbContext db, int panelId, string? bodyKey, ClaimsPrincipal principal)
-    {
-        var result = await new SetDecisionPanelBodyCommandHandler(db).Handle(
-            new SetDecisionPanelBodyCommand(panelId, bodyKey, principal), CancellationToken.None);
-        db.ChangeTracker.Clear();
-        return result;
-    }
-
-    private async Task<Dictionary<int, string?>> StoredBodiesAsync()
-    {
-        await using var read = CreateDb();
-        return await read.DecisionPanels.ToDictionaryAsync(panel => panel.Id, panel => panel.DecisionBodyKey);
-    }
-
-    private static ClaimsPrincipal InstitutionalAdmin() => TestPrincipals.InstitutionalAdmin(InstitutionA);
-
-    /// <summary>A general S1 progression review, decided on PAED-001 and ratified: it no longer follows its panel's tag.</summary>
-    private static async Task RatifiedGeneralReviewAsync(ApplicationDbContext db)
-    {
-        var review = await ScheduleAsync(db, GeneralPanel, semester: 1, CommitteeReviewType.AnnualProgression);
-        await StartWithEvidenceAsync(db, review.Id);
-        await StageAsync(db, review.Id, EpaIdOf("PAED-001"));
-        await RecordAsync(db, review.Id, GeneralChair(), CommitteeDecisionCategory.SatisfactoryProgress, "chair-a", "member-a");
-        await RatifyAsync(db, review.Id, GeneralChair());
     }
 
     /// <summary>Takes the decision cadence off these EPAs' items: still decided by their panel, never due.</summary>
@@ -498,25 +390,13 @@ public sealed class EntrustmentOnlyReviewHandlerTests
         await SaveAndClearAsAuditPipelineWouldAsync(db);
     }
 
-    /// <summary>
-    /// <see cref="TraineeWithoutNeonatal" />, at institution A on a curriculum holding only PAED-001, which the general panel
-    /// decides.
-    /// </summary>
-    private static async Task AddTraineeWithoutNeonatalEpasAsync(ApplicationDbContext db)
+    /// <summary><see cref="TraineeWithoutEpas" />, at institution A on a curriculum that holds no EPA yet.</summary>
+    private static async Task AddTraineeWithoutEpasAsync(ApplicationDbContext db)
     {
-        db.Curricula.Add(new Curriculum { Id = CurriculumId + 1, SubSpecialityId = 11, Name = "General Paediatrics (no neonatal)", Version = "11.1" });
-        db.CurriculumItems.Add(new CurriculumItem
-        {
-            Id = 300,
-            CurriculumId = CurriculumId + 1,
-            EpaId = EpaIdOf("PAED-001"),
-            RequiredCount = 1,
-            MinimumLevelOrder = 3,
-            DecisionCadence = QuotaPeriod.Semester
-        });
+        db.Curricula.Add(new Curriculum { Id = CurriculumId + 1, SubSpecialityId = 11, Name = "General Paediatrics (empty)", Version = "11.1" });
         db.TraineeProfiles.Add(new TraineeProfile
         {
-            Id = 2, UserId = TraineeWithoutNeonatal, InstitutionId = InstitutionA, CurriculumId = CurriculumId + 1, IsActive = true,
+            Id = 2, UserId = TraineeWithoutEpas, InstitutionId = InstitutionA, CurriculumId = CurriculumId + 1, IsActive = true,
             ProgrammeStartDate = new DateOnly(2025, 1, 15), ExpectedCompletionDate = new DateOnly(2029, 1, 14)
         });
 
@@ -526,7 +406,7 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     /// <summary>Starts the review, then writes one snapshot line per EPA: the window held no activity to freeze.</summary>
     private static async Task StartWithEvidenceAsync(ApplicationDbContext db, int reviewId)
     {
-        var chair = await ChairOfAsync(db, reviewId);
+        var chair = GeneralChair();
         await new StartCommitteeReviewCommandHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(new StartCommitteeReviewCommand(reviewId, chair), CancellationToken.None);
         db.ChangeTracker.Clear();
 
@@ -554,7 +434,7 @@ public sealed class EntrustmentOnlyReviewHandlerTests
             .Select(line => line.Id).ToArrayAsync();
         await new StagePendingEntrustmentDecisionCommandHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
             new StagePendingEntrustmentDecisionCommand(
-                reviewId, null, epaId, Level, new DateOnly(2026, 7, 2), null, "Consistent.", evidence, await ChairOfAsync(db, reviewId)),
+                reviewId, null, epaId, Level, new DateOnly(2026, 7, 2), null, "Consistent.", evidence, GeneralChair()),
             CancellationToken.None);
         db.ChangeTracker.Clear();
     }
@@ -578,9 +458,9 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     }
 
     private static async Task<CommitteeReviewDetailDto> ResolveAsync(
-        ApplicationDbContext db, int panelId, ClaimsPrincipal resolver, CommitteeDecisionCategory? category, params string[] present)
+        ApplicationDbContext db, ClaimsPrincipal resolver, CommitteeDecisionCategory? category, params string[] present)
     {
-        var reviewId = await db.CommitteeReviews.Where(review => review.PanelId == panelId).Select(review => review.Id).SingleAsync();
+        var reviewId = await db.CommitteeReviews.Select(review => review.Id).SingleAsync();
         var resolved = await new ResolveAppealCommandHandler(db, FakeUserDirectory.CommitteeMembersAt(InstitutionA, present), TestNotices.None(FakeUserDirectory.CommitteeMembersAt(InstitutionA, present))).Handle(
             new ResolveAppealCommand(
                 reviewId, CommitteeAppealOutcome.Remitted, category, "Re-read on appeal.", null, present, resolver),
@@ -589,15 +469,7 @@ public sealed class EntrustmentOnlyReviewHandlerTests
         return resolved;
     }
 
-    private static async Task<ClaimsPrincipal> ChairOfAsync(ApplicationDbContext db, int reviewId)
-        => await db.CommitteeReviews.AsNoTracking().Where(review => review.Id == reviewId).Select(review => review.PanelId)
-               .SingleAsync() == NeonatalPanel
-            ? NeonatalChair()
-            : GeneralChair();
-
     private static ClaimsPrincipal GeneralChair() => TestPrincipals.InRole(WombatRoles.CommitteeMember, "chair-a", InstitutionA);
-
-    private static ClaimsPrincipal NeonatalChair() => TestPrincipals.InRole(WombatRoles.CommitteeMember, "chair-n", InstitutionA);
 
     private static int EpaIdOf(string code) => Epas.Single(epa => epa.Code == code).Id;
 
@@ -621,19 +493,19 @@ public sealed class EntrustmentOnlyReviewHandlerTests
     // ─── Fixture ─────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// A ratified review before <paramref name="panelId" />: entrustment-only before the neonatal CCC, with PAED-004
-    /// decided and PAED-005 not decided at this sitting (T361, D53); annual progression before the general panel, with PAED-001 decided.
+    /// A ratified semester-1 review: entrustment-only, with PAED-004 decided and PAED-001 and 005 not decided at this
+    /// sitting (T361, D53); or annual progression, with PAED-001 decided.
     /// </summary>
-    private async Task<ApplicationDbContext> RatifiedDbAsync(int panelId)
+    private async Task<ApplicationDbContext> RatifiedDbAsync(bool entrustmentOnly)
     {
         var db = await SeededDbAsync();
-        if (panelId == NeonatalPanel)
+        if (entrustmentOnly)
         {
-            var review = await ScheduleAsync(db, NeonatalPanel, semester: 1, type: null);
+            var review = await ScheduleAsync(db, GeneralPanel, semester: 1, CommitteeReviewType.EntrustmentOnly);
             await StartWithEvidenceAsync(db, review.Id);
             await StageAsync(db, review.Id, EpaIdOf("PAED-004"));
-                await RecordAsync(db, review.Id, NeonatalChair(), category: null, "chair-n", "member-n");
-            await RatifyAsync(db, review.Id, NeonatalChair());
+            await RecordAsync(db, review.Id, GeneralChair(), category: null, "chair-a", "member-a");
+            await RatifyAsync(db, review.Id, GeneralChair());
         }
         else
         {
@@ -647,9 +519,9 @@ public sealed class EntrustmentOnlyReviewHandlerTests
         return db;
     }
 
-    private async Task<ApplicationDbContext> AppealedDbAsync(int panelId)
+    private async Task<ApplicationDbContext> AppealedDbAsync(bool entrustmentOnly)
     {
-        var db = await RatifiedDbAsync(panelId);
+        var db = await RatifiedDbAsync(entrustmentOnly);
         var reviewId = await db.CommitteeReviews.Select(review => review.Id).SingleAsync();
         await new LodgeAppealCommandHandler(db, FakeUserDirectory.Empty, TestNotices.None(FakeUserDirectory.Empty), NullLogger<LodgeAppealCommandHandler>.Instance).Handle(
             new LodgeAppealCommand(reviewId, "The level understates my supervised practice.", TestPrincipals.Trainee(Trainee, InstitutionA)),
@@ -671,7 +543,6 @@ public sealed class EntrustmentOnlyReviewHandlerTests
         db.Specialities.Add(new Speciality { Id = 1, CollegeId = 1, Name = "Paediatrics", IsActive = true });
         db.SubSpecialities.Add(new SubSpeciality { Id = 11, SpecialityId = 1, Name = "General Paediatrics", IsActive = true });
         db.Curricula.Add(new Curriculum { Id = CurriculumId, SubSpecialityId = 11, Name = "General Paediatrics", Version = "11.1" });
-        db.DecisionBodies.Add(new DecisionBody { Key = Neonatal, Name = NeonatalCcc });
         db.EntrustmentScales.Add(new EntrustmentScale { Id = 1, Name = "CPSA ladder" });
         db.EntrustmentLevels.AddRange(Enumerable.Range(1, 5).Select(order =>
             new EntrustmentLevel { Id = order, ScaleId = 1, Order = order, Label = order.ToString(System.Globalization.CultureInfo.InvariantCulture) }));
@@ -681,7 +552,7 @@ public sealed class EntrustmentOnlyReviewHandlerTests
             db.Epas.Add(new Epa { Id = id, SubSpecialityId = 11, Code = code, Title = $"EPA {id}", IsActive = true });
         }
 
-        db.CurriculumItems.AddRange(Item(1, body: null), Item(4, Neonatal), Item(5, Neonatal));
+        db.CurriculumItems.AddRange(Item(1), Item(4), Item(5));
 
         db.TraineeProfiles.Add(new TraineeProfile
         {
@@ -689,15 +560,14 @@ public sealed class EntrustmentOnlyReviewHandlerTests
             ProgrammeStartDate = new DateOnly(2025, 1, 15), ExpectedCompletionDate = new DateOnly(2029, 1, 14)
         });
 
-        db.DecisionPanels.Add(Panel(GeneralPanel, "General CCC", body: null, "chair-a", "member-a"));
-        db.DecisionPanels.Add(Panel(NeonatalPanel, "Neonatal CCC", Neonatal, "chair-n", "member-n"));
+        db.DecisionPanels.Add(Panel(GeneralPanel, "General CCC", "chair-a", "member-a"));
 
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
         return db;
     }
 
-    private static CurriculumItem Item(int epaId, string? body)
+    private static CurriculumItem Item(int epaId)
         => new()
         {
             Id = 100 + epaId,
@@ -705,18 +575,16 @@ public sealed class EntrustmentOnlyReviewHandlerTests
             EpaId = epaId,
             RequiredCount = 1,
             MinimumLevelOrder = 3,
-            DecisionCadence = QuotaPeriod.Semester,
-            DecisionBodyKey = body
+            DecisionCadence = QuotaPeriod.Semester
         };
 
-    private static DecisionPanel Panel(int id, string name, string? body, string chair, string member)
+    private static DecisionPanel Panel(int id, string name, string chair, string member)
         => new()
         {
             Id = id,
             Name = name,
             Scope = DecisionPanelScope.Institution,
             InstitutionId = InstitutionA,
-            DecisionBodyKey = body,
             CreatedOn = DateTime.UtcNow,
             Members =
             [

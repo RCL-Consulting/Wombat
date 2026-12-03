@@ -237,7 +237,7 @@ public sealed class CatalogueLockRacePostgresTests : IAsyncLifetime
         => RunAsync(world.Schema, "pin", beforeSave, db => new AddCurriculumItemCommandHandler(db, new CurriculumLock(db), new EntrustmentScaleLock(db))
             .Handle(
                 new AddCurriculumItemCommand(world.CurriculumId, world.EpaId, 1, QuotaPeriod.AcademicYear, 2, 12, null, null, null,
-                    null, null, false, Administrator(), world.ScaleId),
+                    null, false, Administrator(), world.ScaleId),
                 CancellationToken.None));
 
     /// <summary>Low and High change places.</summary>

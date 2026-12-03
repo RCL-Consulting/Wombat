@@ -171,7 +171,6 @@ public sealed partial class DefinedClassTests
             .Concat(SeededStates().Select(state => state.Key).Append("an_institutions_own_state").Append(null)
                 .SelectMany(key => new[] { BadgeFor.ActivityState(key, isFinished: false), BadgeFor.ActivityState(key, isFinished: true) }))
             .Concat(Enum.GetValues<CommitteeAgendaLineStatus>().Select(BadgeFor.AgendaLine))
-            .Concat(Enum.GetValues<CommitteeAgendaElsewhereStatus>().Select(BadgeFor.AgendaElsewhere))
             .Concat(Enum.GetValues<EntrustmentDecisionDueStatus>().Select(BadgeFor.DecisionDue))
             .Concat(Enum.GetValues<MsfCampaignState>().Select(BadgeFor.MsfCampaign))
             .Concat(Enum.GetValues<EntrustmentDecisionStatus>().Select(BadgeFor.EntrustmentDecision))

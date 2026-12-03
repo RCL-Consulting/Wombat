@@ -14,8 +14,7 @@ using Wombat.Domain.Institutions;
 
 namespace Wombat.Application.Features.CommitteeDecisions;
 
-/// <param name="Today">The day the agenda's "missed" is judged on; the programme's today when null. (T131)</param>
-public sealed record GetCommitteeReviewByIdQuery(int ReviewId, ClaimsPrincipal Principal, DateOnly? Today = null)
+public sealed record GetCommitteeReviewByIdQuery(int ReviewId, ClaimsPrincipal Principal)
     : IRequest<CommitteeReviewDetailDto>;
 
 public sealed class GetCommitteeReviewByIdQueryHandler : IRequestHandler<GetCommitteeReviewByIdQuery, CommitteeReviewDetailDto>
@@ -42,7 +41,7 @@ public sealed class GetCommitteeReviewByIdQueryHandler : IRequestHandler<GetComm
         review = await CommitteeDecisionAuthorization.DemandReviewAccessAsync(
             _dbContext, _users, request.Principal, review, cancellationToken);
 
-        var detail = await DescribeAsync(_dbContext, _users, review, request.Principal, request.Today, forItsTrainee: false, cancellationToken);
+        var detail = await DescribeAsync(_dbContext, _users, review, request.Principal, forItsTrainee: false, cancellationToken);
 
         // The export command's own check on the review's trainee (T379, F1, M1), so the header offers "Export ‹name›'s
         // portfolio" only where the export would not be refused: an Administrator always, a member of staff while they
@@ -85,7 +84,6 @@ public sealed class GetCommitteeReviewByIdQueryHandler : IRequestHandler<GetComm
         IUserAdministrationService users,
         CommitteeReview review,
         ClaimsPrincipal principal,
-        DateOnly? today,
         bool forItsTrainee,
         CancellationToken cancellationToken)
     {
@@ -130,8 +128,7 @@ public sealed class GetCommitteeReviewByIdQueryHandler : IRequestHandler<GetComm
                 : null;
 
         // T131 slice 4. The agenda, read by the reader GetCommitteeAgendaQuery shares, past the same ladder.
-        var agenda = await CommitteeAgendaReader.ReadAsync(
-            dbContext, review, today ?? ProgrammeCalendar.DateOf(DateTime.UtcNow), cancellationToken);
+        var agenda = await CommitteeAgendaReader.ReadAsync(dbContext, review, cancellationToken);
 
         // T361 (round 2 review 10, E6): the registrar page's id and the training year the page's subtitle names.
         var (traineeProfileId, trainingYear) = await TraineeOfAsync(dbContext, review, cancellationToken);

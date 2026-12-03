@@ -397,7 +397,6 @@ public sealed class PanelEditFormOptionsTests : TestContext
                 GetDecisionPanelFormOptionsQuery query =>
                     await new GetDecisionPanelFormOptionsQueryHandler(db).Handle(query, cancellationToken),
                 GetInstitutionsListQuery query => await new GetInstitutionsListQueryHandler(db).Handle(query, cancellationToken),
-                GetDecisionBodiesQuery query => await new GetDecisionBodiesQueryHandler(db).Handle(query, cancellationToken),
                 ListPanelMemberCandidatesQuery query =>
                     await new ListPanelMemberCandidatesQueryHandler(_users).Handle(query, cancellationToken),
                 CreateDecisionPanelCommand command =>

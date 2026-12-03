@@ -525,6 +525,8 @@ Expect: The page is "Items of Paediatric EPA Curriculum (11.1)" (its h1 and tab)
   - Target and decision holds the target above the decision, for example "3 per semester" above "Decided each semester".
   - There is no Add item: in its place, "Every national EPA of Paediatrics is already on this curriculum, …", which
     explains how an EPA would be freed (T392, F3).
+Note: The Actual below predates T431 (PAED-004 and 005 read "…, by the Neonatal team Clinical Competency Committee");
+  the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: /admin/curricula/2/items, h1 and tab as quoted,
   trail Home › Curricula › Items of …, the subtitle, Edit this version ("Edit this version of Paediatric EPA
   Curriculum (11.1)"); the warning opening "No institution has adopted this version yet."; "Items (15)" with "Every
@@ -534,15 +536,15 @@ Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: /admin/curr
 Gap: none
 
 **The 15 curriculum items.** The targets are from Annexure B (T130, D39), the minima and tools from Annexure A (T122),
-and the decisions from T131:
+and the decisions from T131 (no EPA names a committee: one CCC decides all fifteen, T431):
 
 | EPA | Target | Decision | Minimum level | Minimum by training year (1 / 2 / 3 / 4) | Tools |
 |---|---|---|---|---|---|
 | PAED-001 | 3 per semester | Decided each semester | 5 | 3a / 3b / 4 / 5 | CBD, CCA, Clinical audit, DOPS, Mini-CEX, MSF, RCA, Reflective exercise |
 | PAED-002 | 3 per semester | Decided each semester | 5 | 3a / 3b / 4 / 5 | CBD, CCA, Chart-stimulated recall, Clinical audit, Direct observation, DOPS, Mini-CEX, MSF, RCA |
 | PAED-003 | 3 per semester | Decided each academic year | 5 | 3a / 3b / 4 / 5 | CBD, CCA, Clinical audit, DOPS, Mini-CEX, MSF, RCA, Reflective exercise |
-| PAED-004 | 3 per semester | Decided each semester, by the Neonatal team Clinical Competency Committee | 5 | 3a / 3b / 4 / 5 | CBD, CCA, Direct observation, DOPS, Mini-CEX, MSF |
-| PAED-005 | 3 per semester | Decided each semester, by the Neonatal team Clinical Competency Committee | 5 | 3a / 3b / 4 / 5 | CBD, DOPS, MSF |
+| PAED-004 | 3 per semester | Decided each semester | 5 | 3a / 3b / 4 / 5 | CBD, CCA, Direct observation, DOPS, Mini-CEX, MSF |
+| PAED-005 | 3 per semester | Decided each semester | 5 | 3a / 3b / 4 / 5 | CBD, DOPS, MSF |
 | PAED-006 | 2 per semester | Decided each academic year | 5 | 3a / 3b / 4 / 5 | CCA, Direct observation, DOPS, Mini-CEX, MSF |
 | PAED-007 | 1 per semester | Decided each academic year | 5 | 3a / 3b / 4 / 5 | Direct observation, DOPS, Mini-CEX, MSF |
 | PAED-008 | 1 per academic year | Decided each academic year, as opportunity allows | 4 | 2 / 3a / 3b / 4 | CBD, DOPS, Mini-CEX, MSF, Reflective exercise |

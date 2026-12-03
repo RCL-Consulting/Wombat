@@ -47,9 +47,8 @@ public sealed class CommitteeReviewConfiguration : IEntityTypeConfiguration<Comm
         // One open binding review per trainee, panel and period (T131 slice 4): the agenda is planned per period, and two
         // open sittings would each carry the same closing lines. Only while the review is Scheduled (1), InProgress (2)
         // or Decided (3), so a remediation or post-appeal sitting can follow a ratified one; formative reviews carry no
-        // agenda and are left out. The schedule handler checks more widely first (one per seat: every general panel at
-        // the institution, or every panel sitting as the same College committee) and names the review in the way; this
-        // holds the same panel when two are scheduled at once.
+        // agenda and are left out. The schedule handler checks more widely first (one per seat: every panel at the
+        // institution) and names the review in the way; this holds the same panel when two are scheduled at once.
         builder.HasIndex(entity => new { entity.TraineeUserId, entity.PanelId, entity.AcademicYear, entity.Semester })
             .IsUnique()
             .HasFilter("\"IsFormative\" = FALSE AND \"State\" IN (1, 2, 3)")

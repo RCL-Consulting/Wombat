@@ -87,16 +87,6 @@ public static class BadgeFor
         _ => BadgeState.Draft
     });
 
-    /// <summary>Another panel's decision on the agenda; "Missed" is computed, never stored, and is red.</summary>
-    public static string AgendaElsewhere(CommitteeAgendaElsewhereStatus status) => State(status switch
-    {
-        CommitteeAgendaElsewhereStatus.Decided => BadgeState.Completed,
-        CommitteeAgendaElsewhereStatus.OnAgenda => BadgeState.Submitted,
-        CommitteeAgendaElsewhereStatus.NotDecided => BadgeState.Accepted,
-        CommitteeAgendaElsewhereStatus.Missed => BadgeState.Declined,
-        _ => BadgeState.Draft
-    });
-
     /// <summary>
     /// A decision due (T131 slice 6; DESIGN.md § Badges, "Decisions due"): the agenda's badges, with every shade of "still
     /// to be decided, nothing wrong yet" grey, and every one that needs a decision taken again red. Scheduled is grey, as a

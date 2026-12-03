@@ -28,12 +28,6 @@ internal sealed class CurriculumItemsFakeSender : IScopedSender
         new("msf", "Multi-source feedback", null)
     ];
 
-    /// <summary>What <see cref="GetDecisionBodiesQuery" /> answers: the one body the catalogue names (T131).</summary>
-    public static readonly IReadOnlyList<DecisionBodyDto> DecisionBodies =
-    [
-        new("neonatal", "Neonatal team Clinical Competency Committee")
-    ];
-
     public static readonly IReadOnlyList<EpaDto> Epas =
     [
         Epa(1, "PAED-001"),
@@ -169,7 +163,6 @@ internal sealed class CurriculumItemsFakeSender : IScopedSender
         EntrustmentScaleDto? scale = null,
         bool epaIsActive = true,
         QuotaPeriod? decisionCadence = null,
-        string? decisionBodyKey = null,
         bool decisionIsOpportunistic = false,
         int? owningInstitutionId = null,
         bool canEdit = true,
@@ -178,15 +171,12 @@ internal sealed class CurriculumItemsFakeSender : IScopedSender
         var epa = Epas.Concat(MoreEpas).Single(candidate => candidate.Id == epaId);
         return new CurriculumItemDto(id, epaId, epa.Code, epa.Title, requiredCount, period, minimumLevelOrder, 12, null,
             stageMinimaJson, permittedToolsJson, epaIsActive, owningInstitutionId, owningInstitutionName, decisionCadence,
-            decisionBodyKey, BodyName(decisionBodyKey), decisionIsOpportunistic, scale?.Id, scale?.Name)
+            decisionIsOpportunistic, scale?.Id, scale?.Name)
         {
             // What CurriculumAdminScope.ForCaller answers for the caller (T211); an editable item unless a test says not.
             CanEdit = canEdit
         };
     }
-
-    private static string? BodyName(string? key)
-        => key is null ? null : DecisionBodies.FirstOrDefault(body => body.Key == key)?.Name ?? key;
 
     /// <summary>
     /// What <see cref="ListCurriculumItemEpaOptionsQuery" /> answers for every picker; <see cref="Epas" />, all active,
@@ -241,7 +231,6 @@ internal sealed class CurriculumItemsFakeSender : IScopedSender
             ListCurriculumItemEpaOptionsQuery options => EpaOptions(options),
             GetEntrustmentScalesListQuery => Scales,
             GetWbaToolsQuery => Vocabulary,
-            GetDecisionBodiesQuery => DecisionBodies,
             UpdateCurriculumItemCommand update => Update(update),
             AddCurriculumItemCommand add => Add(add),
             RemoveCurriculumItemCommand remove => Remove(remove),
@@ -348,8 +337,6 @@ internal sealed class CurriculumItemsFakeSender : IScopedSender
                     ScaleName = Scales.FirstOrDefault(scale => scale.Id == command.ScaleId)?.Name,
                     PermittedToolsJson = CurriculumItem.NormalizePermittedToolsJson(command.PermittedToolKeys),
                     DecisionCadence = command.DecisionCadence,
-                    DecisionBodyKey = DecisionBody.NormalizeKey(command.DecisionBodyKey),
-                    DecisionBodyName = BodyName(DecisionBody.NormalizeKey(command.DecisionBodyKey)),
                     DecisionIsOpportunistic = command.DecisionIsOpportunistic
                 }
                 : item)

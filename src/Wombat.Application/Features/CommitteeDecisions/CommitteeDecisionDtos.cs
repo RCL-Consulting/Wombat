@@ -20,26 +20,21 @@ public sealed record DecisionPanelMemberDto(
 public sealed record DecisionPanelMemberNameDto(string Name, DecisionPanelMemberRole Role);
 
 /// <summary>
-/// A review still open before a panel: scheduled, in progress, or decided and awaiting ratification, the states that hold
-/// what the panel sits as (<c>SetDecisionPanelBodyCommand</c>). A panel's page lists them under About this panel and
-/// links each the reader may open. (T364, round 2 "Data the build must add")
+/// A review still open before a panel: scheduled, in progress, or decided and awaiting ratification. A panel's page lists
+/// them under About this panel and links each the reader may open. (T364, round 2 "Data the build must add")
 /// </summary>
 /// <param name="Period">The review's period, "2026 S2".</param>
 /// <param name="StateInSentence">Its state as a sentence says it, "scheduled".</param>
 /// <param name="MayOpen">Whether the reader may open the review's page, by the review read ladder.</param>
 public sealed record PanelOpenReviewDto(int Id, string Period, CommitteeReviewState State, string StateInSentence, bool MayOpen);
 
-/// <param name="DecisionBodyKey">The College committee the panel sits as (T131), or null for a general panel.</param>
-/// <param name="DecisionBodyName">That committee's name, or null for a general panel.</param>
 public sealed record DecisionPanelSummaryDto(
     int Id,
     string Name,
     DecisionPanelScope Scope,
     int? InstitutionId,
     int? SpecialityId,
-    int MemberCount,
-    string? DecisionBodyKey = null,
-    string? DecisionBodyName = null)
+    int MemberCount)
 {
     /// <summary>
     /// Whether the caller may open this panel to change it: the rule panel update and the panel form's read demand
@@ -62,17 +57,13 @@ public sealed record DecisionPanelSummaryDto(
     public IReadOnlyList<DecisionPanelMemberNameDto> MemberNames { get; init; } = [];
 }
 
-/// <param name="DecisionBodyKey">The College committee the panel sits as (T131), or null for a general panel.</param>
-/// <param name="DecisionBodyName">That committee's name, or null for a general panel.</param>
 public sealed record DecisionPanelDetailDto(
     int Id,
     string Name,
     DecisionPanelScope Scope,
     int? InstitutionId,
     int? SpecialityId,
-    IReadOnlyList<DecisionPanelMemberDto> Members,
-    string? DecisionBodyKey = null,
-    string? DecisionBodyName = null)
+    IReadOnlyList<DecisionPanelMemberDto> Members)
 {
     /// <summary>The institution the panel runs at, by name; filled by <c>GetDecisionPanelByIdQuery</c> (T364, Q6).</summary>
     public string? InstitutionName { get; init; }
@@ -84,13 +75,6 @@ public sealed record DecisionPanelDetailDto(
     /// The reviews still open before the panel, oldest first (T364, Q6; C13). Filled by <c>GetDecisionPanelByIdQuery</c>.
     /// </summary>
     public IReadOnlyList<PanelOpenReviewDto> OpenReviews { get; init; } = [];
-
-    /// <summary>
-    /// Why the College committee the panel sits as cannot change now, in the words <c>SetDecisionPanelBodyCommand</c>
-    /// refuses with, naming the first open review; null while no review holds it. The page shows it in place of the select,
-    /// so the lock is read before anything is tried (T364, F5; step 4.13). Filled by <c>GetDecisionPanelByIdQuery</c>.
-    /// </summary>
-    public string? DecisionBodyLock { get; init; }
 }
 
 public sealed record CommitteeReviewListItemDto(

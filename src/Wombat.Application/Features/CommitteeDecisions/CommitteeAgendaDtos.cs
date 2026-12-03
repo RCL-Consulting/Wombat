@@ -102,19 +102,19 @@ public sealed record CommitteeAgendaLineDto(
 public sealed record CommitteeAgendaEarlierStarDto(int StarId, string LevelLabel);
 
 /// <summary>
-/// Where the decision on an EPA another panel takes for the trainee stands in the window, read live. "Missed" is computed
-/// here and never stored (Decision 6). (T131 slice 4)
+/// Where the decision on an EPA stands in its window for the trainee, read live. "Missed" is computed here and never
+/// stored (Decision 6). (T131 slice 4)
 /// </summary>
-public enum CommitteeAgendaElsewhereStatus
+public enum CommitteeWindowStanding
 {
     /// <summary>No sitting has it yet, and its window is still open (or it may not be missed).</summary>
     NotYetDecided = 1,
 
-    /// <summary>It is on the agenda of an open review before that panel.</summary>
+    /// <summary>It is on the agenda of an open review.</summary>
     OnAgenda = 2,
 
     /// <summary>
-    /// A sitting before that panel left it not decided (T361, D53), where that counts (<see cref="CommitteeAgendaStatus" />,
+    /// A sitting left it not decided (T361, D53), where that counts (<see cref="CommitteeAgendaStatus" />,
     /// E3), and nothing has decided it since. The value was Deferred.
     /// </summary>
     NotDecided = 3,
@@ -129,33 +129,18 @@ public enum CommitteeAgendaElsewhereStatus
     Missed = 5
 }
 
-/// <summary>
-/// An EPA due in the review's period that routing gives to another panel sitting as a College committee: shown read-only,
-/// so a general sitting knows what the neonatal CCC still owes (the sitting order, O8). (T131 slice 4)
-/// </summary>
-public sealed record CommitteeAgendaElsewhereDto(
-    int EpaId,
-    string EpaCode,
-    string EpaTitle,
-    int PanelId,
-    string PanelName,
-    string WindowLabel,
-    CommitteeAgendaElsewhereStatus Status);
-
 /// <summary>An EPA named beside a review's agenda, off it: its id, so the chair can stage it, and its code and title. (T235)</summary>
 public sealed record CommitteeAgendaEpaDto(int EpaId, string EpaCode, string EpaTitle);
 
 /// <summary>A review's agenda. (T131 slice 4)</summary>
 /// <param name="PeriodLabel">The period the review sits for: "2026 S1".</param>
-/// <param name="RoutedElsewhere">EPAs due in the period that another panel decides, read live.</param>
 public sealed record CommitteeAgendaDto(
     int ReviewId,
     int AcademicYear,
     int Semester,
     string PeriodLabel,
     bool IsFormative,
-    IReadOnlyList<CommitteeAgendaLineDto> Lines,
-    IReadOnlyList<CommitteeAgendaElsewhereDto> RoutedElsewhere)
+    IReadOnlyList<CommitteeAgendaLineDto> Lines)
 {
     /// <summary>
     /// Whether the review's decision records a progression category: false for an entrustment-only review (T131 slice 5),
@@ -192,10 +177,6 @@ public sealed record CommitteeAgendaDto(
         => !IsFormative && !DecidesProgression && !Lines.Any(line => line.IsStaged)
             ? CommitteeReview.NothingStagedOnEntrustmentOnly
             : null;
-
-    /// <summary>The EPAs another panel takes that are not yet decided in their window.</summary>
-    public IReadOnlyList<CommitteeAgendaElsewhereDto> UndecidedElsewhere
-        => RoutedElsewhere.Where(line => line.Status != CommitteeAgendaElsewhereStatus.Decided).ToArray();
 }
 
 /// <summary>
@@ -213,7 +194,6 @@ public sealed record CommitteeAgendaPreviewDto(
     string PeriodLabel,
     bool TraineeHasCurriculum,
     IReadOnlyList<CommitteeAgendaLineDto> Lines,
-    IReadOnlyList<CommitteeAgendaElsewhereDto> RoutedElsewhere,
     IReadOnlyList<string> DecidedInWindow)
 {
     /// <summary>
@@ -376,7 +356,7 @@ public static class CommitteeAgendaStatus
     /// (Decision 9): neither is ever missed.
     /// </param>
     /// <param name="windowEnd">The window's last counted day: <see cref="AcademicPeriod.End" /> of its last semester.</param>
-    public static CommitteeAgendaElsewhereStatus Elsewhere(
+    public static CommitteeWindowStanding WindowStanding(
         IEnumerable<AgendaLineStanding> lines,
         IEnumerable<StarStanding> starsInWindow,
         bool mayBeMissed,
@@ -390,7 +370,7 @@ public static class CommitteeAgendaStatus
         var stars = starsInWindow.ToArray();
         if (IsDecided(lineStandings, stars))
         {
-            return CommitteeAgendaElsewhereStatus.Decided;
+            return CommitteeWindowStanding.Decided;
         }
 
         // Nothing decides the window, so every STAR of it is one the window has lost: revoked, or superseded inside it by
@@ -399,10 +379,10 @@ public static class CommitteeAgendaStatus
     }
 
     /// <summary>
-    /// Where an undecided window stands (<see cref="Elsewhere" />), with <paramref name="lapses" />, the sittings of the
+    /// Where an undecided window stands (<see cref="WindowStanding" />), with <paramref name="lapses" />, the sittings of the
     /// window's lost decisions, weighed against a not-decided line as a lapsed line is.
     /// </summary>
-    private static CommitteeAgendaElsewhereStatus Standing(
+    private static CommitteeWindowStanding Standing(
         AgendaLineStanding[] lines,
         IReadOnlyCollection<CommitteeSitting> lapses,
         bool mayBeMissed,
@@ -411,7 +391,7 @@ public static class CommitteeAgendaStatus
     {
         if (lines.Any(line => line.State == CommitteeAgendaLineState.Due && IsOpen(line.Review)))
         {
-            return CommitteeAgendaElsewhereStatus.OnAgenda;
+            return CommitteeWindowStanding.OnAgenda;
         }
 
         var notDecided = lines.Where(line => CountsAsNotDecided(line, windowEnd, today)).ToArray();
@@ -424,19 +404,19 @@ public static class CommitteeAgendaStatus
 
             if (!overtaken)
             {
-                return CommitteeAgendaElsewhereStatus.NotDecided;
+                return CommitteeWindowStanding.NotDecided;
             }
         }
 
         return mayBeMissed && today > windowEnd
-            ? CommitteeAgendaElsewhereStatus.Missed
-            : CommitteeAgendaElsewhereStatus.NotYetDecided;
+            ? CommitteeWindowStanding.Missed
+            : CommitteeWindowStanding.NotYetDecided;
     }
 
     /// <summary>
     /// Whether a line's Not decided bears on where its window stands (T361, E3): where the line was due at its sitting, or
     /// once the window has ended. An annual line an optional semester-1 sitting left says nothing while the year is still
-    /// open. The one predicate <see cref="Elsewhere" /> and the decisions-due page's named review both read, so the review
+    /// open. The one predicate <see cref="WindowStanding" /> and the decisions-due page's named review both read, so the review
     /// a row names is the one its status rests on (T361, review R3).
     /// </summary>
     public static bool CountsAsNotDecided(AgendaLineStanding line, DateOnly windowEnd, DateOnly today)
@@ -448,7 +428,7 @@ public static class CommitteeAgendaStatus
 
     /// <summary>
     /// Where the decision on an EPA due for <paramref name="period" /> stands for one trainee, as the decisions-due page
-    /// shows it (T131 slice 6): <see cref="Elsewhere" />'s reading of the agenda lines, with the STARs of the window taken
+    /// shows it (T131 slice 6): <see cref="WindowStanding" />'s reading of the agenda lines, with the STARs of the window taken
     /// as the fact of a decision, and "still to be decided" told apart by why.
     /// </summary>
     /// <remarks>
@@ -459,17 +439,17 @@ public static class CommitteeAgendaStatus
     /// window (T215).
     /// </para>
     /// <para>
-    /// Otherwise <see cref="Elsewhere" /> reads the rest: on the agenda of an open review is <b>Scheduled</b>, then
+    /// Otherwise <see cref="WindowStanding" /> reads the rest: on the agenda of an open review is <b>Scheduled</b>, then
     /// <b>Not decided</b> (T361, E3), where a sitting left it so when it was due there or its window has ended, and no later
     /// sitting has decided it since, the window's STARs counted with its lines. Then a
     /// window whose decision was revoked reads so ("re-decide") ahead of <b>Missed</b>, which is
-    /// <see cref="Elsewhere" />'s one computation. What is left is still to be decided and not scheduled, and says why it
+    /// <see cref="WindowStanding" />'s one computation. What is left is still to be decided and not scheduled, and says why it
     /// cannot be missed where it cannot: a partial period (Decision 9), an EPA decided as opportunity allows (O7), or an
     /// annual EPA before its year's last semester (Decision 5).
     /// </para>
     /// </remarks>
     /// <param name="lines">
-    /// The agenda lines about the EPA in the window, as for <see cref="Elsewhere" />: no line still due or not decided on a
+    /// The agenda lines about the EPA in the window, as for <see cref="WindowStanding" />: no line still due or not decided on a
     /// review before a panel at another institution.
     /// </param>
     /// <param name="starsInWindow">Every STAR on the EPA from a sitting for a period in the window.</param>
@@ -495,15 +475,15 @@ public static class CommitteeAgendaStatus
         var stars = starsInWindow.ToArray();
         var lineStandings = lines.ToArray();
         var partial = window.Status == QuotaWindowStatus.ExemptPartialPeriod;
-        var standing = Elsewhere(lineStandings, stars, mayBeMissed: !isOpportunistic && !partial, window.End, today);
+        var standing = WindowStanding(lineStandings, stars, mayBeMissed: !isOpportunistic && !partial, window.End, today);
 
         switch (standing)
         {
-            case CommitteeAgendaElsewhereStatus.Decided:
+            case CommitteeWindowStanding.Decided:
                 return EntrustmentDecisionDueStatus.Decided;
-            case CommitteeAgendaElsewhereStatus.OnAgenda:
+            case CommitteeWindowStanding.OnAgenda:
                 return EntrustmentDecisionDueStatus.Scheduled;
-            case CommitteeAgendaElsewhereStatus.NotDecided:
+            case CommitteeWindowStanding.NotDecided:
                 return EntrustmentDecisionDueStatus.NotDecided;
         }
 
@@ -514,7 +494,7 @@ public static class CommitteeAgendaStatus
             return EntrustmentDecisionDueStatus.Revoked;
         }
 
-        if (standing == CommitteeAgendaElsewhereStatus.Missed)
+        if (standing == CommitteeWindowStanding.Missed)
         {
             return EntrustmentDecisionDueStatus.Missed;
         }

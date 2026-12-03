@@ -290,7 +290,7 @@ internal static class CurriculumItemsWords
         => string.Create(CultureInfo.InvariantCulture,
             $"{item.RequiredCount} per {(item.QuotaPeriod == QuotaPeriod.Semester ? "semester" : "academic year")}");
 
-    /// <summary>The item's entrustment decision, as the target's second line (T131): "Decided each semester, by the …".</summary>
+    /// <summary>The item's entrustment decision, as the target's second line (T131): "Decided each semester".</summary>
     public static string DecisionText(CurriculumItemDto item)
     {
         var cadence = item.DecisionCadence switch
@@ -300,8 +300,7 @@ internal static class CurriculumItemsWords
             _ => "No decision cadence"
         };
         var opportunity = item.DecisionIsOpportunistic ? ", as opportunity allows" : string.Empty;
-        var body = item.DecisionBodyName is { } name ? $", by the {name}" : string.Empty;
-        return $"{cadence}{opportunity}{body}";
+        return $"{cadence}{opportunity}";
     }
 
     /// <summary>"Not pinned", the scale of an item on no ladder (built).</summary>

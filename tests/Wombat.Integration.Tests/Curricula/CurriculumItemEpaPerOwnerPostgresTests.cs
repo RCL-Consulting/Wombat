@@ -270,7 +270,7 @@ public sealed class CurriculumItemEpaPerOwnerPostgresTests : IAsyncLifetime
             {
                 var update = () => new UpdateCurriculumItemCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
                     new UpdateCurriculumItemCommand(world.CurriculumId, aItem.Id, world.Paed099, 7, QuotaPeriod.AcademicYear, 3, 12,
-                        null, null, null, null, null, false, InstitutionalAdmin(world.InstitutionA)),
+                        null, null, null, null, false, InstitutionalAdmin(world.InstitutionA)),
                     CancellationToken.None);
                 var refusal = (await update.Should().ThrowAsync<InvalidOperationException>()).Which;
                 refusal.Message.Should().Be(LocalBesideNational);
@@ -360,7 +360,7 @@ public sealed class CurriculumItemEpaPerOwnerPostgresTests : IAsyncLifetime
 
     private static Task<CurriculumDto> AddAsync(ApplicationDbContext db, World world, int epaId, ClaimsPrincipal principal)
         => new AddCurriculumItemCommandHandler(db, new CurriculumLock(db), new EntrustmentScaleLock(db)).Handle(
-            new AddCurriculumItemCommand(world.CurriculumId, epaId, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, null, false, principal),
+            new AddCurriculumItemCommand(world.CurriculumId, epaId, 1, QuotaPeriod.AcademicYear, 3, 12, null, null, null, null, false, principal),
             CancellationToken.None);
 
     private static async Task<IReadOnlyList<string>> PickerAsync(ApplicationDbContext db, int curriculumId, ClaimsPrincipal principal)

@@ -417,7 +417,7 @@ public sealed class EndedCurriculumListTests
         => new UpdateCurriculumItemCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateCurriculumItemCommand(CurriculumId, itemId, epaId, requiredCount, QuotaPeriod.Semester,
                 MinimumLevelOrder: 5, WindowMonths: 12, Weight: null, MinimumLevelByStageJson: null, PermittedToolKeys: null,
-                DecisionCadence: null, DecisionBodyKey: null, DecisionIsOpportunistic: false, TestPrincipals.Administrator(),
+                DecisionCadence: null, DecisionIsOpportunistic: false, TestPrincipals.Administrator(),
                 ScaleId: Cpsa),
             CancellationToken.None);
 

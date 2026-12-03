@@ -57,7 +57,6 @@ public sealed class PanelEditChairTests : TestContext
             // An InstitutionalAdmin: both scopes, and the specialities their institution has adopted (T245).
             .On<GetDecisionPanelFormOptionsQuery>(_ => new DecisionPanelFormOptionsDto(
                 MayCreateInstitutionWide: true, Specialities: [new SpecialityDto(4, 1, "Paediatrics", null, true)]))
-            .On<GetDecisionBodiesQuery>(_ => Array.Empty<DecisionBodyDto>())
             .On<ListPanelMemberCandidatesQuery>(query => query.InstitutionId == InstitutionB
                 ? new[] { new PanelMemberCandidateDto("dube", "dube@test", "Musa", "Dube", InstitutionB) }
                 : new[]

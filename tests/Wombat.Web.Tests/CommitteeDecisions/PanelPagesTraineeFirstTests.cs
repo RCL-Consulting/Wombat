@@ -98,7 +98,6 @@ public sealed class PanelPagesTraineeFirstTests : TestContext
         cut.Find("h1").TextContent.Trim().Should().Be("Decision panel", "the panel is not read for them, so not named");
         cut.FindAll("form").Should().BeEmpty(role);
         cut.FindAll("#panel-chair").Should().BeEmpty(role);
-        cut.FindAll("#panel-body-title").Should().BeEmpty("which College committee it sits as is not theirs to say either");
         _sender.Received.Should().NotContain(
             request => request is GetDecisionPanelByIdQuery || request is ListPanelMemberCandidatesQuery,
             "the panel and its candidates are not read for them");
@@ -171,14 +170,14 @@ public sealed class PanelPagesTraineeFirstTests : TestContext
         var cut = RenderComponent<PanelsList>();
         cut.WaitForState(() => cut.Markup.Contains("Paediatrics CCC"));
 
-        // The page's first table is the panel list; the routing section's follow it. Each row is headed by the panel's
-        // name, then its three cells (T364, round 3 M8).
+        // The page's one table is the panel list. Each row is headed by the panel's name, then its two cells (T364, round 3
+        // M8; T431 took Decides for away).
         var list = cut.Find("table");
         list.QuerySelectorAll("thead th").Select(header => header.TextContent.Trim())
-            .Should().Equal("Name", "Scope", "Decides for", "Members");
-        list.QuerySelectorAll("tbody tr").Should().OnlyContain(row => row.QuerySelectorAll("td").Length == 3);
+            .Should().Equal("Name", "Scope", "Members");
+        list.QuerySelectorAll("tbody tr").Should().OnlyContain(row => row.QuerySelectorAll("td").Length == 2);
         list.QuerySelector("tbody tr")!.QuerySelectorAll("th, td").Select(cell => cell.TextContent.Trim())
-            .Should().Equal("Paediatrics CCC", "Speciality · Paediatrics", "General panel", "2: Thandi Zulu (chair), David Naidoo");
+            .Should().Equal("Paediatrics CCC", "Speciality · Paediatrics", "2: Thandi Zulu (chair), David Naidoo");
     }
 
     [Fact]
@@ -221,8 +220,7 @@ public sealed class PanelPagesTraineeFirstTests : TestContext
         SignInAs(role, holdsTrainee);
 
         var cut = RenderList(role);
-        cut.WaitForState(() => cut.FindAll(".state-panel-copy").Count == 1 && cut.FindAll("#routing-title").Count == 1 &&
-                               !cut.Markup.Contains("skeleton"));
+        cut.WaitForState(() => cut.FindAll(".state-panel-copy").Count == 1 && !cut.Markup.Contains("skeleton"));
 
         cut.Find(".state-panel-copy").TextContent.Should().Be(expected, $"{role}, holding Trainee: {holdsTrainee}");
     }
@@ -334,12 +332,10 @@ public sealed class PanelPagesTraineeFirstTests : TestContext
                     await new GetDecisionPanelFormOptionsQueryHandler(db).Handle(query, cancellationToken),
                 GetInstitutionsListQuery query => await new GetInstitutionsListQueryHandler(db).Handle(query, cancellationToken),
                 GetSpecialitiesListQuery query => await new GetSpecialitiesListQueryHandler(db).Handle(query, cancellationToken),
-                GetDecisionBodiesQuery query => await new GetDecisionBodiesQueryHandler(db).Handle(query, cancellationToken),
                 GetDecisionPanelByIdQuery query => await new GetDecisionPanelByIdQueryHandler(db, FakeUserDirectory.Empty).Handle(query, cancellationToken),
                 ListPanelMemberCandidatesQuery query =>
                     await new ListPanelMemberCandidatesQueryHandler(_users).Handle(query, cancellationToken),
                 ListDecisionPanelsQuery query => await new ListDecisionPanelsQueryHandler(db, _users).Handle(query, cancellationToken),
-                GetCommitteeRoutingQuery query => await new GetCommitteeRoutingQueryHandler(db).Handle(query, cancellationToken),
                 _ => throw new NotSupportedException($"Unhandled request: {request.GetType().Name}")
             };
 

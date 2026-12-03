@@ -626,22 +626,22 @@ Step 2.20 — Decision panels before any exist
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /committee/panels
 Do: Open Decision panels.
-Expect: While the page reads, the header shows at once over skeletons: no New panel yet, and Who decides each EPA draws
-  skeletons, never a sentence saying there is no routing (T329). Then the page reads "No decision panels" / "Create a
-  panel before scheduling reviews." and offers New panel in the header. "Who decides each EPA" names `Paediatric EPA
-  Curriculum 11.1` in one row, "PAED-001 to PAED-015", against "No panel at this institution covers this programme."
+Expect: While the page reads, the header shows at once over skeletons: no New panel yet, and never a sentence about
+  what it has not read (T329). Then the page reads "No decision panels" / "Create a panel before scheduling reviews."
+  and offers New panel in the header. There is no "Who decides each EPA": one committee decides every EPA, the neonatal
+  EPAs 4 and 5 included (T431).
 
 Step 2.21 — The new-panel form, and a panel of one refused
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /committee/panels/new
-Do: Name it "Paed Annual Review Panel", with Scope Speciality, Speciality Paediatrics and Decides for General panel.
+Do: Name it "Paed Annual Review Panel", with Scope Speciality and Speciality Paediatrics.
   Under Who sits on it, seat Zulu and Naidoo as Member, then choose Zulu as Chair. Set Naidoo to Not seated, leaving the
   chair alone, and press Create panel.
 Expect: The page reads "New panel": "A panel takes entrustment and progression decisions for the trainees it covers. Its
   name, scope, institution and speciality cannot change once it is created."
   - Scope offers Institution and Speciality and starts on Speciality. Speciality offers Paediatrics alone ("The panel
-    runs at your institution. Only the specialities it has adopted a curriculum in are listed."). Decides for offers
-    General panel and the Neonatal team Clinical Competency Committee.
+    runs at your institution. Only the specialities it has adopted a curriculum in are listed."). There is no Decides
+    for field (T431).
   - Chair, and the seat picker under it (one row a person: Not seated, Member or External member), each list exactly
     Botha, Naidoo, van Rensburg and Zulu, by surname, each with the whole address (van Rensburg's on
     `sun.wombat.local`): active committee members at KGK who are not trainees (T165, T237).
@@ -665,8 +665,7 @@ Expect: The panel's own page opens, and names the panel: its h1 and tab read "Pa
   - **Who sits on it:** Chair Zulu; Naidoo Member, van Rensburg External member, Botha Not seated; "3 seats: the chair,
     1 member and 1 external member." The externals' help says external members sit with the chair on the panel's
     appeal body, and that cross-institution externals are not yet supported.
-  - **Decides for:** General panel, with Save committee and the rule under it.
-  There is no "Back to panels".
+  There is no "Back to panels", and no Decides for section (T431).
 
 Step 2.23 — Dr Mokoena adds Dr Botha to the panel
 Role: SpecialityAdmin — Dr Refilwe Mokoena
@@ -674,21 +673,19 @@ Route: /account/login → / → /committee/panels → /committee/panels/{PanelId
 Do: Sign in, open Decision panels and Edit the panel. Seat Botha as Member, press Save panel, then go back to Decision
   panels from the menu.
 Expect: The list offers her New panel and an Edit on this panel, a Speciality-scoped panel in her speciality at her
-  institution (T194). On the panel's page Decides for is read-only: "General panel", with "Only an institutional
-  administrator can change which College committee a panel sits as." Save panel reads "Panel members updated. Thandi
-  Zulu chairs, with 2 members and 1 external member.", with the focus on it. Back on the list, Members names the four,
-  "4: Thandi Zulu (chair), …, John van Rensburg (external)", with Sarah Botha, then David Naidoo, between (the members
-  in the picker's surname order).
+  institution (T194). The panel's page has no Decides for section (T431). Save panel reads "Panel members updated.
+  Thandi Zulu chairs, with 2 members and 1 external member.", with the focus on it. Back on the list, Members names the
+  four, "4: Thandi Zulu (chair), …, John van Rensburg (external)", with Sarah Botha, then David Naidoo, between (the
+  members in the picker's surname order).
 
 Step 2.24 — Who decides each EPA now
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /committee/panels
-Do: Read the list and Who decides each EPA.
-Expect: One row: Paed Annual Review Panel, Scope "Speciality · Paediatrics", Decides for General panel, and Members
-  naming the four (the chair first, van Rensburg marked external), with an Edit. Who decides each EPA has two rows:
-  "PAED-001 to PAED-003, PAED-006 to PAED-015" go to Paed Annual Review Panel, and "PAED-004, PAED-005" to "Paed Annual
-  Review Panel. No panel covering this programme sits as the Neonatal team Clinical Competency Committee, so the
-  general panel decides." (T131).
+Do: Read the list.
+Expect: One row: Paed Annual Review Panel, Scope "Speciality · Paediatrics", and Members naming the four (the chair
+  first, van Rensburg marked external), with an Edit. There is no Decides for column and no "Who decides each EPA": this
+  panel decides every EPA for KGK's paediatric registrars, the neonatal EPAs 4 and 5 included (T431, the College's
+  answer to Q13).
 
 Step 2.25 — Dr Sithole looks at what he may create
 Role: SubSpecialityAdmin — Dr Kabelo Sithole
@@ -697,7 +694,7 @@ Do: Sign in, open Decision panels, press New panel and read the form. Then Cance
 Expect: The list offers him New panel and an Edit on the panel. The form's Scope reads "Speciality" as text, with "A
   sub-speciality administrator creates Speciality-scoped panels for the speciality of the sub-speciality.": a
   sub-speciality administrator manages the Speciality-scoped panels of his sub-speciality's speciality (T194, T245).
-  Speciality offers Paediatrics. There is no Decides for field. Cancel returns to Decision panels; nothing is created.
+  Speciality offers Paediatrics. Cancel returns to Decision panels; nothing is created.
 
 Step 2.32 — Mr Smit, Coordinator
 Role: Coordinator — Mr Pieter Smit
@@ -899,12 +896,11 @@ Expect: Committee reviews offers Schedule a review and lists all five reviews. D
 Step 4.13 — The panel cannot change what it decides while its reviews are open
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /committee/panels → /committee/panels/{PanelId:int}
-Do: Open the panel from Decision panels and read Decides for.
-Expect: Decides for reads "General panel", with no select and no Save committee: the lock is said first (F5), "It
-  cannot change now. Review #N (`<P>`, scheduled) still sits before this panel. What a review decides, and its agenda,
-  follow the College committee the panel sat as when it was scheduled …" (T131 slice 5), with Open review #N, the
-  first review still open before the panel. About this panel's Open reviews names the same review, linked, "and 4
-  more".
+Do: Open the panel from Decision panels and read About this panel.
+Expect: About this panel's Open reviews names the first review still open before the panel, "Review #N (`<P>`,
+  scheduled)", linked, "and 4 more". The page has two sections, About this panel and Who sits on it: there is no
+  Decides for, so nothing about the panel waits on its open reviews but its members, which can change even while its
+  reviews are open (T431: one committee decides every EPA).
 
 Step 4.33 — Mr Smit reads the ratified schedule
 Role: Coordinator — Mr Pieter Smit

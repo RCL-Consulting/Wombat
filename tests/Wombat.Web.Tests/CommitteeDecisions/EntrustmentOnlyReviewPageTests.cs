@@ -22,12 +22,10 @@ namespace Wombat.Web.Tests.CommitteeDecisions;
 /// <summary>
 /// T131 slice 5: the pages say what an entrustment-only review decides. The review page asks it for no progression
 /// category, in the decision or a remitted appeal, and says why; the trainee's reviews call its decision what it is,
-/// never "Pending"; and the scheduling form offers only the types the handler accepts for the panel and period.
+/// never "Pending"; and the scheduling form offers only the types the handler accepts for the period.
 /// </summary>
 public sealed partial class EntrustmentOnlyReviewPageTests : TestContext
 {
-    private const string NeonatalCcc = "Neonatal team Clinical Competency Committee";
-
     private readonly RecordingSender _sender = new();
     private readonly TestAuthorizationContext _auth;
 
@@ -47,7 +45,7 @@ public sealed partial class EntrustmentOnlyReviewPageTests : TestContext
 
         // T361 (round 3): the type is in the subtitle, and the decision form sits under the agenda, so its decisions are
         // "staged above" (§ Entrustment-only reviews).
-        Text(cut.Find(".page-subtitle span")).Should().StartWith("Entrustment-only review · Neonatal CCC");
+        Text(cut.Find(".page-subtitle span")).Should().StartWith("Entrustment-only review · Paediatrics CCC");
         cut.FindAll("#decision-category").Should().BeEmpty();
         Text(cut.Find("#entrustment-only-note")).Should().Be(ReviewWords.EntrustmentOnlyNote(CommitteeReviewState.InProgress));
 
@@ -65,7 +63,7 @@ public sealed partial class EntrustmentOnlyReviewPageTests : TestContext
     {
         var cut = RenderReview(Review(CommitteeReviewType.AnnualProgression, CommitteeReviewState.InProgress));
 
-        Text(cut.Find(".page-subtitle span")).Should().StartWith("Annual progression review · Neonatal CCC");
+        Text(cut.Find(".page-subtitle span")).Should().StartWith("Annual progression review · Paediatrics CCC");
         cut.FindAll("#entrustment-only-note").Should().BeEmpty();
         var first = cut.FindAll("#decision-category option").First();
         first.GetAttribute("value").Should().BeEmpty("the page never shows a category the chair did not choose");
@@ -103,7 +101,7 @@ public sealed partial class EntrustmentOnlyReviewPageTests : TestContext
     [Fact]
     public void AnEntrustmentOnlyReview_WithNothingStaged_ShowsRecordHeldBack_WithTheReason()
     {
-        var agenda = new CommitteeAgendaDto(30, 2026, 1, "2026 S1", false, [], []) { DecidesProgression = false };
+        var agenda = new CommitteeAgendaDto(30, 2026, 1, "2026 S1", false, []) { DecidesProgression = false };
         var cut = RenderReview(Review(CommitteeReviewType.EntrustmentOnly, CommitteeReviewState.InProgress) with { Agenda = agenda });
 
         // A quorum ticked, so the reason left is E4's.
@@ -126,24 +124,6 @@ public sealed partial class EntrustmentOnlyReviewPageTests : TestContext
         Text(cut.Find("#entrustment-only-note")).Should().Be(
             "This review decided entrustment only. Its decision is the entrustment decisions it issued when it was ratified, " +
             "each named on its agenda, and it records no progression category.");
-    }
-
-    [Fact]
-    public void AnEntrustmentOnlyReview_IsNotWarnedAboutTheSittingOrder_ThatAProgressionDecisionIs()
-    {
-        // O8's warning is that a progression decision is being taken before another panel's entrustment decisions. The
-        // same agenda on a progression review warns (ReviewDetailAgendaTests); an entrustment-only review takes none.
-        var agenda = new CommitteeAgendaDto(30, 2026, 1, "2026 S1", false, [], [])
-        {
-            RoutedElsewhere =
-            [
-                new CommitteeAgendaElsewhereDto(4, "PAED-004", "Newborn", 11, "Neonatal CCC", "2026 S1", CommitteeAgendaElsewhereStatus.NotYetDecided)
-            ]
-        };
-
-        var entrustmentOnly = RenderReview(Review(CommitteeReviewType.EntrustmentOnly, CommitteeReviewState.InProgress) with { Agenda = agenda });
-        entrustmentOnly.FindAll("#sitting-order-warning").Should().BeEmpty();
-        entrustmentOnly.FindAll("#agenda-elsewhere-4").Should().ContainSingle("what another panel decides is still listed");
     }
 
     [Fact]
@@ -206,8 +186,7 @@ public sealed partial class EntrustmentOnlyReviewPageTests : TestContext
                 [
                     new CommitteeAgendaLineDto(1, 4, "PAED-004", "Newborn", CommitteeAgendaLineOrigin.Cadence, 2026, 1, "2026 S1",
                         true, false, CommitteeAgendaLineState.Decided, CommitteeAgendaLineStatus.Decided, false, false, 91, 1)
-                ],
-                [])
+                ])
         };
         _sender
             .On<ListReviewsForTraineeQuery>(_ => new[] { ListItem(CommitteeReviewType.EntrustmentOnly, CommitteeReviewState.Ratified, null) })
@@ -276,28 +255,6 @@ public sealed partial class EntrustmentOnlyReviewPageTests : TestContext
     // ─── Scheduling ──────────────────────────────────────────────────────────
 
     [Fact]
-    public void BeforeTheNeonatalCcc_TheFormOffersOnlyAnEntrustmentOnlyReview_SaysWhy_AndSchedulesOne()
-    {
-        // T364 (F4, S1; build review D7): Review type is radios, each named by its type with its help as its description;
-        // Formative check-in is among them.
-        var cut = RenderSchedule();
-
-        ChoosePanelAndTrainee(cut, NeonatalPanel);
-
-        TypeOptions(cut).Should().Equal(CommitteeReviewType.EntrustmentOnly.ToString());
-        Text(cut.Find("label[for='review-type-EntrustmentOnly']")).Should().Be("Entrustment-only review");
-        Text(cut.Find("#review-type-EntrustmentOnly-help")).Should().Be(
-            $"Neonatal CCC sits as the {NeonatalCcc}, which decides entrustment only: a review " +
-            "before it records no progression category.");
-        cut.Find("#review-type-EntrustmentOnly").HasAttribute("checked").Should().BeTrue("the one binding type, preselected");
-
-        cut.Find("#review-panel").Closest("form")!.Submit();
-
-        _sender.Received.OfType<ScheduleCommitteeReviewCommand>().Should().ContainSingle()
-            .Which.ReviewType.Should().Be(CommitteeReviewType.EntrustmentOnly);
-    }
-
-    [Fact]
     public void AGeneralPanel_OffersEntrustmentOnlyInSemester1_AndNotInSemester2_WhereTheChoiceFallsBackToProgression()
     {
         var periods = CommitteeReviewPeriods.Around(QuotaCalendar.Today());
@@ -323,22 +280,10 @@ public sealed partial class EntrustmentOnlyReviewPageTests : TestContext
     }
 
     [Fact]
-    public void ChoosingAnotherPanel_TakesThatPanelsDefaultType()
-    {
-        var cut = RenderSchedule();
-
-        ChoosePanelAndTrainee(cut, NeonatalPanel);
-        CheckedType(cut).Should().Be(nameof(CommitteeReviewType.EntrustmentOnly));
-
-        ChoosePanelAndTrainee(cut, GeneralPanel);
-        CheckedType(cut).Should().Be(nameof(CommitteeReviewType.AnnualProgression));
-    }
-
-    [Fact]
     public void ThePreview_SaysFirstWhenThePanelDecidesNothingOnTheTraineesCurriculum()
     {
         // The scheduling handler refuses an entrustment-only review there, with the same reason (picker = gate).
-        var preview = new CommitteeAgendaPreviewDto(2026, 1, "2026 S1", true, [], [], []) { PanelDecidesAnything = false };
+        var preview = new CommitteeAgendaPreviewDto(2026, 1, "2026 S1", true, [], []) { PanelDecidesAnything = false };
 
         CommitteeAgendaText.PreviewSentences(preview).Should().Equal(
             "This panel decides no EPA on this trainee's curriculum, so an entrustment-only review before it would have nothing to decide.");
@@ -349,7 +294,6 @@ public sealed partial class EntrustmentOnlyReviewPageTests : TestContext
     // ─── Fixture ─────────────────────────────────────────────────────────────
 
     private const int GeneralPanel = 10;
-    private const int NeonatalPanel = 11;
 
     private void SignInAs(string userId, string role)
     {
@@ -403,14 +347,13 @@ public sealed partial class EntrustmentOnlyReviewPageTests : TestContext
         _sender
             .On<ListDecisionPanelsQuery>(_ => new[]
             {
-                new DecisionPanelSummaryDto(GeneralPanel, "General CCC", DecisionPanelScope.Institution, 1, null, 3),
-                new DecisionPanelSummaryDto(NeonatalPanel, "Neonatal CCC", DecisionPanelScope.Institution, 1, null, 2, "neonatal", NeonatalCcc)
+                new DecisionPanelSummaryDto(GeneralPanel, "General CCC", DecisionPanelScope.Institution, 1, null, 3)
             })
             .On<GetCommitteeReviewsAccessQuery>(_ => new CommitteeReviewsAccessDto(MaySchedule: true, TraineeNote: null))
             .On<ListSchedulableTraineesQuery>(_ => new[] { new SchedulableTraineeDto("paeds-a", "Palesa Paeds") })
             .On<GetSchedulingSeatQuery>(_ => null)
             .On<PreviewCommitteeAgendaQuery>(query => new CommitteeAgendaPreviewDto(
-                query.AcademicYear, query.Semester, $"{query.AcademicYear} S{query.Semester}", true, [], [], []))
+                query.AcademicYear, query.Semester, $"{query.AcademicYear} S{query.Semester}", true, [], []))
             .On<ScheduleCommitteeReviewCommand>(command => new CommitteeReviewListItemDto(
                 77, command.TraineeUserId, command.PanelId, "A panel", command.ReviewPeriodFrom, command.ReviewPeriodTo,
                 command.ScheduledOn, CommitteeReviewState.Scheduled, null, null, ReviewType: command.ReviewType ?? CommitteeReviewType.AnnualProgression)
@@ -444,7 +387,7 @@ public sealed partial class EntrustmentOnlyReviewPageTests : TestContext
 
     private static CommitteeReviewListItemDto ListItem(
         CommitteeReviewType type, CommitteeReviewState state, CommitteeDecisionCategory? category)
-        => new(30, "trainee-1", 20, "Neonatal CCC", new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30), new DateOnly(2026, 7, 2),
+        => new(30, "trainee-1", 20, "Paediatrics CCC", new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30), new DateOnly(2026, 7, 2),
             state, category, new DateTime(2026, 7, 2, 9, 0, 0, DateTimeKind.Utc), ReviewType: type)
         {
             AcademicYear = 2026,
@@ -463,7 +406,7 @@ public sealed partial class EntrustmentOnlyReviewPageTests : TestContext
 
     private static CommitteeReviewDetailDto Review(CommitteeReviewType type, CommitteeReviewState state)
         => new CommitteeReviewDetailDto(
-            30, "trainee-1", 20, "Neonatal CCC", new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30), new DateOnly(2026, 7, 2),
+            30, "trainee-1", 20, "Paediatrics CCC", new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30), new DateOnly(2026, 7, 2),
             state, new DateTime(2026, 7, 2, 9, 0, 0, DateTimeKind.Utc), "chair-1", null, null, null,
             state is CommitteeReviewState.Scheduled or CommitteeReviewState.InProgress
                 ? []

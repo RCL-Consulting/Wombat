@@ -570,7 +570,9 @@ optional. 11 gates [T170], which does not invent the form. They are listed so th
    team"), which would become creditable by a Mini-CEX. [T122] seeded the two as separate instruments. The answer is a
    catalogue edit plus a new migration for existing databases.
 6. **Committee structure** ([T131]): is the Clinical Competency Committee arrangement, including a neonatal CCC for
-   EPAs 4–5, set per institution, or mandated nationally by the College?
+   EPAs 4–5, set per institution, or mandated nationally by the College? *Answered 2026-12-03 (the College's Q13
+   below): each university sets up its own CCC, and the neonatal EPAs are evaluated by the same CCC. [T431] removed the
+   neonatal-panel routing: every EPA goes to the institution's committee.*
 7. **MSF on the trajectory** (D36, optional): should the level a releasing reviewer records on an MSF appear on a
    trainee's entrustment trajectory, or stay evidence only? Today it does not, deliberately.
 8. **Chart-stimulated recall** ([T120], [T124]): is it the same instrument as Clinical Case Analysis? [T124] read it as a
@@ -770,7 +772,8 @@ is `/admin/curriculum-progress`.
 
 ### Wave 5 — governance ([T098] phase 4) — **filed as [T131]**
 
-Per-EPA panel routing so EPAs 4–5 go to the neonatal CCC; semester cadence; an EPA agenda on reviews so
+Per-EPA panel routing so EPAs 4–5 go to the neonatal CCC (removed by [T431] on the College's 2026-12-03 answer: one
+CCC decides every EPA); semester cadence; an EPA agenda on reviews so
 "6 decided each semester + 9 annually" can be scheduled and chased. Depends on Wave 4's period concept, which has
 shipped. ~~Also has no task file.~~ **[T131]** (P2) waits on D38 (§ 3C), a design pass, and College question 6 for
 routing. Its 2026-09-24 update adds Annexure A's `currency` column (D39). Three siblings were filed the same day from the

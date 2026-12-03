@@ -57,8 +57,6 @@ public sealed class PanelEditInstitutionTests : TestContext
             {
                 new PanelMemberCandidateDto("zulu", "zulu@test", "Thandi", "Zulu", InstitutionA)
             })
-            // An InstitutionalAdmin and an Administrator are offered the College committee a panel sits as (T131).
-            .On<GetDecisionBodiesQuery>(_ => new[] { new DecisionBodyDto("neonatal", "Neonatal team Clinical Competency Committee") })
             .On<CreateDecisionPanelCommand>(command => new DecisionPanelDetailDto(
                 5, command.Name, command.Scope, command.InstitutionId ?? InstitutionA, command.SpecialityId, []));
     }

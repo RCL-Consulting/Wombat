@@ -9,14 +9,14 @@
 @*
   Decision panels (T364, flow 08: boards R2-1-*; round 3 F2, M8, S6; C10, C11; T260, T329, T338).
 
-  - The list names what each panel covers and who sits on it: Name, Scope in words ("Speciality · Paediatrics"), Decides
-    for, Members by name (round 3 M8), and Edit where the panel form would open. It stacks at 900px and below
-    (.clinic-table--stack-wide), and is captioned.
+  - The list names what each panel covers and who sits on it: Name, Scope in words ("Speciality · Paediatrics"), Members
+    by name (round 3 M8), and Edit where the panel form would open. It stacks at 900px and below
+    (.clinic-table--stack-wide), and is captioned. Every panel decides every EPA for the trainees it covers (T431: the
+    neonatal EPAs go to the same committee), so the page names no routing.
   - An Administrator belongs to no institution, so chooses one first, with Show (F2): the address carries it
-    (?institution=), and the list and Who decides each EPA read that institution.
+    (?institution=), and the list reads that institution.
   - New panel is offered only once the read is in and creating a panel would be accepted; a manager who may create none
     is told why (T260).
-  - Who decides each EPA is its own section (h2), read apart, and never says there is no routing while it loads (T329).
   - Loading: the header at once, a status line and skeletons; a load error is fixed words with Try again, the failure
     logged (C11, T338).
 *@
@@ -81,12 +81,11 @@
                 EmptyTitle="@(AwaitsInstitution ? PanelWords.ChooseInstitutionTitle : PanelWords.NoPanels)"
                 EmptyBody="@EmptyBody" SkeletonCount="3">
       @{
-        // T239: each Edit is named by its panel, and by what it decides for, then its scope, where two panels share a
-        // name; panels alike in all three (a name is not unique) are numbered. A caller who may manage no panel on the
+        // T239: each Edit is named by its panel, and by its scope, where two panels share a name; panels alike in both (a
+        // name is not unique) are numbered. A caller who may manage no panel on the
         // list (a committee member, the Coordinator) is not shown the actions column at all (T239 review).
         var rowNames = RowNames.Distinct(
-          _items, row => row.Id, row => row.Name, row => $" ({PanelWords.DecidesFor(row.DecisionBodyName)})",
-          row => $", {PanelWords.ScopeCell(row.Scope, row.SpecialityName)}");
+          _items, row => row.Id, row => row.Name, row => $" ({PanelWords.ScopeCell(row.Scope, row.SpecialityName)})");
         var anyManaged = _items.Any(item => item.CallerMayManage);
       }
       <div class="table-container shadow">
@@ -96,7 +95,6 @@
             <tr role="row">
               <th scope="col" role="columnheader">Name</th>
               <th scope="col" role="columnheader">Scope</th>
-              <th scope="col" role="columnheader">Decides for</th>
               <th scope="col" role="columnheader">Members</th>
               @if (anyManaged)
               {
@@ -110,7 +108,6 @@
               <tr role="row" @key="item.Id">
                 <th scope="row" role="rowheader">@item.Name</th>
                 <td role="cell" data-label="Scope">@PanelWords.ScopeCell(item.Scope, item.SpecialityName)</td>
-                <td role="cell" data-label="Decides for">@PanelWords.DecidesFor(item.DecisionBodyName)</td>
                 <td role="cell" data-label="Members">@PanelWords.MembersCell(item.MemberCount, item.MemberNames)</td>
                 @if (anyManaged)
                 {
@@ -131,68 +128,6 @@
       </div>
     </StatePanel>
   </div>
-
-  @* Who decides each EPA at the institution (T131 slice 3): GetCommitteeRoutingQuery, which asks the one routing rule of
-     every panel there. Read apart, so a failure shows here and never replaces the list above. Not drawn while the list's
-     own read has failed: the page's alert says it. *@
-  @if (_error is null)
-  {
-    <section class="panel-section" aria-labelledby="routing-title">
-      <h2 id="routing-title">@PanelWords.RoutingTitle</h2>
-      @if (_routingLoading)
-      {
-        @* T329: never "no routing" while it loads; the heading and skeletons. *@
-        <Skeleton Count="2" Height="2rem" />
-      }
-      else if (_routingFailed)
-      {
-        <Alert Kind="danger">
-          <div class="alert-row">
-            <span class="alert-row-text">@PanelWords.RoutingLoadFailed</span>
-            <button type="button" class="btn btn-outline btn-sm" @onclick="RetryRoutingAsync"><Icon Name="refresh-cw" />Try again</button>
-          </div>
-        </Alert>
-      }
-      else if (_routing is null)
-      {
-        <p class="muted">@(_isAdministrator ? PanelWords.RoutingChooseInstitution : PanelWords.RoutingNone)</p>
-      }
-      else if (_routing.Programmes.Count == 0)
-      {
-        <p class="muted">@PanelWords.RoutingNoProgramme(_routing.InstitutionName)</p>
-      }
-      else
-      {
-        <p class="muted">@PanelWords.RoutingIntro(_routing.InstitutionName)</p>
-
-        @foreach (var programme in _routing.Programmes)
-        {
-          var name = $"{programme.CurriculumName} {programme.CurriculumVersion}";
-          <h3 id="@($"routing-programme-{programme.CurriculumId}")">@name</h3>
-          <div class="table-container shadow">
-            <table id="@($"routing-table-{programme.CurriculumId}")" class="clinic-table clinic-table--stack clinic-table--stack-wide" role="table">
-              <caption>@PanelWords.RoutingCaption(name)</caption>
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th scope="col" role="columnheader">EPAs</th>
-                  <th scope="col" role="columnheader">Decided by</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                @foreach (var route in PanelWords.RoutesOf(programme))
-                {
-                  <tr role="row">
-                    <th scope="row" role="rowheader">@route.Codes</th>
-                    <td role="cell" data-label="Decided by">@route.DecidedBy</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      }
-    </section>
-  }
 </div>
 
 @code {
@@ -219,10 +154,6 @@
   private bool _read;
   private bool _focusList;
 
-  private CommitteeRoutingDto? _routing;
-  private bool _routingLoading;
-  private bool _routingFailed;
-
   // Each read's number: an answer to an earlier read, for an institution no longer asked for, is dropped, so a switch
   // from A to B never shows A's panels under B (T364, build review R1; DecisionsDue.LoadAsync's rule).
   private int _request;
@@ -233,12 +164,11 @@
   private bool IsEmpty => !_loading && (AwaitsInstitution || _items.Count == 0);
 
   /// <summary>
-  /// The institution the page is about: Who decides each EPA's, else the chosen one's (an Administrator's), else the
-  /// panels' own; null until one of them is read.
+  /// The institution the page is about: the chosen one's (an Administrator's), else the panels' own; null until one of
+  /// them is read.
   /// </summary>
   private string? InstitutionName
-    => _routing?.InstitutionName
-       ?? (_isAdministrator && Institution is int chosen ? _institutions.FirstOrDefault(institution => institution.Id == chosen)?.Name : null)
+    => (_isAdministrator && Institution is int chosen ? _institutions.FirstOrDefault(institution => institution.Id == chosen)?.Name : null)
        ?? (_isAdministrator ? null : _items.Select(item => item.InstitutionName).FirstOrDefault(name => name is not null));
 
   // T256: someone not offered New panel is not told to create one. An Administrator belongs to no institution, so is
@@ -289,13 +219,7 @@
     _loading = true;
     _error = null;
     _items.Clear();
-    _routing = null;
-    _routingFailed = false;
-    // T329: Who decides each EPA is reading from the first render, wherever there is something to read.
-    _routingLoading = !AwaitsInstitution;
     StateHasChanged();
-
-    var routing = AwaitsInstitution ? Task.CompletedTask : LoadRoutingAsync(request);
 
     try
     {
@@ -344,43 +268,9 @@
         _loading = false;
       }
     }
-
-    await routing;
   }
 
   private Task RetryAsync() => LoadAsync();
-
-  private Task RetryRoutingAsync() => LoadRoutingAsync(_request);
-
-  /// <summary>Who decides each EPA, for the read numbered <paramref name="request" />; dropped once another read began.</summary>
-  private async Task LoadRoutingAsync(int request)
-  {
-    _routingLoading = true;
-    _routingFailed = false;
-    try
-    {
-      var routing = await Sender.Send(new GetCommitteeRoutingQuery(_isAdministrator ? Institution : null, _user));
-      if (request == _request)
-      {
-        _routing = routing;
-      }
-    }
-    catch (Exception exception) when (exception is not OperationCanceledException)
-    {
-      Logger.LogError(exception, "Who decides each EPA could not be read.");
-      if (request == _request)
-      {
-        _routingFailed = true;
-      }
-    }
-    finally
-    {
-      if (request == _request)
-      {
-        _routingLoading = false;
-      }
-    }
-  }
 
   /// <summary>
   /// Show (F2): to the page's own address with the institution as its query, which reads the page again; the same

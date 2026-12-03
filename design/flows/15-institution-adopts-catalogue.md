@@ -884,7 +884,7 @@ Route: /admin/curricula → /admin/curricula/{Id:int}/items → /admin/curricula
 Do: Open 11.1's items, press "Add your institution's own item", and add KGK's own item:
   - EPA: KGK-001;
   - target: 1 per academic year;
-  - no decision cadence, decided by the trainee's general panel;
+  - no decision cadence;
   - the suggested scale, minimum level 3a, and no year-by-year minima;
   - completion window: 12;
   - tools: Direct observation only.

@@ -60,13 +60,11 @@ public sealed class Curriculum
                     // clone that dropped it would silently let every instrument credit every EPA again, one
                     // curriculum version at a time.
                     PermittedToolsJson = item.PermittedToolsJson,
-                    // Carried deliberately (T131): the decision cadence, the body that decides and the opportunistic flag
-                    // are the entrustment-decision cells of the same published row. A clone that dropped the cadence would
-                    // leave every EPA of the new version never due; one that defaulted it would make every EPA due each
-                    // academic year, the enum's zero value; one that dropped the body would route EPAs 4 and 5 to the
-                    // general panel.
+                    // Carried deliberately (T131): the decision cadence and the opportunistic flag are the
+                    // entrustment-decision cells of the same published row. A clone that dropped the cadence would leave
+                    // every EPA of the new version never due; one that defaulted it would make every EPA due each academic
+                    // year, the enum's zero value.
                     DecisionCadence = item.DecisionCadence,
-                    DecisionBodyKey = item.DecisionBodyKey,
                     DecisionIsOpportunistic = item.DecisionIsOpportunistic
                 })
                 .ToList()

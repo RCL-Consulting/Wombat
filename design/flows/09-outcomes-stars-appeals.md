@@ -904,8 +904,8 @@ Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: / → /committee/panels → /committee/decisions-due → /admin/entrustment-decisions
 Do: At 390 px, open the dashboard, then Decision panels, Decisions due and Entrustment decisions from the menu.
 Expect: Home stacks Waiting for assessors, badged "3 waiting, 1 overdue", Registrars, badged "2 registrars", and Targets
-  by EPA, KGK-001 first among the EPAs neither registrar has met, by code (T358). Decision panels' list and Who
-  decides each EPA stack, a block per panel and per row of EPAs (T364), and Decisions due reads as at Step A.7.5.
+  by EPA, KGK-001 first among the EPAs neither registrar has met, by code (T358). Decision panels' list stacks, a
+  block per panel (T364; T431 took Who decides each EPA away), and Decisions due reads as at Step A.7.5.
   Entrustment decisions is in the menu, lit on its page, with no trail: it is a list the menu offers (R2-Menus m5).
   It is captioned "Issued STARs (entrustment decisions) · 18 shown" (M10), and its eighteen rows stack, each a block:
   the trainee, then EPA, Level, Issued with its "review #n" link (44 px), Expires, Status and its actions (44 px). The

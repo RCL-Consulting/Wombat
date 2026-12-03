@@ -13,8 +13,9 @@ using Wombat.Infrastructure.Persistence.Migrations;
 namespace Wombat.Infrastructure.Tests.Persistence;
 
 /// <summary>
-/// T131 slice 2: each EPA of the paediatric curriculum carries Annexure B's entrustment-decision cadence, the body that
-/// decides it (the neonatal CCC for EPAs 4 and 5), and whether it is decided as opportunity allows (8, 9 and 13).
+/// T131 slice 2: each EPA of the paediatric curriculum carries Annexure B's entrustment-decision cadence, and whether it is
+/// decided as opportunity allows (8, 9 and 13). No EPA names a committee: each university's own CCC decides every EPA, the
+/// neonatal EPAs 4 and 5 included (T431, the College's answer to Q13), so the catalogue carries no decision body.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -22,39 +23,42 @@ namespace Wombat.Infrastructure.Tests.Persistence;
 /// reads, the seeder's mapping from a catalogue row to a <see cref="CurriculumItem" />, and the frozen copy inside the T131
 /// migration that stamps databases which already hold the curriculum. These tests hold all three against
 /// <see cref="AnnexureB" />, typed into this file from the College's document
-/// (<c>execution/tasks/done/T098-data/annexure-b.json</c>, its <c>entrustment_decision</c> column and its note on the
-/// neonatal CCC; Annexure A's status column for the three opportunistic EPAs). Nothing expected is read from the file
-/// under test.
+/// (<c>execution/tasks/done/T098-data/annexure-b.json</c>, its <c>entrustment_decision</c> column; Annexure A's status
+/// column for the three opportunistic EPAs). Nothing expected is read from the file under test. The T131 migration's
+/// frozen copy also stamped the neonatal CCC on EPAs 4 and 5, which T431's migration drops; that half is held to what
+/// shipped (<see cref="T131ShippedBodies" />).
 /// </para>
 /// </remarks>
 public sealed class PaediatricCatalogueDecisionSeedTests
 {
     private const string CurriculumName = "Paediatric EPA Curriculum";
     private const string CatalogueVersion = "11.1";
-    private const string NeonatalName = "Neonatal team Clinical Competency Committee";
+    /// <summary>The body the T131 migration shipped, and the EPAs it stamped with it: history, dropped by T431.</summary>
+    private const string T131NeonatalName = "Neonatal team Clinical Competency Committee";
+
+    private static readonly string[] T131ShippedBodies = ["PAED-004", "PAED-005"];
 
     /// <summary>
-    /// Annexure B's "Each semester" / "Annually", its note that "for EPAs 4 and 5 the decision is taken by the neonatal team
-    /// Clinical Competency Committee", and Annexure A's "as rotation allows" (8), "opportunity with adolescents" (9) and
+    /// Annexure B's "Each semester" / "Annually", and Annexure A's "as rotation allows" (8), "opportunity with adolescents" (9) and
     /// "as opportunity allows" (13). Written out literally, so it cannot share a mistake with the seeder's mapping.
     /// </summary>
     private static readonly DecisionRow[] AnnexureB =
     [
-        new("PAED-001", QuotaPeriod.Semester, null, false),
-        new("PAED-002", QuotaPeriod.Semester, null, false),
-        new("PAED-003", QuotaPeriod.AcademicYear, null, false),
-        new("PAED-004", QuotaPeriod.Semester, "neonatal", false),
-        new("PAED-005", QuotaPeriod.Semester, "neonatal", false),
-        new("PAED-006", QuotaPeriod.AcademicYear, null, false),
-        new("PAED-007", QuotaPeriod.AcademicYear, null, false),
-        new("PAED-008", QuotaPeriod.AcademicYear, null, true),
-        new("PAED-009", QuotaPeriod.AcademicYear, null, true),
-        new("PAED-010", QuotaPeriod.Semester, null, false),
-        new("PAED-011", QuotaPeriod.AcademicYear, null, false),
-        new("PAED-012", QuotaPeriod.Semester, null, false),
-        new("PAED-013", QuotaPeriod.AcademicYear, null, true),
-        new("PAED-014", QuotaPeriod.AcademicYear, null, false),
-        new("PAED-015", QuotaPeriod.AcademicYear, null, false),
+        new("PAED-001", QuotaPeriod.Semester, false),
+        new("PAED-002", QuotaPeriod.Semester, false),
+        new("PAED-003", QuotaPeriod.AcademicYear, false),
+        new("PAED-004", QuotaPeriod.Semester, false),
+        new("PAED-005", QuotaPeriod.Semester, false),
+        new("PAED-006", QuotaPeriod.AcademicYear, false),
+        new("PAED-007", QuotaPeriod.AcademicYear, false),
+        new("PAED-008", QuotaPeriod.AcademicYear, true),
+        new("PAED-009", QuotaPeriod.AcademicYear, true),
+        new("PAED-010", QuotaPeriod.Semester, false),
+        new("PAED-011", QuotaPeriod.AcademicYear, false),
+        new("PAED-012", QuotaPeriod.Semester, false),
+        new("PAED-013", QuotaPeriod.AcademicYear, true),
+        new("PAED-014", QuotaPeriod.AcademicYear, false),
+        new("PAED-015", QuotaPeriod.AcademicYear, false),
     ];
 
     /// <summary>The catalogue file's spelling of each cadence, as the Annexure's two words.</summary>
@@ -76,9 +80,9 @@ public sealed class PaediatricCatalogueDecisionSeedTests
 
         catalogue.Epas
             .OrderBy(epa => epa.Code, StringComparer.Ordinal)
-            .Select(epa => (epa.Code, epa.DecisionCadence, epa.DecisionBody, epa.DecisionOpportunistic))
+            .Select(epa => (epa.Code, epa.DecisionCadence, epa.DecisionOpportunistic))
             .Should()
-            .Equal(AnnexureB.Select(row => (row.Code, FileSpelling(row.Cadence), row.BodyKey, row.Opportunistic)));
+            .Equal(AnnexureB.Select(row => (row.Code, FileSpelling(row.Cadence), row.Opportunistic)));
     }
 
     /// <summary>
@@ -86,7 +90,7 @@ public sealed class PaediatricCatalogueDecisionSeedTests
     /// EPA that lost its line in an edit of the file would fail here rather than become silently never due.
     /// </summary>
     [Fact]
-    public void EveryCatalogueEpa_WritesAllThreeDecisionKeysExplicitly()
+    public void EveryCatalogueEpa_WritesBothDecisionKeysExplicitly_AndNamesNoCommittee()
     {
         using var document = JsonDocument.Parse(File.ReadAllText(CataloguePath));
         var epas = document.RootElement.GetProperty("epas").EnumerateArray().ToArray();
@@ -97,20 +101,12 @@ public sealed class PaediatricCatalogueDecisionSeedTests
             var code = epa.GetProperty("code").GetString();
             epa.TryGetProperty("decisionCadence", out var cadence).Should().BeTrue("{0} states its cadence", code);
             cadence.ValueKind.Should().Be(JsonValueKind.String, "{0} has a published cadence", code);
-            epa.TryGetProperty("decisionBody", out _).Should().BeTrue("{0} states its body, null for the general panel", code);
             epa.TryGetProperty("decisionOpportunistic", out _).Should().BeTrue("{0} states whether it is opportunistic", code);
+            epa.TryGetProperty("decisionBody", out _).Should().BeFalse("{0} is decided by the institution's own CCC (T431)", code);
         }
-    }
 
-    [Fact]
-    public async Task TheDecisionBodyVocabulary_IsTheNeonatalCccAlone()
-    {
-        var catalogue = await PaediatricCatalogueSeeder.ReadCatalogueForTestsAsync();
-
-        catalogue.DecisionBodyVocabulary.Select(body => (body.Key, body.Name))
-            .Should().Equal(("neonatal", NeonatalName));
-        catalogue.DecisionBodyVocabulary.Should().OnlyContain(body => DecisionBody.NormalizeKey(body.Key) == body.Key,
-            "a key the normaliser would change is one the file and the database spell differently");
+        document.RootElement.TryGetProperty("decisionBodyVocabulary", out _)
+            .Should().BeFalse("the College names no committee but each university's own CCC (T431)");
     }
 
     /// <summary>
@@ -133,33 +129,6 @@ public sealed class PaediatricCatalogueDecisionSeedTests
             .Cadence.Should().Be(QuotaPeriod.AcademicYear);
     }
 
-    /// <summary>The no-loss guard for each decision-body entry: the seeder reads the key and the name; the note is provenance.</summary>
-    [Fact]
-    public void EveryKeyOnEveryDecisionBodyEntry_IsReadByTheSeederOrDeliberatelyUnread()
-    {
-        var declared = typeof(PaediatricCatalogueSeeder.DecisionBodySeed)
-            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Select(property => property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? property.Name)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        declared.Should().BeEquivalentTo(new[] { "key", "name" }, "guard: the reflection sees DecisionBodySeed's JSON names");
-
-        string[] deliberatelyUnread =
-        [
-            // The Annexure's own sentence, quoted, so a reader can check the entry against the College's document.
-            "note",
-        ];
-
-        using var document = JsonDocument.Parse(File.ReadAllText(CataloguePath));
-        var carried = document.RootElement.GetProperty("decisionBodyVocabulary").EnumerateArray()
-            .SelectMany(entry => entry.EnumerateObject().Select(property => property.Name))
-            .ToHashSet(StringComparer.Ordinal);
-
-        carried.Where(name => !declared.Contains(name) && !deliberatelyUnread.Contains(name))
-            .Should().BeEmpty("every key must be read by DecisionBodySeed or allow-listed with a reason");
-        deliberatelyUnread.Should().OnlyContain(name => carried.Contains(name) && !declared.Contains(name),
-            "an allow-list entry must still be carried and still be unread");
-    }
-
     // ---------------------------------------------------------------------------------------------------------------
     // The seeder's mapping, and its refusals
     // ---------------------------------------------------------------------------------------------------------------
@@ -167,36 +136,28 @@ public sealed class PaediatricCatalogueDecisionSeedTests
     [Fact]
     public void DecisionFor_RefusesACadenceItDoesNotKnow()
     {
-        var act = () => PaediatricCatalogueSeeder.DecisionFor(Seed(cadence: "quarterly"), Vocabulary);
+        var act = () => PaediatricCatalogueSeeder.DecisionFor(Seed(cadence: "quarterly"));
 
         act.Should().Throw<InvalidOperationException>().WithMessage("*PAED-900*'quarterly'*");
     }
 
     [Fact]
-    public void DecisionFor_RefusesABodyTheVocabularyDoesNotList()
-    {
-        var act = () => PaediatricCatalogueSeeder.DecisionFor(Seed(cadence: "semester", body: "paediatric_icu"), Vocabulary);
-
-        act.Should().Throw<InvalidOperationException>().WithMessage("*PAED-900*'paediatric_icu'*");
-    }
-
-    [Fact]
     public void DecisionFor_RefusesAnOpportunisticEpaWithNoCadence()
     {
-        var act = () => PaediatricCatalogueSeeder.DecisionFor(Seed(cadence: null, opportunistic: true), Vocabulary);
+        var act = () => PaediatricCatalogueSeeder.DecisionFor(Seed(cadence: null, opportunistic: true));
 
         act.Should().Throw<InvalidOperationException>().WithMessage("*PAED-900*opportunity*no decision cadence*");
     }
 
-    /// <summary>The control for the three refusals: the same seed with valid cells maps, and a body key is normalised.</summary>
+    /// <summary>The control for the two refusals: the same seed with valid cells maps.</summary>
     [Theory]
-    [InlineData("semester", " Neonatal ", false, QuotaPeriod.Semester, "neonatal")]
-    [InlineData("annual", null, true, QuotaPeriod.AcademicYear, null)]
-    [InlineData(null, null, false, null, null)]
-    public void DecisionFor_MapsEachValidCell(string? cadence, string? body, bool opportunistic, QuotaPeriod? expectedCadence, string? expectedBody)
+    [InlineData("semester", false, QuotaPeriod.Semester)]
+    [InlineData("annual", true, QuotaPeriod.AcademicYear)]
+    [InlineData(null, false, null)]
+    public void DecisionFor_MapsEachValidCell(string? cadence, bool opportunistic, QuotaPeriod? expectedCadence)
     {
-        PaediatricCatalogueSeeder.DecisionFor(Seed(cadence, body, opportunistic), Vocabulary)
-            .Should().Be((expectedCadence, expectedBody, opportunistic));
+        PaediatricCatalogueSeeder.DecisionFor(Seed(cadence, opportunistic))
+            .Should().Be((expectedCadence, opportunistic));
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -213,7 +174,7 @@ public sealed class PaediatricCatalogueDecisionSeedTests
 
         items.GroupBy(item => item.Code).Should().OnlyContain(group => group.Count() == 1);
         items.OrderBy(item => item.Code, StringComparer.Ordinal)
-            .Select(item => new DecisionRow(item.Code, item.Cadence, item.BodyKey, item.Opportunistic))
+            .Select(item => new DecisionRow(item.Code, item.Cadence, item.Opportunistic))
             .Should().Equal(AnnexureB);
     }
 
@@ -236,20 +197,6 @@ public sealed class PaediatricCatalogueDecisionSeedTests
     }
 
     [Fact]
-    public async Task ADecisionBody_IsOnEpas4And5Only_AndItIsTheNeonatalCcc()
-    {
-        var database = new SeedDatabase();
-        await database.BootAsync();
-
-        var items = await database.LoadCatalogueItemsAsync();
-
-        items.Where(item => item.BodyKey != null).Select(item => (item.Code, item.BodyKey))
-            .OrderBy(item => item.Code, StringComparer.Ordinal)
-            .Should().Equal(("PAED-004", "neonatal"), ("PAED-005", "neonatal"));
-        (await database.ReadBodiesAsync()).Should().Equal(("neonatal", NeonatalName));
-    }
-
-    [Fact]
     public async Task ASecondBoot_ChangesNoDecision_AndWarnsAboutNothing()
     {
         var database = new SeedDatabase();
@@ -263,7 +210,6 @@ public sealed class PaediatricCatalogueDecisionSeedTests
         firstBoot.Warnings.Should().BeEmpty("a freshly seeded curriculum agrees with the catalogue it was seeded from");
         secondBoot.Warnings.Should().BeEmpty();
         (await database.LoadCatalogueItemsAsync()).Should().Equal(before);
-        (await database.ReadBodiesAsync()).Should().ContainSingle();
     }
 
     /// <summary>
@@ -276,41 +222,21 @@ public sealed class PaediatricCatalogueDecisionSeedTests
         var database = new SeedDatabase();
         await database.BootAsync();
 
-        await database.EditItemAsync("PAED-004", item => item.DecisionBodyKey = null);
         await database.EditItemAsync("PAED-003", item => item.DecisionCadence = QuotaPeriod.Semester);
         await database.EditItemAsync("PAED-013", item => item.DecisionIsOpportunistic = false);
 
         var boot = new CapturingLogger<PaediatricCatalogueSeeder>();
         await database.BootAsync(boot);
 
-        boot.Warnings.Select(warning => warning.Values["EpaCode"]).Should().BeEquivalentTo(new[] { "PAED-003", "PAED-004", "PAED-013" });
-        var paed004 = boot.Warnings.Single(warning => Equals(warning.Values["EpaCode"], "PAED-004"));
-        paed004.Values["DecisionBody"].Should().Be("the general panel");
-        paed004.Values["ExpectedBody"].Should().Be("neonatal");
+        boot.Warnings.Select(warning => warning.Values["EpaCode"]).Should().BeEquivalentTo(new[] { "PAED-003", "PAED-013" });
 
         var items = await database.LoadCatalogueItemsAsync();
-        items.Single(item => item.Code == "PAED-004").BodyKey.Should().BeNull("the seeder warns and never writes");
-        items.Single(item => item.Code == "PAED-003").Cadence.Should().Be(QuotaPeriod.Semester);
+        items.Single(item => item.Code == "PAED-003").Cadence.Should().Be(QuotaPeriod.Semester, "the seeder warns and never writes");
         items.Single(item => item.Code == "PAED-013").Opportunistic.Should().BeFalse();
     }
 
-    /// <summary>The vocabulary is the one pass that reconciles: nothing else writes a body, so a changed name comes back.</summary>
-    [Fact]
-    public async Task ABoot_RestoresADecisionBodysName_InPlace()
-    {
-        var database = new SeedDatabase();
-        await database.BootAsync();
-
-        await database.EditAsync(async dbContext =>
-            (await dbContext.DecisionBodies.SingleAsync(body => body.Key == "neonatal")).Name = "Edited behind the seeder's back");
-
-        await database.BootAsync();
-
-        (await database.ReadBodiesAsync()).Should().Equal(("neonatal", NeonatalName));
-    }
-
     /// <summary>
-    /// T131's verification: a cloned curriculum version keeps all three cells, for all fifteen items, through the store.
+    /// T131's verification: a cloned curriculum version keeps both cells, for all fifteen items, through the store.
     /// </summary>
     [Fact]
     public async Task ACloneOfTheSeededCurriculum_KeepsEveryItemsDecision()
@@ -327,7 +253,7 @@ public sealed class PaediatricCatalogueDecisionSeedTests
 
         (await database.LoadCatalogueItemsAsync("11.2"))
             .OrderBy(item => item.Code, StringComparer.Ordinal)
-            .Select(item => new DecisionRow(item.Code, item.Cadence, item.BodyKey, item.Opportunistic))
+            .Select(item => new DecisionRow(item.Code, item.Cadence, item.Opportunistic))
             .Should().Equal(AnnexureB);
     }
 
@@ -336,8 +262,8 @@ public sealed class PaediatricCatalogueDecisionSeedTests
     // ---------------------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The migration cannot read the seed file, so it carries a frozen copy. Held here to the Annexure and to the file. A
-    /// later change to the catalogue is a new migration, and this test is then re-pointed at a snapshot of what shipped.
+    /// The migration cannot read the seed file, so it carries a frozen copy. Held here to the Annexure and to the file, on
+    /// the cells the catalogue still carries. The body it stamped is held to what shipped: T431 dropped it, by a migration.
     /// </summary>
     [Fact]
     public async Task TheMigrationsFrozenCopy_EqualsTheAnnexure_AndTheCatalogueFile()
@@ -346,7 +272,7 @@ public sealed class PaediatricCatalogueDecisionSeedTests
 
         var frozen = T131_DecisionCadenceAndBodies.AnnexureBDecisions
             .OrderBy(row => row.Code, StringComparer.Ordinal)
-            .Select(row => new DecisionRow(row.Code, row.Cadence is int value ? (QuotaPeriod)value : null, row.BodyKey, row.Opportunistic))
+            .Select(row => new DecisionRow(row.Code, row.Cadence is int value ? (QuotaPeriod)value : null, row.Opportunistic))
             .ToArray();
 
         frozen.Should().HaveCount(15).And.Equal(AnnexureB);
@@ -354,12 +280,13 @@ public sealed class PaediatricCatalogueDecisionSeedTests
             .OrderBy(epa => epa.Code, StringComparer.Ordinal)
             .Select(epa =>
             {
-                var (cadence, bodyKey, opportunistic) = PaediatricCatalogueSeeder.DecisionFor(epa, catalogue.DecisionBodyVocabulary);
-                return new DecisionRow(epa.Code, cadence, bodyKey, opportunistic);
+                var (cadence, opportunistic) = PaediatricCatalogueSeeder.DecisionFor(epa);
+                return new DecisionRow(epa.Code, cadence, opportunistic);
             }));
 
-        T131_DecisionCadenceAndBodies.DecisionBodies
-            .Should().Equal(catalogue.DecisionBodyVocabulary.Select(body => (body.Key, body.Name)));
+        T131_DecisionCadenceAndBodies.AnnexureBDecisions.Where(row => row.BodyKey is not null).Select(row => row.Code)
+            .Should().Equal(T131ShippedBodies);
+        T131_DecisionCadenceAndBodies.DecisionBodies.Should().Equal(("neonatal", T131NeonatalName));
     }
 
     /// <summary>The literals stand in for the enum a shipped migration may not read. They must be the integers EF stores.</summary>
@@ -377,7 +304,7 @@ public sealed class PaediatricCatalogueDecisionSeedTests
 
         foreach (var row in AnnexureB)
         {
-            var body = row.BodyKey is null ? "NULL" : $"'{row.BodyKey}'";
+            var body = T131ShippedBodies.Contains(row.Code) ? "'neonatal'" : "NULL";
             sql.Should().Contain($"('{row.Code}', {(int)row.Cadence!.Value}, {body}, {(row.Opportunistic ? "TRUE" : "FALSE")})");
         }
 
@@ -396,7 +323,7 @@ public sealed class PaediatricCatalogueDecisionSeedTests
     {
         var sql = T131_DecisionCadenceAndBodies.BuildDecisionBodiesInsert();
 
-        sql.Should().Contain($"('neonatal', '{NeonatalName}')");
+        sql.Should().Contain($"('neonatal', '{T131NeonatalName}')");
         sql.Should().Contain("ON CONFLICT (\"Key\") DO NOTHING");
     }
 
@@ -404,20 +331,17 @@ public sealed class PaediatricCatalogueDecisionSeedTests
     // Helpers
     // ---------------------------------------------------------------------------------------------------------------
 
-    private static readonly IReadOnlyList<PaediatricCatalogueSeeder.DecisionBodySeed> Vocabulary =
-        [new("neonatal", NeonatalName)];
-
-    private static PaediatricCatalogueSeeder.EpaSeed Seed(string? cadence, string? body = null, bool opportunistic = false)
+    private static PaediatricCatalogueSeeder.EpaSeed Seed(string? cadence, bool opportunistic = false)
         => new(
             "PAED-900", "Synthetic", "Domain", "Description", [], 1, null,
-            new Dictionary<string, int>(), 3, [], cadence, body, opportunistic);
+            new Dictionary<string, int>(), 3, [], cadence, opportunistic);
 
     private static string CataloguePath
         => Path.Combine(AppContext.BaseDirectory, "Persistence", "Seeds", "paediatric-epa-v11.1.json");
 
-    private sealed record DecisionRow(string Code, QuotaPeriod? Cadence, string? BodyKey, bool Opportunistic);
+    private sealed record DecisionRow(string Code, QuotaPeriod? Cadence, bool Opportunistic);
 
-    private sealed record SeededItem(int Id, string Code, QuotaPeriod? Cadence, string? BodyKey, bool Opportunistic);
+    private sealed record SeededItem(int Id, string Code, QuotaPeriod? Cadence, bool Opportunistic);
 
     /// <summary>
     /// One in-memory database that outlives any single context, so a test can boot, edit and boot again the way a deployed
@@ -468,16 +392,8 @@ public sealed class PaediatricCatalogueDecisionSeedTests
                     join epa in dbContext.Epas on item.EpaId equals epa.Id
                     where curriculum.Name == CurriculumName && curriculum.Version == version && item.OwningInstitutionId == null
                     orderby item.Id
-                    select new SeededItem(item.Id, epa.Code, item.DecisionCadence, item.DecisionBodyKey, item.DecisionIsOpportunistic))
+                    select new SeededItem(item.Id, epa.Code, item.DecisionCadence, item.DecisionIsOpportunistic))
                 .ToListAsync();
-        }
-
-        public async Task<IReadOnlyList<(string Key, string Name)>> ReadBodiesAsync()
-        {
-            await using var dbContext = NewContext();
-            return (await dbContext.DecisionBodies.AsNoTracking().OrderBy(body => body.Key).ToListAsync())
-                .Select(body => (body.Key, body.Name))
-                .ToList();
         }
     }
 }

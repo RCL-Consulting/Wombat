@@ -111,13 +111,6 @@ public sealed class BadgeForStatusTableTests
             (CommitteeAgendaLineStatus.DecidedElsewhere, Green),
             // T361, D53: "Not decided at this sitting", amber as the deferral it replaces was.
             (CommitteeAgendaLineStatus.NotDecided, Amber));
-
-        Rows<CommitteeAgendaElsewhereStatus>(BadgeFor.AgendaElsewhere,
-            (CommitteeAgendaElsewhereStatus.NotYetDecided, Grey),
-            (CommitteeAgendaElsewhereStatus.OnAgenda, Blue),
-            (CommitteeAgendaElsewhereStatus.NotDecided, Amber),
-            (CommitteeAgendaElsewhereStatus.Decided, Green),
-            (CommitteeAgendaElsewhereStatus.Missed, Red));
     }
 
     [Fact]

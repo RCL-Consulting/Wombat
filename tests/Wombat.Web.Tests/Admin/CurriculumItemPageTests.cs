@@ -169,7 +169,7 @@ public sealed class CurriculumItemPageTests : CurriculumItemsTestBase
     public void TheCommandsTargetRule_SaysTheSameWords()
     {
         // M1: the validators' words are the page's, so a refusal that reaches the command reads the same.
-        var add = new AddCurriculumItemCommand(5, 4, 0, QuotaPeriod.Semester, 3, 0, null, null, null, null, null, false, new System.Security.Claims.ClaimsPrincipal());
+        var add = new AddCurriculumItemCommand(5, 4, 0, QuotaPeriod.Semester, 3, 0, null, null, null, null, false, new System.Security.Claims.ClaimsPrincipal());
         var errors = new AddCurriculumItemCommandValidator().Validate(add).Errors;
 
         errors.Select(error => error.ErrorMessage).Should().BeEquivalentTo(

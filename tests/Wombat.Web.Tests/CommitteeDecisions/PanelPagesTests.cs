@@ -22,7 +22,7 @@ namespace Wombat.Web.Tests.CommitteeDecisions;
 
 /// <summary>
 /// Decision panels and a panel's page as the boards draw them (T364, flow 08: R2-1, R2-2): the states each board names.
-/// While the list loads it never says there is no routing (T329); a failed read is fixed words with Try again (T338); a
+/// While the list loads it says nothing it has not read (T329); a failed read is fixed words with Try again (T338); a
 /// manager who may create no panel is told why (T260); the list names what each panel covers and who sits on it (round 3
 /// M8); a panel's page is named by the panel, says it was created, and is flow 01's Page not found for an id out of reach
 /// (Q6, M7); a new panel's missing fields are refused beside them in Wombat's words (T324, S4).
@@ -48,7 +48,6 @@ public sealed class PanelPagesTests : TestContext
                 MayManagePanels = true,
                 InstitutionName = Kgk
             })
-            .On<GetDecisionBodiesQuery>(_ => new[] { new DecisionBodyDto("neonatal", "Neonatal team Clinical Competency Committee") })
             .On<ListPanelMemberCandidatesQuery>(_ => new[]
             {
                 new PanelMemberCandidateDto("botha", "botha@kgk.wombat.local", "Sarah", "Botha", InstitutionA),
@@ -57,34 +56,30 @@ public sealed class PanelPagesTests : TestContext
                 new PanelMemberCandidateDto("zulu", "zulu@kgk.wombat.local", "Thandi", "Zulu", InstitutionA)
             })
             .On<GetDecisionPanelByIdQuery>(_ => Panel())
-            .On<ListDecisionPanelsQuery>(_ => new[] { Summary() })
-            .On<GetCommitteeRoutingQuery>(_ => Routing());
+            .On<ListDecisionPanelsQuery>(_ => new[] { Summary() });
         SignInAs(WombatRoles.InstitutionalAdmin);
     }
 
     // ─── Decision panels ─────────────────────────────────────────────────────
 
     [Fact]
-    public void WhileTheListLoads_TheHeaderAndSkeletonsShow_AndNothingSaysThereIsNoRouting()
+    public void WhileTheListLoads_TheHeaderAndSkeletonsShow_AndNothingSaysThereIsNoPanel()
     {
-        // C11, T329: "There is no committee routing to show" used to show while the list was read.
+        // C11, T329: nothing the page has not read is said while the list is read.
         var list = _sender.Hold<ListDecisionPanelsQuery>();
-        var routing = _sender.Hold<GetCommitteeRoutingQuery>();
 
         var cut = RenderComponent<PanelsList>();
 
         cut.Find("h1").TextContent.Trim().Should().Be("Decision panels");
         cut.Find("p[role=status]").TextContent.Trim().Should().Be("Loading Decision panels.");
-        cut.Find("#routing-title").TextContent.Trim().Should().Be("Who decides each EPA");
         cut.FindAll(".skeleton").Should().NotBeEmpty();
-        cut.Markup.Should().NotContain("There is no committee routing").And.NotContain("No panel at this institution");
+        cut.Markup.Should().NotContain("No decision panel runs");
         cut.FindAll("a.btn").Select(link => link.TextContent.Trim()).Should().NotContain("New panel",
             "New panel waits for the read (C11)");
 
         list.SetResult(new[] { Summary() });
-        routing.SetResult(Routing());
 
-        cut.WaitForState(() => cut.FindAll("#routing-table-100").Count == 1);
+        cut.WaitForState(() => cut.Markup.Contains("Paed Annual Review Panel"));
         cut.Find("p[role=status]").TextContent.Trim().Should().BeEmpty();
         cut.FindAll("a.btn").Select(link => link.TextContent.Trim()).Should().Contain("New panel");
     }
@@ -93,19 +88,19 @@ public sealed class PanelPagesTests : TestContext
     public void TheList_NamesWhatEachPanelCovers_AndWhoSitsOnIt_Captioned_AndStackingAt900()
     {
         var cut = RenderComponent<PanelsList>();
-        cut.WaitForState(() => cut.FindAll("#routing-table-100").Count == 1);
+        cut.WaitForState(() => cut.Markup.Contains("Paed Annual Review Panel"));
 
         cut.Find(".page-subtitle").TextContent.Trim()
             .Should().Be($"The panels that take entrustment and progression decisions at {Kgk}.");
         var table = cut.Find("table");
         table.ClassList.Should().Contain(["clinic-table--stack", "clinic-table--stack-wide"]);
         table.QuerySelector("caption")!.TextContent.Trim().Should().Be($"Decision panels at {Kgk}");
-        table.QuerySelector("tbody tr")!.QuerySelectorAll("th, td").Take(4).Select(cell => Squash(cell.TextContent)).Should().Equal(
-            "Paed Annual Review Panel", "Speciality · Paediatrics", "General panel",
+        table.QuerySelector("tbody tr")!.QuerySelectorAll("th, td").Take(3).Select(cell => Squash(cell.TextContent)).Should().Equal(
+            "Paed Annual Review Panel", "Speciality · Paediatrics",
             "4: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)");
-        cut.FindAll("#routing-table-100").Single().ClassList.Should().Contain("clinic-table--stack-wide");
-        cut.FindAll("h2").Select(heading => heading.TextContent.Trim()).Should().Equal("Who decides each EPA");
-        cut.Find("h3").TextContent.Trim().Should().Be("Paediatric EPA Curriculum 11.1");
+        table.QuerySelectorAll("thead th").Select(cell => cell.TextContent.Trim()).Should().NotContain(
+            "Decides for", "one committee decides every EPA (T431): no panel sits as another committee");
+        cut.FindAll("h2").Should().BeEmpty("the page names no routing (T431)");
     }
 
     [Fact]
@@ -125,7 +120,7 @@ public sealed class PanelPagesTests : TestContext
         cut.WaitForState(() => cut.Markup.Contains("Other CCC"));
         slowA.SetResult(new[] { Summary() });
 
-        // The panels table (Who decides each EPA names its own panels): B's one panel, never A's beside or under it.
+        // The panels table: B's one panel, never A's beside or under it.
         cut.WaitForAssertion(() => cut.Find("table").QuerySelectorAll("tbody tr")
             .Select(row => Squash(row.QuerySelector("th, td")!.TextContent))
             .Should().Equal(["Other CCC"], "A's answer came after B was asked for"));
@@ -145,7 +140,6 @@ public sealed class PanelPagesTests : TestContext
         Squash(cut.Find(".alert-danger").TextContent).Should().Be(
             "Could not load Decision panels. Nothing has changed. Try again, or come back in a few minutes. Try again");
         cut.Markup.Should().NotContain("Npgsql");
-        cut.FindAll("#routing-title").Should().BeEmpty("the page's alert says it; Who decides each EPA is not drawn");
 
         fails = false;
         cut.Find(".alert-danger button").Click();
@@ -199,7 +193,7 @@ public sealed class PanelPagesTests : TestContext
         cut.Find("h1").TextContent.Trim().Should().Be("Paed Annual Review Panel");
         cut.Find(".page-subtitle").TextContent.Trim().Should().Be($"Speciality panel · Paediatrics · {Kgk}");
         cut.FindAll("h2").Select(heading => heading.TextContent.Trim())
-            .Should().Equal("About this panel", "Who sits on it", "Decides for");
+            .Should().Equal("About this panel", "Who sits on it");
         cut.FindAll(".details-list > div").Select(row => Squash(row.TextContent)).Should().Equal(
             "Scope Speciality: Paediatrics", $"Institution {Kgk}", "Open reviews None");
         cut.Markup.Should().Contain(PanelWords.PanelRules).And.NotContain("Back to panels");
@@ -272,7 +266,7 @@ public sealed class PanelPagesTests : TestContext
     }
 
     [Fact]
-    public void ASubSpecialityAdminsNewPanel_SaysItsOneScopeAsText_AndOffersNoCommittee()
+    public void ASubSpecialityAdminsNewPanel_SaysItsOneScopeAsText()
     {
         SignInAs(WombatRoles.SubSpecialityAdmin);
         _sender.On<GetDecisionPanelFormOptionsQuery>(_ => new DecisionPanelFormOptionsDto(
@@ -289,7 +283,6 @@ public sealed class PanelPagesTests : TestContext
         Squash(cut.Find("dl.form-group").TextContent).Should().Be(
             "Scope Speciality A sub-speciality administrator creates Speciality-scoped panels for the speciality of the " +
             "sub-speciality.");
-        cut.FindAll("#panel-body").Should().BeEmpty();
         cut.FindAll(".form-actions a, .form-actions button").Select(control => control.TextContent.Trim())
             .Should().Equal("Cancel", "Create panel");
         cut.Find(".form-actions a").GetAttribute("href").Should().Be("/committee/panels");
@@ -336,7 +329,7 @@ public sealed class PanelPagesTests : TestContext
     // ─── The words ───────────────────────────────────────────────────────────
 
     [Fact]
-    public void TheWords_CountInTheSingular_JoinNames_AndRangeEpaCodes()
+    public void TheWords_CountInTheSingular_AndJoinNames()
     {
         PanelWords.SeatCount(true, 0, 0).Should().Be("1 seat: the chair, 0 members and 0 external members.");
         PanelWords.SeatCount(true, 1, 1).Should().Be("3 seats: the chair, 1 member and 1 external member.");
@@ -348,15 +341,9 @@ public sealed class PanelPagesTests : TestContext
             "Sarah Botha and David Naidoo can no longer sit on this panel, so are not listed below: only an active " +
             "committee member at its institution who is not a trainee can. Saving takes Sarah Botha and David Naidoo off " +
             "the panel.");
-        PanelWords.Ranges(Codes(1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)).Should().Be("PAED-001 to PAED-003, PAED-006 to PAED-015");
-        PanelWords.Ranges(Codes(5, 4)).Should().Be("PAED-004, PAED-005");
-        PanelWords.Ranges(Codes(1, 3)).Should().Be("PAED-001, PAED-003");
-        PanelWords.Ranges(["LOCAL-A", "PAED-002"]).Should().Be("LOCAL-A, PAED-002");
     }
 
     // ─── Fixture ─────────────────────────────────────────────────────────────
-
-    private static string[] Codes(params int[] numbers) => numbers.Select(number => $"PAED-{number:000}").ToArray();
 
     private IRenderedComponent<PanelEdit> RenderPanel()
     {
@@ -397,20 +384,6 @@ public sealed class PanelPagesTests : TestContext
                 new("John van Rensburg", DecisionPanelMemberRole.External)
             ]
         };
-
-    private static CommitteeRoutingDto Routing()
-    {
-        IReadOnlyList<CommitteeRoutedPanelDto> general = [new CommitteeRoutedPanelDto(PanelId, "Paed Annual Review Panel")];
-        return new CommitteeRoutingDto(InstitutionA, Kgk,
-        [
-            new CommitteeRoutingProgrammeDto(100, "Paediatric EPA Curriculum", "11.1", "Paediatrics",
-                Enumerable.Range(1, 15).Select(number => number is 4 or 5
-                        ? new CommitteeRoutingLineDto(number, $"PAED-{number:000}", "EPA", "neonatal",
-                            "Neonatal team Clinical Competency Committee", general, true)
-                        : new CommitteeRoutingLineDto(number, $"PAED-{number:000}", "EPA", null, null, general, false))
-                    .ToArray())
-        ]);
-    }
 
     private void SignInAs(string role)
     {

@@ -448,7 +448,7 @@ public sealed class CommitteeRequestsAuthoriseFirstTests
 
     public static TheoryData<string> PanelRequests => new()
     {
-        "UpdatePanel", "SetPanelBody", "Schedule", "PreviewAgenda"
+        "UpdatePanel", "Schedule", "PreviewAgenda"
     };
 
     [Theory]
@@ -485,15 +485,13 @@ public sealed class CommitteeRequestsAuthoriseFirstTests
                     ],
                     principal),
                 CancellationToken.None),
-            "SetPanelBody" => await new SetDecisionPanelBodyCommandHandler(db).Handle(
-                new SetDecisionPanelBodyCommand(panelId, null, principal), CancellationToken.None),
             "Schedule" => await new ScheduleCommitteeReviewCommandHandler(db, FakeUserDirectory.TraineesOf(db)).Handle(
                 new ScheduleCommitteeReviewCommand(
                     PaedsAtA, panelId, 2026, 2, new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31),
                     new DateOnly(2027, 1, 8), principal),
                 CancellationToken.None),
             "PreviewAgenda" => (object)await new PreviewCommitteeAgendaQueryHandler(db, FakeUserDirectory.TraineesOf(db)).Handle(
-                new PreviewCommitteeAgendaQuery(PaedsAtA, panelId, 2026, 2, principal, new DateOnly(2026, 9, 24)),
+                new PreviewCommitteeAgendaQuery(PaedsAtA, panelId, 2026, 2, principal),
                 CancellationToken.None),
             _ => throw new ArgumentOutOfRangeException(nameof(request), request, null)
         };
@@ -1054,7 +1052,7 @@ public sealed class CommitteeRequestsAuthoriseFirstTests
     {
         await using var read = CreateDb();
         return await read.DecisionPanels.OrderBy(panel => panel.Id)
-            .Select(panel => $"{panel.Id}:{panel.DecisionBodyKey}:" +
+            .Select(panel => $"{panel.Id}:" +
                              string.Join(",", panel.Members.OrderBy(member => member.UserId).Select(member => member.UserId)))
             .ToListAsync();
     }

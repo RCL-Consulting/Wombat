@@ -20,9 +20,6 @@ internal sealed class CurriculumItemFormModel
     /// <summary>How often the EPA is decided, or null for no published cadence (T131). Nullable, so nothing defaults it.</summary>
     public QuotaPeriod? DecisionCadence { get; set; }
 
-    /// <summary>The deciding body's key; null or blank for the general panel (T131).</summary>
-    public string? DecisionBodyKey { get; set; }
-
     /// <summary>Whether the EPA is decided as opportunity allows (T131). Only with a cadence.</summary>
     public bool DecisionIsOpportunistic { get; set; }
 

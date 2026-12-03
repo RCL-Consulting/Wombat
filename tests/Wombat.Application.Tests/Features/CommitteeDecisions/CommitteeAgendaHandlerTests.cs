@@ -23,7 +23,7 @@ namespace Wombat.Application.Tests.Features.CommitteeDecisions;
 /// </summary>
 /// <remarks>
 /// The curriculum mirrors the v11.1 shape in miniature: PAED-001, 002, 004 and 005 are decided each semester (004 and 005
-/// by the neonatal committee), 003 annually, 008 annually as opportunity allows, 020 has no cadence, 030 is another
+/// by the same committee as every other EPA, T431), 003 annually, 008 annually as opportunity allows, 020 has no cadence, 030 is another
 /// institution's local item, and 040's EPA is deactivated. Every refusal here is followed by the save the audit pipeline
 /// makes and a cleared tracker, and nothing it tried to write may be found.
 /// </remarks>
@@ -32,14 +32,11 @@ public sealed class CommitteeAgendaHandlerTests
     private const int InstitutionA = 1;
     private const int InstitutionB = 2;
     private const int GeneralPanel = 10;
-    private const int NeonatalPanel = 11;
     private const int SpecialityPanel = 12;
-    private const int NeonatalPanelAtB = 21;
     private const int PanelAtB = 20;
     private const int CurriculumId = 100;
     private const string Trainee = "trainee-a";
     private const string LateStarter = "trainee-late";
-    private const string Neonatal = "neonatal";
     private const int Level = 3;
 
     private static readonly DateOnly Today = new(2026, 9, 24);
@@ -65,8 +62,8 @@ public sealed class CommitteeAgendaHandlerTests
         agenda.PeriodLabel.Should().Be("2026 S1");
         agenda.Lines.Select(line => line.EpaCode).Should().Equal(
             ["PAED-001", "PAED-002", "PAED-003", "PAED-004", "PAED-005", "PAED-008"],
-            "no neonatal panel covers the trainee, so 004 and 005 fall back to the general panel; 020 has no cadence, 030 is " +
-            "another institution's, and 040's EPA is deactivated");
+            "one committee decides every EPA (T431), the neonatal 004 and 005 included; 020 has no cadence, 030 is another " +
+            "institution's, and 040's EPA is deactivated");
         agenda.Lines.Where(line => line.IsClosing).Select(line => line.EpaCode)
             .Should().Equal("PAED-001", "PAED-002", "PAED-004", "PAED-005");
         Line(agenda, "PAED-001").WindowLabel.Should().Be("2026 S1");
@@ -77,33 +74,19 @@ public sealed class CommitteeAgendaHandlerTests
         // at the semester-1 sitting as at the semester-2 one, as Decisions due reads it.
         Line(agenda, "PAED-008").Status.Should().Be(
             CommitteeAgendaLineStatus.AsOpportunityAllows, "EPA 8 is decided as opportunity allows (O7), at every sitting of its year");
-        agenda.RoutedElsewhere.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task WhereANeonatalPanelCoversTheTrainee_TheGeneralAgendaLeavesOutEpas4And5_AndTheNeonatalReviewHoldsThem()
+    public async Task ASpecialityPanelAndTheInstitutionWidePanel_EachDecideEpas4And5_ForNoCommitteeTakesThemAway()
     {
-        await using var db = await SeededDbAsync(withNeonatalPanel: true);
-
-        var general = await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 1);
-        var neonatal = await ScheduleAsync(db, NeonatalPanel, Trainee, 2026, 1, principal: TestPrincipals.Coordinator(InstitutionA));
-
-        var generalAgenda = await AgendaAsync(db, general.Id);
-        generalAgenda.Lines.Select(line => line.EpaCode).Should().Equal("PAED-001", "PAED-002", "PAED-003", "PAED-008");
-        generalAgenda.RoutedElsewhere.Select(line => (line.EpaCode, line.PanelName, line.Status)).Should().Equal(
-            ("PAED-004", "Neonatal CCC", CommitteeAgendaElsewhereStatus.OnAgenda),
-            ("PAED-005", "Neonatal CCC", CommitteeAgendaElsewhereStatus.OnAgenda));
-
-        (await AgendaAsync(db, neonatal.Id, NeonatalChair())).Lines.Select(line => line.EpaCode)
-            .Should().Equal("PAED-004", "PAED-005");
-    }
-
-    [Fact]
-    public async Task AnotherInstitutionsNeonatalPanel_TakesNothingFromTheTraineesGeneralPanel()
-    {
+        // T431: the College's answer to Q13. Each university sets up its own CCC, and the neonatal EPAs are evaluated by
+        // the same CCC: there is no separate committee for EPAs 4 and 5 to route to.
         await using var db = await SeededDbAsync();
-        db.DecisionPanels.Add(Panel(21, "B's neonatal CCC", InstitutionB, Neonatal, "chair-bn"));
+        db.DecisionPanels.Add(Panel(SpecialityPanel, "Paediatrics CCC", InstitutionA, "chair-s", "member-s", specialityId: 1));
         await SaveAndClearAsync(db);
+
+        (await PreviewAsync(db, SpecialityPanel, Trainee, 2026, 1)).Lines.Select(line => line.EpaCode)
+            .Should().Contain(["PAED-004", "PAED-005"]);
 
         var general = await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 1);
 
@@ -348,23 +331,17 @@ public sealed class CommitteeAgendaHandlerTests
     }
 
     [Fact]
-    public async Task ARevokedStar_DecidesNothing_SoItsEpaIsPlannedAgain_AndAnotherPanelsReadsAsUndecided()
+    public async Task ARevokedStar_DecidesNothing_SoItsEpaIsPlannedAgain()
     {
         // T131 slice 6's rule, which the agenda shares: a window is decided by a STAR still Active or Superseded.
-        await using var db = await SeededDbAsync(withNeonatalPanel: true);
+        await using var db = await SeededDbAsync();
         var general = await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 1);
         await StartWithEvidenceAsync(db, general.Id);
         await StageAsync(db, general.Id, EpaIdOf("PAED-003"));
         await RecordDecisionAsync(db, general.Id);
         await RatifyAsync(db, general.Id);
-        var neonatal = await ScheduleAsync(db, NeonatalPanel, Trainee, 2026, 1);
-        await StartWithEvidenceAsync(db, neonatal.Id);
-        await StageAsync(db, neonatal.Id, EpaIdOf("PAED-004"));
-        await RecordDecisionAsync(db, neonatal.Id);
-        await RatifyAsync(db, neonatal.Id);
 
         (await PreviewAsync(db, GeneralPanel, Trainee, 2026, 2)).DecidedInWindow.Should().Equal("PAED-003");
-        Elsewhere(await AgendaAsync(db, general.Id), "PAED-004").Status.Should().Be(CommitteeAgendaElsewhereStatus.Decided);
 
         foreach (var star in await db.EntrustmentDecisions.ToListAsync())
         {
@@ -376,28 +353,21 @@ public sealed class CommitteeAgendaHandlerTests
         var preview = await PreviewAsync(db, GeneralPanel, Trainee, 2026, 2);
         preview.DecidedInWindow.Should().BeEmpty();
         preview.Lines.Select(line => line.EpaCode).Should().Contain("PAED-003", "its year's decision was revoked, so it is due again");
-        var agenda = await AgendaAsync(db, general.Id);
-        Elsewhere(agenda, "PAED-004").Status.Should().Be(
-            CommitteeAgendaElsewhereStatus.Missed, "semester 1 has ended, and its only decision was revoked");
-        Elsewhere(agenda, "PAED-005").Status.Should().Be(
-            CommitteeAgendaElsewhereStatus.NotDecided, "due at the neonatal sitting, nothing was staged on it (T361, D53)");
     }
 
     [Fact]
     public async Task AReviewTheTraineeHasLeft_ShowsItsInstitutionNothingOfTheirNewOne()
     {
-        // The trainee moves from A to B, where a neonatal CCC sits. A's stranded review plans nothing more, and its page
-        // names none of B's panels and says nothing of where B's decisions stand (T182).
+        // The trainee moves from A to B. A's stranded review plans nothing more, and its page says nothing of where B's
+        // decisions stand (T182).
         await using var db = await SeededDbAsync();
-        db.DecisionPanels.Add(Panel(NeonatalPanelAtB, "B's neonatal CCC", InstitutionB, Neonatal, "chair-bn"));
-        await SaveAndClearAsync(db);
         var review = await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 1);
         await StartWithEvidenceAsync(db, review.Id);
         await MoveAsync(db, Trainee, InstitutionB);
 
         var agenda = await AgendaAsync(db, review.Id, TestPrincipals.InstitutionalAdmin(InstitutionA));
 
-        agenda.RoutedElsewhere.Should().BeEmpty();
+        agenda.NoLongerDecided.Should().BeEmpty();
         agenda.Lines.Select(line => line.EpaCode).Should().Contain(["PAED-004", "PAED-005"], "the review's own frozen lines stay");
     }
 
@@ -405,10 +375,8 @@ public sealed class CommitteeAgendaHandlerTests
     public async Task AtTheTraineesNewInstitution_TheirStarsStand_ButAReviewTheyStrandedSaysNothing_AndDoesNotHoldTheirSeat()
     {
         await using var db = await SeededDbAsync();
-        db.DecisionPanels.Add(Panel(NeonatalPanelAtB, "B's neonatal CCC", InstitutionB, Neonatal, "chair-bn"));
-        await SaveAndClearAsync(db);
 
-        // At A, which has no neonatal panel: PAED-001 and PAED-004 decided; PAED-005 not decided, then due again at a second
+        // At A: PAED-001 and PAED-004 decided; PAED-005 not decided, then due again at a second
         // sitting for the same semester, still open when the trainee leaves.
         var first = await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 1);
         await StartWithEvidenceAsync(db, first.Id);
@@ -423,11 +391,9 @@ public sealed class CommitteeAgendaHandlerTests
         var coordinatorAtB = TestPrincipals.Coordinator(InstitutionB);
         var preview = await PreviewAsync(db, PanelAtB, Trainee, 2026, 1, coordinatorAtB);
 
-        preview.DecidedInWindow.Should().Contain("PAED-001", "a STAR is the trainee's, and goes with them");
-        Elsewhere(preview, "PAED-004").Status.Should().Be(CommitteeAgendaElsewhereStatus.Decided);
-        Elsewhere(preview, "PAED-005").Status.Should().Be(
-            CommitteeAgendaElsewhereStatus.Missed,
-            "A's open review can act on nothing now (T182), and its Not decided was A's; semester 1 has ended at B");
+        preview.DecidedInWindow.Should().Contain(["PAED-001", "PAED-004"], "a STAR is the trainee's, and goes with them");
+        preview.Lines.Select(line => line.EpaCode).Should().Contain(
+            "PAED-005", "A's open review can act on nothing now (T182), so B's panel plans what A left undecided");
         (await ScheduleAsync(db, PanelAtB, Trainee, 2026, 1, principal: coordinatorAtB)).Id
             .Should().NotBe(second.Id, "a review stranded at A does not hold the trainee's seat at B");
     }
@@ -496,24 +462,6 @@ public sealed class CommitteeAgendaHandlerTests
     }
 
     [Fact]
-    public async Task AnotherPanelsStarNoAgendaLineRecords_ReadsDecided_UntilItIsRevoked()
-    {
-        await using var db = await SeededDbAsync(withNeonatalPanel: true);
-        await DecideAsync(db, NeonatalPanel, 2026, 1, "PAED-004");
-        await ForgetAgendaLinesAsync(db);
-
-        var preview = await PreviewAsync(db, GeneralPanel, Trainee, 2026, 1);
-        Elsewhere(preview, "PAED-004").Status.Should().Be(CommitteeAgendaElsewhereStatus.Decided);
-        Elsewhere(preview, "PAED-005").Status.Should().Be(
-            CommitteeAgendaElsewhereStatus.Missed, "semester 1 has ended, and nothing records a decision");
-
-        await RevokeActiveAsync(db, "PAED-004");
-
-        Elsewhere(await PreviewAsync(db, GeneralPanel, Trainee, 2026, 1), "PAED-004").Status
-            .Should().Be(CommitteeAgendaElsewhereStatus.Missed, "a revoked STAR decides nothing");
-    }
-
-    [Fact]
     public async Task TheAgendaCard_NamesWhatAStarAlreadyDecided_ButNotAnEpaTheReviewHoldsALineFor()
     {
         await using var db = await SeededDbAsync();
@@ -557,17 +505,14 @@ public sealed class CommitteeAgendaHandlerTests
         // A STAR is the trainee's, and goes with them, whether or not a line records it: B's panels do not decide again what
         // A's sitting decided in the window.
         await using var db = await SeededDbAsync();
-        db.DecisionPanels.Add(Panel(NeonatalPanelAtB, "B's neonatal CCC", InstitutionB, Neonatal, "chair-bn"));
-        await SaveAndClearAsync(db);
         await DecideAsync(db, GeneralPanel, 2026, 1, "PAED-001", "PAED-004");
         await ForgetAgendaLinesAsync(db);
         await MoveAsync(db, Trainee, InstitutionB);
 
         var preview = await PreviewAsync(db, PanelAtB, Trainee, 2026, 1, TestPrincipals.Coordinator(InstitutionB));
 
-        preview.DecidedInWindow.Should().Contain("PAED-001");
+        preview.DecidedInWindow.Should().Contain(["PAED-001", "PAED-004"], "A's panel decided them");
         preview.Lines.Select(line => line.EpaCode).Should().NotContain("PAED-001").And.Contain("PAED-002");
-        Elsewhere(preview, "PAED-004").Status.Should().Be(CommitteeAgendaElsewhereStatus.Decided, "A's general panel decided it");
     }
 
     // ---- What changes while a review is open (T235) -----------------------------------------------------------------
@@ -754,7 +699,7 @@ public sealed class CommitteeAgendaHandlerTests
         // for them, but a line another sitting decided must still not block Record or Ratify, as the decisions-due page
         // calls it decided. Nothing here is another institution's.
         await using var db = await SeededDbAsync();
-        db.DecisionPanels.Add(Panel(SpecialityPanel, "Paediatrics CCC", InstitutionA, null, "chair-s", "member-s", specialityId: 1));
+        db.DecisionPanels.Add(Panel(SpecialityPanel, "Paediatrics CCC", InstitutionA, "chair-s", "member-s", specialityId: 1));
         db.Specialities.Add(new Speciality { Id = 2, CollegeId = 1, Name = "Surgery", IsActive = true });
         db.SubSpecialities.Add(new SubSpeciality { Id = 21, SpecialityId = 2, Name = "General Surgery", IsActive = true });
         db.Curricula.Add(new Curriculum { Id = 200, SubSpecialityId = 21, Name = "General Surgery", Version = "1" });
@@ -767,7 +712,7 @@ public sealed class CommitteeAgendaHandlerTests
         await SaveAndClearAsync(db);
 
         var agenda = await AgendaAsync(db, second.Id, TestPrincipals.InstitutionalAdmin(InstitutionA));
-        agenda.RoutedElsewhere.Should().BeEmpty("guard: the panel no longer covers the trainee, so it plans nothing");
+        agenda.NoLongerDecided.Should().BeEmpty("guard: the panel no longer covers the trainee, so it plans nothing");
         var line = Line(agenda, "PAED-003");
         line.Status.Should().Be(CommitteeAgendaLineStatus.DecidedElsewhere);
 
@@ -832,12 +777,12 @@ public sealed class CommitteeAgendaHandlerTests
     }
 
     [Fact]
-    public async Task ASecondGeneralPanel_CannotSeatTheTraineeForAPeriodTheFirstHolds_ButANeonatalPanelAndAnotherPeriodCan()
+    public async Task ASecondPanel_CannotSeatTheTraineeForAPeriodTheFirstHolds_ButAnotherPeriodCan()
     {
-        // An EPA with no College committee routes to every eligible general panel: the institution-wide one and the
-        // Paediatrics one would each hold PAED-001 and 002 as closing for 2026 S1, and each ratify a STAR on them.
-        await using var db = await SeededDbAsync(withNeonatalPanel: true);
-        db.DecisionPanels.Add(Panel(SpecialityPanel, "Paediatrics CCC", InstitutionA, null, "chair-s", specialityId: 1));
+        // Every EPA routes to every eligible panel (T431): the institution-wide one and the Paediatrics one would each hold
+        // PAED-001 and 002 as closing for 2026 S1, and each ratify a STAR on them.
+        await using var db = await SeededDbAsync();
+        db.DecisionPanels.Add(Panel(SpecialityPanel, "Paediatrics CCC", InstitutionA, "chair-s", specialityId: 1));
         await SaveAndClearAsync(db);
         var first = await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 1);
 
@@ -851,11 +796,10 @@ public sealed class CommitteeAgendaHandlerTests
         (await db.CommitteeReviews.CountAsync()).Should().Be(1);
         (await db.CommitteeAgendaLines.CountAsync(line => line.Review.PanelId == SpecialityPanel)).Should().Be(0);
 
-        // The neonatal CCC is another seat; another period, and a formative sitting, are other reviews.
-        await ScheduleAsync(db, NeonatalPanel, Trainee, 2026, 1);
+        // Another period, and a formative sitting, are other reviews.
         await ScheduleAsync(db, SpecialityPanel, Trainee, 2026, 2);
         await ScheduleAsync(db, SpecialityPanel, Trainee, 2026, 1, formative: true);
-        (await db.CommitteeReviews.CountAsync()).Should().Be(4);
+        (await db.CommitteeReviews.CountAsync()).Should().Be(3);
     }
 
     [Fact]
@@ -899,8 +843,8 @@ public sealed class CommitteeAgendaHandlerTests
     public async Task TheHeldSeat_IsTheReviewInTheSeat_WhicheverPanelOfThatSeatHoldsIt_InTheDuplicateRefusalsWords()
     {
         // T364, Q3 and T309 item 1: the schedule page says "Already held" before Create, by the create's own seat check.
-        await using var db = await SeededDbAsync(withNeonatalPanel: true);
-        db.DecisionPanels.Add(Panel(SpecialityPanel, "Paediatrics CCC", InstitutionA, null, "chair-s", specialityId: 1));
+        await using var db = await SeededDbAsync();
+        db.DecisionPanels.Add(Panel(SpecialityPanel, "Paediatrics CCC", InstitutionA, "chair-s", specialityId: 1));
         await SaveAndClearAsync(db);
         (await SeatAsync(db, GeneralPanel, Trainee, 2026, 1)).Should().BeNull("guard: nothing is held until a review is");
         var first = await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 1);
@@ -918,8 +862,7 @@ public sealed class CommitteeAgendaHandlerTests
             "A trainee has one binding review for each period before the panels that decide the same EPAs, until it is " +
             "ratified: open that review, or ratify it before scheduling another.");
 
-        // Free: another seat (the neonatal CCC) and another period.
-        (await SeatAsync(db, NeonatalPanel, Trainee, 2026, 1)).Should().BeNull();
+        // Free: another period.
         (await SeatAsync(db, GeneralPanel, Trainee, 2026, 2)).Should().BeNull();
     }
 
@@ -1075,22 +1018,6 @@ public sealed class CommitteeAgendaHandlerTests
     }
 
     // ---- Staging ----------------------------------------------------------------------------------------------------
-
-    [Fact]
-    public async Task StagingPaed004AtTheGeneralReview_WhereTheNeonatalPanelDecidesIt_IsRefused_AndWritesNothing()
-    {
-        await using var db = await SeededDbAsync(withNeonatalPanel: true);
-        var review = await ScheduleAsync(db, GeneralPanel, Trainee, 2026, 1);
-        await StartWithEvidenceAsync(db, review.Id);
-
-        var stage = () => StageAsync(db, review.Id, EpaIdOf("PAED-004"));
-
-        (await stage.Should().ThrowAsync<InvalidOperationException>()).Which.Message
-            .Should().Be("PAED-004 is not on this review's agenda: Neonatal CCC decides it for this trainee. Stage it at a review before that panel.");
-        await SaveAndClearAsync(db);
-        (await db.PendingEntrustmentDecisions.CountAsync()).Should().Be(0);
-        (await db.CommitteeAgendaLines.AnyAsync(line => line.EpaCode == "PAED-004")).Should().BeFalse();
-    }
 
     [Fact]
     public async Task StagingAnEpaThatRoutesHere_ButIsNotOnTheAgenda_AddsTheChairsLine_AndRemovingTheDecisionTakesItOff()
@@ -1302,16 +1229,10 @@ public sealed class CommitteeAgendaHandlerTests
         CommitteeReviewPeriods.Around(december).Select(period => period.Key)
             .Should().Equal("2025-1", "2025-2", "2026-1", "2026-2", "2027-1", "2027-2");
 
-        await using var db = await SeededDbAsync(withNeonatalPanel: true);
+        await using var db = await SeededDbAsync();
         var review = await ScheduleAsync(db, GeneralPanel, Trainee, current.AcademicYear, current.Semester);
 
-        var inDecember = await AgendaAsync(db, review.Id, today: new DateOnly(2026, 12, 20));
-        Line(inDecember, "PAED-001").WindowLabel.Should().Be("2026 S2");
-        inDecember.RoutedElsewhere.Should().OnlyContain(line => line.Status == CommitteeAgendaElsewhereStatus.NotYetDecided,
-            "semester 2's window runs to 31 December, so nothing is missed in December");
-
-        var inJanuary = await AgendaAsync(db, review.Id, today: new DateOnly(2027, 1, 4));
-        inJanuary.RoutedElsewhere.Should().OnlyContain(line => line.Status == CommitteeAgendaElsewhereStatus.Missed);
+        Line(await AgendaAsync(db, review.Id), "PAED-001").WindowLabel.Should().Be("2026 S2");
     }
 
     [Fact]
@@ -1321,23 +1242,23 @@ public sealed class CommitteeAgendaHandlerTests
         var after = new DateOnly(2026, 7, 1);
         AgendaLineStanding[] none = [];
 
-        CommitteeAgendaStatus.Elsewhere(none, [], mayBeMissed: true, end, end).Should().Be(CommitteeAgendaElsewhereStatus.NotYetDecided);
-        CommitteeAgendaStatus.Elsewhere(none, [], mayBeMissed: true, end, after).Should().Be(CommitteeAgendaElsewhereStatus.Missed);
-        CommitteeAgendaStatus.Elsewhere(none, [], mayBeMissed: false, end, after)
-            .Should().Be(CommitteeAgendaElsewhereStatus.NotYetDecided, "opportunistic and partial-period decisions are never missed");
+        CommitteeAgendaStatus.WindowStanding(none, [], mayBeMissed: true, end, end).Should().Be(CommitteeWindowStanding.NotYetDecided);
+        CommitteeAgendaStatus.WindowStanding(none, [], mayBeMissed: true, end, after).Should().Be(CommitteeWindowStanding.Missed);
+        CommitteeAgendaStatus.WindowStanding(none, [], mayBeMissed: false, end, after)
+            .Should().Be(CommitteeWindowStanding.NotYetDecided, "opportunistic and partial-period decisions are never missed");
 
-        CommitteeAgendaStatus.Elsewhere([Standing(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, 1)], [], true, end, after)
-            .Should().Be(CommitteeAgendaElsewhereStatus.NotDecided);
-        CommitteeAgendaStatus.Elsewhere([Standing(CommitteeAgendaLineState.Due, CommitteeReviewState.InProgress, 1)], [], true, end, after)
-            .Should().Be(CommitteeAgendaElsewhereStatus.OnAgenda, "a sitting still open has it");
-        CommitteeAgendaStatus.Elsewhere(
+        CommitteeAgendaStatus.WindowStanding([Standing(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, 1)], [], true, end, after)
+            .Should().Be(CommitteeWindowStanding.NotDecided);
+        CommitteeAgendaStatus.WindowStanding([Standing(CommitteeAgendaLineState.Due, CommitteeReviewState.InProgress, 1)], [], true, end, after)
+            .Should().Be(CommitteeWindowStanding.OnAgenda, "a sitting still open has it");
+        CommitteeAgendaStatus.WindowStanding(
                 [
                     Standing(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, 1),
                     Standing(CommitteeAgendaLineState.Decided, CommitteeReviewState.Ratified, 2, starDecides: true)
                 ],
                 [],
                 true, end, after)
-            .Should().Be(CommitteeAgendaElsewhereStatus.Decided);
+            .Should().Be(CommitteeWindowStanding.Decided);
     }
 
     [Fact]
@@ -1349,30 +1270,30 @@ public sealed class CommitteeAgendaHandlerTests
         var end = new DateOnly(2026, 6, 30);
         var after = new DateOnly(2026, 7, 1);
 
-        CommitteeAgendaStatus.Elsewhere(
+        CommitteeAgendaStatus.WindowStanding(
                 [
                     Standing(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, 1),
                     Standing(CommitteeAgendaLineState.Decided, CommitteeReviewState.Ratified, 2, starDecides: false)
                 ],
                 [],
                 true, end, after)
-            .Should().Be(CommitteeAgendaElsewhereStatus.Missed, "a later sitting decided it, and that decision was revoked");
-        CommitteeAgendaStatus.Elsewhere(
+            .Should().Be(CommitteeWindowStanding.Missed, "a later sitting decided it, and that decision was revoked");
+        CommitteeAgendaStatus.WindowStanding(
                 [
                     Standing(CommitteeAgendaLineState.Decided, CommitteeReviewState.Ratified, 1, starDecides: false),
                     Standing(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, 2)
                 ],
                 [],
                 true, end, after)
-            .Should().Be(CommitteeAgendaElsewhereStatus.NotDecided, "the sitting after the revocation left it not decided");
-        CommitteeAgendaStatus.Elsewhere(
+            .Should().Be(CommitteeWindowStanding.NotDecided, "the sitting after the revocation left it not decided");
+        CommitteeAgendaStatus.WindowStanding(
                 [
                     Standing(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, 9, semester: 1),
                     Standing(CommitteeAgendaLineState.Decided, CommitteeReviewState.Ratified, 3, semester: 2, starDecides: false)
                 ],
                 [],
                 true, new DateOnly(2026, 12, 31), new DateOnly(2027, 1, 4))
-            .Should().Be(CommitteeAgendaElsewhereStatus.Missed, "a sitting for semester 2 sat after one for semester 1, whatever the ids");
+            .Should().Be(CommitteeWindowStanding.Missed, "a sitting for semester 2 sat after one for semester 1, whatever the ids");
     }
 
     private static AgendaLineStanding Standing(
@@ -1387,12 +1308,12 @@ public sealed class CommitteeAgendaHandlerTests
         var end = new DateOnly(2026, 12, 31);
         var open = new DateOnly(2026, 9, 24);
 
-        CommitteeAgendaStatus.Elsewhere([Standing(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, 1)], [], true, end, open)
-            .Should().Be(CommitteeAgendaElsewhereStatus.NotYetDecided);
-        CommitteeAgendaStatus.Elsewhere([Standing(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, 1, closing: true)], [], true, end, open)
-            .Should().Be(CommitteeAgendaElsewhereStatus.NotDecided);
-        CommitteeAgendaStatus.Elsewhere([Standing(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, 1)], [], true, end, new DateOnly(2027, 1, 4))
-            .Should().Be(CommitteeAgendaElsewhereStatus.NotDecided);
+        CommitteeAgendaStatus.WindowStanding([Standing(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, 1)], [], true, end, open)
+            .Should().Be(CommitteeWindowStanding.NotYetDecided);
+        CommitteeAgendaStatus.WindowStanding([Standing(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, 1, closing: true)], [], true, end, open)
+            .Should().Be(CommitteeWindowStanding.NotDecided);
+        CommitteeAgendaStatus.WindowStanding([Standing(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, 1)], [], true, end, new DateOnly(2027, 1, 4))
+            .Should().Be(CommitteeWindowStanding.NotDecided);
     }
 
     // ---- What the agenda does not hold ------------------------------------------------------------------------------
@@ -1530,8 +1451,8 @@ public sealed class CommitteeAgendaHandlerTests
 
     /// <summary>
     /// Records the committee's decision with the whole panel present, each an active committee member at its institution:
-    /// a quorum (T165, PanelSeat). A progression review's decision records a category; the neonatal CCC's reviews are
-    /// entrustment-only and record none (T131 slice 5).
+    /// a quorum (T165, PanelSeat). A progression review's decision records a category; an entrustment-only review records
+    /// none (T131 slice 5).
     /// </summary>
     private static async Task RecordDecisionAsync(ApplicationDbContext db, int reviewId, string? undecidedNote = null)
     {
@@ -1630,10 +1551,10 @@ public sealed class CommitteeAgendaHandlerTests
             .ToListAsync();
 
     private static async Task<CommitteeAgendaDto> AgendaAsync(
-        ApplicationDbContext db, int reviewId, ClaimsPrincipal? principal = null, DateOnly? today = null)
+        ApplicationDbContext db, int reviewId, ClaimsPrincipal? principal = null)
     {
         var agenda = await new GetCommitteeAgendaQueryHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
-            new GetCommitteeAgendaQuery(reviewId, principal ?? TestPrincipals.Administrator(), today ?? Today),
+            new GetCommitteeAgendaQuery(reviewId, principal ?? TestPrincipals.Administrator()),
             CancellationToken.None);
         db.ChangeTracker.Clear();
         return agenda;
@@ -1643,22 +1564,12 @@ public sealed class CommitteeAgendaHandlerTests
         => await db.CommitteeReviews.AsNoTracking().Where(review => review.Id == reviewId).Select(review => review.PanelId)
                .SingleOrDefaultAsync() switch
         {
-            NeonatalPanel => NeonatalChair(),
             SpecialityPanel => TestPrincipals.InRole(WombatRoles.CommitteeMember, "chair-s", InstitutionA),
             PanelAtB => TestPrincipals.InRole(WombatRoles.CommitteeMember, "chair-b", InstitutionB),
-            NeonatalPanelAtB => TestPrincipals.InRole(WombatRoles.CommitteeMember, "chair-bn", InstitutionB),
             _ => Chair()
         };
 
     private static ClaimsPrincipal Chair() => TestPrincipals.InRole(WombatRoles.CommitteeMember, "chair-a", InstitutionA);
-
-    private static ClaimsPrincipal NeonatalChair() => TestPrincipals.InRole(WombatRoles.CommitteeMember, "chair-n", InstitutionA);
-
-    private static CommitteeAgendaElsewhereDto Elsewhere(CommitteeAgendaDto agenda, string code)
-        => agenda.RoutedElsewhere.Should().ContainSingle(line => line.EpaCode == code).Subject;
-
-    private static CommitteeAgendaElsewhereDto Elsewhere(CommitteeAgendaPreviewDto preview, string code)
-        => preview.RoutedElsewhere.Should().ContainSingle(line => line.EpaCode == code).Subject;
 
     private static async Task SetProgrammeStartAsync(ApplicationDbContext db, string trainee, DateOnly start)
     {
@@ -1703,7 +1614,7 @@ public sealed class CommitteeAgendaHandlerTests
         ("PAED-020", 20), ("PAED-030", 30), ("PAED-040", 40)
     ];
 
-    private async Task<ApplicationDbContext> SeededDbAsync(bool withNeonatalPanel = false)
+    private async Task<ApplicationDbContext> SeededDbAsync()
     {
         var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(_databaseName)
@@ -1715,7 +1626,6 @@ public sealed class CommitteeAgendaHandlerTests
         db.Specialities.Add(new Speciality { Id = 1, CollegeId = 1, Name = "Paediatrics", IsActive = true });
         db.SubSpecialities.Add(new SubSpeciality { Id = 11, SpecialityId = 1, Name = "General Paediatrics", IsActive = true });
         db.Curricula.Add(new Curriculum { Id = CurriculumId, SubSpecialityId = 11, Name = "General Paediatrics", Version = "11.1" });
-        db.DecisionBodies.Add(new DecisionBody { Key = Neonatal, Name = "Neonatal team Clinical Competency Committee" });
         db.EntrustmentScales.Add(new EntrustmentScale { Id = 1, Name = "CPSA ladder" });
         db.EntrustmentLevels.AddRange(Enumerable.Range(1, 5).Select(order =>
             new EntrustmentLevel { Id = order, ScaleId = 1, Order = order, Label = order.ToString(System.Globalization.CultureInfo.InvariantCulture) }));
@@ -1729,8 +1639,8 @@ public sealed class CommitteeAgendaHandlerTests
             Item(1, QuotaPeriod.Semester),
             Item(2, QuotaPeriod.Semester),
             Item(3, QuotaPeriod.AcademicYear),
-            Item(4, QuotaPeriod.Semester, Neonatal),
-            Item(5, QuotaPeriod.Semester, Neonatal),
+            Item(4, QuotaPeriod.Semester),
+            Item(5, QuotaPeriod.Semester),
             Item(8, QuotaPeriod.AcademicYear, opportunistic: true),
             Item(20, cadence: null),
             Item(30, QuotaPeriod.Semester, owningInstitutionId: InstitutionB),
@@ -1748,12 +1658,8 @@ public sealed class CommitteeAgendaHandlerTests
                 ProgrammeStartDate = new DateOnly(2026, 3, 2), ExpectedCompletionDate = new DateOnly(2030, 3, 1)
             });
 
-        db.DecisionPanels.Add(Panel(GeneralPanel, "General CCC", InstitutionA, null, "chair-a", "member-a"));
-        db.DecisionPanels.Add(Panel(PanelAtB, "B's CCC", InstitutionB, null, "chair-b"));
-        if (withNeonatalPanel)
-        {
-            db.DecisionPanels.Add(Panel(NeonatalPanel, "Neonatal CCC", InstitutionA, Neonatal, "chair-n", "member-n"));
-        }
+        db.DecisionPanels.Add(Panel(GeneralPanel, "General CCC", InstitutionA, "chair-a", "member-a"));
+        db.DecisionPanels.Add(Panel(PanelAtB, "B's CCC", InstitutionB, "chair-b"));
 
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
@@ -1761,7 +1667,7 @@ public sealed class CommitteeAgendaHandlerTests
     }
 
     private static CurriculumItem Item(
-        int epaId, QuotaPeriod? cadence, string? body = null, bool opportunistic = false, int? owningInstitutionId = null)
+        int epaId, QuotaPeriod? cadence, bool opportunistic = false, int? owningInstitutionId = null)
         => new()
         {
             Id = 100 + epaId,
@@ -1770,13 +1676,12 @@ public sealed class CommitteeAgendaHandlerTests
             RequiredCount = 1,
             MinimumLevelOrder = 3,
             DecisionCadence = cadence,
-            DecisionBodyKey = body,
             DecisionIsOpportunistic = opportunistic,
             OwningInstitutionId = owningInstitutionId
         };
 
     private static DecisionPanel Panel(
-        int id, string name, int institutionId, string? body, string chair, string? member = null, int? specialityId = null)
+        int id, string name, int institutionId, string chair, string? member = null, int? specialityId = null)
         => new()
         {
             Id = id,
@@ -1784,7 +1689,6 @@ public sealed class CommitteeAgendaHandlerTests
             Scope = specialityId is null ? DecisionPanelScope.Institution : DecisionPanelScope.Speciality,
             SpecialityId = specialityId,
             InstitutionId = institutionId,
-            DecisionBodyKey = body,
             CreatedOn = DateTime.UtcNow,
             Members = member is null
                 ? [new DecisionPanelMember { UserId = chair, Role = DecisionPanelMemberRole.Chair }]

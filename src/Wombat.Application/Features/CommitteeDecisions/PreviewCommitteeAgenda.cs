@@ -19,7 +19,7 @@ namespace Wombat.Application.Features.CommitteeDecisions;
 /// previews no agenda, whatever other role they hold, and is told so before either id is looked up: the preview names the
 /// trainee's standing on every EPA due (T216).
 /// </remarks>
-/// <param name="Today">The day "missed" is judged on; the programme's today when null.</param>
+/// <param name="Today">The programme's today, which <paramref name="SittingOn" /> defaults to; the clock's when null.</param>
 /// <param name="SittingOn">
 /// The day the panel would sit, the form's Scheduled on: six full months of training are read on it (T430). Today when null.
 /// </param>
@@ -83,7 +83,6 @@ public sealed class PreviewCommitteeAgendaQueryHandler : IRequestHandler<Preview
             panel,
             sitting,
             request.SittingOn ?? today,
-            today,
             request.AssessBeforeSixMonths,
             cancellationToken);
 
@@ -93,7 +92,6 @@ public sealed class PreviewCommitteeAgendaQueryHandler : IRequestHandler<Preview
             sitting.ToString(),
             plan.TraineeHasCurriculum,
             plan.Lines.Select(line => CommitteeAgendaReader.ToDto(line, sitting, staged: false, decidedElsewhere: false, evidenceCount: 0)).ToArray(),
-            plan.RoutedElsewhere,
             plan.DecidedInWindow.Select(epa => epa.Code).ToArray())
         {
             PanelDecidesAnything = plan.PanelDecidesAnything,

@@ -46,7 +46,6 @@ public sealed class PanelSpecialityAdoptionTests
     private const int GeneralSurgery = 13;
     private const int GeneralInternalMedicine = 14;
 
-    private const string Neonatal = "neonatal";
 
     private const string NotAdopted =
         "Your institution has adopted no curriculum in this speciality, so a panel for it would have no trainee to review.";
@@ -124,27 +123,6 @@ public sealed class PanelSpecialityAdoptionTests
 
         (await act.Should().ThrowAsync<UnauthorizedAccessException>())
             .Which.Message.Should().Be("You can only manage panels in your institution.");
-        await SaveAndClearAsAuditPipelineWouldAsync(db);
-        (await StoredPanelsAsync()).Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task WhoMayAct_IsSaidBeforeWhatTheInstitutionHasAdopted()
-    {
-        // A speciality administrator naming a College committee is told, as before T245, that the committee is not theirs
-        // to name. An institutional administrator, who may name one, is told the speciality is not adopted, before the
-        // committee's slot or the members are read.
-        await using var db = await SeededDbAsync();
-        db.DecisionBodies.Add(new DecisionBody { Key = Neonatal, Name = "Neonatal team Clinical Competency Committee" });
-        await db.SaveChangesAsync();
-        db.ChangeTracker.Clear();
-
-        var speciality = await RefusalAsync(() => CreateAsync(db, Principal("SpecialityAdmin of General Medicine"), GeneralMedicine, Neonatal));
-        var institutional = await RefusalAsync(() => CreateAsync(db, Principal("InstitutionalAdmin"), GeneralMedicine, Neonatal));
-
-        speciality.Should().BeOfType<UnauthorizedAccessException>()
-            .Which.Message.Should().Be("Only an institutional administrator can say which College committee a panel sits as.");
-        institutional.Should().BeOfType<CommitteeRefusedException>().Which.Message.Should().Be(NotAdopted);
         await SaveAndClearAsAuditPipelineWouldAsync(db);
         (await StoredPanelsAsync()).Should().BeEmpty();
     }
@@ -365,7 +343,6 @@ public sealed class PanelSpecialityAdoptionTests
         ApplicationDbContext db,
         ClaimsPrincipal principal,
         int specialityId,
-        string? decisionBodyKey = null,
         int? institutionId = null)
         => await new CreateDecisionPanelCommandHandler(db, Seats).Handle(
             new CreateDecisionPanelCommand(
@@ -374,8 +351,7 @@ public sealed class PanelSpecialityAdoptionTests
                 institutionId,
                 specialityId,
                 Members(),
-                principal,
-                decisionBodyKey),
+                principal),
             CancellationToken.None);
 
     private static async Task<Exception> RefusalAsync(Func<Task> act)

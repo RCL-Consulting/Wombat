@@ -701,7 +701,7 @@ public sealed class CommitteeTraineeScopeTests
     private static async Task<CommitteeReviewDetailDto> OpenAsync(ApplicationDbContext db, ClaimsPrincipal principal, int reviewId)
     {
         var review = await new GetCommitteeReviewByIdQueryHandler(db, new NamedUsers()).Handle(
-            new GetCommitteeReviewByIdQuery(reviewId, principal, new DateOnly(2027, 1, 8)), CancellationToken.None);
+            new GetCommitteeReviewByIdQuery(reviewId, principal), CancellationToken.None);
         db.ChangeTracker.Clear();
         return review;
     }
@@ -712,7 +712,7 @@ public sealed class CommitteeTraineeScopeTests
         {
             "Review" => await OpenAsync(db, principal, reviewId),
             "Agenda" => await new GetCommitteeAgendaQueryHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
-                new GetCommitteeAgendaQuery(reviewId, principal, new DateOnly(2027, 1, 8)), CancellationToken.None),
+                new GetCommitteeAgendaQuery(reviewId, principal), CancellationToken.None),
             "Sampling" => await new GetSamplingConcentrationWarningsQueryHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
                 new GetSamplingConcentrationWarningsQuery(reviewId, principal), CancellationToken.None),
             "MsfOutsideSnapshot" => await new CountMsfCampaignsOutsideSnapshotQueryHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
@@ -1068,7 +1068,7 @@ public sealed class CommitteeTraineeScopeTests
     private static async Task<CommitteeAgendaPreviewDto> PreviewAsync(
         ApplicationDbContext db, ClaimsPrincipal principal, int panelId, string traineeUserId)
         => await new PreviewCommitteeAgendaQueryHandler(db, new NamedUsers()).Handle(
-            new PreviewCommitteeAgendaQuery(traineeUserId, panelId, 2026, 2, principal, new DateOnly(2026, 9, 24)),
+            new PreviewCommitteeAgendaQuery(traineeUserId, panelId, 2026, 2, principal),
             CancellationToken.None);
 
     private static async Task RunAsync(

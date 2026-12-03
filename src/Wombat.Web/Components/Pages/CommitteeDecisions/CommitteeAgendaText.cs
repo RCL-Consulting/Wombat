@@ -125,16 +125,6 @@ public static class CommitteeAgendaText
 
     private static string? NullIfBlank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
-    /// <summary>Where another panel's decision stands, as the line after its panel's name says it.</summary>
-    public static string ElsewhereLabel(CommitteeAgendaElsewhereStatus status) => status switch
-    {
-        CommitteeAgendaElsewhereStatus.Decided => "Decided",
-        CommitteeAgendaElsewhereStatus.OnAgenda => "On the agenda of an open review",
-        CommitteeAgendaElsewhereStatus.NotDecided => "Not decided",
-        CommitteeAgendaElsewhereStatus.Missed => "Missed",
-        _ => "Not yet decided"
-    };
-
     /// <summary>"PAED-004", "PAED-004 and PAED-005", "PAED-001, PAED-002 and PAED-004".</summary>
     public static string Codes(IEnumerable<string> codes)
     {
@@ -147,29 +137,6 @@ public static class CommitteeAgendaText
             1 => list[0],
             _ => string.Join(", ", list.Take(list.Length - 1)) + " and " + list[^1]
         };
-    }
-
-    /// <summary>
-    /// The warning on the progression decision while another panel still owes a decision in the period (O8: warn, never
-    /// refuse, when the general sitting comes first). Null when nothing is outstanding.
-    /// </summary>
-    public static string? SittingOrderWarning(CommitteeAgendaDto? agenda)
-    {
-        if (agenda is null)
-        {
-            return null;
-        }
-
-        var outstanding = agenda.UndecidedElsewhere;
-        if (outstanding.Count == 0)
-        {
-            return null;
-        }
-
-        var panels = Codes(outstanding.Select(line => line.PanelName).Distinct(StringComparer.Ordinal));
-        return $"{Codes(outstanding.Select(line => line.EpaCode))} {(outstanding.Count == 1 ? "is" : "are")} decided by " +
-               $"{panels} and not yet decided for {agenda.PeriodLabel}. A progression decision recorded now is taken " +
-               $"without {(outstanding.Count == 1 ? "it" : "them")}.";
     }
 
     /// <summary>The scheduling preview's opening: how many EPAs, and which are due at this sitting.</summary>
@@ -248,16 +215,12 @@ public static class CommitteeAgendaText
             : null;
     }
 
-    /// <summary>The scheduling preview's notes: what another panel decides, and what is already decided in the window.</summary>
+    /// <summary>The scheduling preview's notes: what is already decided in the window, and EPAs put on by hand early.</summary>
     public static IReadOnlyList<string> PreviewNotes(CommitteeAgendaPreviewDto preview)
     {
         ArgumentNullException.ThrowIfNull(preview);
 
-        var notes = preview.RoutedElsewhere
-            .GroupBy(line => line.PanelName, StringComparer.Ordinal)
-            .Select(group => $"{Codes(group.Select(line => line.EpaCode))} {(group.Count() == 1 ? "is" : "are")} decided by " +
-                             $"{group.Key}: schedule {(group.Count() == 1 ? "it" : "them")} separately.")
-            .ToList();
+        var notes = new List<string>();
 
         if (DecidedInWindowNote(preview.DecidedInWindow) is { } decided)
         {

@@ -41,7 +41,7 @@ public sealed partial class MyReviewsListTests : TestContext
         var cut = RenderPage(
             ListItem(33, "General CCC", semester: 2, new DateOnly(2027, 1, 8)),
             ListItem(31, "General CCC", semester: 2, new DateOnly(2026, 11, 2)),
-            ListItem(34, "Neonatal CCC", semester: 2, new DateOnly(2026, 11, 3)),
+            ListItem(34, "Paediatrics CCC", semester: 2, new DateOnly(2026, 11, 3)),
             ListItem(32, "General CCC", semester: 2, new DateOnly(2026, 9, 1), formative: true),
             ListItem(30, "General CCC", semester: 1, new DateOnly(2026, 6, 20)));
 
@@ -49,7 +49,7 @@ public sealed partial class MyReviewsListTests : TestContext
         views.Select(view => AccessibleNames.NameOf(cut, view)).Should().Equal(
             "View the 2026 S2 review before General CCC, scheduled 2027-01-08",
             "View the 2026 S2 review before General CCC, scheduled 2026-11-02",
-            "View the 2026 S2 review before Neonatal CCC",
+            "View the 2026 S2 review before Paediatrics CCC",
             "View the 2026 S2 formative review before General CCC",
             "View the 2026 S1 review before General CCC");
         views.Select(view => view.GetAttribute("href")).Should().Equal(

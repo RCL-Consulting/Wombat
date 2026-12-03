@@ -13,18 +13,16 @@ using FakeSender = Wombat.Web.Tests.Admin.CurriculumItemsFakeSender;
 namespace Wombat.Web.Tests.Admin;
 
 /// <summary>
-/// T131 slice 2, on the items list and an item's page of its own since T392 (flow 15, Q14): the item editor shows and edits each item's entrustment-decision cells, the cadence, the body
-/// that decides, and whether it is decided as opportunity allows.
+/// T131 slice 2, on the items list and an item's page of its own since T392 (flow 15, Q14): the item editor shows and
+/// edits each item's entrustment-decision cells, the cadence and whether it is decided as opportunity allows. It names no
+/// committee: one committee decides every EPA (T431).
 /// </summary>
 /// <remarks>
-/// Both silent failures are permissive-looking. A cadence select with no empty option would load a null cadence as its
-/// first option and save it; a form that dropped the body would send EPAs 4 and 5 back to the general panel on an unchanged
-/// save. The command takes all three positionally; these tests pin the page that fills them.
+/// A cadence select with no empty option would load a null cadence as its first option and save it. The command takes
+/// both cells positionally; these tests pin the page that fills them.
 /// </remarks>
 public sealed class CurriculumItemsDecisionTests : CurriculumItemsTestBase
 {
-    private const string NeonatalName = "Neonatal team Clinical Competency Committee";
-
     public CurriculumItemsDecisionTests()
     {
         SignIn(WombatRoles.Administrator);
@@ -33,14 +31,14 @@ public sealed class CurriculumItemsDecisionTests : CurriculumItemsTestBase
     // ---- The table ----
 
     [Fact]
-    public void TheTargetCell_SaysHowEachItemIsDecided_AndByWhom()
+    public void TheTargetCell_SaysHowEachItemIsDecided()
     {
         var cut = RenderList(Catalogue());
 
         cut.FindAll("thead th").Select(header => header.TextContent.Trim()).Should().Contain("Target and decision")
             .And.HaveCount(6, "the decision shares the target's cell (T131), in six columns (decision 1)");
 
-        DecisionLine(cut, "PAED-001").Should().Be($"Decided each semester, by the {NeonatalName}");
+        DecisionLine(cut, "PAED-001").Should().Be("Decided each semester");
         DecisionLine(cut, "PAED-002").Should().Be("Decided each academic year, as opportunity allows");
         DecisionLine(cut, "PAED-003").Should().Be("No decision cadence",
             "null is 'no published cadence', never shown as the zero value's 'each academic year'");
@@ -55,15 +53,13 @@ public sealed class CurriculumItemsDecisionTests : CurriculumItemsTestBase
         var cut = RenderItem(sender, 11);
 
         SelectedValue(cut, "#item-decision-cadence").Should().Be(nameof(QuotaPeriod.Semester));
-        SelectedValue(cut, "#item-decision-body").Should().Be("neonatal");
-        cut.Find("#item-decision-body").QuerySelectorAll("option").Select(option => option.TextContent.Trim())
-            .Should().Equal("The trainee's general panel", NeonatalName);
+        cut.FindAll("#item-decision-body").Should().BeEmpty("no committee but the institution's own decides an EPA (T431)");
 
         cut.Find("form").Submit();
 
         var command = sender.Updates.Should().ContainSingle().Subject;
-        (command.DecisionCadence, command.DecisionBodyKey, command.DecisionIsOpportunistic)
-            .Should().Be(((QuotaPeriod?)QuotaPeriod.Semester, (string?)"neonatal", false));
+        (command.DecisionCadence, command.DecisionIsOpportunistic)
+            .Should().Be(((QuotaPeriod?)QuotaPeriod.Semester, false));
     }
 
     [Fact]
@@ -79,7 +75,6 @@ public sealed class CurriculumItemsDecisionTests : CurriculumItemsTestBase
 
         var command = sender.Updates.Should().ContainSingle().Subject;
         command.DecisionCadence.Should().BeNull("an unchanged save must not turn 'no cadence' into the zero value");
-        command.DecisionBodyKey.Should().BeNull();
     }
 
     [Fact]
@@ -101,26 +96,14 @@ public sealed class CurriculumItemsDecisionTests : CurriculumItemsTestBase
         (command.DecisionCadence, command.DecisionIsOpportunistic).Should().Be(((QuotaPeriod?)null, false));
     }
 
-    [Fact]
-    public void ChoosingTheGeneralPanel_SendsNoBody()
-    {
-        var sender = Catalogue();
-        var cut = RenderItem(sender, 11);
-        cut.Find("#item-decision-body").Change(string.Empty);
-        cut.Find("form").Submit();
-
-        sender.Updates.Should().ContainSingle().Which.DecisionBodyKey.Should().BeNull("a blank select value is no body, not an empty key");
-    }
-
     // ---- The Add form ----
 
     [Fact]
-    public void TheAddForm_StartsOnNoCadence_TheGeneralPanel_AndAnUntickedDisabledBox()
+    public void TheAddForm_StartsOnNoCadence_AndAnUntickedDisabledBox()
     {
         var cut = RenderItem(Catalogue());
 
         SelectedValue(cut, "#item-decision-cadence").Should().BeEmpty("no default anybody chose");
-        SelectedValue(cut, "#item-decision-body").Should().BeEmpty();
         var box = cut.Find("#item-decision-opportunistic");
         box.HasAttribute("checked").Should().BeFalse();
         box.HasAttribute("disabled").Should().BeTrue();
@@ -135,17 +118,16 @@ public sealed class CurriculumItemsDecisionTests : CurriculumItemsTestBase
         cut.Find("#item-decision-cadence").Change(nameof(QuotaPeriod.AcademicYear));
         cut.Find("#item-decision-opportunistic").HasAttribute("disabled").Should().BeFalse("a cadence enables it");
         cut.Find("#item-decision-opportunistic").Change(true);
-        cut.Find("#item-decision-body").Change("neonatal");
         cut.Find("#item-minimum").Change("3");
         cut.Find("form").Submit();
 
         var command = sender.Adds.Should().ContainSingle().Subject;
-        (command.DecisionCadence, command.DecisionBodyKey, command.DecisionIsOpportunistic)
-            .Should().Be(((QuotaPeriod?)QuotaPeriod.AcademicYear, (string?)"neonatal", true));
+        (command.DecisionCadence, command.DecisionIsOpportunistic)
+            .Should().Be(((QuotaPeriod?)QuotaPeriod.AcademicYear, true));
     }
 
     [Fact]
-    public void AddingAnItemWithNothingChosen_SendsNoCadenceAndNoBody()
+    public void AddingAnItemWithNothingChosen_SendsNoCadence()
     {
         var sender = Catalogue();
         var cut = RenderItem(sender);
@@ -154,8 +136,8 @@ public sealed class CurriculumItemsDecisionTests : CurriculumItemsTestBase
         cut.Find("form").Submit();
 
         var command = sender.Adds.Should().ContainSingle().Subject;
-        (command.DecisionCadence, command.DecisionBodyKey, command.DecisionIsOpportunistic)
-            .Should().Be(((QuotaPeriod?)null, (string?)null, false));
+        (command.DecisionCadence, command.DecisionIsOpportunistic)
+            .Should().Be(((QuotaPeriod?)null, false));
     }
 
     // ---- helpers ----
@@ -164,7 +146,7 @@ public sealed class CurriculumItemsDecisionTests : CurriculumItemsTestBase
     private static FakeSender Catalogue()
         => new(
         [
-            FakeSender.Item(11, 1, 3, QuotaPeriod.Semester, null, decisionCadence: QuotaPeriod.Semester, decisionBodyKey: "neonatal"),
+            FakeSender.Item(11, 1, 3, QuotaPeriod.Semester, null, decisionCadence: QuotaPeriod.Semester),
             FakeSender.Item(12, 2, 1, QuotaPeriod.AcademicYear, null, decisionCadence: QuotaPeriod.AcademicYear, decisionIsOpportunistic: true),
             FakeSender.Item(13, 3, 2, QuotaPeriod.Semester, null)
         ]);

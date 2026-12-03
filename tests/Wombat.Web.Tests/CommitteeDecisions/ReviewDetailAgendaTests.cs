@@ -245,29 +245,6 @@ public sealed partial class ReviewDetailAgendaTests : TestContext
     }
 
     [Fact]
-    public void WhatAnotherPanelDecides_IsListedReadOnly_AndTheProgressionDecisionWarnsWhileItIsUndecided()
-    {
-        var agenda = Agenda(Due(1, "PAED-001")) with
-        {
-            RoutedElsewhere =
-            [
-                new CommitteeAgendaElsewhereDto(4, "PAED-004", "Newborn", 11, "Neonatal CCC", "2026 S1", CommitteeAgendaElsewhereStatus.NotYetDecided),
-                new CommitteeAgendaElsewhereDto(5, "PAED-005", "Sick newborn", 11, "Neonatal CCC", "2026 S1", CommitteeAgendaElsewhereStatus.Missed)
-            ]
-        };
-
-        var cut = Render(CommitteeReviewState.InProgress, agenda);
-
-        Text(cut.Find("#agenda-elsewhere-4")).Should().Contain("PAED-004 — Newborn").And.Contain("Neonatal CCC · 2026 S1").And.Contain("Not yet decided");
-        cut.Find("#agenda-elsewhere-5 .badge").ClassList.Should().Contain("badge-declined");
-        cut.Find("#agenda-elsewhere-5 .badge").TextContent.Should().Be("Missed");
-        cut.Find("#agenda-elsewhere-4").QuerySelectorAll("button").Should().BeEmpty();
-        cut.Find("#sitting-order-warning").TextContent.Should().Be(
-            "PAED-004 and PAED-005 are decided by Neonatal CCC and not yet decided for 2026 S1. A progression decision " +
-            "recorded now is taken without them.");
-    }
-
-    [Fact]
     public void WhatAStarAlreadyDecidedInTheWindow_IsNamedInTheAgendaCard_InThePreviewsWords()
     {
         // T215: the planner left these off because a STAR already decided their window; the card says so, as the
@@ -765,7 +742,7 @@ public sealed partial class ReviewDetailAgendaTests : TestContext
     }
 
     private static CommitteeAgendaDto Agenda(params CommitteeAgendaLineDto[] lines)
-        => new(30, 2026, 1, "2026 S1", false, lines, []);
+        => new(30, 2026, 1, "2026 S1", false, lines);
 
     private static CommitteeAgendaLineDto Due(int epaId, string code)
         => Line(epaId, code, CommitteeAgendaLineStatus.Due, CommitteeAgendaLineState.Due, closing: true);

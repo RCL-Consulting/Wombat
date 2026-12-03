@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Domain.CommitteeDecisions;
-using Wombat.Domain.Curricula;
 using Wombat.Domain.Institutions;
 
 namespace Wombat.Application.Features.CommitteeDecisions;
@@ -27,7 +26,6 @@ public sealed class GetDecisionPanelByIdQueryHandler : IRequestHandler<GetDecisi
         var panel = await _dbContext.Set<DecisionPanel>()
             .AsNoTracking()
             .Include(entity => entity.Members)
-            .Include(entity => entity.DecisionBody)
             .SingleOrDefaultAsync(entity => entity.Id == request.PanelId, cancellationToken);
 
         if (panel is null)
@@ -46,7 +44,7 @@ public sealed class GetDecisionPanelByIdQueryHandler : IRequestHandler<GetDecisi
             return null;
         }
 
-        var detail = DecisionPanelBodies.ToDetailDto(panel, panel.DecisionBody?.Name);
+        var detail = DecisionPanelReads.ToDetailDto(panel);
 
         // A panel's page names the panel and what it covers above its forms (T364, Q6; T260), and every member by name as
         // stored, so a member who can no longer sit is named in the warning, not counted (round 3 M6).
@@ -66,7 +64,6 @@ public sealed class GetDecisionPanelByIdQueryHandler : IRequestHandler<GetDecisi
             : null;
 
         var openReviews = await OpenReviewsAsync(panel.Id, request.Principal, cancellationToken);
-        var first = openReviews.FirstOrDefault();
 
         return detail with
         {
@@ -79,19 +76,15 @@ public sealed class GetDecisionPanelByIdQueryHandler : IRequestHandler<GetDecisi
                 .ToArray(),
             InstitutionName = institutionName,
             SpecialityName = specialityName,
-            OpenReviews = openReviews.Select(review => review.Dto).ToArray(),
-            // The refusal Save committee would meet, said first (T364, F5): the same sentence, naming the same review.
-            DecisionBodyLock = first is null
-                ? null
-                : SetDecisionPanelBodyCommandHandler.ReviewStillOpen(first.Dto.Id, first.Period, first.Dto.State)
+            OpenReviews = openReviews
         };
     }
 
     /// <summary>
-    /// The reviews still open before the panel (<see cref="SetDecisionPanelBodyCommandHandler.OpenStates" />), oldest
+    /// The reviews still open before the panel (<see cref="DecisionPanelReads.OpenStates" />), oldest
     /// first, each marked with whether this reader may open it, by the review read ladder (T364, Q6).
     /// </summary>
-    private async Task<IReadOnlyList<OpenReview>> OpenReviewsAsync(
+    private async Task<IReadOnlyList<PanelOpenReviewDto>> OpenReviewsAsync(
         int panelId,
         ClaimsPrincipal principal,
         CancellationToken cancellationToken)
@@ -101,7 +94,7 @@ public sealed class GetDecisionPanelByIdQueryHandler : IRequestHandler<GetDecisi
             .Include(review => review.Panel)
             .ThenInclude(reviewPanel => reviewPanel.Members)
             .Where(review => review.PanelId == panelId &&
-                             SetDecisionPanelBodyCommandHandler.OpenStates.Contains(review.State))
+                             DecisionPanelReads.OpenStates.Contains(review.State))
             .OrderBy(review => review.Id)
             .ToListAsync(cancellationToken);
 
@@ -115,20 +108,12 @@ public sealed class GetDecisionPanelByIdQueryHandler : IRequestHandler<GetDecisi
             .ToHashSet();
 
         return reviews
-            .Select(review =>
-            {
-                var period = review.Period;
-                return new OpenReview(
-                    new PanelOpenReviewDto(
-                        review.Id,
-                        period.ToString(),
-                        review.State,
-                        CommitteeDecisionWording.StateInSentence(review.State),
-                        readable.Contains(review.Id)),
-                    period);
-            })
+            .Select(review => new PanelOpenReviewDto(
+                review.Id,
+                review.Period.ToString(),
+                review.State,
+                CommitteeDecisionWording.StateInSentence(review.State),
+                readable.Contains(review.Id)))
             .ToArray();
     }
-
-    private sealed record OpenReview(PanelOpenReviewDto Dto, AcademicPeriod Period);
 }

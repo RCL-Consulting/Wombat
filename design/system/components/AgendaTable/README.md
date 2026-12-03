@@ -35,7 +35,7 @@ The agenda, the committee review's spine (`Pages/CommitteeDecisions/Review/Agend
   - **Evidence**: "3 items", "1 item".
   - **Action** (`td.agenda-line-action > div.actions-cell`): the chair's alone, and only while some line offers something (T213, T226); anyone else reads four columns, never an empty fifth.
 - Each line `tr.agenda-line#agenda-line-{EpaId}`; the open line takes `.is-editing`, and the row under it, `tr.is-editing.agenda-form-row#agenda-form-{EpaId}` (one cell spanning the table, padded 16px), holds the form; the two share `tr.is-editing`'s stripe. A result row is `tr.agenda-result-row` (padded 16px). Neither the form row nor the result row takes the row hover.
-- "Decided by another panel" (h3), a read-only list: each EPA ("PAED-001 — Providing paediatric emergency care to children", bold), the panel that decides it and the window, and its badge (`BadgeFor.AgendaElsewhere`: Not yet decided, On the agenda of an open review, Decided, Not decided, Missed).
+- No "Decided by another panel" list: one committee decides every EPA, the neonatal EPAs 4 and 5 included (T431).
 - The foot form, in `div.agenda-foot#agenda-foot` (a rule above, 24px each side of it).
 
 ## The states and their words

@@ -144,25 +144,19 @@ public static class CommitteeDecisionWording
         "The final review before the programme ends: it decides the trainee's progression, and whether they may graduate.";
 
     /// <summary>
-    /// What a review of <paramref name="type" /> decides, said under its radio on the schedule page (T364, S1): before a
-    /// panel sitting as a College committee, entrustment only, named; at a general panel's semester-2 sitting, the year's
-    /// progression.
+    /// What a review of <paramref name="type" /> decides, said under its radio on the schedule page (T364, S1): at a
+    /// semester-2 sitting, the year's progression.
     /// </summary>
     /// <param name="type">The type offered (<see cref="CommitteeReviewTypes.Allowed" />).</param>
-    /// <param name="panelName">The panel chosen.</param>
-    /// <param name="decisionBodyName">The College committee the panel sits as, or null for a general panel.</param>
     /// <param name="semester">The semester, 1 or 2, of the period chosen.</param>
-    public static string ReviewTypeHelp(CommitteeReviewType type, string panelName, string? decisionBodyName, int semester)
+    public static string ReviewTypeHelp(CommitteeReviewType type, int semester)
         => type switch
         {
             CommitteeReviewType.AnnualProgression => semester == 2
                 ? "The semester-2 sitting decides the trainee's progression for the year."
                 : "Decides the trainee's progression for the year.",
             CommitteeReviewType.PreGraduation => PreGraduationHelp,
-            CommitteeReviewType.EntrustmentOnly => decisionBodyName is not null
-                ? $"{panelName} sits as the {decisionBodyName}, which decides entrustment only: a review before it records " +
-                  "no progression category."
-                : "Decides entrustment only: it records no progression category.",
+            CommitteeReviewType.EntrustmentOnly => "Decides entrustment only: it records no progression category.",
             _ => ReviewTypeLabel(type)
         };
 

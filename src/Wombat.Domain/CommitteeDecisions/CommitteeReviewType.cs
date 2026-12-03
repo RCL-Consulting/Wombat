@@ -23,9 +23,8 @@ public enum CommitteeReviewType
     PreGraduation = 2,
 
     /// <summary>
-    /// Decides entrustment only, with no progression category (T131 slice 5). Always the type of a review before a panel
-    /// sitting as a College decision body (the neonatal CCC decides EPAs 4 and 5, and nobody's progression); a general
-    /// panel's semester-1 sitting may be one too, when it decides no progression. The semester-2 sitting always does.
+    /// Decides entrustment only, with no progression category (T131 slice 5). A semester-1 sitting may be one, when it
+    /// decides no progression. The semester-2 sitting always does.
     /// </summary>
     EntrustmentOnly = 3
 }

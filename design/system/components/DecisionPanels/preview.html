@@ -1,4 +1,4 @@
-<!-- @dsCard group="Committee" height=2500 width=974 subtitle="Decision panels: who sits on each panel by name, Edit where the panel's page opens, New panel once creating would be accepted, and Who decides each EPA in ranges; an administrator's institution first, loading, failed, and stacked at 768" -->
+<!-- @dsCard group="Committee" height=2500 width=974 subtitle="Decision panels: who sits on each panel by name, Edit where the panel's page opens, New panel once creating would be accepted; an administrator's institution first, loading, failed, and stacked at 768" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -21,7 +21,7 @@
 </style>
 </head>
 <body>
-<p class="pv-cap">Nolwazi Mbatha, Institutional admin (Step 2.22 onward): New panel in the header; the panel's members by name; Edit named for its panel; Who decides each EPA, its EPAs as ranges</p>
+<p class="pv-cap">Nolwazi Mbatha, Institutional admin (Step 2.22 onward): New panel in the header; the panel's members by name; Edit named for its panel</p>
 <div class="committee-calendar">
   <div class="header-container">
     <div>
@@ -41,7 +41,6 @@
           <tr role="row">
             <th scope="col" role="columnheader">Name</th>
             <th scope="col" role="columnheader">Scope</th>
-            <th scope="col" role="columnheader">Decides for</th>
             <th scope="col" role="columnheader">Members</th>
             <th scope="col" role="columnheader"><span class="visually-hidden">Actions</span></th>
           </tr>
@@ -50,7 +49,6 @@
           <tr role="row">
             <th scope="row" role="rowheader">Paed Annual Review Panel</th>
             <td role="cell" data-label="Scope">Speciality · Paediatrics</td>
-            <td role="cell" data-label="Decides for">General panel</td>
             <td role="cell" data-label="Members">4: Thandi Zulu (chair), Sarah Botha, David Naidoo, John van Rensburg (external)</td>
             <td role="cell"><div class="actions-cell"><a class="btn btn-outline btn-sm" href="#" aria-label="Edit Paed Annual Review Panel">Edit</a></div></td>
           </tr>
@@ -58,32 +56,6 @@
       </table>
     </div>
   </div>
-  <section class="panel-section" aria-labelledby="routing-title">
-    <h2 id="routing-title">Who decides each EPA</h2>
-    <p class="muted">Which panel takes each EPA's entrustment decision for a trainee of each programme at Kgosi Kgari Teaching Hospital. An EPA the College gives to a named committee (EPAs 4 and 5 to the neonatal CCC) goes to a panel sitting as it, one covering the trainee's speciality before an institution-wide one, and to the general panels while none does.</p>
-    <h3 id="routing-programme-1">Paediatric EPA Curriculum 11.1</h3>
-    <div class="table-container shadow">
-      <table class="clinic-table clinic-table--stack clinic-table--stack-wide" role="table">
-        <caption>Who decides each EPA of Paediatric EPA Curriculum 11.1</caption>
-        <thead role="rowgroup">
-          <tr role="row">
-            <th scope="col" role="columnheader">EPAs</th>
-            <th scope="col" role="columnheader">Decided by</th>
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
-          <tr role="row">
-            <th scope="row" role="rowheader">PAED-001 to PAED-003, PAED-006 to PAED-015</th>
-            <td role="cell" data-label="Decided by">Paed Annual Review Panel</td>
-          </tr>
-          <tr role="row">
-            <th scope="row" role="rowheader">PAED-004, PAED-005</th>
-            <td role="cell" data-label="Decided by">Paed Annual Review Panel. No panel covering this programme sits as the Neonatal team Clinical Competency Committee, so the general panel decides.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
 </div>
 
 <p class="pv-cap">Sarah Botha, Committee member (Step 4.14): no New panel, no actions column; the panels are read here</p>
@@ -101,7 +73,6 @@
         <tr role="row">
           <th scope="col" role="columnheader">Name</th>
           <th scope="col" role="columnheader">Scope</th>
-          <th scope="col" role="columnheader">Decides for</th>
           <th scope="col" role="columnheader">Members</th>
         </tr>
       </thead>
@@ -109,7 +80,6 @@
         <tr role="row">
           <th scope="row" role="rowheader">Paed Annual Review Panel</th>
           <td role="cell" data-label="Scope">Speciality · Paediatrics</td>
-          <td role="cell" data-label="Decides for">General panel</td>
           <td role="cell" data-label="Members">4: Thandi Zulu (chair), Sarah Botha, David Naidoo, John van Rensburg (external)</td>
         </tr>
       </tbody>
@@ -142,13 +112,9 @@
       <div class="state-panel-copy">An administrator belongs to no institution, so the panels are shown for the one chosen above.</div>
     </div>
   </div>
-  <section class="panel-section" aria-labelledby="routing-title-2">
-    <h2 id="routing-title-2">Who decides each EPA</h2>
-    <p class="muted">Choose an institution to see which panel decides each EPA there.</p>
-  </section>
 </div>
 
-<p class="pv-cap">Loading (T329): the header, the status line, skeletons, and Who decides each EPA's heading over skeletons, never "no routing"</p>
+<p class="pv-cap">Loading (T329): the header, the status line and skeletons, never a sentence about what is not yet read</p>
 <div class="committee-calendar">
   <div class="header-container">
     <div>
@@ -158,13 +124,9 @@
   </div>
   <p class="visually-hidden" role="status">Loading Decision panels.</p>
   <div aria-hidden="true"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
-  <section class="panel-section" aria-labelledby="routing-title-3">
-    <h2 id="routing-title-3">Who decides each EPA</h2>
-    <div aria-hidden="true"><div class="skeleton"></div><div class="skeleton"></div></div>
-  </section>
 </div>
 
-<p class="pv-cap">The read failed (T338): fixed words and Try again; Who decides each EPA is not drawn</p>
+<p class="pv-cap">The read failed (T338): fixed words and Try again</p>
 <div class="action-result" tabindex="-1">
 <div class="alert alert-danger" role="alert">
   <div class="alert-row">
@@ -181,13 +143,12 @@
       <table class="clinic-table clinic-table--stack clinic-table--stack-wide" role="table">
         <caption>Decision panels at Kgosi Kgari Teaching Hospital</caption>
         <thead role="rowgroup">
-          <tr role="row"><th scope="col">Name</th><th scope="col">Scope</th><th scope="col">Decides for</th><th scope="col">Members</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+          <tr role="row"><th scope="col">Name</th><th scope="col">Scope</th><th scope="col">Members</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
         </thead>
         <tbody role="rowgroup">
           <tr role="row">
             <th scope="row" role="rowheader">Paed Annual Review Panel</th>
             <td role="cell" data-label="Scope">Speciality · Paediatrics</td>
-            <td role="cell" data-label="Decides for">General panel</td>
             <td role="cell" data-label="Members">4: Thandi Zulu (chair), Sarah Botha, David Naidoo, John van Rensburg (external)</td>
             <td role="cell"><div class="actions-cell"><a class="btn btn-outline btn-sm" href="#" aria-label="Edit Paed Annual Review Panel">Edit</a></div></td>
           </tr>

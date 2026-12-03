@@ -1045,10 +1045,6 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("DecisionBodyKey")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
-
                     b.Property<int>("InstitutionId")
                         .HasColumnType("integer");
 
@@ -1065,18 +1061,9 @@ namespace Wombat.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DecisionBodyKey");
-
                     b.HasIndex("InstitutionId");
 
                     b.HasIndex("Name");
-
-                    b.HasIndex("InstitutionId", "SpecialityId", "DecisionBodyKey")
-                        .IsUnique()
-                        .HasDatabaseName("IX_DecisionPanels_InstitutionId_SpecialityId_DecisionBodyKey")
-                        .HasFilter("\"DecisionBodyKey\" IS NOT NULL");
-
-                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("InstitutionId", "SpecialityId", "DecisionBodyKey"), false);
 
                     b.ToTable("DecisionPanels", null, t =>
                         {
@@ -1168,10 +1155,6 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<int>("CurriculumId")
                         .HasColumnType("integer");
 
-                    b.Property<string>("DecisionBodyKey")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
-
                     b.Property<int?>("DecisionCadence")
                         .HasColumnType("integer");
 
@@ -1209,8 +1192,6 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("DecisionBodyKey");
 
                     b.HasIndex("EpaId");
 
@@ -1310,22 +1291,6 @@ namespace Wombat.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_CurriculumItemProgresses_Semester", "\"Semester\" IN (1, 2)");
                         });
-                });
-
-            modelBuilder.Entity("Wombat.Domain.Curricula.DecisionBody", b =>
-                {
-                    b.Property<string>("Key")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.HasKey("Key");
-
-                    b.ToTable("DecisionBodies", (string)null);
                 });
 
             modelBuilder.Entity("Wombat.Domain.DataRights.DataRightsErasureRecord", b =>
@@ -3114,18 +3079,11 @@ namespace Wombat.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Wombat.Domain.CommitteeDecisions.DecisionPanel", b =>
                 {
-                    b.HasOne("Wombat.Domain.Curricula.DecisionBody", "DecisionBody")
-                        .WithMany()
-                        .HasForeignKey("DecisionBodyKey")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("Wombat.Domain.Institutions.Institution", null)
                         .WithMany()
                         .HasForeignKey("InstitutionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("DecisionBody");
                 });
 
             modelBuilder.Entity("Wombat.Domain.CommitteeDecisions.DecisionPanelMember", b =>
@@ -3158,11 +3116,6 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Wombat.Domain.Curricula.DecisionBody", "DecisionBody")
-                        .WithMany()
-                        .HasForeignKey("DecisionBodyKey")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("Wombat.Domain.Epas.Epa", "Epa")
                         .WithMany("CurriculumItems")
                         .HasForeignKey("EpaId")
@@ -3180,8 +3133,6 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Curriculum");
-
-                    b.Navigation("DecisionBody");
 
                     b.Navigation("Epa");
 

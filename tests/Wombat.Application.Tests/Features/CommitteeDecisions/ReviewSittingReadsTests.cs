@@ -259,7 +259,7 @@ public sealed class ReviewSittingReadsTests
 
     private static Task<CommitteeReviewDetailDto> ReadAsync(ApplicationDbContext db, ClaimsPrincipal principal)
         => new GetCommitteeReviewByIdQueryHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
-            new GetCommitteeReviewByIdQuery(ReviewId, principal, new DateOnly(2026, 10, 12)), CancellationToken.None);
+            new GetCommitteeReviewByIdQuery(ReviewId, principal), CancellationToken.None);
 
     private static Task<StartPreviewDto?> PreviewAsync(ApplicationDbContext db, ClaimsPrincipal principal, int reviewId = ReviewId)
         => new GetStartPreviewQueryHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(

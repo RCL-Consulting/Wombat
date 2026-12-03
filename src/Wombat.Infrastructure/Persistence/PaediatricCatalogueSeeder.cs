@@ -104,9 +104,6 @@ public sealed class PaediatricCatalogueSeeder
         // First, so the vocabulary exists before anything that names it: an allow-list or a type's instrument.
         await EnsureWbaToolsAsync(catalogue.WbaToolVocabulary, cancellationToken);
 
-        // Before the curriculum too, and for a harder reason: an item's DecisionBodyKey is a foreign key (T131).
-        await EnsureDecisionBodiesAsync(catalogue.DecisionBodyVocabulary, cancellationToken);
-
         // Each row by its seed key (T221). Created only when the database holds none of the catalogue.
         var rows = await FindCatalogueAsync(catalogue, cancellationToken)
             ?? await CreateCatalogueAsync(catalogue, cancellationToken);
@@ -323,7 +320,7 @@ public sealed class PaediatricCatalogueSeeder
             // Open for adoption, said here (T392, F5): a version made by a command or a clone starts held back.
             IsActive = true,
             // The provenance pin (T109) is stamped here, on create, and nowhere else (T174).
-            Items = epas.Select(pair => BuildCurriculumItem(pair.Epa, scale, pair.Seed, catalogue.DecisionBodyVocabulary)).ToList()
+            Items = epas.Select(pair => BuildCurriculumItem(pair.Epa, scale, pair.Seed)).ToList()
         };
 
         // Added in catalogue order, so the EPAs and items are numbered in it, as they were when each had its own save.
@@ -522,37 +519,6 @@ public sealed class PaediatricCatalogueSeeder
     }
 
     /// <summary>
-    /// Inserts the College's decision bodies and keeps each row's name equal to the catalogue (T131, Decision 2).
-    /// </summary>
-    /// <remarks>
-    /// A reconcile, like <see cref="EnsureWbaToolsAsync" />, and safe for the same reason: there is no admin command for
-    /// DecisionBodies, so the catalogue is the only author a row can have. On a database the T131 migration stamped, the
-    /// row it inserted is found here and left as it is. A key the catalogue no longer lists is left in place: an item may
-    /// still name it, and the foreign key would refuse the delete anyway.
-    /// </remarks>
-    private async Task EnsureDecisionBodiesAsync(IReadOnlyList<DecisionBodySeed> vocabulary, CancellationToken cancellationToken)
-    {
-        var existing = await _dbContext.DecisionBodies.ToDictionaryAsync(body => body.Key, StringComparer.Ordinal, cancellationToken);
-
-        foreach (var seed in vocabulary)
-        {
-            var key = DecisionBody.NormalizeKey(seed.Key)
-                ?? throw new InvalidOperationException("The paediatric EPA catalogue names a decision body with a blank key.");
-
-            if (!existing.TryGetValue(key, out var body))
-            {
-                body = new DecisionBody { Key = key };
-                _dbContext.DecisionBodies.Add(body);
-                existing[key] = body;
-            }
-
-            body.Name = seed.Name;
-        }
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
-    }
-
-    /// <summary>
     /// Logs, and never writes, when the Paediatrics sub-speciality does not default to the v11.1 ladder (T187).
     /// </summary>
     /// <remarks>
@@ -639,7 +605,7 @@ public sealed class PaediatricCatalogueSeeder
                     continue;
                 }
 
-                curriculum.Items.Add(BuildCurriculumItem(epa, scale, seed, catalogue.DecisionBodyVocabulary));
+                curriculum.Items.Add(BuildCurriculumItem(epa, scale, seed));
             }
 
             await _dbContext.SaveChangesAsync(cancellationToken);
@@ -657,14 +623,14 @@ public sealed class PaediatricCatalogueSeeder
     }
 
     /// <summary>
-    /// Logs, and never writes, every seeded item whose decision cadence, decision body or opportunistic flag no longer
-    /// matches the catalogue (T131).
+    /// Logs, and never writes, every seeded item whose decision cadence or opportunistic flag no longer matches the
+    /// catalogue (T131).
     /// </summary>
     /// <remarks>
     /// The same contract as the target, tool-list and scale-pin passes, for the same reason. Null is a meaningful cadence
-    /// ("no published cadence") and a meaningful body ("the general panel"), and both are what an administrator saves when
-    /// they clear the field on purpose, so a boot-time <c>is null</c> backfill could not tell a choice from a gap. Existing
-    /// databases were stamped once by the T131 migration; a later change reaches them only through a new migration.
+    /// ("no published cadence"), and it is what an administrator saves when they clear the field on purpose, so a
+    /// boot-time <c>is null</c> backfill could not tell a choice from a gap. Existing databases were stamped once by the
+    /// T131 migration; a later change reaches them only through a new migration.
     /// </remarks>
     private void WarnWhereDecisionsDifferFromTheCatalogue(
         Curriculum curriculum,
@@ -684,20 +650,16 @@ public sealed class PaediatricCatalogueSeeder
                 continue;
             }
 
-            var expected = DecisionFor(seed, catalogue.DecisionBodyVocabulary);
-            if (item.DecisionCadence != expected.Cadence
-                || !string.Equals(item.DecisionBodyKey, expected.BodyKey, StringComparison.Ordinal)
-                || item.DecisionIsOpportunistic != expected.Opportunistic)
+            var expected = DecisionFor(seed);
+            if (item.DecisionCadence != expected.Cadence || item.DecisionIsOpportunistic != expected.Opportunistic)
             {
                 _logger.LogWarning(
-                    "Curriculum item {CurriculumItemId} ({EpaCode}) is decided {DecisionCadence} by {DecisionBody}{Opportunistic}, but EPA v11.1 has it decided {ExpectedCadence} by {ExpectedBody}{ExpectedOpportunistic}. Not changed: this seeder never overwrites an existing item.",
+                    "Curriculum item {CurriculumItemId} ({EpaCode}) is decided {DecisionCadence}{Opportunistic}, but EPA v11.1 has it decided {ExpectedCadence}{ExpectedOpportunistic}. Not changed: this seeder never overwrites an existing item.",
                     item.Id,
                     seed.Code,
                     DescribeCadence(item.DecisionCadence),
-                    item.DecisionBodyKey ?? "the general panel",
                     item.DecisionIsOpportunistic ? ", as opportunity allows" : string.Empty,
                     DescribeCadence(expected.Cadence),
-                    expected.BodyKey ?? "the general panel",
                     expected.Opportunistic ? ", as opportunity allows" : string.Empty);
             }
         }
@@ -712,7 +674,8 @@ public sealed class PaediatricCatalogueSeeder
     }
 
     /// <summary>
-    /// The entrustment decision a catalogue EPA publishes, as (cadence, body key, opportunistic) (T131, Decisions 1–2).
+    /// The entrustment decision a catalogue EPA publishes, as (cadence, opportunistic) (T131, Decision 1). Every EPA is
+    /// decided by the institution's own committee (T431: the College's answer to Q13).
     /// </summary>
     /// <remarks>
     /// <para>
@@ -722,14 +685,11 @@ public sealed class PaediatricCatalogueSeeder
     /// value.
     /// </para>
     /// <para>
-    /// Throws on a cadence it does not know, on a body the vocabulary does not list, and on an opportunistic EPA with no
-    /// cadence. Each is a defect in the shipped file, and on PostgreSQL the second would otherwise surface as a foreign-key
-    /// violation naming no EPA.
+    /// Throws on a cadence it does not know, and on an opportunistic EPA with no cadence. Each is a defect in the shipped
+    /// file.
     /// </para>
     /// </remarks>
-    internal static (QuotaPeriod? Cadence, string? BodyKey, bool Opportunistic) DecisionFor(
-        EpaSeed seed,
-        IReadOnlyList<DecisionBodySeed> vocabulary)
+    internal static (QuotaPeriod? Cadence, bool Opportunistic) DecisionFor(EpaSeed seed)
     {
         QuotaPeriod? cadence = seed.DecisionCadence switch
         {
@@ -740,20 +700,13 @@ public sealed class PaediatricCatalogueSeeder
                 $"The paediatric EPA catalogue gives {seed.Code} the decision cadence '{other}'. Expected 'semester', 'annual' or null.")
         };
 
-        var bodyKey = DecisionBody.NormalizeKey(seed.DecisionBody);
-        if (bodyKey is not null && !vocabulary.Any(body => DecisionBody.NormalizeKey(body.Key) == bodyKey))
-        {
-            throw new InvalidOperationException(
-                $"The paediatric EPA catalogue has {seed.Code} decided by '{bodyKey}', which its decisionBodyVocabulary does not list.");
-        }
-
         if (seed.DecisionOpportunistic && cadence is null)
         {
             throw new InvalidOperationException(
                 $"The paediatric EPA catalogue has {seed.Code} decided as opportunity allows, but gives it no decision cadence.");
         }
 
-        return (cadence, bodyKey, seed.DecisionOpportunistic);
+        return (cadence, seed.DecisionOpportunistic);
     }
 
     /// <summary>
@@ -946,10 +899,10 @@ public sealed class PaediatricCatalogueSeeder
 
     /// <param name="epa">The EPA, by reference, so a catalogue created in one save can name one it has not saved yet.</param>
     /// <param name="scale">The v11.1 ladder, by reference for the same reason.</param>
-    private static CurriculumItem BuildCurriculumItem(Epa epa, EntrustmentScale scale, EpaSeed seed, IReadOnlyList<DecisionBodySeed> decisionBodies)
+    private static CurriculumItem BuildCurriculumItem(Epa epa, EntrustmentScale scale, EpaSeed seed)
     {
         var (quotaPeriod, requiredCount) = QuotaFor(seed);
-        var decision = DecisionFor(seed, decisionBodies);
+        var decision = DecisionFor(seed);
 
         return new CurriculumItem
         {
@@ -975,10 +928,9 @@ public sealed class PaediatricCatalogueSeeder
             // Annexure A's tools cell, as instrument keys with the College's aliases applied (T122, D4, D12). Checked
             // when an activity is filed and submitted, never at credit (D20).
             PermittedToolsJson = CurriculumItem.NormalizePermittedToolsJson(seed.WbaTools),
-            // Annexure B's decision cadence and, for EPAs 4 and 5, the neonatal CCC (T131). On create only, like every
-            // value above; an existing database got them from the T131 migration.
+            // Annexure B's decision cadence (T131). On create only, like every value above; an existing database got
+            // them from the T131 migration.
             DecisionCadence = decision.Cadence,
-            DecisionBodyKey = decision.BodyKey,
             DecisionIsOpportunistic = decision.Opportunistic
         };
     }
@@ -1004,16 +956,7 @@ public sealed class PaediatricCatalogueSeeder
         [property: JsonPropertyName("catalogueVersion")] string CatalogueVersion,
         [property: JsonPropertyName("scale")] ScaleSeed Scale,
         [property: JsonPropertyName("wbaToolVocabulary")] IReadOnlyList<WbaToolSeed> WbaToolVocabulary,
-        [property: JsonPropertyName("decisionBodyVocabulary")] IReadOnlyList<DecisionBodySeed> DecisionBodyVocabulary,
         [property: JsonPropertyName("epas")] IReadOnlyList<EpaSeed> Epas);
-
-    /// <summary>
-    /// One committee the College names as deciding an EPA (T131). The catalogue also carries a <c>note</c> quoting the
-    /// Annexure the entry comes from, deliberately not read: provenance for a reader.
-    /// </summary>
-    internal sealed record DecisionBodySeed(
-        [property: JsonPropertyName("key")] string Key,
-        [property: JsonPropertyName("name")] string Name);
 
     /// <summary>
     /// One instrument of the College's vocabulary (T122). The catalogue also carries <c>annexureNames</c>, the
@@ -1050,7 +993,6 @@ public sealed class PaediatricCatalogueSeeder
     /// Annexure B's entrustment-decision cadence, <c>semester</c> or <c>annual</c>, or null for none (T131). An explicit
     /// key, like <paramref name="ObservationsPerSemester" />, so nothing parses <c>currency</c>; see <see cref="DecisionFor" />.
     /// </param>
-    /// <param name="DecisionBody">A <c>decisionBodyVocabulary</c> key, or null for the general panel (T131).</param>
     /// <param name="DecisionOpportunistic">Whether Annexure A has the EPA decided as opportunity allows (T131, O7).</param>
     internal sealed record EpaSeed(
         [property: JsonPropertyName("code")] string Code,
@@ -1064,7 +1006,6 @@ public sealed class PaediatricCatalogueSeeder
         [property: JsonPropertyName("minimumLevelOrder")] int MinimumLevelOrder,
         [property: JsonPropertyName("wbaTools")] IReadOnlyList<string> WbaTools,
         [property: JsonPropertyName("decisionCadence")] string? DecisionCadence,
-        [property: JsonPropertyName("decisionBody")] string? DecisionBody,
         [property: JsonPropertyName("decisionOpportunistic")] bool DecisionOpportunistic);
 
     /// <summary>Reads the catalogue file exactly as <see cref="SeedAsync" /> does. For tests.</summary>

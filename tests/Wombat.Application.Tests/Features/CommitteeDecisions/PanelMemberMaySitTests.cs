@@ -294,9 +294,9 @@ public sealed class PanelMemberMaySitTests
         _ = request switch
         {
             "GetById" => (object)await new GetCommitteeReviewByIdQueryHandler(db, users).Handle(
-                new GetCommitteeReviewByIdQuery(reviewId, caller, new DateOnly(2027, 1, 8)), CancellationToken.None),
+                new GetCommitteeReviewByIdQuery(reviewId, caller), CancellationToken.None),
             "Agenda" => await new GetCommitteeAgendaQueryHandler(db, users).Handle(
-                new GetCommitteeAgendaQuery(reviewId, caller, new DateOnly(2027, 1, 8)), CancellationToken.None),
+                new GetCommitteeAgendaQuery(reviewId, caller), CancellationToken.None),
             "MsfOutsideSnapshot" => await new CountMsfCampaignsOutsideSnapshotQueryHandler(db, users).Handle(
                 new CountMsfCampaignsOutsideSnapshotQuery(reviewId, caller), CancellationToken.None),
             "Sampling" => await new GetSamplingConcentrationWarningsQueryHandler(db, users).Handle(

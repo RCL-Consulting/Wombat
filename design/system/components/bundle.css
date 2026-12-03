@@ -5008,14 +5008,6 @@ fieldset.form-group fieldset.form-group > legend.visually-hidden {
   margin: var(--space-md) 0 0;
 }
 
-/* The lock on Decides for: the sentence, then the review's link, inside one info alert. */
-.panel-lock p {
-  margin: 0;
-}
-
-.panel-lock p + p {
-  margin-top: var(--space-xs);
-}
 /* Below 641px the seat picker stacks (DataTable's Stack): each person's row header loses the header cell's tint, edge and
    padding, as a stacked cell does, so the name sits over its radios. The seat picker's only: the other stacked tables of
    the committee pages keep their row headers (T364, build review D5). */

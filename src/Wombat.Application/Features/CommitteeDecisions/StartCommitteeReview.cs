@@ -87,8 +87,7 @@ public sealed class StartCommitteeReviewCommandHandler : IRequestHandler<StartCo
         IReadOnlyList<CommitteeAgendaLine> agenda = [];
         if (!review.IsFormative && review.State == CommitteeReviewState.Scheduled)
         {
-            agenda = (await AgendaPlanner.PlanForStartAsync(
-                    _dbContext, review, ProgrammeCalendar.DateOf(DateTime.UtcNow), cancellationToken))
+            agenda = (await AgendaPlanner.PlanForStartAsync(_dbContext, review, cancellationToken))
                 .Lines;
         }
 

@@ -10,8 +10,8 @@ using Wombat.Domain.EntrustmentDecisions;
 namespace Wombat.Application.Features.CommitteeDecisions;
 
 /// <summary>
-/// A review's agenda: the EPAs it is there to decide and where each stands, what another panel sitting as a College
-/// committee still owes in the period, and what a STAR already decided in its window (T215). (T131 slice 4)
+/// A review's agenda: the EPAs it is there to decide and where each stands, and what a STAR already decided in its window
+/// (T215). (T131 slice 4)
 /// </summary>
 /// <remarks>
 /// Read through <see cref="CommitteeDecisionAuthorization.DemandReviewAccessAsync" />, the one read ladder of a review
@@ -19,8 +19,7 @@ namespace Wombat.Application.Features.CommitteeDecisions;
 /// <see cref="GetCommitteeReviewByIdQuery" /> answers with the same agenda; the review page reads this one again after
 /// each action, because the commands answer with the review as the mapper they share builds it, which reads nothing.
 /// </remarks>
-/// <param name="Today">The day "missed" is judged on; the programme's today (<see cref="ProgrammeCalendar.DateOf" />) when null.</param>
-public sealed record GetCommitteeAgendaQuery(int ReviewId, ClaimsPrincipal Principal, DateOnly? Today = null)
+public sealed record GetCommitteeAgendaQuery(int ReviewId, ClaimsPrincipal Principal)
     : IRequest<CommitteeAgendaDto>;
 
 public sealed class GetCommitteeAgendaQueryValidator : AbstractValidator<GetCommitteeAgendaQuery>
@@ -57,8 +56,7 @@ public sealed class GetCommitteeAgendaQueryHandler : IRequestHandler<GetCommitte
         review = await CommitteeDecisionAuthorization.DemandReviewAccessAsync(
             _dbContext, _users, request.Principal, review, cancellationToken);
 
-        return await CommitteeAgendaReader.ReadAsync(
-            _dbContext, review, request.Today ?? ProgrammeCalendar.DateOf(DateTime.UtcNow), cancellationToken);
+        return await CommitteeAgendaReader.ReadAsync(_dbContext, review, cancellationToken);
     }
 }
 
@@ -72,7 +70,6 @@ internal static class CommitteeAgendaReader
     public static async Task<CommitteeAgendaDto> ReadAsync(
         IApplicationDbContext dbContext,
         CommitteeReview review,
-        DateOnly today,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(review);
@@ -93,7 +90,7 @@ internal static class CommitteeAgendaReader
 
         // T235: the plan for the review's own sitting reads each line it still holds due against the window rule, as the
         // record and ratify handlers do, so a line another sitting has decided reads as optional here and there.
-        var plan = await AgendaPlanner.PlanForReviewAsync(dbContext, review, today, cancellationToken);
+        var plan = await AgendaPlanner.PlanForReviewAsync(dbContext, review, cancellationToken);
 
         var stars = await LineStarsAsync(dbContext, review, cancellationToken);
 
@@ -131,8 +128,7 @@ internal static class CommitteeAgendaReader
             review.Semester,
             sitting.ToString(),
             review.IsFormative,
-            lines,
-            plan.RoutedElsewhere)
+            lines)
         {
             DecidesProgression = review.DecidesProgression,
             DecidedInWindow = plan.DecidedInWindow.Where(epa => !onAgenda.Contains(epa.EpaId)).Select(epa => epa.Code).ToArray(),

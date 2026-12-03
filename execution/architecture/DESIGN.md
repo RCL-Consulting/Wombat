@@ -2524,7 +2524,7 @@ fifteen keys the seeded workflows use.
   `requested` (waiting on a supervisor) are blue and `accepted` amber. Any other key, a draft or a state an institution's
   own workflow names, is grey: the badge's words, the state's label, say what it is, and grey claims nothing. The trainee's
   inbox holds no finished work, so it passes `false`.
-- `AgendaLine`, `AgendaElsewhere`, `DecisionDue`, `MsfCampaign` and `EntrustmentDecision` are the tables in this file.
+- `AgendaLine`, `DecisionDue`, `MsfCampaign` and `EntrustmentDecision` are the tables in this file (`AgendaElsewhere` went with T431).
 - `Appeal` (T366, flow 09): an appeal against a committee review. Open is amber (`badge-accepted`), the tint of a
   review under appeal, waiting on the appeal body; Dismissed and Remitted are both green (`badge-completed`), an appeal
   heard and closed. Neither outcome is a failure (D51); the badge's word says which it was.
@@ -3150,9 +3150,8 @@ has no agenda. The section (`#agenda`, h2 "Agenda") holds:
   EPA select over the trainee's curriculum (StarCurriculum, T167). Staging it adds the chair's line ("Added by the
   chair."), and the result sits under that line. An EPA no longer decided in its window (T235) is named in the notes
   card with a "Stage PAED-003" button that chooses it in the foot form.
-- The EPAs another panel sitting as a College committee decides for the period ("Decided by another panel"), as a
-  read-only list under the table, as before; while one is not yet decided, the progression Decision form shows O8's
-  `.field-warning`. That is a warning, never a refusal.
+- No list of EPAs another panel decides, and no sitting-order warning: one committee decides every EPA, the neonatal EPAs
+  4 and 5 included (T431, the College's answer to Q13), so a panel's agenda holds every EPA due for the trainee.
 - **Stacking** (round 3 item 20): the table's container (`.agenda-table-container`) is a query container; below 760px
   of its own width each line stacks into a block of its cells, the header row visually hidden. The markup carries its
   table roles explicitly (`role="table|rowgroup|row|rowheader|columnheader|cell"`), so a stacked line keeps them, and the
@@ -3326,8 +3325,7 @@ and "…among your own ratified reviews." (lodging an appeal). A panel id gets i
 manage panels in your institution.", or the scheduling refusal). Only who may act at all is said before the lookup,
 because it says nothing about the id: "Only trainees can lodge appeals.", "You are not allowed to manage committee
 panels.", "You hold the Trainee role, so you cannot create or change a decision panel, including one that reviews you."
-(T256, to someone who holds Trainee beside a role that manages panels), "Only an institutional administrator can say
-which College committee a panel sits as.", or T216's scheduling refusals. The seat refusals come after the one refusal,
+(T256, to someone who holds Trainee beside a role that manages panels), or T216's scheduling refusals. The seat refusals come after the one refusal,
 and only to the seat's holder who can read the review: "You sit on this panel's appeal body but cannot resolve its
 appeals now: …" (T237) and "You chair this panel but cannot take the chair's actions now: …" (T256). Since T279 a seat
 whose holder may not sit no longer lets them read the review, so such a holder who reads it through no other role (a
@@ -3477,15 +3475,14 @@ minutes.", the failure logged (T338).
 a role that manages panels (the Administrator's included, T185's rung) before anything is read, the panel's read gives
 them nothing, and the pickers offer them nobody: a trainee does not choose who sits on their review. So the panel form,
 for a new panel (`/committee/panels/new`) and an existing one (`/committee/panels/{id}`) alike, reads
-`GetDecisionPanelFormOptionsQuery` first and, where its `TraineeNote` is set, shows no form, no "Decides for" section and
-nothing about the panel: the rule is said first (round 3 S1), an info `Alert` (`#panel-trainee-note`) "You hold the
+`GetDecisionPanelFormOptionsQuery` first and, where its `TraineeNote` is set, shows no form and nothing about the panel: the rule is said first (round 3 S1), an info `Alert` (`#panel-trainee-note`) "You hold the
 Trainee role, so you cannot create or change a decision panel, including one that reviews you.", with "Go to Decision
 panels"; the h1 stays "New panel" or "Decision panel". The panel list (`/committee/panels`) offers **New panel** only when creating a panel would be
 accepted (`MayCreateAny`) and **Edit** only on a row whose form would open (`DecisionPanelSummaryDto.CallerMayManage`,
 the rule panel update and the form's read demand), so a committee member, a coordinator, or a speciality administrator
 looking at another speciality's panel is offered neither either. To someone who holds Trainee beside a role that manages
 panels it also says why, in a standing info `Alert` (no role) above the list (`#panels-trainee-note`), with the same
-sentence; the list of panels and who decides each EPA stay in view. A manager who may create no panel and holds no
+sentence; the list of panels stays in view. A manager who may create no panel and holds no
 Trainee is told why New panel is missing, in the new-panel page's words (`#panels-none-creatable`, T260); a coordinator or
 a committee member, who manages none, is not. Its empty card says "Create a panel before scheduling reviews." only to
 someone who may create one; otherwise "No decision panel runs at your institution yet.", or to a global Administrator,
@@ -3548,9 +3545,8 @@ reach, which differs by role: to a caller who may schedule, its title is "No rev
 can open appear here once they are scheduled. Use Schedule review to put a trainee before a panel." It never says
 "Schedule the first committee review".
 
-**Entrustment-only reviews** (T131 slice 5). A review before a panel sitting as a College committee (the neonatal CCC)
-decides entrustment only: its decision is the STARs staged at it, and it records no progression category. A general
-panel's semester-1 sitting may be one too. Every page says so in the same words, built in C#
+**Entrustment-only reviews** (T131 slice 5). A semester-1 sitting may decide entrustment only: its decision is the STARs
+staged at it, and it records no progression category. The semester-2 sitting always decides progression. Every page says so in the same words, built in C#
 (`CommitteeDecisionWording`, which the portfolio PDF shares):
 
 - **The type** reads "Annual progression review", "Pre-graduation review" or "Entrustment-only review" on the review
@@ -3564,8 +3560,7 @@ panel's semester-1 sitting may be one too. Every page says so in the same words,
   sits under the agenda; once the decision is recorded and rises above the agenda, "staged on the agenda below") and
   records no progression category; once the review is ratified it says instead that the decision is the entrustment
   decisions the review issued, each named on its agenda. Rationale, the sentence about the EPAs not decided, conditions
-  and who was present are asked as on any review, and the record reads "Entrustment decisions only". O8's sitting-order
-  warning is not shown: it is about a progression decision, and this review takes none. Recording needs at least one
+  and who was present are asked as on any review, and the record reads "Entrustment decisions only". Recording needs at least one
   staged decision (E4): while nothing is staged, Record decision… stays reachable, `aria-disabled` with "This review
   decides entrustment only, so stage at least one decision before recording it." beside it (`#record-reason`), and the
   handler refuses with the same words.
@@ -3592,24 +3587,13 @@ panel's semester-1 sitting may be one too. Every page says so in the same words,
   decision is the appeal body's and the review's STARs stand unless one is revoked, and "What it decided on each EPA is
   on its agenda below." when the agenda is shown. The replaced decision is headed "Entrustment decisions only, replaced
   on appeal". The header's facts name the type.
-- **Scheduling.** The Review type select offers only the types the handler accepts (`CommitteeReviewTypes.Allowed`):
-  before a College committee, only "Entrustment-only review", with help text naming the committee; before a general
-  panel, all three in semester 1 and the two progression types in semester 2. The semester-1 help text says when to
-  choose entrustment-only (the sitting decides STARs, not progression) and that the semester-2 sitting always decides
-  progression; it does not say semester 1 never does. Choosing a panel takes its default type; choosing a period keeps
-  the chosen type while the period allows it, and takes the default otherwise. Where the panel decides no EPA on the
-  trainee's curriculum, the agenda preview says so first, since an entrustment-only review there is refused.
-- **The panel's College committee** ("Decides for" on the panel's page) cannot change while a review before the panel
-  is scheduled, in progress or awaiting ratification: what the review decides was fixed from it. The select's help text
-  says so. While such a review is open the page says it first, and offers no select and no Save committee (T364, F5;
-  step 4.13): the saved value as `.readonly-value`, then an info `Alert` (`#panel-body-lock`) "It cannot change now.",
-  bold, and the refusal's own sentence ("Review #1 (2026 S2, scheduled) still sits before this panel. …",
-  `DecisionPanelDetailDto.DecisionBodyLock`), with "Open review #1" where the reader may open it. A save refused all the
-  same, by a review scheduled meanwhile (a second tab, C13; `DecisionBodyLockedException`), is said in the section's
-  summary (`#panel-body-refusal`, which takes the focus): "Not saved. The panel is still a general panel.", its line a
-  short clause linked to the select, "Decides for: review #1 now sits before this panel", then the rule; beside the
-  select "Not saved: review #1 (2026 S2, scheduled) now sits before this panel. The select shows what is saved.", and
-  the select is back on the saved value. Any other refusal reads the same way with the handler's sentence.
+- **Scheduling.** The Review type select offers only the types the handler accepts for the period
+  (`CommitteeReviewTypes.Allowed`): all three in semester 1 and the two progression types in semester 2, whichever panel
+  is chosen. The semester-1 help text says when to choose entrustment-only (the sitting decides STARs, not progression)
+  and that the semester-2 sitting always decides progression; it does not say semester 1 never does. Choosing a period
+  keeps the chosen type while the period allows it, and takes the default otherwise. Where the panel decides no EPA on
+  the trainee's curriculum (one with no EPA on it), the agenda preview says so first, since an entrustment-only review
+  there is refused.
 
 **Decisions due** (T131 slice 6; T364, flow 08, boards R2-3). `/committee/decisions-due` is a list page for the roles
 that schedule reviews (Coordinator, InstitutionalAdmin, SpecialityAdmin, SubSpecialityAdmin, Administrator). It lists, per
@@ -3642,12 +3626,11 @@ decisions, whatever other role admits them (T185's trainee rung): the page shows
   it the count (`#due-count.list-section-count`, `role="status"`): "75 of 75 decisions due in 2026 S2 shown.", then what
   narrows it, where anything does ("15 of 75 … shown: Lerato Molefe, every status."; "5 of 75 … shown: Not scheduled,
   PAED-004.").
-- **The trainee line** (`.trainee-line`, C2), above the list while one trainee is filtered: one line for each panel the
-  trainee's rows name for Schedule, the general committee's first, read by the scheduling handler's seat rule
-  (`CommitteeReviewSeats`): "Review #1 (annual progression) holds 2026 S2 before Paed Annual Review Panel, scheduled on
-  2026-10-12." with "Open review #1", or "No open review holds 2026 S2." with "Schedule a review" (filled through
-  `ReviewLinks.Schedule`). Beside a second panel's line each names its panel ("No open review before Neonatal CCC holds
-  2026 S2." with "Schedule a review before Neonatal CCC"). Each open formative check-in for the period has a line of its
+- **The trainee line** (`.trainee-line`, C2), above the list while one trainee is filtered: the trainee's one seat (one
+  committee decides every EPA, T431), for the panel their rows name for Schedule, read by the scheduling handler's seat
+  rule (`CommitteeReviewSeats`): "Review #1 (annual progression) holds 2026 S2 before Paed Annual Review Panel, scheduled
+  on 2026-10-12." with "Open review #1", or "No open review holds 2026 S2." with "Schedule a review" (filled through
+  `ReviewLinks.Schedule`). Each open formative check-in for the period has a line of its
   own: "Formative check-in #6 is open: it takes no seat." with "Open check-in #6", named "Open check-in #6 of Sipho
   Ndlovu" (S7). Below 641px each line's link is a 44px row of its own.
 - **The list**: a `.clinic-table--stack` (stacked below 641px) of five columns: EPA (the row header), Trainee (left out
@@ -3661,8 +3644,7 @@ decisions, whatever other role admits them (T185's trainee rung): the page shows
   filters leave nothing, the card says "No decision matches these filters.", what was asked ("Missed only, every trainee,
   every EPA."), and Clear filters.
 - **One action a row** (C3). Decided: "Decided: nothing to schedule". Scheduled: "Open review #N", where the caller may
-  open it. A row whose seat an open binding review already holds (one per trainee, period and seat: the general committee,
-  or a College committee): "Open review #N" for that review, since Schedule would be refused; its sentence ends "Review #N
+  open it. A row whose seat an open binding review already holds (one per trainee, period and institution): "Open review #N" for that review, since Schedule would be refused; its sentence ends "Review #N
   is open for 2026 S2 before Second CCC: decide it there, or ratify that review before scheduling another.", naming the
   panel the holding review sits before. Any other row: Schedule, to `ReviewLinks.Schedule` with the panel the EPA routes
   to for the trainee, the trainee, **the row's own period, an ended one included, for an annual EPA too** (F1: a sitting
@@ -4460,30 +4442,22 @@ theirs alone.
   decisions at Kgosi Kgari Teaching Hospital.", New panel in the header once the read is in and creating would be
   accepted. The list is a stacked table at 900px and below (`.clinic-table--stack-wide`), captioned "Decision panels at
   Kgosi Kgari Teaching Hospital": Name (the row header), Scope in words ("Speciality · Paediatrics", "Whole institution",
-  never the enum), Decides for ("General panel" or the College committee), Members (the count, then who sits by name as
+  never the enum), Members (the count, then who sits by name as
   stored: "4: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)"), and Edit, named for its
   panel, where the form would open. An Administrator belongs to no institution, so chooses one first, in a GET form with
   Show (F2: `?institution=`): until then the empty card says "Choose an institution" · "An administrator belongs to no
-  institution, so the panels are shown for the one chosen above.". Then **Who decides each EPA** (`h2#routing-title`):
-  the rule in a `.muted` paragraph, and per programme an h3 ("Paediatric EPA Curriculum 11.1") over a stack-wide table
-  captioned "Who decides each EPA of …", one row a distinct answer, its EPAs as ranges ("PAED-001 to PAED-003, PAED-006
-  to PAED-015"; two in a row read "PAED-004, PAED-005"), in the order of the first, each answered in one sentence:
-  "Paed Annual Review Panel", "[panel], sitting as the Neonatal team Clinical Competency Committee.", "Paed Annual Review
-  Panel. No panel covering this programme sits as the …, so the general panel decides.", or, with no panel at all, every
-  EPA in one row, "No panel at this institution covers this programme.". While the page reads: the header, a status line
-  "Loading Decision panels.", skeletons, and Who decides each EPA's heading over skeletons, never a sentence saying there
-  is no routing (T329). A failed read is "Could not load Decision panels. Nothing has changed. Try again, or come back in
-  a few minutes." with Try again, and Who decides each EPA is not drawn; its own failure is its own sentence and Try
-  again (T338).
+  institution, so the panels are shown for the one chosen above.". The page names no routing: every panel decides every
+  EPA for the trainees it covers, the neonatal EPAs 4 and 5 included (T431, the College's answer to Q13). While the page
+  reads: the header, a status line "Loading Decision panels." and skeletons, never a sentence about what it has not read
+  (T329). A failed read is "Could not load Decision panels. Nothing has changed. Try again, or come back in a few
+  minutes." with Try again (T338).
 - **A decision panel's page** (`/committee/panels/{id}`) is titled by the panel: the h1, the tab and the crumb are its
   name, the subtitle what it covers ("Speciality panel · Paediatrics · Kgosi Kgari Teaching Hospital"), and there is no
-  "Back to panels" (the trail is the way back, Q6). Three sections, each an h2: **About this panel** (a `.detail-card`
+  "Back to panels" (the trail is the way back, Q6). Two sections, each an h2: **About this panel** (a `.detail-card`
   with a `details-list`: Scope "Speciality: Paediatrics", Institution, Open reviews "None" or "Review #1 (2026 S2,
   scheduled) and 4 more", the first a link where the reader may open it; then "Its name, scope, institution and
   speciality cannot change once it is created. Its members can, even while its reviews are open."), **Who sits on it**
-  (the seat picker and Save panel), and **Decides for** (§ Form system's committee rules above: a select and Save
-  committee, read-only "Only an institutional administrator can change which College committee a panel sits as." for a
-  speciality administrator, or locked). A new panel lands on its page with "Paed Annual Review Panel was created. Its
+  (the seat picker and Save panel). A new panel lands on its page with "Paed Annual Review Panel was created. Its
   reviews can now be scheduled on Committee reviews." (`?created=1`), and every save's result takes the focus. While it
   reads the h1 is "Decision panel" with "Loading the panel."; a failed read is "Could not load this panel. Nothing has
   changed. …" with Try again; an id out of the reader's reach, or unknown, is flow 01's Page not found, word for word
@@ -6439,7 +6413,7 @@ fieldset, fieldset legend, fieldset.form-group > legend, fieldset.form-group fie
 "Flow 08: the committee calendar, shared (T364)": .status-cell, .period-window, .list-section-page, .list-section-count, .choice-row, .choice-group, .choice-group.is-invalid (+ forced colours: a border), .person-cell, .readonly-value (+ ≤640px, inside .committee-calendar: 44px form controls and full-width 44px row and form actions; its header actions and its 44px stack-wide row actions are flow 11's general rules since T373)
 "Flow 08: Decisions due (T364)": .trainee-line, .rung-legend > .table-container (+ ≤640px: the trainee line's button 44px)
 "Flow 08: the schedule and Committee reviews (T364)": .schedule-grid, .schedule-fields, .field-pair, .review-type-choice (+ label::after: the whole row is the label's hit area, T375), .agenda-preview, .agenda-live, .agenda-count, .agenda-lines (+ <1100px: the Agenda under the fields)
-"Flow 08: the panels (T364)": .panel-section, .form-section-title, .panel-seats, .panel-lock
+"Flow 08: the panels (T364)": .panel-section, .form-section-title, .panel-seats
 
 /* ── Outcomes, STARs and appeals ────────────────── */
 "Flow 09: her review (T366)": .detail-list dd .badge (inside .my-review-page and .my-authorisations, D12), .decision-history, .decision-record p, .decision-replaced, .decision-note, .appeal-list, .appeal-entry(-head|-meta|-outcome|-label|-reason|-reason--clamped|-more), .appeals-who, .appeal-closed, .lodge-block, .lodge-next (+ ≤640px: .my-reviews-list's View 44px; inside .my-review-page, the form's buttons 44px and full width; .appeal-entry-more 44px)

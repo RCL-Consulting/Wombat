@@ -117,21 +117,6 @@
         </table>
       </div>
     }
-
-    @if (Agenda.RoutedElsewhere.Count > 0)
-    {
-      <h3 id="agenda-elsewhere-heading">Decided by another panel</h3>
-      <ul class="list-unstyled" aria-labelledby="agenda-elsewhere-heading">
-        @foreach (var line in Agenda.RoutedElsewhere)
-        {
-          <li id="@($"agenda-elsewhere-{line.EpaId}")">
-            <strong>@line.EpaCode — @line.EpaTitle</strong>
-            <span>@($" {line.PanelName} · {line.WindowLabel} ")</span>
-            <span class="badge @BadgeFor.AgendaElsewhere(line.Status)">@CommitteeAgendaText.ElsewhereLabel(line.Status)</span>
-          </li>
-        }
-      </ul>
-    }
   }
 
   @* The foot form stands whether or not the agenda could be read: staging on any EPA of the curriculum needs none. *@

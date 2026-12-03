@@ -60,8 +60,7 @@ internal static class CommitteeDecisionAuthorization
     /// entrustment of every trainee it reviews, and its chair alone records and ratifies. Not the one that reviews them
     /// either: a trainee does not choose who sits on their review, as they do not schedule it (T216). Until T256 a Trainee
     /// who also held InstitutionalAdmin, SpecialityAdmin or SubSpecialityAdmin could name the chair and the external
-    /// members of the panel that decides their own EPAs, and, as an InstitutionalAdmin, which College committee it sits
-    /// as (<see cref="MaySetDecisionBody" />).
+    /// members of the panel that decides their own EPAs.
     /// </remarks>
     public static bool MayAdministerPanels(ClaimsPrincipal principal)
         => !TraineeScopeResolver.ActsAsTrainee(principal) && HoldsPanelAdministrationRole(principal);
@@ -112,13 +111,10 @@ internal static class CommitteeDecisionAuthorization
     /// </para>
     /// <para>
     /// Until T131 slice 3 the speciality was not read either, so a Surgery SpecialityAdmin could open and rewrite the
-    /// members of the Paediatrics panel at their hospital, and create panels for any speciality. Once a panel may sit as
-    /// a decision body that is a hijack: a speciality panel sitting as the neonatal CCC decides EPAs 4 and 5 for that
-    /// speciality's trainees ahead of every other panel (<see cref="DecisionRouting" />), so whoever names its chair
-    /// decides them. The speciality is a national id (T091), so it counts only together with the institution, which is
-    /// checked first. The role and its own scope claim are asked together, as <see cref="TraineeScopeResolver" /> does:
-    /// a SpecialityAdmin's reach is never lent to another role's claim. Which decision body a panel sits as is a
-    /// stricter right, <see cref="MaySetDecisionBody" />.
+    /// members of the Paediatrics panel at their hospital, and create panels for any speciality. The speciality is a
+    /// national id (T091), so it counts only together with the institution, which is checked first. The role and its own
+    /// scope claim are asked together, as <see cref="TraineeScopeResolver" /> does: a SpecialityAdmin's reach is never
+    /// lent to another role's claim.
     /// </para>
     /// </remarks>
     public static async Task<bool> MayAdministerPanelAsync(
@@ -198,8 +194,8 @@ internal static class CommitteeDecisionAuthorization
     /// <summary>
     /// The refusal to create a Speciality-scoped panel for a speciality the panel's institution has adopted no curriculum
     /// in, given to anyone but a global Administrator: their panel runs at their own institution (T245). Given only once
-    /// the caller's reach admits the panel, and never instead of <see cref="PanelOutOfScope" /> or
-    /// <see cref="DecisionBodyNeedsInstitutionalAdmin" />: who may act is said before what the store holds.
+    /// the caller's reach admits the panel, and never instead of <see cref="PanelOutOfScope" />: who may act is said before
+    /// what the store holds.
     /// </summary>
     internal const string SpecialityNotAdopted =
         "Your institution has adopted no curriculum in this speciality, so a panel for it would have no trainee to review.";
@@ -217,7 +213,7 @@ internal static class CommitteeDecisionAuthorization
     /// <see cref="CreatableSpecialityIdsAsync" /> there, the specialities the panel form offers (T245): with
     /// <see cref="SpecialityNotAdopted" />, or <see cref="SpecialityNotAdoptedAtChosenInstitution" /> for a global
     /// Administrator. Panel create asks it once the caller's <paramref name="reach" /> admits the panel, and before
-    /// anything about its members or its College committee's slot is read.
+    /// anything about its members is read.
     /// </summary>
     /// <param name="institutionId">The institution the new panel runs at, as panel create resolved it.</param>
     /// <param name="specialityId">
@@ -296,58 +292,6 @@ internal static class CommitteeDecisionAuthorization
         }
 
         return creatable;
-    }
-
-    /// <summary>
-    /// The one refusal to say which decision body a panel sits as, for anyone but an InstitutionalAdmin or a global
-    /// Administrator. It is given before any panel is looked up, so it confirms nothing about an id. (T131)
-    /// </summary>
-    internal const string DecisionBodyNeedsInstitutionalAdmin =
-        "Only an institutional administrator can say which College committee a panel sits as.";
-
-    /// <summary>
-    /// Whether this caller may say which College decision body a panel at this institution sits as: a global
-    /// Administrator, or an InstitutionalAdmin of that institution. (T131, Decision 3)
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// Stricter than <see cref="MayAdministerPanelAsync" />, which lets a SpecialityAdmin manage their own speciality's
-    /// panel. A body tag takes that body's EPAs away from every other panel covering the trainee: a panel carrying
-    /// <c>neonatal</c> that covers the trainee's speciality comes before the institution's own. Which committee decides an
-    /// EPA is the institution's arrangement, so it is the institution's administrator's to make.
-    /// </para>
-    /// <para>
-    /// Never someone who holds Trainee (<see cref="MayAdministerPanels" />, T256): the tag chooses which panel decides EPAs
-    /// 4 and 5 for every trainee it covers, the caller among them.
-    /// </para>
-    /// </remarks>
-    public static bool MaySetDecisionBody(ClaimsPrincipal principal, int institutionId)
-    {
-        ArgumentNullException.ThrowIfNull(principal);
-
-        return !TraineeScopeResolver.ActsAsTrainee(principal) &&
-               (principal.IsAdministrator() ||
-                (principal.IsInstitutionalAdmin() && principal.GetInstitutionId() == institutionId));
-    }
-
-    /// <summary>
-    /// Refuses, before the panel is looked up, a caller who could set no panel's decision body anywhere: one who holds no
-    /// role that may (<see cref="DecisionBodyNeedsInstitutionalAdmin" />), or who holds Trainee beside one
-    /// (<see cref="TraineeManagesNoPanel" />, T256).
-    /// </summary>
-    public static void DemandDecisionBodyRole(ClaimsPrincipal principal)
-    {
-        ArgumentNullException.ThrowIfNull(principal);
-
-        if (!principal.IsAdministrator() && !principal.IsInstitutionalAdmin())
-        {
-            throw new UnauthorizedAccessException(DecisionBodyNeedsInstitutionalAdmin);
-        }
-
-        if (TraineeScopeResolver.ActsAsTrainee(principal))
-        {
-            throw new UnauthorizedAccessException(TraineeManagesNoPanel);
-        }
     }
 
     /// <summary>The refusal to schedule, or preview, a review for a caller who holds no role that schedules.</summary>

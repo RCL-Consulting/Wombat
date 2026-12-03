@@ -5,23 +5,17 @@ using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Domain.CommitteeDecisions;
-using Wombat.Domain.Curricula;
 using Wombat.Domain.Institutions;
 
 namespace Wombat.Application.Features.CommitteeDecisions;
 
-/// <param name="DecisionBodyKey">
-/// The College committee the new panel sits as (T131), or null for a general panel. Only an InstitutionalAdmin or a
-/// global Administrator may name one (<see cref="CommitteeDecisionAuthorization.MaySetDecisionBody" />).
-/// </param>
 public sealed record CreateDecisionPanelCommand(
     string Name,
     DecisionPanelScope Scope,
     int? InstitutionId,
     int? SpecialityId,
     IReadOnlyList<DecisionPanelMemberInput> Members,
-    ClaimsPrincipal Principal,
-    string? DecisionBodyKey = null) : IRequest<DecisionPanelDetailDto>;
+    ClaimsPrincipal Principal) : IRequest<DecisionPanelDetailDto>;
 
 public sealed class CreateDecisionPanelCommandValidator : AbstractValidator<CreateDecisionPanelCommand>
 {
@@ -45,7 +39,6 @@ public sealed class CreateDecisionPanelCommandValidator : AbstractValidator<Crea
             // Measured trimmed, as the handler stores it (T364, build review R5).
             .Must(name => name.Trim().Length <= 200).WithMessage(NameTooLong);
         RuleFor(command => command.Principal).NotNull();
-        RuleFor(command => command.DecisionBodyKey).MaximumLength(DecisionBody.KeyMaxLength);
         // T165: each member once, exactly one chair, and the chair plus at least one other, so that no decision the panel
         // takes can be one person's.
         RuleFor(command => command.Members).MustBeAPanelsMembers();
@@ -87,14 +80,6 @@ public sealed class CreateDecisionPanelCommandHandler : IRequestHandler<CreateDe
             throw new UnauthorizedAccessException(CommitteeDecisionAuthorization.PanelOutOfScope);
         }
 
-        // The College committee it sits as, if any (T131): a stricter right than creating the panel, asked with the scope,
-        // before anything about the members or the body is read.
-        if (DecisionBody.NormalizeKey(request.DecisionBodyKey) is not null &&
-            !CommitteeDecisionAuthorization.MaySetDecisionBody(request.Principal, institutionId))
-        {
-            throw new UnauthorizedAccessException(CommitteeDecisionAuthorization.DecisionBodyNeedsInstitutionalAdmin);
-        }
-
         // A speciality panel covers only a speciality the panel's institution has adopted, the specialities the panel form
         // offers, whoever creates it, an Administrator included (T245 and its review). Read at the institution resolved
         // above, after who may act is settled, and like every check here, before anything is added.
@@ -106,11 +91,6 @@ public sealed class CreateDecisionPanelCommandHandler : IRequestHandler<CreateDe
         // panel is built.
         await PanelSeat.DemandMembersAsync(_users, institutionId, request.Members, cancellationToken);
 
-        // The body named, and its slot at this institution free (T131); null for a general panel. Reads only, so it runs
-        // with the rest before anything is added.
-        var body = await DecisionPanelBodies.DemandAsync(
-            _dbContext, request.DecisionBodyKey, institutionId, specialityId, panelId: null, cancellationToken);
-
         var panel = new DecisionPanel
         {
             Name = request.Name.Trim(),
@@ -119,7 +99,6 @@ public sealed class CreateDecisionPanelCommandHandler : IRequestHandler<CreateDe
             // panel still belongs to the institution running that programme, and reviews only its trainees (T182).
             InstitutionId = institutionId,
             SpecialityId = specialityId,
-            DecisionBodyKey = body?.Key,
             CreatedOn = DateTime.UtcNow,
             Members = request.Members
                 .Select(member => new DecisionPanelMember
@@ -132,25 +111,9 @@ public sealed class CreateDecisionPanelCommandHandler : IRequestHandler<CreateDe
 
         _dbContext.Set<DecisionPanel>().Add(panel);
 
-        try
-        {
-            await _dbContext.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException exception) when (body is not null)
-        {
-            // Another request tagged a panel in the same slot between the check above and this save, and the unique
-            // index refused this one: say which panel, as the check would have, and keep the refused save underneath.
-            var taken = await DecisionPanelBodies.TakenRefusalAsync(
-                _dbContext, body, institutionId, specialityId, panelId: null, cancellationToken);
-            if (taken is null)
-            {
-                throw;
-            }
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
-            throw new CommitteeRefusedException(taken, exception);
-        }
-
-        return DecisionPanelBodies.ToDetailDto(panel, body?.Name);
+        return DecisionPanelReads.ToDetailDto(panel);
     }
 
     /// <summary>

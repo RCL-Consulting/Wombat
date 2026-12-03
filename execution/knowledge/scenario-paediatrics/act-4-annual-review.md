@@ -26,9 +26,10 @@ authority.
 - **The catalogue.** KGK has adopted curriculum 11.1. Its 15 items carry Annexure B's cadence:
   - each semester for PAED-001, 002, 004, 005, 010 and 012;
   - once a year for the other nine;
-  - as opportunity allows for PAED-008, 009 and 013;
-  - the neonatal CCC for PAED-004 and 005. KGK has no neonatal panel, so these fall back to the general panel.
-- **The panel.** `Paed Annual Review Panel` is Speciality-scoped to Paediatrics and is a General panel. Dr Zulu chairs
+  - as opportunity allows for PAED-008, 009 and 013.
+  No EPA names a committee: KGK's one CCC decides every EPA, the neonatal PAED-004 and 005 included (T431, the College's
+  answer to Q13).
+- **The panel.** `Paed Annual Review Panel` is Speciality-scoped to Paediatrics. Dr Zulu chairs
   it, Dr Naidoo and Dr Botha are members, and Dr van Rensburg is its external member. All four are active
   CommitteeMembers at KGK, and Zulu, Naidoo and Botha are also Assessors.
 - **The registrars.** All five are admitted to curriculum 11.1 in the Paediatrics sub-speciality, with programme starts
@@ -375,17 +376,16 @@ Actual (2026-12-01, T405 replay, wombat_scenario_t405): Committee reviews offers
   before Paed Annual Review Panel, scheduled on 2026-12-01." with Open review #5.
 Gap: none
 
-### Step 4.13 — The panel cannot change what it decides while its reviews are open
+### Step 4.13 — The panel's page names its open reviews
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /committee/panels → /committee/panels/{PanelId:int}
-Do: Open the panel from Decision panels and read Decides for.
-Expect: Decides for reads "General panel", with no select and no Save committee: the lock is said first (F5), "It
-  cannot change now. Review #N (`<P>`, scheduled) still sits before this panel. What a review decides, and its agenda,
-  follow the College committee the panel sat as when it was scheduled …" (T131 slice 5), with Open review #N, the
-  first review still open before the panel. About this panel's Open reviews names the same review, linked, "and 4
-  more".
-Note: The race, a review scheduled from a second tab while the select is open, refused at Save committee and said
-  beside the select, is a scratch state in states.md, not played here (F5).
+Do: Open the panel from Decision panels and read About this panel.
+Expect: About this panel's Open reviews names the first review still open before the panel, "Review #N (`<P>`,
+  scheduled)", linked, "and 4 more". The page has two sections, About this panel and Who sits on it: there is no
+  Decides for, so nothing about the panel waits on its open reviews but its members, which can change even while its
+  reviews are open (T431: one committee decides every EPA).
+Note: Until T431 this step read the lock on Decides for (F5), the College committee a panel sat as. The Actual below
+  predates T431; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Decision panels -> Paed Annual Review Panel ->
   /committee/panels/1. About this panel: Scope Speciality: Paediatrics, Institution, Open reviews "Review #1 (2026 S2,
   scheduled) and 4 more". Decides for "General panel", no select and no Save committee: "It cannot change now. Review
@@ -396,16 +396,14 @@ Gap: none
 
 ## Phase 4.C — Before the sitting
 
-### Step 4.14 — Dr Botha checks who sits and who decides
+### Step 4.14 — Dr Botha checks who sits
 Role: CommitteeMember — Dr Sarah Botha
 Route: /committee/panels
 Do: Open Decision panels.
-Expect:
-  - **The list:** `Paed Annual Review Panel` with Scope "Speciality · Paediatrics", Decides for General panel and
-    Members naming the four, the chair first. There is no New panel button and no Edit column: she manages no panel
-    (T239, T256).
-  - **Who decides each EPA:** curriculum 11.1's EPAs are decided by `Paed Annual Review Panel`. PAED-004 and 005 fall
-    back to it, because no panel covering the programme sits as the neonatal CCC.
+Expect: `Paed Annual Review Panel` with Scope "Speciality · Paediatrics" and Members naming the four, the chair first.
+  There is no New panel button and no Edit column: she manages no panel (T239, T256). There is no Decides for column and
+  no "Who decides each EPA": this panel decides every EPA, PAED-004 and 005 included (T431).
+Note: The Actual below predates T431; the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Acting as Committee member; Decision panels lit. One row: Paed
   Annual Review Panel, Speciality · Paediatrics, General panel, "4: Thandi Zulu (chair), Sarah Botha, David Naidoo,
   John van Rensburg (external)"; no New panel, no Edit. Who decides each EPA: PAED-004, PAED-005 -> Paed Annual Review
@@ -1732,7 +1730,7 @@ Then take the snapshot `recovery/scenario-post-act4.dump`.
   - Played for `<P>`, that review's agenda leaves off PAED-001, 010 and 012 as "Already decided in this window".
     Re-deciding PAED-010 at `5` stages it on the chair's own line and supersedes the Act 4 STAR when ratified, so the
     `D+20` expiry does not reach the appendix's expiry job on an Active STAR.
-- **The panel is unchanged,** a General panel of four, and every review before it is ratified or closed. Nothing is left
+- **The panel is unchanged,** a panel of four, and every review before it is ratified or closed. Nothing is left
   open for the appendix's erasure to withdraw.
 - **Dlamini's PAED-002 reads "Revoked: re-decide".** The four other registrars' reviews, and Mahlangu's remitted appeal,
   stay as the record, for the portfolio PDF and for coverage.md. Dr du Plessis's programme ends in Act 5, and Act 6 has

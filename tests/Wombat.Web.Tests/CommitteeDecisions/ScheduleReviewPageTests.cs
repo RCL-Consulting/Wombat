@@ -25,7 +25,7 @@ namespace Wombat.Web.Tests.CommitteeDecisions;
 public sealed partial class ScheduleReviewPageTests : TestContext
 {
     private const int GeneralPanel = 10;
-    private const int NeonatalPanel = 11;
+    private const int SecondPanel = 11;
     private const string Molefe = "molefe";
 
     /// <summary>2026-10-13 10:00 in South Africa: 2026 S2.</summary>
@@ -49,8 +49,7 @@ public sealed partial class ScheduleReviewPageTests : TestContext
             {
                 new DecisionPanelSummaryDto(GeneralPanel, "Paed Annual Review Panel", DecisionPanelScope.Institution, 1, null, 4),
                 new DecisionPanelSummaryDto(
-                    NeonatalPanel, "Neonatal CCC", DecisionPanelScope.Institution, 1, null, 2, "neonatal",
-                    "Neonatal team Clinical Competency Committee")
+                    SecondPanel, "Paediatrics CCC", DecisionPanelScope.Institution, 1, null, 2)
             })
             .On<ListSchedulableTraineesQuery>(_ => new[] { new SchedulableTraineeDto(Molefe, "Lerato Molefe", 4) })
             .On<GetSchedulingSeatQuery>(_ => null)
@@ -79,7 +78,7 @@ public sealed partial class ScheduleReviewPageTests : TestContext
         // F4: preselected by CommitteeReviewTypes.DefaultFor, Annual progression for a general panel; Formative check-in
         // folded into Review type (T309 item 3), with no Formative only tick.
         TypeValues(cut).Should().Equal("AnnualProgression", "PreGraduation", ScheduleReview.FormativeKey);
-        Checked(cut).Should().Be(CommitteeReviewTypes.DefaultFor(false, 2).ToString());
+        Checked(cut).Should().Be(CommitteeReviewTypes.DefaultFor(2).ToString());
         cut.FindAll("#review-formative").Should().BeEmpty();
         // D7 (T364 build review): each radio is named by its type alone, and its help is the radio's description, shown
         // under the label.
@@ -107,23 +106,23 @@ public sealed partial class ScheduleReviewPageTests : TestContext
         cut.Find("#review-period").Change("2026-1");
 
         TypeValues(cut).Should().Equal("AnnualProgression", "PreGraduation", "EntrustmentOnly", ScheduleReview.FormativeKey);
-        Checked(cut).Should().Be(CommitteeReviewTypes.DefaultFor(false, 1).ToString()).And.Be("AnnualProgression");
+        Checked(cut).Should().Be(CommitteeReviewTypes.DefaultFor(1).ToString()).And.Be("AnnualProgression");
         Text(cut.Find("#review-type-AnnualProgression-help")).Should().EndWith("Decides the trainee's progression for the year.");
     }
 
     [Fact]
-    public void AnUnchosenType_FollowsTheDefault_WhenThePanelChanges()
+    public void AnUnchosenType_IsTheSemestersDefault_WhicheverPanelIsChosen()
     {
-        // D4 (T364 build review; F4): before the neonatal CCC in S1 the default is Entrustment-only; on a general panel it
-        // is Annual progression, though Entrustment-only is still allowed there.
+        // D4 (T364 build review; F4): the default is Annual progression, though Entrustment-only is still allowed in S1.
+        // One committee decides every EPA (T431), so no panel has a default of its own.
         var cut = RenderPage();
         cut.Find("#review-period").Change("2026-1");
-        cut.Find("#review-panel").Change(NeonatalPanel.ToString());
-        Checked(cut).Should().Be("EntrustmentOnly", "guard: the neonatal CCC's default");
+        cut.Find("#review-panel").Change(SecondPanel.ToString());
+        Checked(cut).Should().Be("AnnualProgression");
 
         cut.Find("#review-panel").Change(GeneralPanel.ToString());
 
-        Checked(cut).Should().Be(CommitteeReviewTypes.DefaultFor(false, 1).ToString()).And.Be("AnnualProgression");
+        Checked(cut).Should().Be(CommitteeReviewTypes.DefaultFor(1).ToString()).And.Be("AnnualProgression");
     }
 
     [Fact]
@@ -134,7 +133,7 @@ public sealed partial class ScheduleReviewPageTests : TestContext
         cut.Find("#review-panel").Change(GeneralPanel.ToString());
         cut.Find("#review-type-EntrustmentOnly").Change(true);
 
-        cut.Find("#review-panel").Change(NeonatalPanel.ToString());
+        cut.Find("#review-panel").Change(SecondPanel.ToString());
         cut.Find("#review-panel").Change(GeneralPanel.ToString());
         cut.Find("#review-period").Change("2025-1");
 
@@ -208,7 +207,7 @@ public sealed partial class ScheduleReviewPageTests : TestContext
     public void APanelThatDecidesNothing_IsSaidFirst_InTheHandlersSentence_AndCreateRefusesBesidePanel()
     {
         const string Nothing =
-            "Neonatal CCC decides no EPA on this trainee's curriculum, so an entrustment-only review before it would have nothing to decide.";
+            "Paediatrics CCC decides no EPA on this trainee's curriculum, so an entrustment-only review before it would have nothing to decide.";
         _sender
             .On<PreviewCommitteeAgendaQuery>(query => Preview(query.AcademicYear, query.Semester) with
             {
@@ -218,11 +217,12 @@ public sealed partial class ScheduleReviewPageTests : TestContext
             })
             .On<ScheduleCommitteeReviewCommand>(_ => throw new CommitteeRefusedException(Nothing));
         var cut = RenderPage();
-        Choose(cut, "2026-2", NeonatalPanel);
+        Choose(cut, "2026-1", SecondPanel);
         cut.WaitForState(() => Text(cut.Find("#agenda-preview-summary")).Contains("No EPA will be on the agenda."));
+        cut.Find("#review-type-EntrustmentOnly").Change(true);
 
         Text(cut.Find("#agenda-preview-summary")).Should().Be($"No EPA will be on the agenda. {Nothing}");
-        Checked(cut).Should().Be("EntrustmentOnly", "the one binding type before the neonatal CCC (F4)");
+        Checked(cut).Should().Be("EntrustmentOnly");
 
         cut.Find("form").Submit();
 
@@ -485,7 +485,6 @@ public sealed partial class ScheduleReviewPageTests : TestContext
                     CommitteeAgendaLineOrigin.Cadence, year, semester, label, true, false, CommitteeAgendaLineState.Due,
                     CommitteeAgendaLineStatus.Due, false, false, null, 0)
             ],
-            [],
             []);
     }
 
