@@ -75,5 +75,15 @@ public sealed class ActivityTransition
     /// </remarks>
     public int? DaysAfterEncounter { get; set; }
 
+    /// <summary>
+    /// What this row's save removed because the form hid it (T425): an object of each dropped field's key and its value
+    /// before the drop, or <c>null</c> when nothing was dropped. A create's row records the create's drops, a move's its
+    /// own; a draft save that dropped something writes a row of its own for it, which is no move
+    /// (<see cref="Workflow.Workflow.DraftSaveTransitionKey" />). So no drop is silent: an administrator can see what was
+    /// removed and put it back, and the values stay with the activity, under its read rules and its erasure. The audit log
+    /// names a draft save's dropped fields, never their values (<c>ActivityHiddenValuesDropped</c>).
+    /// </summary>
+    public string? DroppedJson { get; set; }
+
     public Activity Activity { get; set; } = null!;
 }

@@ -637,9 +637,9 @@ public sealed class ErasureExecutor : IErasureExecutor
     }
 
     /// <summary>
-    /// Every nominee field naming <paramref name="userId" />, in an activity's data and in its history rows' snapshots,
-    /// rewritten to <paramref name="pseudonym" /> (T276). The candidates are found in SQL, as any top-level value equal to
-    /// the id; <see cref="ActorFieldRules.RenameNominee" /> decides which values are a nominee's.
+    /// Every nominee field naming <paramref name="userId" />, in an activity's data and in its history rows' snapshots and
+    /// dropped values (T425), rewritten to <paramref name="pseudonym" /> (T276). The candidates are found in SQL, as any
+    /// top-level value equal to the id; <see cref="ActorFieldRules.RenameNominee" /> decides which values are a nominee's.
     /// </summary>
     private async Task RenameNomineesAsync(string userId, string pseudonym, CancellationToken cancellationToken)
     {
@@ -653,9 +653,12 @@ public sealed class ErasureExecutor : IErasureExecutor
                    SELECT 1
                    FROM "ActivityTransitions" AS t
                    WHERE t."ActivityId" = a."Id"
-                     AND CASE WHEN jsonb_typeof(t."SnapshotJson") = 'object'
-                              THEN EXISTS (SELECT 1 FROM jsonb_each_text(t."SnapshotJson") AS field WHERE field.value = {userId})
-                              ELSE false END)
+                     AND (CASE WHEN jsonb_typeof(t."SnapshotJson") = 'object'
+                               THEN EXISTS (SELECT 1 FROM jsonb_each_text(t."SnapshotJson") AS field WHERE field.value = {userId})
+                               ELSE false END
+                          OR CASE WHEN jsonb_typeof(t."DroppedJson") = 'object'
+                               THEN EXISTS (SELECT 1 FROM jsonb_each_text(t."DroppedJson") AS field WHERE field.value = {userId})
+                               ELSE false END))
             """).ToListAsync(cancellationToken);
         if (candidateIds.Count == 0)
         {
@@ -686,6 +689,13 @@ public sealed class ErasureExecutor : IErasureExecutor
                 if (ActorFieldRules.RenameNominee(flow.Schema, flow.Workflow, transition.SnapshotJson, userId, pseudonym) is { } snapshot)
                 {
                     transition.SnapshotJson = snapshot;
+                }
+
+                // T425: a nominee a save dropped because the form hid the field is kept on the row, so it is renamed too.
+                if (transition.DroppedJson is { } droppedJson &&
+                    ActorFieldRules.RenameNominee(flow.Schema, flow.Workflow, droppedJson, userId, pseudonym) is { } dropped)
+                {
+                    transition.DroppedJson = dropped;
                 }
             }
         }

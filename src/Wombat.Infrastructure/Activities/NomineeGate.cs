@@ -89,7 +89,7 @@ internal static class NomineeGate
 
             if (element.ValueKind != JsonValueKind.String)
             {
-                // Hidden by show_if, a field skips the schema validator's type check, but the actor grammar still reads it.
+                // Mistyped. The write paths validate first and drop a hidden field before both (T425); kept for any other caller.
                 throw new ActivityFieldsRefusedException($"{label}: this must name a person, by choosing them from the list.", [field]);
             }
 

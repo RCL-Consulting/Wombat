@@ -596,7 +596,9 @@ Expect: The form opens with five fields; Supervising consultant is absent while 
   in under Learning objectives, optional, a person picker offering KGK's active assessors and never Dr du Plessis.
   Interns takes it away again. Nothing is filed, and no activity is created (the condition of Step 1.27b, as published
   at Step 1.30; flow 03's form obeys it, T421).
-Note: New in T420 (flow 21, Q14). Flow 03's filing page draws it; no flow 21 board.
+Note: New in T420 (flow 21, Q14). Flow 03's filing page draws it; no flow 21 board. Nothing is saved here, so whether a
+  shown consultant is stored is Step 3.19's check (T425 drops only a hidden one); the scratch check in the Actual below
+  saw it stored.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): A new KGK Teaching Session Log opened with five fields,
   Supervising consultant absent (no control, no label). Registrars brought it in under Learning objectives, labelled
   "Supervising consultant" with no * (not required, no aria-required), a person picker offering Select… then Sarah
@@ -616,8 +618,17 @@ Do: Log two more sessions:
   - "Neonatal jaundice for fourth-year students": PAED-004, `D−13`, Medical students.
   - "Oral rehydration for nursing staff", taught as a medical officer before admission: PAED-015, `J−1y−56d`
     (20 November 2024 on a replay in 2026), Nursing staff.
+  On the first, before choosing Medical students, choose Registrars and pick Thandi Zulu as Supervising consultant; then
+  change Audience to Medical students, and Log.
 Expect: Each reads "Logged.". `J−1y−56d` is before his programme started (`J−1y`), and it is accepted with no hint. A
-  type that credits nothing is held only to "not after today" (T160).
+  type that credits nothing is held only to "not after today" (T160). On the first, Medical students hides Supervising
+  consultant, and the log stores no `supervisor_user_id` (SQL on its `DataJson`): a value typed into a field its
+  condition then hides is dropped at the save, and no gate judges it (T425, the operator 2026-12-03). Its page shows no
+  Supervising consultant, and its history reads "Removed when hidden: Supervising consultant" under the row of the save
+  that dropped it (the value is on that row's `DroppedJson`, SQL; no drop is silent). A shown consultant is stored: were Registrars kept, Dr Zulu's id
+  would be in `DataJson` (T425's tests; 3.18b's scratch check).
+Note: The pick and its Expect are new in T425 (it was T420's added check, which found the value kept, as flow 21's
+  round 1 then decided). The Actual below predates T425; the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): Activity 6 (R6, PAED-004, 2026-11-20, Medical students):
   "Logged." with no hint. Activity 7 (R7, PAED-015, Nursing staff) dated 2024-11-20 (J−1y−56d, before his 2025-01-15
   start): the date field showed no mark and no message (aria-invalid absent), "Logged.", encounter 2024-11-20. No
@@ -626,7 +637,7 @@ Actual (2026-12-03, T420 replay, wombat_scenario_t420): Activity 6 (R6, PAED-004
   accepted and its page shows no Supervising consultant, but its DataJson keeps "supervisor_user_id" (Dr Zulu's id)
   (SQL): a value typed before its field was hidden is stored, as flow 21's ask decides (round-1-ask.txt: "A hidden
   field is not checked and not required; a value already typed into it is kept."; round-2-review S3).
-Gap: none (the kept hidden value is flow 21's stated design; reported for the operator's review)
+Gap: none (the kept hidden value was flow 21's stated design; the operator decided to drop it, T425)
 
 ### Step 3.20 — Dr du Plessis abandons a draft started on the wrong instrument
 Role: Trainee — Dr Pieter du Plessis

@@ -88,6 +88,29 @@ public sealed class UnavailableActionTests
     }
 
     [Fact]
+    public async Task AFlaggedFieldTheActorsOwnMoveCanHideThroughAChain_IsNotNamed_BecauseTheServerAcceptsThatMove()
+    {
+        // T425 review: Triage note (required, Coordinator-only) shows when Triage owner is set; Triage owner (Coordinator's,
+        // set) shows when Route is ward; Route is the trainee's. Note's condition reads no field the trainee writes, but a
+        // hidden field's value decides nothing, so the trainee's Route can hide Owner and with it Note: ActorCanHide follows
+        // the reads transitively, and the move stays offered.
+        var options = await SeededAsync();
+        await AddActivityAsync(options, 930, HidableTypeId, schemaVersion: 1,
+            """{ "case_summary": "Wheeze on the ward.", "route": "ward", "triage_owner": "Sister Dube" }""", state: "draft");
+
+        Action(await DetailAsync(options, 930, TraineeId), "submit").UnavailableReason.Should().BeNull();
+
+        // Not vacuous: against the stored data the note is required; the move that changes the route is accepted, and
+        // drops the hidden owner's value, recording it on the move's row.
+        var unpatched = () => TransitionAsync(options, 930, "submit", TraineeId);
+        (await unpatched.Should().ThrowAsync<InvalidOperationException>()).Which.Message.Should().Contain("Triage note: A value is required.");
+        var submitted = await TransitionAsync(options, 930, "submit", TraineeId, dataPatchJson: """{ "route": "clinic" }""");
+        submitted.CurrentState.Should().Be("submitted");
+        submitted.DataJson.Should().NotContain("triage_owner");
+        submitted.Transitions.Single(row => row.TransitionKey == "submit").DroppedJson.Should().Contain("Sister Dube");
+    }
+
+    [Fact]
     public async Task ANumericCondition_DecidesTheMovesAvailability_ThroughTheSharedEvaluator()
     {
         // T421: the escalation section is required, Coordinator-only, and shown by `pain_score greater_than 7`, an operator
@@ -333,7 +356,23 @@ public sealed class UnavailableActionTests
                 { "key": "case_summary", "type": "longtext", "label": "Case summary", "required": true },
                 { "key": "needs_review", "type": "choice", "label": "Needs review", "options": ["yes", "no"] },
                 { "key": "needs_countersign", "type": "choice", "label": "Needs countersign", "options": ["yes", "no"] },
-                { "key": "pain_score", "type": "number", "label": "Pain score" }
+                { "key": "pain_score", "type": "number", "label": "Pain score" },
+                { "key": "route", "type": "choice", "label": "Route", "options": ["ward", "clinic"] }
+              ]
+            },
+            {
+              "key": "triage",
+              "title": "Triage",
+              "editable_by": "role:Coordinator",
+              "fields": [
+                {
+                  "key": "triage_owner", "type": "text", "label": "Triage owner",
+                  "show_if": { "field": "route", "operator": "equals", "value": "ward" }
+                },
+                {
+                  "key": "triage_note", "type": "longtext", "label": "Triage note", "required": true,
+                  "show_if": { "field": "triage_owner", "operator": "is_set" }
+                }
               ]
             },
             {

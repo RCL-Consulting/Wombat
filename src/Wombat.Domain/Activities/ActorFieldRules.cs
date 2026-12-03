@@ -338,6 +338,7 @@ public static class ActorFieldRules
         }
 
         AddConditionProblems(problems, schema, fieldsByKey);
+        AddHiddenActorFieldProblems(problems, schema, workflow);
 
         // F2 (flow 21, T420; refusal 3): a move's Fields required names fields of the form.
         foreach (var transition in workflow.Transitions)
@@ -368,7 +369,7 @@ public static class ActorFieldRules
     private static readonly HashSet<RefusalKind> PlacedKinds =
     [
         RefusalKind.ShowIfNamesNoField, RefusalKind.ShowIfTestNotForType, RefusalKind.ShowIfEmptyGroup,
-        RefusalKind.ShowIfReadsItself, RefusalKind.ShowIfCycle, RefusalKind.RequiredFieldNamesNoField,
+        RefusalKind.ShowIfReadsItself, RefusalKind.ShowIfCycle, RefusalKind.ShowIfHidesActorField, RefusalKind.RequiredFieldNamesNoField,
         RefusalKind.CreditLevelFieldNamesNoField, RefusalKind.CreditLevelFieldNotScale, RefusalKind.CreditAmountBelowOne,
         RefusalKind.CreditItemFieldNamesNoField
     ];
@@ -381,6 +382,56 @@ public static class ActorFieldRules
                 : place.Sentence, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToList();
+
+    /// <summary>
+    /// T425 (review): a field a <c>field:</c> rule names (a move's actor, or a state's, a section's or a field's
+    /// <c>editable_by</c>) decides who acts, so no condition may hide it: a save drops a hidden field's value
+    /// (<see cref="ShowIf.DropHidden" />), and the activity would then wait on nobody. Refused at the field when its own
+    /// condition could hide it, and at the section when the section's could, naming the field; each at the Shown part.
+    /// </summary>
+    private static void AddHiddenActorFieldProblems(List<RefusalPlace> problems, FormSchema schema, Workflow.Workflow workflow)
+    {
+        var actorFields = ActorFieldNames(schema, workflow);
+        if (actorFields.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var section in schema.Sections)
+        {
+            foreach (var field in section.Fields.Where(field => actorFields.Contains(field.Key)))
+            {
+                if (ShowIf.CanHide(field.ShowIf))
+                {
+                    problems.Add(new RefusalPlace(
+                        RefusalTab.Form,
+                        RefusalKind.ShowIfHidesActorField,
+                        "It decides who acts on the activity (a field: rule names it), so no condition may hide it: a hidden " +
+                        "field's value is removed when the activity is saved, and nobody could act. Choose Always.")
+                    {
+                        SectionKey = section.Key,
+                        FieldKeys = [field.Key],
+                        NamedField = field.Key
+                    });
+                }
+
+                if (ShowIf.CanHide(section.ShowIf))
+                {
+                    var label = string.IsNullOrWhiteSpace(field.Label) ? field.Key : field.Label.Trim();
+                    problems.Add(new RefusalPlace(
+                        RefusalTab.Form,
+                        RefusalKind.ShowIfHidesActorField,
+                        $"Its condition could hide {label}, which decides who acts on the activity (a field: rule names it): a " +
+                        $"hidden field's value is removed when the activity is saved, and nobody could act. Choose Always, or " +
+                        $"move {label} to a section that is always shown.")
+                    {
+                        SectionKey = section.Key,
+                        NamedField = field.Key
+                    });
+                }
+            }
+        }
+    }
 
     /// <summary>
     /// F2 (flow 21, T420; refusals 1 and 2, S14): every condition names a field of the form, asks a test its type takes

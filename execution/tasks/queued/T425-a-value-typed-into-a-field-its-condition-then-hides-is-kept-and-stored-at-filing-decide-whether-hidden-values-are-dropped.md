@@ -45,3 +45,20 @@ read the data after dropping. The page keeps a typed value until the save. DESIG
 ## Related
 
 T420, T421 (`ShowIf`); `NomineeGate.cs`, `SchemaValidator`.
+
+## Notes
+
+- Built `ef443537`; review fixes after it (T425 review). The operator, 2026-12-03, on the review: "Drop, but record it":
+  a create's and a move's history row keeps the dropped values (`ActivityTransition.DroppedJson`, migration
+  `T425_TransitionDroppedJson`), a draft save's go to the audit log (`ActivityHiddenValuesDropped`), and the history
+  names the fields ("Removed when hidden: ‹labels›").
+- A field a `field:` rule names may carry no condition, nor sit in a section that does (`ShowIfHidesActorField`), so a
+  drop cannot strand an activity.
+- Rows stored before T425 keep hidden values until their next save, and replays (credit rebuild, the erasure's rename)
+  read stored data as it is. Acceptable: nothing is live.
+- Second review (`59f12d2d`): the audit entry named the values. Now a draft save that drops writes a history row of its
+  own (`Workflow.DraftSaveTransitionKey`, "Saved as a draft", no move: every reader of moves leaves it out), carrying
+  the values; the audit entry names the fields only.
+- S1: erasure renames a nominee id in `DroppedJson` but not free text, the same limit as `SnapshotJson`.
+- S2: the access report omits `DroppedJson` as it omits `SnapshotJson`: consistent, both history.
+- S3: a nominee `user` field no `field:` rule names may still be hidden, and its value dropped (and recorded).

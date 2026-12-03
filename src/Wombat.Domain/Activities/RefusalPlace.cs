@@ -99,6 +99,13 @@ public enum RefusalKind
     /// </summary>
     ShowIfCycle,
 
+    /// <summary>
+    /// A condition could hide a field a <c>field:</c> rule names (T425 review): the field's own (<see cref="RefusalPlace.SectionKey" />,
+    /// <see cref="RefusalPlace.FieldKeys" />) or its section's (<see cref="RefusalPlace.SectionKey" /> alone);
+    /// <see cref="RefusalPlace.NamedField" /> is the field. Placed at the owner's Shown part.
+    /// </summary>
+    ShowIfHidesActorField,
+
     /// <summary>A move's <c>requires_fields</c> names no field (refusal 3, R3-D12); <see cref="RefusalPlace.MoveKey" />, <see cref="RefusalPlace.NamedField" />.</summary>
     RequiredFieldNamesNoField,
 

@@ -194,4 +194,31 @@ public sealed class Activity
         Transitions.Add(record);
         return record;
     }
+
+    /// <summary>
+    /// Records a draft save that dropped a hidden field's value (T425 review): a history row with the reserved key
+    /// <see cref="Workflow.Workflow.DraftSaveTransitionKey" /> from the current state to itself, its snapshot the saved data
+    /// and <see cref="ActivityTransition.DroppedJson" /> what the save removed. No move: the state does not change, and every
+    /// reader of moves leaves the row out. The caller sets the data; a draft save that dropped nothing writes no row.
+    /// </summary>
+    public ActivityTransition RecordDraftSaveDrop(string actorUserId, string savedDataJson, string droppedJson, DateTime occurredOn)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(actorUserId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(savedDataJson);
+        ArgumentException.ThrowIfNullOrWhiteSpace(droppedJson);
+
+        var record = new ActivityTransition
+        {
+            FromState = CurrentState,
+            ToState = CurrentState,
+            TransitionKey = Workflow.Workflow.DraftSaveTransitionKey,
+            ActorUserId = actorUserId.Trim(),
+            OccurredOn = occurredOn,
+            SnapshotJson = JsonUtilities.Normalize(savedDataJson),
+            DroppedJson = JsonUtilities.Normalize(droppedJson)
+        };
+
+        Transitions.Add(record);
+        return record;
+    }
 }

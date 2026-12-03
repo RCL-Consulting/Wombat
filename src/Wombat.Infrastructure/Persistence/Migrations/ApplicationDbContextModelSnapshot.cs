@@ -307,6 +307,9 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<int?>("DaysAfterEncounter")
                         .HasColumnType("integer");
 
+                    b.Property<string>("DroppedJson")
+                        .HasColumnType("jsonb");
+
                     b.Property<string>("FromState")
                         .IsRequired()
                         .HasMaxLength(100)

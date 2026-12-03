@@ -40,6 +40,7 @@ public static class ActivityDecline
         }
 
         var last = source.Transitions
+            .Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey)
             .OrderBy(transition => transition.OccurredOn)
             .ThenBy(transition => transition.Id)
             .LastOrDefault();

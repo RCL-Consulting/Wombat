@@ -291,6 +291,7 @@ public sealed class BuilderRefusal
             // control (a kept rule's at its JSON box) and on its row, the line going there.
             case RefusalKind.InvalidShowIf or RefusalKind.ShowIfEmptyGroup or RefusalKind.ShowIfNamesNoField
                 or RefusalKind.ShowIfTestNotForType or RefusalKind.ShowIfReadsItself or RefusalKind.ShowIfCycle
+                or RefusalKind.ShowIfHidesActorField
                 when SectionWithKey(schema, place.SectionKey) is { } conditioned:
             {
                 AddConditionPlace(place, schema, conditioned, ConditionWords(place, schema));

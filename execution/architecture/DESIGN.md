@@ -2112,7 +2112,21 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
 - **The preview's hidden line** (T3, A9): under `h2` Live preview and outside `ActivityForm`, "Hidden now by its
   condition: ‹the hidden sections and fields, in form order›." (joined "A and B"; form order decided by the operator
   2026-12-03, as the reader meets them top to bottom), so a field the preview leaves out
-  is said, not just missing. `ActivityForm`, the line and `SchemaValidator` read one evaluator (`ShowIf`).
+  is said, not just missing. `ActivityForm`, the line and `SchemaValidator` read one evaluator (`ShowIf`), settled as the
+  save settles it: a hidden field's value decides no other condition (T425).
+- **A hidden field's value is dropped at the save, and recorded** (T425, the operator 2026-12-03: "Drop, but record
+  it"). The filing page keeps what was typed into a field its condition then hides, so changing the answer back shows it
+  again with its value; the save (create, Save draft, any move) stores the data without it (`ShowIf.DropHidden`), before
+  validation and the gates, so the activity's page, its PDF and an export never hold an answer the form did not ask
+  for. No drop is silent: a create's or a move's history row keeps the dropped values (`DroppedJson`) and the history
+  names the fields ("Removed when hidden: ‹labels›", § the activity page's history); a draft save that drops one writes a
+  history row of its own, "Saved as a draft" in its state, which is no move, and the audit log names the fields only
+  (`ActivityHiddenValuesDropped`, never the values). The form says nothing before the save: a hidden field is absent, as
+  before. Conditions read a hidden field as blank, on the page and at the save alike:
+  "Room when Venue is set" hides Room once Venue is hidden, whatever Venue still holds. A field a `field:` rule names may
+  carry no condition, nor sit in a section that does (T425 review; the save refuses it at the Shown part: "It decides who
+  acts on the activity (a field: rule names it), so no condition may hide it: …. Choose Always."), so a drop never
+  removes the person an activity waits on.
 - **Who fills it in** (T418). A writer's section editor ends with "Who fills in this section" and a field's (before
   Required) with "Who fills in this field": a full-width `input.form-control.font-mono` holding the `editable_by` rule as
   written in the actor grammar (`subject`, `creator`, `role:`, `scope:`, `field:`, `+`, `|`), blank for the usual. Under
@@ -4678,6 +4692,11 @@ user page's "User unavailable" with Go to Users, under Users (Home › Users ›
 - **The history** is a real `.clinic-table.history-table` in a `.table-container`, oldest first: Move, From → to, By,
   When, Credit. The create row reads "— → Draft"; a late filing says "Filed 20 days after the encounter" under its time;
   a note is its own row under its move, one `<td colspan="5">` ("Note: …"), so a long reason never squeezes the columns.
+  A save that dropped a hidden field's value (T425) says so in the same line, "Removed when hidden: Supervising
+  consultant" (labels joined "A and B", after the note on its own line when there is one; `.history-list` too): the
+  fields only, never the values, which are on the row for an administrator. A draft save that dropped one has its own
+  row: Move "Saved as a draft", From → to its state alone ("Draft"), Credit "—", and the line; it is no move, so no wait,
+  decision, filing, credit or portfolio trail reads it.
   Every time is South African with its zone ("2026-09-29 09:12 SAST", `ActivityMoments.When`), and a line under the
   table says so. Below 641px (scoped to `.activity-page`) the table hides and a native `<details class="history-details">`
   ("All 3 moves", its summary 44px) holds the same moves as stacked `.history-row` blocks. The flex summary has no native

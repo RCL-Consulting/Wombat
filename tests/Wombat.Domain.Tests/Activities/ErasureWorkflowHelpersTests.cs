@@ -157,4 +157,18 @@ public sealed class ErasureWorkflowHelpersTests
         Assert.Null(ActorFieldRules.RenameNominee(Schema, Flow, """{"assessor_user_id":"someone-else","notes":"erased-1"}""", "erased-1", "p"));
         Assert.Null(ActorFieldRules.RenameNominee(Schema, Flow, "{}", "erased-1", "p"));
     }
+
+    [Fact]
+    public void RenameNominee_RenamesANomineeInAHistoryRowsDroppedValues()
+    {
+        // T425: a row's DroppedJson has the data's shape (key to value), so the one rename serves it as it serves a snapshot.
+        const string dropped = """{"assessor_user_id":"erased-1","notes":"erased-1"}""";
+
+        var renamed = ActorFieldRules.RenameNominee(Schema, Flow, dropped, "erased-1", "deleted_user_9");
+
+        Assert.NotNull(renamed);
+        using var document = JsonDocument.Parse(renamed!);
+        Assert.Equal("deleted_user_9", document.RootElement.GetProperty("assessor_user_id").GetString());
+        Assert.Equal("erased-1", document.RootElement.GetProperty("notes").GetString());
+    }
 }

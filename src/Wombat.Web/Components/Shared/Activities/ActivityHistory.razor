@@ -5,7 +5,10 @@
   oldest first: Move, From → to, By, When, Credit. The create row reads "— → Draft"; a reassignment names the two people,
   "Thabo Zulu → Lindiwe Khumalo" (T359). A note is its own full-width row
   (<td colspan>), under the move it came with, so a long reason never squeezes the columns. A late filing says so under
-  its time (T160, D15). Every time is South African, with its zone. Below 641px the table hides and a native <details>
+  its time (T160, D15). A save that dropped a hidden field's value names the field in the same line, "Removed when
+  hidden: Supervising consultant" (T425; the values are on the row, for an administrator). A draft save that dropped
+  one has a row of its own, "Saved as a draft", in its state, which is no move. Every
+  time is South African, with its zone. Below 641px the table hides and a native <details>
   ("All 3 moves") holds the same moves as stacked blocks.
 *@
 <section class="detail-card" aria-labelledby="activity-history-title">
@@ -32,8 +35,9 @@
           @foreach (var row in Rows)
           {
             var hasNote = !string.IsNullOrWhiteSpace(row.Note);
+            var hasLine = hasNote || row.DroppedLabels.Count > 0;
             @* Each move by the name its button had and each state by its label, from the pinned workflow (T220). *@
-            <tr class="@(hasNote ? "has-note" : null)">
+            <tr class="@(hasLine ? "has-note" : null)">
               <td>@row.TransitionLabel</td>
               <td>@FromTo(row)</td>
               <td>@(row.ActorName ?? "—")</td>
@@ -46,10 +50,23 @@
               </td>
               <td>@CreditOutcome.Label(row.CreditedItemCount)</td>
             </tr>
-            @if (hasNote)
+            @if (hasLine)
             {
               <tr>
-                <td class="history-note" colspan="5"><span class="text-muted">Note:</span> @row.Note</td>
+                <td class="history-note" colspan="5">
+                  @if (hasNote)
+                  {
+                    <span class="text-muted">Note:</span>@(" " + row.Note)
+                  }
+                  @if (row.DroppedLabels.Count > 0)
+                  {
+                    @if (hasNote)
+                    {
+                      <br />
+                    }
+                    <span class="text-muted">Removed when hidden:</span>@(" " + Joined(row.DroppedLabels))
+                  }
+                </td>
               </tr>
             }
           }
@@ -76,6 +93,10 @@
             {
               <span>Note: @row.Note</span>
             }
+            @if (row.DroppedLabels.Count > 0)
+            {
+              <span>Removed when hidden: @Joined(row.DroppedLabels)</span>
+            }
           </li>
         }
       </ol>
@@ -90,12 +111,18 @@
 
   private IReadOnlyList<ActivityTransitionDto> Rows => ActivityPageModel.Ordered(Transitions);
 
+  // "A", "A and B", "A, B and C" (T425's line).
+  private static string Joined(IReadOnlyList<string> labels)
+    => labels.Count == 1 ? labels[0] : $"{string.Join(", ", labels.Take(labels.Count - 1))} and {labels[^1]}";
+
   // The create row runs from the initial state to itself; it is shown as coming from nothing (R3: "— → Draft"). A
   // reassignment keeps its state, so it names the two people instead (T359, T412): "Thabo Zulu → Lindiwe Khumalo".
   private static string FromTo(ActivityTransitionDto row)
     => row.TransitionKey switch
     {
       Wombat.Domain.Activities.Workflow.Workflow.CreateTransitionKey => $"— → {row.ToStateLabel}",
+      // A draft save that dropped a hidden field's value (T425): no move, so its state alone.
+      Wombat.Domain.Activities.Workflow.Workflow.DraftSaveTransitionKey => row.ToStateLabel,
       Wombat.Domain.Activities.Workflow.Workflow.ReassignTransitionKey when row.ReassignedToName is not null
         => $"{row.ReassignedFromName ?? "—"} → {row.ReassignedToName}",
       _ => $"{row.FromStateLabel} → {row.ToStateLabel}"

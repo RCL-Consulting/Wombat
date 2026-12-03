@@ -15,6 +15,7 @@ using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.DataRights;
 using Wombat.Application.Features.DataRights.Commands;
 using Wombat.Domain.Activities;
+using Wombat.Domain.Activities.Workflow;
 using Wombat.Domain.DataRights;
 using Wombat.Domain.Identity;
 using Wombat.Domain.Invitations;
@@ -107,8 +108,10 @@ public sealed class ErasureLeftoversPostgresTests : IAsyncLifetime
             // in its data and in every history row's snapshot. Read as parsed JSON, never compared as raw text.
             var asAssessor = await db.Activities.Include(activity => activity.Transitions).SingleAsync(activity => activity.Id == seeded.NamedAsAssessorId);
             Value(asAssessor.DataJson, "assessor_user_id").Should().Be(pseudonym);
-            asAssessor.Transitions.Should().NotBeEmpty()
+            asAssessor.Transitions.Where(transition => !Workflow.IsDraftSave(transition.TransitionKey)).Should().NotBeEmpty()
                 .And.OnlyContain(transition => Value(transition.SnapshotJson, "assessor_user_id") == pseudonym);
+            Value(asAssessor.Transitions.Single(transition => Workflow.IsDraftSave(transition.TransitionKey)).DroppedJson!, "assessor_user_id")
+                .Should().Be(pseudonym, "a draft save's dropped nominee is renamed too (T425)");
             Value(asAssessor.DataJson, "presenting_complaint").Should().Be(ErasedUserId, "a free-text value is not a nominee's, and is left as written");
             (await db.Activities.SingleAsync(activity => activity.Id == seeded.ControlAssessedId)).DataJson
                 .Should().Contain(AssessorUserId, "nobody else's nominee is touched");
@@ -376,14 +379,31 @@ public sealed class ErasureLeftoversPostgresTests : IAsyncLifetime
             CreatedOn = now,
             UpdatedOn = now,
             ObservedOn = DateOnly.FromDateTime(now),
-            Transitions =
-            [
-                new ActivityTransition
-                {
-                    FromState = state, ToState = state, TransitionKey = "create", ActorUserId = subject, OccurredOn = now,
-                    SnapshotJson = data
-                }
-            ]
+            Transitions = assessor is null
+                ?
+                [
+                    new ActivityTransition
+                    {
+                        FromState = state, ToState = state, TransitionKey = "create", ActorUserId = subject, OccurredOn = now,
+                        SnapshotJson = data
+                    }
+                ]
+                :
+                [
+                    new ActivityTransition
+                    {
+                        FromState = state, ToState = state, TransitionKey = "create", ActorUserId = subject, OccurredOn = now,
+                        SnapshotJson = data
+                    },
+                    // T425 review: a draft save that dropped the assessor's value keeps it on its own row, which erasure
+                    // renames as it renames a snapshot.
+                    new ActivityTransition
+                    {
+                        FromState = state, ToState = state, TransitionKey = Workflow.DraftSaveTransitionKey, ActorUserId = subject,
+                        OccurredOn = now, SnapshotJson = "{}",
+                        DroppedJson = JsonSerializer.Serialize(new Dictionary<string, string> { ["assessor_user_id"] = assessor })
+                    }
+                ]
         };
     }
 

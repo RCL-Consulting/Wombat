@@ -10,7 +10,8 @@ namespace Wombat.Web.Tests.Activities;
 /// <summary>
 /// T421, the form's path: <c>ActivityForm</c> shows a conditioned field or section exactly when the server's evaluator
 /// would, for every operator, on a set, an unset, a numeric and a non-numeric value. The same table as
-/// <c>ShowIfTests</c> (Domain) and <c>SchemaValidatorShowIfTests</c> (the server's path).
+/// <c>ShowIfTests</c> (Domain) and <c>SchemaValidatorShowIfTests</c> (the server's path). A chain is read as the save
+/// settles it (T425).
 /// </summary>
 public sealed class ActivityFormShowIfTests : TestContext
 {
@@ -70,6 +71,47 @@ public sealed class ActivityFormShowIfTests : TestContext
 
         cut.Find("#kind-in").Input("3");
         cut.Markup.Should().NotContain("Conditional notes");
+    }
+
+    [Fact]
+    public void AChain_AHiddenFieldsValue_DecidesNothing_AndIsKeptUntilTheSave()
+    {
+        // T425: Venue shows for the ward; Room when Venue is set; Taught alone when it is not. The page reads visibility as
+        // the save will store the data (a hidden Venue reads as blank), and keeps what was typed in Venue until the save.
+        const string schema = """
+            {
+              "version": 1,
+              "sections": [
+                {
+                  "key": "head", "title": "Head",
+                  "fields": [
+                    { "key": "kind", "type": "text", "label": "Kind" },
+                    { "key": "venue", "type": "text", "label": "Venue", "show_if": { "field": "kind", "operator": "equals", "value": "ward" } },
+                    { "key": "room", "type": "text", "label": "Room number", "show_if": { "field": "venue", "operator": "is_set" } },
+                    { "key": "alone", "type": "text", "label": "Taught alone", "show_if": { "field": "venue", "operator": "is_not_set" } }
+                  ]
+                }
+              ]
+            }
+            """;
+        string? sent = null;
+        var cut = RenderComponent<ActivityForm>(parameters => parameters
+            .Add(component => component.SchemaJson, schema)
+            .Add(component => component.DataJson, """{ "kind": "ward", "venue": "Ward 3" }""")
+            .Add(component => component.DataJsonChanged, (string json) => sent = json));
+
+        cut.Markup.Should().Contain("Venue").And.Contain("Room number").And.NotContain("Taught alone");
+
+        cut.Find("#kind-in").Input("clinic");
+
+        cut.Markup.Should().NotContain("Venue").And.NotContain("Room number").And.Contain("Taught alone",
+            "a hidden Venue reads as blank, though it still holds Ward 3");
+        sent.Should().Contain("Ward 3", "the page keeps a typed value until the save, which drops it");
+
+        cut.Find("#kind-in").Input("ward");
+
+        cut.Find("#venue-in").GetAttribute("value").Should().Be("Ward 3");
+        cut.Markup.Should().Contain("Room number").And.NotContain("Taught alone");
     }
 
     private static string Schema(string @operator, string? value, bool onSection, string kindType)

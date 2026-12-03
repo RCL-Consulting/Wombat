@@ -13,6 +13,7 @@ using Wombat.Domain.Activities;
 using Wombat.Domain.Activities.Credit;
 using Wombat.Domain.Activities.Schema;
 using Wombat.Domain.Activities.Workflow;
+using Wombat.Domain.Audit;
 using Wombat.Domain.Curricula;
 using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
@@ -399,7 +400,9 @@ public sealed partial class ActivityService : IActivityService
             principal,
             ignoreStateGate: true);
 
-        var normalizedDataJson = FilterToWritableKeys(submittedDataJson, writableFieldKeys);
+        // T425: then what the form hides on what is left, before anything judges it, recorded on the create's row below.
+        var drop = ShowIf.DropHidden(schema, FilterToWritableKeys(submittedDataJson, writableFieldKeys));
+        var normalizedDataJson = drop.DataJson;
         ThrowIfActorFieldNamesSubject(schema, workflow, normalizedDataJson, activity.SubjectUserId);
         activity.DataJson = normalizedDataJson;
 
@@ -418,7 +421,8 @@ public sealed partial class ActivityService : IActivityService
             TransitionKey = Workflow.CreateTransitionKey,
             ActorUserId = createdByUserId.Trim(),
             OccurredOn = utcNow,
-            SnapshotJson = normalizedDataJson
+            SnapshotJson = normalizedDataJson,
+            DroppedJson = drop.DroppedJson
         });
 
         return activity;
@@ -455,7 +459,8 @@ public sealed partial class ActivityService : IActivityService
         // those of the state they are acting from, not the state they are moving to.
         // T417: the stored data in its fields' types, so a move without a patch is judged as one with one would be.
         var mergedDataJson = FormDataTypes.Normalize(schema, activity.DataJson);
-        if (!string.IsNullOrWhiteSpace(input.DataPatchJson))
+        var hasPatch = !string.IsNullOrWhiteSpace(input.DataPatchJson);
+        if (hasPatch)
         {
             var writableFieldKeys = _fieldPermissionEvaluator.GetWritableFieldKeys(
                 schema,
@@ -467,10 +472,18 @@ public sealed partial class ActivityService : IActivityService
                 schema,
                 workflow,
                 activity.DataJson,
-                input.DataPatchJson,
+                input.DataPatchJson!,
                 writableFieldKeys,
                 activity.CurrentState);
+        }
 
+        // T425: what the form hides on the data the move will store (merged, or as stored when there is no patch) is
+        // dropped before anything judges it, and recorded on the move's history row below.
+        var drop = ShowIf.DropHidden(schema, mergedDataJson);
+        mergedDataJson = drop.DataJson;
+
+        if (hasPatch)
+        {
             // The subject legitimately owns `assessor_user_id` while the request is still theirs to
             // edit, so the merge above will happily accept a patch that points it at themselves —
             // and from the next state on, every `field:assessor_user_id` rule would match them.
@@ -595,6 +608,7 @@ public sealed partial class ActivityService : IActivityService
 
         var record = activity.ApplyTransition(
             workflow, input.TransitionKey, input.ActorUserId, mergedDataJson, input.Note, occurredOn: utcNow);
+        record.DroppedJson = drop.DroppedJson;
 
         // T160, D15: how late the filing was, from the stamp written just above. Recorded, never refused.
         if (recordsTheFiling)
@@ -685,13 +699,16 @@ public sealed partial class ActivityService : IActivityService
                 $"You cannot change this activity while it is {workflow.StateLabel(activity.CurrentState)}.");
         }
 
-        var mergedDataJson = MergeWritableKeys(
+        // T425: what the form hides on the merged data is dropped before anything judges it, and recorded in the audit log
+        // below (a draft save writes no history row).
+        var drop = ShowIf.DropHidden(schema, MergeWritableKeys(
             schema,
             workflow,
             activity.DataJson,
             string.IsNullOrWhiteSpace(input.DataPatchJson) ? EmptyObjectJson : input.DataPatchJson,
             writableFieldKeys,
-            activity.CurrentState);
+            activity.CurrentState));
+        var mergedDataJson = drop.DataJson;
         ThrowIfActorFieldNamesSubject(schema, workflow, mergedDataJson, activity.SubjectUserId);
 
         ThrowIfInvalid(schema, _schemaValidator.Validate(schema, mergedDataJson, SchemaValidationMode.Draft));
@@ -744,11 +761,23 @@ public sealed partial class ActivityService : IActivityService
 
         var epaId = await EvidenceEpaResolver.ResolveAsync(_dbContext, schema, mergedDataJson, cancellationToken);
 
+        // T425: the drop's audit row (fields only, no values), read and built here among the reads; added with the save.
+        var dropRecord = drop.DroppedJson is null
+            ? null
+            : await HiddenValuesDroppedEntryAsync(activity, schema, drop, input.ActorUserId, utcNow, cancellationToken);
+
         // The first mutation. Nothing below it awaits before the save, and nothing can fail.
         StampObservedOn(activity, schema, mergedDataJson);
         activity.EpaId = epaId;
         activity.DataJson = mergedDataJson;
         activity.UpdatedOn = utcNow;
+        if (dropRecord is not null)
+        {
+            // The values stay with the activity, on a history row that is no move (Workflow.DraftSaveTransitionKey), where
+            // erasure and the activity's own read rules reach them; the audit log names the fields only (T425 review).
+            activity.RecordDraftSaveDrop(input.ActorUserId, mergedDataJson, drop.DroppedJson!, utcNow);
+            _dbContext.Set<AuditEntry>().Add(dropRecord);
+        }
 
         await SaveActivityAsync(cancellationToken);
         return Map(activity);
@@ -1235,21 +1264,47 @@ public sealed partial class ActivityService : IActivityService
 
     /// <summary>
     /// Whether the condition that shows a field, its own <c>show_if</c> or its section's, reads a field this actor may
-    /// write, so that the actor's own move could hide it.
+    /// write, directly or through a chain, so that the actor's own move could hide it.
     /// </summary>
     /// <remarks>
-    /// Only the keys the condition reads are looked at (<c>ShowIf.FieldsRead</c>); whether it holds is still <c>SchemaValidator</c>'s call, on the data the move
-    /// sends. It errs towards offering the action: when the actor could not in fact choose a hiding value, the server
-    /// refuses the move as it did before T107.
+    /// Only the keys the conditions read are looked at (<c>ShowIf.FieldsRead</c>); whether they hold is still
+    /// <c>SchemaValidator</c>'s call, on the data the move sends. Followed transitively (T425 review): a hidden field's value
+    /// decides nothing, so writing X can hide Y and with it every field shown by Y (Z shown when Y is set), and each read
+    /// field's own and section's conditions are followed in turn, each once. It errs towards offering the action: when the
+    /// actor could not in fact choose a hiding value, the server refuses the move as it did before T107.
     /// </remarks>
     private static bool ActorCanHide(FormSchema schema, string fieldKey, IReadOnlySet<string> writableFieldKeys)
-        => schema.Sections.Any(section => section.Fields.Any(field =>
-            string.Equals(field.Key, fieldKey, StringComparison.Ordinal) &&
-            (ReadsWritableField(field.ShowIf, writableFieldKeys) || ReadsWritableField(section.ShowIf, writableFieldKeys))));
+    {
+        var visited = new HashSet<string>(StringComparer.Ordinal) { fieldKey };
+        var frontier = new Queue<string>(ReadsOf(schema, fieldKey));
+        while (frontier.Count > 0)
+        {
+            var read = frontier.Dequeue();
+            if (!visited.Add(read))
+            {
+                continue;
+            }
 
-    // T421: through the evaluator's own list of what a condition reads, so a group (flow 21) is judged by every field in it.
-    private static bool ReadsWritableField(VisibilityRule? condition, IReadOnlySet<string> writableFieldKeys)
-        => ShowIf.FieldsRead(condition).Any(writableFieldKeys.Contains);
+            if (writableFieldKeys.Contains(read))
+            {
+                return true;
+            }
+
+            foreach (var next in ReadsOf(schema, read))
+            {
+                frontier.Enqueue(next);
+            }
+        }
+
+        return false;
+    }
+
+    // T421: through the evaluator's own list of what a condition reads, so a group (flow 21) is judged by every field in it;
+    // a field's own condition and its section's.
+    private static IEnumerable<string> ReadsOf(FormSchema schema, string fieldKey)
+        => schema.Sections.SelectMany(section => section.Fields
+            .Where(field => string.Equals(field.Key, fieldKey, StringComparison.Ordinal))
+            .SelectMany(field => ShowIf.FieldsRead(field.ShowIf).Concat(ShowIf.FieldsRead(section.ShowIf))));
 
     /// <summary>"A", "A and B", "A, B and C".</summary>
     private static string JoinLabels(IReadOnlyList<string> labels)
@@ -1328,8 +1383,10 @@ public sealed partial class ActivityService : IActivityService
              // Anyone who has already moved this activity keeps sight of what they did. Without this
              // an assessor who declines a WBA loses the record of their own decision the moment the
              // trainee re-assigns the assessor field.
+             // A draft save's row (T425) is no move, so it grants nothing.
              activity.Transitions.Any(transition =>
-                 string.Equals(transition.ActorUserId, callerUserId, StringComparison.Ordinal))))
+                 string.Equals(transition.ActorUserId, callerUserId, StringComparison.Ordinal) &&
+                 !Workflow.IsDraftSave(transition.TransitionKey))))
         {
             return true;
         }
@@ -1764,7 +1821,9 @@ public sealed partial class ActivityService : IActivityService
            string.Equals(actorUserId, activity.CreatedByUserId, StringComparison.Ordinal);
 
     private static bool OnlyTheAuthorHasActed(Activity activity)
-        => activity.Transitions.All(transition => IsTheAuthor(transition.ActorUserId, activity));
+        => activity.Transitions
+            .Where(transition => !Workflow.IsDraftSave(transition.TransitionKey)) // no move (T425)
+            .All(transition => IsTheAuthor(transition.ActorUserId, activity));
 
     /// <summary>
     /// A detached copy of the activity as it would be in <paramref name="stateKey" />, for asking what the mover could
@@ -1967,6 +2026,63 @@ public sealed partial class ActivityService : IActivityService
     }
 
     /// <summary>
+    /// The audit action a draft save's drop is recorded under (T425): which activity and which fields, never the values,
+    /// which are on the draft save's history row (<see cref="Workflow.DraftSaveTransitionKey" />).
+    /// </summary>
+    public const string HiddenValuesDroppedAction = "ActivityHiddenValuesDropped";
+
+    /// <summary>
+    /// The audit row a draft save writes when it dropped a hidden field's value (T425): the activity, its state and the
+    /// dropped fields by key and label. Never the values (T425 review): the audit log redacts a draft's data
+    /// (<c>SaveActivityDraftCommand.DataPatchJson</c> is <c>[Redact]</c>), an institution's administrators read it without
+    /// the activity's own read rules, and erasure does not reach it. The values are on the draft save's history row, with
+    /// the activity. Stamped with the activity's institution, so its institution's administrators can find it.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Why a save drops at all (T425): every save (create, draft save, move) stores the data without the value of any field
+    /// the form hides on it (<see cref="ShowIf.DropHidden" />), before validation, the gates, the stamps, credit and the
+    /// move's mails. So a value typed and then hidden by another answer (a supervisor named, then Medical students chosen)
+    /// is not stored, cannot reach a PDF or an export, and is judged by no gate. The page keeps it until the save. No drop
+    /// is silent: every drop's values are on a history row (<see cref="ActivityTransition.DroppedJson" />): the create's,
+    /// the move's, or a draft save's own row, which is no move; a draft save is also named here.
+    /// </para>
+    /// <para>
+    /// The drop is the form's, not the mover's write, so <see cref="MergeWritableKeys" /> never sees it: the merge judges
+    /// the patch against the stored data first, and the drop follows. A mover may thereby empty a field they could not
+    /// write, but only by writing, within their own rights, a field its condition reads; and since a field a <c>field:</c>
+    /// rule names may carry no condition (<see cref="ActorFieldRules.EnsurePublishable" />), never the field that decides
+    /// who acts.
+    /// </para>
+    /// </remarks>
+    private async Task<AuditEntry> HiddenValuesDroppedEntryAsync(
+        Activity activity,
+        FormSchema schema,
+        HiddenDrop drop,
+        string actorUserId,
+        DateTime utcNow,
+        CancellationToken cancellationToken)
+    {
+        var names = await NamesOfAsync([actorUserId], cancellationToken);
+
+        return AuditEntry.Create(
+            utcNow,
+            AuditCategory.Command,
+            HiddenValuesDroppedAction,
+            success: true,
+            actorUserId: actorUserId,
+            actorDisplay: names.GetValueOrDefault(actorUserId),
+            subjectType: nameof(Activity),
+            institutionId: activity.InstitutionId,
+            summaryJson: JsonSerializer.Serialize(new
+            {
+                activityId = activity.Id,
+                state = activity.CurrentState,
+                fields = drop.DroppedKeys.Select(key => new { key, label = schema.FieldLabel(key) }).ToList()
+            }));
+    }
+
+    /// <summary>
     /// Drops every key the actor does not own. Used at creation, where silently ignoring an
     /// unowned key is right (see <see cref="CreateDraftAsync" />).
     /// </summary>
@@ -2028,7 +2144,36 @@ public sealed partial class ActivityService : IActivityService
                     entity.SnapshotJson,
                     entity.CreditedItemCount,
                     entity.CreditScaleMismatchCount,
-                    entity.DaysAfterEncounter))
+                    entity.DaysAfterEncounter)
+                {
+                    DroppedJson = entity.DroppedJson,
+                    DroppedLabels = DroppedLabels(pinnedVersion.SchemaJson, entity.DroppedJson)
+                })
                 .ToList());
+    }
+
+    /// <summary>
+    /// The labels of the fields a row's save dropped (T425), as the form names them; none when it dropped nothing. Tolerant,
+    /// as the labels above are: a schema that does not read names each field by its key.
+    /// </summary>
+    private static IReadOnlyList<string> DroppedLabels(string schemaJson, string? droppedJson)
+    {
+        var keys = new HiddenDrop(string.Empty, droppedJson).DroppedKeys;
+        if (keys.Count == 0)
+        {
+            return [];
+        }
+
+        FormSchema? schema;
+        try
+        {
+            schema = FormSchemaParser.Parse(schemaJson);
+        }
+        catch (Exception exception) when (exception is SchemaParseException or JsonException)
+        {
+            schema = null;
+        }
+
+        return keys.Select(key => schema?.FieldLabel(key) ?? key).ToList();
     }
 }

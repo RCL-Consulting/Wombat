@@ -83,3 +83,22 @@ public enum VisibilityOperator
     /// <summary><c>less_than</c>: the value, read as a number, is less; hidden when it is not a number.</summary>
     LessThan
 }
+
+/// <summary>
+/// One field as visibility sees it (T425): its key, its section's <c>show_if</c> and its own. What
+/// <see cref="ShowIf.HiddenFields(IReadOnlyList{VisibilityElement}, Func{string, System.Text.Json.Nodes.JsonNode})" />
+/// settles, from a parsed schema or from the builder's model.
+/// </summary>
+public sealed record VisibilityElement(string Key, VisibilityRule? SectionRule, VisibilityRule? FieldRule);
+
+/// <summary>
+/// What a save stores, <paramref name="DataJson" />, and what it removed because the form hid it (T425):
+/// <paramref name="DroppedJson" />, an object of each dropped key and its value before the drop, or null when nothing was.
+/// </summary>
+public sealed record HiddenDrop(string DataJson, string? DroppedJson)
+{
+    /// <summary>The dropped keys, in the order the data held them; none when nothing was dropped.</summary>
+    public IReadOnlyList<string> DroppedKeys => DroppedJson is null
+        ? []
+        : System.Text.Json.Nodes.JsonNode.Parse(DroppedJson)!.AsObject().Select(property => property.Key).ToList();
+}

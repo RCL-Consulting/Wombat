@@ -11,6 +11,7 @@ using Wombat.Application.Features.Activities.Services;
 using Wombat.Application.Features.Curricula;
 using Wombat.Application.Features.Epas;
 using Wombat.Domain.Activities;
+using Wombat.Domain.Activities.Workflow;
 using Wombat.Domain.Activities.Credit;
 using Wombat.Domain.Activities.Schema;
 using Wombat.Domain.Curricula;
@@ -634,6 +635,7 @@ public sealed class GetEpaTrajectoryForTraineeQueryHandler
                     ObservedOnDeclared = activity.ObservedOnSource == ObservationDateSource.Declared,
                     activity.DataJson,
                     LastMove = activity.Transitions
+                        .Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey)
                         .OrderByDescending(transition => transition.OccurredOn)
                         .ThenByDescending(transition => transition.Id)
                         .Select(transition => new

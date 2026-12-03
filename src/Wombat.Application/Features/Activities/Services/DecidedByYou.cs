@@ -71,20 +71,23 @@ public static class DecidedByYou
             .AsNoTracking()
             .Where(activity => activity.SubjectUserId != callerUserId)
             // Implied by the next test, and cheaper: only the activities the caller ever moved are asked who moved last.
-            .Where(activity => activity.Transitions.Any(transition => transition.ActorUserId == callerUserId))
+            .Where(activity => activity.Transitions.Any(transition => transition.ActorUserId == callerUserId && transition.TransitionKey != Workflow.DraftSaveTransitionKey))
             .Where(activity => activity.Transitions
+                .Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey)
                 .OrderByDescending(transition => transition.OccurredOn)
                 .ThenByDescending(transition => transition.Id)
                 .Select(transition => transition.ActorUserId)
                 .FirstOrDefault() == callerUserId)
             // A create is not a decision, whoever makes it (T350 build review, R1): see the remarks.
             .Where(activity => activity.Transitions
+                .Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey)
                 .OrderByDescending(transition => transition.OccurredOn)
                 .ThenByDescending(transition => transition.Id)
                 .Select(transition => transition.TransitionKey)
                 .FirstOrDefault() != Workflow.CreateTransitionKey)
             // Nor is a reassignment (T359, T412): it hands the request on without deciding it.
             .Where(activity => activity.Transitions
+                .Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey)
                 .OrderByDescending(transition => transition.OccurredOn)
                 .ThenByDescending(transition => transition.Id)
                 .Select(transition => transition.TransitionKey)
@@ -110,7 +113,7 @@ public static class DecidedByYou
                     activity.SchemaVersion,
                     activity.CurrentState,
                     // The caller's move is the latest, so the latest time is when they made it.
-                    DecidedOn = activity.Transitions.Max(transition => transition.OccurredOn)
+                    DecidedOn = activity.Transitions.Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey).Max(transition => transition.OccurredOn)
                 })
                 .OrderByDescending(row => row.DecidedOn)
                 .ThenByDescending(row => row.Id)

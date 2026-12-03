@@ -369,6 +369,15 @@ public sealed record ActivityTransitionDto(
 
     /// <summary>On a reassignment row: whom it gave the request to, by name. As <see cref="ReassignedFromName" />.</summary>
     public string? ReassignedToName { get; init; }
+
+    /// <summary>
+    /// What this row's save removed because the form hid it (T425, <c>ActivityTransition.DroppedJson</c>): each dropped
+    /// key and its value before the drop, or null when nothing was dropped.
+    /// </summary>
+    public string? DroppedJson { get; init; }
+
+    /// <summary>The dropped fields' labels, as the pinned form names them, for the history's "Removed when hidden" line.</summary>
+    public IReadOnlyList<string> DroppedLabels { get; init; } = [];
 }
 
 public sealed record ActivityDto(

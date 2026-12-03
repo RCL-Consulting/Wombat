@@ -20,6 +20,20 @@ public sealed record Workflow(
     public const string ReassignTransitionKey = "reassign";
 
     /// <summary>
+    /// The key of the history row a draft save writes when it dropped a hidden field's value (T425 review;
+    /// <c>ActivityService.SaveDraftAsync</c>): from the current state to itself, its <c>DroppedJson</c> holding the values,
+    /// so they stay with the activity. It is no move: no workflow declares it (a key no builder writes, with its '#'),
+    /// <see cref="LeftInitialStateLeadingOn" /> never matches it, and every reader of "the last move", the wait, the
+    /// decisions, the filing, credit and the portfolio's trail leaves it out (<see cref="IsDraftSave" />). The history
+    /// shows it, as "Saved as a draft".
+    /// </summary>
+    public const string DraftSaveTransitionKey = "#save-draft";
+
+    /// <summary>Whether a history row is a draft save's (<see cref="DraftSaveTransitionKey" />), which is no move.</summary>
+    public static bool IsDraftSave(string transitionKey)
+        => string.Equals(transitionKey, DraftSaveTransitionKey, StringComparison.Ordinal);
+
+    /// <summary>
     /// The label this workflow declares for a state, or the key itself when it declares none (T189).
     /// </summary>
     /// <remarks>
@@ -45,7 +59,9 @@ public sealed record Workflow(
     /// version, which recorded every move on it, so the key is shown only for a row the version cannot account for.
     /// </remarks>
     public string TransitionLabel(string transitionKey)
-        => string.Equals(transitionKey, CreateTransitionKey, StringComparison.Ordinal) ||
+        => IsDraftSave(transitionKey)
+            ? "Saved as a draft"
+            : string.Equals(transitionKey, CreateTransitionKey, StringComparison.Ordinal) ||
            string.Equals(transitionKey, ReassignTransitionKey, StringComparison.Ordinal) ||
            Transitions.Any(transition => string.Equals(transition.Key, transitionKey, StringComparison.Ordinal))
             ? WorkflowTransition.LabelFor(transitionKey)

@@ -8,7 +8,9 @@ namespace Wombat.Domain.Activities.Schema;
 /// The one evaluator of <c>show_if</c> (T421): the operators' names, whether a condition holds on an activity's data, and
 /// which fields it reads. <c>SchemaValidator</c> (what the server requires), the form (what the page shows),
 /// <c>ActivityService</c> (whether a mover could hide a field) and <c>RatedEvidence</c> (whether a field is guaranteed)
-/// all ask here, so the page and the server cannot disagree on what is visible.
+/// all ask here, so the page and the server cannot disagree on what is visible. Which fields a form hides is
+/// <see cref="HiddenFields(FormSchema, JsonObject)" />, settled so that a hidden field's value decides nothing, and every
+/// save stores <see cref="WithoutHidden(FormSchema, string)" /> (T425): a hidden field's value is dropped.
 /// </summary>
 /// <remarks>
 /// Every method switches on the rule's shape: a <see cref="VisibilityCondition" /> (a leaf) or a
@@ -235,7 +237,10 @@ public static class ShowIf
         return new VisibilityCondition(field.Trim(), @operator, value);
     }
 
-    /// <summary>Whether the element shows, on the stored data (an object keyed by field key). No rule: shown.</summary>
+    /// <summary>
+    /// Whether one rule holds on the data (an object keyed by field key), reading every value it finds. No rule: shown.
+    /// Whether a form's element shows is this on the data <see cref="WithoutHidden(FormSchema, JsonObject)" /> leaves (T425).
+    /// </summary>
     public static bool Holds(VisibilityRule? rule, JsonElement data)
         => Holds(rule, key => data.ValueKind == JsonValueKind.Object && data.TryGetProperty(key, out var value)
             ? Observed.Of(value)
@@ -248,6 +253,191 @@ public static class ShowIf
         return Holds(rule, key => data.TryGetPropertyValue(key, out var node) && node is not null
             ? Observed.Of(JsonSerializer.SerializeToElement(node))
             : Observed.Unset);
+    }
+
+    /// <summary>
+    /// The data as the form shows it (T425): <paramref name="data" /> without the value of any field the form hides, its own
+    /// condition or its section's not holding. Visibility is settled to a fixed point, so a condition reads a hidden field as
+    /// blank whatever value it still carries (<see cref="HiddenFields(IReadOnlyList{VisibilityElement}, Func{string, JsonNode})" />).
+    /// The save stores this, before validation and the gates; the form reads visibility from it while keeping every typed
+    /// value until the save; the validator requires only what it shows.
+    /// </summary>
+    /// <returns>A new object; <paramref name="data" /> is not changed.</returns>
+    public static JsonObject WithoutHidden(FormSchema schema, JsonObject data)
+    {
+        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentNullException.ThrowIfNull(data);
+
+        return WithoutHidden(data, HiddenFields(schema, data));
+    }
+
+    /// <summary>A copy of <paramref name="data" /> without the keys in <paramref name="hidden" />.</summary>
+    public static JsonObject WithoutHidden(JsonObject data, IReadOnlySet<string> hidden)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(hidden);
+
+        var shown = new JsonObject();
+        foreach (var (key, value) in data)
+        {
+            if (!hidden.Contains(key))
+            {
+                shown[key] = value?.DeepClone();
+            }
+        }
+
+        return shown;
+    }
+
+    /// <summary>
+    /// <see cref="WithoutHidden(FormSchema, JsonObject)" /> on serialised data: the same text when nothing is hidden, else
+    /// the data without the hidden values. Text that is not a JSON object is returned as it came, for the caller's refusal.
+    /// </summary>
+    public static string WithoutHidden(FormSchema schema, string dataJson) => DropHidden(schema, dataJson).DataJson;
+
+    /// <summary>
+    /// What a save stores and what it removed (T425): <see cref="WithoutHidden(FormSchema, string)" />, with the dropped
+    /// keys and their values as they were before the drop, so no drop is silent. Both are written as every stored activity
+    /// value is (<c>JsonUtilities.Normalize</c>). Nothing hidden: the same text, and no drop.
+    /// </summary>
+    public static HiddenDrop DropHidden(FormSchema schema, string dataJson)
+    {
+        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentNullException.ThrowIfNull(dataJson);
+
+        JsonNode? root;
+        try
+        {
+            root = JsonNode.Parse(dataJson);
+        }
+        catch (JsonException)
+        {
+            return new HiddenDrop(dataJson, null);
+        }
+
+        if (root is not JsonObject data)
+        {
+            return new HiddenDrop(dataJson, null);
+        }
+
+        var hidden = HiddenFields(schema, data);
+        if (!data.Any(property => hidden.Contains(property.Key)))
+        {
+            return new HiddenDrop(dataJson, null);
+        }
+
+        var dropped = new JsonObject();
+        foreach (var (key, value) in data.Where(property => hidden.Contains(property.Key)).ToList())
+        {
+            data.Remove(key);
+            dropped[key] = value;
+        }
+
+        return new HiddenDrop(JsonUtilities.Normalize(data.ToJsonString()), JsonUtilities.Normalize(dropped.ToJsonString()));
+    }
+
+    /// <summary>
+    /// The keys of the fields the form hides on <paramref name="data" />, settled as
+    /// <see cref="WithoutHidden(FormSchema, JsonObject)" /> settles them.
+    /// </summary>
+    public static IReadOnlySet<string> HiddenFields(FormSchema schema, JsonObject data)
+    {
+        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentNullException.ThrowIfNull(data);
+
+        return HiddenFields(
+            schema.Sections
+                .SelectMany(section => section.Fields.Select(field => new VisibilityElement(field.Key, section.ShowIf, field.ShowIf)))
+                .ToArray(),
+            key => data.TryGetPropertyValue(key, out var node) ? node : null);
+    }
+
+    /// <summary>
+    /// The keys of the <paramref name="elements" /> hidden on the data <paramref name="read" /> answers from, settled to a
+    /// fixed point (T425): a field is hidden when its section's condition or its own does not hold on the data with every
+    /// hidden field read as blank.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>The chain.</b> A hidden field's value decides nothing. Each round reads the data with the previous round's hidden
+    /// fields blanked and finds what that hides; it stops when a round finds the set it read with. The save refuses a field's
+    /// condition that leads back to itself, so the reads form no circle and the rounds settle within the longest chain, on
+    /// the one answer that judges each field by the fields before it: with "show the supervisor when the audience is
+    /// Registrars" and "show the supervisor's note when the supervisor is set", choosing Medical students hides the
+    /// supervisor and so the note, though the supervisor still holds a name on the page. A field hidden in one round shows
+    /// again in the next, keeping its value, when the field that hid it is itself hidden.
+    /// </para>
+    /// <para>
+    /// <b>A circle the save does not see.</b> The save's check follows fields' own conditions; a circle through a section's
+    /// condition (the section reads a field whose condition reads one of the section's fields) can make the rounds
+    /// alternate. After more rounds than there are fields it settles by hiding: from then the hidden set only grows, so it
+    /// ends, and every field it leaves shown shows on the data it leaves.
+    /// </para>
+    /// <para>
+    /// A key that more than one element declares (a schema built in code; the save refuses duplicates) is hidden only when
+    /// every one of them is.
+    /// </para>
+    /// </remarks>
+    public static IReadOnlySet<string> HiddenFields(IReadOnlyList<VisibilityElement> elements, Func<string, JsonNode?> read)
+    {
+        ArgumentNullException.ThrowIfNull(elements);
+        ArgumentNullException.ThrowIfNull(read);
+
+        var hidden = new HashSet<string>(StringComparer.Ordinal);
+        if (!elements.Any(element => CanHide(element.SectionRule) || CanHide(element.FieldRule)))
+        {
+            return hidden;
+        }
+
+        for (var round = 0; round <= elements.Count + 1; round++)
+        {
+            var next = HiddenOn(elements, read, hidden);
+            if (next.SetEquals(hidden))
+            {
+                return hidden;
+            }
+
+            hidden = next;
+        }
+
+        while (true)
+        {
+            var next = HiddenOn(elements, read, hidden);
+            if (next.IsSubsetOf(hidden))
+            {
+                return hidden;
+            }
+
+            hidden.UnionWith(next);
+        }
+    }
+
+    private static HashSet<string> HiddenOn(
+        IReadOnlyList<VisibilityElement> elements,
+        Func<string, JsonNode?> read,
+        IReadOnlySet<string> blanked)
+    {
+        Observed Read(string key)
+            => blanked.Contains(key) || read(key) is not { } node
+                ? Observed.Unset
+                : Observed.Of(JsonSerializer.SerializeToElement(node));
+
+        var shown = new HashSet<string>(StringComparer.Ordinal);
+        var hidden = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var element in elements)
+        {
+            if (Holds(element.SectionRule, Read) && Holds(element.FieldRule, Read))
+            {
+                shown.Add(element.Key);
+            }
+            else
+            {
+                hidden.Add(element.Key);
+            }
+        }
+
+        hidden.ExceptWith(shown);
+        return hidden;
     }
 
     /// <summary>

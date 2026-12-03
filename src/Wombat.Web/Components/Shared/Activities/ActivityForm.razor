@@ -712,14 +712,18 @@ else if (_schema is not null)
   /// </summary>
   private IEnumerable<VisibleSection> VisibleSections()
   {
+    // T421, T425: the one evaluator, which SchemaValidator and the save ask too. Visibility is read from the data the save
+    // will store (a hidden field's value decides nothing), while _data keeps every typed value until the save, so changing
+    // an answer back shows a hidden field with what was typed in it.
+    var shown = ShowIf.WithoutHidden(_schema!, _data);
     foreach (var section in _schema!.Sections)
     {
-      if (!IsVisible(section.ShowIf))
+      if (!ShowIf.Holds(section.ShowIf, shown))
       {
         continue;
       }
 
-      var fields = section.Fields.Where(field => IsVisible(field.ShowIf)).ToList();
+      var fields = section.Fields.Where(field => ShowIf.Holds(field.ShowIf, shown)).ToList();
       var kind = fields.Any(field => !IsFieldLocked(field.Key))
         ? SectionKind.Open
         : fields.Any(HasValue)
@@ -1118,9 +1122,6 @@ else if (_schema is not null)
       ? options
       : [];
   }
-
-  // T421: the one evaluator, which SchemaValidator asks too, so what the page hides is what the server does not require.
-  private bool IsVisible(VisibilityRule? condition) => ShowIf.Holds(condition, _data);
 
   // A date is entered on change; the encounter date's notices show from then on (Spec § 1).
   private async Task ChangeDate(string key, string? value)

@@ -224,30 +224,33 @@ public sealed class NomineeGateTests
     [InlineData("[]")]
     [InlineData("""["assessor-1"]""")]
     [InlineData("""{ "id": "assessor-1" }""")]
-    public async Task ANonStringValue_InAUserFieldHiddenByShowIf_IsRefusedByTheGate(string rawJson)
+    public async Task ANonStringValue_InAUserFieldHiddenByShowIf_IsDropped_NotJudged(string rawJson)
     {
-        // A field hidden by show_if skips the schema validator's type check entirely, so the gate is the only thing
-        // between this value and the record. The actor grammar reads a non-string as empty today, but it is not a
-        // person, and an eligible id wrapped in an array or object is no exception.
+        // T425: a hidden field's value is dropped at the save, before the validator and the gate, so whatever it held never
+        // reaches the record and nothing judges it.
         var options = NewDatabase();
         await SeedAsync(options);
 
-        var message = await RefusedAtCreateAsync(options, HiddenFieldTypeId, Data(("second_opinion_user_id", Raw(rawJson))));
+        var created = await CreateAsync(options, HiddenFieldTypeId, Data(("second_opinion_user_id", Raw(rawJson))));
 
-        message.Should().StartWith("Second opinion: ").And.Contain(NotAPersonRefusal);
+        JsonDocument.Parse(created.DataJson).RootElement.TryGetProperty("second_opinion_user_id", out _).Should().BeFalse();
     }
 
     [Fact]
     public async Task ANonStringValue_CarriesTheFieldsKey()
     {
-        // T263. Hidden by show_if, the field is not on the form to mark, and the page marks nothing it cannot find; the key
-        // is still the field the refusal names.
+        // T263. The key is the field the refusal names, so the page can mark it. Shown (the box ticked), the validator's
+        // type check refuses it first (a hidden one is dropped, T425).
         var options = NewDatabase();
         await SeedAsync(options);
 
         await using var db = new ApplicationDbContext(options);
         var attempt = () => Service(db).CreateDraftAsync(new CreateActivityInput(
-            HiddenFieldTypeId, TraineeId, TraineeId, Data(("second_opinion_user_id", Raw("42"))), Principal(TraineeId)));
+            HiddenFieldTypeId,
+            TraineeId,
+            TraineeId,
+            Data(("needs_second_opinion", true), ("second_opinion_user_id", Raw("42"))),
+            Principal(TraineeId)));
 
         (await attempt.Should().ThrowAsync<ActivityFieldsRefusedException>())
             .Which.FieldKeys.Should().Equal("second_opinion_user_id");
@@ -269,24 +272,27 @@ public sealed class NomineeGateTests
     }
 
     [Fact]
-    public async Task AnIneligibleId_InAUserFieldHiddenByShowIf_IsStillJudged()
+    public async Task AnIneligibleId_InAUserFieldHiddenByShowIf_IsNotJudged_AndNotStored()
     {
-        // Hidden is a rendering decision, not an authorization one: the value is stored, and a `field:` rule or a later
-        // show_if flip would read it. So it is judged exactly like a visible one.
+        // T425: hidden is what the record holds, not only what the page draws. The value is dropped at the save, so no
+        // `field:` rule or later show_if flip can read it, and the gate has nothing to judge.
         var options = NewDatabase();
         await SeedAsync(options);
 
-        var message = await RefusedAtCreateAsync(options, HiddenFieldTypeId, Data(
+        var created = await CreateAsync(options, HiddenFieldTypeId, Data(
             ("assessor_user_id", AssessorId),
             ("second_opinion_user_id", OtherInstitutionAssessorId)));
 
-        message.Should().StartWith("Second opinion: ").And.Contain(GateRefusal);
+        ReadString(created.DataJson, "second_opinion_user_id").Should().BeNull();
+        ReadString(created.DataJson, "assessor_user_id").Should().Be(AssessorId);
 
-        // Guard: the same hidden field naming an eligible assessor is accepted, so the refusal is about the person.
-        var created = await CreateAsync(options, HiddenFieldTypeId, Data(
+        // Guard: shown (the box ticked), the same person is refused, so the create above passed for being hidden.
+        var message = await RefusedAtCreateAsync(options, HiddenFieldTypeId, Data(
             ("assessor_user_id", AssessorId),
-            ("second_opinion_user_id", AssessorAndCommitteeMemberId)));
-        ReadString(created.DataJson, "second_opinion_user_id").Should().Be(AssessorAndCommitteeMemberId);
+            ("needs_second_opinion", true),
+            ("second_opinion_user_id", OtherInstitutionAssessorId)));
+
+        message.Should().StartWith("Second opinion: ").And.Contain(GateRefusal);
     }
 
     // ---- what is not judged -----------------------------------------------------------------------------------

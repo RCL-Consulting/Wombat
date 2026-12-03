@@ -5,6 +5,7 @@ using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.Activities.Services;
 using Wombat.Application.Features.Epas;
 using Wombat.Domain.Activities;
+using Wombat.Domain.Activities.Workflow;
 using Wombat.Domain.Activities.Credit;
 using Wombat.Domain.Activities.Schema;
 using Wombat.Domain.Curricula;
@@ -410,6 +411,7 @@ public sealed class CreditApplier : ICreditApplier
     private static string GetCreditKey(Activity activity)
     {
         var transition = activity.Transitions
+            .Where(entity => entity.TransitionKey != Workflow.DraftSaveTransitionKey)
             .OrderByDescending(entity => entity.OccurredOn)
             .FirstOrDefault();
 

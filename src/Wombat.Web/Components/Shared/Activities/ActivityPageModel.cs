@@ -111,7 +111,8 @@ public sealed class ActivityPageModel
     /// <summary>The move that brought it into its current state; null for a draft with only its create row.</summary>
     public ActivityTransitionDto? LastMove
         => Ordered(Activity.Transitions).LastOrDefault(row =>
-            !string.Equals(row.TransitionKey, Wombat.Domain.Activities.Workflow.Workflow.CreateTransitionKey, StringComparison.Ordinal));
+            !string.Equals(row.TransitionKey, Wombat.Domain.Activities.Workflow.Workflow.CreateTransitionKey, StringComparison.Ordinal) &&
+            !Wombat.Domain.Activities.Workflow.Workflow.IsDraftSave(row.TransitionKey));
 
     /// <summary>
     /// What its draft says about the move that files it (T348): "until you submit it", "until you log it". The author's
@@ -648,7 +649,9 @@ public sealed class ActivityPageModel
         }
 
         var data = StoredData();
-        var moves = Ordered(Activity.Transitions).Where(row => !IsCreate(row.TransitionKey)).ToList();
+        var moves = Ordered(Activity.Transitions)
+            .Where(row => !IsCreate(row.TransitionKey) && !Wombat.Domain.Activities.Workflow.Workflow.IsDraftSave(row.TransitionKey))
+            .ToList();
 
         // The create is the filing when no move out of the initial state that leads on is its author's (a type born in
         // requested, or born terminal; T148): then it, not a later move, is what filled the author's sections in.

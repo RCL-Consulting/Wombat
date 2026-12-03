@@ -201,6 +201,7 @@ public sealed record ActivityRowFacts(
         ArgumentNullException.ThrowIfNull(activity);
 
         var last = activity.Transitions
+            .Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey)
             .OrderByDescending(transition => transition.OccurredOn)
             .ThenByDescending(transition => transition.Id)
             .FirstOrDefault();

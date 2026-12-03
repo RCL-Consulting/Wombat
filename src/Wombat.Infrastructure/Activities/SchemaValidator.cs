@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Services;
@@ -37,16 +38,23 @@ public sealed class SchemaValidator : ISchemaValidator
         var requiredFieldKeys = additionallyRequiredFieldKeys ?? [];
         var errors = new List<ActivityValidationErrorDto>();
 
+        // T425: what the form shows is judged on the data it leaves (ShowIf.WithoutHidden), so a hidden field's value decides
+        // nothing here either. The write paths store that data already; a caller reading older data is judged the same way.
+        var shown = ShowIf.WithoutHidden(schema, JsonNode.Parse(dataJson)!.AsObject());
+
         foreach (var section in schema.Sections)
         {
-            if (!IsVisible(section.ShowIf, document.RootElement))
+            if (!ShowIf.Holds(section.ShowIf, shown))
             {
                 continue;
             }
 
             foreach (var field in section.Fields)
             {
-                ValidateField(field, document.RootElement, mode, requiredFieldKeys, requiredFieldScope, errors);
+                if (ShowIf.Holds(field.ShowIf, shown))
+                {
+                    ValidateField(field, document.RootElement, mode, requiredFieldKeys, requiredFieldScope, errors);
+                }
             }
         }
 
@@ -61,11 +69,6 @@ public sealed class SchemaValidator : ISchemaValidator
         IReadOnlySet<string>? requiredFieldScope,
         ICollection<ActivityValidationErrorDto> errors)
     {
-        if (!IsVisible(field.ShowIf, root))
-        {
-            return;
-        }
-
         var isRequired = (mode == SchemaValidationMode.Submit &&
                           field.Required &&
                           (requiredFieldScope is null || requiredFieldScope.Contains(field.Key))) ||
@@ -238,9 +241,6 @@ public sealed class SchemaValidator : ISchemaValidator
             errors.Add(new ActivityValidationErrorDto(field.Key, "An integer value is required.", "type"));
         }
     }
-
-    // T421: the one evaluator, which the form asks too, so what is required here is what the page shows.
-    private static bool IsVisible(VisibilityRule? condition, JsonElement root) => ShowIf.Holds(condition, root);
 
     private static bool IsEmptyValue(JsonElement value)
     {

@@ -53,6 +53,7 @@ public sealed class GetActivityByIdQueryHandler : IRequestHandler<GetActivityByI
         // My activities reads its rows with, so the card and the row cannot disagree. The newest move is the history's
         // newest by the order the lists read it.
         var last = transitions
+            .Where(transition => !Domain.Activities.Workflow.Workflow.IsDraftSave(transition.TransitionKey)) // no move (T425)
             .OrderByDescending(transition => transition.OccurredOn)
             .ThenByDescending(transition => transition.Id)
             .FirstOrDefault();

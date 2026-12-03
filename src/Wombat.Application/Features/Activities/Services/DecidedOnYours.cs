@@ -68,20 +68,23 @@ public static class DecidedOnYours
 
         var lastMovedByOthers = await hers
             .Where(activity => !activity.ActivityType.SystemManaged)
-            .Where(activity => activity.Transitions.Any())
+            .Where(activity => activity.Transitions.Any(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey))
             .Where(activity => activity.Transitions
+                .Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey)
                 .OrderByDescending(transition => transition.OccurredOn)
                 .ThenByDescending(transition => transition.Id)
                 .Select(transition => transition.ActorUserId)
                 .FirstOrDefault() != callerUserId)
             // A create is not a decision, whoever makes it (flow 04's R1 fix): see the remarks.
             .Where(activity => activity.Transitions
+                .Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey)
                 .OrderByDescending(transition => transition.OccurredOn)
                 .ThenByDescending(transition => transition.Id)
                 .Select(transition => transition.TransitionKey)
                 .FirstOrDefault() != Workflow.CreateTransitionKey)
             // Nor is a reassignment (T359, T412): it hands the request on without deciding it.
             .Where(activity => activity.Transitions
+                .Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey)
                 .OrderByDescending(transition => transition.OccurredOn)
                 .ThenByDescending(transition => transition.Id)
                 .Select(transition => transition.TransitionKey)
@@ -93,7 +96,7 @@ public static class DecidedOnYours
                 activity.SchemaVersion,
                 activity.CurrentState,
                 // The other person's move is the latest, so the latest time is when they decided.
-                DecidedOn = activity.Transitions.Max(transition => transition.OccurredOn)
+                DecidedOn = activity.Transitions.Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey).Max(transition => transition.OccurredOn)
             })
             .ToListAsync(cancellationToken);
 

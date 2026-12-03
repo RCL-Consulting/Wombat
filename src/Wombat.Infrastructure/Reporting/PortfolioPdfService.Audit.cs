@@ -22,7 +22,7 @@ internal sealed partial class PortfolioPdfService
 
         var names = await PortfolioPeople.LoadNamesAsync(
             _dbContext,
-            read.Activities.SelectMany(activity => activity.Transitions).Select(transition => transition.ActorUserId),
+            read.Activities.SelectMany(activity => activity.Transitions.Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey)).Select(transition => transition.ActorUserId),
             cancellationToken);
 
         // T220: the appendix names each state and move as the activity's page does, from the pinned workflow.
@@ -30,7 +30,7 @@ internal sealed partial class PortfolioPdfService
             .SelectMany(activity =>
             {
                 var workflow = read.Workflows[(activity.ActivityTypeId, activity.SchemaVersion)];
-                return activity.Transitions.Select(transition => new AuditEntry(
+                return activity.Transitions.Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey).Select(transition => new AuditEntry(
                     headings.GetValueOrDefault(activity.ActivityTypeId, activity.ActivityType.Name),
                     activity.Id,
                     PinnedWorkflows.StateLabel(workflow, transition.FromState),

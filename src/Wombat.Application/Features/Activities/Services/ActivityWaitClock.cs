@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Wombat.Domain.Activities;
+using Wombat.Domain.Activities.Workflow;
 
 namespace Wombat.Application.Features.Activities.Services;
 
@@ -27,7 +28,7 @@ public static class ActivityWaitClock
     {
         ArgumentNullException.ThrowIfNull(activities);
         return activities.Where(activity =>
-            (activity.Transitions.Max(transition => (DateTime?)transition.OccurredOn) ?? activity.CreatedOn) < cutoff);
+            (activity.Transitions.Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey).Max(transition => (DateTime?)transition.OccurredOn) ?? activity.CreatedOn) < cutoff);
     }
 
     /// <summary>
@@ -56,7 +57,7 @@ public static class ActivityWaitClock
             .Select(activity => new
             {
                 activity.Id,
-                Since = activity.Transitions.Max(transition => (DateTime?)transition.OccurredOn) ?? activity.CreatedOn
+                Since = activity.Transitions.Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey).Max(transition => (DateTime?)transition.OccurredOn) ?? activity.CreatedOn
             })
             .ToDictionaryAsync(row => row.Id, row => row.Since, cancellationToken);
     }
@@ -68,8 +69,7 @@ public static class ActivityWaitClock
     public static DateTime Of(Activity activity)
     {
         ArgumentNullException.ThrowIfNull(activity);
-        return activity.Transitions.Count == 0
-            ? activity.CreatedOn
-            : activity.Transitions.Max(transition => transition.OccurredOn);
+        return activity.Transitions.Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey).Max(transition => (DateTime?)transition.OccurredOn)
+            ?? activity.CreatedOn;
     }
 }

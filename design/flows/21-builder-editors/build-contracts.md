@@ -315,6 +315,14 @@ No new sentence: each fix places words this section or a board already holds, at
 | T418's Who refusals ("Write subject, creator, role:, scope: or field: with a name, joined by + or \|.", the unknown role's and scope's) | at a state's or a move's Who as typed, before Save draft; cleared by a good rule (T426) | nothing at the box until Save draft |
 | "‹Move› moves to '‹state label›', which is not a state of this workflow. Add the state, or change where ‹Move› goes." · "‹Move› leaves '‹state label›', which is not a state of this workflow. Add the state, or untick it." · "'‹state label›' is not a state of this workflow. Choose the state a new one starts in." | refusal 4, its From twin and the start's, now refused by the page before sending after a Delete, at the control, in the move's row and as the summary line, the deleted state by its label (T427) | the summary's "Transition '‹k›' references undeclared target\|source state '‹s›'." and the key in '‹s›' |
 
+### After the squash: T425's review (2026-12-03)
+
+| NEW | Shows | Replaces |
+|---|---|---|
+| "It decides who acts on the activity (a field: rule names it), so no condition may hide it: a hidden field's value is removed when the activity is saved, and nobody could act. Choose Always." | a condition on a field a `field:` rule names, at its Shown part and in the summary (`ShowIfHidesActorField`) | nothing |
+| "Its condition could hide ‹L›, which decides who acts on the activity (a field: rule names it): a hidden field's value is removed when the activity is saved, and nobody could act. Choose Always, or move ‹L› to a section that is always shown." | the same, on its section's condition | nothing |
+| "Removed when hidden: ‹labels›" | the activity page's history line under a row whose save dropped a hidden field's value | nothing |
+
 ## Files each lane owns, and what none may touch
 
 | Lane | Owns (and its tests) | Runbook steps it names (lane W writes) |

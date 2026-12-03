@@ -88,9 +88,8 @@ internal static class CreditReplay
     /// </summary>
     public static IReadOnlyList<Activity> InFilingOrder(IEnumerable<Activity> activities)
         => activities
-            .OrderBy(activity => activity.Transitions.Count == 0
-                ? activity.CreatedOn
-                : activity.Transitions.Max(transition => transition.OccurredOn))
+            .OrderBy(activity => activity.Transitions.Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey).Max(transition => (DateTime?)transition.OccurredOn)
+                ?? activity.CreatedOn)
             .ThenBy(activity => activity.Id)
             .ToList();
 
@@ -100,6 +99,7 @@ internal static class CreditReplay
     /// </summary>
     public static ActivityTransition? CreditedTransition(Activity activity)
         => activity.Transitions
+            .Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey)
             .OrderByDescending(transition => transition.OccurredOn)
             .FirstOrDefault();
 

@@ -7,6 +7,7 @@ using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Services;
 using Wombat.Application.Features.Curricula.Quota;
 using Wombat.Domain.Activities;
+using Wombat.Domain.Activities.Workflow;
 using Wombat.Domain.Epas;
 using Wombat.Domain.Identity;
 
@@ -149,6 +150,7 @@ public sealed class ListActivitiesBySubjectQueryHandler : IRequestHandler<ListAc
                     // The newest move, by the order the credit column reads: when it entered its state, and whether that
                     // was a return (T342, B6).
                     LastMove = activity.Transitions
+                        .Where(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey)
                         .OrderByDescending(transition => transition.OccurredOn)
                         .ThenByDescending(transition => transition.Id)
                         .Select(transition => new

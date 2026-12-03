@@ -27,6 +27,9 @@ public sealed class ActivityTransitionConfiguration : IEntityTypeConfiguration<A
 
         // T160, D15. Null on every move that is not the filing, and on a filing with no stated encounter date.
         builder.Property(entity => entity.DaysAfterEncounter);
+
+        // T425. Null when the move's save dropped nothing; else each hidden field's key and value before the drop.
+        builder.Property(entity => entity.DroppedJson).HasColumnType("jsonb");
         builder.HasIndex(entity => new { entity.ActivityId, entity.OccurredOn });
     }
 }
