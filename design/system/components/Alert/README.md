@@ -44,7 +44,7 @@ A message block in one of four kinds (`success`, `info`, `warning`, `danger`): b
 
 ## Flow 21 (T420, the builder's editors)
 
-- **A warning inside an editor**: a condition's never-all-hold warning, "These can never all hold, so ‹name› would never show.", standing text with no role while the rows stand. The build hand-writes `div.alert.alert-warning` in `ConditionPart.razor` (no role, as `Role=""` would give), against this record's never-hand-write rule: for the sweep.
+- **A warning inside an editor**: a condition's never-all-hold warning, "These can never all hold, so ‹name› would never show.", standing text with no role while the rows stand: `<Alert Kind="warning" Role="">` in `ConditionPart.razor`. The build had hand-written the `div`; the render sweep's F1 made it the component, and `ConditionPartTests.TheBuilder_WritesNoAlertByHand` reads the builder's `.razor` sources for one.
 - **A copy's notice**: "A copy of ‹source›, version ‹n›. Nothing is saved until you press Save draft." is a standing `info` Alert with no role (`#activity-type-copy`) above the builder's strip.
 
 ## Contrast

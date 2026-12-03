@@ -9,8 +9,10 @@
    step 8's comment fix; T398, 84bcffeb, c9742a18, 277e4a78 and step 8's comment fix; T400, 34b5077e,
    4454e915, 565b978a, a7d14b19 and step 8's two fixes; T403, 921a8c6c and cc4e35f9, which changed no CSS: a mail
    is not styled by app.css; T405, 9eb68678, whose fix pass changed Verify's alerts and ids note: a PDF is not styled by
-   app.css; T420, flow 21, the builder's editors: § 0's shared section and lane C's diagram section, on branch t420
-   after fdd22f0f, with the drift since master 2d0dd1d9 re-copied),
+   app.css; T420, flow 21, the builder's editors: § 0's shared section and lane C's diagram section, with the drift
+   since master 2d0dd1d9, re-copied from master 1bd18cf4 with the render sweep's three rules: the nested hidden legend,
+   the stacked Moves key, the narrow top-to-bottom drawing; and MainLayout's phone mark rule as T338, c044412f, scoped
+   it),
    extracted with every class name and declaration unchanged, so a design maps back to the classes Razor writes.
    - From src/Wombat.Web/wwwroot/app.css: everything after :root. tokens.css, which the page compiles from tokens.json,
      supplies the :root custom properties (colours, --space-*, --radius-*, --shadow-*, --sidebar-width, --motion-fast,
@@ -3400,6 +3402,16 @@ fieldset.form-group fieldset.form-group > legend {
   float: left;
   margin: 0;
   width: 100%;
+}
+
+/* A nested group's legend that is visually hidden (flow 21's "Show this field" inside Shown) stays the 1px box
+   .visually-hidden draws. The rule above is more specific, and its width 100% of an absolute box is the page's: the
+   legend ran 1,265px wide from the Shown part, and every page holding an open Shown part scrolled sideways, at every
+   width (T420's render sweep). */
+fieldset.form-group fieldset.form-group > legend.visually-hidden {
+  float: none;
+  margin: -1px;
+  width: 1px;
 }
 
 /* Reduced motion (S17): with the reader's "reduce motion" setting, nothing slides, fades or pulses. Every transition goes
@@ -8375,6 +8387,15 @@ a.dashboard-metric:hover .dashboard-metric-label {
   overflow-wrap: break-word;
 }
 
+/* Stacked, each row is a one-column grid, which break-word does not shrink: a long key ("withdraw_the_activity_and_close_
+   it_2") widened the Moves table 18px past its container at 360 and 26px beside the sidebar at 641 (the render sweep,
+   T420). A stacked row starves no column, so the key breaks anywhere there. */
+@media (max-width: 1150px) {
+  .workflow-readout .clinic-table--stack-wide th[scope="row"] .person-cell span {
+    overflow-wrap: anywhere;
+  }
+}
+
 /* R1 (M4): a refused table row and a refused credit card carry the danger stripe, as .field-row.is-refused does; an open
    row's stripe reaches a th row header; a refused open row shows danger. The table rules are
    scoped to the builder's workflow tables (.workflow-readout), so no other page's open row (AgendaTable) changes. Stacked, the stripe moves to the row. In forced
@@ -8524,6 +8545,23 @@ a.dashboard-metric:hover .dashboard-metric-label {
 
   .workflow-diagram.wd-fit-4 .wd-tb {
     display: none;
+  }
+}
+
+/* The render sweep (T420): the top-to-bottom drawing is laid out for a 308px figure, which the page gives at 390 only. A
+   figure under 308px (a 360px phone: 278px; a 641px window beside the sidebar: 285px; 320px, WCAG's reflow width: 238px)
+   shows wd-tb-1 instead, one box a row laid out for 238px; the figure carries wd-tb-narrow where that drawing differs. */
+.workflow-diagram .wd-tb-1 {
+  display: none;
+}
+
+@container (max-width: 307.98px) {
+  .workflow-diagram.wd-tb-narrow .wd-tb {
+    display: none;
+  }
+
+  .workflow-diagram.wd-tb-narrow .wd-tb-1 {
+    display: block;
   }
 }
 /* Forced colours (lane C's review): the diagram's marks in system colours, the final state's inner box in Highlight, and a
@@ -8836,7 +8874,8 @@ a.dashboard-metric:hover .dashboard-metric-label {
     min-height: 44px;
   }
 
-  .brand-mark {
+  /* The phone bar's mark only: the signed-out bar keeps its 32px at every width (T338). */
+  .sidebar .brand-mark {
     height: 28px;
     width: 28px;
   }

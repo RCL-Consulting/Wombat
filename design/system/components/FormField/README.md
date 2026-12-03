@@ -67,8 +67,8 @@ One labelled field of a form: a `<label for>`, the caller's control, its help te
 
 ## Flow 21 (T420, the builder's editors)
 
-- **A condition row** is `fieldset.condition-row` (legend "Condition ‹n›", a hairline between rows) holding a `.form-grid` of FormFields: Field, Test, Value and Remove; its refusals at the control, the row striped (ActivityTypeOutline).
-- **A rule kept as written** reads as a nested `ul.kept-rule[role="list"]`, its JSON box a `font-mono` textarea under its own disclosure.
+- **A condition row** is `fieldset.condition-row` (legend "Condition ‹n›", a hairline between rows) holding a `.form-grid` of hand-built `div.form-group`s (a label and its control, not this component): Field, Test, Value and Remove; its refusals at the control, the row striped (ActivityTypeOutline).
+- **A rule kept as written** reads as a nested `ul.kept-rule[role="list"]`, its JSON box a `font-mono` textarea in a hand-built `div.form-group` under its own disclosure. Repeat's How many times is this component (`RepeatPanel`).
 - **Read-outs** in a field's place (`dl.form-group.detail-list`): a credit rule's Matches through ("EPA (epa_id), the form's EPA field setting"), and Details' Scope as before.
 - **A number input with its rule as help**: Counts ("A whole number, from 1."), How many times ("From 2 to 10. …").
 - **Several refusals under one input**: Repeat's number holds one `p.validation-message` a line inside one `‹input›-refusal` container, first in its `aria-describedby`.
