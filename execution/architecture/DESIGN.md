@@ -3122,7 +3122,9 @@ has no agenda. The section (`#agenda`, h2 "Agenda") holds:
 - **A staged line** says its decision in round 3 item 30's words: "Level 5 · issued 2026-10-05 · no expiry." (or "·
   expires 2026-10-25."), then "Rests on 2 items of the snapshot: Mini-CEX (Paediatrics) #12; Case-Based Discussion
   (Paediatrics) #13.", then the hints the staging form gave ("Only one item is named. …", "None of the named items is about
-  PAED-002."). A chair's line starts "Added by the chair.", and where a STAR from another sitting already decides its window
+  PAED-002."). A line at a sitting before the trainee's six full months of training (T430) says first, whatever its state,
+  "Added by hand before six months of training, which end on 2026-07-14: the College assesses a trainee only after them.":
+  the planner puts no line there, so the coordinator or the chair did. A chair's line starts "Added by the chair.", and where a STAR from another sitting already decides its window
   its decision reads "STAR #2 decided it at 4 in this window; this decision, level 5 · issued 2026-12-01 · no expiry,
   decides it again." (T363). A decided line reads "STAR #1. Level 5." or "STAR #2. Level 4, expires 2026-10-25." (T363).
   An EPA no longer in force carries "(no longer in use)" after
@@ -4794,8 +4796,21 @@ like every committee calendar page's, is wrapped in `.committee-calendar`, to wh
   before Create, by the create's own seat check (`GetSchedulingSeatQuery`, `CommitteeReviewSeats.HolderAsync`; Q3, T309
   item 1), in the duplicate refusal's words, with "A formative check-in takes no seat: …"; the preview's failure, "The
   agenda could not be read just now." with Try again and "The review can still be created: …" (T338, T272); "No EPA will
-  be on the agenda." with the handler's NothingToDecide sentence (S1); else the preview's count (`.agenda-count`) and what
+  be on the agenda." with the handler's NothingToDecide sentence (S1); "No EPA will be on the agenda." with "This trainee
+  starts being assessed at the first sitting after 2026-07-14: six months of training, as the College requires." when
+  the sitting (Scheduled on, read again on each change) falls on or before the last day of the trainee's six full
+  months of training (T430, `TrainingMonths.SixFullMonthsEndOn`); else the preview's count (`.agenda-count`) and what
   is due.
+- **Before six full months, by hand** (T430): under the aside's notes, outside its live region, a checkbox row
+  (`.form-check.review-type-choice.agenda-by-hand`) "Put the EPAs due on the agenda anyway", help "Each line will tell
+  the committee it was added before six months of training.". Ticked, the preview is read again with the box kept (the
+  focus stays on it) and adds "Put on the agenda by hand: this trainee's six months of training end on 2026-07-14, so
+  each line will tell the committee it was added before them."; Create sends it
+  (`ScheduleCommitteeReviewCommand.AssessBeforeSixMonths`). Unticked, the review is still created, with no agenda. A
+  change of trainee, panel or period clears the box; a change of day keeps it. While the agenda is read again Create
+  sends nothing (`aria-disabled`, never `disabled`). The review stores the tick and the six months' last day as
+  scheduling read them (`CommitteeReview.AssessedBeforeSixMonths`, `SixMonthsEndOn`): Start plans by them and every line's
+  note reads the stored day, so a programme start corrected later rewrites neither.
 - **While the seat is held, Create is not offered**: the actions are a `.move-reasons--beside` line, "Create review is not
   offered: review #1 already holds 2026 S2 for Lerato Molefe.", Cancel, and "Open review #1" (named "Open review #1 of
   Lerato Molefe"). Choosing Formative check-in offers Create again.

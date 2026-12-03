@@ -31,6 +31,7 @@ public sealed class CommitteeReviewConfiguration : IEntityTypeConfiguration<Comm
         builder.Property(entity => entity.ReviewPeriodFrom).HasColumnType("date");
         builder.Property(entity => entity.ReviewPeriodTo).HasColumnType("date");
         builder.Property(entity => entity.ScheduledOn).HasColumnType("date");
+        builder.Property(entity => entity.SixMonthsEndOn).HasColumnType("date");
 
         // Optimistic concurrency on the review, using Postgres's own xmin (no column, no write path), as MsfCampaign does.
         // Load-bearing since T131: staging a decision checks the review's state in memory, and ratifying deletes only the

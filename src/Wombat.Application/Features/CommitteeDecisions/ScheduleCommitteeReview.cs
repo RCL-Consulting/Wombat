@@ -41,6 +41,13 @@ namespace Wombat.Application.Features.CommitteeDecisions;
 /// entrustment-only review is refused before a panel that decides no EPA on the trainee's curriculum, which is nothing it
 /// could put on its agenda (<see cref="AgendaPlan.PanelDecidesAnything" />).
 /// </para>
+/// <para>
+/// <b>Six full months of training</b> (T430). <paramref name="ScheduledOn" /> is the day the panel sits. A sitting on or
+/// before the last day of the trainee's six full months of training (<see cref="TrainingMonths.SixFullMonthsEndOn" />)
+/// is given no agenda, as the College requires; <paramref name="AssessBeforeSixMonths" /> puts the EPAs due on it by hand,
+/// and each of its lines then tells the committee so. The review is created either way: the College's rule keeps the
+/// registrar off the agenda, not off the schedule.
+/// </para>
 /// </remarks>
 public sealed record ScheduleCommitteeReviewCommand(
     string TraineeUserId,
@@ -52,7 +59,8 @@ public sealed record ScheduleCommitteeReviewCommand(
     DateOnly ScheduledOn,
     ClaimsPrincipal Principal,
     bool IsFormative = false,
-    CommitteeReviewType? ReviewType = null) : IRequest<CommitteeReviewListItemDto>;
+    CommitteeReviewType? ReviewType = null,
+    bool AssessBeforeSixMonths = false) : IRequest<CommitteeReviewListItemDto>;
 
 public sealed class ScheduleCommitteeReviewCommandValidator : AbstractValidator<ScheduleCommitteeReviewCommand>
 {
@@ -133,6 +141,7 @@ public sealed class ScheduleCommitteeReviewCommandHandler : IRequestHandler<Sche
         // One open binding review per trainee, period and seat (see the remarks): named, so the scheduler can open it
         // instead. The index holds the same panel against a race.
         IReadOnlyList<CommitteeAgendaLine> agenda = [];
+        DateOnly? sixMonthsEndOn = null;
         if (!request.IsFormative)
         {
             var open = await CommitteeReviewSeats.HolderAsync(_dbContext, traineeUserId, panel, period, cancellationToken);
@@ -142,7 +151,14 @@ public sealed class ScheduleCommitteeReviewCommandHandler : IRequestHandler<Sche
             }
 
             var plan = await AgendaPlanner.PlanAsync(
-                _dbContext, traineeUserId, panel, period, ProgrammeCalendar.DateOf(DateTime.UtcNow), cancellationToken);
+                _dbContext,
+                traineeUserId,
+                panel,
+                period,
+                request.ScheduledOn,
+                ProgrammeCalendar.DateOf(DateTime.UtcNow),
+                request.AssessBeforeSixMonths,
+                cancellationToken);
 
             // T131 slice 5: an entrustment-only review decides what its agenda holds, and cannot be recorded with nothing on
             // it (CommitteeReview.EmptyAgendaRefusal). Before a panel that decides no EPA on the trainee's curriculum, due or
@@ -153,6 +169,7 @@ public sealed class ScheduleCommitteeReviewCommandHandler : IRequestHandler<Sche
             }
 
             agenda = plan.Lines;
+            sixMonthsEndOn = plan.SixMonthsEndOn;
         }
 
         // The first mutation.
@@ -166,7 +183,10 @@ public sealed class ScheduleCommitteeReviewCommandHandler : IRequestHandler<Sche
             ReviewPeriodTo = request.ReviewPeriodTo,
             ScheduledOn = request.ScheduledOn,
             IsFormative = request.IsFormative,
-            ReviewType = reviewType
+            ReviewType = reviewType,
+            // T430: stored as scheduling read them, so Start and the agenda never read the trainee's profile for them again.
+            SixMonthsEndOn = sixMonthsEndOn,
+            AssessedBeforeSixMonths = sixMonthsEndOn is not null && request.AssessBeforeSixMonths
         };
         review.AddCadenceLines(agenda);
 

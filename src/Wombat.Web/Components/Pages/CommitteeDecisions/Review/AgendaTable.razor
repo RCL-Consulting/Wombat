@@ -249,6 +249,12 @@
   /// <summary>What a line's state means for this sitting, under its badge: a staged decision in item 30's words.</summary>
   private IEnumerable<string> Details(CommitteeAgendaLineDto line, PendingEntrustmentDecisionDto? staged)
   {
+    // T430: a sitting before six full months holds only lines put there by hand, and each tells the committee so.
+    if (CommitteeAgendaText.BeforeSixMonthsNote(line) is { } beforeSixMonths)
+    {
+      yield return beforeSixMonths;
+    }
+
     if (staged is null)
     {
       if (CommitteeAgendaText.StatusDetail(line, Review.State, UndecidedNote) is { } detail &&

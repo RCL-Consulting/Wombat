@@ -83,6 +83,15 @@ public static class ScheduleWords
     /// <summary>Scheduled on's help.</summary>
     public const string ScheduledOnHelp = "The day the review is put on the schedule.";
 
+    /// <summary>
+    /// The box that puts the EPAs due on the agenda of a sitting before the trainee's six full months of training (T430),
+    /// which the planner keeps off it.
+    /// </summary>
+    public const string ByHandLabel = "Put the EPAs due on the agenda anyway";
+
+    /// <summary>The box's help (T430): what the committee will read on each line.</summary>
+    public const string ByHandHelp = "Each line will tell the committee it was added before six months of training.";
+
     // ---- The refusals (C7, T324) ---------------------------------------------------------------------------------------
 
     /// <summary>The refusal summary's title.</summary>

@@ -20,13 +20,22 @@ namespace Wombat.Application.Features.CommitteeDecisions;
 /// trainee's standing on every EPA due (T216).
 /// </remarks>
 /// <param name="Today">The day "missed" is judged on; the programme's today when null.</param>
+/// <param name="SittingOn">
+/// The day the panel would sit, the form's Scheduled on: six full months of training are read on it (T430). Today when null.
+/// </param>
+/// <param name="AssessBeforeSixMonths">
+/// The coordinator puts the EPAs due on the agenda by hand, although the sitting falls before six full months
+/// (<see cref="ScheduleCommitteeReviewCommand.AssessBeforeSixMonths" />).
+/// </param>
 public sealed record PreviewCommitteeAgendaQuery(
     string TraineeUserId,
     int PanelId,
     int AcademicYear,
     int Semester,
     ClaimsPrincipal Principal,
-    DateOnly? Today = null) : IRequest<CommitteeAgendaPreviewDto>;
+    DateOnly? Today = null,
+    DateOnly? SittingOn = null,
+    bool AssessBeforeSixMonths = false) : IRequest<CommitteeAgendaPreviewDto>;
 
 public sealed class PreviewCommitteeAgendaQueryValidator : AbstractValidator<PreviewCommitteeAgendaQuery>
 {
@@ -67,12 +76,15 @@ public sealed class PreviewCommitteeAgendaQueryHandler : IRequestHandler<Preview
             _dbContext, _users, request.Principal, panel, traineeUserId, cancellationToken);
 
         var sitting = new AcademicPeriod(request.AcademicYear, request.Semester);
+        var today = request.Today ?? ProgrammeCalendar.DateOf(DateTime.UtcNow);
         var plan = await AgendaPlanner.PlanAsync(
             _dbContext,
             traineeUserId,
             panel,
             sitting,
-            request.Today ?? ProgrammeCalendar.DateOf(DateTime.UtcNow),
+            request.SittingOn ?? today,
+            today,
+            request.AssessBeforeSixMonths,
             cancellationToken);
 
         return new CommitteeAgendaPreviewDto(
@@ -85,7 +97,9 @@ public sealed class PreviewCommitteeAgendaQueryHandler : IRequestHandler<Preview
             plan.DecidedInWindow.Select(epa => epa.Code).ToArray())
         {
             PanelDecidesAnything = plan.PanelDecidesAnything,
-            NothingToDecide = plan.PanelDecidesAnything ? null : ScheduleCommitteeReviewCommandHandler.NothingToDecide(panel.Name)
+            NothingToDecide = plan.PanelDecidesAnything ? null : ScheduleCommitteeReviewCommandHandler.NothingToDecide(panel.Name),
+            SixMonthsEndOn = plan.SixMonthsEndOn,
+            HeldBackBeforeSixMonths = plan.HeldBackBeforeSixMonths
         };
     }
 }

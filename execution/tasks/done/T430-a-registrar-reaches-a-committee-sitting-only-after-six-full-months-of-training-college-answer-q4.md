@@ -1,11 +1,13 @@
 ---
 id: T430
 title: A registrar reaches a committee sitting only after six full months of training (College answer, Q4)
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-03
+started: 2026-12-03
+completed: 2026-12-03
 ---
 
 # T430 — A registrar reaches a committee sitting only after six full months of training (College answer, Q4)
@@ -38,11 +40,20 @@ programme start. A registrar who started in April would be offered for a June si
 
 ## Verification
 
-- [ ] A registrar with under six months by the sitting date is not offered, with the reason shown — Application + bUnit
-- [ ] Added by hand, the line carries the note — test
-- [ ] One Domain definition of six months, tested at the month edges
-- [ ] Suites green; Integration once on master
+- [x] A registrar with under six months by the sitting date is not offered, with the reason shown — Application + bUnit
+- [x] Added by hand, the line carries the note — test
+- [x] One Domain definition of six months, tested at the month edges
+- [x] Suites green; Integration once on master
 
 ## Related
 
 D42; flow 08 (T364); `AgendaPlanner.cs`; T429.
+
+## Outcome (2026-12-03)
+
+q26 (`e2f10db5`, review `34ee88f5`): `TrainingMonths` (Domain) defines six full months (month-end clamped, tested
+2024-2028); the planner holds back a registrar's lines for a sitting on or before that end, saying when they start being
+assessed; "Put the EPAs due on the agenda anyway" adds them with a note. The review stores the choice and the end date
+(migration `T430_ReviewAssessedBeforeSixMonths`), so a later start-date edit rewrites nothing. No runbook Expect changed
+(act 4 sits in semester 2; a setup note says so). T432 proposed (Decisions due). Domain 1197, Application 5177,
+Infrastructure 1348, Architecture 58, Web 5628.

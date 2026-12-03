@@ -1,3 +1,4 @@
+using System.Globalization;
 using Wombat.Application.Features.CommitteeDecisions;
 using Wombat.Domain.CommitteeDecisions;
 
@@ -187,6 +188,12 @@ public static class CommitteeAgendaText
             return ["This panel decides no EPA on this trainee's curriculum, so an entrustment-only review before it would have nothing to decide."];
         }
 
+        // T430: a sitting before six full months of training plans nothing; the count says so, and the reason follows it.
+        if (preview.HeldBackBeforeSixMonths > 0 && NotYetAssessed(preview) is { } notYet)
+        {
+            return ["No EPA will be on the agenda.", notYet];
+        }
+
         // T215: where a STAR already decided every EPA due, the live sentence says so itself. The note naming them sits
         // outside the live region, and "none is due" would read as if the period asked nothing of this panel.
         if (preview.Lines.Count == 0)
@@ -211,6 +218,36 @@ public static class CommitteeAgendaText
         return sentences;
     }
 
+    /// <summary>
+    /// Why the planner kept a trainee's EPAs off a sitting before their six full months of training (T430; the College's
+    /// answer to § 3F question 4): "This trainee starts being assessed at the first sitting after 2026-07-14: six months of
+    /// training, as the College requires.". Null when the sitting is after the six months.
+    /// </summary>
+    public static string? NotYetAssessed(CommitteeAgendaPreviewDto preview)
+    {
+        ArgumentNullException.ThrowIfNull(preview);
+        return preview.SixMonthsEndOn is { } endOn
+            ? string.Create(
+                CultureInfo.InvariantCulture,
+                $"This trainee starts being assessed at the first sitting after {endOn:yyyy-MM-dd}: six months of training, as the College requires.")
+            : null;
+    }
+
+    /// <summary>
+    /// The note on a line of a sitting before the trainee's six full months of training (T430), for the committee: "Added by
+    /// hand before six months of training, which end on 2026-07-14: the College assesses a trainee only after them.". Null
+    /// on a line of a sitting after the six months.
+    /// </summary>
+    public static string? BeforeSixMonthsNote(CommitteeAgendaLineDto line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return line.BeforeSixMonthsEndOn is { } endOn
+            ? string.Create(
+                CultureInfo.InvariantCulture,
+                $"Added by hand before six months of training, which end on {endOn:yyyy-MM-dd}: the College assesses a trainee only after them.")
+            : null;
+    }
+
     /// <summary>The scheduling preview's notes: what another panel decides, and what is already decided in the window.</summary>
     public static IReadOnlyList<string> PreviewNotes(CommitteeAgendaPreviewDto preview)
     {
@@ -225,6 +262,14 @@ public static class CommitteeAgendaText
         if (DecidedInWindowNote(preview.DecidedInWindow) is { } decided)
         {
             notes.Add(decided);
+        }
+
+        // T430: put on the agenda by hand before six full months of training; each line will tell the committee so.
+        if (preview.HeldBackBeforeSixMonths == 0 && preview.Lines.Count > 0 && preview.SixMonthsEndOn is { } endOn)
+        {
+            notes.Add(string.Create(
+                CultureInfo.InvariantCulture,
+                $"Put on the agenda by hand: this trainee's six months of training end on {endOn:yyyy-MM-dd}, so each line will tell the committee it was added before them."));
         }
 
         return notes;

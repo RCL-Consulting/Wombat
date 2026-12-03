@@ -200,6 +200,119 @@ public sealed partial class ReviewsScheduleAgendaPreviewTests : TestContext
         (command.ReviewPeriodFrom, command.ReviewPeriodTo).Should().Be((earliest.WindowFrom, earliest.WindowTo));
     }
 
+    // ---- Six full months of training (T430) --------------------------------------------------------------------------
+
+    [Fact]
+    public void ASittingBeforeSixFullMonths_SaysNoEpaWillBeOnTheAgenda_AndWhy_AndOffersTheBox()
+    {
+        _sender.On<PreviewCommitteeAgendaQuery>(query => query.AssessBeforeSixMonths
+            ? Preview(query.AcademicYear, query.Semester) with { SixMonthsEndOn = new DateOnly(2026, 7, 14) }
+            : Preview(query.AcademicYear, query.Semester) with
+            {
+                Lines = [],
+                SixMonthsEndOn = new DateOnly(2026, 7, 14),
+                HeldBackBeforeSixMonths = 2
+            });
+        var cut = RenderForm();
+
+        ChoosePanelAndTrainee(cut, until: "six months of training");
+
+        cut.FindAll("#agenda-preview-summary p").Select(Text).Should().Equal(
+            "No EPA will be on the agenda.",
+            "This trainee starts being assessed at the first sitting after 2026-07-14: six months of training, as the " +
+            "College requires.");
+        cut.Find("#agenda-preview-summary p").ClassList.Should().Contain("agenda-count");
+        var box = cut.Find("#review-by-hand");
+        box.GetAttribute("type").Should().Be("checkbox");
+        box.HasAttribute("checked").Should().BeFalse();
+        Text(cut.Find("label[for='review-by-hand']")).Should().Be("Put the EPAs due on the agenda anyway");
+        box.GetAttribute("aria-describedby").Should().Be("review-by-hand-help");
+        Text(cut.Find("#review-by-hand-help")).Should().Be(
+            "Each line will tell the committee it was added before six months of training.");
+        cut.Find("#agenda-preview-summary").QuerySelector("#review-by-hand").Should().BeNull("the box is outside the live region");
+
+        box.Change(true);
+        cut.WaitForState(() => cut.Find("#agenda-preview-summary").TextContent.Contains("will be on the agenda for"));
+
+        _sender.Received.OfType<PreviewCommitteeAgendaQuery>().Last().AssessBeforeSixMonths.Should().BeTrue();
+        cut.Find("#review-by-hand").HasAttribute("checked").Should().BeTrue("the box stays, ticked, so it can be cleared");
+        Text(cut.Find("#agenda-preview")).Should().Contain(
+            "Put on the agenda by hand: this trainee's six months of training end on 2026-07-14, so each line will tell " +
+            "the committee it was added before them.");
+
+        cut.Find("#review-panel").Closest("form")!.Submit();
+        cut.WaitForState(() => _sender.Received.OfType<ScheduleCommitteeReviewCommand>().Any());
+        _sender.Received.OfType<ScheduleCommitteeReviewCommand>().Should().ContainSingle()
+            .Which.AssessBeforeSixMonths.Should().BeTrue();
+    }
+
+    [Fact]
+    public void ThePreview_IsReadOnTheSittingsDay_AndAgainWhenItChanges()
+    {
+        var cut = RenderForm();
+        ChoosePanelAndTrainee(cut);
+        cut.FindAll("#review-by-hand").Should().BeEmpty("the sitting is after six months: nothing is held back");
+
+        cut.Find("#review-scheduled").Change("2026-07-14");
+        cut.WaitForState(() => _sender.Received.OfType<PreviewCommitteeAgendaQuery>().Last().SittingOn == new DateOnly(2026, 7, 14));
+
+        cut.Find("#review-panel").Closest("form")!.Submit();
+        cut.WaitForState(() => _sender.Received.OfType<ScheduleCommitteeReviewCommand>().Any());
+        _sender.Received.OfType<ScheduleCommitteeReviewCommand>().Should().ContainSingle()
+            .Which.AssessBeforeSixMonths.Should().BeFalse("nothing was asked for by hand");
+    }
+
+    [Fact]
+    public void TheBox_IsClearedWhenTheTraineeChanges_NotWhenTheDayDoes()
+    {
+        _sender
+            .On<ListSchedulableTraineesQuery>(_ => new[]
+            {
+                new SchedulableTraineeDto("paeds-a", "Palesa Paeds"), new SchedulableTraineeDto("paeds-b", "Bongani Paeds")
+            })
+            .On<PreviewCommitteeAgendaQuery>(query => Preview(query.AcademicYear, query.Semester) with
+            {
+                Lines = query.AssessBeforeSixMonths ? Preview(query.AcademicYear, query.Semester).Lines : [],
+                SixMonthsEndOn = new DateOnly(2026, 7, 14),
+                HeldBackBeforeSixMonths = query.AssessBeforeSixMonths ? 0 : 2
+            });
+        var cut = RenderForm();
+        ChoosePanelAndTrainee(cut, until: "six months of training");
+
+        cut.Find("#review-by-hand").Change(true);
+        cut.WaitForState(() => _sender.Received.OfType<PreviewCommitteeAgendaQuery>().Last().AssessBeforeSixMonths);
+
+        cut.Find("#review-scheduled").Change("2026-07-10");
+        cut.WaitForState(() => _sender.Received.OfType<PreviewCommitteeAgendaQuery>().Last().SittingOn == new DateOnly(2026, 7, 10));
+        _sender.Received.OfType<PreviewCommitteeAgendaQuery>().Last().AssessBeforeSixMonths.Should().BeTrue("a day's change keeps it");
+        cut.Find("#review-by-hand").HasAttribute("checked").Should().BeTrue();
+
+        cut.Find("#review-trainee").Change("paeds-b");
+        cut.WaitForState(() => _sender.Received.OfType<PreviewCommitteeAgendaQuery>().Last().TraineeUserId == "paeds-b");
+        _sender.Received.OfType<PreviewCommitteeAgendaQuery>().Last().AssessBeforeSixMonths.Should().BeFalse("another trainee starts unticked");
+        cut.Find("#review-by-hand").HasAttribute("checked").Should().BeFalse();
+    }
+
+    [Fact]
+    public void WhileTheAgendaIsReadAgain_CreateSendsNothing()
+    {
+        var cut = RenderForm();
+        ChoosePanelAndTrainee(cut);
+        var gate = new TaskCompletionSource();
+        _sender.PreviewGate = gate.Task;
+
+        cut.Find("#review-scheduled").Change("2026-07-10");
+        var create = cut.Find("button[type='submit']");
+        create.GetAttribute("aria-disabled").Should().Be("true");
+        cut.Find("#review-panel").Closest("form")!.Submit();
+        _sender.Received.OfType<ScheduleCommitteeReviewCommand>().Should().BeEmpty();
+
+        gate.SetResult();
+        cut.WaitForState(() => cut.Find("button[type='submit']").GetAttribute("aria-disabled") is null);
+        cut.Find("#review-panel").Closest("form")!.Submit();
+        cut.WaitForState(() => _sender.Received.OfType<ScheduleCommitteeReviewCommand>().Any());
+    }
+
     // ---- Fixture ------------------------------------------------------------------------------------------------------
 
     private IRenderedComponent<ScheduleReview> RenderForm()
@@ -258,14 +371,24 @@ public sealed partial class ReviewsScheduleAgendaPreviewTests : TestContext
 
         public List<object> Received { get; } = [];
 
+        /// <summary>When set, a preview waits for it before it is answered: the agenda is being read.</summary>
+        public Task? PreviewGate { get; set; }
+
         public RecordingSender On<TRequest>(Func<TRequest, object?> answer)
         {
             _answers[typeof(TRequest)] = request => answer((TRequest)request);
             return this;
         }
 
-        public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
-            => Task.FromResult((TResponse)Answer(request)!);
+        public async Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
+        {
+            if (request is PreviewCommitteeAgendaQuery && PreviewGate is { } gate)
+            {
+                await gate;
+            }
+
+            return (TResponse)Answer(request)!;
+        }
 
         public Task Send(IRequest request, CancellationToken cancellationToken = default)
         {

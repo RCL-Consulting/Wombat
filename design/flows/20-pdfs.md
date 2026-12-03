@@ -602,7 +602,7 @@ built, re-pasted by `design/tools/sync_verbatim_steps.py`, and Step 5.14a is new
 replay's until step 6.
 
 ```text
-Step 4.35 — Prof Mbatha reads the issued STARs (act-4-annual-review.md:1025)
+Step 4.35 — Prof Mbatha reads the issued STARs (act-4-annual-review.md:1032)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: / → /admin/entrustment-decisions
 Do: Open Entrustment decisions from the menu, under Reviews. Download Dr Molefe's PAED-010 certificate, and keep the
@@ -644,7 +644,7 @@ Expect:
   - **The filter** applies on Show (T366, F9) and leaves Molefe's three rows: the caption "… · 3 shown", a status line
     "3 shown" for a screen reader (S11), and Clear filters beside Show.
 
-Step 4.37 — Dr Sithole reads the list and what must be decided again (act-4-annual-review.md:1144)
+Step 4.37 — Dr Sithole reads the list and what must be decided again (act-4-annual-review.md:1151)
 Role: SubSpecialityAdmin — Dr Kabelo Sithole
 Route: /admin/entrustment-decisions → /committee/decisions-due
 Do: Open Entrustment decisions from the menu. Set Status to Revoked and press Show, then to Active and press Show.
@@ -669,7 +669,7 @@ Expect:
   - **By EPA:** PAED-002 reads Decided 0, Not decided 4 and To schedule 1.
   - **Count, default filter:** "71 of 75 decisions due in `<P>` shown."
 
-Step 4.39 — Dr Molefe reads her STARs and downloads a certificate (act-4-annual-review.md:1221)
+Step 4.39 — Dr Molefe reads her STARs and downloads a certificate (act-4-annual-review.md:1228)
 Role: Trainee — Dr Lerato Molefe
 Route: / → /portfolio/authorisations
 Do: From her Home's My authorisations card, Open My authorisations. Download the PAED-001 certificate.
@@ -688,7 +688,7 @@ Expect: Home's My authorisations card reads "2 at or above · 1 below · 12 with
   ratification; and its two evidence lines, Mini-CEX (Paediatrics) #12 and Case-Based Discussion (Paediatrics) #13,
   each "… · last changed `D` hh:mm SAST", the time of that activity's last move on the South African clock (T26).
 
-Step 4.42 — Dr Dlamini reads what stands after the revocation (act-4-annual-review.md:1326)
+Step 4.42 — Dr Dlamini reads what stands after the revocation (act-4-annual-review.md:1333)
 Role: Trainee — Dr Anele Dlamini
 Route: / → /portfolio/authorisations → /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: From her Home's My authorisations card, Open My authorisations. Then open My committee reviews and view her review.

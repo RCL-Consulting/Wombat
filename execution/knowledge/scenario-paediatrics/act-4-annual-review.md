@@ -34,6 +34,13 @@ authority.
 - **The registrars.** All five are admitted to curriculum 11.1 in the Paediatrics sub-speciality, with programme starts
   on 15 January 2023 (Molefe), 2024 (Dlamini), 2025 (du Plessis) and 2026 (Mahlangu, Ndlovu). On a replay in 2026 after
   14 January, they are in training years 4, 3, 2, 1 and 1.
+- **Six full months before a sitting** (T430). The College assesses a registrar only after six full months of training,
+  read on the review's Scheduled on. Mahlangu's and Ndlovu's end on `J+6m−1d` (14 July), so every sitting this act
+  schedules on `D` finds them complete on a replay from 15 July to 14 January, the act's own semester 2, and no step
+  changes. On a replay from 15 January to 14 July their binding reviews (Steps 4.9 and 4.10) would carry no agenda: the
+  Agenda would read "No EPA will be on the agenda." and "This trainee starts being assessed at the first sitting after
+  `J+6m−1d`: six months of training, as the College requires.", with "Put the EPAs due on the agenda anyway" to add them
+  by hand. Replay the act in semester 2.
 - **Act 3's evidence** (its "Records this act creates" table). Every encounter is dated `D−20` to `D−1`, and the MSF
   records `D`, apart from one teaching session of du Plessis's dated `J−1y−56d` (20 November 2024 on a replay in 2026).
   - **Molefe:** six completed WBAs: PAED-001 three times (Dr Zulu's Mini-CEX at 5, Dr Naidoo's CBD at 5, Dr Patel's DOPS

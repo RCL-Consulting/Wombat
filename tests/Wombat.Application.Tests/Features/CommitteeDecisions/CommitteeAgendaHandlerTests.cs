@@ -159,13 +159,153 @@ public sealed class CommitteeAgendaHandlerTests
     {
         await using var db = await SeededDbAsync();
 
-        var agenda = await AgendaAsync(db, (await ScheduleAsync(db, GeneralPanel, LateStarter, 2026, 1)).Id);
+        // T430: a 2 March start has not completed six months by a July sitting, so the coordinator puts the EPAs on by hand.
+        var agenda = await AgendaAsync(db, (await ScheduleAsync(db, GeneralPanel, LateStarter, 2026, 1, byHand: true)).Id);
 
         Line(agenda, "PAED-001").IsPartialPeriod.Should().BeTrue();
         Line(agenda, "PAED-001").IsClosing.Should().BeFalse("a partial period is never closing (Decision 9)");
         Line(agenda, "PAED-001").Status.Should().Be(CommitteeAgendaLineStatus.PartialPeriod);
         Line(agenda, "PAED-003").IsPartialPeriod.Should().BeFalse("a start in semester 1 is on time for the year");
         agenda.Lines.Should().NotContain(line => line.IsClosing && line.IsPartialPeriod);
+    }
+
+    // ---- Six full months of training (T430) --------------------------------------------------------------------------
+
+    [Fact]
+    public async Task ASittingBeforeSixFullMonthsOfTraining_PlansNoLine_AndSaysUntilWhen()
+    {
+        // LateStarter began on 2 March 2026: six full months end on 1 September, so a sitting that day is still too soon.
+        await using var db = await SeededDbAsync();
+
+        var preview = await PreviewAsync(db, GeneralPanel, LateStarter, 2026, 2, sittingOn: new DateOnly(2026, 9, 1));
+
+        preview.Lines.Should().BeEmpty("the College assesses a registrar only after six full months of training");
+        preview.SixMonthsEndOn.Should().Be(new DateOnly(2026, 9, 1));
+        preview.HeldBackBeforeSixMonths.Should().Be(6, "PAED-001, 002, 003, 004, 005 and 008 are due at a semester-2 sitting");
+        preview.PanelDecidesAnything.Should().BeTrue();
+
+        var scheduled = await ScheduleAsync(db, GeneralPanel, LateStarter, 2026, 2, scheduledOn: new DateOnly(2026, 9, 1));
+        (await db.CommitteeAgendaLines.CountAsync(line => line.ReviewId == scheduled.Id))
+            .Should().Be(0, "the review is still created: the rule keeps the registrar off the agenda, not off the schedule");
+
+        await StartAsync(db, scheduled.Id);
+        (await db.CommitteeAgendaLines.CountAsync(line => line.ReviewId == scheduled.Id))
+            .Should().Be(0, "Start plans by the sitting's day too, and nothing was put there by hand");
+    }
+
+    [Fact]
+    public async Task ASittingTheDayAfterSixFullMonths_PlansAsBefore()
+    {
+        await using var db = await SeededDbAsync();
+
+        var preview = await PreviewAsync(db, GeneralPanel, LateStarter, 2026, 2, sittingOn: new DateOnly(2026, 9, 2));
+
+        preview.Lines.Select(line => line.EpaCode).Should().Equal(
+            "PAED-001", "PAED-002", "PAED-003", "PAED-004", "PAED-005", "PAED-008");
+        preview.SixMonthsEndOn.Should().BeNull();
+        preview.HeldBackBeforeSixMonths.Should().Be(0);
+
+        var scheduled = await ScheduleAsync(db, GeneralPanel, LateStarter, 2026, 2, scheduledOn: new DateOnly(2026, 9, 2));
+        (await AgendaAsync(db, scheduled.Id)).Lines.Should().HaveCount(6)
+            .And.OnlyContain(line => line.BeforeSixMonthsEndOn == null);
+    }
+
+    [Fact]
+    public async Task PutOnTheAgendaByHand_BeforeSixFullMonths_EveryLineCarriesTheNote()
+    {
+        await using var db = await SeededDbAsync();
+        var sittingOn = new DateOnly(2026, 8, 20);
+
+        var preview = await PreviewAsync(db, GeneralPanel, LateStarter, 2026, 2, sittingOn: sittingOn, byHand: true);
+        preview.Lines.Should().HaveCount(6, "the coordinator asked for the EPAs due by hand");
+        preview.SixMonthsEndOn.Should().Be(new DateOnly(2026, 9, 1));
+        preview.HeldBackBeforeSixMonths.Should().Be(0);
+
+        var scheduled = await ScheduleAsync(db, GeneralPanel, LateStarter, 2026, 2, scheduledOn: sittingOn, byHand: true);
+        await StartAsync(db, scheduled.Id);
+
+        var agenda = await AgendaAsync(db, scheduled.Id);
+        agenda.Lines.Select(line => line.EpaCode).Should().Equal(
+            "PAED-001", "PAED-002", "PAED-003", "PAED-004", "PAED-005", "PAED-008");
+        agenda.Lines.Should().OnlyContain(line => line.BeforeSixMonthsEndOn == new DateOnly(2026, 9, 1));
+    }
+
+    [Fact]
+    public async Task AChairsLineAtASittingBeforeSixFullMonths_CarriesTheNoteToo()
+    {
+        await using var db = await SeededDbAsync();
+        var scheduled = await ScheduleAsync(db, GeneralPanel, LateStarter, 2026, 2, scheduledOn: new DateOnly(2026, 8, 20));
+        await StartWithEvidenceAsync(db, scheduled.Id);
+
+        await StageAsync(db, scheduled.Id, EpaIdOf("PAED-001"));
+
+        var line = Line(await AgendaAsync(db, scheduled.Id), "PAED-001");
+        line.Origin.Should().Be(CommitteeAgendaLineOrigin.Chair);
+        line.BeforeSixMonthsEndOn.Should().Be(new DateOnly(2026, 9, 1));
+    }
+
+    [Fact]
+    public async Task TheNote_IsTheDayStoredAtScheduling_NotTheProgrammeStartAsItIsNow()
+    {
+        // T430 review: a programme start corrected after scheduling does not rewrite what an old review told its committee.
+        await using var db = await SeededDbAsync();
+        var scheduled = await ScheduleAsync(
+            db, GeneralPanel, LateStarter, 2026, 2, scheduledOn: new DateOnly(2026, 8, 20), byHand: true);
+
+        var stored = await db.CommitteeReviews.AsNoTracking().SingleAsync(review => review.Id == scheduled.Id);
+        (stored.AssessedBeforeSixMonths, stored.SixMonthsEndOn).Should().Be((true, new DateOnly(2026, 9, 1)));
+
+        await SetProgrammeStartAsync(db, LateStarter, new DateOnly(2026, 4, 1));
+
+        (await AgendaAsync(db, scheduled.Id)).Lines.Should().NotBeEmpty()
+            .And.OnlyContain(line => line.BeforeSixMonthsEndOn == new DateOnly(2026, 9, 1));
+    }
+
+    [Fact]
+    public async Task ATickGivenWhileNothingWasDue_IsKeptForStart_WhichAddsWhatHasComeDueSince()
+    {
+        // T430 review: the tick is stored, not inferred from lines the review holds, so a review with none still plans by hand.
+        await using var db = await SeededDbAsync();
+        await SetCadencesAsync(db, cadence: null);
+        var scheduled = await ScheduleAsync(
+            db, GeneralPanel, LateStarter, 2026, 2, scheduledOn: new DateOnly(2026, 8, 20), byHand: true);
+        (await db.CommitteeAgendaLines.CountAsync(line => line.ReviewId == scheduled.Id)).Should().Be(0, "nothing was due");
+
+        await SetCadencesAsync(db, QuotaPeriod.Semester, epaIds: [1]);
+        await StartAsync(db, scheduled.Id);
+
+        var line = Line(await AgendaAsync(db, scheduled.Id), "PAED-001");
+        line.Origin.Should().Be(CommitteeAgendaLineOrigin.Cadence);
+        line.BeforeSixMonthsEndOn.Should().Be(new DateOnly(2026, 9, 1));
+    }
+
+    [Fact]
+    public async Task AReviewScheduledAfterSixMonths_ThenAStartCorrectedLater_PlansAsItWasScheduled()
+    {
+        // T430 review: Start reads the six months as scheduling stored them, never the corrected start.
+        await using var db = await SeededDbAsync();
+        var scheduled = await ScheduleAsync(db, GeneralPanel, LateStarter, 2026, 2, scheduledOn: new DateOnly(2026, 9, 2));
+        (await db.CommitteeAgendaLines.CountAsync(line => line.ReviewId == scheduled.Id)).Should().Be(6);
+
+        await SetProgrammeStartAsync(db, LateStarter, new DateOnly(2026, 4, 1));
+        await StartAsync(db, scheduled.Id);
+
+        var agenda = await AgendaAsync(db, scheduled.Id);
+        agenda.Lines.Should().HaveCount(6, "Start plans no extra line").And.OnlyContain(line => line.BeforeSixMonthsEndOn == null);
+        (await db.CommitteeReviews.AsNoTracking().SingleAsync(review => review.Id == scheduled.Id)).SixMonthsEndOn.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task AReviewScheduledBeforeSixMonthsWithoutATick_ThenAStartCorrectedEarlier_StillPlansNothingAtStart()
+    {
+        await using var db = await SeededDbAsync();
+        var scheduled = await ScheduleAsync(db, GeneralPanel, LateStarter, 2026, 2, scheduledOn: new DateOnly(2026, 8, 20));
+
+        await SetProgrammeStartAsync(db, LateStarter, new DateOnly(2025, 1, 15));
+        await StartAsync(db, scheduled.Id);
+
+        (await db.CommitteeAgendaLines.CountAsync(line => line.ReviewId == scheduled.Id))
+            .Should().Be(0, "scheduling held the EPAs back and nobody asked for them by hand");
     }
 
     [Fact]
@@ -1305,12 +1445,13 @@ public sealed class CommitteeAgendaHandlerTests
 
     private static async Task<CommitteeReviewListItemDto> ScheduleAsync(
         ApplicationDbContext db, int panelId, string trainee, int year, int semester, bool formative = false,
-        ClaimsPrincipal? principal = null)
+        ClaimsPrincipal? principal = null, DateOnly? scheduledOn = null, bool byHand = false)
     {
         var scheduled = await new ScheduleCommitteeReviewCommandHandler(db, FakeUserDirectory.TraineesOf(db)).Handle(
             new ScheduleCommitteeReviewCommand(
-                trainee, panelId, year, semester, new DateOnly(year, 1, 1), new DateOnly(year, 12, 31), new DateOnly(2026, 7, 2),
-                principal ?? TestPrincipals.Coordinator(InstitutionA), formative),
+                trainee, panelId, year, semester, new DateOnly(year, 1, 1), new DateOnly(year, 12, 31),
+                scheduledOn ?? new DateOnly(2026, 7, 2),
+                principal ?? TestPrincipals.Coordinator(InstitutionA), formative, AssessBeforeSixMonths: byHand),
             CancellationToken.None);
         db.ChangeTracker.Clear();
         return scheduled;
@@ -1327,9 +1468,11 @@ public sealed class CommitteeAgendaHandlerTests
     }
 
     private static async Task<CommitteeAgendaPreviewDto> PreviewAsync(
-        ApplicationDbContext db, int panelId, string trainee, int year, int semester, ClaimsPrincipal? principal = null)
+        ApplicationDbContext db, int panelId, string trainee, int year, int semester, ClaimsPrincipal? principal = null,
+        DateOnly? sittingOn = null, bool byHand = false)
         => await new PreviewCommitteeAgendaQueryHandler(db, FakeUserDirectory.TraineesOf(db)).Handle(
-            new PreviewCommitteeAgendaQuery(trainee, panelId, year, semester, principal ?? TestPrincipals.Coordinator(InstitutionA), Today),
+            new PreviewCommitteeAgendaQuery(
+                trainee, panelId, year, semester, principal ?? TestPrincipals.Coordinator(InstitutionA), Today, sittingOn, byHand),
             CancellationToken.None);
 
     private static async Task StartAsync(ApplicationDbContext db, int reviewId)
@@ -1516,6 +1659,23 @@ public sealed class CommitteeAgendaHandlerTests
 
     private static CommitteeAgendaElsewhereDto Elsewhere(CommitteeAgendaPreviewDto preview, string code)
         => preview.RoutedElsewhere.Should().ContainSingle(line => line.EpaCode == code).Subject;
+
+    private static async Task SetProgrammeStartAsync(ApplicationDbContext db, string trainee, DateOnly start)
+    {
+        (await db.TraineeProfiles.SingleAsync(profile => profile.UserId == trainee)).ProgrammeStartDate = start;
+        await SaveAndClearAsync(db);
+    }
+
+    /// <summary>Sets the decision cadence of the items for <paramref name="epaIds" />, or of every item when none are named.</summary>
+    private static async Task SetCadencesAsync(ApplicationDbContext db, QuotaPeriod? cadence, int[]? epaIds = null)
+    {
+        foreach (var item in await db.CurriculumItems.Where(item => epaIds == null || epaIds.Contains(item.EpaId)).ToListAsync())
+        {
+            item.DecisionCadence = cadence;
+        }
+
+        await SaveAndClearAsync(db);
+    }
 
     /// <summary>The trainee moves institution: their preferred profile is now at <paramref name="institutionId" />.</summary>
     private static async Task MoveAsync(ApplicationDbContext db, string trainee, int institutionId)

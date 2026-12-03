@@ -5009,6 +5009,12 @@ fieldset.form-group fieldset.form-group > legend.visually-hidden {
   font-weight: 600;
 }
 
+/* T430: "Put the EPAs due on the agenda anyway", under the aside's notes; the row is a review-type-choice, so a tap on its
+   help line ticks it too. */
+.agenda-preview .agenda-by-hand {
+  margin: 0;
+}
+
 .agenda-lines {
   display: flex;
   flex-direction: column;

@@ -89,6 +89,13 @@ public sealed record CommitteeAgendaLineDto(
     /// staged here decides again (T363). Null on every other line.
     /// </summary>
     public CommitteeAgendaEarlierStarDto? EarlierStar { get; init; }
+
+    /// <summary>
+    /// The last day of the trainee's six full months of training when the review sits on or before it (T430): the line was
+    /// put on the agenda by hand, by the coordinator who scheduled it or the chair who staged it, since the planner puts
+    /// none there, and it tells the committee so. Null on every line of a sitting after the six months.
+    /// </summary>
+    public DateOnly? BeforeSixMonthsEndOn { get; init; }
 }
 
 /// <summary>An earlier STAR a chair's line decides again (T363): "STAR #2 decided it at 4 in this window".</summary>
@@ -222,6 +229,18 @@ public sealed record CommitteeAgendaPreviewDto(
     /// page says it first, and Create refuses in the same sentence (T364, S1).
     /// </summary>
     public string? NothingToDecide { get; init; }
+
+    /// <summary>
+    /// The last day of the trainee's six full months of training when the sitting falls on or before it (T430): the College
+    /// assesses a registrar only at a sitting after it. Null when the sitting is after it.
+    /// </summary>
+    public DateOnly? SixMonthsEndOn { get; init; }
+
+    /// <summary>
+    /// How many EPAs due the planner kept off the agenda because the sitting falls before six full months of training
+    /// (<see cref="SixMonthsEndOn" />, T430): what the coordinator may put on it by hand. Zero when it planned them.
+    /// </summary>
+    public int HeldBackBeforeSixMonths { get; init; }
 }
 
 /// <summary>

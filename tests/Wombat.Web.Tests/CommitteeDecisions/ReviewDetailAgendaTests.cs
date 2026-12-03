@@ -65,6 +65,21 @@ public sealed partial class ReviewDetailAgendaTests : TestContext
     }
 
     [Fact]
+    public void ALineAtASittingBeforeSixFullMonths_TellsTheCommitteeItWasAddedByHand()
+    {
+        // T430: the planner puts no line on a sitting before six full months of training; one there was put by hand.
+        var cut = Render(CommitteeReviewState.InProgress, Agenda(
+            Due(1, "PAED-001") with { BeforeSixMonthsEndOn = new DateOnly(2026, 7, 14) },
+            Due(2, "PAED-002")));
+
+        Text(Row(cut, 1)).Should().Contain(
+            "Added by hand before six months of training, which end on 2026-07-14: the College assesses a trainee only " +
+            "after them.");
+        Row(cut, 1).QuerySelectorAll(".agenda-line-detail").Should().ContainSingle();
+        Text(Row(cut, 2)).Should().NotContain("six months");
+    }
+
+    [Fact]
     public void EachLine_OffersWhatItsStateAllows()
     {
         // T361 (round 3 items 17, 30): a staged line is removed in its own line, by Remove….

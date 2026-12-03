@@ -140,7 +140,7 @@
               <ChildContent>
                 <InputDate TValue="DateOnly?" id="@ScheduledId" class="form-control"
                            aria-describedby="@DescribedBy(ScheduledId, ScheduleWords.ScheduledOnHelp)"
-                           @bind-Value="_model.ScheduledOn" @bind-Value:after="() => ClearField(ScheduledId)" />
+                           @bind-Value="_model.ScheduledOn" @bind-Value:after="OnScheduledOnChangedAsync" />
               </ChildContent>
               <ValidationContent>@FieldMessage(ScheduledId)</ValidationContent>
             </FormField>
@@ -222,7 +222,7 @@
                 <a class="btn btn-outline" href="@CancelHref">Cancel</a>
               }
               @* Not disabled while it runs (T234): it keeps the focus, and a second press sends nothing. *@
-              <button type="submit" class="btn btn-primary @(_creating ? "is-running" : null)" aria-disabled="@InFlight.AriaDisabled(_creating)">@(_creating ? "Creating…" : "Create review")</button>
+              <button type="submit" class="btn btn-primary @(_creating ? "is-running" : null)" aria-disabled="@InFlight.AriaDisabled(_creating || _agendaReading)">@(_creating ? "Creating…" : "Create review")</button>
             }
           </div>
           <p class="visually-hidden" role="status">@(_creating ? "Creating the review." : null)</p>
@@ -241,6 +241,8 @@
   private const string ToId = "review-to";
   private const string ScheduledId = "review-scheduled";
   private const string TypeId = "review-type";
+  private const string ByHandId = "review-by-hand";
+  private const string ByHandHelpId = "review-by-hand-help";
 
   /// <summary>The refusal summary's id, which every refused field names.</summary>
   public const string SummaryId = "schedule-refusal";
@@ -478,6 +480,7 @@
     ClearField(TraineeId);
     ClearField(TypeId);
     _model.TraineeUserId = string.Empty;
+    _model.AssessBeforeSixMonths = false;
     KeepAllowedType();
     await LoadTraineesAsync();
     await ReadAgendaAsync();
@@ -486,6 +489,9 @@
   private async Task OnTraineeChangedAsync()
   {
     ClearField(TraineeId);
+
+    // T430 review: a tick is about one trainee's sitting; another trainee, panel or period starts unticked.
+    _model.AssessBeforeSixMonths = false;
     await ReadAgendaAsync();
   }
 
@@ -499,6 +505,7 @@
       ClearField(ToId);
     }
 
+    _model.AssessBeforeSixMonths = false;
     KeepAllowedType();
     await ReadAgendaAsync();
   }
@@ -604,7 +611,13 @@
     try
     {
       var preview = await Sender.Send(new PreviewCommitteeAgendaQuery(
-          _model.TraineeUserId, panelId, period.AcademicYear, period.Semester, user));
+          _model.TraineeUserId,
+          panelId,
+          period.AcademicYear,
+          period.Semester,
+          user,
+          SittingOn: _model.ScheduledOn,
+          AssessBeforeSixMonths: _model.AssessBeforeSixMonths));
       if (request == _previewRequest)
       {
         _preview = preview;
@@ -707,15 +720,61 @@
       {
         <p class="muted">@note</p>
       }
+      @if (OffersByHand(preview))
+      {
+        @* T430: the planner keeps a trainee off a sitting before six full months of training; a coordinator may still put
+           the EPAs due on the agenda by hand, and each line then tells the committee so. *@
+        <div class="form-check review-type-choice agenda-by-hand">
+          <input class="form-check-input" type="checkbox" id="@ByHandId" aria-describedby="@ByHandHelpId"
+                 checked="@_model.AssessBeforeSixMonths" @onchange="ToggleByHandAsync" />
+          <label for="@ByHandId">@ScheduleWords.ByHandLabel</label>
+          <small class="page-subtitle review-type-help" id="@ByHandHelpId">@ScheduleWords.ByHandHelp</small>
+        </div>
+      }
     }
   };
+
+  /// <summary>
+  /// The sitting falls before the trainee's six full months of training and the planner held EPAs back, or the coordinator
+  /// has already put them on by hand (T430): the box that does so is offered.
+  /// </summary>
+  private bool OffersByHand(CommitteeAgendaPreviewDto preview)
+    => preview.SixMonthsEndOn is not null && (preview.HeldBackBeforeSixMonths > 0 || _model.AssessBeforeSixMonths);
+
+  /// <summary>Whether Create puts the EPAs due on the agenda by hand: asked for, and the sitting is before six months (T430).</summary>
+  private bool AssessBeforeSixMonths => _model.AssessBeforeSixMonths && _preview?.SixMonthsEndOn is not null;
+
+  private async Task OnScheduledOnChangedAsync()
+  {
+    ClearField(ScheduledId);
+
+    // T430: six full months of training are read on the sitting's day, so the agenda is read again.
+    await ReadAgendaAsync();
+  }
+
+  /// <summary>
+  /// Ticks or clears "Put the EPAs due on the agenda anyway" (T430) and reads the preview again, keeping the one shown
+  /// until the new one arrives, so the box keeps the focus.
+  /// </summary>
+  private async Task ToggleByHandAsync(ChangeEventArgs change)
+  {
+    _model.AssessBeforeSixMonths = change.Value is true || (change.Value is string text && bool.TryParse(text, out var ticked) && ticked);
+    if (_model.PanelId is int panelId && SelectedPeriod is { } period)
+    {
+      // Create waits for the preview read again (T430 review), so it never sends a tick the aside has not yet shown.
+      _agendaReading = true;
+      var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+      await ReadPreviewAsync(authState.User, panelId, period, ++_previewRequest);
+    }
+  }
 
   // ---- Create ----------------------------------------------------------------------------------------------------------
 
   private async Task CreateAsync()
   {
-    // A second press while one runs sends nothing (T234).
-    if (_creating || HeldSeat is not null)
+    // A second press while one runs sends nothing (T234); nor does one while the agenda is read again (T430 review),
+    // since what Create sends depends on what the aside says.
+    if (_creating || _agendaReading || HeldSeat is not null)
     {
       return;
     }
@@ -751,7 +810,8 @@
           _model.ScheduledOn!.Value,
           authState.User,
           formative,
-          type));
+          type,
+          AssessBeforeSixMonths));
 
       // Flow 07's review page, whose h1 takes the focus on arrival (FocusOnNavigate).
       NavigationManager.NavigateTo(ReviewLinks.Review(review.Id));
@@ -974,5 +1034,8 @@
 
     // A CommitteeReviewType's name, or FormativeKey.
     public string TypeKey { get; set; } = string.Empty;
+
+    // T430: put the EPAs due on the agenda although the sitting falls before six full months of training.
+    public bool AssessBeforeSixMonths { get; set; }
   }
 }

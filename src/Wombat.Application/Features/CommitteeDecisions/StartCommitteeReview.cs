@@ -81,17 +81,14 @@ public sealed class StartCommitteeReviewCommandHandler : IRequestHandler<StartCo
 
         // T131 slice 4: the agenda is frozen with the snapshot. Planned again now, by the planner scheduling ran, and only
         // added to: an EPA already on the agenda keeps its line, and one that has come due, or routes here, since the
-        // review was scheduled joins it. A formative review carries none. Read before the first mutation.
+        // review was scheduled joins it. A formative review carries none. Read before the first mutation. A sitting before the
+        // trainee's six full months of training, as stored at scheduling, plans nothing unless the coordinator ticked to put
+        // the EPAs due on it by hand (T430).
         IReadOnlyList<CommitteeAgendaLine> agenda = [];
         if (!review.IsFormative && review.State == CommitteeReviewState.Scheduled)
         {
-            agenda = (await AgendaPlanner.PlanAsync(
-                    _dbContext,
-                    review.TraineeUserId,
-                    review.Panel,
-                    review.Period,
-                    ProgrammeCalendar.DateOf(DateTime.UtcNow),
-                    cancellationToken))
+            agenda = (await AgendaPlanner.PlanForStartAsync(
+                    _dbContext, review, ProgrammeCalendar.DateOf(DateTime.UtcNow), cancellationToken))
                 .Lines;
         }
 

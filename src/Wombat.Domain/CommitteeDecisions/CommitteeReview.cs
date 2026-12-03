@@ -61,6 +61,21 @@ public sealed class CommitteeReview
     public CommitteeReviewType ReviewType { get; set; } = CommitteeReviewType.AnnualProgression;
 
     /// <summary>
+    /// The coordinator put the EPAs due on the agenda by hand although the sitting falls before the trainee's six full
+    /// months of training (T430): set at scheduling from their explicit choice, never inferred, and read by Start, which
+    /// plans by hand again. False for a sitting after the six months.
+    /// </summary>
+    public bool AssessedBeforeSixMonths { get; set; }
+
+    /// <summary>
+    /// The last day of the trainee's six full months of training as it stood at scheduling, when the sitting
+    /// (<see cref="ScheduledOn" />) fell on or before it (T430); null when the sitting was after it. Every line of such a
+    /// review tells the committee so, from this stored day: a later change to the trainee's programme start does not
+    /// rewrite what an old review said.
+    /// </summary>
+    public DateOnly? SixMonthsEndOn { get; set; }
+
+    /// <summary>
     /// Whether the review's decision records a progression category: false for an entrustment-only review, whose decision
     /// is the STARs staged at it (T131 slice 5). Read from the review's own type, fixed when it was scheduled.
     /// </summary>

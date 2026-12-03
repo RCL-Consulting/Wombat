@@ -948,6 +948,9 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<int>("AcademicYear")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("AssessedBeforeSixMonths")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("FinalizedOn")
                         .HasColumnType("timestamp with time zone");
 
@@ -978,6 +981,9 @@ namespace Wombat.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Semester")
                         .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("SixMonthsEndOn")
+                        .HasColumnType("date");
 
                     b.Property<string>("StartedByUserId")
                         .HasMaxLength(450)

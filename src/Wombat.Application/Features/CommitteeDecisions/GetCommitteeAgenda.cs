@@ -113,7 +113,10 @@ internal static class CommitteeAgendaReader
                 SupersedesStarId = line.EntrustmentDecisionId is int successor ? stars.SupersededBy(successor) : null,
                 EarlierStar = line.Origin == CommitteeAgendaLineOrigin.Chair && line.State == CommitteeAgendaLineState.Due
                     ? stars.EarlierIn(line, review.Id)
-                    : null
+                    : null,
+                // T430: a sitting before six full months holds only lines put there by hand, and each says so, from the
+                // day the review stored at scheduling, never the trainee's profile as it is now.
+                BeforeSixMonthsEndOn = review.SixMonthsEndOn
             })
             .ToArray();
 
