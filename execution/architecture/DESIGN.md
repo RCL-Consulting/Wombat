@@ -2066,21 +2066,21 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   once) with the radios Always / Only when…. Only when… draws a condition a row, each a `fieldset.condition-row` with
   its legend "Condition ‹n›" holding a `.form-grid` of Field (a select of the form's fields by label and key, in an
   `optgroup` a section, leaving out the field itself and, for a section, its own fields), Test (`ShowIf.OperatorsFor`
-  in words: is, is not, is filled in, is not filled in, is more than, is less than on a number; is, is not and the two
+  in words: is, is not, is more than, is less than, is filled in, is not filled in on a number; is, is not and the two
   filled-in tests on text, a choice, a date and an EPA, "includes" / "does not include" on a multi-choice; ticked /
   unticked on a Checkbox; the two filled-in tests alone on anything else), Value (by the field's type: a select of its
   options, its EPAs or ticked / unticked, a text input with `inputmode="decimal"` for a number or a Scale (sent as typed), a
   date input for a date, else a text input; "No value: this
   test needs none." for the filled-in tests) and Remove, numbered, from two rows. From two rows "all of these hold" /
-  "any of these hold" join them; the read follows under the rows ("Shown when Audience is Registrars or Audience is
-  Interns."), an "is not" row reading ", or is blank" (Q17), a field named by its label, with its section in brackets
+  "any of these hold" join them; the read follows under the rows ("Shown when any of: Audience is Registrars; Audience
+  is Interns.", or "all of: …"), an "is not" row reading ", or is blank" (Q17), a field named by its label, with its section in brackets
   only where another field has the same label (Q20). Add a condition adds a row, its Field focused. Two rows that can
   never all hold draw a warning in the part, standing text with no role (M11, A12): an `Alert Kind="warning"
   Role=""` (§ Alerts). Always keeps the rows until
   Save draft and says so ("Your condition is kept until you save the draft: choose Only when… to bring it back."; S20).
 - **Kept as written** (Q12). A rule the rows cannot hold (more than one group level, Depth 3 or 4) is kept verbatim: its
-  Shown part reads "This rule is ‹n› levels deep, and this editor writes one. Wombat keeps it as written.", then the
-  rule as a nested `ul.kept-rule[role="list"]` (each level an `li[role="listitem"]`), "Edit this rule as JSON" / "Close
+  Shown part draws the rule as a nested `ul.kept-rule[role="list"]` (each level an `li[role="listitem"]`), then reads
+  "This rule is ‹n› levels deep, and this editor writes one. Wombat keeps it as written."; "Edit this rule as JSON" / "Close
   the JSON" (`aria-expanded`, `aria-controls` `kj-‹owner›`; its box `kj-‹owner›-json`, laid out by Wombat, read at Save
   draft, a parse error under the box) and "Replace it", which draws rows and "The rule kept as written goes when you save
   the draft." with "Put back the kept rule". The buttons' names begin with their words (WCAG 2.5.3). The page and the
