@@ -183,6 +183,33 @@ public sealed class ActivityTypeOutlineTests : TestContext
             "In the preview this offers nobody: it offers an active Assessor at the registrar's institution, never the registrar.");
     }
 
+    /// <summary>
+    /// T424: the preview's person line is drawn only for a User field the preview shows, as the filing page draws the
+    /// picker only while the field's condition holds: hidden by its condition, no line; shown, the line.
+    /// </summary>
+    [Fact]
+    public void ThePersonLine_IsDrawnOnlyWhileItsUserFieldIsShown()
+    {
+        const string line = "In the preview this offers nobody: it offers an active Assessor at the registrar's institution, never the registrar.";
+        var schema = BuilderKit.KgkSchema.Replace(
+            "\"label\": \"Supervising consultant\"",
+            "\"label\": \"Supervising consultant\", \"show_if\": { \"field\": \"topic\", \"operator\": \"equals\", \"value\": \"Triage\" }");
+        var cut = BuilderKit.Render(this, new BuilderSender(BuilderKit.Kgk(draftSchema: schema)));
+        var preview = () => cut.Find(".builder-two-col").Children.ElementAt(1).TextContent;
+
+        preview().Should().Contain("Hidden now by its condition: Supervising consultant.");
+        preview().Should().NotContain(line, "the condition is false: the field is not shown, so neither is its note");
+
+        cut.Find("#topic-in").Input("Triage");
+
+        cut.FindAll("#supervisor_user_id-in").Should().NotBeEmpty("the condition holds: the preview shows the field");
+        preview().Should().Contain(line);
+
+        cut.Find("#topic-in").Input("Ward round");
+
+        preview().Should().NotContain(line);
+    }
+
     private static string Schema(int sections, int fieldsEach)
     {
         var builder = new StringBuilder("""{ "version": 1, "sections": [""");

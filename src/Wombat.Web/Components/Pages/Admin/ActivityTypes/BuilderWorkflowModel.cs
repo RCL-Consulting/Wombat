@@ -17,6 +17,9 @@ public sealed record BuilderPageProblem(string InputId, string PlaceName, string
     /// from 1." in the summary, "Write a whole number from 1." at Counts); null prints <see cref="Message" /> in both.
     /// </summary>
     public string? SummaryMessage { get; init; }
+
+    /// <summary>The row the words also stand in (a move's container, T427), or null for the control alone.</summary>
+    public string? RowId { get; init; }
 }
 
 /// <summary>

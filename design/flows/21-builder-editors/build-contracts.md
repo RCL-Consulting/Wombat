@@ -305,6 +305,16 @@ Merged by lane W (2026-12-02), each lane's table as its notes give it; where the
 | "its College", "its institution", "the platform" | the name refusal's owner where none is named | nothing |
 | ids `rp-‹owner›-open`, `rp-‹owner›-h`, `rp-‹owner›-go`, `copy-from-trigger`, `copy-from-reason`, `copy-to-new-type`, `activity-type-copy` | | |
 
+### After the replay: T424, T426, T427 (2026-12-03)
+
+No new sentence: each fix places words this section or a board already holds, at a new moment or with a label for a key.
+
+| Words | Shows | Replaces |
+|---|---|---|
+| "In the preview this offers nobody: …" (R2-B01's, unchanged) | only for a User field the preview shows now (T424) | the same line drawn for a field its condition hides |
+| T418's Who refusals ("Write subject, creator, role:, scope: or field: with a name, joined by + or \|.", the unknown role's and scope's) | at a state's or a move's Who as typed, before Save draft; cleared by a good rule (T426) | nothing at the box until Save draft |
+| "‹Move› moves to '‹state label›', which is not a state of this workflow. Add the state, or change where ‹Move› goes." · "‹Move› leaves '‹state label›', which is not a state of this workflow. Add the state, or untick it." · "'‹state label›' is not a state of this workflow. Choose the state a new one starts in." | refusal 4, its From twin and the start's, now refused by the page before sending after a Delete, at the control, in the move's row and as the summary line, the deleted state by its label (T427) | the summary's "Transition '‹k›' references undeclared target\|source state '‹s›'." and the key in '‹s›' |
+
 ## Files each lane owns, and what none may touch
 
 | Lane | Owns (and its tests) | Runbook steps it names (lane W writes) |

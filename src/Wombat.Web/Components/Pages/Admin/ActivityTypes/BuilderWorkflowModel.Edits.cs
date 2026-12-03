@@ -1,3 +1,4 @@
+using Wombat.Domain.Activities;
 using Wombat.Domain.Activities.Schema;
 using Wombat.Domain.Activities.Workflow;
 
@@ -45,6 +46,7 @@ public sealed partial class BuilderWorkflowModel
             Label = WorkflowEditorWords.NewStateLabel
         };
         States.Add(state);
+        _deletedLabels.Remove(state.Key);
         OpenItem = state;
         return state;
     }
@@ -60,8 +62,9 @@ public sealed partial class BuilderWorkflowModel
     }
 
     /// <summary>
-    /// Q8: Delete asks nothing; a state a move still names is refused at the save, at the move (refusal 4), so nothing here
-    /// rewrites a move.
+    /// Q8: Delete asks nothing; a state a move still names is refused at the save, at the move (refusal 4, placed by the page
+    /// before sending: <see cref="NamedStateProblems" />), so nothing here rewrites a move. The state's label is kept, so the
+    /// refusal names it as the author knew it (T427).
     /// </summary>
     public void Delete(object item)
     {
@@ -69,6 +72,14 @@ public sealed partial class BuilderWorkflowModel
         if (item is BuilderStateModel state)
         {
             States.Remove(state);
+
+            // The key its references hold: its key, or the one a blank or taken key left them under (T427 review).
+            var referenced = _lastKeys.TryGetValue(state, out var last) ? last : state.Key.Trim();
+            _lastKeys.Remove(state);
+            if (referenced.Length > 0)
+            {
+                _deletedLabels[referenced] = NameOf(state);
+            }
         }
         else if (item is BuilderMoveModel move)
         {
@@ -118,6 +129,7 @@ public sealed partial class BuilderWorkflowModel
         }
 
         _lastKeys.Remove(state);
+        _deletedLabels.Remove(renamed);
         if (oldKey.Length == 0 || string.Equals(oldKey, renamed, StringComparison.Ordinal))
         {
             return;
@@ -340,6 +352,79 @@ public sealed partial class BuilderWorkflowModel
 
         return problems;
     }
+
+    /// <summary>A deleted state's label by its key (T427): what a refusal naming it calls it.</summary>
+    private readonly Dictionary<string, string> _deletedLabels = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// T427: a move's From or To, or the start, naming a state the workflow no longer declares (most often one just
+    /// deleted), refused before sending in the builder's words (refusal 4 and its twin, the start select's), at the
+    /// control and in the move's row, the state by the label it had; never the parser's "references undeclared ‹…› state".
+    /// </summary>
+    public IReadOnlyList<BuilderPageProblem> NamedStateProblems()
+    {
+        // A state mid-rename (its key blank or taken) keeps its references under its last key (T9): those name a state that
+        // is still here, so they are not refused as deleted; its own key's refusal is the one shown (T427 review).
+        var declared = States.Select(state => state.Key.Trim()).Where(key => key.Length > 0).ToHashSet(StringComparer.Ordinal);
+        declared.UnionWith(PendingKeys);
+        var problems = new List<BuilderPageProblem>();
+        var start = StartKey.Trim();
+        if (start.Length > 0 && !declared.Contains(start))
+        {
+            problems.Add(new BuilderPageProblem(BuilderIds.Start, ActivityTypeEditWords.WorkflowPrefix, ActivityTypeEditWords.StartNotAState(GoneLabel(start)))
+            {
+                GoTo = new BuilderGoTo(BuilderTab.Workflow) { InputId = BuilderIds.Start }
+            });
+        }
+
+        foreach (var move in Moves)
+        {
+            var container = ContainerOf(move);
+            var name = WorkflowTransition.LabelFor(move.Key.Trim());
+            var place = ActivityTypeEditWords.WorkflowMovePrefix(name);
+            foreach (var from in move.From.Select(key => key.Trim()).Where(key => key.Length > 0 && !declared.Contains(key)).Distinct(StringComparer.Ordinal))
+            {
+                var input = BuilderIds.MoveFrom(container, from);
+                problems.Add(new BuilderPageProblem(input, place, ActivityTypeEditWords.MoveFromNoState(name, GoneLabel(from)))
+                {
+                    RowId = container,
+                    GoTo = new BuilderGoTo(BuilderTab.Workflow) { MoveKey = move.Key.Trim(), InputId = input }
+                });
+            }
+
+            var to = move.To?.Trim() ?? string.Empty;
+            if (to.Length > 0 && !declared.Contains(to))
+            {
+                var input = BuilderIds.MovePart(container, "to");
+                problems.Add(new BuilderPageProblem(input, place, ActivityTypeEditWords.MoveToNoState(name, GoneLabel(to)))
+                {
+                    RowId = container,
+                    GoTo = new BuilderGoTo(BuilderTab.Workflow) { MoveKey = move.Key.Trim(), InputId = input }
+                });
+            }
+        }
+
+        return problems;
+    }
+
+    /// <summary>The keys references still hold for a state whose own key is blank or taken (T9's <c>_lastKeys</c>).</summary>
+    public IReadOnlySet<string> PendingKeys
+        => _lastKeys.Where(pair => States.Contains(pair.Key)).Select(pair => pair.Value).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The save's places without the echoes of a state mid-rename (T427 review): a move's From or To, or the start, naming
+    /// the key a state's references still hold while its own key is blank or taken. Its key's refusal says what to mend.
+    /// </summary>
+    public IReadOnlyList<RefusalPlace> WithoutPendingKeyEchoes(IReadOnlyList<RefusalPlace> places)
+    {
+        var pending = PendingKeys;
+        return pending.Count == 0
+            ? places
+            : places.Where(place => !(place.Kind is RefusalKind.MoveToUndeclaredState or RefusalKind.MoveFromUndeclaredState or RefusalKind.StartStateUndeclared
+                                      && place.StateKey is { } key && pending.Contains(key))).ToList();
+    }
+
+    private string GoneLabel(string key) => _deletedLabels.TryGetValue(key, out var label) ? label : key;
 
     /// <summary>A key of ASCII letters, digits and <c>_</c>; a blank key is the save's (S8), not this check's.</summary>
     public static bool IsPlainKey(string key)

@@ -216,7 +216,7 @@ else
         {
           <ActorRuleInput Id="@whoId" Label="@WorkflowEditorWords.StateWhoLabel" Value="@state.WhoText"
                           ValueChanged="@(text => StateWhoChangedAsync(state, text))" Help="@WorkflowEditorWords.StateWhoHelp"
-                          Reads="@WhoRead(state.WhoText, WorkflowEditorWords.UsualWriters, null)" Refusal="@WordsAt(whoId)" />
+                          Reads="@WhoRead(state.WhoText, WorkflowEditorWords.UsualWriters, null)" Refusal="@WhoWords(whoId, state.WhoText)" />
         }
       </div>
     </div>
@@ -397,7 +397,7 @@ else
 
         <ActorRuleInput Id="@whoId" Label="@WorkflowEditorWords.MoveWhoLabel" Value="@move.WhoText"
                         ValueChanged="@(text => MoveWhoChangedAsync(move, text))" Help="@WorkflowEditorWords.MoveWhoHelp"
-                        Reads="@WhoRead(move.WhoText, WorkflowEditorWords.UsualWriters, move)" Refusal="@WordsAt(whoId)">
+                        Reads="@WhoRead(move.WhoText, WorkflowEditorWords.UsualWriters, move)" Refusal="@WhoWords(whoId, move.WhoText)">
           <After>
             <div class="actions-cell" role="group" aria-labelledby="@fillId">
               <span class="muted text-sm" id="@fillId">@WorkflowEditorWords.FillWith</span>

@@ -132,7 +132,8 @@ public sealed class BuilderRefusalFlow21Tests
         refusal.AddPlaces(exception.Places, BuilderSchemaModel.Parse(Schema), workflow, null);
 
         var line = refusal.Lines.Single();
-        line.Text.Should().Be("Workflow, move Cancel: Transition 'cancel' references undeclared target state 'cancelled'.");
+        // T427: the builder's words in the summary too (no saved read here names the state, so its key stands for it).
+        line.Text.Should().Be("Workflow, move Cancel: Cancel moves to 'cancelled', which is not a state of this workflow. Add the state, or change where Cancel goes.");
         line.GoTo.InputId.Should().Be("me-cancel-to");
         refusal.WordsAt("me-cancel-to").Should().Be("Cancel moves to 'cancelled', which is not a state of this workflow. Add the state, or change where Cancel goes.");
     }

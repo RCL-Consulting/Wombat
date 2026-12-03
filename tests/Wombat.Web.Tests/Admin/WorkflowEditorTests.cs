@@ -348,12 +348,13 @@ public sealed class WorkflowEditorTests : TestContext
         var (cut, _) = Refused(WorkflowDiagramLayoutTests.Kgk, new RefusalPlace(RefusalTab.Workflow, RefusalKind.MoveToUndeclaredState,
             "Transition 'cancel' references undeclared target state 'cancelled'.") { MoveKey = "cancel", StateKey = "cancelled" });
 
-        cut.Find("#refusal-summary li").TextContent.Trim().Should().Be("Workflow, move Cancel: Transition 'cancel' references undeclared target state 'cancelled'.");
+        // T427: the builder's words in the summary too, the state by its label, never the parser's.
+        const string words = "Cancel moves to 'Cancelled', which is not a state of this workflow. Add the state, or change where Cancel goes.";
+        cut.Find("#refusal-summary li").TextContent.Trim().Should().Be($"Workflow, move Cancel: {words}");
         cut.Find("#refusal-summary a").GetAttribute("href").Should().EndWith("#me-cancel-to");
         cut.Find("#refusal-summary a").Click();
 
         BuilderKit.FocusedIds(this).Last().Should().Be("me-cancel-to");
-        const string words = "Cancel moves to 'cancelled', which is not a state of this workflow. Add the state, or change where Cancel goes.";
         Text(cut.Find("#me-cancel-to-refusal")).Should().Be(words);
         cut.Find("#me-cancel-to").GetAttribute("aria-describedby").Should().StartWith("me-cancel-to-refusal");
         var rows = cut.FindAll(".workflow-readout table").ElementAt(1).QuerySelectorAll("tbody tr.is-refused").ToList();
@@ -361,6 +362,150 @@ public sealed class WorkflowEditorTests : TestContext
         rows[0].ClassList.Should().Contain("is-editing");
         Text(cut.Find("#me-cancel-row-refusal")).Should().Be(words, "one set of words at the row and the control (S35)");
         BuilderKit.Named(cut, "Done with move Cancel").GetAttribute("aria-describedby").Should().Be("me-cancel-row-refusal");
+    }
+
+    /// <summary>
+    /// T427: deleting a state a move still goes to is refused at Save draft before sending, in the builder's words, the move
+    /// and the state by their labels, in the move's row and at its To; the parser's "references undeclared target state"
+    /// is never shown. Delete itself asks nothing (Q8): Save draft is the first press that answers.
+    /// </summary>
+    [Fact]
+    public void DeletingAStateAMoveGoesTo_IsRefusedAtTheMovesRow_ByLabels_BeforeSending()
+    {
+        var (cut, sender) = Open(WorkflowDiagramLayoutTests.Kgk);
+        BuilderKit.Named(cut, "Delete state Cancelled").Click();
+
+        BuilderKit.Button(cut, "Save draft").Click();
+
+        sender.Saves.Should().BeEmpty("the page refuses it before sending");
+        const string words = "Cancel moves to 'Cancelled', which is not a state of this workflow. Add the state, or change where Cancel goes.";
+        cut.FindAll("#refusal-summary li").Select(Text).Should().Equal($"Workflow, move Cancel: {words}");
+        Text(cut.Find("#me-cancel-row-refusal")).Should().Be(words, "in the move's row");
+        cut.Markup.Should().NotContain("undeclared");
+
+        cut.Find("#refusal-summary a").Click();
+        BuilderKit.FocusedIds(this).Last().Should().Be("me-cancel-to");
+        Text(cut.Find("#me-cancel-to-refusal")).Should().Be(words);
+        cut.Find("#me-cancel-to").GetAttribute("aria-invalid").Should().Be("true");
+    }
+
+    /// <summary>T427's twin: a move that leaves a deleted state is refused at its From tick, the state by its label.</summary>
+    [Fact]
+    public void DeletingAStateAMoveLeaves_IsRefusedAtItsFrom_ByLabel()
+    {
+        var (cut, sender) = Open(WorkflowDiagramLayoutTests.Kgk);
+        cut.Find("#wf-start").Change("cancelled");
+        BuilderKit.Named(cut, "Delete state Draft").Click();
+
+        BuilderKit.Button(cut, "Save draft").Click();
+
+        sender.Saves.Should().BeEmpty();
+        cut.FindAll("#refusal-summary li").Select(Text).Should().Contain([
+            "Workflow, move Log: Log leaves 'Draft', which is not a state of this workflow. Add the state, or untick it.",
+            "Workflow, move Cancel: Cancel leaves 'Draft', which is not a state of this workflow. Add the state, or untick it."]);
+        Text(cut.Find("#me-log-row-refusal")).Should().Be("Log leaves 'Draft', which is not a state of this workflow. Add the state, or untick it.");
+        cut.Markup.Should().NotContain("undeclared");
+    }
+
+    /// <summary>
+    /// T427 review: a state mid-rename (its key cleared) keeps its references under its old key (T9), so neither the page
+    /// nor the save's echo refuses Cancel as moving to a missing state: the blank key's own refusal is the one shown.
+    /// </summary>
+    [Fact]
+    public void AStateKeyCleared_WhileAMoveNamesIt_IsRefusedAtItsKey_NotAsAMissingState()
+    {
+        var (cut, sender) = Refused(
+            WorkflowDiagramLayoutTests.Kgk,
+            cut =>
+            {
+                BuilderKit.Named(cut, "Edit state Cancelled").Click();
+                cut.Find("#se-cancelled-key").Change("");
+            },
+            new RefusalPlace(RefusalTab.Workflow, RefusalKind.BlankStateKey, WorkflowParser.NoKey) { RowNumber = 3 },
+            new RefusalPlace(RefusalTab.Workflow, RefusalKind.MoveToUndeclaredState,
+                "Transition 'cancel' references undeclared target state 'cancelled'.") { MoveKey = "cancel", StateKey = "cancelled" });
+
+        sender.Saves.Should().ContainSingle("the page refuses nothing of it before sending: the blank key is the save's (S8)");
+        var lines = cut.FindAll("#refusal-summary li").Select(Text).ToList();
+        lines.Should().ContainSingle().Which.Should().Be("Workflow, state in row 3: It has no key.");
+        cut.Markup.Should().NotContain("not a state of this workflow").And.NotContain("undeclared");
+    }
+
+    /// <summary>T427: a deleted start is refused at the start select, by the label it had.</summary>
+    [Fact]
+    public void DeletingTheStart_IsRefusedAtTheStartSelect_ByLabel()
+    {
+        var (cut, sender) = Open(WorkflowDiagramLayoutTests.Kgk);
+        BuilderKit.Named(cut, "Delete state Draft").Click();
+
+        BuilderKit.Button(cut, "Save draft").Click();
+
+        sender.Saves.Should().BeEmpty();
+        const string words = "'Draft' is not a state of this workflow. Choose the state a new one starts in.";
+        cut.FindAll("#refusal-summary li").Select(Text).Should().Contain($"Workflow: {words}");
+        Text(cut.Find("#wf-start-refusal")).Should().Be(words);
+        cut.Markup.Should().NotContain("undeclared");
+    }
+
+    /// <summary>
+    /// T426: a move's Who holding a rule the actor grammar refuses is marked at the box as typed, before Save draft, in the
+    /// words the save gives (aria-invalid, aria-describedby its refusal first); a good rule clears it.
+    /// </summary>
+    [Theory]
+    [InlineData("bogus")]
+    [InlineData("subject|x")]
+    public void ARefusedWho_IsMarkedAtItsBox_BeforeSaveDraft_AndAGoodRuleClearsIt(string refused)
+    {
+        var (cut, sender) = Open(WorkflowDiagramLayoutTests.Kgk);
+        BuilderKit.Named(cut, "Edit move Cancel").Click();
+
+        cut.Find("#me-cancel-who").Change(refused);
+
+        sender.Saves.Should().BeEmpty();
+        var box = cut.Find("#me-cancel-who");
+        box.GetAttribute("aria-invalid").Should().Be("true");
+        box.GetAttribute("aria-describedby").Should().StartWith("me-cancel-who-refusal");
+        Text(cut.Find("#me-cancel-who-refusal")).Should().Be(ActivityTypeEditWords.EditableByGrammar);
+        cut.FindAll("#refusal-summary").Should().BeEmpty("nothing was saved yet");
+
+        cut.Find("#me-cancel-who").Change("subject");
+
+        box = cut.Find("#me-cancel-who");
+        box.HasAttribute("aria-invalid").Should().BeFalse();
+        cut.FindAll("#me-cancel-who-refusal").Should().BeEmpty();
+        Text(cut.Find("#me-cancel-who-reads")).Should().StartWith("Reads:");
+    }
+
+    /// <summary>T426: a role Wombat does not hold is marked at the box too, and the save's words clear once the box changes.</summary>
+    [Fact]
+    public void AnUnknownRoleWho_IsMarked_AndASavedRefusalClearsWhenTheBoxIsMended()
+    {
+        var (cut, sender) = Open(WorkflowDiagramLayoutTests.Kgk);
+        BuilderKit.Named(cut, "Edit move Cancel").Click();
+        cut.Find("#me-cancel-who").Change("role:Nobody");
+        cut.Find("#me-cancel-who").GetAttribute("aria-invalid").Should().Be("true");
+
+        BuilderKit.Button(cut, "Save draft").Click();
+        sender.Saves.Should().BeEmpty();
+        cut.Find("#me-cancel-who").GetAttribute("aria-invalid").Should().Be("true");
+
+        cut.Find("#me-cancel-who").Change("role:Assessor");
+
+        cut.Find("#me-cancel-who").HasAttribute("aria-invalid").Should().BeFalse();
+        cut.FindAll("#me-cancel-who-refusal").Should().BeEmpty();
+    }
+
+    /// <summary>T426: a state's Who is the same input and is marked the same way.</summary>
+    [Fact]
+    public void AStatesRefusedWho_IsMarkedAtItsBox()
+    {
+        var (cut, _) = Open(WorkflowDiagramLayoutTests.Kgk);
+        BuilderKit.Named(cut, "Edit state Draft").Click();
+
+        cut.Find("#se-draft-who").Change("bogus");
+
+        cut.Find("#se-draft-who").GetAttribute("aria-invalid").Should().Be("true");
+        Text(cut.Find("#se-draft-who-refusal")).Should().Be(ActivityTypeEditWords.EditableByGrammar);
     }
 
     [Fact]

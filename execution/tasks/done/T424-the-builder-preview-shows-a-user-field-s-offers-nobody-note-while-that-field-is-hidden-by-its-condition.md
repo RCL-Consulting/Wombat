@@ -1,12 +1,14 @@
 ---
 id: T424
 title: The builder preview shows a user field's 'offers nobody' note while that field is hidden by its condition
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-03
 promoted: 2026-12-03
+started: 2026-12-03
+completed: 2026-12-03
 ---
 
 # T424 — The builder preview shows a user field's 'offers nobody' note while that field is hidden by its condition
@@ -30,9 +32,13 @@ The preview draws the note only for a field it shows, as the filing page does. B
 
 ## Verification
 
-- [ ] With the condition false, no note; with it true and no one to offer, the note — bUnit
-- [ ] `BuilderPreviewParityTests` still green
+- [x] With the condition false, no note; with it true and no one to offer, the note — bUnit
+- [x] `BuilderPreviewParityTests` still green
 
 ## Related
 
 T420; the `activity-type-edit--condition` capture.
+
+## Outcome (2026-12-03)
+
+q22 (`f4c92331`, review `121f6b82`): the preview's person note only for a shown field (`PreviewHidden.ShownFields`, the filing page's `ShowIf.Holds`); bUnit `ThePersonLine_IsDrawnOnlyWhileItsUserFieldIsShown`. Web 5611, Application 5155, Architecture 58.

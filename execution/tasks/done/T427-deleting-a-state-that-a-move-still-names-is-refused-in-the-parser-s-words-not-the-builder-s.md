@@ -1,12 +1,14 @@
 ---
 id: T427
 title: Deleting a state that a move still names is refused in the parser's words, not the builder's
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-03
 promoted: 2026-12-03
+started: 2026-12-03
+completed: 2026-12-03
 ---
 
 # T427 — Deleting a state that a move still names is refused in the parser's words, not the builder's
@@ -31,8 +33,12 @@ move and the state by their labels, placed at the move's row. Batch with T424 an
 
 ## Verification
 
-- [ ] The refusal names the move and the state by label, at the move's row — bUnit or Application test
+- [x] The refusal names the move and the state by label, at the move's row — bUnit or Application test
 
 ## Related
 
 T420; `WorkflowParser`.
+
+## Outcome (2026-12-03)
+
+q22: deleting a state a move still names is refused before sending at the move's To/From and the start, in the builder's words with labels; a state mid-rename is not refused as deleted (review); four bUnit tests, none shows "undeclared". Web 5611, Application 5155, Architecture 58.

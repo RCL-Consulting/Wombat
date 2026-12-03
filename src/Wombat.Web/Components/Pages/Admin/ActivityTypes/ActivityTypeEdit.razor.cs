@@ -694,9 +694,11 @@ public partial class ActivityTypeEdit
         .Where(line => line.Length > 0)
         .ToList();
 
-    /// <summary>The roles the preview's User fields would offer, for its person line (round 1's, R2-B01).</summary>
-    private IReadOnlyList<string> PreviewNomineeRoles => _builderSchema.Sections
-        .SelectMany(section => section.Fields)
+    /// <summary>
+    /// The roles the preview's User fields would offer, for its person line (round 1's, R2-B01): only the fields the
+    /// preview shows now (T424), as the filing page draws a field's picker only while its condition holds.
+    /// </summary>
+    private IReadOnlyList<string> PreviewNomineeRoles => PreviewHidden.ShownFields(_builderSchema, _previewDataJson)
         .Where(candidate => candidate.Type == FieldType.User)
         .Select(candidate => NullIfEmpty(candidate.NomineeRole) ?? WombatRoles.Assessor)
         .Distinct(StringComparer.Ordinal)
@@ -1201,7 +1203,7 @@ public partial class ActivityTypeEdit
 
         foreach (var problem in WorkflowProblems())
         {
-            refusal.AddPageProblem(BuilderTab.Workflow, problem);
+            refusal.AddPageProblem(BuilderTab.Workflow, problem, problem.RowId);
         }
 
         foreach (var problem in CreditProblems())
@@ -1226,6 +1228,12 @@ public partial class ActivityTypeEdit
         if (PlacesOf(exception) is { } places)
         {
             var refusal = new BuilderRefusal(title);
+            // T427 review: while the editor is the source, a state mid-rename is refused at its key, not as a missing state.
+            if (!_workflowJsonOpen && _workflowModel is not null)
+            {
+                places = _workflowModel.WithoutPendingKeyEchoes(places);
+            }
+
             refusal.AddPlaces(places, _builderSchema, _workflowJson, _editor?.WorkflowRead);
             ShowRefusal(refusal);
             return;

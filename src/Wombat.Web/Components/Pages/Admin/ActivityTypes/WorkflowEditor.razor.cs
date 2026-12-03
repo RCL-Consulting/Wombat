@@ -157,6 +157,33 @@ public partial class WorkflowEditor
 
     private string? WordsAt(string id) => Refusal?.WordsAt(id);
 
+    /// <summary>The refusal whose words the Who inputs last showed, and the Who inputs changed since it arrived (T426).</summary>
+    private BuilderRefusal? _whoRefusalSeen;
+
+    /// <remarks>
+    /// The live check is the grammar's and the role and scope names' only: a rule it accepts that the save still refuses (a
+    /// <c>field:</c> part naming no person field, <c>ActorFieldRules</c>) is the save's to report, at the box as before.
+    /// </remarks>
+    private readonly HashSet<string> _whoChangedSince = new(StringComparer.Ordinal);
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(Refusal, _whoRefusalSeen))
+        {
+            _whoRefusalSeen = Refusal;
+            _whoChangedSince.Clear();
+        }
+    }
+
+    /// <summary>
+    /// A Who input's refusal (T426): a rule the actor grammar refuses, or naming a role or scope Wombat does not know, is
+    /// marked at the box as typed, in the words Save draft would give (<see cref="BuilderSchemaModel.ActorRuleProblem" />,
+    /// the one parse, <c>ActorRuleParser</c>, whose rules <c>ActorRuleMatcher</c> reads); otherwise the save's words at the
+    /// box, until the box changes, so a good rule clears it.
+    /// </summary>
+    private string? WhoWords(string id, string? text)
+        => BuilderSchemaModel.ActorRuleProblem(text, null) ?? (_whoChangedSince.Contains(id) ? null : WordsAt(id));
+
     private string? RowWords(string container) => Refusal?.RowWords(container);
 
     private static string RowRefusalId(string container) => FieldRefusal.Id($"{container}-row");
@@ -314,7 +341,8 @@ public partial class WorkflowEditor
 
     private Task StateWhoChangedAsync(BuilderStateModel state, string? text)
     {
-        Model!.Touch();
+        _whoChangedSince.Add(BuilderIds.StatePart(Model!.ContainerOf(state), "who"));
+        Model.Touch();
         state.WhoText = string.IsNullOrWhiteSpace(text) ? null : text;
         state.WhoClearedByFinal = null;
         return EditedAsync();
@@ -343,7 +371,8 @@ public partial class WorkflowEditor
 
     private Task MoveWhoChangedAsync(BuilderMoveModel move, string? text)
     {
-        Model!.Touch();
+        _whoChangedSince.Add(BuilderIds.MovePart(Model!.ContainerOf(move), "who"));
+        Model.Touch();
         move.WhoText = string.IsNullOrWhiteSpace(text) ? null : text;
         return EditedAsync();
     }
@@ -352,7 +381,9 @@ public partial class WorkflowEditor
     private Task FillAsync(BuilderMoveModel move, string rule)
     {
         Model!.Fill(move, rule);
-        return EditedAsync(BuilderIds.MovePart(Model.ContainerOf(move), "who"));
+        var who = BuilderIds.MovePart(Model.ContainerOf(move), "who");
+        _whoChangedSince.Add(who);
+        return EditedAsync(who);
     }
 
     private Task ChecksChangedAsync(BuilderMoveModel move, TransitionValidationChoice choice)

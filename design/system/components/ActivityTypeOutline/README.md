@@ -75,4 +75,4 @@ No new colour token. The head's text on `header-bg`: `text-color` 11.36:1, the k
 - **Flow 21's ids are positional** (`shown-row-0-5`, `cond-row-0-5-1-field`, `kj-row-0-5-json`, `move-row-0-5`), not the boards' key-based ones (build-s0-notes § 2.11).
 - **A Scale condition's Value is a decimal text input**, not R3-A08b's select of the scale's levels: the editor's read carries no levels (build-merge-notes § 3).
 - The previews of Shown, Move and Repeat are bUnit renders of the built parts; the replay's captures (`states/activity-type-edit--*`) show the same parts.
-- **Proposed from the replay** (T424): the live preview keeps a User field's "In the preview this offers nobody…" note while its condition hides the field.
+- **Fixed since the replay** (T424): the live preview draws a User field's "In the preview this offers nobody…" note only while it shows the field; a field its condition hides has none, as on the filing page.

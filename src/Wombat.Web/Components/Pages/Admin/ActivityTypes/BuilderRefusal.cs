@@ -415,17 +415,22 @@ public sealed class BuilderRefusal
         var moveContainer = place.MoveKey is { } k ? BuilderIds.Move(k, place.Kind == RefusalKind.DuplicateMoveKey ? HolderCount(workflowJson, "transitions", k) : 1) : null;
         var stateContainer = place.StateKey is { } sk ? BuilderIds.State(sk, place.Kind == RefusalKind.DuplicateStateKey ? HolderCount(workflowJson, "states", sk) : 1) : null;
         string? words2 = null;
+        string? summary = null;
         string? inputId = null;
         string? rowId = moveContainer ?? stateContainer;
         var placed = false;
         switch (place.Kind)
         {
             case RefusalKind.MoveToUndeclaredState when move is not null && moveContainer is not null:
-                words2 = ActivityTypeEditWords.MoveToNoState(move, place.StateKey!);
+                // T427: the state by its label where one is known (the saved draft's), and the builder's words in the
+                // summary too, never the parser's "references undeclared target state".
+                words2 = ActivityTypeEditWords.MoveToNoState(move, state ?? place.StateKey!);
+                summary = words2;
                 inputId = BuilderIds.MovePart(moveContainer, "to");
                 break;
             case RefusalKind.MoveFromUndeclaredState when move is not null && moveContainer is not null:
-                words2 = ActivityTypeEditWords.MoveFromNoState(move, place.StateKey!);
+                words2 = ActivityTypeEditWords.MoveFromNoState(move, state ?? place.StateKey!);
+                summary = words2;
                 inputId = BuilderIds.MoveFrom(moveContainer, place.StateKey!);
                 break;
             case RefusalKind.MoveFromFinalState when move is not null && moveContainer is not null:
@@ -482,7 +487,9 @@ public sealed class BuilderRefusal
                 inputId = BuilderIds.StateEdit(stateContainer);
                 break;
             case RefusalKind.StartStateUndeclared when place.StateKey is { } start:
-                words2 = ActivityTypeEditWords.StartNotAState(start);
+                // T427 review: the builder's words in the summary too, the state by its label where the saved draft has one.
+                words2 = ActivityTypeEditWords.StartNotAState(StateLabel(start, workflowRead));
+                summary = words2;
                 inputId = BuilderIds.Start;
                 rowId = null;
                 break;
@@ -525,7 +532,7 @@ public sealed class BuilderRefusal
 
         _lines.Add(new BuilderSummaryLine(
             BuilderTab.Workflow,
-            $"{prefix} {place.Sentence}",
+            $"{prefix} {summary ?? place.Sentence}",
             json with
             {
                 MoveKey = place.MoveKey,

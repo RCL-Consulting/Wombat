@@ -1,12 +1,14 @@
 ---
 id: T426
 title: The workflow editor's 'Who moves it' box shows no error while it holds a rule the grammar refuses
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-03
 promoted: 2026-12-03
+started: 2026-12-03
+completed: 2026-12-03
 ---
 
 # T426 — The workflow editor's 'Who moves it' box shows no error while it holds a rule the grammar refuses
@@ -32,8 +34,12 @@ other builder inputs do, before Save draft. Batch with T424 and T427.
 
 ## Verification
 
-- [ ] A refused rule is marked at its box with its words; a good one clears it — bUnit
+- [x] A refused rule is marked at its box with its words; a good one clears it — bUnit
 
 ## Related
 
 T420, T418 (the actor input); `ActorRuleMatcher`.
+
+## Outcome (2026-12-03)
+
+q22: a state's or move's Who box marks a refused rule as typed (ActorRuleParser via `ActorRuleProblem`), aria-invalid and its words; a good rule or chip clears it; three bUnit tests. Web 5611, Application 5155, Architecture 58.

@@ -1607,7 +1607,8 @@ so a password typed in a circuit does not cross it keystroke by keystroke. It re
   `th`, describing the row's Edit and Delete; the row or card striped (`tr.is-refused`, `.detail-card.is-refused`, a
   field row's `.is-refused` for a refused condition). The page refuses before sending what it can see: a condition row
   with no field, a value test with no value, a number test whose value is no number, a Who that does not read, a Counts
-  that is no whole number, a key with other characters. Domain sentences name no owner (the prefix does): "Its condition
+  that is no whole number, a key with other characters, a state a move or the start names that is no longer declared
+  (T427). Domain sentences name no owner (the prefix does): "Its condition
   names 'audience', which is not a field of this form."
 - **A condition** is a `fieldset.condition-row`, its legend "Condition ‹n›", a hairline between rows (R2); its controls
   are a `.form-grid`, one control a line in the editor's width (Test and Value share a line only from about 361px of
@@ -2039,7 +2040,8 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   stand and the choice is hidden. The left column: `h2` Form settings, by label with the key after ("Date delivered
   (delivered_on)"; a setting at a deleted field is dropped at save, T133, Q18), then `h2` Sections and fields and the
   outline. The right column: `h2` Live preview over the shared `ActivityForm` (`SectionHeadingLevel="3"`, the type's own
-  EPAs by `EpaOptions`, S8) and the preview's person line under a User field.
+  EPAs by `EpaOptions`, S8) and the preview's person line under a User field, drawn only while the preview shows that
+  field (T424: a field its condition hides has no line, as the filing page draws no picker for it).
 - **The outline** (S2, S27). A section is a `section.outline-section`: its head on `--header-bg` (the title an `h3`
   alone, its key a `p.field-row-meta > code`, then Edit, Up, Down, Delete in a `div.actions-cell`), its fields a
   `ul.list-unstyled` of `li.field-row` (the label, then type, "Names an Assessor", key and Required, then the buttons).
@@ -2146,7 +2148,16 @@ and § 0's `ActivityTypeWords`; refusals in `BuilderRefusal`) is a `.user-page.a
   ticked, "‹key› (not in the form)"). Add state adds "New state" (`state_‹n›`), Add move "Move ‹n›" (`move_‹n›`), each
   with its editor open and Key focused. A key holds only ASCII letters, digits and `_`; another is refused at Key before
   sending, "Use only letters, digits and _ in a key." (the ids are made from keys). A blank Who on a move writes
-  `subject|creator`.
+  `subject|creator`. A state's or a move's Who is checked as typed (T426): a rule the actor grammar refuses, or one naming
+  a role or scope Wombat does not hold, is marked at the box at once (`aria-invalid`, its words first in its
+  `aria-describedby`), in the words Save draft gives (`ActorRuleProblem`, the one parse `ActorRuleMatcher`'s rules come
+  from), and a good rule clears it, the save's words too. **Deleting a state a move still names** asks nothing (Q8, as
+  every Delete in the builder); Save draft then refuses it before sending, in refusal 4's words with the state by the
+  label it had: "‹Move› moves to '‹state›', which is not a state of this workflow. Add the state, or change where ‹Move›
+  goes." at To, "‹Move› leaves '‹state›', … Add the state, or untick it." at the From tick, each in the move's row and
+  as its summary line; a deleted start, "'‹state›' is not a state of this workflow. Choose the state a new one starts
+  in." at the start select (T427). Sent through Edit as JSON, the save's refusal reads the same, never the parser's
+  "references undeclared … state".
 - **The derived diagram** (Q2, A1, M3, S24). Under the tables, `h3` "Drawn from the tables" over a
   `figure.workflow-diagram`: two SVG drawings of the one workflow, left to right (`.wd-lr`) and top to bottom
   (`.wd-tb`), laid out in C# (`WorkflowDiagramLayout`), never stored, never scaled and never scrolled. The figure is a
