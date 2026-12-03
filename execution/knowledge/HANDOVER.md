@@ -250,7 +250,7 @@ Structural, and true as of 2026-09-20:
   map in `wombat.env`. The Administrator role can never be assigned via SSO, by design.
 - **Integration tests need a PostgreSQL server** (`WOMBAT_TEST_CONNECTION`, else Wombat.Web's user secrets), one
   throwaway `it_<guid>` schema per test, and are not run on the deploy box, so they have never gated a production
-  deploy. Dev's server is PostgreSQL 16; production runs 18 (T243).
+  deploy. Dev's server is PostgreSQL 18.3 (the local 18 cluster, port 5433, since 2026-12-03, T275); production runs 18.
 - **Migrations apply at startup**, so a bad one fails the service rather than the deploy.
 - **Filed, unfixed defects live in `execution/tasks/`.** That folder, not this file, is the
   register — `execution/STATE.md` names which are in flight.

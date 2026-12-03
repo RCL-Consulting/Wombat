@@ -19,7 +19,7 @@ editors (T420, `1bd18cf4`; T019's features), done 2026-12-03, design system vers
 
 - **The runbook** (`knowledge/scenario-paediatrics/`): replayed whole against flow 19 and an SMTP sink (T403,
   2026-11-29); acts 4, 5, A.1 and A.7.12 against flow 20 (T405); acts 1-3 fresh against flow 21 (T420, 12-03): no regression.
-- **Open: 7 queued (T157 and the College-gated six); none in progress; 2 blocked (T128, T275); 0 proposed.**
+- **Open: 7 queued (T157 and the College-gated six); none in progress; 1 blocked (T128); 0 proposed. T275 done: dev on PG 18.**
   Third drain 2026-12-03: T422, T423, T424, T425 (drop + record hidden values), T426, T427 closed; then T428 (`9ecb2b76`).
   - **Two drains** (2026-12-01, 12-02): 79 closed; then T106 split, T421 (F1), T420 (flow 21). T406, T415 done.
 - **Gated on the College or the operator:** T139, T170, T146, T152, T153, T171 (`knowledge/college-message-2026-12.md`, ready to send).
@@ -41,7 +41,7 @@ editors (T420, `1bd18cf4`; T019's features), done 2026-12-03, design system vers
 - **Defaults adopted on recommendation (the operator may overrule; EPA-PROGRAMME § 3):** D33 part 1, D34, D35, D38(a),
   D44–D52; T131's O1, O3–O8 (O2 overruled by D53); T237, T240, T258, T268, T273, T281, T284; flow 03's 3.10 (T342).
 - **T305:** an archived record has no correction path yet (a start found wrong after graduation): open.
-- **Dev database:** snapshots `recovery/pre-*.dump`; replays' `scenario-*post-act*.dump`. Dev PG 16, production 18 (T275).
+- **Dev database:** snapshots `recovery/pre-*.dump`; replays' `scenario-*post-act*.dump`. Dev PG 18.3 (port 5433) since T275, production 18.
 
 ## Files to open first
 
