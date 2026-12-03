@@ -254,57 +254,55 @@ public sealed class ActivityTypeEditorReadTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// The fix pass (code review M-1): an institution's admin opening another institution's active published type (which
-    /// MayRead admits anyone to) previews the EPAs by her own scope, never the other institution's own EPAs: the curricula
-    /// her own institution adopted, national and hers. With none adopted, none.
+    /// T422 (flow 21's Q18 (a)): another institution's admin gets Unavailable at KGK's type's address and at its copy, as
+    /// at an unknown id, though it is active and published: her list does not show it, and the builder opens only what the
+    /// list shows. The filing page's read of its definition is not the builder's and stays as it was (MayRead). Until T422
+    /// she opened it, previewing by her own institution (code review M-1); no outsider opens one now, so nothing stands in.
     /// </summary>
     [Fact]
-    public async Task AnotherInstitutionsAdmin_ReadingItsType_PreviewsByHerOwnScope_NeverItsOwnEpas()
+    public async Task AnotherInstitutionsAdmin_GetsUnavailable_AtItsTypesAddress_AndAtItsCopy()
     {
         var outsider = TestPrincipals.InstitutionalAdmin(OtherInstitution);
 
-        (await ReadAsync(KgkLogId, outsider))!.PreviewEpaOptions.Should().BeEmpty("Baragwanath has adopted nothing");
-
-        AdoptionSeed.Adopt(_db, 2, OtherInstitution, CpsaCurriculum, PaediatricsSub);
-        await _db.SaveChangesAsync();
-
-        var editor = (await ReadAsync(KgkLogId, outsider))!;
-        editor.CanWrite.Should().BeFalse("guard: she reads, she does not write");
-        editor.PreviewEpaOptions!.Select(option => option.Label).Should().Equal(
-            "BARA-001 — Another's own",
-            "PAED-001 — Providing paediatric emergency care to children");
-        editor.PreviewEpaOptions!.Should().NotContain(option => option.Label.StartsWith("KGK-001", StringComparison.Ordinal));
+        (await ReadAsync(KgkLogId, outsider)).Should().BeNull("her list does not show KGK's type");
+        (await new GetActivityTypeEditorQueryHandler(_db, _users).Handle(
+                new GetActivityTypeEditorQuery(null, outsider, CopyFromId: KgkLogId), CancellationToken.None))
+            .Should().BeNull("nor may she copy it");
+        (await ReadAsync(KgkLogId, outsider, forBuilder: false)).Should().NotBeNull(
+            "guard: the filing page's read is the wide one, untouched");
+        (await ReadAsync(KgkLogId, TestPrincipals.InstitutionalAdmin(Kgk))).Should().NotBeNull("guard: its own admin opens it");
+        (await ReadAsync(MiniCexId, outsider)).Should().NotBeNull("guard: a College's published type is on every list");
     }
 
     /// <summary>
     /// The fix pass (code review S-2): a reader the type's scope does not admit is shown no person and no part of the
-    /// draft: no saver, no publisher by name, no draft display fields; the days stay, and the seeder is still "Wombat's
-    /// catalogue". The writer reads them all.
+    /// draft: no saver, no draft display fields; the days stay, and the seeder is still "Wombat's catalogue". The writer
+    /// reads them all. Since T422 (and its review) only an institution's own admin or an Administrator opens its type, both
+    /// in scope, so the outsider here is KGK's admin reading a College's type.
     /// </summary>
     [Fact]
     public async Task AReaderOutsideTheScope_IsShownNoNameAndNoPartOfTheDraft()
     {
-        var type = await _db.ActivityTypes.SingleAsync(entity => entity.Id == KgkLogId);
-        type.StagingDisplayFieldsJson = """["title"]""";
+        var type = await _db.ActivityTypes.SingleAsync(entity => entity.Id == MiniCexId);
+        type.SaveDraft(type.SchemaJson!, type.WorkflowJson!, type.CreditRulesJson!, """["title"]""", Kruger);
         await _db.SaveChangesAsync();
 
-        var reader = (await ReadAsync(KgkLogId, TestPrincipals.InstitutionalAdmin(OtherInstitution)))!;
+        var reader = (await ReadAsync(MiniCexId, TestPrincipals.InstitutionalAdmin(Kgk)))!;
         reader.HasDraft.Should().BeTrue("guard: there is a draft to withhold");
         reader.DraftSavedByName.Should().BeNull();
         reader.StagingUpdatedByUserId.Should().BeNull();
         reader.CanDiscardDraft.Should().BeFalse();
-        reader.Versions.Should().ContainSingle().Which.PublishedByName.Should().BeNull();
+        reader.Versions.Should().ContainSingle().Which.PublishedByName.Should().Be("Wombat's catalogue", "the seeder is no person");
         reader.DraftDisplayFieldsJson.Should().Be(type.DisplayFieldsJson);
         _users.Lookups.Should().BeEmpty("no person is looked up for her");
 
-        var writer = (await ReadAsync(KgkLogId, TestPrincipals.InstitutionalAdmin(Kgk)))!;
+        var writer = (await ReadAsync(MiniCexId, TestPrincipals.CollegeAdmin(Cpsa)))!;
         writer.DraftSavedByName.Should().Be("Anton Kruger");
-        writer.Versions.Single().PublishedByName.Should().Be("Nolwazi Mbatha");
         writer.DraftDisplayFieldsJson.Should().Be("""["title"]""");
         writer.CanDiscardDraft.Should().BeTrue();
 
-        (await ReadAsync(MiniCexId, TestPrincipals.InstitutionalAdmin(OtherInstitution)))!
-            .Versions.Single().PublishedByName.Should().Be("Wombat's catalogue", "the seeder is no person");
+        var kgkWriter = (await ReadAsync(KgkLogId, TestPrincipals.InstitutionalAdmin(Kgk)))!;
+        kgkWriter.Versions.Single().PublishedByName.Should().Be("Nolwazi Mbatha");
     }
 
     [Fact]
@@ -440,6 +438,29 @@ public sealed class ActivityTypeEditorReadTests : IAsyncLifetime
         editor.PreviewEpaOptions.Should().BeNull();
         editor.Versions.Should().OnlyContain(version => version.PublishedByName == null);
         _users.Lookups.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// T422 review: the filing page's read carries the published version only. Its Draft* members are the published
+    /// payloads, and no draft's content, saver or day leaves the store, whoever reads it.
+    /// </summary>
+    [Fact]
+    public async Task TheFilingPagesRead_CarriesNoPartOfTheDraft()
+    {
+        var type = await _db.ActivityTypes.SingleAsync(entity => entity.Id == KgkLogId);
+        type.StagingSchemaJson = type.StagingSchemaJson!.Replace("\"Topic\"", "\"draft_only_label\"", StringComparison.Ordinal);
+        type.StagingDisplayFieldsJson = """["draft_only"]""";
+        await _db.SaveChangesAsync();
+        type.StagingSchemaJson.Should().Contain("draft_only_label", "guard: the draft differs from the published version");
+
+        var editor = (await ReadAsync(KgkLogId, TestPrincipals.Trainee("trainee-user", Kgk), forBuilder: false))!;
+
+        editor.DraftSchemaJson.Should().Be(type.SchemaJson).And.NotContain("draft_only_label");
+        editor.DraftWorkflowJson.Should().Be(type.WorkflowJson);
+        editor.DraftCreditRulesJson.Should().Be(type.CreditRulesJson);
+        editor.DraftDisplayFieldsJson.Should().Be(type.DisplayFieldsJson);
+        editor.StagingUpdatedByUserId.Should().BeNull();
+        editor.StagingUpdatedOn.Should().BeNull();
     }
 
     /// <summary>A command's returned editor is the builder's too: laid out, named, read in words.</summary>

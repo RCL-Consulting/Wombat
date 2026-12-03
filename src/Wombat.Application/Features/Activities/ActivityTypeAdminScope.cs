@@ -87,11 +87,12 @@ public static class ActivityTypeAdminScope
                || ScopeAdmits(principal, scope, scopeId, await OwningCollegeIdAsync(dbContext, scope, scopeId, cancellationToken)));
 
     /// <summary>
-    /// Whether the caller may open the type in the builder or see it listed (T300, T211; T398, Q19): a published, active
-    /// type is a form template any authenticated user must be able to read in order to log an activity against it (a
-    /// trainee on /activities/new); a Global one is read by anyone; anything else, a draft or an inactive type, by whoever
-    /// the scope rule admits to write it. The scope rule alone: whether the type is system-managed is not asked, so the
-    /// write refusal of T334 hides nothing (Q19).
+    /// Whether the caller may read the type's definition (T300, T211; T398, Q19): a published, active type is a form
+    /// template any authenticated user must be able to read in order to log an activity against it (a trainee on
+    /// /activities/new); a Global one is read by anyone; anything else, a draft or an inactive type, by whoever the scope
+    /// rule admits to write it. The scope rule alone: whether the type is system-managed is not asked, so the write refusal
+    /// of T334 hides nothing (Q19). The builder's pages open narrower than this, only what the caller's list shows
+    /// (<see cref="ActivityTypeListRule" />, T422, which asks this rule last).
     /// </summary>
     public static bool MayRead(
         ClaimsPrincipal principal,
@@ -414,7 +415,8 @@ internal static class ActivityTypeScopeGuard
                 return ActivityTypeWriteMode.WordingOnly;
             }
 
-            if (await ActivityTypeAdminScope.MayReadAsync(
+            // The release's words, with the type's name, only to a caller who may open it in the builder (T422).
+            if (await ActivityTypeListRule.ShowsAsync(
                     dbContext, principal, activityType.Scope, activityType.ScopeId, activityType.IsActive, activityType.Version, cancellationToken))
             {
                 var writtenBy = SystemManagedReleases.WrittenBy(activityType.Key) ?? "a release of Wombat";

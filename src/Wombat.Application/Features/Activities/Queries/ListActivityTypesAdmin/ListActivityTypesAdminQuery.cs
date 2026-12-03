@@ -6,7 +6,6 @@ using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Institutions;
-using Wombat.Application.Features.Activities.Queries.GetActivityTypeEditor;
 
 namespace Wombat.Application.Features.Activities.Queries.ListActivityTypesAdmin;
 
@@ -24,9 +23,9 @@ public sealed class ListActivityTypesAdminQueryHandler : IRequestHandler<ListAct
     /// <remarks>
     /// Each row carries <c>CanWrite</c>, the rule the commands refuse by (<see cref="ActivityTypeAdminScope.MayWrite" />,
     /// T300), and its scope's target by name, both from one read of the rows' targets
-    /// (<see cref="ActivityTypeAdminScope.ScopeTargetsAsync" />): the page names no target of its own. A row the editor
-    /// would not open to the caller (<see cref="GetActivityTypeEditorQueryHandler.CanReadAsync" />: a draft or inactive type they may
-    /// not write, other than a Global one) is left out, so no View leads to "could not be found" (T211).
+    /// (<see cref="ActivityTypeAdminScope.ScopeTargetsAsync" />): the page names no target of its own. The rows are the
+    /// types the editor opens to the caller (<see cref="ActivityTypeListRule" />, the one rule, T422): no View leads to
+    /// Unavailable (T211), and no address opens a type the list leaves out.
     /// <para>
     /// T398 (flow 17, Q7, Q9, Q12, N12): each row also says whose it is (<see cref="ActivityTypeAdminScope.OwnerOf" />, the
     /// College by its short code, from the same read of the targets) and which release writes it when it is
@@ -38,22 +37,11 @@ public sealed class ListActivityTypesAdminQueryHandler : IRequestHandler<ListAct
     public async Task<ActivityTypeAdminListDto> Handle(ListActivityTypesAdminQuery request, CancellationToken cancellationToken)
     {
         var principal = request.Principal;
-        var query = _dbContext.Set<ActivityType>().AsNoTracking();
 
-        if (!principal.IsAdministrator())
-        {
-            // Speciality/sub-speciality scopes are now national (College-owned) disciplines (T091), so a
-            // non-admin sees the global + all national discipline types, plus their own institution's types.
-            // Adoption-based narrowing of national types arrives in phase 4.
-            var scopedInstitutionId = principal.GetInstitutionId();
-            query = query.Where(entity =>
-                entity.Scope == ActivityScope.Global ||
-                (entity.Scope == ActivityScope.Institution && scopedInstitutionId != null && entity.ScopeId == scopedInstitutionId.Value) ||
-                entity.Scope == ActivityScope.Speciality ||
-                entity.Scope == ActivityScope.SubSpeciality);
-        }
-
-        var rows = await query
+        // Every type is read and the rule judges each row (T422): the editor opens by the same rule, one type at a time,
+        // so the two cannot drift. The catalogue holds tens of types, not thousands.
+        var rows = await _dbContext.Set<ActivityType>()
+            .AsNoTracking()
             .OrderBy(entity => entity.Name)
             .Select(entity => new
             {
@@ -99,9 +87,9 @@ public sealed class ListActivityTypesAdminQueryHandler : IRequestHandler<ListAct
                         ? SystemManagedReleases.WrittenBy(pair.Row.Key) ?? "a release of Wombat"
                         : null
                 },
-                // The editor's read rule (MayRead, which CanReadAsync asks), on what the rows already carry: the scope rule
-                // alone, so a system-managed row CanWrite refuses stays listed to whoever read it before (T398, Q19).
-                Readable: ActivityTypeAdminScope.MayRead(
+                // The builder's one read rule (T422), on what the rows already carry: the editor opens exactly these. The
+                // scope rule alone, so a system-managed row CanWrite refuses stays listed to whoever read it before (Q19).
+                Readable: ActivityTypeListRule.Shows(
                     principal, pair.Row.Scope, pair.Row.ScopeId, pair.Target.OwningCollegeId, pair.Row.IsActive, pair.Row.Version)))
             .Where(pair => pair.Readable)
             .Select(pair => pair.Item)

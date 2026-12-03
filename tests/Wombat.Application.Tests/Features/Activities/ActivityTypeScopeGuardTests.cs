@@ -145,15 +145,16 @@ public sealed class ActivityTypeScopeGuardTests : IAsyncLifetime
         (await ActivityTypeAdminScope.MayWriteAsync(_db, principal, scope, scopeId, systemManaged: false, CancellationToken.None))
             .Should().Be(mayWrite, $"the rule for {caller} on a {target} type");
 
-        var editor = (await new GetActivityTypeEditorQueryHandler(_db, FakeUserDirectory.Empty).Handle(
-            new GetActivityTypeEditorQuery(typeId, principal), CancellationToken.None))!;
-        editor.CanWrite.Should().Be(mayWrite, $"the editor tells {caller} what the guard will do on a {target} type");
-
+        // The editor opens exactly what the list shows (T422): another institution's type is Unavailable, never listed.
+        var editor = await new GetActivityTypeEditorQueryHandler(_db, FakeUserDirectory.Empty).Handle(
+            new GetActivityTypeEditorQuery(typeId, principal), CancellationToken.None);
         var list = await new ListActivityTypesAdminQueryHandler(_db).Handle(
             new ListActivityTypesAdminQuery(principal), CancellationToken.None);
         var row = list.Items.SingleOrDefault(item => item.Id == typeId);
+        (editor is null).Should().Be(row is null, $"the editor opens {caller} a {target} type exactly when the list shows it");
         if (row is not null)
         {
+            editor!.CanWrite.Should().Be(mayWrite, $"the editor tells {caller} what the guard will do on a {target} type");
             row.CanWrite.Should().Be(mayWrite, $"the list tells {caller} what the guard will do on a {target} type");
         }
         else

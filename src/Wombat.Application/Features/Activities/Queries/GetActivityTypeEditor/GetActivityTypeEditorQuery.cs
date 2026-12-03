@@ -113,15 +113,27 @@ public sealed partial class GetActivityTypeEditorQueryHandler : IRequestHandler<
             .Include(entity => entity.Versions)
             .SingleOrDefaultAsync(entity => entity.Id == activityTypeId, cancellationToken);
 
-        // T398 (N3): an unknown id and one the caller may not read are both null, and alike, so neither says which.
-        if (activityType is null || !await CanReadAsync(_dbContext, request.Principal, activityType, cancellationToken))
+        // T398 (N3): an unknown id and one the caller may not read are both null, and alike, so neither says which. The
+        // builder opens only what the caller's list shows (T422, ActivityTypeListRule); the filing page reads any type the
+        // caller may file against (CanReadAsync).
+        if (activityType is null)
         {
             return null;
         }
 
+        var allowed = request.ForBuilder
+            ? await ActivityTypeListRule.ShowsAsync(
+                _dbContext, request.Principal, activityType.Scope, activityType.ScopeId, activityType.IsActive, activityType.Version, cancellationToken)
+            : await CanReadAsync(_dbContext, request.Principal, activityType, cancellationToken);
+        if (!allowed)
+        {
+            return null;
+        }
+
+        // The filing read carries the published version only, never a draft (T422 review): its reader may be anyone.
         return request.ForBuilder
             ? await ForCallerAsync(_dbContext, _users, request.Principal, activityType, cancellationToken)
-            : Map(activityType, canWrite: false, writableScopes: [], scopeTargetName: null);
+            : Map(activityType, canWrite: false, writableScopes: [], scopeTargetName: null, seesDraft: false);
     }
 
     /// <summary>
@@ -239,12 +251,11 @@ public sealed partial class GetActivityTypeEditorQueryHandler : IRequestHandler<
         // The display fields beside them, so a reader's DTO holds no part of the draft (S-2).
         var displayFieldsJson = seesDraft || activityType.SchemaJson is null ? editor.DraftDisplayFieldsJson : activityType.DisplayFieldsJson;
 
-        // The preview's EPAs by the caller's scope (M-1): the type's own for a caller its scope admits; for an outsider
-        // reading another institution's type, the caller's own institution stands in for it, so no institution's own
-        // EPAs, nor the curricula it adopted, reach another's admin. A College type's are national, the same for all.
-        var previewScopeId = inScope || activityType.Scope != ActivityScope.Institution
-            ? activityType.ScopeId
-            : principal.GetInstitutionId();
+        // The preview's EPAs by the type's own scope. No institution's own EPAs, nor the curricula it adopted, reach
+        // another's admin (M-1): since T422 the builder opens an institution's type only to its own institution's callers
+        // and an Administrator (ActivityTypeListRule), so the caller's institution no longer stands in for an outsider's.
+        // A College type's are national, the same for all.
+        var previewScopeId = activityType.ScopeId;
 
         // A literal item by its name, for the reader's sentences as for the writer's cards (lane B's deviation 4).
         var itemNames = ActivityTypeReadout.TryParse(() => CreditRulesParser.Parse(creditRulesJson)) is { } creditRules
@@ -285,8 +296,8 @@ public sealed partial class GetActivityTypeEditorQueryHandler : IRequestHandler<
     /// the active EPAs on the curricula the institution has adopted, national and its own (never another institution's,
     /// T211); a Global type, none. Labelled and ordered as the filing page's picker labels them (<see cref="EpaOptionLabel" />,
     /// by code). Before T398 the preview read the caller's claims, so an Administrator's preview of a CPSA type offered the
-    /// Demo College's EPA-001. The caller passes the target: the type's own, or, for an outsider reading an institution's
-    /// type, the caller's institution (the fix pass, M-1).
+    /// Demo College's EPA-001. The caller passes the type's own target (T422: the builder opens an
+    /// institution's type to nobody outside it, so no other stands in, M-1).
     /// </summary>
     private static async Task<IReadOnlyList<ActivityCatalogueOption>> PreviewEpaOptionsAsync(
         IApplicationDbContext dbContext,
@@ -335,10 +346,12 @@ public sealed partial class GetActivityTypeEditorQueryHandler : IRequestHandler<
     }
 
     /// <summary>
-    /// Whether the caller may open the type in the editor: <see cref="ActivityTypeAdminScope.MayReadAsync" />. A published,
-    /// active type is a form template any authenticated user must be able to read in order to log an activity against it
-    /// (a trainee on /activities/new). Anything else, a draft or an inactive type, is read by whoever the scope rule admits
-    /// to write it (T300), and a Global one by anyone. Whether it is system-managed is not asked (T398, Q19).
+    /// Whether the filing page may read the type's definition (<c>ForBuilder</c> false):
+    /// <see cref="ActivityTypeAdminScope.MayReadAsync" />. A published, active type is a form template any authenticated user
+    /// must be able to read in order to log an activity against it (a trainee on /activities/new). Anything else, a draft or
+    /// an inactive type, is read by whoever the scope rule admits to write it (T300), and a Global one by anyone. Whether it
+    /// is system-managed is not asked (T398, Q19). The builder does not read by this: it opens only what the caller's list
+    /// shows (<see cref="ActivityTypeListRule" />, T422).
     /// </summary>
     internal static Task<bool> CanReadAsync(
         IApplicationDbContext dbContext,
@@ -349,12 +362,18 @@ public sealed partial class GetActivityTypeEditorQueryHandler : IRequestHandler<
             dbContext, principal, activityType.Scope, activityType.ScopeId, activityType.IsActive, activityType.Version, cancellationToken);
 
     /// <param name="publisherName">Each version's publisher by name on the builder's path (T398, Q3); none on the filing page's.</param>
+    /// <param name="seesDraft">
+    /// False on the filing page's read: the Draft* members are the published version's (or the defaults, for a type never
+    /// published) and no draft's saver or day is carried, so no Staging* content leaves the store (T422 review). The
+    /// builder's path passes true and narrows for a reader itself (<see cref="ForCallerAsync" />).
+    /// </param>
     private static ActivityTypeEditorDto Map(
         ActivityType activityType,
         bool canWrite,
         IReadOnlyList<ActivityTypeScopeChoiceDto> writableScopes,
         string? scopeTargetName,
-        Func<string, string?>? publisherName = null)
+        Func<string, string?>? publisherName = null,
+        bool seesDraft = true)
     {
         return new ActivityTypeEditorDto(
             activityType.Id,
@@ -367,17 +386,17 @@ public sealed partial class GetActivityTypeEditorQueryHandler : IRequestHandler<
             activityType.WbaToolKey,
             activityType.Version,
             activityType.HasDraft,
-            activityType.StagingSchemaJson ?? activityType.SchemaJson ?? DefaultSchemaJson,
-            activityType.StagingWorkflowJson ?? activityType.WorkflowJson ?? DefaultWorkflowJson,
-            activityType.StagingCreditRulesJson ?? activityType.CreditRulesJson ?? DefaultCreditRulesJson,
-            activityType.StagingDisplayFieldsJson ?? activityType.DisplayFieldsJson,
+            (seesDraft ? activityType.StagingSchemaJson : null) ?? activityType.SchemaJson ?? DefaultSchemaJson,
+            (seesDraft ? activityType.StagingWorkflowJson : null) ?? activityType.WorkflowJson ?? DefaultWorkflowJson,
+            (seesDraft ? activityType.StagingCreditRulesJson : null) ?? activityType.CreditRulesJson ?? DefaultCreditRulesJson,
+            (seesDraft ? activityType.StagingDisplayFieldsJson : null) ?? activityType.DisplayFieldsJson,
             activityType.SchemaJson,
             activityType.WorkflowJson,
             activityType.CreditRulesJson,
             activityType.DisplayFieldsJson,
             activityType.OwnerUserId,
-            activityType.StagingUpdatedByUserId,
-            activityType.StagingUpdatedOn,
+            seesDraft ? activityType.StagingUpdatedByUserId : null,
+            seesDraft ? activityType.StagingUpdatedOn : null,
             activityType.Versions
                 .OrderByDescending(version => version.Version)
                 .Select(version => new ActivityTypeVersionDto(

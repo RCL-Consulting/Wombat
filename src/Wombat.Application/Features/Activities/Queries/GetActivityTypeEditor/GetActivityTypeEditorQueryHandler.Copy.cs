@@ -14,7 +14,7 @@ public sealed partial class GetActivityTypeEditorQueryHandler
     /// <summary>
     /// A new type's editor whose draft is <paramref name="fromId" />'s published version (Q9, Q18, T17), or null (the page's
     /// Unavailable) for a source the chooser would not offer: none, system-managed, unpublished, or not on the caller's list
-    /// (<see cref="ActivityTypeListRule" />, the list's own rule: Q18 (a); the editor's wider read is T422's).
+    /// (<see cref="ActivityTypeListRule" />, the list's own rule, by which the editor opens a type too: Q18 (a), T422).
     /// </summary>
     /// <remarks>
     /// T17: the copy carries every property of the published version (the form, the workflow, the credit rules and the
@@ -80,50 +80,4 @@ public sealed partial class GetActivityTypeEditorQueryHandler
             }
         };
     }
-}
-
-/// <summary>
-/// Which types the caller's activity-type list shows (flow 21, T420, lane D): the rule <c>ListActivityTypesAdminQuery</c>
-/// filters by, for one type, so the copy's source (Q18) and the name rule (T18) admit exactly what the list does. A caller
-/// other than an Administrator sees Global types, their own institution's and every College discipline's; of those, only
-/// the ones <see cref="ActivityTypeAdminScope.MayRead" /> admits (a draft or inactive type only to whoever may write it).
-/// </summary>
-internal static class ActivityTypeListRule
-{
-    public static bool Shows(
-        ClaimsPrincipal principal,
-        ActivityScope scope,
-        int? scopeId,
-        int? owningCollegeId,
-        bool isActive,
-        int publishedVersion)
-    {
-        if (!principal.IsAdministrator())
-        {
-            var institutionId = principal.GetInstitutionId();
-            var listed = scope switch
-            {
-                ActivityScope.Global or ActivityScope.Speciality or ActivityScope.SubSpeciality => true,
-                ActivityScope.Institution => institutionId is int own && scopeId == own,
-                _ => false
-            };
-            if (!listed)
-            {
-                return false;
-            }
-        }
-
-        return ActivityTypeAdminScope.MayRead(principal, scope, scopeId, owningCollegeId, isActive, publishedVersion);
-    }
-
-    /// <summary>
-    /// Whose a type is, in words, as the list's Set by names it: the institution by its name, the College by its short code,
-    /// and the platform (NEW: no board draws a Global type's owner in a sentence).
-    /// </summary>
-    public static string OwnerWords(ActivityTypeOwnerDto owner) => owner.Kind switch
-    {
-        ActivityTypeOwnerKind.College => owner.Name ?? "its College",
-        ActivityTypeOwnerKind.Institution => owner.Name ?? "its institution",
-        _ => "the platform"
-    };
 }
