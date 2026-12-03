@@ -119,7 +119,7 @@ public sealed class TraineeHomeTests : WombatTestContext
         var first = rows[0];
         first.Children.Select(child => child.LocalName + "." + child.ClassName).Should().Equal(
             "a.progress-row-link", "div.progress-bar", "p.progress-row-meta");
-        Text(first.QuerySelector(".progress-row-meta")!).Should().Be("0 of 3 this semester · 3 more by 2026-11-30");
+        Text(first.QuerySelector(".progress-row-meta")!).Should().Be("0 of 3 this semester · 3 more by 2026-12-31");
         var bar = first.QuerySelector(".progress-bar")!;
         bar.GetAttribute("role").Should().Be("progressbar");
         bar.GetAttribute("aria-label").Should().Be("PAED-002: 0 of 3 this semester");
@@ -145,13 +145,15 @@ public sealed class TraineeHomeTests : WombatTestContext
     }
 
     [Fact]
-    public void InDecember_EachRowSaysDecemberStillCounts()
+    public void InDecember_EachRowNamesTheThirtyFirst()
     {
-        // R3-H-december (C3).
-        var card = Card(RenderHome(Typical(December)), "card-targets");
+        // T429: December is semester 2's last month; the row reads as on any other day of it.
+        var cut = RenderHome(Typical(December));
+        var card = Card(cut, "card-targets");
 
         Text(card.QuerySelector("li.progress-row .progress-row-meta")!)
-            .Should().Be("0 of 3 this semester · 3 more; encounters in December still count towards Semester 2, 2026.");
+            .Should().Be("0 of 3 this semester · 3 more by 2026-12-31");
+        cut.Markup.Should().NotContain("11-30").And.NotContain("still count");
     }
 
     [Fact]
@@ -187,7 +189,7 @@ public sealed class TraineeHomeTests : WombatTestContext
     {
         // R3-H-not-started.
         var notYet = new QuotaWindowDto(
-            "Semester 2, 2026", "July to November", new(2026, 7, 1), new(2026, 11, 30), QuotaWindowStatus.NotStarted, 0, 3,
+            "Semester 2, 2026", "July to December", new(2026, 7, 1), new(2026, 12, 31), QuotaWindowStatus.NotStarted, 0, 3,
             false, 0, 0, 0, null, false, "semester 1, 2027", new(2027, 1, 1));
         var summary = Summary(D, new(2027, 1, 15), null, [Item("PAED-001", QuotaPeriod.Semester, 3, notYet)],
             semesterStart: new QuotaStartDto("semester 1, 2027", new(2027, 1, 1)));

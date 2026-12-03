@@ -12,7 +12,7 @@ namespace Wombat.Web.Components.Shared.Progress;
 /// <remarks>
 /// <para>
 /// The built sentences are moved here from <c>MyProgress.razor</c> word for word where the boards keep them, with every
-/// date ISO (T325; decision D1): "2 more by 2026-11-30", never "30 November 2026". A figure is a count against a target
+/// date ISO (T325; decision D1): "2 more by 2026-12-31", never "31 December 2026". A figure is a count against a target
 /// for a named window ("1 of 3 this semester"), never "n / m", a percentage or a lifetime total, and a training year and
 /// an academic year are never both called "year" (R3).
 /// </para>
@@ -62,12 +62,12 @@ public static class ProgressWords
 
     /// <summary>
     /// The line under a count's figure and bar, or, where <see cref="HasBar" /> is false, the cell's one line:
-    /// "2 more by 2026-11-30", "Target met for Semester 2, 2026.", "Target met for the 2026 academic year."; in December
-    /// "3 more; encounters in December still count towards Semester 2, 2026." (D40, C3); waived "No target this semester
+    /// "2 more by 2026-12-31", "Target met for Semester 2, 2026.", "Target met for the 2026 academic year."; waived
+    /// "No target this semester
     /// · 2 recorded · targets start with semester 1, 2027"; not started "No target yet · targets start with semester 1,
     /// 2027"; and the ended forms as built.
     /// </summary>
-    public static string CountMeta(TraineeCurriculumProgressDto item, DateOnly asOf)
+    public static string CountMeta(TraineeCurriculumProgressDto item)
     {
         ArgumentNullException.ThrowIfNull(item);
         var current = item.Current;
@@ -79,10 +79,7 @@ public static class ProgressWords
                 return $"Target met for {InSentence(item)}.";
             }
 
-            // December: the College's year has ended, but December encounters still count (D40).
-            return asOf > current.NominalEnd
-                ? $"{current.Shortfall} more; encounters in December still count towards {InSentence(item)}."
-                : $"{current.Shortfall} more by {QuotaText.Iso(current.NominalEnd)}";
+            return $"{current.Shortfall} more by {QuotaText.Iso(current.End)}";
         }
 
         var startsWith = current.FirstCountedName is { } first ? $" · targets start with {first}" : string.Empty;
@@ -107,16 +104,14 @@ public static class ProgressWords
     }
 
     /// <summary>
-    /// Home's furthest-short row, under the EPA's name (C3): "0 of 3 this semester · 3 more by 2026-11-30"; in December
-    /// "0 of 3 this semester · 3 more; encounters in December still count towards Semester 2, 2026.": the figure kept, and
-    /// only "n more by" replaced.
+    /// Home's furthest-short row, under the EPA's name (C3): "0 of 3 this semester · 3 more by 2026-12-31".
     /// </summary>
-    public static string ShortRow(TraineeCurriculumProgressDto item, DateOnly asOf)
+    public static string ShortRow(TraineeCurriculumProgressDto item)
     {
         ArgumentNullException.ThrowIfNull(item);
         return item.Current.Applies
-            ? $"{Figure(item)} · {CountMeta(item, asOf)}"
-            : CountMeta(item, asOf);
+            ? $"{Figure(item)} · {CountMeta(item)}"
+            : CountMeta(item);
     }
 
     /// <summary>
@@ -242,15 +237,12 @@ public static class ProgressWords
             : $"{met} of {applying} EPAs met {when}";
 
     /// <summary>
-    /// This period's ends line: "Semester 2, 2026 ends on 2026-11-30."; in December, "Semester 2, 2026 counts encounters
-    /// observed in December." (D40, C11).
+    /// This period's ends line: "Semester 2, 2026 ends on 2026-12-31." (C11, T429).
     /// </summary>
     public static string EndsLine(TraineeCurriculumProgressSummaryDto summary)
     {
         ArgumentNullException.ThrowIfNull(summary);
-        return summary.IsAfterTeachingYear
-            ? $"{summary.CurrentSemesterName} counts encounters observed in December."
-            : $"{summary.CurrentSemesterName} ends on {QuotaText.Iso(summary.CurrentSemesterNominalEnd)}.";
+        return $"{summary.CurrentSemesterName} ends on {QuotaText.Iso(summary.CurrentSemesterEnd)}.";
     }
 
     /// <summary>
@@ -267,25 +259,6 @@ public static class ProgressWords
         return summary.TraineeStage is { } stage
             ? $"Training year {stage} · {summary.CurrentSemesterName}"
             : summary.CurrentSemesterName;
-    }
-
-    /// <summary>
-    /// The December Alert (as built, dates ISO): "The 2026 academic year ended on 2026-11-30. Encounters observed in
-    /// December still count towards Semester 2, 2026 and your 2026 yearly targets. Semester 1, 2027 starts on
-    /// 2027-01-01." Null outside December, and on an ended programme's record.
-    /// </summary>
-    public static string? DecemberNotice(TraineeCurriculumProgressSummaryDto summary)
-    {
-        ArgumentNullException.ThrowIfNull(summary);
-        if (!summary.IsAfterTeachingYear || summary.Ended is not null)
-        {
-            return null;
-        }
-
-        var year = summary.AsOf.Year;
-        return $"The {year} academic year ended on {QuotaText.Iso(new AcademicPeriod(year, 2).NominalEnd)}. " +
-               $"Encounters observed in December still count towards Semester 2, {year} and your {year} yearly targets. " +
-               $"Semester 1, {year + 1} starts on {QuotaText.Iso(new AcademicPeriod(year + 1, 1).Start)}.";
     }
 
     /// <summary>

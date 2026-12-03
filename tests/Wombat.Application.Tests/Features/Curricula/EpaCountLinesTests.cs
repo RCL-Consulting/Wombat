@@ -91,7 +91,7 @@ public sealed class EpaCountLinesTests
     [Fact]
     public async Task ADecemberEncounter_CountsTowardsSemesterTwo()
     {
-        // D40: December counts into Semester 2 of its year.
+        // D40, T429: December is the last month of Semester 2 of its year.
         await using var db = Seeded();
         Credit(db, Dlamini, Paed001, 2026, 2, 2);
 

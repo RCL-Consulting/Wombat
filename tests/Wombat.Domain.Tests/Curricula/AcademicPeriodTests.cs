@@ -15,8 +15,7 @@ public sealed class AcademicPeriodTests
     [InlineData("2026-06-30", 2026, 1)]
     [InlineData("2026-07-01", 2026, 2)]
     [InlineData("2026-11-30", 2026, 2)]
-    // December is outside the January–November teaching year but still has to land somewhere: it folds
-    // into semester 2 of the same year (D40), never into next year's semester 1.
+    // December is an ordinary month of semester 2 (the College: "July – December", T429), never next year's semester 1.
     [InlineData("2026-12-01", 2026, 2)]
     [InlineData("2026-12-31", 2026, 2)]
     [InlineData("0001-01-01", 1, 1)]
@@ -53,14 +52,22 @@ public sealed class AcademicPeriodTests
         }
     }
 
-    [Fact]
-    public void SemesterTwoEndsOnTheThirtyFirstForCounting_ButOnTheThirtiethOfNovemberForTheReader()
+    // T429: semester 2 and the academic year end on 31 December. The edges: 30 November and 1 December are mid-semester,
+    // 31 December is its last day, 1 January starts the next year's semester 1; the 30 June / 1 July boundary is unchanged.
+    [Theory]
+    [InlineData("2026-06-30", 2026, 1, "2026-06-30")]
+    [InlineData("2026-07-01", 2026, 2, "2026-12-31")]
+    [InlineData("2026-11-30", 2026, 2, "2026-12-31")]
+    [InlineData("2026-12-01", 2026, 2, "2026-12-31")]
+    [InlineData("2026-12-15", 2026, 2, "2026-12-31")]
+    [InlineData("2026-12-31", 2026, 2, "2026-12-31")]
+    [InlineData("2027-01-01", 2027, 1, "2027-06-30")]
+    public void SemesterTwoEndsOnTheThirtyFirstOfDecember(string date, int year, int semester, string end)
     {
-        var second = new AcademicPeriod(2026, 2);
+        var period = AcademicPeriod.Containing(DateOnly.Parse(date));
 
-        Assert.Equal(new DateOnly(2026, 12, 31), second.End);
-        Assert.Equal(new DateOnly(2026, 11, 30), second.NominalEnd);
-        Assert.Equal(new AcademicPeriod(2026, 1).End, new AcademicPeriod(2026, 1).NominalEnd);
+        Assert.Equal(new AcademicPeriod(year, semester), period);
+        Assert.Equal(DateOnly.Parse(end), period.End);
     }
 
     [Fact]

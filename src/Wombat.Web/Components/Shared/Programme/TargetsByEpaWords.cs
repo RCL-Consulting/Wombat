@@ -36,7 +36,7 @@ public static class TargetsByEpaWords
     }
 
     /// <summary>
-    /// The rule line (c1, c6): "Fewest registrars met first. Semester 2, 2026 ends on 2026-11-30.", with "1 registrar exempt
+    /// The rule line (c1, c6): "Fewest registrars met first. Semester 2, 2026 ends on 2026-12-31.", with "1 registrar exempt
     /// this period, not counted. " before it when any is.
     /// </summary>
     public static string Rule(CurriculumCoverage coverage)
@@ -47,7 +47,7 @@ public static class TargetsByEpaWords
         var exempt = coverage.ExemptTraineeCount > 0
             ? $"{ProgrammeWords.ExemptCount(coverage.ExemptTraineeCount)} exempt this period, not counted. "
             : string.Empty;
-        return $"{exempt}Fewest registrars met first. {coverage.CurrentSemesterName} ends on {QuotaText.Iso(semester.NominalEnd)}.";
+        return $"{exempt}Fewest registrars met first. {coverage.CurrentSemesterName} ends on {QuotaText.Iso(semester.End)}.";
     }
 
     /// <summary>

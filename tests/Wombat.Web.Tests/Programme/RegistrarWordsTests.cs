@@ -67,7 +67,7 @@ public sealed class RegistrarWordsTests
     {
         var summary = P.Summary(D, new DateOnly(2026, 1, 15), stage: 1, []);
         RegistrarWords.PeriodLine(summary).Should().Be(
-            "Semester 2, 2026 ends on 2026-11-30. Training year 1 sets the minimum level each encounter is judged against.");
+            "Semester 2, 2026 ends on 2026-12-31. Training year 1 sets the minimum level each encounter is judged against.");
 
         var year = TrajectoryWindow.AcademicYearOf(D);
         RegistrarWords.NoRatings(year).Should().Be("No ratings yet in the 2026 academic year.");

@@ -64,12 +64,12 @@
                      aria-label="@($"{item.EpaCode}: {ProgressWords.Figure(item)}")">
                   <div class="progress-bar-fill @(current.IsMet ? "is-complete" : string.Empty)" style="width:@current.PercentOfTarget%"></div>
                 </div>
-                <p class="count-meta">@ProgressWords.CountMeta(item, Summary.AsOf)</p>
+                <p class="count-meta">@ProgressWords.CountMeta(item)</p>
               }
               else
               {
                 @* Waived or not started (C2): its count and when targets start, one line, no fraction and no bar (R3). *@
-                <span class="count-figure">@ProgressWords.CountMeta(item, Summary.AsOf)</span>
+                <span class="count-figure">@ProgressWords.CountMeta(item)</span>
               }
             </td>
             <td role="cell" data-label="Committee decides">

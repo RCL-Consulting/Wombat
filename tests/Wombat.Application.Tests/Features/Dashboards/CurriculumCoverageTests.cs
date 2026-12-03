@@ -33,7 +33,7 @@ namespace Wombat.Application.Tests.Features.Dashboards;
 /// </remarks>
 public sealed class CurriculumCoverageTests
 {
-    /// <summary>Semester 2 of 2026, which the College calls July to November.</summary>
+    /// <summary>Semester 2 of 2026, July to December.</summary>
     private static readonly DateOnly AsOf = new(2026, 9, 23);
 
     /// <summary>Long before any window read here, so every target applies.</summary>
@@ -113,7 +113,7 @@ public sealed class CurriculumCoverageTests
         coverage.ExemptTraineeCount.Should().Be(0);
         coverage.AsOf.Should().Be(AsOf);
         coverage.CurrentSemesterName.Should().Be("Semester 2, 2026");
-        coverage.CurrentSemesterMonths.Should().Be("July to November");
+        coverage.CurrentSemesterMonths.Should().Be("July to December");
     }
 
     [Fact]
@@ -276,7 +276,7 @@ public sealed class CurriculumCoverageTests
         var coverage = await CurriculumCoverageReader.ReadAsync(db, FakeUserDirectory.Empty, [], AsOf, CancellationToken.None);
 
         coverage.Should().BeEquivalentTo(
-            new CurriculumCoverage(AsOf, "Semester 2, 2026", "July to November", [], [], 0),
+            new CurriculumCoverage(AsOf, "Semester 2, 2026", "July to December", [], [], 0),
             options => options.ComparingRecordsByMembers());
     }
 
@@ -339,7 +339,7 @@ public sealed class CurriculumCoverageTests
         var result = await CommitteeHome(db, TraineeNames().Object, CommitteeMember(subSpecialityIds: [1, 2]));
 
         result.Coverage.CurrentSemesterName.Should().Be("Semester 2, 2026");
-        result.Coverage.CurrentSemesterMonths.Should().Be("July to November");
+        result.Coverage.CurrentSemesterMonths.Should().Be("July to December");
         result.Coverage.Trainees.Should().Equal(
             new TraineeTargetCoverage("bongani", SemesterTargetsMet: 0, SemesterTargetsApplying: 1, YearTargetsMet: 0, YearTargetsApplying: 1) { Name = "Bongani Dlamini" },
             new TraineeTargetCoverage("amara", SemesterTargetsMet: 1, SemesterTargetsApplying: 1, YearTargetsMet: 0, YearTargetsApplying: 1) { Name = "Amara Okafor" },
@@ -694,7 +694,7 @@ public sealed class CurriculumCoverageTests
         var coverage = result.Coverage;
         coverage.AsOf.Should().Be(AsOf);
         coverage.CurrentSemesterName.Should().Be("Semester 2, 2026");
-        coverage.CurrentSemesterMonths.Should().Be("July to November");
+        coverage.CurrentSemesterMonths.Should().Be("July to December");
         coverage.Trainees.Should().Equal(
             // Named by the reader, which orders ties by surname (T358).
             new TraineeTargetCoverage("bongani", SemesterTargetsMet: 0, SemesterTargetsApplying: 1, YearTargetsMet: 0, YearTargetsApplying: 1) { Name = "Bongani Dlamini" },

@@ -96,7 +96,7 @@
             <FormField Label="Period" InputId="@PeriodId" HelpText="@PeriodHelpText">
               <ChildContent>
                 <InputSelect id="@PeriodId" class="form-select"
-                             aria-describedby="@DescribedBy(PeriodId, PeriodHelpText, SelectedPeriod?.Semester == 2 ? PeriodNoteId : null)"
+                             aria-describedby="@DescribedBy(PeriodId, PeriodHelpText)"
                              @bind-Value="_model.PeriodKey" @bind-Value:after="OnPeriodChangedAsync">
                   <option value="">Choose a period</option>
                   @foreach (var period in _periods)
@@ -106,10 +106,6 @@
                 </InputSelect>
               </ChildContent>
               <ValidationContent>
-                @if (SelectedPeriod?.Semester == 2)
-                {
-                  <small class="page-subtitle" id="@PeriodNoteId">@ScheduleWords.Semester2WindowNote</small>
-                }
                 @FieldMessage(PeriodId)
               </ValidationContent>
             </FormField>
@@ -236,7 +232,6 @@
   private const string PanelId = "review-panel";
   private const string TraineeId = "review-trainee";
   private const string PeriodId = "review-period";
-  private const string PeriodNoteId = "review-period-note";
   private const string FromId = "review-from";
   private const string ToId = "review-to";
   private const string ScheduledId = "review-scheduled";
@@ -999,10 +994,10 @@
   };
 
 
-  private string? DescribedBy(string fieldId, string? help, string? noteId = null)
+  private string? DescribedBy(string fieldId, string? help)
     => HasError(fieldId)
-        ? FieldHelp.DescribedBy(fieldId, help, noteId, MessageId(fieldId), SummaryId)
-        : FieldHelp.DescribedBy(fieldId, help, noteId);
+        ? FieldHelp.DescribedBy(fieldId, help, MessageId(fieldId), SummaryId)
+        : FieldHelp.DescribedBy(fieldId, help);
 
   private RenderFragment FieldMessage(string fieldId) => __builder =>
   {

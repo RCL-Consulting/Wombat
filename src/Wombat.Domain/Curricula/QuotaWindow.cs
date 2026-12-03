@@ -76,11 +76,11 @@ public enum QuotaWindowStatus
 /// <b>The end of the programme (D49, provisional, T209).</b> A programme that completion or deactivation ends inside a
 /// window, before the window's last month, is exempt for it, as a late start is for its first window: the College
 /// published no figure for part of a period, and pro-rating would invent one. An end in the window's last month (June
-/// for semester 1, November for semester 2 and for the academic year, on the College's calendar) or later holds the full
-/// target. A window that starts after the end is outside the programme: never short. The end is the day the programme
-/// actually ended (<c>TraineeProfile.EndedOn</c>), never the expected completion date, which is only a plan. The rule
+/// for semester 1, December for semester 2 and for the academic year, T429) or later holds the full target. A window
+/// that starts after the end is outside the programme: never short. The end is the day the programme actually ended
+/// (<c>TraineeProfile.EndedOn</c>), never the expected completion date, which is only a plan. The rule
 /// lives in <see cref="EarliestFullPeriodEnd" />. Unlike D42 it is the same for both kinds, as D49 words it: an
-/// academic-year target is waived for an end in October, although D42 holds a start in April to one.
+/// academic-year target is waived for an end before 1 December, although D42 holds a start in April to one.
 /// </para>
 /// </remarks>
 public sealed record QuotaWindow(
@@ -92,11 +92,8 @@ public sealed record QuotaWindow(
     /// <summary>The window's first day.</summary>
     public DateOnly Start => Semesters[0].Start;
 
-    /// <summary>The window's last counted day, inclusive (31 December for a window ending in semester 2).</summary>
+    /// <summary>The window's last day, inclusive (31 December for a window ending in semester 2, T429).</summary>
     public DateOnly End => Semesters[^1].End;
-
-    /// <summary>The window's last day on the College's calendar (30 November for a window ending in semester 2).</summary>
-    public DateOnly NominalEnd => Semesters[^1].NominalEnd;
 
     /// <summary>The academic year the window belongs to.</summary>
     public int AcademicYear => Semesters[0].Year;
@@ -164,13 +161,12 @@ public sealed record QuotaWindow(
 
     /// <summary>
     /// The earliest programme end that still holds a window to its full target: the first day of the window's last month
-    /// on the College's calendar (1 June for semester 1; 1 November for semester 2 and for the academic year, whose
-    /// December is folded in, D40). An earlier end inside the window exempts it. The one place D49's rule lives, beside
-    /// <see cref="LatestOnTimeStart" />.
+    /// (1 June for semester 1; 1 December for semester 2 and for the academic year, T429). An earlier end inside the
+    /// window exempts it. The one place D49's rule lives, beside <see cref="LatestOnTimeStart" />.
     /// </summary>
     public static DateOnly EarliestFullPeriodEnd(IReadOnlyList<AcademicPeriod> window)
     {
-        var lastDay = window[^1].NominalEnd;
+        var lastDay = window[^1].End;
         return new DateOnly(lastDay.Year, lastDay.Month, 1);
     }
 

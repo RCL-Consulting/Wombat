@@ -113,7 +113,7 @@
         if (targets is not null && FurthestShort(targets) is { Count: > 0 } shortRows)
         {
           @* Note 12: a list, as its sibling cards' rows are. Each row is its own link to its EPA page, its figure and date
-             under the name, never beside it, and a bar that never stands without the words (R1; C3's December form). *@
+             under the name, never beside it, and a bar that never stands without the words (R1). *@
           <h3 class="progress-group-label">Furthest short</h3>
           <ul class="list-unstyled">
             @foreach (var item in shortRows)
@@ -125,7 +125,7 @@
                      aria-label="@($"{item.EpaCode}: {ProgressWords.Figure(item)}")">
                   <div class="progress-bar-fill" style="width:@item.Current.PercentOfTarget%"></div>
                 </div>
-                <p class="progress-row-meta">@ProgressWords.ShortRow(item, targets.AsOf)</p>
+                <p class="progress-row-meta">@ProgressWords.ShortRow(item)</p>
               </li>
             }
           </ul>

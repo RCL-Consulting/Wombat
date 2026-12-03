@@ -12,7 +12,7 @@ One registrar, read by a member of staff (`/programme/trainees/{ProfileId}`, `Pa
 
 | Section | What it holds |
 |---|---|
-| This period (`section.detail-card.period-card`, `#period-h`) | flow 05's two figures ("0 of 10" over "EPAs met this semester", "0 of 5" over "EPAs met in 2026"), then `p.period-ends` "Semester 2, 2026 ends on 2026-11-30. Training year 1 sets the minimum level each encounter is judged against." |
+| This period (`section.detail-card.period-card`, `#period-h`) | flow 05's two figures ("0 of 10" over "EPAs met this semester", "0 of 5" over "EPAs met in 2026"), then `p.period-ends` "Semester 2, 2026 ends on 2026-12-31. Training year 1 sets the minimum level each encounter is judged against." |
 | EPAs (`section.index-section`, `#epas-h`) | EpaProgressTable with `EpaNamesAsText`: each EPA's name is text, never a link, since the EPA pages are the registrar's own (review 7); its STAR column from the standing. |
 | Entrustment against Annexure A (`section.standing-panel`, `#standing-h`) | EntrustmentStandingPanel whole, `Self` false (no "you"); each EPA charted on this page is a link to its chart (`#trajectory-<EpaId>`), which takes the focus and navigates nowhere; any other is text. |
 | Rating trajectories (`section.list-section`, `#trajectories-h`) | a `.stack-list` of TrajectoryChart, one per EPA rated in the academic year, each headed at h3 (`HeadingLevel="3"`), no Today rule (D8), its line naming the registrar: "Nomsa Mahlangu · 1 rating in the 2026 academic year, from Thandi Zulu. At the minimum."; none, "No ratings yet in the 2026 academic year." |

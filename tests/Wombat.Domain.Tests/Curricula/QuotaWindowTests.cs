@@ -19,7 +19,6 @@ public sealed class QuotaWindowTests
         Assert.Equal(QuotaWindowStatus.Counting, window.Status);
         Assert.Equal(new DateOnly(2026, 7, 1), window.Start);
         Assert.Equal(new DateOnly(2026, 12, 31), window.End);
-        Assert.Equal(new DateOnly(2026, 11, 30), window.NominalEnd);
         Assert.True(window.Covers(2026, 2));
         Assert.False(window.Covers(2026, 1));
     }
@@ -31,7 +30,7 @@ public sealed class QuotaWindowTests
 
         Assert.Equal(QuotaWindowStatus.Counting, window.Status);
         Assert.Equal(new DateOnly(2026, 1, 1), window.Start);
-        Assert.Equal(new DateOnly(2026, 11, 30), window.NominalEnd);
+        Assert.Equal(new DateOnly(2026, 12, 31), window.End);
         Assert.True(window.Covers(2026, 1));
         Assert.True(window.Covers(2026, 2));
         Assert.False(window.Covers(2025, 2));
@@ -69,9 +68,40 @@ public sealed class QuotaWindowTests
     public void YearTarget_OnlyASecondSemesterStartIsMidYear(string start, QuotaWindowStatus expected)
     {
         var programmeStart = DateOnly.Parse(start);
-        var day = new DateOnly(programmeStart.Year, 11, 30);
+        var day = new DateOnly(programmeStart.Year, 12, 31);
 
         Assert.Equal(expected, QuotaWindow.For(QuotaPeriod.AcademicYear, day, programmeStart).Status);
+    }
+
+    // T429: semester 2 runs to 31 December, so a December day is in the same window as November and the year's on-time
+    // rules are unchanged by it; 1 January opens the next year's windows.
+    [Theory]
+    [InlineData(QuotaPeriod.Semester, "2026-11-30", "2026-07-01", "2026-12-31")]
+    [InlineData(QuotaPeriod.Semester, "2026-12-01", "2026-07-01", "2026-12-31")]
+    [InlineData(QuotaPeriod.Semester, "2026-12-31", "2026-07-01", "2026-12-31")]
+    [InlineData(QuotaPeriod.Semester, "2027-01-01", "2027-01-01", "2027-06-30")]
+    [InlineData(QuotaPeriod.AcademicYear, "2026-12-15", "2026-01-01", "2026-12-31")]
+    [InlineData(QuotaPeriod.AcademicYear, "2027-01-01", "2027-01-01", "2027-12-31")]
+    public void WindowsEndOnTheThirtyFirstOfDecember(QuotaPeriod kind, string day, string start, string end)
+    {
+        var window = QuotaWindow.For(kind, DateOnly.Parse(day), programmeStart: new DateOnly(2025, 1, 1));
+
+        Assert.Equal(DateOnly.Parse(start), window.Start);
+        Assert.Equal(DateOnly.Parse(end), window.End);
+        Assert.Equal(QuotaWindowStatus.Counting, window.Status);
+    }
+
+    [Theory]
+    // D42 as the College confirmed it (2026-12-03): a January start is held to semester 1; the on-time limits read the
+    // first month of each semester and 30 June for the year, never anything in November or December.
+    [InlineData(QuotaPeriod.Semester, "2026-03-01", "2026-01-31")]
+    [InlineData(QuotaPeriod.Semester, "2026-09-01", "2026-07-31")]
+    [InlineData(QuotaPeriod.AcademicYear, "2026-12-15", "2026-06-30")]
+    public void TheLatestOnTimeStart_IsUnmovedByTheDecemberEnd(QuotaPeriod kind, string day, string expected)
+    {
+        var window = QuotaWindow.For(kind, DateOnly.Parse(day), programmeStart: new DateOnly(2025, 1, 1));
+
+        Assert.Equal(DateOnly.Parse(expected), QuotaWindow.LatestOnTimeStart(kind, window.Semesters));
     }
 
     [Fact]

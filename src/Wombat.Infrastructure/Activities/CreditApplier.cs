@@ -198,7 +198,7 @@ public sealed class CreditApplier : ICreditApplier
 
         // The bucket is the semester containing the ENCOUNTER, never the filing date or the transition time,
         // and never anything about the trainee or the item (T130, D41). AcademicPeriod.Containing is total over
-        // DateOnly, so this line cannot throw for any stored date: a December encounter, a future-dated one, or
+        // DateOnly, so this line cannot throw for any stored date: a future-dated encounter, or
         // one from before the programme started all have a bucket.
         var period = AcademicPeriod.Containing(plan.ObservedOn);
         var progressSet = _dbContext.Set<CurriculumItemProgress>();

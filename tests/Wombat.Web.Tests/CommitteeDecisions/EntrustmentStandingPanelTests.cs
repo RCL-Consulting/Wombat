@@ -808,7 +808,7 @@ public sealed partial class EntrustmentStandingPanelTests : TestContext
             ended is null ? null : [window]);
         return new TraineeCurriculumProgressSummaryDto(
             asOf, new DateOnly(2025, 1, 1), 2, "Semester 1, 2026", "January to June", new DateOnly(2026, 6, 30),
-            false, 0, 1, 0, 0, true, false, false, null, null, [item], ended);
+            0, 1, 0, 0, true, false, false, null, null, [item], ended);
     }
 
     // ─── Fixtures ────────────────────────────────────────────────────────────

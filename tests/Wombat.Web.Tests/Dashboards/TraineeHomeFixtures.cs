@@ -50,7 +50,7 @@ internal static class TraineeHomeFixtures
 
     /// <summary>A count line in the current window: "PAED-001: 1 of 3 this semester." (or met, at 3).</summary>
     public static EpaCountLineDto CurrentLine(string epaCode = "PAED-001", int epaId = 2, int count = 1, int target = 3)
-        => new(epaId, epaCode, QuotaPeriod.Semester, Window("Semester 2, 2026", new(2026, 7, 1), new(2026, 11, 30), count, target), IsCurrentWindow: true);
+        => new(epaId, epaCode, QuotaPeriod.Semester, Window("Semester 2, 2026", new(2026, 7, 1), new(2026, 12, 31), count, target), IsCurrentWindow: true);
 
     /// <summary>A count line in an older window: "PAED-001, Semester 1, 2026: 3 of 3, met."</summary>
     public static EpaCountLineDto OlderLine(string epaCode = "PAED-001", int epaId = 2, int count = 3, int target = 3)
@@ -58,7 +58,7 @@ internal static class TraineeHomeFixtures
 
     public static QuotaWindowDto Window(string name, DateOnly start, DateOnly end, int count, int target)
         => new(
-            name, "July to November", start, end, QuotaWindowStatus.Counting, count, target,
+            name, "July to December", start, end, QuotaWindowStatus.Counting, count, target,
             IsMet: count >= target, Shortfall: Math.Max(0, target - count), PercentOfTarget: Math.Min(100, count * 100 / target),
             MinimumLevelReachedCount: count, LastObservedOn: null, LastObservedOnDeclared: false,
             FirstCountedName: null, FirstCountedOn: null);

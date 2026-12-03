@@ -169,8 +169,8 @@ public static class QuotaProgressCalculator
 }
 
 /// <summary>
-/// How a window is named to a reader. The College's calendar runs January to November, so semester 2 is
-/// "July to November" even though December encounters are counted in it (D40).
+/// How a window is named to a reader. The College's academic year runs January to December, so semester 2 is
+/// "July to December" (D13, D40, T429).
 /// </summary>
 public static class QuotaText
 {
@@ -185,11 +185,11 @@ public static class QuotaText
     /// <summary>"Semester 2, 2026".</summary>
     public static string SemesterName(AcademicPeriod period) => $"Semester {period.Semester}, {period.Year}";
 
-    /// <summary>"July to November": the window's months on the College's calendar.</summary>
-    public static string Months(QuotaWindow window) => MonthRange(window.Start, window.NominalEnd);
+    /// <summary>"July to December": the window's months.</summary>
+    public static string Months(QuotaWindow window) => MonthRange(window.Start, window.End);
 
     /// <summary>"January to June".</summary>
-    public static string Months(AcademicPeriod period) => MonthRange(period.Start, period.NominalEnd);
+    public static string Months(AcademicPeriod period) => MonthRange(period.Start, period.End);
 
     /// <summary>
     /// The first window a trainee is held to: "semester 1, 2027" or "the 2027 academic year". Null when there is none
@@ -202,13 +202,13 @@ public static class QuotaText
                 ? $"semester {first.Semester}, {first.Year}"
                 : $"the {first.Year} academic year";
 
-    /// <summary>"January to June, July to November": the two semesters on the College's calendar.</summary>
+    /// <summary>"January to June, July to December": the two semesters.</summary>
     public static string SemesterSplit(int year)
         => $"{Months(new AcademicPeriod(year, 1))}, {Months(new AcademicPeriod(year, 2))}";
 
-    /// <summary>"January to November": the academic year on the College's calendar.</summary>
+    /// <summary>"January to December": the academic year.</summary>
     public static string AcademicYearMonths(int year)
-        => MonthRange(new AcademicPeriod(year, 1).Start, new AcademicPeriod(year, 2).NominalEnd);
+        => MonthRange(new AcademicPeriod(year, 1).Start, new AcademicPeriod(year, 2).End);
 
     /// <summary>"23 September 2026", in English whatever the server's culture, like every other quota label.</summary>
     public static string LongDate(DateOnly date) => date.ToString("d MMMM yyyy", English);
@@ -217,7 +217,7 @@ public static class QuotaText
     public static string ShortDate(DateOnly date) => date.ToString("d MMM yyyy", English);
 
     /// <summary>
-    /// "2026-11-30": the one form a date takes on every screen a registrar reads (T325; T355, decision D1), so no screen
+    /// "2026-12-31": the one form a date takes on every screen a registrar reads (T325; T355, decision D1), so no screen
     /// shows two. <see cref="LongDate" /> and <see cref="ShortDate" /> stay for the printed record (the portfolio PDF) and
     /// the coordinator's coverage text, which keep their long dates.
     /// </summary>

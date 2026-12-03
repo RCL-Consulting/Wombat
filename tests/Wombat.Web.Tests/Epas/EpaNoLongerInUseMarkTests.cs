@@ -71,12 +71,12 @@ public sealed class EpaNoLongerInUseMarkTests : TestContext
     {
         SignIn(WombatRoles.Trainee);
         var window = new QuotaWindowDto(
-            "Semester 2, 2026", "July to November", new DateOnly(2026, 7, 1), new DateOnly(2026, 11, 30), Wombat.Domain.Curricula.QuotaWindowStatus.Counting,
+            "Semester 2, 2026", "July to December", new DateOnly(2026, 7, 1), new DateOnly(2026, 12, 31), Wombat.Domain.Curricula.QuotaWindowStatus.Counting,
             1, 3, IsMet: false, Shortfall: 2, PercentOfTarget: 33, MinimumLevelReachedCount: 1, LastObservedOn: null,
             LastObservedOnDeclared: false, FirstCountedName: null, FirstCountedOn: null);
         var summary = new TraineeCurriculumProgressSummaryDto(
-            new DateOnly(2026, 10, 3), new DateOnly(2025, 1, 15), 2, "Semester 2, 2026", "July to November", new DateOnly(2026, 11, 30),
-            false, 0, 1, 0, 0, true, false, false, null, null,
+            new DateOnly(2026, 10, 3), new DateOnly(2025, 1, 15), 2, "Semester 2, 2026", "July to December", new DateOnly(2026, 12, 31),
+            0, 1, 0, 0, true, false, false, null, null,
             [new TraineeCurriculumProgressDto(101, 1, "PAED-001", "Take a history", Wombat.Domain.Curricula.QuotaPeriod.Semester, 3, window, null, 4, "3b", null)])
         {
             Paused = [new PausedItemDto(106, 6, "PAED-006", "Manage a sick neonate", Wombat.Domain.Curricula.QuotaPeriod.Semester)]

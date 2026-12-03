@@ -55,7 +55,7 @@ public sealed class CommitteeHomeTests : OversightHomeContext
         var cut = RenderDashboard<CommitteeMemberDashboard>(WombatRoles.CommitteeMember, Committee());
 
         var card = Section(cut, "card-epa-targets");
-        Text(card.QuerySelector("p.needs-you-rule")!).Should().Be("Fewest registrars met first. Semester 2, 2026 ends on 2026-11-30.");
+        Text(card.QuerySelector("p.needs-you-rule")!).Should().Be("Fewest registrars met first. Semester 2, 2026 ends on 2026-12-31.");
         card.QuerySelectorAll("li.coverage-row a").Select(link => link.GetAttribute("href"))
             .Should().Equal("/programme/trainees?short=2", "/programme/trainees?short=8", "/programme/trainees?short=1");
         card.QuerySelectorAll(".count-figure").Select(Text).Should().Equal("0 of 5", "0 of 5", "2 of 5");

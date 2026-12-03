@@ -539,6 +539,7 @@ Expect: PAED-012 is a row of "Each semester · 10 EPAs". PAED-006's row carries 
   count at the minimum level when observed (no such line while `n` is 0), and "Training year 3: level …, the minimum
   each encounter is judged against and your STAR's target."
 Note: A trainee reads only their own progress.
+  The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): PAED-012 is a row of "Each semester · 10 EPAs": "0 of 3 this
   semester", "3 more by 2026-11-30", so n = 0. PAED-006's row reads "PAED-006 — Managing long-term health conditions
   (LTHCs) in children". This period reads "1 of 10" over "EPAs met this semester", so m = 1 ("0 of 5" over "EPAs met in
@@ -789,6 +790,7 @@ Expect:
     0 in Step 6.15), so this is checked on Dr Molefe's PAED-012 progress from Act 3: its row is unchanged through the
     pause (by SQL, or on her record in Step 6.40).
 Note: D48.
+  The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): PAED-012's row is back in "Each semester · 10 EPAs": "1 of 3
   this semester" (n + 1), "2 more by 2026-11-30"; no "No longer in use" group; "1 of 10" over "EPAs met this semester"
   (m). Its page: "At the minimum level when observed: 1 of 1", "Last encounter 2026-11-29"; h1, tab and "Rating
@@ -891,7 +893,7 @@ Do: Read her progress, then KGK-001's page from its row. Then start a Direct Obs
   picker. Leave without saving.
 Expect: A KGK-001 row appears first in "Once a year · 6 EPAs": "KGK-001 — Running a paediatric outreach clinic at a
   district hospital", with "Kgosi Kgari Teaching Hospital's own EPA" under its name in muted text (no badge, T357), "0
-  of 1 in 2026" over "1 more by 2026-11-30", and a dash where the other rows say when a committee decides them. This
+  of 1 in 2026" over "1 more by 2026-12-31", and a dash where the other rows say when a committee decides them. This
   period reads "0 of 6" over "EPAs met in 2026", one EPA more. KGK-001's page reads "Kgosi Kgari Teaching Hospital's
   own EPA · 1 a year · Not in the College's exit rule" under its h1, which carries no badge, and "2025
   academic year: 0 of 1, 1 short": a target is read live, into periods that have already closed, as the items page
@@ -900,6 +902,7 @@ Expect: A KGK-001 row appears first in "Once a year · 6 EPAs": "KGK-001 — Run
 Note: A trainee reads only their own progress. An institution's own item measures only that institution's registrars.
   An institution's own EPA is marked in words, never a badge, which is for states (T357). The Actual below predates
   T357; the next replay records its own.
+  The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): KGK-001 leads "Once a year · 6 EPAs": "KGK-001 — Running a
   paediatric outreach clinic at a district hospital", badge "Kgosi Kgari Teaching Hospital's own", "0 of 1 in 2026"
   over "1 more by 2026-11-30", and a dash (with "No decision cadence") under Committee decides. This period "0 of 6"
@@ -1312,7 +1315,8 @@ Expect:
     Review, each observed after his last day, and under no other row: not under the cancelled DOPS, which has no
     encounter date (T382; T379, as in Step 5.28).
 Note: Withdrawal took his Trainee role away (Act 5, T290); he reads his own record through the trainee record, as Dr
-  Molefe does. The Actual below predates T382; the next replay records its own.
+  Molefe does. The Actual below predates T382 and T429 (a last day in November no longer keeps semester 2's target;
+  December is its last month); the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): My progress opens "Your programme ended on 2026-11-27. This
   page is your record of it and is read-only: …", "Your record:" with My activities under it. PAED-002's "Semester 2,
   2026" reads "0 of 3 so far", as Step 5.28 read: 2026-11-27 is in November, Semester 2's last month, so the period

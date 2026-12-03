@@ -353,7 +353,7 @@ public sealed class GetMsfCoverageForTraineeTests
     /// <summary>
     /// The earlier semester is listed exactly when the programme had started by its last day, that day included
     /// (<c>MsfSemesterCoverage.CountsIn</c>, the rule the programme's counts read too, T210): 30 June for semester 1, and
-    /// 31 December for semester 2 (D40's December fold).
+    /// 31 December for semester 2 (D40, T429).
     /// </summary>
     [Theory]
     [InlineData("2026-06-30", "2026-09-01", true)]
@@ -394,11 +394,11 @@ public sealed class GetMsfCoverageForTraineeTests
     }
 
     [Fact]
-    public async Task ASpanEndingInSemesterTwo_ReadsItTo31December_TheDecemberFold()
+    public async Task ASpanEndingInSemesterTwo_ReadsItTo31December()
     {
         await using var db = CreateDb();
         await SeedAsync(db, [Item(1, "PAED-001"), Item(2, "PAED-002"), Item(3, "PAED-003")]);
-        // After the College's 30 November, inside the bucket (D40): semester 2.
+        // December is semester 2's last month (D40, T429).
         AddCampaign(db, 50, MsfCampaignState.Released, Utc(2026, 12, 15, 9), (1, true));
         // The bucket's last half minute, in South Africa (T325): 23:59:30 there.
         AddCampaign(db, 51, MsfCampaignState.Released, new DateTime(2026, 12, 31, 21, 59, 30, DateTimeKind.Utc), (2, true));

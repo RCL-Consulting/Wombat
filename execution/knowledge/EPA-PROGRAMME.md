@@ -297,13 +297,15 @@ carries `direct_observation`, with a `wbaToolsNote` saying the College added it.
 > [T122] exists to prevent. Note too that the reply's own example list named *handover*, which is page
 > 8's definition of Direct observation, not of Mini-CEX. **Ask before merging.** It is § 3F question 5.
 
-**D13 — The academic year and the semester boundary — CLOSED 2026-09-20. January to November, with
-the boundary in June.** Eleven months, matching Annexure B. National, as proposed — a per-institution
-boundary would give two registrars in the same national programme different targets in the same month.
-**Consequence: [T130] is unblocked.** One line is still wanted before it buckets anything: **whether
-June itself falls in the first semester or the second.** Recorded here as Jan–Jun / Jul–Nov, which is
-the reading of "boundary in June" this register has taken; a June encounter is the only thing that
-moves if it is wrong. It is § 3F question 1; D40 fixed the reading in code.
+**D13 — The academic year and the semester boundary — CLOSED 2026-09-20; the end revised 2026-12-03. January to
+December, with the boundary in June.** Recorded 2026-09-20 as January to November (eleven months, matching Annexure B);
+the College's answer of 2026-12-03 put semester 2 at "July – December", so the academic year and semester 2 end on
+31 December ([T429], D40). National, as proposed — a per-institution boundary would give two registrars in the same
+national programme different targets in the same month. **Consequence: [T130] is unblocked.** One line is still wanted
+before it buckets anything: **whether June itself falls in the first semester or the second.** Recorded here as Jan–Jun /
+Jul–Dec, which is the reading of "boundary in June" this register has taken; a June encounter is the only thing that
+moves if it is wrong. It is § 3F question 1 (the College's 2026-12-03 answer: a date set for the semester 1 review, so
+a follow-up asks which); D40 fixed the reading in code.
 
 **D15 — A deadline for filing after the encounter? — CLOSED 2026-09-20. A soft warning beyond
 fourteen days, and no hard refusal.** Fourteen, not the ninety proposed. **Consequence: this is new
@@ -518,13 +520,17 @@ undeserialized, left for [T131] with a named entry in a guard test ([T131]'s 202
 what the column means is § 3F question 10). *Rejected:* `currency` (breaks Annexure B's arithmetic). **Contested, and with the College (§ 3F):** EPAs 3, 6 and 7's own pages say "performed annually", so
 Annexure B's split may be planning guidance rather than a hard per-semester target.
 
-**D40 — The calendar: semester 1 is January–June, semester 2 July–December; June is semester 1; December folds
-into semester 2.** *Revised 2026-12-03 by the College's answer ("July – December"): semester 2 and the academic year end
-on 31 December, so December is no longer a fold-in and the nominal 30 November end goes ([T429]).* The resolver must be total — it runs inside credit, and nothing bounds an encounter date — so a
-December encounter lands in semester 2 of its year and the page shows the College's nominal end (30 November) as
-the period's end, with a December notice. The boundary lives in one month-and-day constant on `AcademicPeriod`,
-so a mid-June answer is expressible; changing it is one line plus a rebuild. *Rejected:* December as next year's
-semester 1 (equally total, but it would hand the new year a head start the College never described).
+**D40 — The calendar: semester 1 is January–June, semester 2 July–December; June is semester 1.** *Revised 2026-12-03
+by the College's answer ("July – December"): semester 2 and the academic year end on 31 December, so December is no
+longer a fold-in, and the nominal 30 November end and the December notice are gone ([T429]).* The resolver must be
+total — it runs inside credit, and nothing bounds an encounter date — and it is: every date lands in exactly one
+semester of its calendar year. Every reader (progress pages, Home, the PDFs, the committee's periods) names the
+semester's own last day, 30 June or 31 December; `AcademicPeriod.End` is the one date, and D49's last month for
+semester 2 and the academic year is December. The boundary lives in one month-and-day constant on `AcademicPeriod`,
+so a mid-June answer is expressible; changing it is one line plus a rebuild. Moving the end needed no rebuild: the
+buckets were already 1 July to 31 December. *Rejected:* December as next year's semester 1 (equally total, but it
+would hand the new year a head start the College never described). *Superseded:* the January–November year with
+December folded into semester 2 behind a nominal 30 November end (2026-09-20 to 2026-12-03).
 
 **D41 — Progress is stored per semester, whatever the item's window; D14 is applied when progress is read.**
 The row key is (item, trainee, academic year, semester), computed from the encounter date and nothing else, so an

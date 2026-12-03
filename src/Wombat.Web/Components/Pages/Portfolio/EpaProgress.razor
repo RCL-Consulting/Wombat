@@ -99,7 +99,7 @@
                   </div>
                 </div>
               }
-              <p class="progress-row-meta">@CountLine(item, model.AsOf)</p>
+              <p class="progress-row-meta">@CountLine(item)</p>
             }
             <div class="epa-lines">
               @foreach (var line in Lines(model))
@@ -348,12 +348,12 @@
   private string? NameOf(ActivitySummaryDto activity) => _names.TryGetValue(activity.Id, out var name) ? name : null;
 
   /// <summary>
-  /// The line under the figure: "2 more by 2026-11-30." (the board's full stop added to <see cref="ProgressWords.CountMeta" />,
-  /// whose index cell has none), "Target met for Semester 2, 2026.", December's, or a waived window's one line.
+  /// The line under the figure: "2 more by 2026-12-31." (the board's full stop added to <see cref="ProgressWords.CountMeta" />,
+  /// whose index cell has none), "Target met for Semester 2, 2026.", or a waived window's one line.
   /// </summary>
-  private static string CountLine(TraineeCurriculumProgressDto item, DateOnly asOf)
+  private static string CountLine(TraineeCurriculumProgressDto item)
   {
-    var meta = ProgressWords.CountMeta(item, asOf);
+    var meta = ProgressWords.CountMeta(item);
     return item.Current.Applies && !meta.EndsWith('.') ? $"{meta}." : meta;
   }
 

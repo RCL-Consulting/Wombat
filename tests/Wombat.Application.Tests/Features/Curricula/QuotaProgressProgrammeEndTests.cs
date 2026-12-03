@@ -66,9 +66,10 @@ public sealed class QuotaProgressProgrammeEndTests
     }
 
     [Fact]
-    public void AnAcademicYearTheProgrammeEndsInBeforeNovember_IsExempt()
+    public void AnAcademicYearTheProgrammeEndsInBeforeDecember_IsExempt()
     {
-        var end = new DateOnly(2026, 10, 31);
+        // T429: December is the year's last month, so an end on 30 November waives the year.
+        var end = new DateOnly(2026, 11, 30);
 
         var year = QuotaProgressCalculator.For(ItemId, QuotaPeriod.AcademicYear, 1, [], Start, end, asOf: end);
 

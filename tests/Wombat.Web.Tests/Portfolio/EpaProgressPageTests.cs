@@ -164,7 +164,7 @@ public sealed class EpaProgressPageTests : TestContext
             trajectory: Trajectory(Rating(21, new(2026, 9, 23), 5, "4", "David Naidoo", TrajectoryAgainstMinimum.AtOrAbove, 3, "4")),
             activities: [Completed(21, "Mini-CEX (Paediatrics)", new(2026, 9, 23), "David Naidoo")]);
 
-        Section(cut, "obs-h").QuerySelector("p.progress-row-meta")!.TextContent.Should().Be("2 more by 2026-11-30.");
+        Section(cut, "obs-h").QuerySelector("p.progress-row-meta")!.TextContent.Should().Be("2 more by 2026-12-31.");
         Section(cut, "ent-h").QuerySelector("p")!.TextContent.Should().Be("No STAR yet.");
         cut.FindAll("a.epa-auth-link").Should().BeEmpty("there is no STAR to open");
         Text(cut.Find(".trajectory-head p")).Should().Be("1 rating so far, from David Naidoo. At the minimum.");
@@ -198,7 +198,7 @@ public sealed class EpaProgressPageTests : TestContext
         var cut = RenderPage(Dlamini(Item("PAED-002", QuotaPeriod.Semester, 3, Counting(Semester2Of2026, 0, 3), Counting(Semester1Of2026, 0, 3),
             title: "Managing common paediatric presentations", minimum: "4")));
 
-        Section(cut, "obs-h").QuerySelector("p.progress-row-meta")!.TextContent.Should().Be("3 more by 2026-11-30.");
+        Section(cut, "obs-h").QuerySelector("p.progress-row-meta")!.TextContent.Should().Be("3 more by 2026-12-31.");
         Section(cut, "obs-h").QuerySelectorAll(".epa-lines p").Select(Text).First().Should().Be("Semester 1, 2026: 0 of 3, 3 short");
         cut.Find("section.trajectory-card h2").TextContent.Should().Be("Rating trajectory");
         cut.Find("section.trajectory-card p.card-empty").TextContent.Should().Be("No rating yet.");
@@ -211,15 +211,16 @@ public sealed class EpaProgressPageTests : TestContext
     }
 
     [Fact]
-    public void InDecember_TheCountSaysDecemberStillCounts()
+    public void InDecember_TheCountNamesTheThirtyFirst_AndNoDecemberNotice()
     {
+        // T429: semester 2 ends on 31 December; December is an ordinary month of it.
         var item = Item("PAED-002", QuotaPeriod.Semester, 3, Counting(Semester2Of2026, 0, 3), Counting(Semester1Of2026, 0, 3),
             title: "Managing common paediatric presentations", minimum: "4");
 
-        var cut = RenderPage(Dlamini(item) with { AsOf = December, IsAfterTeachingYear = true });
+        var cut = RenderPage(Dlamini(item) with { AsOf = December });
 
-        Section(cut, "obs-h").QuerySelector("p.progress-row-meta")!.TextContent.Should().Be(
-            "3 more; encounters in December still count towards Semester 2, 2026.");
+        Section(cut, "obs-h").QuerySelector("p.progress-row-meta")!.TextContent.Should().Be("3 more by 2026-12-31.");
+        cut.Markup.Should().NotContain("still count").And.NotContain("11-30");
     }
 
     [Fact]
@@ -237,7 +238,7 @@ public sealed class EpaProgressPageTests : TestContext
 
         cut.Find("p.page-subtitle").TextContent.Should().Be("1 a year · Decided as opportunity allows · Exit level 4");
         Text(Section(cut, "obs-h").QuerySelector(".epa-figure-row")!).Should().StartWith("0 of 1 in 2026");
-        Section(cut, "obs-h").QuerySelector("p.progress-row-meta")!.TextContent.Should().Be("1 more by 2026-11-30.");
+        Section(cut, "obs-h").QuerySelector("p.progress-row-meta")!.TextContent.Should().Be("1 more by 2026-12-31.");
         Section(cut, "obs-h").QuerySelectorAll(".epa-lines p").Select(Text).First().Should().Be("2025 academic year: 0 of 1, 1 short");
     }
 
@@ -513,10 +514,10 @@ public sealed class EpaProgressPageTests : TestContext
         Counting(Semester2Of2026, 3, 3, minimumReached: 2, lastObservedOn: new(2026, 9, 24)), Counting(Semester1Of2026, 0, 3)));
 
     private static EpaProgressDto Molefe(TraineeCurriculumProgressDto item)
-        => new(Cadenced(item), D, new DateOnly(2023, 1, 14), 4, false, null);
+        => new(Cadenced(item), D, new DateOnly(2023, 1, 14), 4, null);
 
     private static EpaProgressDto Dlamini(TraineeCurriculumProgressDto item)
-        => new(Cadenced(item), D, new DateOnly(2024, 1, 14), 3, false, null);
+        => new(Cadenced(item), D, new DateOnly(2024, 1, 14), 3, null);
 
     // The fixture's items carry no cadence; the cast's semester items are decided each semester.
     private static TraineeCurriculumProgressDto Cadenced(TraineeCurriculumProgressDto item)
@@ -538,8 +539,8 @@ public sealed class EpaProgressPageTests : TestContext
     private static MsfCoverageDto Coverage() => new(
         D,
         [
-            new MsfCoveragePeriodDto(2026, 1, "Semester 1, 2026", "January to June", new(2026, 1, 1), new(2026, 6, 30), new(2026, 6, 30), HasEnded: true, EpasCovered: 0),
-            new MsfCoveragePeriodDto(2026, 2, "Semester 2, 2026", "July to November", new(2026, 7, 1), new(2026, 12, 31), new(2026, 11, 30), HasEnded: false, EpasCovered: 0)
+            new MsfCoveragePeriodDto(2026, 1, "Semester 1, 2026", "January to June", new(2026, 1, 1), new(2026, 6, 30), HasEnded: true, EpasCovered: 0),
+            new MsfCoveragePeriodDto(2026, 2, "Semester 2, 2026", "July to December", new(2026, 7, 1), new(2026, 12, 31), HasEnded: false, EpasCovered: 0)
         ],
         [
             new MsfEpaCoverageDto(1, EpaId, "PAED-001", "Providing paediatric emergency care to children", IsLocal: false,

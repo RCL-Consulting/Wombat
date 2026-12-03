@@ -44,8 +44,8 @@ public sealed class GetCurriculumProgressForTraineeTests
         item.IsPerSemester.Should().BeTrue();
         item.Target.Should().Be(3);
         item.Current.Name.Should().Be("Semester 2, 2026");
-        item.Current.Months.Should().Be("July to November");
-        item.Current.NominalEnd.Should().Be(new DateOnly(2026, 11, 30));
+        item.Current.Months.Should().Be("July to December");
+        item.Current.End.Should().Be(new DateOnly(2026, 12, 31));
         item.Current.Status.Should().Be(QuotaWindowStatus.Counting);
         item.Current.Count.Should().Be(1);
         item.Current.IsMet.Should().BeFalse();
@@ -75,7 +75,7 @@ public sealed class GetCurriculumProgressForTraineeTests
 
         item.IsPerSemester.Should().BeFalse();
         item.Current.Name.Should().Be("2026 academic year");
-        item.Current.Months.Should().Be("January to November");
+        item.Current.Months.Should().Be("January to December");
         item.Current.Count.Should().Be(2);
         item.Current.IsMet.Should().BeTrue("the target is one per academic year");
         item.Current.LastObservedOn.Should().Be(new DateOnly(2026, 7, 2));
@@ -231,14 +231,14 @@ public sealed class GetCurriculumProgressForTraineeTests
         var summary = await Read(db);
 
         summary.CurrentSemesterName.Should().Be("Semester 2, 2026");
-        summary.CurrentSemesterMonths.Should().Be("July to November");
+        summary.CurrentSemesterMonths.Should().Be("July to December");
+        summary.CurrentSemesterEnd.Should().Be(new DateOnly(2026, 12, 31));
         summary.SemesterTargetsMet.Should().Be(1);
         summary.SemesterTargetsApplying.Should().Be(1);
         summary.YearTargetsMet.Should().Be(0);
         summary.YearTargetsApplying.Should().Be(1);
         summary.SemesterTargetsStart.Should().BeNull();
         summary.YearTargetsStart.Should().BeNull();
-        summary.IsAfterTeachingYear.Should().BeFalse();
         summary.TraineeStage.Should().Be(3, "the programme started 2024-01-01");
     }
 
@@ -304,7 +304,7 @@ public sealed class GetCurriculumProgressForTraineeTests
     }
 
     [Fact]
-    public async Task InDecemberTheSecondSemesterIsStillOpen_AndThePageKnowsTheTeachingYearHasEnded()
+    public async Task InDecemberTheSecondSemesterIsStillOpen_AndEndsOnTheThirtyFirst()
     {
         await using var db = CreateDb();
         SeedCurriculum(db);
@@ -313,8 +313,8 @@ public sealed class GetCurriculumProgressForTraineeTests
 
         var summary = await Read(db, new DateOnly(2026, 12, 15));
 
-        summary.IsAfterTeachingYear.Should().BeTrue();
         summary.CurrentSemesterName.Should().Be("Semester 2, 2026");
+        summary.CurrentSemesterEnd.Should().Be(new DateOnly(2026, 12, 31), "semester 2 ends on 31 December (T429)");
         summary.Items.Single(entry => entry.EpaCode == "PAED-001").Current.Count.Should().Be(2);
     }
 
@@ -518,7 +518,7 @@ public sealed class GetCurriculumProgressForTraineeTests
     [Fact]
     public async Task AWithdrawnTrainee_ReadsThePeriodTheirProgrammeEndedIn_AsHoldingNoTarget()
     {
-        // T252, the G2 browser case: deactivated with a last day of 20 August 2026, before November, the last month of
+        // T252, the G2 browser case: deactivated with a last day of 20 August 2026, before December, the last month of
         // semester 2 and of the academic year. Neither holds a target (D49), and what was credited in them still shows.
         await using var db = CreateDb();
         SeedCurriculum(db);
@@ -642,7 +642,7 @@ public sealed class GetCurriculumProgressForTraineeTests
     [Fact]
     public async Task ADeactivatedProgramme_IsReadWithItsEnd_SoThePeriodItCutShortIsExempt_AndNoStartIsAnnounced()
     {
-        // T209, D49. Deactivated on 15 October 2026, before November, the last month of semester 2 and of the academic
+        // T209, D49. Deactivated on 15 October 2026, before December, the last month of semester 2 and of the academic
         // year: neither holds a target, and both still show what was credited. The summary must not announce when targets
         // "start" either: that is D14's sentence for a late start, and this trainee's first counted window is 2024's.
         await using var db = CreateDb();
@@ -677,16 +677,16 @@ public sealed class GetCurriculumProgressForTraineeTests
     [Fact]
     public async Task AGraduationInTheLastMonth_HoldsThatPeriodToItsFullTarget()
     {
-        // D49: an end in November leaves semester 2 and the academic year whole.
+        // D49: an end in December, the last month of semester 2 and of the academic year since T429, leaves both whole.
         await using var db = CreateDb();
         SeedCurriculum(db);
         AddRow(db, SemesterItemId, 2026, 2, counts: 2);
         db.SaveChanges();
-        db.Set<TraineeProfile>().Local.Single().Complete(new DateOnly(2026, 11, 20), today: new DateOnly(2026, 11, 20));
+        db.Set<TraineeProfile>().Local.Single().Complete(new DateOnly(2026, 12, 10), today: new DateOnly(2026, 12, 10));
         db.SaveChanges();
         db.ChangeTracker.Clear();
 
-        var summary = await ReadSpan(db, periodsFrom: new DateOnly(2026, 7, 1), asOf: new DateOnly(2026, 11, 20));
+        var summary = await ReadSpan(db, periodsFrom: new DateOnly(2026, 7, 1), asOf: new DateOnly(2026, 12, 10));
 
         var semester = summary.Items.Single(entry => entry.EpaCode == "PAED-001");
         semester.Current.Status.Should().Be(QuotaWindowStatus.Counting);

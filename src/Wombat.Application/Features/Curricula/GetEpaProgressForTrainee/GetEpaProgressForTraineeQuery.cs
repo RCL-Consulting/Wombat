@@ -43,16 +43,12 @@ public sealed record GetEpaProgressForTraineeQuery(ClaimsPrincipal Principal, in
 /// </param>
 /// <param name="AsOf">The day the figures are for: today, or an ended programme's last day.</param>
 /// <param name="TraineeStage">The training year on <paramref name="AsOf" />; null before the programme starts.</param>
-/// <param name="IsAfterTeachingYear">
-/// <paramref name="AsOf" /> is in December, after the College's January to November year (D40).
-/// </param>
 /// <param name="Ended">How the programme ended, when it has (T252); null while it runs.</param>
 public sealed record EpaProgressDto(
     TraineeCurriculumProgressDto Item,
     DateOnly AsOf,
     DateOnly ProgrammeStartDate,
     int? TraineeStage,
-    bool IsAfterTeachingYear,
     ProgrammeEndDto? Ended);
 
 public sealed class GetEpaProgressForTraineeQueryValidator : AbstractValidator<GetEpaProgressForTraineeQuery>
@@ -119,7 +115,6 @@ public sealed class GetEpaProgressForTraineeQueryHandler : IRequestHandler<GetEp
             asOf,
             profile.ProgrammeStartDate,
             profile.GetStage(asOf),
-            asOf > AcademicPeriod.Containing(asOf).NominalEnd,
             ended);
     }
 }

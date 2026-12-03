@@ -230,7 +230,7 @@ public sealed partial class MsfCoverageRenderingTests : TestContext
         Details(cut.Find("dl.details-list")).Should().Equal(new Dictionary<string, string>
         {
             ["Semester 1, 2026 (January to June)"] = "1 of 3 EPAs covered",
-            ["Semester 2, 2026 (July to November)"] = "0 of 3 EPAs covered so far"
+            ["Semester 2, 2026 (July to December)"] = "0 of 3 EPAs covered so far"
         });
         cut.FindAll(".badge").Should().BeEmpty("coverage is not a verdict against a target, so it takes no tint");
     }
@@ -328,8 +328,8 @@ public sealed partial class MsfCoverageRenderingTests : TestContext
 
     private static MsfCoveragePeriodDto Period(int year, int semester, bool hasEnded)
         => semester == 1
-            ? new(year, 1, $"Semester 1, {year}", "January to June", new(year, 1, 1), new(year, 6, 30), new(year, 6, 30), hasEnded, 0)
-            : new(year, 2, $"Semester 2, {year}", "July to November", new(year, 7, 1), new(year, 12, 31), new(year, 11, 30), hasEnded, 0);
+            ? new(year, 1, $"Semester 1, {year}", "January to June", new(year, 1, 1), new(year, 6, 30), hasEnded, 0)
+            : new(year, 2, $"Semester 2, {year}", "July to December", new(year, 7, 1), new(year, 12, 31), hasEnded, 0);
 
     private static MsfCoverageDto Coverage(MsfCoveragePeriodDto[] periods, params MsfEpaCoverageDto[] epas)
         => new(new DateOnly(2026, 9, 23), periods, epas);
@@ -388,13 +388,13 @@ public sealed partial class MsfCoverageRenderingTests : TestContext
     {
         TraineeCurriculumProgressDto Item(int epaId, string code) => new(
             100 + epaId, epaId, code, $"{code} title", QuotaPeriod.Semester, 3,
-            new QuotaWindowDto("Semester 2, 2026", "July to November", new(2026, 7, 1), new(2026, 11, 30),
+            new QuotaWindowDto("Semester 2, 2026", "July to December", new(2026, 7, 1), new(2026, 12, 31),
                 QuotaWindowStatus.Counting, 1, 3, false, 2, 33, 1, new DateOnly(2026, 8, 1), true, null, null),
             null, 3, "3a", null);
 
         return new TraineeCurriculumProgressSummaryDto(
-            new DateOnly(2026, 9, 23), new DateOnly(2025, 1, 1), 2, "Semester 2, 2026", "July to November",
-            new DateOnly(2026, 11, 30), false, 0, 2, 0, 0, true, false, false, null, null,
+            new DateOnly(2026, 9, 23), new DateOnly(2025, 1, 1), 2, "Semester 2, 2026", "July to December",
+            new DateOnly(2026, 12, 31), 0, 2, 0, 0, true, false, false, null, null,
             [Item(7, "PAED-001"), Item(8, "PAED-002")]);
     }
 

@@ -37,8 +37,8 @@ namespace Wombat.Web.Tests.Progress;
 /// and that the rebuild runs only once the operator has confirmed it.
 /// </para>
 /// <para>
-/// Every date is fixed. 23 September 2026 is in semester 2 of the 2026 academic year, whose College end is
-/// 30 November. The read models are what the reader would build for the stated programme start on that day,
+/// Every date is fixed. 23 September 2026 is in semester 2 of the 2026 academic year, which ends on
+/// 31 December. The read models are what the reader would build for the stated programme start on that day,
 /// so a fixture that could not occur (a semester item exempt beside a counting one, say) is never rendered.
 /// </para>
 /// </remarks>
@@ -47,11 +47,11 @@ public sealed class QuotaProgressRenderingTests : WombatTestContext
     private static readonly DateOnly AsOf = new(2026, 9, 23);
 
     private static readonly WindowShape Semester1Of2025 = new("Semester 1, 2025", "January to June", new(2025, 1, 1), new(2025, 6, 30));
-    private static readonly WindowShape Semester2Of2025 = new("Semester 2, 2025", "July to November", new(2025, 7, 1), new(2025, 11, 30));
+    private static readonly WindowShape Semester2Of2025 = new("Semester 2, 2025", "July to December", new(2025, 7, 1), new(2025, 12, 31));
     private static readonly WindowShape Semester1Of2026 = new("Semester 1, 2026", "January to June", new(2026, 1, 1), new(2026, 6, 30));
-    private static readonly WindowShape Semester2Of2026 = new("Semester 2, 2026", "July to November", new(2026, 7, 1), new(2026, 11, 30));
-    private static readonly WindowShape Year2026 = new("2026 academic year", "January to November", new(2026, 1, 1), new(2026, 11, 30));
-    private static readonly WindowShape Year2025 = new("2025 academic year", "January to November", new(2025, 1, 1), new(2025, 11, 30));
+    private static readonly WindowShape Semester2Of2026 = new("Semester 2, 2026", "July to December", new(2026, 7, 1), new(2026, 12, 31));
+    private static readonly WindowShape Year2026 = new("2026 academic year", "January to December", new(2026, 1, 1), new(2026, 12, 31));
+    private static readonly WindowShape Year2025 = new("2025 academic year", "January to December", new(2025, 1, 1), new(2025, 12, 31));
 
     private readonly CultureInfo _originalCulture = CultureInfo.CurrentCulture;
     private readonly CultureInfo _originalUiCulture = CultureInfo.CurrentUICulture;
@@ -162,18 +162,18 @@ public sealed class QuotaProgressRenderingTests : WombatTestContext
             exemptTrainees: 2,
             new EpaTargetCoverage(1, "PAED-001", "Providing paediatric emergency care to children", QuotaPeriod.Semester, 3, 4, 9, 2)));
         Text(plural.Find("p.needs-you-rule")).Should().Be(
-            "2 registrars exempt this period, not counted. Fewest registrars met first. Semester 2, 2026 ends on 2026-11-30.");
+            "2 registrars exempt this period, not counted. Fewest registrars met first. Semester 2, 2026 ends on 2026-12-31.");
 
         var singular = RenderCoverage(Coverage(
             exemptTrainees: 1,
             new EpaTargetCoverage(1, "PAED-001", "Providing paediatric emergency care to children", QuotaPeriod.Semester, 3, 4, 9, 1)));
         Text(singular.Find("p.needs-you-rule")).Should().Be(
-            "1 registrar exempt this period, not counted. Fewest registrars met first. Semester 2, 2026 ends on 2026-11-30.");
+            "1 registrar exempt this period, not counted. Fewest registrars met first. Semester 2, 2026 ends on 2026-12-31.");
 
         var none = RenderCoverage(Coverage(
             exemptTrainees: 0,
             new EpaTargetCoverage(1, "PAED-001", "Providing paediatric emergency care to children", QuotaPeriod.Semester, 3, 4, 9, 0)));
-        Text(none.Find("p.needs-you-rule")).Should().Be("Fewest registrars met first. Semester 2, 2026 ends on 2026-11-30.");
+        Text(none.Find("p.needs-you-rule")).Should().Be("Fewest registrars met first. Semester 2, 2026 ends on 2026-12-31.");
         Text(none.Find("ul")).Should().NotContain("trainee", "the programme's figures count registrars (Q10)");
     }
 
@@ -355,7 +355,7 @@ public sealed class QuotaProgressRenderingTests : WombatTestContext
             window.Name,
             window.Months,
             window.Start,
-            window.NominalEnd,
+            window.End,
             QuotaWindowStatus.Counting,
             count,
             target,
@@ -373,7 +373,7 @@ public sealed class QuotaProgressRenderingTests : WombatTestContext
             window.Name,
             window.Months,
             window.Start,
-            window.NominalEnd,
+            window.End,
             QuotaWindowStatus.ExemptPartialPeriod,
             count,
             target,
@@ -392,7 +392,7 @@ public sealed class QuotaProgressRenderingTests : WombatTestContext
             window.Name,
             window.Months,
             window.Start,
-            window.NominalEnd,
+            window.End,
             status,
             count,
             target,
@@ -416,16 +416,14 @@ public sealed class QuotaProgressRenderingTests : WombatTestContext
     {
         var semesterItems = items.Where(item => item.IsPerSemester).ToList();
         var yearItems = items.Where(item => !item.IsPerSemester).ToList();
-        var semester2NominalEnd = new DateOnly(asOf.Year, 11, 30);
 
         return new TraineeCurriculumProgressSummaryDto(
             asOf,
             programmeStart,
             stage,
             CurrentSemesterName: "Semester 2, 2026",
-            CurrentSemesterMonths: "July to November",
-            CurrentSemesterNominalEnd: semester2NominalEnd,
-            IsAfterTeachingYear: asOf > semester2NominalEnd,
+            CurrentSemesterMonths: "July to December",
+            CurrentSemesterEnd: new DateOnly(asOf.Year, 12, 31),
             SemesterTargetsMet: semesterItems.Count(item => item.Current.IsMet),
             SemesterTargetsApplying: semesterItems.Count(item => item.Current.Applies),
             YearTargetsMet: yearItems.Count(item => item.Current.IsMet),
@@ -439,12 +437,12 @@ public sealed class QuotaProgressRenderingTests : WombatTestContext
     }
 
     private static CurriculumCoverage Coverage(int exemptTrainees, params EpaTargetCoverage[] epas)
-        => new(AsOf, "Semester 2, 2026", "July to November", [], epas, exemptTrainees);
+        => new(AsOf, "Semester 2, 2026", "July to December", [], epas, exemptTrainees);
 
     private static RebuildCurriculumProgressResult ARebuildResult()
         => new(ActivitiesReplayed: 6, CreditApplications: 7, ProgressRowsWritten: 4, ProgressRowsRemoved: 2, TransitionsStamped: 5);
 
-    private sealed record WindowShape(string Name, string Months, DateOnly Start, DateOnly NominalEnd);
+    private sealed record WindowShape(string Name, string Months, DateOnly Start, DateOnly End);
 
     // ---------------------------------------------------------------------------------------------
     // Rendering helpers

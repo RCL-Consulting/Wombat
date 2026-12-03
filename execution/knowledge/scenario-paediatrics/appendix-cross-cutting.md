@@ -1824,6 +1824,7 @@ Expect: The dashboard's cards stack, each Furthest short row's figure under its 
   stacks, each row a block with every text cell but Submitted labelled by its column (the Actions cell has none: its button is named for its row) and nothing scrolling inside it, and
   the row's Download is 44 px tall and the row's width (T387, R3-M04 at 390); each row's link or action stays
   reachable.
+Note: The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px. The bar "Acting as Trainee" (56 px); the menu's rows
   44 px (Home to My data rights, then Sign out at its foot). Home's cards stack at 16 to 374 (Your targets, Needs you,
   Recent decisions, My authorisations); each Furthest short row's figure under its name ("PAED-003 — ..." over "0 of 3

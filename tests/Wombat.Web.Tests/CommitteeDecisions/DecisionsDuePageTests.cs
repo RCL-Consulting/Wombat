@@ -159,14 +159,14 @@ public sealed partial class DecisionsDuePageTests : WombatTestContext
     }
 
     [Fact]
-    public void ThePeriodsHelp_SaysWhySemester2sWindowRunsToDecember_AndTheFiltersAreLabelled()
+    public void ThePeriodHasNoDecemberNote_AndTheFiltersAreLabelled()
     {
+        // T429: semester 2 ends on 31 December, the College's own end, so nothing explains a December fold any more.
         var cut = Render();
 
-        var period = cut.Find("#due-period");
-        period.GetAttribute("aria-describedby").Should().Be("due-period-help");
-        Text(cut.Find("#due-period-help")).Should().Be(
-            "The College's semester 2 ends in November; its window runs to 31 December, so December's work counts.");
+        cut.Find("#due-period").HasAttribute("aria-describedby").Should().BeFalse();
+        cut.FindAll("#due-period-help").Should().BeEmpty();
+        cut.Markup.Should().NotContain("ends in November");
         cut.Find("form.search-container").GetAttribute("aria-label").Should().Be("Filter Decisions due");
         cut.FindAll("#due-trainee option").Select(Text).Should().Equal("Every trainee", "Ada Trainee", "Lerato Late");
         cut.FindAll("#due-status option").Take(3).Select(Text).Should().Equal(

@@ -46,7 +46,6 @@ public sealed class GetEpaProgressForTraineeQueryTests
         page.Item.Previous!.Name.Should().Be("Semester 1, 2026");
         page.AsOf.Should().Be(AsOf);
         page.Ended.Should().BeNull();
-        page.IsAfterTeachingYear.Should().BeFalse();
     }
 
     [Fact]
@@ -164,7 +163,7 @@ public sealed class GetEpaProgressForTraineeQueryTests
     [Fact]
     public async Task Today_IsTheSouthAfricanDate_ByTheClock()
     {
-        // 22:30 UTC on 30 November is already 1 December in South Africa: after the College's teaching year (D40, T325).
+        // 22:30 UTC on 30 November is already 1 December in South Africa (T325).
         await using var db = CreateDb();
         Seed(db);
         db.SaveChanges();
@@ -174,7 +173,6 @@ public sealed class GetEpaProgressForTraineeQueryTests
             new GetEpaProgressForTraineeQuery(TestPrincipals.Trainee(Trainee), SemesterEpaId), CancellationToken.None);
 
         page!.AsOf.Should().Be(new DateOnly(2026, 12, 1));
-        page.IsAfterTeachingYear.Should().BeTrue();
     }
 
     private static Task<EpaProgressDto?> Read(ApplicationDbContext db, int epaId)

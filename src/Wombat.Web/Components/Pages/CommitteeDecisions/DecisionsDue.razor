@@ -58,13 +58,12 @@
       }
       <div class="search-field">
         <label for="due-period">Period</label>
-        <select id="due-period" name="@DecisionsDueText.PeriodKey" class="form-select" aria-describedby="due-period-help" @bind="_periodField">
+        <select id="due-period" name="@DecisionsDueText.PeriodKey" class="form-select" @bind="_periodField">
           @foreach (var period in _periods)
           {
             <option value="@period.Key">@period.Label</option>
           }
         </select>
-        <small id="due-period-help" class="field-help">@DecisionsDueText.PeriodHelp</small>
       </div>
       <div class="search-field">
         <label for="due-trainee">Trainee</label>

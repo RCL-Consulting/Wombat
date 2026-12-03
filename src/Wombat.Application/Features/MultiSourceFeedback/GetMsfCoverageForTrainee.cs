@@ -79,7 +79,7 @@ namespace Wombat.Application.Features.MultiSourceFeedback;
 /// <param name="To">The last day of the span. Defaults to <paramref name="AsOf" />.</param>
 /// <param name="AsOf">
 /// The day read as today: <paramref name="To" />'s default, and the day a semester has ended before when its last day,
-/// 31 December for semester 2 (D40's December fold), is behind it. Defaults to today in South Africa. The pages leave it
+/// 31 December for semester 2, is behind it. Defaults to today in South Africa. The pages leave it
 /// null; it pins the calendar's edges in a test, as it does for the standing and the progress reader.
 /// </param>
 public sealed record GetMsfCoverageForTraineeQuery(
@@ -208,7 +208,6 @@ public sealed class GetMsfCoverageForTraineeQueryHandler
                 QuotaText.Months(period),
                 period.Start,
                 period.End,
-                period.NominalEnd,
                 HasEnded: period.End < today,
                 EpasCovered: epas.Count(epa => epa.For(period.Year, period.Semester)?.IsCovered == true)))
             .ToArray();
@@ -267,9 +266,8 @@ public sealed record MsfCoverageDto(
 
 /// <summary>One semester of the span, as a reader names it.</summary>
 /// <param name="Name">"Semester 1, 2026".</param>
-/// <param name="Months">"January to June", on the College's calendar.</param>
-/// <param name="End">The last day a campaign's close is bucketed in: 31 December for semester 2 (D40's December fold).</param>
-/// <param name="NominalEnd">The semester's last day on the College's calendar: 30 November for semester 2.</param>
+/// <param name="Months">"January to June".</param>
+/// <param name="End">The semester's last day, and the last day a campaign's close is bucketed in: 31 December for semester 2.</param>
 /// <param name="HasEnded">
 /// <see cref="End" /> is behind the day read as today, so no campaign can still close in it. One that closed in it can
 /// still be released, so an ended semester's coverage can still grow, and nothing may word it as final.
@@ -282,7 +280,6 @@ public sealed record MsfCoveragePeriodDto(
     string Months,
     DateOnly Start,
     DateOnly End,
-    DateOnly NominalEnd,
     bool HasEnded,
     int EpasCovered);
 

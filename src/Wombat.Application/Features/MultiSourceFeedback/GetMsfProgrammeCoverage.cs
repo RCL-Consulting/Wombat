@@ -41,7 +41,7 @@ namespace Wombat.Application.Features.MultiSourceFeedback;
 /// <para>
 /// <b>Which semesters.</b> The one containing the day read as today, and the one before it: what each trainee's progress
 /// page shows. A trainee counts in a semester only once their programme has started by its last day (31 December for
-/// semester 2, D40), the rule by which their own card leaves out the earlier semester (<see cref="MsfSemesterCoverage.CountsIn" />,
+/// semester 2), the rule by which their own card leaves out the earlier semester (<see cref="MsfSemesterCoverage.CountsIn" />,
 /// the one implementation both read).
 /// </para>
 /// </remarks>

@@ -16,7 +16,7 @@ namespace Wombat.Application.Tests.Features.Programme;
 /// <summary>
 /// The paediatric cast at Step 3.52, cut down to what flow 06's reads need (T358, lane A2): five registrars at Kgosi Kgari
 /// Teaching Hospital in Paediatrics, a surgical registrar beside them, another hospital's registrar, and the staff who read
-/// them. Today is D, 2026-10-04 (semester 2 of 2026, which ends on 2026-11-30).
+/// them. Today is D, 2026-10-04 (semester 2 of 2026, which ends on 2026-12-31).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -367,7 +367,7 @@ internal static class ProgrammeCast
             PanelId = panelId,
             TraineeUserId = traineeUserId,
             ReviewPeriodFrom = new AcademicPeriod(2026, semester).Start,
-            ReviewPeriodTo = new AcademicPeriod(2026, semester).NominalEnd,
+            ReviewPeriodTo = new AcademicPeriod(2026, semester).End,
             ScheduledOn = scheduledOn
         };
         db.CommitteeReviews.Add(review);

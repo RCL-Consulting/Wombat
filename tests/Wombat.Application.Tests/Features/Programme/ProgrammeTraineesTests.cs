@@ -32,7 +32,7 @@ public sealed class ProgrammeTraineesTests
         result.Read.ExemptCount.Should().Be(0);
         result.MatchCount.Should().Be(5);
         result.Read.CurrentSemesterName.Should().Be("Semester 2, 2026");
-        result.Read.CurrentSemesterEnd.Should().Be(new DateOnly(2026, 11, 30));
+        result.Read.CurrentSemesterEnd.Should().Be(new DateOnly(2026, 12, 31));
 
         var dlamini = Row(result, Dlamini);
         dlamini.Name.Should().Be("Anele Dlamini");
@@ -47,7 +47,7 @@ public sealed class ProgrammeTraineesTests
         Row(result, Mahlangu).FurthestShort.Select(epa => epa.EpaCode).Should().Equal("PAED-001", "PAED-003", "PAED-005");
         Row(result, Mahlangu).FurthestShort.Should().OnlyContain(epa =>
             epa.Count == 0 && epa.Target == 3 && epa.Short == 3 && epa.IsPerSemester &&
-            epa.WindowEnd == new DateOnly(2026, 11, 30) && epa.AcademicYear == 2026);
+            epa.WindowEnd == new DateOnly(2026, 12, 31) && epa.AcademicYear == 2026);
         Row(result, DuPlessis).FurthestShort.Select(epa => epa.EpaCode).Should().Equal("PAED-001", "PAED-002", "PAED-003");
     }
 

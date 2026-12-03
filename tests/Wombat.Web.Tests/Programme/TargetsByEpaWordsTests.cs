@@ -43,9 +43,9 @@ public sealed class TargetsByEpaWordsTests
     [Fact]
     public void TheRule_HasTheOneExemptionWording()
     {
-        TargetsByEpaWords.Rule(Coverage()).Should().Be("Fewest registrars met first. Semester 2, 2026 ends on 2026-11-30.");
+        TargetsByEpaWords.Rule(Coverage()).Should().Be("Fewest registrars met first. Semester 2, 2026 ends on 2026-12-31.");
         TargetsByEpaWords.Rule(Coverage(exempt: 1)).Should().Be(
-            "1 registrar exempt this period, not counted. Fewest registrars met first. Semester 2, 2026 ends on 2026-11-30.");
+            "1 registrar exempt this period, not counted. Fewest registrars met first. Semester 2, 2026 ends on 2026-12-31.");
         TargetsByEpaWords.Rule(Coverage(exempt: 3)).Should().StartWith("3 registrars exempt this period, not counted. ");
     }
 

@@ -5,7 +5,7 @@ namespace Wombat.Web.Tests.Progress;
 
 /// <summary>
 /// Hand-built read models for flow 05's words (T355): the windows and items the reader would build for the cast on the
-/// day given. 3 October 2026 (D) is in semester 2 of the 2026 academic year, whose College end is 30 November.
+/// day given. 3 October 2026 (D) is in semester 2 of the 2026 academic year, which ends on 31 December.
 /// </summary>
 internal static class ProgressFixtures
 {
@@ -14,14 +14,14 @@ internal static class ProgressFixtures
     public static readonly DateOnly December = new(2026, 12, 7);
 
     public static readonly Window Semester1Of2026 = new("Semester 1, 2026", "January to June", new(2026, 1, 1), new(2026, 6, 30));
-    public static readonly Window Semester2Of2026 = new("Semester 2, 2026", "July to November", new(2026, 7, 1), new(2026, 11, 30));
-    public static readonly Window Year2026 = new("2026 academic year", "January to November", new(2026, 1, 1), new(2026, 11, 30));
-    public static readonly Window Year2025 = new("2025 academic year", "January to November", new(2025, 1, 1), new(2025, 11, 30));
+    public static readonly Window Semester2Of2026 = new("Semester 2, 2026", "July to December", new(2026, 7, 1), new(2026, 12, 31));
+    public static readonly Window Year2026 = new("2026 academic year", "January to December", new(2026, 1, 1), new(2026, 12, 31));
+    public static readonly Window Year2025 = new("2025 academic year", "January to December", new(2025, 1, 1), new(2025, 12, 31));
 
     public static QuotaWindowDto Counting(
         Window window, int count, int target, int minimumReached = 0, DateOnly? lastObservedOn = null, bool declared = true)
         => new(
-            window.Name, window.Months, window.Start, window.NominalEnd, QuotaWindowStatus.Counting, count, target,
+            window.Name, window.Months, window.Start, window.End, QuotaWindowStatus.Counting, count, target,
             IsMet: count >= target,
             Shortfall: Math.Max(0, target - count),
             PercentOfTarget: Math.Min(100, count * 100 / target),
@@ -33,7 +33,7 @@ internal static class ProgressFixtures
 
     public static QuotaWindowDto Waived(Window window, QuotaWindowStatus status, int count, int target, string? firstCountedName = null)
         => new(
-            window.Name, window.Months, window.Start, window.NominalEnd, status, count, target,
+            window.Name, window.Months, window.Start, window.End, status, count, target,
             IsMet: false, Shortfall: 0, PercentOfTarget: 0, MinimumLevelReachedCount: count,
             LastObservedOn: null, LastObservedOnDeclared: false,
             firstCountedName, FirstCountedOn: firstCountedName is null ? null : new DateOnly(2027, 1, 1));
@@ -65,16 +65,14 @@ internal static class ProgressFixtures
     {
         var semesterItems = items.Where(item => item.IsPerSemester).ToList();
         var yearItems = items.Where(item => !item.IsPerSemester).ToList();
-        var nominalEnd = new DateOnly(asOf.Year, 11, 30);
 
         return new TraineeCurriculumProgressSummaryDto(
             asOf,
             programmeStart,
             stage,
             CurrentSemesterName: $"Semester 2, {asOf.Year}",
-            CurrentSemesterMonths: "July to November",
-            CurrentSemesterNominalEnd: nominalEnd,
-            IsAfterTeachingYear: asOf > nominalEnd,
+            CurrentSemesterMonths: "July to December",
+            CurrentSemesterEnd: new DateOnly(asOf.Year, 12, 31),
             SemesterTargetsMet: semesterItems.Count(item => item.Current.IsMet),
             SemesterTargetsApplying: semesterItems.Count(item => item.Current.Applies),
             YearTargetsMet: yearItems.Count(item => item.Current.IsMet),
@@ -87,5 +85,5 @@ internal static class ProgressFixtures
             Items: items);
     }
 
-    public sealed record Window(string Name, string Months, DateOnly Start, DateOnly NominalEnd);
+    public sealed record Window(string Name, string Months, DateOnly Start, DateOnly End);
 }

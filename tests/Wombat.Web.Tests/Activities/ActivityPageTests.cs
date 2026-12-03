@@ -1285,9 +1285,9 @@ public sealed class ActivityPageTests : TestContext
         => new(
             2, "PAED-001", QuotaPeriod.Semester,
             new QuotaWindowDto(
-                isCurrent ? "Semester 2, 2026" : "Semester 1, 2026", "July to November",
+                isCurrent ? "Semester 2, 2026" : "Semester 1, 2026", "July to December",
                 isCurrent ? new DateOnly(2026, 7, 1) : new DateOnly(2026, 1, 1),
-                isCurrent ? new DateOnly(2026, 11, 30) : new DateOnly(2026, 6, 30),
+                isCurrent ? new DateOnly(2026, 12, 31) : new DateOnly(2026, 6, 30),
                 QuotaWindowStatus.Counting, count, 3,
                 IsMet: count >= 3, Shortfall: Math.Max(0, 3 - count), PercentOfTarget: Math.Min(100, count * 100 / 3),
                 MinimumLevelReachedCount: count, LastObservedOn: null, LastObservedOnDeclared: false,

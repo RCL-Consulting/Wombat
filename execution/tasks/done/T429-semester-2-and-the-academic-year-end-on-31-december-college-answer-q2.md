@@ -1,11 +1,13 @@
 ---
 id: T429
 title: Semester 2 and the academic year end on 31 December (College answer, Q2)
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-03
+started: 2026-12-03
+completed: 2026-12-03
 ---
 
 # T429 — Semester 2 and the academic year end on 31 December (College answer, Q2)
@@ -39,11 +41,19 @@ replays' month-end wording ("3 more by 2026-11-30", "The 2026 academic year ende
 
 ## Verification
 
-- [ ] An encounter on 15 December lands in semester 2, whose end reads 31 December, with no December notice — Domain test
-- [ ] Quota windows and on-time-start rules read December — tests
-- [ ] No page or document says the year ends on 30 November — grep of src and a bUnit check
-- [ ] Runbook Expects updated; design tools 0 problems; suites green; Integration once on master
+- [x] An encounter on 15 December lands in semester 2, whose end reads 31 December, with no December notice — Domain test
+- [x] Quota windows and on-time-start rules read December — tests
+- [x] No page or document says the year ends on 30 November — grep of src and a bUnit check
+- [x] Runbook Expects updated; design tools 0 problems; suites green; Integration once on master (after the batch)
 
 ## Related
 
 D13, D40, D41, D42 (EPA-PROGRAMME § 3); `AcademicPeriod.cs`, `QuotaWindow.cs`; T430.
+
+## Outcome (2026-12-03)
+
+q25 (`59b85325`, review `ac6916d1`): `AcademicPeriod.End` is 30 June / 31 December, the only end; `NominalEnd`,
+`LastTeachingMonth` and the December notice removed; `QuotaWindow`'s last month is 1 June / 1 December, so D49 now exempts
+a programme ending in November (du Plessis's semester 2 reads "no target"; finishing part-way is College follow-up Q2).
+No re-bucketing (D41). Runbook Expects at 12-31, earlier Actuals noted "predates T429"; the PDF baseline predates it.
+Merged with T430: Domain 1215, Application 5177, Infrastructure 1349, Architecture 58, Web 5628.

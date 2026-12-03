@@ -14,7 +14,7 @@ Programme trainees (`/programme/trainees`, `Pages/Programme/ProgrammeTrainees.ra
 
 | Asked | Heading | Rule line |
 |---|---|---|
-| Nothing | "5 current registrars" | "Fewest met first, then by surname. Semester 2, 2026 ends on 2026-11-30."; with an exempt registrar, "Fewest met first, then by surname. 1 registrar exempt this period, not counted, listed last." |
+| Nothing | "5 current registrars" | "Fewest met first, then by surname. Semester 2, 2026 ends on 2026-12-31."; with an exempt registrar, "Fewest met first, then by surname. 1 registrar exempt this period, not counted, listed last." |
 | Short on | "5 of 5 current registrars are short on PAED-002" | "PAED-002 — Managing common paediatric presentations, 3 per semester. Furthest from its target first, then fewest EPAs met, then by surname." |
 | Training year | "2 of 5 current registrars are in training year 1" | as Nothing |
 | Nothing filed | "5 of 5 current registrars have filed nothing in 30 days" | "Nothing filed (a draft is not filed) in the last 30 days; a recorded MSF counts. A registrar admitted less than 30 days ago is not listed. Longest without first." |
@@ -27,7 +27,7 @@ Every count has its singular ("1 current registrar", "1 of 5 … is", "has"). No
 `table.clinic-table.clinic-table--stack.clinic-table--stack-wide.clinic-table--index` in a `.table-container.shadow`, its caption visually hidden ("Current registrars, fewest EPAs met first"; "Current registrars short on PAED-002, furthest from its target first"; "Current registrars with nothing filed in 30 days"; "Current registrars matching these filters"; ", one exempt this period" when any is). Each row is headed by the registrar (`th scope="row"`, `a.progress-row-link` to `/programme/trainees/{ProfileId}`), then Training year (the number, or "Not started"), then the columns the filter asks for:
 
 - **The roster** (nothing, or Training year): This semester ("0 of 10" over "EPAs met this semester"), In 2026 ("0 of 5" over "EPAs met in 2026"), Furthest short ("PAED-002, PAED-003, PAED-005" over "0 of 3 each this semester"; one EPA, its own figure; different figures, "PAED-001: 1 of 3 this semester · PAED-010: 0 of 1 in 2026"; none short, "Every target met"), Last filed ("2026-09-27", or "Nothing filed yet").
-- **Short on**: the EPA's own column first, headed by its code ("PAED-002": "0 of 3 this semester" over "3 more by 2026-11-30"), then This semester, In 2026 and Last filed.
+- **Short on**: the EPA's own column first, headed by its code ("PAED-002": "0 of 3 this semester" over "3 more by 2026-12-31"), then This semester, In 2026 and Last filed.
 - **Nothing filed**: Last filed first, then This semester and In 2026.
 
 A figure is `span.count-figure` over `p.count-meta`; a window with no target is "none apply yet" over "Semester targets" ("Yearly targets"). **An exempt registrar** is listed last, its figure cells one cell (`colspan`) labelled "This period": the badge "Exempt this period" (`badge-draft`) over why, in words, "Starts on 2027-01-01" or "Started part-way through the period" (review 9). Every cell but the row's header carries `data-label`.

@@ -435,7 +435,7 @@ Expect: Within a minute of her admission the tab moves to the sign-in page, whic
   The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
   (T341); a reload shows the plain page.
 
-Step 2.41 — Everyone reviews their account; Dr Khumalo corrects her name (act-2-onboarding.md:1134)
+Step 2.41 — Everyone reviews their account; Dr Khumalo corrects her name (act-2-onboarding.md:1136)
 Role: Every role in this act — each person onboarded here, signed in as themselves
 Route: /account/profile → /account/profile/submit → /account/profile
 Do: Each opens My account (the name in the top bar). Dr Khumalo changes her first name from "Fatma" to "Fatima" and
@@ -626,7 +626,7 @@ Expect: The tab leaves for the sign-in page by itself, which says "Your session 
   The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
   (T341); a reload shows the plain page. The refusal's address carries no code either.
 
-Step A.7.12 — The anonymous pages on a phone (appendix-cross-cutting.md:2109)
+Step A.7.12 — The anonymous pages on a phone (appendix-cross-cutting.md:2110)
 Role: Anonymous — a verifier
 Route: /account/login → /account/forgot-password → /portfolio/verify
 Do: At 390 px, open the sign-in page and the forgot-password page. Then verify Dr Molefe's second portfolio PDF, the
@@ -639,7 +639,7 @@ Expect: The sign-in card fits the width. Every field, toggle, button and link on
   their Wombat user ids, never by name. The institution that issued the document can say whose they are." (M3 b), the
   hash kept on one line in its field (a text field scrolls; it does not wrap).
 
-Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2168)
+Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2169)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /account/login → / → /account/profile → /account/profile/submit → /account/profile → /account/change-password → /admin/users/{UserId} → /admin/activity-types/{ActivityTypeId:int} → /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: With a contrast checker (axe, or the browser's accessibility audit), check each pair below:
@@ -660,7 +660,7 @@ Expect: Every pair meets WCAG 2.1 AA: text 4.5:1, large text 3:1, and 3:1 for a 
   ring. Muted text passes on the page background since T086, and so Publish's reason, muted text, meets 4.5:1; white on
   Publish is 5.88:1.
 
-Step 5.19 — Dr Molefe's open session ends (act-5-graduation.md:793)
+Step 5.19 — Dr Molefe's open session ends (act-5-graduation.md:795)
 Role: Former trainee (no role; a trainee record) — Dr Lerato Molefe
 Route: /portfolio/progress → /account/session-ended → /account/login
 Do: Go back to the tab left open at Step 5.15 and wait up to a minute.

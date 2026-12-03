@@ -89,8 +89,8 @@ public static class RegistrarWords
     public const string ReviewsFailed = ReviewsFailedLead + " " + TryAgainRest;
 
     /// <summary>
-    /// This period's line (r1): "Semester 2, 2026 ends on 2026-11-30. Training year 1 sets the minimum level each encounter
-    /// is judged against." Its first sentence is My progress's (<see cref="ProgressWords.EndsLine" />), December's included.
+    /// This period's line (r1): "Semester 2, 2026 ends on 2026-12-31. Training year 1 sets the minimum level each encounter
+    /// is judged against." Its first sentence is My progress's (<see cref="ProgressWords.EndsLine" />).
     /// </summary>
     public static string PeriodLine(TraineeCurriculumProgressSummaryDto summary)
     {

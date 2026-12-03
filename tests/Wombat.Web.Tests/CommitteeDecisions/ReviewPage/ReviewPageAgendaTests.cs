@@ -594,8 +594,8 @@ public sealed class ReviewPageAgendaTests : ReviewPageTestBase
 
         Sender.On<GetMsfCoverageForTraineeQuery>(_ => new MsfCoverageDto(new DateOnly(2026, 12, 31),
         [
-            new MsfCoveragePeriodDto(2026, 2, "Semester 2, 2026", "July to November", new DateOnly(2026, 7, 1),
-                new DateOnly(2026, 12, 31), new DateOnly(2026, 11, 30), false, 0)
+            new MsfCoveragePeriodDto(2026, 2, "Semester 2, 2026", "July to December", new DateOnly(2026, 7, 1),
+                new DateOnly(2026, 12, 31), false, 0)
         ],
         [
             new MsfEpaCoverageDto(501, 1, "PAED-001", "Providing paediatric emergency care to children", false,

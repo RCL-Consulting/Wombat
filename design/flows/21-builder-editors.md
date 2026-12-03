@@ -1008,7 +1008,7 @@ Expect:
     activity type does not exist, or you cannot open it.", with Go to Activity types, Activity types lit in her menu and
     no id shown: a type she may neither write nor open is not listed (T300, T211, R2-B09).
 
-Step A.7.9 — Prof Mbatha on her phone (appendix-cross-cutting.md:1994)
+Step A.7.9 — Prof Mbatha on her phone (appendix-cross-cutting.md:1995)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: / → /admin/users → /admin/users/{UserId} → /admin/trainees → /admin/trainees/edit → /admin/activity-types/{ActivityTypeId:int}
 Do: At 390 px, read Home, then open Users and Dr Dlamini's account, Trainees and Dr Dlamini's profile, then the KGK
@@ -1040,7 +1040,7 @@ Expect: Nothing scrolls sideways on any of them (T323).
     Edit, Delete, Add state and Add move 44 px; under them "Drawn from the tables" draws the workflow top to bottom,
     since its two columns do not fit the card at 1:1, neither scaled nor scrolled; Edit as JSON closed.
 
-Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2168)
+Step A.7.14 — Prof Mbatha's pages, checked for contrast (appendix-cross-cutting.md:2169)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /account/login → / → /account/profile → /account/profile/submit → /account/profile → /account/change-password → /admin/users/{UserId} → /admin/activity-types/{ActivityTypeId:int} → /committee/reviews → /committee/reviews/{ReviewId:int}
 Do: With a contrast checker (axe, or the browser's accessibility audit), check each pair below:
@@ -1061,7 +1061,7 @@ Expect: Every pair meets WCAG 2.1 AA: text 4.5:1, large text 3:1, and 3:1 for a 
   ring. Muted text passes on the page background since T086, and so Publish's reason, muted text, meets 4.5:1; white on
   Publish is 5.88:1.
 
-Step 3.18 — Dr du Plessis logs a teaching session (act-3-operations.md:562)
+Step 3.18 — Dr du Plessis logs a teaching session (act-3-operations.md:563)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=kgk_teaching_log → /activities/{ActivityId:int}
 Do: Choose KGK Teaching Session Log, under Logged by you. Fill in the topic "Recognising the sick child: a triage

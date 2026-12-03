@@ -5,21 +5,17 @@ namespace Wombat.Domain.Curricula;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>The calendar (D13, D40).</b> The College runs one national academic year, January to November, with
-/// the semester boundary in June. Semester 1 is 1 January to 30 June; semester 2 is 1 July to 31 December.
-/// Two readings in that are this repository's, not the College's. Each lives in exactly one place:
+/// <b>The calendar (D13, D40, revised by T429).</b> The College runs one national academic year, January to December,
+/// with the semester boundary in June. Semester 1 is 1 January to 30 June; semester 2 is 1 July to 31 December. The
+/// College confirmed semester 2 as "July – December" (2026-12-03), so December is an ordinary month of semester 2: there is
+/// no fold-in, and no end date for a reader other than <see cref="End" />.
 /// </para>
-/// <list type="bullet">
-/// <item><b>June is semester 1.</b> The College said "boundary in June" without saying which side June falls
-/// on, or on which day. <see cref="SecondSemesterStartMonth" /> and <see cref="SecondSemesterStartDay" /> are
-/// the only place that reading lives, and a mid-June answer is expressible. If the boundary moves, a
-/// rebuild re-buckets every encounter: the bucket is recomputed from <c>Activity.ObservedOn</c>, and rows the
-/// replay does not reproduce are removed.</item>
-/// <item><b>December folds into semester 2.</b> December is outside the January–November teaching year, but
-/// nothing stops an encounter happening in it, and an encounter is still evidence. <see cref="Containing" />
-/// must be total over <see cref="DateOnly" /> because it feeds credit. The bucket runs to 31 December, and
-/// <see cref="NominalEnd" /> keeps the College's own end date for what a reader is told.</item>
-/// </list>
+/// <para>
+/// <b>June is semester 1.</b> The College said "boundary in June" without saying which side June falls on, or on which
+/// day. <see cref="SecondSemesterStartMonth" /> and <see cref="SecondSemesterStartDay" /> are the only place that reading
+/// lives, and a mid-June answer is expressible. If the boundary moves, a rebuild re-buckets every encounter: the bucket is
+/// recomputed from <c>Activity.ObservedOn</c>, and rows the replay does not reproduce are removed.
+/// </para>
 /// <para>
 /// <b>Not a training year.</b> <c>TraineeProfile.GetStage</c> counts 365-day blocks from each trainee's own
 /// programme start, and it selects the per-stage minimum level. A period is a fixed calendar window shared by
@@ -42,9 +38,6 @@ public readonly record struct AcademicPeriod
 
     /// <summary>The day of <see cref="SecondSemesterStartMonth" /> semester 2 begins on.</summary>
     public const int SecondSemesterStartDay = 1;
-
-    /// <summary>The last month of the College's academic year (D13: January to November).</summary>
-    public const int LastTeachingMonth = 11;
 
     public AcademicPeriod(int year, int semester)
     {
@@ -71,17 +64,11 @@ public readonly record struct AcademicPeriod
     /// <summary>The first day of the semester.</summary>
     public DateOnly Start => Semester == 1 ? new DateOnly(Year, 1, 1) : SecondSemesterStart(Year);
 
-    /// <summary>The last day of the bucket, inclusive. For semester 2 this is 31 December (the December fold).</summary>
-    public DateOnly End => Semester == 1 ? SecondSemesterStart(Year).AddDays(-1) : new DateOnly(Year, 12, 31);
-
     /// <summary>
-    /// The last day of the semester on the College's calendar. That is 30 November for semester 2, because D13
-    /// ends the academic year in November; it equals <see cref="End" /> for semester 1. This is what a reader
-    /// is told. Counting still runs to <see cref="End" />.
+    /// The last day of the semester, inclusive: 30 June for semester 1, 31 December for semester 2, which is also the
+    /// last day of the academic year (D13, T429). Counting and every reader use this one date.
     /// </summary>
-    public DateOnly NominalEnd => Semester == 1
-        ? End
-        : new DateOnly(Year, LastTeachingMonth, 1).AddMonths(1).AddDays(-1);
+    public DateOnly End => Semester == 1 ? SecondSemesterStart(Year).AddDays(-1) : new DateOnly(Year, 12, 31);
 
     /// <summary>The first day of semester 2 in <paramref name="year" />.</summary>
     public static DateOnly SecondSemesterStart(int year)

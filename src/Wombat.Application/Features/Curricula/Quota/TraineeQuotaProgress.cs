@@ -10,7 +10,8 @@ namespace Wombat.Application.Features.Curricula.Quota;
 
 /// <summary>One window of one item, as a reader sees it.</summary>
 /// <param name="Name">"Semester 2, 2026" or "2026 academic year".</param>
-/// <param name="Months">"July to November", on the College's calendar.</param>
+/// <param name="Months">"July to December".</param>
+/// <param name="End">The window's last day: 30 June, or 31 December for a window ending in semester 2 (T429).</param>
 /// <param name="Count">Credited encounters in the window, shown even when the target is waived.</param>
 /// <param name="MinimumLevelReachedCount">
 /// Of <see cref="Count" />, how many met the minimum level that applied WHEN each was observed (the stage at the
@@ -31,7 +32,7 @@ public sealed record QuotaWindowDto(
     string Name,
     string Months,
     DateOnly Start,
-    DateOnly NominalEnd,
+    DateOnly End,
     QuotaWindowStatus Status,
     int Count,
     int Target,
@@ -58,12 +59,11 @@ public sealed record QuotaWindowDto(
     public bool IsAfterProgrammeEnd => Status == QuotaWindowStatus.AfterProgrammeEnd;
 
     /// <summary>
-    /// Whether the window is over by <paramref name="today" />: past its last counted day, which for a window ending in
-    /// semester 2 is 31 December, a month after the College's own last day, because December encounters count towards it
-    /// (D40). Until then its count is a count so far, not a result, whether or not the trainee is still in the programme:
-    /// an encounter observed before the end can still be credited after it (T252).
+    /// Whether the window is over by <paramref name="today" />: past its last day, which for a window ending in semester 2
+    /// is 31 December (T429). Until then its count is a count so far, not a result, whether or not the trainee is still in
+    /// the programme: an encounter observed before the end can still be credited after it (T252).
     /// </summary>
-    public bool HasClosedBy(DateOnly today) => today > AcademicPeriod.Containing(NominalEnd).End;
+    public bool HasClosedBy(DateOnly today) => today > End;
 
     public static QuotaWindowDto From(QuotaWindowTally tally)
     {
@@ -73,7 +73,7 @@ public sealed record QuotaWindowDto(
             QuotaText.WindowName(tally.Window),
             QuotaText.Months(tally.Window),
             tally.Window.Start,
-            tally.Window.NominalEnd,
+            tally.Window.End,
             tally.Window.Status,
             tally.Count,
             tally.Target,
@@ -181,7 +181,6 @@ public sealed record PausedItemDto(int CurriculumItemId, int EpaId, string EpaCo
 /// </summary>
 /// <param name="AsOf">The day the figures are for.</param>
 /// <param name="TraineeStage">The training year today: <c>TraineeProfile.GetStage</c> (D17), which is not the academic year.</param>
-/// <param name="IsAfterTeachingYear">Today is in December, after the College's January–November year.</param>
 /// <param name="HasSemesterItems">The curriculum holds at least one per-semester item.</param>
 /// <param name="HasYearItems">The curriculum holds at least one per-academic-year item.</param>
 /// <param name="SemesterTargetsStart">
@@ -203,8 +202,7 @@ public sealed record TraineeCurriculumProgressSummaryDto(
     int? TraineeStage,
     string CurrentSemesterName,
     string CurrentSemesterMonths,
-    DateOnly CurrentSemesterNominalEnd,
-    bool IsAfterTeachingYear,
+    DateOnly CurrentSemesterEnd,
     int SemesterTargetsMet,
     int SemesterTargetsApplying,
     int YearTargetsMet,
@@ -374,8 +372,7 @@ public static class TraineeQuotaProgressReader
             stage,
             QuotaText.SemesterName(semester),
             QuotaText.Months(semester),
-            semester.NominalEnd,
-            asOf > semester.NominalEnd,
+            semester.End,
             result.Count(item => item.QuotaPeriod == QuotaPeriod.Semester && item.Current.IsMet),
             result.Count(item => item.QuotaPeriod == QuotaPeriod.Semester && item.Current.Applies),
             result.Count(item => item.QuotaPeriod != QuotaPeriod.Semester && item.Current.IsMet),

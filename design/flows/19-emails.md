@@ -773,7 +773,7 @@ Expect:
     training year 4." (Molefe's) and "If you were signed in to Wombat, you have been signed out once: sign in again to
     log activities and follow your progress.", with Sign in to Wombat and the sign-in link (`/account/login`).
 
-Step 3.3 — Dr Dlamini completes the request and submits it (act-3-operations.md:139)
+Step 3.3 — Dr Dlamini completes the request and submits it (act-3-operations.md:138)
 Role: Trainee — Dr Anele Dlamini
 Route: /activities/{ActivityId:int}
 Do: Type the presenting problem "Two-year-old with bronchiolitis and rising work of breathing" and submit.
@@ -789,7 +789,7 @@ Expect: The focused result reads "Submitted. It is now Requested. It is in David
     Open the Mini-CEX (Paediatrics), linking `/activities/1`; then "You got this email because Anele Dlamini named you
     on this request." and "Questions about it: ask Anele Dlamini." Dr Dlamini, the mover, is not emailed (T320, D58).
 
-Step 3.5 — Dr Naidoo rates the Mini-CEX and completes it (act-3-operations.md:184)
+Step 3.5 — Dr Naidoo rates the Mini-CEX and completes it (act-3-operations.md:183)
 Role: Assessor — Dr David Naidoo
 Route: /dashboard/switch/{role} → / → /activities/inbox → /activities/{ActivityId:int}
 Do: Choose Switch to Assessor in the sidebar, then open Activity inbox from the menu and Dr Dlamini's Mini-CEX in it.
@@ -859,9 +859,9 @@ Expect: Home's Recent decisions holds one row: the link "Mini-CEX (Paediatrics) 
   shape), linking the new activity; Dr Ndlovu is not.
   Back on Home, Recent decisions still lists only the Declined row: the new request is Requested, which is no decision,
   until Step 3.13 completes it. Your targets' Furthest short reads PAED-001 to PAED-005, each "0 of 3 this semester · 3
-  more by 2026-11-30".
+  more by 2026-12-31".
 
-Step 3.31 — Mr Smit sends Dr Zulu a reminder from Waiting for assessors (act-3-operations.md:947)
+Step 3.31 — Mr Smit sends Dr Zulu a reminder from Waiting for assessors (act-3-operations.md:948)
 Role: Coordinator — Mr Pieter Smit
 Route: / → /programme/waiting → /not-found
 Do: Open Waiting for assessors from the menu. On the Mini-CEX's row choose Send a reminder, read the dialog, then choose
@@ -891,7 +891,7 @@ Expect: The menu reads Home, Programme trainees, Waiting for assessors, Decision
   Reassign…, after Send a reminder (T359; played at Step A.5.15a), not used here. The old address is "Page not found" with status 404: the placeholder page went with the stubs (T335,
   flow 01).
 
-Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md:1002)
+Step 3.32 — The daily nudge reminds the assessors (act-3-operations.md:1003)
 Role: Administrator — devadmin@wombat.local
 Route: /admin/jobs
 Do: Run `assessor-pending-nudge` now.
@@ -908,7 +908,7 @@ Expect: The job's last run updates. Beside Step 3.31's reminder (R3-N03), the nu
   "assessors nudged 2 (activities 2)" and skips nobody. Nothing else has waited five days, so nobody else is nudged: Dr
   du Plessis's CBD has waited less than a day.
 
-Step 3.37 — Mr Smit opens the campaign (act-3-operations.md:1191)
+Step 3.37 — Mr Smit opens the campaign (act-3-operations.md:1192)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/campaigns/{CampaignId:int}
 Do: Open the campaign.
@@ -925,7 +925,7 @@ Expect: The page reads "Campaign opened; links are being sent.", focused. The st
   window `D` to `D+14`, Give feedback with its own `/msf/respond` link, and "Questions about this request: ask Pieter
   Smit at Kgosi Kgari Teaching Hospital." (T403, K15).
 
-Step 3.43 — Mr Smit resends the undelivered link (act-3-operations.md:1325)
+Step 3.43 — Mr Smit resends the undelivered link (act-3-operations.md:1326)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/campaigns/{CampaignId:int}
 Do: At least an hour after the open, open the campaign and resend.
@@ -940,7 +940,7 @@ Expect: The status card reads "8 of 9 invitees have responded." The counts read 
   MSF), due by `D+14`" (R3-M03), with "This is a new link to the same request. Use this one: an earlier link may no
   longer work." and the new `/msf/respond` link.
 
-Step 3.46 — Mr Smit releases the report to Dr Molefe (act-3-operations.md:1416)
+Step 3.46 — Mr Smit releases the report to Dr Molefe (act-3-operations.md:1417)
 Role: Coordinator — Mr Pieter Smit
 Route: /msf/reports/{CampaignId:int} → /msf/campaigns
 Do: Write the narrative "Consistently strong feedback from nursing and consultant colleagues; keep documenting
@@ -965,7 +965,7 @@ Expect:
   - **The list:** the row reads Released, Invitations 9, Responses 8, with "View campaign" and "View report" and no
     Withdraw.
 
-Step 4.27 — Dr Zulu ratifies, and the STARs are issued (act-4-annual-review.md:749)
+Step 4.27 — Dr Zulu ratifies, and the STARs are issued (act-4-annual-review.md:750)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Choose Ratify… in the sitting bar, read the dialog, and confirm.
@@ -994,7 +994,7 @@ Expect:
     healthcare teams: level 5", in EPA-code order; "Read the decision on your review’s page. Each STAR is on My
     authorisations."; Read your review, linking `/committee/my-reviews/1`. It holds no rationale (T101, D58).
 
-Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs (act-4-annual-review.md:1104)
+Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs (act-4-annual-review.md:1105)
 Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: /admin/entrustment-decisions
 Do: Open Entrustment decisions from the menu. Choose Revoke on Dr Dlamini's PAED-002 decision. Press Revoke the STAR
@@ -1021,7 +1021,7 @@ Expect:
     paediatric presentations", Level 3b, and Open My authorisations (`/portfolio/authorisations`), without the reason
     (T367). The blank press mails nobody.
 
-Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1356)
+Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1358)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /committee/my-reviews
 Do: View her ratified review and read it. Press Lodge appeal with the reason blank. Then give the reason "The single
@@ -1053,7 +1053,7 @@ Expect:
     `/committee/reviews/4`. It carries no word of the reason (T403, Q17; T101). Nobody else is emailed; the blank
     press mails nobody.
 
-Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1477)
+Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1479)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Keep Remitted, Satisfactory with Observations, and the rationale "The stalled Mini-CEX was the assessor's delay;
@@ -1078,7 +1078,7 @@ Expect:
     your review’s page.", with Read your review, linking `/committee/my-reviews/4`. It holds neither the rationale nor
     the conditions (T101, D58).
 
-Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1519)
+Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1521)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: Open My committee reviews and view the review.
@@ -1096,7 +1096,7 @@ Expect: The row reads State Closed and Decision Satisfactory with Observations, 
   this sitting" with "Not enough observed evidence yet this year.": the replacement carries the first decision's
   sentence (T361, E5).
 
-Step 5.17 — Prof Mbatha marks Dr Molefe's programme complete on `D` (act-5-graduation.md:709)
+Step 5.17 — Prof Mbatha marks Dr Molefe's programme complete on `D` (act-5-graduation.md:711)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees/edit → /admin/trainees → /admin/users → /admin/users/{UserId}
 Do: Set the last day to `D`, press Mark complete… and, in its dialog, Mark complete. Then open Trainees from the menu,
@@ -1128,7 +1128,7 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
     her Roles cell reads "No role" over "A completed or withdrawn registrar keeps an account and its records."
   - No credit is taken back, because nothing of hers is observed after `D` (T281; Step 5.27 shows a take-back).
 
-Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:767)
+Step 5.18 — Dr Molefe is emailed (act-5-graduation.md:769)
 Role: System — the graduation email sent by Mark complete
 Route: n/a
 Do: Read the SMTP sink for the mail sent in Step 5.17.
@@ -1142,7 +1142,7 @@ Expect: There is one email to `molefe@kgk.wombat.local` with the subject "Congra
   line under it). It does not say that the committee has ratified the final entrustment decisions, which Mark complete
   never checks (Q12, Q13).
 
-Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:943)
+Step 5.24 — Dr du Plessis asks for a Mini-CEX on a shift after his post ended (act-5-graduation.md:945)
 Role: Trainee — Dr Pieter du Plessis
 Route: /activities/new → /activities/new?type=mini_cex_cpsa → /activities/{ActivityId:int}
 Do: File a Mini-CEX (Paediatrics) on PAED-002 with:
@@ -1156,7 +1156,7 @@ Expect: The EPA list offers PAED-002, because its tool list includes the Mini-CE
   Mini-CEX (Paediatrics) · PAED-002" (R3-A01's shape), linking the activity (`/activities/24` in the T400 replay's
   numbering; T320, D58).
 
-Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1026)
+Step 5.27 — Prof Mbatha records his withdrawal (act-5-graduation.md:1029)
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/edit → /admin/trainees
 Do: Open Dr du Plessis's profile from Current trainees (Edit Pieter du Plessis's profile) and set the last day in the

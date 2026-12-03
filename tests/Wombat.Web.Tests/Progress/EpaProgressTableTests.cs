@@ -67,7 +67,7 @@ public sealed class EpaProgressTableTests : TestContext
 
         var cell = Row(cut, "PAED-012").QuerySelector("td.count-cell")!;
         Text(cell.QuerySelector(".count-figure")!).Should().Be("2 of 3 this semester");
-        Text(cell.QuerySelector("p.count-meta")!).Should().Be("1 more by 2026-11-30");
+        Text(cell.QuerySelector("p.count-meta")!).Should().Be("1 more by 2026-12-31");
         var bar = cell.QuerySelector(".progress-bar")!;
         bar.GetAttribute("role").Should().Be("progressbar");
         bar.GetAttribute("aria-valuemax").Should().Be("3");
@@ -91,9 +91,9 @@ public sealed class EpaProgressTableTests : TestContext
     }
 
     [Fact]
-    public void InDecember_ACellKeepsItsFigure_AndSaysDecemberStillCounts()
+    public void InDecember_ACellKeepsItsFigure_AndNamesTheThirtyFirst()
     {
-        // C3: only "n more by" is replaced; a yearly row names its own window.
+        // T429: December is semester 2's last month, so the cell reads as on any other day of it.
         var cut = Render(Summary(December, new DateOnly(2023, 1, 15), 3,
         [
             Item("PAED-004", QuotaPeriod.Semester, 3, Counting(Semester2Of2026, 1, 3)) with { EpaId = 4 },
@@ -102,9 +102,9 @@ public sealed class EpaProgressTableTests : TestContext
 
         Text(Row(cut, "PAED-004").QuerySelector(".count-figure")!).Should().Be("1 of 3 this semester");
         Text(Row(cut, "PAED-004").QuerySelector("p.count-meta")!)
-            .Should().Be("2 more; encounters in December still count towards Semester 2, 2026.");
-        Text(Row(cut, "PAED-008").QuerySelector("p.count-meta")!)
-            .Should().Be("1 more; encounters in December still count towards the 2026 academic year.");
+            .Should().Be("2 more by 2026-12-31");
+        Text(Row(cut, "PAED-008").QuerySelector("p.count-meta")!).Should().Be("1 more by 2026-12-31");
+        cut.Markup.Should().NotContain("11-30");
     }
 
     [Fact]

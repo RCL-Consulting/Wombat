@@ -52,9 +52,9 @@ after his last day counts towards nothing, including one that had already counte
   January. On a replay in semester 1 between 1 and 14 January, the period ends on 30 June, after the 15 January, so the
   subtitle reads a year more than the standing.
 - D49 exempts the period a programme ends in only when it ends before that period's last month: June for semester 1,
-  November for semester 2 and for the academic year (`QuotaWindow`). If `D`, or Dr du Plessis's `D−2`, falls in June,
-  the semester keeps its full target and the year does not; in November or December, both keep it. Steps 5.20 and 5.28
-  then read a target where they say "no target".
+  December for semester 2 and for the academic year (`QuotaWindow`; December since T429, November before). If `D`, or
+  Dr du Plessis's `D−2`, falls in June, the semester keeps its full target and the year does not; in December, both
+  keep it. Steps 5.20 and 5.28 then read a target where they say "no target".
 
 **Goal:**
 1. Mr Smit schedules Dr Molefe's pre-graduation review, and the panel sits it, records the decision `Graduate` and
@@ -455,8 +455,8 @@ Expect: Page 1 is the title page (R3-P01, the running form), with no running hea
   - "3 · Progress per EPA", its lead the running paragraph, "Targets as on the trainee's progress page on <`D`>
     (training year 4). Each period's count is every encounter credited in that whole semester or academic year, newest
     period first, back to the one containing <`J−3y`>, …"; each EPA with its target and its periods, newest first, a
-    current period not yet met reading "… so far; ‹n› more by `<Y>`-11-30" (ISO, M4), or on a `D` in December D40's
-    "… so far; ‹n› more, and encounters in December still count towards ‹period›"; the levels' key at the end.
+    current period not yet met reading "… so far; ‹n› more by `<Y>`-12-31" (ISO, M4), December included (T429); the
+    levels' key at the end.
   - "4 · Activities", "Every activity with an encounter from `J−3y` to `D`, by instrument, each in its state on `D`."
     (A2): each instrument "‹name› · ‹n›", each card "#n · Completed · encounter ‹date›" with its form's sections and
     people by name; the two MSF records one line each, "#22 · Recorded · encounter `D` · evidence for PAED-010 · the
@@ -478,6 +478,7 @@ Note: In "Progress per EPA", the periods before the scenario's evidence (which s
   08:02 (Step 5.6) and 07:33 (Step 4.27). T405's render sweep, on the T403 database, made this file 11 pages, its
   contents 2, 3, 3, 7, 10 and 10. The Actual below is the T403 replay's, before flow 20 (T405), and reads the old
   layout; the next replay records its own.
+  The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): portfolio-63d73e400261.pdf read whole (PyMuPDF): 11 pages,
   /Lang en-ZA, title "Lerato Molefe · Portfolio · Kgosi Kgari Teaching Hospital", fonts Source Sans 3 (Regular,
   Semibold, Bold), Fraunces and Source Code Pro (the commands, as the build contracts set), no GUID. Page 1, no running
@@ -655,6 +656,7 @@ Expect: The page shows her programme as still running:
     EPA is at its exit level.";
   - the period before each window, and her rating trajectories, on each EPA's page (T355), not on My progress.
   Nothing says that her programme has ended.
+Note: The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Dr Molefe signed in in her own browser context and opened My
   progress from the menu; the script kept the tab open through Step 5.19. "Training year 4 · Semester 2, 2026", under
   "The 2026 academic year ended on 2026-11-30. Encounters observed in December still count towards semester 2, 2026 and
@@ -1014,6 +1016,7 @@ Do: Open My progress, then PAED-002 from its index, and read its count for this 
 Expect: This period's count for PAED-002 includes the `D−1` Mini-CEX: its row reads "n of 3 this semester", and its page
   the same count, with "Last encounter `D−1`" and "Training year 2: level 3b, the minimum each encounter is judged
   against and your STAR's target." Record the count as n.
+Note: The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): My progress ("Training year 2 · Semester 2, 2026", under the
   December line): PAED-002 "1 of 3 this semester", "2 more; encounters in December still count towards Semester 2,
   2026.". PAED-002's page: "1 of 3 this semester", the same December line, "At the minimum level when observed: 1 of
@@ -1096,7 +1099,8 @@ Expect: Each page records that his programme ended on `D−2`, every date ISO (T
     "no date": it has no encounter date, and its stored day is only the day it was created) carries none (T382), nor
     do the Case-Based Discussion (`D−5`) and the Teaching Session Logs.
 Note: The note row reads the encounter date the row shows, never an undated activity's creation day (T382). The Actual
-  below predates T382; the next replay records its own.
+  below predates T382; the next replay records its own. It also predates T429: its `D−2` (2026-11-29) was in
+  Semester 2's last month then; since T429 November is not, so that period reads "no target" as the Expect says.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Signed in: Home, no "Acting as" (at 390 the bar reads Wombat
   and Menu; nothing sideways, no control under 44 px); menu Home, My progress, My committee reviews, Export portfolio
   and My data rights (B1). Home's card "Your training record": "Your programme ended on 2026-11-29." and "Your record

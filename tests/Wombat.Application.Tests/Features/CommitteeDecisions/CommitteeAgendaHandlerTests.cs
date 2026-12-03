@@ -1295,7 +1295,7 @@ public sealed class CommitteeAgendaHandlerTests
         current.Key.Should().Be("2026-2");
         current.WindowFrom.Should().Be(
             new DateOnly(2026, 1, 1), "the six annual EPAs a semester-2 sitting closes are judged on the whole year");
-        current.WindowTo.Should().Be(new DateOnly(2026, 12, 31), "December folds into semester 2 (D13)");
+        current.WindowTo.Should().Be(new DateOnly(2026, 12, 31), "semester 2 runs July to December (D13, T429)");
         current.Label.Should().Be("2026 S2 · 1 Jul to 31 Dec 2026", "the label names the period, not the window");
         var firstSemester = CommitteeReviewPeriods.Around(december).Single(period => period.Key == "2026-1");
         (firstSemester.WindowFrom, firstSemester.WindowTo).Should().Be((new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30)));

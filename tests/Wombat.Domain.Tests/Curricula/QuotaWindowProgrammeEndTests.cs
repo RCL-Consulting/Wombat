@@ -9,7 +9,7 @@ namespace Wombat.Domain.Tests.Curricula;
 /// </summary>
 /// <remarks>
 /// The trainee started on 1 January 2025, so every 2026 window would count without an end. The last month is June for
-/// semester 1 and November for semester 2 and the academic year, on the College's calendar (D13, D40).
+/// semester 1 and December for semester 2 and the academic year (D13, D40, T429).
 /// </remarks>
 public sealed class QuotaWindowProgrammeEndTests
 {
@@ -23,13 +23,15 @@ public sealed class QuotaWindowProgrammeEndTests
     // The last month, from its first day, holds the full target.
     [InlineData("2026-03-31", "2026-06-01", QuotaWindowStatus.Counting)]
     [InlineData("2026-03-31", "2026-06-30", QuotaWindowStatus.Counting)]
-    // Semester 2 (July to November, December folded in): an end on its first day is in its first month.
+    // Semester 2 (July to December, T429): an end on its first day is in its first month; November is not its last month.
     [InlineData("2026-09-23", "2026-07-01", QuotaWindowStatus.ExemptProgrammeEnded)]
     [InlineData("2026-09-23", "2026-10-31", QuotaWindowStatus.ExemptProgrammeEnded)]
-    [InlineData("2026-09-23", "2026-11-01", QuotaWindowStatus.Counting)]
-    [InlineData("2026-09-23", "2026-11-30", QuotaWindowStatus.Counting)]
-    // December is after the College's year: the semester was served in full.
+    [InlineData("2026-09-23", "2026-11-01", QuotaWindowStatus.ExemptProgrammeEnded)]
+    [InlineData("2026-09-23", "2026-11-30", QuotaWindowStatus.ExemptProgrammeEnded)]
+    // December is its last month: from 1 December the semester was served in full.
+    [InlineData("2026-09-23", "2026-12-01", QuotaWindowStatus.Counting)]
     [InlineData("2026-09-23", "2026-12-15", QuotaWindowStatus.Counting)]
+    [InlineData("2026-09-23", "2026-12-31", QuotaWindowStatus.Counting)]
     // An end in the next semester leaves this one whole.
     [InlineData("2026-03-31", "2026-07-01", QuotaWindowStatus.Counting)]
     public void ASemesterTheProgrammeEndsIn_IsExemptUnlessItEndsInItsLastMonth(string day, string end, QuotaWindowStatus expected)
@@ -40,14 +42,15 @@ public sealed class QuotaWindowProgrammeEndTests
     }
 
     [Theory]
-    // The academic year's last month is November, as D49 words it for every period: an end in semester 2 before November
-    // still waives the year. (D42 is not mirrored here: it holds an April start to the year.)
+    // The academic year's last month is December (T429), as D49 words it for every period: an end in semester 2 before
+    // December still waives the year. (D42 is not mirrored here: it holds an April start to the year.)
     [InlineData("2026-01-10", QuotaWindowStatus.ExemptProgrammeEnded)]
     [InlineData("2026-06-30", QuotaWindowStatus.ExemptProgrammeEnded)]
     [InlineData("2026-10-31", QuotaWindowStatus.ExemptProgrammeEnded)]
-    [InlineData("2026-11-01", QuotaWindowStatus.Counting)]
+    [InlineData("2026-11-30", QuotaWindowStatus.ExemptProgrammeEnded)]
+    [InlineData("2026-12-01", QuotaWindowStatus.Counting)]
     [InlineData("2026-12-31", QuotaWindowStatus.Counting)]
-    public void AnAcademicYearTheProgrammeEndsIn_IsExemptUnlessItEndsInNovemberOrLater(string end, QuotaWindowStatus expected)
+    public void AnAcademicYearTheProgrammeEndsIn_IsExemptUnlessItEndsInDecember(string end, QuotaWindowStatus expected)
     {
         var window = QuotaWindow.For(QuotaPeriod.AcademicYear, Day(end), Start, Day(end));
 
@@ -116,7 +119,8 @@ public sealed class QuotaWindowProgrammeEndTests
         var start = new DateOnly(2026, 3, 1);
 
         Assert.Equal(new AcademicPeriod(2026, 2), QuotaWindow.FirstCountedPeriodFor(QuotaPeriod.Semester, start));
-        Assert.Equal(new AcademicPeriod(2026, 2), QuotaWindow.FirstCountedPeriodFor(QuotaPeriod.Semester, start, new DateOnly(2026, 11, 15)));
+        Assert.Equal(new AcademicPeriod(2026, 2), QuotaWindow.FirstCountedPeriodFor(QuotaPeriod.Semester, start, new DateOnly(2026, 12, 15)));
+        Assert.Null(QuotaWindow.FirstCountedPeriodFor(QuotaPeriod.Semester, start, new DateOnly(2026, 11, 15)));
         Assert.Null(QuotaWindow.FirstCountedPeriodFor(QuotaPeriod.Semester, start, new DateOnly(2026, 9, 30)));
         Assert.Null(QuotaWindow.FirstCountedPeriodFor(QuotaPeriod.Semester, start, new DateOnly(2026, 5, 31)));
 
@@ -127,9 +131,9 @@ public sealed class QuotaWindowProgrammeEndTests
 
     [Theory]
     [InlineData(QuotaPeriod.Semester, "2026-01-01", "2026-06-01")]
-    [InlineData(QuotaPeriod.Semester, "2026-07-01", "2026-11-01")]
-    [InlineData(QuotaPeriod.AcademicYear, "2026-01-01", "2026-11-01")]
-    public void TheEarliestFullPeriodEnd_IsTheFirstDayOfTheWindowsLastMonthOnTheCollegesCalendar(
+    [InlineData(QuotaPeriod.Semester, "2026-07-01", "2026-12-01")]
+    [InlineData(QuotaPeriod.AcademicYear, "2026-01-01", "2026-12-01")]
+    public void TheEarliestFullPeriodEnd_IsTheFirstDayOfTheWindowsLastMonth(
         QuotaPeriod kind, string inWindow, string expected)
     {
         var window = QuotaWindow.For(kind, Day(inWindow), Start);

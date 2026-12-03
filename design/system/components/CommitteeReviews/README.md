@@ -11,7 +11,7 @@ Coordinator, Administrator, Institutional admin, both speciality admins and the 
 `div.committee-calendar`.
 
 - **The header**: "Committee reviews", the subtitle "Schedule progression reviews and open existing ones." ("Open existing committee reviews." for someone who schedules none), and **Schedule a review** (`btn-primary`, `plus`), to `/committee/reviews/new`, in the page's own words (S7), only for a caller the scheduling command would admit at all (`GetCommitteeReviewsAccessQuery`, T216): not a Committee member, not someone who also holds Trainee; and only once that is read (C11).
-- **The rule line** (F6), once above the list (`p.needs-you-rule`): "The College's semester 2 ends in November; its window runs to 31 December, so December's work counts."
+- **No rule line** above the list: F6's semester-2 line went with T429 (semester 2 ends on 31 December).
 - **The list**: a `.clinic-table--stack.clinic-table--stack-wide`, captioned "Committee reviews at Kgosi Kgari Teaching Hospital, newest scheduled first" (the institution only when every row is at one), of seven columns:
 
 | Column | What |

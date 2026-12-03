@@ -76,11 +76,11 @@ public sealed class ProgrammeWordsTests
     public void ShortOnsCell_IsTheEpasFigure_AndWhatIsLeft_ByItsEnd()
     {
         ProgrammeWords.ShortOnCell(Row("Nomsa Mahlangu", shortOn: Short("PAED-002", 1, 3)))
-            .Should().Be(("1 of 3 this semester", "2 more by 2026-11-30"));
+            .Should().Be(("1 of 3 this semester", "2 more by 2026-12-31"));
         ProgrammeWords.ShortOnCell(Row("Pieter du Plessis", shortOn: Short("PAED-002", 0, 3)))
-            .Should().Be(("0 of 3 this semester", "3 more by 2026-11-30"));
+            .Should().Be(("0 of 3 this semester", "3 more by 2026-12-31"));
         ProgrammeWords.ShortOnCell(Row("Anele Dlamini", shortOn: Short("PAED-008", 0, 1, QuotaPeriod.AcademicYear)))
-            .Should().Be(("0 of 1 in 2026", "1 more by 2026-11-30"));
+            .Should().Be(("0 of 1 in 2026", "1 more by 2026-12-31"));
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public sealed class ProgrammeWordsTests
     public void TheRuleLine_SaysTheOrder_AndWhatTheFiguresAreReadAgainst()
     {
         ProgrammeWords.ListRule(Read(), new ProgrammeTraineesFilter())
-            .Should().Be("Fewest met first, then by surname. Semester 2, 2026 ends on 2026-11-30.");
+            .Should().Be("Fewest met first, then by surname. Semester 2, 2026 ends on 2026-12-31.");
         ProgrammeWords.ListRule(Read(exempt: 1), new ProgrammeTraineesFilter())
             .Should().Be("Fewest met first, then by surname. 1 registrar exempt this period, not counted, listed last.");
         ProgrammeWords.ListRule(Read(exempt: 2), new ProgrammeTraineesFilter())

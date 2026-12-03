@@ -89,8 +89,7 @@ Route: / → /committee/decisions-due
 Do: Open Decisions due from the menu. Leave Period on `<P>` and Status on "Outstanding: not yet decided", and open By
   EPA. Page through the list with Next. Then set Status to "Not scheduled" and EPA to PAED-004, and press Show.
 Expect: The opening sentence names `<P>`, "5 trainees you oversee at Kgosi Kgari Teaching Hospital", and what Missed
-  means. Period's help reads "The College's semester 2 ends in November; its window runs to 31 December, so December's
-  work counts." By EPA ("Counts for the 15 EPAs due in `<P>`") lists all 15 EPAs, each Due 5.
+  means. Period has no help line (T429). By EPA ("Counts for the 15 EPAs due in `<P>`") lists all 15 EPAs, each Due 5.
   - Twelve EPAs read To schedule 5.
   - PAED-008, 009 and 013 read Optional 5.
   The count reads "75 of 75 decisions due in `<P>` shown.", and the list pages 20 rows at a time.
@@ -103,6 +102,7 @@ Expect: The opening sentence names `<P>`, "5 trainees you oversee at Kgosi Kgari
   PAED-001 before Paed Annual Review Panel"). After Next the focus is on the heading, which reads "Decisions, page 2 of
   4" (T264). The filters leave five PAED-004 rows, one per registrar ("5 of 75 decisions due in `<P>` shown: Not
   scheduled, PAED-004."), with Clear filters offered; By EPA does not change. No Missed row exists.
+Note: The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Act began 11:42 SAST (sink at 1). Smit's menu Home, Programme
   trainees, Waiting for assessors, Decisions due, MSF campaigns, Committee reviews, Decision panels, Data rights
   requests, My data rights; Decisions due lit. Period 2026 S2, Status "Outstanding: not yet decided"; Period's help
@@ -224,8 +224,8 @@ Expect:
   - **Panel:** the one panel is offered. Trainee is disabled until a panel is chosen ("Choose a panel first. The list
     holds the trainees at its institution you can schedule."), then lists the five registrars, each with the training
     year ("Lerato Molefe · Training year 4").
-  - **Period:** labelled "`<P>` · 1 Jul to 31 Dec `<Y>`". Choosing it fills the window as `<Y>`-01-01 to `<Y>`-12-31
-    and adds "The College's semester 2 ends in November; its window runs to 31 December, so December's work counts."
+  - **Period:** labelled "`<P>` · 1 Jul to 31 Dec `<Y>`". Choosing it fills the window as `<Y>`-01-01 to `<Y>`-12-31,
+    with no semester-2 note under it (T429).
   - **Review type:** radios, "Annual progression review" (chosen) and "Pre-graduation review", with the help "The
     semester-2 sitting decides the trainee's progression for the year." (T131 slice 5), then Formative check-in (T309
     item 3).
@@ -240,6 +240,7 @@ Expect:
   - **Start review…** is offered to Smit in the sitting bar, since the coordinators of the panel's institution may start
     a review (E2). He leaves it for the chair.
   - **Evidence snapshot:** "No evidence has been frozen yet. Starting the review captures the current bundle."
+Note: The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): Committee reviews "Schedule progression reviews and open
   existing ones.", "No reviews yet". Schedule a review opened /committee/reviews/new, tab "Schedule a review · Wombat",
   trail Home > Committee reviews > Schedule a review. Trainee disabled ("Choose a panel first. The list holds the
@@ -263,8 +264,8 @@ Route: /committee/reviews → /committee/reviews/new → /committee/reviews/{Rev
 Do: From Schedule a review, schedule the same kind of review for Dr Dlamini, then for Dr du Plessis: same panel, `<P>`,
   window as filled, Scheduled on `D`, Annual progression review.
 Expect: Each opens as Scheduled with a 15-EPA preview like Step 4.6's. Committee reviews, captioned "Committee reviews
-  at Kgosi Kgari Teaching Hospital, newest scheduled first" under "The College's semester 2 ends in November; …",
-  lists three rows for `<P>`. Each row reads:
+  at Kgosi Kgari Teaching Hospital, newest scheduled first", with no rule line above it (T429), lists three rows for
+  `<P>`. Each row reads:
   - Period "`<P>`" over its window, "`<Y>`-01-01 to `<Y>`-12-31";
   - Type Annual progression;
   - State Scheduled, a grey badge, as on Decisions due;
@@ -1279,6 +1280,7 @@ Expect: The index's STAR column, headed "STAR against training year 4", reads "A
   - PAED-010 at `4`, "Below" the target of `5`, with its issue and expiry dates.
   Each EPA's name links to its page, and each Latest rating, "4 · Encounter <date>" and the like, is a link to its
   activity (T355). The exit rule says it gates nothing. The page reads the same table as the committee's (T166).
+Note: The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): My progress (lit): the index's STAR column "STAR against
   training year 4": PAED-001 and PAED-012 "At or above 5", PAED-010 "Below 4 · expires 2026-12-21", the others "No
   decision". "You are in training year 4 on 2026-12-01." "2 at or above · 1 below · 12 with no decision, of 15 EPAs",

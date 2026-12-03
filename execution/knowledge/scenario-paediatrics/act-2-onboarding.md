@@ -972,6 +972,7 @@ Expect: Home reads "Committee member · Semester N, YYYY" under its heading. The
     met in YYYY" (T130's count, never a percentage). It has no foot.
   The menu is the Committee member's alone, never the union of Dr Zulu's roles: Home, Programme trainees, Committee
   reviews and Decision panels, then My data rights.
+Note: The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): Home, "Committee member · Semester 2, 2026"; the sidebar
   "Acting as Committee member" with "Switch to Assessor", over Home, Programme trainees, Committee reviews and
   Decision panels, then My data rights. "Registrars", badged "5 registrars", "Fewest met first, then by surname.":
@@ -1088,7 +1089,7 @@ Do: Sign in, read the dashboard and nav, and open My progress.
 Expect: Home's first card, Your targets, reads "Training year 4 — it sets the minimum level each encounter is judged
   against." (T306), then "0 of 10" over "EPAs met this semester" and "0 of 5" over "EPAs met in 2026", never "0 / 10"
   (T355). Under "Furthest short" are PAED-001 to PAED-005, each its name as its own link to its EPA's page, with "0 of 3
-  this semester · 3 more by 2026-11-30" under it; there is no "started part-way" line (D42), and the card ends with Open
+  this semester · 3 more by 2026-12-31" under it; there is no "started part-way" line (D42), and the card ends with Open
   My progress. The other cards read: Needs you, "Nothing needs you. Requests you have filed are in My activities.", with
   Open My activities (T342); Recent decisions, "No decisions yet."; and My authorisations, "No STAR yet. When the
   committee issues one, it shows here against training year 4's level.", with Open My authorisations. There is no Recent
@@ -1096,10 +1097,11 @@ Expect: Home's first card, Your targets, reads "Training year 4 — it sets the 
   "Acting as Trainee" over Home, Log an activity, My activities, MSF reports, My committee reviews and Export portfolio,
   then My progress and My data rights under the rule. My progress's subtitle reads "Training year 4 · Semester 2, 2026".
   Its This period reads "0 of 10" over "EPAs met this semester", "0 of 5" over "EPAs met in 2026", "Semester 2, 2026
-  ends on 2026-11-30.", "Training year 4 — it sets the minimum level each encounter is judged against." and
+  ends on 2026-12-31.", "Training year 4 — it sets the minimum level each encounter is judged against." and
   "Multi-source feedback: 0 of 15 EPAs covered by a released campaign that closed this semester. …". Your EPAs lists
   "Each semester · 10 EPAs" and "Once a year · 5 EPAs", every count 0 and every STAR "No decision"; Entrustment against
   Annexure A reads "0 at or above · 0 below · 15 with no decision, of 15 EPAs".
+Note: The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): Home, "Trainee · Semester 2, 2026", header action "Log an
   activity". Your targets: "Training year 4 — it sets the minimum level each encounter is judged against.", "0 of 10"
   over "EPAs met this semester", "0 of 5" over "EPAs met in 2026"; Furthest short PAED-001 to 005, each a link to

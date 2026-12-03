@@ -12,7 +12,7 @@ namespace Wombat.Web.Tests.Programme;
 internal static partial class ProgrammeWordsFixtures
 {
     public static readonly DateOnly D = new(2026, 10, 4);
-    public static readonly DateOnly SemesterEnd = new(2026, 11, 30);
+    public static readonly DateOnly SemesterEnd = new(2026, 12, 31);
 
     public static readonly ProgrammeScopeDto Kgk = new(
         WombatRoles.CommitteeMember, ProgrammeScopeKind.Institution, "Kgosi Kgari Teaching Hospital", 10, [], []);
@@ -55,7 +55,7 @@ internal static partial class ProgrammeWordsFixtures
         new(1, "PAED-001", "Providing paediatric emergency care to children", QuotaPeriod.Semester, 3);
 
     public static CurriculumCoverage Coverage(int exempt = 0, params EpaTargetCoverage[] epas)
-        => new(D, "Semester 2, 2026", "July to November", [], epas, exempt);
+        => new(D, "Semester 2, 2026", "July to December", [], epas, exempt);
 
     /// <summary>Every public constant string a words class declares.</summary>
     public static IEnumerable<string> Constants(Type words)

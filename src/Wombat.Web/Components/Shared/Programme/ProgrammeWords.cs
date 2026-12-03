@@ -147,7 +147,7 @@ public static class ProgrammeWords
     }
 
     /// <summary>
-    /// The Short on column's cell (t2): ("1 of 3 this semester", "2 more by 2026-11-30"); empty when the registrar is not short
+    /// The Short on column's cell (t2): ("1 of 3 this semester", "2 more by 2026-12-31"); empty when the registrar is not short
     /// on the EPA asked.
     /// </summary>
     public static (string Value, string Meta) ShortOnCell(ProgrammeTraineeRowDto row)

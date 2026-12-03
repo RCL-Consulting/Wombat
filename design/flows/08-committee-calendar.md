@@ -726,8 +726,7 @@ Route: / → /committee/decisions-due
 Do: Open Decisions due from the menu. Leave Period on `<P>` and Status on "Outstanding: not yet decided", and open By
   EPA. Page through the list with Next. Then set Status to "Not scheduled" and EPA to PAED-004, and press Show.
 Expect: The opening sentence names `<P>`, "5 trainees you oversee at Kgosi Kgari Teaching Hospital", and what Missed
-  means. Period's help reads "The College's semester 2 ends in November; its window runs to 31 December, so December's
-  work counts." By EPA ("Counts for the 15 EPAs due in `<P>`") lists all 15 EPAs, each Due 5.
+  means. Period has no help line (T429). By EPA ("Counts for the 15 EPAs due in `<P>`") lists all 15 EPAs, each Due 5.
   - Twelve EPAs read To schedule 5.
   - PAED-008, 009 and 013 read Optional 5.
   The count reads "75 of 75 decisions due in `<P>` shown.", and the list pages 20 rows at a time.
@@ -807,8 +806,8 @@ Expect:
   - **Panel:** the one panel is offered. Trainee is disabled until a panel is chosen ("Choose a panel first. The list
     holds the trainees at its institution you can schedule."), then lists the five registrars, each with the training
     year ("Lerato Molefe · Training year 4").
-  - **Period:** labelled "`<P>` · 1 Jul to 31 Dec `<Y>`". Choosing it fills the window as `<Y>`-01-01 to `<Y>`-12-31
-    and adds "The College's semester 2 ends in November; its window runs to 31 December, so December's work counts."
+  - **Period:** labelled "`<P>` · 1 Jul to 31 Dec `<Y>`". Choosing it fills the window as `<Y>`-01-01 to `<Y>`-12-31,
+    with no semester-2 note under it (T429).
   - **Review type:** radios, "Annual progression review" (chosen) and "Pre-graduation review", with the help "The
     semester-2 sitting decides the trainee's progression for the year." (T131 slice 5), then Formative check-in (T309
     item 3).
@@ -830,8 +829,8 @@ Route: /committee/reviews → /committee/reviews/new → /committee/reviews/{Rev
 Do: From Schedule a review, schedule the same kind of review for Dr Dlamini, then for Dr du Plessis: same panel, `<P>`,
   window as filled, Scheduled on `D`, Annual progression review.
 Expect: Each opens as Scheduled with a 15-EPA preview like Step 4.6's. Committee reviews, captioned "Committee reviews
-  at Kgosi Kgari Teaching Hospital, newest scheduled first" under "The College's semester 2 ends in November; …",
-  lists three rows for `<P>`. Each row reads:
+  at Kgosi Kgari Teaching Hospital, newest scheduled first", with no rule line above it (T429), lists three rows for
+  `<P>`. Each row reads:
   - Period "`<P>`" over its window, "`<Y>`-01-01 to `<Y>`-12-31";
   - Type Annual progression;
   - State Scheduled, a grey badge, as on Decisions due;

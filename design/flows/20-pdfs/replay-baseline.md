@@ -23,6 +23,8 @@ Sonnet baseline agent, 2026-12-01 (D). Method: `design/flows/20-pdfs.md` § 2; t
 
 ## 2. Files re-captured (design/baseline/pdf/)
 
+**Predates T429:** these hashes were rendered before semester 2 ended on 31 December: a running period's Progress per EPA line printed the December wording, and du Plessis's semester 2 and 2026 year held a target; since T429 they read "‹n› more by 2026-12-31" and "no target (the programme ended part-way through)". The next PDF replay re-captures them.
+
 | File | Pages | SHA-256 (12) | Note |
 |---|---|---|---|
 | `portfolio-molefe-own.pdf`, `portfolio-molefe-staff.pdf` | 11 | `0610b2a4ee97` | the same bytes for both principals; **equals the replay's 5.23 download** (`portfolio-0610b2a4ee97.pdf`, kept) |

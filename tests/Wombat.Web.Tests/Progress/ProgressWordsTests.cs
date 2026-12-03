@@ -36,10 +36,10 @@ public sealed class ProgressWordsTests
     }
 
     [Fact]
-    public void ACountCell_SaysWhatIsLeft_ByTheCollegesEnd_InIso()
+    public void ACountCell_SaysWhatIsLeft_ByTheWindowsEnd_InIso()
     {
-        ProgressWords.CountMeta(Short, D).Should().Be("2 more by 2026-11-30");
-        ProgressWords.CountMeta(ShortYear, D).Should().Be("1 more by 2026-11-30");
+        ProgressWords.CountMeta(Short).Should().Be("2 more by 2026-12-31");
+        ProgressWords.CountMeta(ShortYear).Should().Be("1 more by 2026-12-31");
         ProgressWords.HasBar(Short).Should().BeTrue();
     }
 
@@ -47,27 +47,25 @@ public sealed class ProgressWordsTests
     public void AMetTarget_NamesItsWindow_WithTheBeforeAYearlyOne()
     {
         // The built "Target met for Semester 2, 2026." kept; the yearly one gains "the" (C3, C11).
-        ProgressWords.CountMeta(MetSemester, D).Should().Be("Target met for Semester 2, 2026.");
-        ProgressWords.CountMeta(MetYear, D).Should().Be("Target met for the 2026 academic year.");
+        ProgressWords.CountMeta(MetSemester).Should().Be("Target met for Semester 2, 2026.");
+        ProgressWords.CountMeta(MetYear).Should().Be("Target met for the 2026 academic year.");
     }
 
     [Fact]
-    public void InDecember_EachRowNamesItsOwnWindow_AndKeepsItsFigure()
+    public void InDecember_EachRowStillNamesTheThirtyFirst_AndKeepsItsFigure()
     {
+        // T429: December is semester 2's last month, so a December reading is like any other day in it.
         var threeShort = Item("PAED-002", QuotaPeriod.Semester, 3, Counting(Semester2Of2026, 0, 3));
 
-        ProgressWords.CountMeta(threeShort, December).Should().Be(
-            "3 more; encounters in December still count towards Semester 2, 2026.");
-        ProgressWords.CountMeta(ShortYear, December).Should().Be(
-            "1 more; encounters in December still count towards the 2026 academic year.");
-        ProgressWords.ShortRow(threeShort, December).Should().Be(
-            "0 of 3 this semester · 3 more; encounters in December still count towards Semester 2, 2026.");
+        ProgressWords.CountMeta(threeShort).Should().Be("3 more by 2026-12-31");
+        ProgressWords.CountMeta(ShortYear).Should().Be("1 more by 2026-12-31");
+        ProgressWords.ShortRow(threeShort).Should().Be("0 of 3 this semester · 3 more by 2026-12-31");
     }
 
     [Fact]
     public void HomesShortRow_PutsTheFigureBeforeWhatIsLeft()
-        => ProgressWords.ShortRow(Item("PAED-002", QuotaPeriod.Semester, 3, Counting(Semester2Of2026, 0, 3)), D)
-            .Should().Be("0 of 3 this semester · 3 more by 2026-11-30");
+        => ProgressWords.ShortRow(Item("PAED-002", QuotaPeriod.Semester, 3, Counting(Semester2Of2026, 0, 3)))
+            .Should().Be("0 of 3 this semester · 3 more by 2026-12-31");
 
     [Fact]
     public void AWaivedCell_IsItsCountAndWhenTargetsStart_WithNoFigureAndNoBar()
@@ -77,10 +75,10 @@ public sealed class ProgressWordsTests
         var year = Item("PAED-008", QuotaPeriod.AcademicYear, 1,
             Waived(Year2026, QuotaWindowStatus.ExemptPartialPeriod, 0, 1, "the 2027 academic year"));
 
-        ProgressWords.CountMeta(semester, D).Should().Be("No target this semester · 2 recorded · targets start with semester 1, 2027");
-        ProgressWords.CountMeta(year, D).Should().Be("No target in 2026 · 0 recorded · targets start with the 2027 academic year");
+        ProgressWords.CountMeta(semester).Should().Be("No target this semester · 2 recorded · targets start with semester 1, 2027");
+        ProgressWords.CountMeta(year).Should().Be("No target in 2026 · 0 recorded · targets start with the 2027 academic year");
         ProgressWords.HasBar(semester).Should().BeFalse();
-        ProgressWords.ShortRow(semester, D).Should().Be(ProgressWords.CountMeta(semester, D), "a waived window has no fraction");
+        ProgressWords.ShortRow(semester).Should().Be(ProgressWords.CountMeta(semester), "a waived window has no fraction");
     }
 
     [Fact]
@@ -91,8 +89,8 @@ public sealed class ProgressWordsTests
         var year = Item("PAED-008", QuotaPeriod.AcademicYear, 1,
             Waived(Year2026, QuotaWindowStatus.NotStarted, 0, 1, "the 2027 academic year"));
 
-        ProgressWords.CountMeta(semester, D).Should().Be("No target yet · targets start with semester 1, 2027");
-        ProgressWords.CountMeta(year, D).Should().Be("No target yet · targets start with the 2027 academic year");
+        ProgressWords.CountMeta(semester).Should().Be("No target yet · targets start with semester 1, 2027");
+        ProgressWords.CountMeta(year).Should().Be("No target yet · targets start with the 2027 academic year");
         ProgressWords.HasBar(semester).Should().BeFalse();
     }
 
@@ -104,8 +102,8 @@ public sealed class ProgressWordsTests
         var after = Item("PAED-001", QuotaPeriod.Semester, 3,
             Waived(Semester2Of2026, QuotaWindowStatus.AfterProgrammeEnd, 0, 3));
 
-        ProgressWords.CountMeta(endedIn, D).Should().Be("No target this semester · 1 recorded · your programme ended part-way through");
-        ProgressWords.CountMeta(after, D).Should().Be("No target: this is after your programme ended · 0 recorded");
+        ProgressWords.CountMeta(endedIn).Should().Be("No target this semester · 1 recorded · your programme ended part-way through");
+        ProgressWords.CountMeta(after).Should().Be("No target: this is after your programme ended · 0 recorded");
 
         var record = Item("PAED-001", QuotaPeriod.Semester, 3, Counting(Semester1Of2026, 3, 3),
             periods: [Counting(Semester1Of2026, 3, 3)]);
@@ -162,7 +160,7 @@ public sealed class ProgressWordsTests
 
         ProgressWords.SemesterFigure(summary).Should().Be(("1 of 2", "EPAs met this semester"));
         ProgressWords.YearFigure(summary).Should().Be(("0 of 1", "EPAs met in 2026"));
-        ProgressWords.EndsLine(summary).Should().Be("Semester 2, 2026 ends on 2026-11-30.");
+        ProgressWords.EndsLine(summary).Should().Be("Semester 2, 2026 ends on 2026-12-31.");
         ProgressWords.TrainingYearLine(4).Should().Be("Training year 4 — it sets the minimum level each encounter is judged against.");
         ProgressWords.Subtitle(summary).Should().Be("Training year 4 · Semester 2, 2026");
         ProgressWords.TargetsLine(3, 10, "this semester").Should().Be("3 of 10 EPAs met this semester");
@@ -181,15 +179,11 @@ public sealed class ProgressWordsTests
     }
 
     [Fact]
-    public void InDecember_ThisPeriodCountsDecember_AndTheAlertIsTheBuiltOne_InIso()
+    public void InDecember_ThisPeriodEndsOnTheThirtyFirst()
     {
         var summary = Summary(December, new(2024, 1, 1), stage: 3, [Short]);
 
-        ProgressWords.EndsLine(summary).Should().Be("Semester 2, 2026 counts encounters observed in December.");
-        ProgressWords.DecemberNotice(summary).Should().Be(
-            "The 2026 academic year ended on 2026-11-30. Encounters observed in December still count towards Semester 2, 2026 " +
-            "and your 2026 yearly targets. Semester 1, 2027 starts on 2027-01-01.");
-        ProgressWords.DecemberNotice(Summary(D, new(2024, 1, 1), stage: 3, [Short])).Should().BeNull();
+        ProgressWords.EndsLine(summary).Should().Be("Semester 2, 2026 ends on 2026-12-31.");
     }
 
     [Fact]
@@ -262,7 +256,7 @@ public sealed class ProgressWordsTests
         {
             Ended = new ProgrammeEndDto(Completed: true, EndedOn: new(2026, 12, 1), Today: December)
         };
-        ProgressWords.DecemberNotice(ended).Should().BeNull();
+        ProgressWords.StartNotice(ended).Should().BeNull();
     }
 
     [Fact]
@@ -305,8 +299,8 @@ public sealed class ProgressWordsTests
         // R3: never "n / m", a percentage or a lifetime total.
         string[] words =
         [
-            ProgressWords.Figure(Short), ProgressWords.CountMeta(Short, D), ProgressWords.ShortRow(Short, D),
-            ProgressWords.CountMeta(MetYear, December), ProgressWords.AtMinimum(Short.Current)!
+            ProgressWords.Figure(Short), ProgressWords.CountMeta(Short), ProgressWords.ShortRow(Short),
+            ProgressWords.CountMeta(MetYear), ProgressWords.AtMinimum(Short.Current)!
         ];
 
         words.Should().OnlyContain(word => !word.Contains(" / ") && !word.Contains('%'));

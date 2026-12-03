@@ -488,7 +488,7 @@ public sealed partial class PortfolioEpaProgressTests
         EpaProgressSectionComponent.DetailLines(progress.Rows.Single(row => row.EpaCode == "PAED-001"), progress)
             .Should().Equal(
                 ("Target", "3 per semester (6 a year), minimum 3a in training year 2"),
-                ("Semester 2, 2026", "1 of 3 so far; 2 more by 2026-11-30; 1 at the minimum level when observed"),
+                ("Semester 2, 2026", "1 of 3 so far; 2 more by 2026-12-31; 1 at the minimum level when observed"),
                 ("Semester 1, 2026", "2 of 3, 1 short; 2 at the minimum level when observed"),
                 ("Semester 2, 2025", "3 of 3, met; 3 at the minimum level when observed"),
                 ("Semester 1, 2025", "1 of 3, 2 short; 1 at the minimum level when observed"),
@@ -666,7 +666,7 @@ public sealed partial class PortfolioEpaProgressTests
         text.Should().ContainInConsecutiveOrder(
             "PAED-001", "Acute admission",
             "Target:", "3 per semester (6 a year), minimum 3a in training year 2",
-            "Semester 2, 2026:", "1 of 3 so far; 2 more by 2026-11-30; 1 at the minimum level when observed",
+            "Semester 2, 2026:", "1 of 3 so far; 2 more by 2026-12-31; 1 at the minimum level when observed",
             "Semester 1, 2026:", "2 of 3, 1 short; 2 at the minimum level when observed");
         text.Should().ContainInConsecutiveOrder(
             "PAED-009", "Not in this curriculum",
@@ -683,14 +683,15 @@ public sealed partial class PortfolioEpaProgressTests
     [InlineData("2026-01-01", "2026-09-23", 2, 3, 2, true, "2 of 3, 1 short; 2 at the minimum level when observed")]
     [InlineData("2026-01-01", "2026-09-23", 3, 3, 1, true, "3 of 3, met; 1 at the minimum level when observed")]
     [InlineData("2026-01-01", "2026-07-01", 2, 3, 2, true, "2 of 3, 1 short; 2 at the minimum level when observed")]
-    // A running period is a count so far, and what is still to do by the College's last day. Never "short".
-    [InlineData("2026-07-01", "2026-09-23", 1, 3, 0, true, "1 of 3 so far; 2 more by 2026-11-30; 0 at the minimum level when observed")]
-    [InlineData("2026-07-01", "2026-09-23", 0, 3, 0, true, "0 of 3 so far; 3 more by 2026-11-30")]
+    // A running period is a count so far, and what is still to do by its last day. Never "short".
+    [InlineData("2026-07-01", "2026-09-23", 1, 3, 0, true, "1 of 3 so far; 2 more by 2026-12-31; 0 at the minimum level when observed")]
+    [InlineData("2026-07-01", "2026-09-23", 0, 3, 0, true, "0 of 3 so far; 3 more by 2026-12-31")]
     [InlineData("2026-01-01", "2026-06-30", 2, 3, 2, true, "2 of 3 so far; 1 more by 2026-06-30; 2 at the minimum level when observed")]
     [InlineData("2026-07-01", "2026-09-23", 3, 3, 3, true, "3 of 3 so far, met; 3 at the minimum level when observed")]
-    // December: the College's year is over, but December encounters still count (D40), up to and including the 31st.
-    [InlineData("2026-07-01", "2026-12-10", 1, 3, 1, true, "1 of 3 so far; 2 more, and encounters in December still count towards Semester 2, 2026; 1 at the minimum level when observed")]
-    [InlineData("2026-07-01", "2026-12-31", 1, 3, 1, true, "1 of 3 so far; 2 more, and encounters in December still count towards Semester 2, 2026; 1 at the minimum level when observed")]
+    // T429: December is an ordinary month of semester 2, which ends on the 31st; no December notice.
+    [InlineData("2026-07-01", "2026-11-30", 1, 3, 1, true, "1 of 3 so far; 2 more by 2026-12-31; 1 at the minimum level when observed")]
+    [InlineData("2026-07-01", "2026-12-01", 1, 3, 1, true, "1 of 3 so far; 2 more by 2026-12-31; 1 at the minimum level when observed")]
+    [InlineData("2026-07-01", "2026-12-31", 1, 3, 1, true, "1 of 3 so far; 2 more by 2026-12-31; 1 at the minimum level when observed")]
     [InlineData("2026-07-01", "2027-01-01", 1, 3, 1, true, "1 of 3, 2 short; 1 at the minimum level when observed")]
     // A programme that has ended owes nothing more in a running period.
     [InlineData("2026-07-01", "2026-09-23", 1, 3, 1, false, "1 of 3 so far; 1 at the minimum level when observed")]
@@ -708,7 +709,7 @@ public sealed partial class PortfolioEpaProgressTests
         var year = Period(QuotaPeriod.AcademicYear, new DateOnly(2026, 3, 1), ProgrammeStart, count: 0, target: 1, reached: 0);
 
         EpaProgressSectionComponent.PeriodLine(year, new DateOnly(2026, 9, 23), programmeActive: true)
-            .Should().Be("0 of 1 so far; 1 more by 2026-11-30");
+            .Should().Be("0 of 1 so far; 1 more by 2026-12-31");
         EpaProgressSectionComponent.PeriodLine(year, new DateOnly(2027, 1, 1), programmeActive: true)
             .Should().Be("0 of 1, 1 short");
     }
@@ -865,7 +866,7 @@ public sealed partial class PortfolioEpaProgressTests
         await using var db = SeededDb();
         var text = Flat(PdfTextLayer.Pages((await Service(db).GenerateAsync(Request(), CancellationToken.None)).PdfBytes));
 
-        text.Should().Contain("more by 2026-11-30").And.NotContain("more by 30 November");
+        text.Should().Contain("more by 2026-12-31").And.NotContain("more by 31 December").And.NotContain("more by 2026-11-30");
     }
 
     private static PortfolioExportRequest RequestOn(DateOnly recordDay)

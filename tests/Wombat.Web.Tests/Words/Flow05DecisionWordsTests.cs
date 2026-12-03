@@ -130,7 +130,7 @@ public sealed class CountLineWordsTests
             ? new DateOnly(year, 7, 1)
             : new DateOnly(year, 1, 1);
         var window = new QuotaWindowDto(
-            name, "July to November", start, new DateOnly(year, 11, 30), status, count, target,
+            name, "July to December", start, new DateOnly(year, 12, 31), status, count, target,
             IsMet: applies && count >= target, Shortfall: applies ? Math.Max(0, target - count) : 0,
             PercentOfTarget: 0, MinimumLevelReachedCount: count, LastObservedOn: null, LastObservedOnDeclared: false,
             FirstCountedName: null, FirstCountedOn: null);
@@ -274,7 +274,7 @@ public sealed class TraineeHomeWordsTests
         (int Met, int Applying) semester, (int Met, int Applying) year, bool semesterly = true, bool yearly = true)
     {
         var window = new QuotaWindowDto(
-            "2026 academic year", "January to November", new DateOnly(2026, 1, 1), new DateOnly(2026, 11, 30),
+            "2026 academic year", "January to December", new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31),
             QuotaWindowStatus.Counting, 1, 1, true, 0, 100, 1, null, false, null, null);
         var items = new List<TraineeCurriculumProgressDto>();
         if (semesterly)
@@ -290,8 +290,8 @@ public sealed class TraineeHomeWordsTests
 
         return new TraineeCurriculumProgressSummaryDto(
             AsOf: new DateOnly(2026, 10, 3), ProgrammeStartDate: new DateOnly(2023, 1, 15), TraineeStage: 4,
-            CurrentSemesterName: "Semester 2, 2026", CurrentSemesterMonths: "July to November",
-            CurrentSemesterNominalEnd: new DateOnly(2026, 11, 30), IsAfterTeachingYear: false,
+            CurrentSemesterName: "Semester 2, 2026", CurrentSemesterMonths: "July to December",
+            CurrentSemesterEnd: new DateOnly(2026, 12, 31),
             SemesterTargetsMet: semester.Met, SemesterTargetsApplying: semester.Applying,
             YearTargetsMet: year.Met, YearTargetsApplying: year.Applying,
             HasSemesterItems: semesterly, HasYearItems: yearly, ProgrammeNotStarted: false,

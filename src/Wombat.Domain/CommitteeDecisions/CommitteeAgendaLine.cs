@@ -144,7 +144,7 @@ public sealed class CommitteeAgendaLine
         ? [new AcademicPeriod(WindowYear, semester)]
         : AcademicPeriod.SemestersOf(WindowYear);
 
-    /// <summary>The window's last counted day (31 December for a window ending in semester 2).</summary>
+    /// <summary>The window's last day (31 December for a window ending in semester 2).</summary>
     public DateOnly WindowEnd => WindowSemesters[^1].End;
 
     /// <summary>"2026 S1" for a semester window, "2026" for a year.</summary>

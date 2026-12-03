@@ -92,7 +92,7 @@ internal static class OversightHomeFixtures
 
     /// <summary>c1: every EPA nought of five but PAED-001, two of five, which sorts last; PAED-008 is yearly.</summary>
     public static CurriculumCoverage Coverage(int exempt = 0, params EpaTargetCoverage[] epas)
-        => new(D, "Semester 2, 2026", "July to November", [], epas.Length > 0 ? epas : TypicalEpas(), exempt);
+        => new(D, "Semester 2, 2026", "July to December", [], epas.Length > 0 ? epas : TypicalEpas(), exempt);
 
     public static EpaTargetCoverage[] TypicalEpas() =>
     [
@@ -101,7 +101,7 @@ internal static class OversightHomeFixtures
         Epa(1, "PAED-001", "Providing paediatric emergency care to children", 2, 5)
     ];
 
-    public static CurriculumCoverage NoCoverage() => new(D, "Semester 2, 2026", "July to November", [], [], 0);
+    public static CurriculumCoverage NoCoverage() => new(D, "Semester 2, 2026", "July to December", [], [], 0);
 
     // ---- Waiting for assessors ----
 

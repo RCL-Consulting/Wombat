@@ -46,14 +46,13 @@ committee decides on.
 - **`D` is the day the act is played**, in one sitting. Every encounter date typed is `D−1` to `D−20`, apart from
   three: `D+1` and `J−1d`, which must be refused (Steps 3.8 and 3.9), and `J−1y−56d`, a teaching session from before
   Dr du Plessis's programme, which is accepted (Step 3.19).
-- **The expectations are written for `D` between 21 July and 30 November.** In that window `J` is 15 January of `D`'s
+- **The expectations are written for `D` between 21 July and 31 December.** In that window `J` is 15 January of `D`'s
   year, and:
-  - every encounter falls in the semester containing `D`, semester 2 (July to November, nominal end 30 November). The
+  - every encounter falls in the semester containing `D`, semester 2 (July to December, ending on 31 December, T429). The
     previous semester is semester 1. The names below are for a replay in 2026 ("Semester 2, 2026"); in a later year,
     read `D`'s year wherever 2026 is written.
   - The training years read 4 (Dr Molefe), 3 (Dr Dlamini), 2 (Dr du Plessis) and 1 (Dr Mahlangu and Dr Ndlovu), since
     Act 2 wrote every programme start from `J`.
-  - No page shows December's "academic year ended" notice.
   - Outside the window, read the semester names off the page, and record a Gap only where a count differs.
 - **Two waits are real:**
   - The MSF campaign page counts a link as not delivered one hour after it was sent (Step 3.43).
@@ -251,19 +250,20 @@ Route: /portfolio/progress → /portfolio/progress/{EpaId:int}
 Do: Open My progress from the menu, then PAED-001 from its index.
 Expect: My progress's subtitle reads "Training year 3 · Semester 2, 2026". The "This period" card reads:
   - "0 of 10" over "EPAs met this semester" and "0 of 5" over "EPAs met in 2026";
-  - "Semester 2, 2026 ends on 2026-11-30.";
+  - "Semester 2, 2026 ends on 2026-12-31.";
   - "Training year 3 — it sets the minimum level each encounter is judged against.";
   - "Multi-source feedback: 0 of 15 EPAs covered by a released campaign that closed this semester. …".
   Under Your EPAs, PAED-001's row in "Each semester · 10 EPAs" reads "PAED-001 — Providing paediatric emergency care to
-  children" (its link), "1 of 3 this semester" with a bar and "2 more by 2026-11-30", "Decided each semester", and STAR
+  children" (its link), "1 of 3 this semester" with a bar and "2 more by 2026-12-31", "Decided each semester", and STAR
   "No decision". No chart is drawn on My progress (T355). PAED-001's page, `/portfolio/progress/{EpaId}`, is headed with
   the EPA's name, "3 a semester · Decided each semester · Exit level 5" under it. Observations reads "1 of 3 this
-  semester" with a bar, "2 more by 2026-11-30.", "At the minimum level when observed: 1 of 1", "Last encounter `D−10`",
+  semester" with a bar, "2 more by 2026-12-31.", "At the minimum level when observed: 1 of 1", "Last encounter `D−10`",
   "Semester 1, 2026: 0 of 3, 3 short" and "Training year 3: level 4, the minimum each encounter is judged against and
   your STAR's target." Entrustment reads "No STAR yet." The rating trajectory reads "1 rating so far, from David Naidoo.
   At the minimum.", its chart marking Today, and its table one row: `D−10`, 4, "At or above (4, training year 3)", the
   Mini-CEX, David Naidoo. Activities on this EPA lists the Mini-CEX, Completed, Credit "1 item".
 Note: A figure is always "n of m" for a named window, never a lifetime total (T130, DESIGN.md § progress figures).
+  The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): My progress: "Training year 3 · Semester 2, 2026", then
   December's notice "The 2026 academic year ended on 2026-11-30. Encounters observed in December still count towards
   Semester 2, 2026 and your 2026 yearly targets. Semester 1, 2027 starts on 2027-01-01."; "0 of 10" EPAs met this
@@ -398,9 +398,10 @@ Expect: Home's Recent decisions holds one row: the link "Mini-CEX (Paediatrics) 
   shape), linking the new activity; Dr Ndlovu is not.
   Back on Home, Recent decisions still lists only the Declined row: the new request is Requested, which is no decision,
   until Step 3.13 completes it. Your targets' Furthest short reads PAED-001 to PAED-005, each "0 of 3 this semester · 3
-  more by 2026-11-30".
+  more by 2026-12-31".
 Note: Declined is a dead end by design: the seed's workflow has no move out of it. The declined record is kept. The
   Actual below predates T349; the next replay records its own.
+  The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): Home: Needs you "Nothing needs you. Requests you have filed
   are in My activities."; Recent decisions one row, "Mini-CEX (Paediatrics) · PAED-002 · 2026-11-13", "to Fatima
   Khumalo", Declined, 2026-12-03, and its own link "File it again, to someone else" (named "File it again, to someone
@@ -1550,7 +1551,7 @@ Expect:
   - Your targets: "Training year 3 — it sets the minimum level each encounter is judged against.", then "1 of 10" over
     "EPAs met this semester" and "0 of 5" over "EPAs met in 2026". Under Furthest short, largest shortfall first, are
     PAED-002, PAED-003, PAED-005, PAED-010 and PAED-012, each its own link with "0 of 3 this semester · 3 more by
-    2026-11-30" under it; then Open My progress.
+    2026-12-31" under it; then Open My progress.
   - Needs you: "Nothing needs you. Requests you have filed are in My activities.", with Open My activities (T342).
   - Recent decisions: her four WBAs, newest decision first, each Completed in green on `D`: PAED-004's, to Fatima
     Khumalo, reading "PAED-004: 1 of 3 this semester.", then the three PAED-001 rows, each "PAED-001: 3 of 3 this
@@ -1562,6 +1563,7 @@ Note: The state capture taken here, before the MSF release (`states.md`, `my-msf
   `/msf/my-reports/<Dr Molefe's campaign id>` and lands on her own list, `/msf/my-reports?unavailable=true`, with one
   info Alert, focused, "That report could not be found. Your released reports are listed below.", above "No released
   reports" (T369, M5, M11; T270). An id that is hers but not released, or no campaign at all, lands the same way.
+  The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): Played in Step 3.43's hour (after 3.42). Your targets:
   "Training year 3 — it sets the minimum level …", "1 of 10" EPAs met this semester, "0 of 5" EPAs met in 2026;
   Furthest short PAED-002, 003, 005, 010, 012, each its own link with "0 of 3 this semester · 3 more; encounters in
@@ -1623,6 +1625,7 @@ Expect:
 Note: The cards read the current registrars at Dr Zulu's institution, as Committee member (`ProgrammeScope`, E4; T290),
   not the member's sub-speciality scopes: Dr Zulu's invitation carried none, and Dr Zulu's Paediatrics sub-speciality
   came with Assessor at Step 2.13 (since T376 Add a role writes the role's scope; until then the assessor profile did).
+  The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): Played in Step 3.43's hour. Home opened "Assessor · Semester
   2, 2026" (3.33's choice kept). After the switch: "You are now acting as Committee member.", sidebar "Acting as
   Committee member", "Committee member · Semester 2, 2026". "Registrars" "5 registrars": Pieter du Plessis, Nomsa
@@ -1689,6 +1692,7 @@ Expect: Programme trainees opens with Short on set to PAED-002 and Programme tra
   the bare word "year" (Q10).
 Note: The EPA's link carries the filter in the address (`?short=<EpaId>`, D3), so Back and a shared link show the same
   list. Played after Step 3.54, on its figures.
+  The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): Played in the hour, after 3.54. PAED-002 on Targets by EPA
   opened /programme/trainees?short=3, Short on PAED-002, Programme trainees lit. Subtitle "Current registrars at Kgosi
   Kgari Teaching Hospital, read as Committee member · Semester 2, 2026". The focused heading "5 of 5 current
@@ -1723,6 +1727,7 @@ Expect: The registrar page's h1 reads "Nomsa Mahlangu", its tab "Nomsa Mahlangu 
   (T379). No word on the page names Nomsa Mahlangu by a pronoun (round-3-check 1).
 Note: PAED-004's Mini-CEX (Step 3.29) is encountered on `D−10` since T353. The Actual below predates T353; the next
   replay records its own.
+  The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): Played in the hour. /programme/trainees/5: h1 "Nomsa Mahlangu"
   (focused), tab "Nomsa Mahlangu · Wombat", "Training year 1 · Semester 2, 2026 · Kgosi Kgari Teaching Hospital,
   Paediatrics"; trail Home › Programme trainees › Nomsa Mahlangu, Programme trainees lit; header link "Export Nomsa

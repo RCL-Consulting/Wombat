@@ -76,7 +76,7 @@ public sealed class MyProgressTests : WombatTestContext
         heading.GetAttribute("tabindex").Should().Be("-1");
 
         Metrics(card).Should().Equal(("1 of 2", "EPAs met this semester"), ("0 of 1", "EPAs met in 2026"));
-        Text(card.QuerySelector("p.period-ends")!).Should().Be("Semester 2, 2026 ends on 2026-11-30.");
+        Text(card.QuerySelector("p.period-ends")!).Should().Be("Semester 2, 2026 ends on 2026-12-31.");
         card.QuerySelectorAll(".period-lines p").Select(Text).Should().Equal(
             "Training year 4 — it sets the minimum level each encounter is judged against.",
             "Multi-source feedback: 2 of 3 EPAs covered by a released campaign that closed this semester. MSF is tracked on its own and counts towards no target.");
@@ -95,7 +95,7 @@ public sealed class MyProgressTests : WombatTestContext
 
         Metrics(cut.Find("section.period-card")).Should().Equal(("0 of 1", "EPAs met this semester"), ("0 of 1", "EPAs met in 2026"));
         Text(IndexRow(cut, "PAED-001").QuerySelector(".count-figure")!).Should().Be("0 of 3 this semester");
-        Text(IndexRow(cut, "PAED-001").QuerySelector(".count-meta")!).Should().Be("3 more by 2026-11-30");
+        Text(IndexRow(cut, "PAED-001").QuerySelector(".count-meta")!).Should().Be("3 more by 2026-12-31");
     }
 
     [Fact]
@@ -111,22 +111,19 @@ public sealed class MyProgressTests : WombatTestContext
     }
 
     [Fact]
-    public void InDecember_TheNoticeLeadsWithTheYearsEnd_AndTheEndsLineSaysDecemberStillCounts()
+    public void InDecember_ThereIsNoNotice_AndThePeriodEndsOnTheThirtyFirst()
     {
-        // R3-P-december; D40, C3.
+        // T429: semester 2 and the academic year end on 31 December; no page says 30 November, and December has no notice.
         var cut = Render(Summary(December, new DateOnly(2023, 1, 15), 3,
         [
             Item("PAED-001", QuotaPeriod.Semester, 3, Counting(Semester2Of2026, 3, 3)) with { EpaId = 1 },
             Item("PAED-008", QuotaPeriod.AcademicYear, 1, Counting(Year2026, 0, 1)) with { EpaId = 8 }
         ]));
 
-        var alert = cut.Find(".alert.alert-info");
-        Text(alert.QuerySelector("strong")!).Should().Be("The 2026 academic year ended on 2026-11-30.");
-        Text(alert).Should().Be(
-            "The 2026 academic year ended on 2026-11-30. Encounters observed in December still count towards Semester 2, " +
-            "2026 and your 2026 yearly targets. Semester 1, 2027 starts on 2027-01-01.");
-        Text(cut.Find("p.period-ends")).Should().Be("Semester 2, 2026 counts encounters observed in December.");
-        PageText(cut).Should().NotContain("31 December").And.NotContain("30 November");
+        cut.FindAll(".alert").Should().BeEmpty();
+        Text(cut.Find("p.period-ends")).Should().Be("Semester 2, 2026 ends on 2026-12-31.");
+        cut.Markup.Should().NotContain("11-30").And.NotContain("November").And.NotContain("still count");
+        PageText(cut).Should().Contain("1 more by 2026-12-31");
     }
 
     [Fact]
@@ -630,8 +627,8 @@ public sealed class MyProgressTests : WombatTestContext
         var coverage = new MsfCoverageDto(
             new DateOnly(2026, 8, 20),
             [
-                new MsfCoveragePeriodDto(2026, 1, "Semester 1, 2026", "January to June", new(2026, 1, 1), new(2026, 6, 30), new(2026, 6, 30), HasEnded: true, EpasCovered: 1),
-                new MsfCoveragePeriodDto(2026, 2, "Semester 2, 2026", "July to November", new(2026, 7, 1), new(2026, 12, 31), new(2026, 11, 30), HasEnded: false, EpasCovered: 0)
+                new MsfCoveragePeriodDto(2026, 1, "Semester 1, 2026", "January to June", new(2026, 1, 1), new(2026, 6, 30), HasEnded: true, EpasCovered: 1),
+                new MsfCoveragePeriodDto(2026, 2, "Semester 2, 2026", "July to December", new(2026, 7, 1), new(2026, 12, 31), HasEnded: false, EpasCovered: 0)
             ],
             [
                 new MsfEpaCoverageDto(101, EpaId: 1, "PAED-001", "Providing paediatric emergency care to children", IsLocal: false,
@@ -775,8 +772,8 @@ public sealed class MyProgressTests : WombatTestContext
         var withdrawnMsf = new MsfCoverageDto(
             new DateOnly(2026, 8, 20),
             [
-                new MsfCoveragePeriodDto(2026, 1, "Semester 1, 2026", "January to June", new(2026, 1, 1), new(2026, 6, 30), new(2026, 6, 30), HasEnded: true, EpasCovered: 1),
-                new MsfCoveragePeriodDto(2026, 2, "Semester 2, 2026", "July to November", new(2026, 7, 1), new(2026, 12, 31), new(2026, 11, 30), HasEnded: false, EpasCovered: 0)
+                new MsfCoveragePeriodDto(2026, 1, "Semester 1, 2026", "January to June", new(2026, 1, 1), new(2026, 6, 30), HasEnded: true, EpasCovered: 1),
+                new MsfCoveragePeriodDto(2026, 2, "Semester 2, 2026", "July to December", new(2026, 7, 1), new(2026, 12, 31), HasEnded: false, EpasCovered: 0)
             ],
             [
                 new MsfEpaCoverageDto(101, EpaId: 1, "PAED-001", "Providing paediatric emergency care to children", IsLocal: false,
@@ -834,7 +831,7 @@ public sealed class MyProgressTests : WombatTestContext
         => Summary(new DateOnly(2026, 6, 30), new DateOnly(2025, 1, 1), 2,
         [
             Item("PAED-001", QuotaPeriod.Semester, 3, Counting(Semester1Of2026, 2, 3, minimumReached: 1),
-                periods: [Counting(Semester1Of2026, 2, 3, minimumReached: 1), Counting(new Window("Semester 2, 2025", "July to November", new(2025, 7, 1), new(2025, 11, 30)), 3, 3, minimumReached: 3)])
+                periods: [Counting(Semester1Of2026, 2, 3, minimumReached: 1), Counting(new Window("Semester 2, 2025", "July to December", new(2025, 7, 1), new(2025, 12, 31)), 3, 3, minimumReached: 3)])
                 with { EpaId = 1 }
         ]) with { Ended = new ProgrammeEndDto(Completed: true, EndedOn: new DateOnly(2026, 6, 30), Today: new DateOnly(2026, 9, 23)) };
 
@@ -858,8 +855,8 @@ public sealed class MyProgressTests : WombatTestContext
         => new(
             D,
             [
-                new MsfCoveragePeriodDto(2026, 1, "Semester 1, 2026", "January to June", new(2026, 1, 1), new(2026, 6, 30), new(2026, 6, 30), HasEnded: true, EpasCovered: 0),
-                new MsfCoveragePeriodDto(2026, 2, "Semester 2, 2026", "July to November", new(2026, 7, 1), new(2026, 12, 31), new(2026, 11, 30), HasEnded: false, EpasCovered: covered)
+                new MsfCoveragePeriodDto(2026, 1, "Semester 1, 2026", "January to June", new(2026, 1, 1), new(2026, 6, 30), HasEnded: true, EpasCovered: 0),
+                new MsfCoveragePeriodDto(2026, 2, "Semester 2, 2026", "July to December", new(2026, 7, 1), new(2026, 12, 31), HasEnded: false, EpasCovered: covered)
             ],
             Enumerable.Range(1, epas)
                 .Select(id => new MsfEpaCoverageDto(200 + id, id, $"PAED-00{id}", "t", IsLocal: false,

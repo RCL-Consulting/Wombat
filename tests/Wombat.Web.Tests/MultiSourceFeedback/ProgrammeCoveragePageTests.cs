@@ -27,7 +27,7 @@ public sealed partial class ProgrammeCoveragePageTests : TestContext
         new(2026, 1, "Semester 1, 2026", "January to June", new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30), HasEnded: true);
 
     private static readonly MsfProgrammeCoveragePeriodDto Semester2 =
-        new(2026, 2, "Semester 2, 2026", "July to November", new DateOnly(2026, 7, 1), new DateOnly(2026, 12, 31), HasEnded: false);
+        new(2026, 2, "Semester 2, 2026", "July to December", new DateOnly(2026, 7, 1), new DateOnly(2026, 12, 31), HasEnded: false);
 
     private readonly TestAuthorizationContext _auth;
     private readonly Sender _sender = new();

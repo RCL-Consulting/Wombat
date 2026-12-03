@@ -509,7 +509,7 @@ public sealed class DashboardLinkAuthorizationTests
             return new TraineeCurriculumProgressSummaryDto(
                 AsOf: new DateOnly(2026, 3, 20), ProgrammeStartDate: new DateOnly(2025, 1, 1), TraineeStage: 2,
                 CurrentSemesterName: "Semester 1, 2026", CurrentSemesterMonths: "January to June",
-                CurrentSemesterNominalEnd: new DateOnly(2026, 6, 30), IsAfterTeachingYear: false,
+                CurrentSemesterEnd: new DateOnly(2026, 6, 30),
                 SemesterTargetsMet: 0, SemesterTargetsApplying: 1, YearTargetsMet: 0, YearTargetsApplying: 0,
                 HasSemesterItems: true, HasYearItems: false, ProgrammeNotStarted: false,
                 SemesterTargetsStart: null, YearTargetsStart: null,

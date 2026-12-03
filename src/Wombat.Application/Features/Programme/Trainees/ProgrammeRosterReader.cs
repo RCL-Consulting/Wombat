@@ -83,7 +83,7 @@ public static class ProgrammeRosterReader
         return new ProgrammeRosterRead(
             scope,
             QuotaText.SemesterName(semester),
-            semester.NominalEnd,
+            semester.End,
             everyone.Count,
             everyone.Count(row => row.IsExempt),
             Order(match, filter, facts.Contacts).ToList(),
@@ -152,7 +152,7 @@ public static class ProgrammeRosterReader
     private static EpaShortfallDto Shortfall(CurriculumCoverageReader.CoverageItem item, QuotaWindowTally tally)
         => new(item.EpaId, item.EpaCode, item.QuotaPeriod, tally.Count, tally.Target)
         {
-            WindowEnd = tally.Window.NominalEnd,
+            WindowEnd = tally.Window.End,
             AcademicYear = tally.Window.AcademicYear
         };
 

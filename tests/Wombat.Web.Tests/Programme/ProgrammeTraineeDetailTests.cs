@@ -98,7 +98,7 @@ public sealed class ProgrammeTraineeDetailTests : WombatTestContext
         var period = cut.Find("section.detail-card.period-card");
         Metrics(period).Should().Equal(("0 of 2", "EPAs met this semester"), ("0 of 1", "EPAs met in 2026"));
         Text(period.QuerySelector("p.period-ends")!).Should().Be(
-            "Semester 2, 2026 ends on 2026-11-30. Training year 1 sets the minimum level each encounter is judged against.");
+            "Semester 2, 2026 ends on 2026-12-31. Training year 1 sets the minimum level each encounter is judged against.");
     }
 
     [Fact]

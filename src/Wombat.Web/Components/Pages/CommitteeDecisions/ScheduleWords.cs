@@ -16,14 +16,6 @@ public static class ScheduleWords
     /// <summary>The schedule page's subtitle.</summary>
     public const string Subtitle = "Put a trainee before a panel for a period. The review opens once it is created.";
 
-    /// <summary>
-    /// Said wherever a semester-2 period is shown (T364, Q9 as F6 words it): the College's semester ends in November, and
-    /// its window holds December (D13), so December's work counts. Not a rule about when a review may sit. Here and not
-    /// in Application, whose committee feature writes no month of its own (<c>TheCommitteeFeature_WritesNoCalendarOfItsOwn</c>).
-    /// </summary>
-    public const string Semester2WindowNote =
-        "The College's semester 2 ends in November; its window runs to 31 December, so December's work counts.";
-
     /// <summary>The schedule page while it reads what the caller may schedule (C11).</summary>
     public const string Loading = "Loading what you can schedule.";
 

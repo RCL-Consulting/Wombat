@@ -82,7 +82,7 @@ public sealed class ProgrammeTraineesPageTests : WombatTestContext
         var heading = cut.Find("h2#trainees-h.list-section-title");
         Text(heading).Should().Be("5 current registrars");
         heading.GetAttribute("tabindex").Should().Be("-1");
-        Text(cut.Find("p.needs-you-rule")).Should().Be("Fewest met first, then by surname. Semester 2, 2026 ends on 2026-11-30.");
+        Text(cut.Find("p.needs-you-rule")).Should().Be("Fewest met first, then by surname. Semester 2, 2026 ends on 2026-12-31.");
 
         var table = cut.Find("table");
         table.ClassList.Should().Contain(["clinic-table", "clinic-table--stack", "clinic-table--index"]);
@@ -139,7 +139,7 @@ public sealed class ProgrammeTraineesPageTests : WombatTestContext
         cut.FindAll("thead th").Select(Text).Should().Equal(
             "Registrar", "Training year", "PAED-002", "This semester", "In 2026", "Last filed");
         Names(cut).Should().Equal("Pieter du Plessis", "Anele Dlamini", "Lerato Molefe", "Nomsa Mahlangu", "Sipho Ndlovu");
-        Figure(RowOf(cut, "Nomsa Mahlangu"), "PAED-002").Should().Be(("1 of 3 this semester", "2 more by 2026-11-30"));
+        Figure(RowOf(cut, "Nomsa Mahlangu"), "PAED-002").Should().Be(("1 of 3 this semester", "2 more by 2026-12-31"));
 
         var clear = cut.Find("div.filter-actions a.btn.btn-outline");
         Text(clear).Should().Be("Clear filters");

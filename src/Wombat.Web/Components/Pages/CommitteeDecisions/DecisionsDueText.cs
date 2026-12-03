@@ -14,9 +14,6 @@ public static class DecisionsDueText
     /// <summary>The subtitle: no "each semester", since the annual EPAs are decided once a year (T364, S4).</summary>
     public const string Subtitle = "What the committee must decide, per registrar and per EPA, and where each decision stands.";
 
-    /// <summary>Period's help (T364, F6): why semester 2's window runs to 31 December; the schedule page's words, one copy.</summary>
-    public const string PeriodHelp = ScheduleWords.Semester2WindowNote;
-
     /// <summary>Said while the page reads (C11), in the page's one status line.</summary>
     public const string Loading = "Loading Decisions due.";
 

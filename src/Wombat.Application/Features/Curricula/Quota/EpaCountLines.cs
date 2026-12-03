@@ -10,9 +10,9 @@ namespace Wombat.Application.Features.Curricula.Quota;
 /// encounter date, tallied as on today, and whether that window is the current one.
 /// </summary>
 /// <param name="Window">
-/// The window the encounter counts towards (<see cref="QuotaWindow.For" /> on its date, so a December encounter counts into
-/// semester 2, D40), tallied from the stored progress rows as they stand today, by <see cref="QuotaProgressCalculator" />,
-/// the code every progress reader goes through: the line and My progress cannot disagree.
+/// The window the encounter counts towards (<see cref="QuotaWindow.For" /> on its date), tallied from the stored progress
+/// rows as they stand today, by <see cref="QuotaProgressCalculator" />, the code every progress reader goes through: the
+/// line and My progress cannot disagree.
 /// </param>
 /// <param name="IsCurrentWindow">
 /// The window contains today: the line then reads "this semester" / "in 2026"; otherwise it names the window (E5, "PAED-001,

@@ -811,9 +811,8 @@ public sealed class AcademicPeriodQuotaPostgresTests : IAsyncLifetime
 
             summary.Should().NotBeNull();
             summary!.CurrentSemesterName.Should().Be("Semester 2, 2026");
-            summary.CurrentSemesterMonths.Should().Be("July to November");
-            summary.CurrentSemesterNominalEnd.Should().Be(new DateOnly(2026, 11, 30));
-            summary.IsAfterTeachingYear.Should().BeFalse();
+            summary.CurrentSemesterMonths.Should().Be("July to December");
+            summary.CurrentSemesterEnd.Should().Be(new DateOnly(2026, 12, 31));
             summary.TraineeStage.Should().Be(1);
             summary.ProgrammeNotStarted.Should().BeFalse();
             summary.SemesterTargetsStart.Should().BeNull();
@@ -828,7 +827,7 @@ public sealed class AcademicPeriodQuotaPostgresTests : IAsyncLifetime
             var paed001 = summary.Items.Single(item => item.EpaCode == "PAED-001");
             paed001.Current.Name.Should().Be("Semester 2, 2026");
             paed001.Current.Start.Should().Be(new DateOnly(2026, 7, 1));
-            paed001.Current.NominalEnd.Should().Be(new DateOnly(2026, 11, 30));
+            paed001.Current.End.Should().Be(new DateOnly(2026, 12, 31));
             paed001.Current.Status.Should().Be(QuotaWindowStatus.Counting);
             (paed001.Current.Count, paed001.Current.IsMet, paed001.Current.Shortfall, paed001.Current.PercentOfTarget)
                 .Should().Be((1, false, 2, 33));
@@ -840,7 +839,7 @@ public sealed class AcademicPeriodQuotaPostgresTests : IAsyncLifetime
 
             var paed008 = summary.Items.Single(item => item.EpaCode == "PAED-008");
             paed008.Current.Name.Should().Be("2026 academic year");
-            paed008.Current.Months.Should().Be("January to November");
+            paed008.Current.Months.Should().Be("January to December");
             (paed008.Current.Count, paed008.Current.IsMet, paed008.Current.Shortfall, paed008.Current.PercentOfTarget)
                 .Should().Be((1, true, 0, 100));
             paed008.Current.MinimumLevelReachedCount.Should().Be(1);

@@ -1301,8 +1301,7 @@ with nothing to do says why in its status cell.
   (S7). A check-in's Decision is "—", read as "None" (`aria-hidden` dash, `.visually-hidden` word); a withdrawn review
   says it was withdrawn, formative or not (T258).
 - Captioned "Committee reviews at {institution}, newest scheduled first" (the institution only when every row is at one).
-  Above it, a `.needs-you-rule` line: "The College's semester 2 ends in November; its window runs to 31 December, so
-  December's work counts." (F6).
+  No rule line above it: F6's semester-2 line went with T429 (semester 2 ends on 31 December, the College's own end).
 - **Stacked at 900px and below** (`.clinic-table--stack .clinic-table--stack-wide`, M8), as Decision panels and By EPA
   are, each row a block whose cells name their column (`data-label`); its Open 44px there.
 - The header's "Schedule a review" is a link to the schedule page, the page's own words (S7), for the five schedulers,
@@ -1908,14 +1907,14 @@ ISO (D1).
 
 My progress (`Pages/Portfolio/MyProgress.razor`) is three parts under its header ("Training year 4 · Semester 2, 2026"):
 "This period" (`section.period-card`, `h2#period-h`), the two figures over their labels, the semester's ends line
-(`.period-ends`; in December "Semester 2, 2026 counts encounters observed in December."), then the training-year line
+(`.period-ends`, "Semester 2, 2026 ends on 2026-12-31."; December has no form of its own, T429), then the training-year line
 and MSF's line (`.period-lines`, each term in `.period-line-term`); "Your EPAs" (`section.index-section`), the index,
 `Shared/Progress/EpaProgressTable`: one stacked table per group, its caption the group ("Each semester · 10 EPAs",
 `.clinic-table .index-caption`, which must outrank the built caption rule), each row's EPA a row header whose name links
 to the EPA's page, its count cell a figure, a bar and a line (`.count-cell`, `.count-figure`, `.count-meta`), "Committee
 decides", and its STAR against the training year (`.verdict-cell`: the standing's verdict badge and the level, or "Not
 loaded" when the standing's read failed); then "No longer in use", the paused EPAs, `tr.is-paused` with the paused mark,
-and why each is not counted. The December, part-way and not-started notices are info Alerts above This period. The
+and why each is not counted. The part-way and not-started notices are info Alerts above This period (the December notice went with T429). The
 trajectories are on the EPA pages, not here. Loading says "Loading My progress." in a status that is always on the page;
 a failed read is "Could not load your progress. …" with Try again, which answers into This period's heading, never the
 exception's text (T329). A section's own read fails in place: MSF's as a line (`p.section-error`, no button), the
@@ -1930,7 +1929,7 @@ inactive: there is no "Trainees in programme" tile and no "inactive" anywhere (2
 admin trainees list is where such a profile is seen, and ended.
 
 **Targets by EPA** (`EpaTargetCoverageList`, `.coverage-row`; R2-Home c1, c8, c11): one title on every Home. Its rule
-line is "Fewest registrars met first. Semester 2, 2026 ends on 2026-11-30.", after the one exemption wording when any is.
+line is "Fewest registrars met first. Semester 2, 2026 ends on 2026-12-31.", after the one exemption wording when any is.
 A row is the EPA's name, a link to Programme trainees filtered Short on it with the figure in words hidden after it (or
 text when every registrar has met it), over its cadence ("3 per semester", "1 per academic year", " · Kgosi Kgari
 Teaching Hospital's own"); then the figure in its own column over its caption, and the bar. The EPAs come fewest
@@ -2646,8 +2645,8 @@ PDF states it. The "This period" card becomes "Your programme": started, complet
 ended in. Each quota card keeps its heading and target line, and lists every period in a `details-list`, newest first,
 from the one it ended in back to the start: "Semester 2, 2026: no target (your programme ended part-way through) · 1
 recorded", "Semester 1, 2026: 3 of 3, met; 2 at the minimum level when observed". A period not yet closed by today
-(`QuotaWindowDto.HasClosedBy`, through 31 December for semester 2, D40) is "2 of 3 so far", or "3 of 3 so far, met",
-never "more by": nothing is owed. There is no bar, no D14 alert and no December notice. The period lines are the
+(`QuotaWindowDto.HasClosedBy`, through 31 December for semester 2, D40, T429) is "2 of 3 so far", or "3 of 3 so far, met",
+never "more by": nothing is owed. There is no bar and no D14 alert. The period lines are the
 portfolio PDF's (`PeriodLine`, which reads the same closing rule), in the page's "your", and each card keeps its MSF
 line; a coverage read that fails says so above the cards, as on the running view. The opening sentence ("You completed
 your programme on …") is `QuotaText.ProgrammeEnded`, which the standing panel and the trainee dashboard's Curriculum
@@ -3620,8 +3619,8 @@ decisions, whatever other role admits them (T185's trainee rung): the page shows
   (`#due-intro`) naming the period, how many trainees and where, and what Missed means.
 - **Filters**, applied with Show (§ List page, F2): Institution (an Administrator only, who belongs to none: nothing is
   read until one is chosen and shown, and `#due-choose-institution` says so; a failed institution list says so in fixed
-  words with Try again, T338), Period (the six of `CommitteeReviewPeriods.Around`, the current one by default, with its
-  help: "The College's semester 2 ends in November; its window runs to 31 December, so December's work counts.", F6),
+  words with Try again, T338), Period (the six of `CommitteeReviewPeriods.Around`, the current one by default; F6's
+  help line went with T429),
   Trainee ("Every trainee", then the current trainees in the caller's reach, by surname, Q2), Status ("Outstanding: not
   yet decided" by default, then "Every status", then each status, in the order the page has always given them), and EPA.
   The address carries them (`?institution=&period=2026-1&trainee=&status=&epa=`). Institution and Period choose what is
@@ -4788,8 +4787,7 @@ like every committee calendar page's, is wrapped in `.committee-calendar`, to wh
   fields, before the summary and the actions (M9). The evidence window's From and To sit side by side while they fit
   (`.field-pair`).
 - **Period's help** leads with "2026 S1 has ended. A review can still sit for it: sittings are often held after the period
-  ends." when the period chosen has ended (F1), and a semester-2 period adds the window line (F6) under it, named by the
-  select.
+  ends." when the period chosen has ended (F1). F6's semester-2 window line under it went with T429.
 - **The Agenda aside is advice, never a gate** (C6). It holds one narrow live region (`.agenda-live`, `aria-live="polite"`,
   no `role="alert"` inside it, S6) with only the words that change; the optional lines and the notes sit outside it. It
   says, in order of precedence: a check-in's "A formative review carries no agenda: it decides no EPA."; **Already held**
@@ -5187,8 +5185,8 @@ Dashboards are a composition, not a standalone page pattern.
       "Furthest short" (`h3.progress-group-label`), a `ul` of `li.progress-row.progress-row--link`: the five EPAs
       furthest short, largest shortfall first, then by code. Each row is its own link to its EPA page
       (`a.progress-row-link`, `ProgressLinks.Epa`), named "Code — Title", with its bar and then its figure and date
-      under the name, never beside it ("0 of 3 this semester · 3 more by 2026-11-30"; December's "… 3 more; encounters
-      in December still count towards Semester 2, 2026."; `ProgressWords.ShortRow`); a bar never stands without the
+      under the name, never beside it ("0 of 3 this semester · 3 more by 2026-12-31"; `ProgressWords.ShortRow`; December
+      reads the same, T429); a bar never stands without the
       words. Footer: Open My progress.
     - Needs you: flow 03's `NeedsYouList`, unchanged; its "Open My activities" is Home's one way to My activities.
     - Recent decisions: the registrar's own requests that someone else last moved and that are finished (a terminal

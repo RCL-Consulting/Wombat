@@ -259,18 +259,11 @@
   private static string? EpaPage(EpaStandingDto epa) => ProgressLinks.Epa(epa.EpaId);
 
   /// <summary>
-  /// A running programme (R3-C-Progress): the Alerts that apply (December, part-way, not started; C2, C3), This period,
+  /// A running programme (R3-C-Progress): the Alerts that apply (part-way, not started; C2), This period,
   /// the EPA index, and the standing panel whole (round 1, correction 1).
   /// </summary>
   private RenderFragment RunningView(TraineeCurriculumProgressSummaryDto summary) => __builder =>
   {
-    @if (ProgressWords.DecemberNotice(summary) is { } december)
-    {
-      @* Its first sentence is the news (R3-P-december): the year has ended. *@
-      var cut = december.IndexOf(". ", StringComparison.Ordinal) + 1;
-      <Alert Kind="info"><strong>@december[..cut]</strong> @december[(cut + 1)..]</Alert>
-    }
-
     @if (ProgressWords.StartNotice(summary) is { } start)
     {
       <Alert Kind="info">@start</Alert>

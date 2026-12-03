@@ -36,7 +36,7 @@ internal static class MsfSemesterCoverage
 {
     /// <summary>
     /// Whether a trainee counts in a semester: their programme had started by its last day (<see cref="AcademicPeriod.End" />,
-    /// 31 December for semester 2, D40), so a trainee who starts on 30 June counts in semester 1 and one who starts on
+    /// 31 December for semester 2), so a trainee who starts on 30 June counts in semester 1 and one who starts on
     /// 1 July does not. The rule by which a trainee's own card leaves out the earlier semester
     /// (<see cref="GetMsfCoverageForTraineeQuery" />) and by which the programme's counts leave a trainee out of a
     /// semester's "of m" (<see cref="GetMsfProgrammeCoverageQuery" />, T210), so the two cannot drift apart at the edge.

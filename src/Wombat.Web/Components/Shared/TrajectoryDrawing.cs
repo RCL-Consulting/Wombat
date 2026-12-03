@@ -57,7 +57,7 @@ public sealed record TrajectoryFrame(
 /// <list type="bullet">
 /// <item><b>A real time axis</b> over the window read (the EPA page's academic year, the committee's review window, D2), a
 /// tick at each month's start, its name in the middle of its month (every other month at 322). Semester 2 (July to
-/// December: December counts into it, D40) is banded; each semester is named at its start. A window longer than about 14
+/// December, D40) is banded; each semester is named at its start. A window longer than about 14
 /// months (a pre-graduation review's, years long) has no room for a month or a semester's name: its axis is named by
 /// quarter, or by year where a quarter's name will not fit, every Semester 2 is still banded, and the years are named
 /// above the plot where the axis names quarters (T355, build review G1). No two names in a row overlap, at either size.</item>

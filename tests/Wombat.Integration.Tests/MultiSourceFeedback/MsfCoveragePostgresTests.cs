@@ -27,7 +27,7 @@ namespace Wombat.Integration.Tests.MultiSourceFeedback;
 /// The unit suite runs on EF InMemory, which evaluates the state rule, the recorded-EPA rule and the close-day bounds in
 /// memory. Here they must translate: <c>ClosedOn</c> is a <c>timestamptz</c>, so the semester edges are compared on the
 /// server as UTC instants of South African days (T325), the last instant of 30 June in semester 1 and the first of 1 July in semester 2, and at the
-/// span's far end the December fold (D40): a campaign closed in December, as late as its last instant, is semester 2's,
+/// span's far end semester 2's last month (D40, T429): a campaign closed in December, as late as its last instant, is semester 2's,
 /// and one closed at the first instant of the next year is outside. The schema helpers follow
 /// <c>MsfCampaignsOutsideSnapshotPostgresTests</c>.
 /// </para>
@@ -119,7 +119,7 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
                 // Semester 2's first instant.
                 closedFirstInstantOfJuly = await AddCampaignAsync(
                     db, template.Id, MsfCampaignState.Released, "2026-06-30T22:00:00Z", (second, true));
-                // After the College's 30 November, and the bucket's last instant: semester 2 to the end of December.
+                // December, and the bucket's last instant: semester 2 runs to the end of December (T429).
                 closedMidDecember = await AddCampaignAsync(
                     db, template.Id, MsfCampaignState.Released, "2026-12-15T12:00:00Z", (first, true));
                 // An unfinished row naming it for the second EPA: in a draft, so not evidence, and semester 2's campaigns

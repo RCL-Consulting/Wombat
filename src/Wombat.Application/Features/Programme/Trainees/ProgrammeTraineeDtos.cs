@@ -34,7 +34,7 @@ public sealed record EpaShortfallDto(int EpaId, string EpaCode, QuotaPeriod Quot
     /// <summary>How many more the window asks for (D11's shortfall): never below nought.</summary>
     public int Short => Math.Max(0, Target - Count);
 
-    /// <summary>The window's last day on the College's calendar, which "2 more by 2026-11-30" names.</summary>
+    /// <summary>The window's last day, which "2 more by 2026-12-31" names.</summary>
     public DateOnly WindowEnd { get; init; }
 
     /// <summary>The academic year of the window, which "0 of 1 in 2026" names.</summary>
@@ -93,7 +93,7 @@ public sealed record ProgrammeTraineeRowDto(
 /// The scope's current registrars, every match, unpaged (T358): Home takes the first five, Programme trainees a page.
 /// </summary>
 /// <param name="CurrentSemesterName">"Semester 2, 2026".</param>
-/// <param name="CurrentSemesterEnd">The semester's last day on the College's calendar, "2026-11-30".</param>
+/// <param name="CurrentSemesterEnd">The semester's last day, "2026-12-31".</param>
 /// <param name="CurrentCount">Every current registrar in the scope: the "of 5".</param>
 /// <param name="ExemptCount">Of them, those exempt this period.</param>
 /// <param name="Rows">The match, in its order.</param>

@@ -3,7 +3,7 @@ using Wombat.Application.Features.Curricula.Quota;
 
 namespace Wombat.Application.Tests.Features.Curricula;
 
-/// <summary>T355: the EPA page's chart is drawn over the academic year containing a day, December included (D40).</summary>
+/// <summary>T355: the EPA page's chart is drawn over the academic year containing a day, December included (D40, T429).</summary>
 public sealed class TrajectoryWindowTests
 {
     [Theory]
@@ -15,7 +15,7 @@ public sealed class TrajectoryWindowTests
     public void TheAcademicYearOfADay_RunsFromJanuaryToDecember(int year, int month, int day)
         => TrajectoryWindow.AcademicYearOf(new DateOnly(year, month, day))
             .Should().Be((new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31)),
-                "December's encounters count into the year whose College calendar ended on 30 November");
+                "the College's academic year runs January to December (T429)");
 
     [Fact]
     public void TheFirstOfJanuary_StartsTheNextYear()

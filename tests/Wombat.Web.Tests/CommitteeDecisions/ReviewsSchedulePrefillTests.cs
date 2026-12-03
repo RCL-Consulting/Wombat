@@ -72,21 +72,21 @@ public sealed class ReviewsSchedulePrefillTests : TestContext
         cut.Find("#review-period-help").TextContent.Should().StartWith(
             "2026 S1 has ended. A review can still sit for it: sittings are often held after the period ends. The semester " +
             "the committee decides for.");
-        cut.FindAll("#review-period-note").Should().BeEmpty("semester 2's window line is said only for semester 2 (F6)");
         _sender.Received.OfType<PreviewCommitteeAgendaQuery>().Single().Semester.Should().Be(1);
     }
 
     [Fact]
-    public void ASemester2Period_SaysItsWindow_AndThePeriodNamesIt()
+    public void ASemester2Period_HasNoDecemberNote_AndThePeriodNamesIt()
     {
+        // T429: semester 2 ends on 31 December, so the F6 note about a November end and a December fold is gone.
         Navigate(GeneralPanel, "paeds-a", "2026-2");
 
         var cut = RenderForm();
 
         cut.Find("#review-period-help").TextContent.Should().NotContain("has ended");
-        cut.Find("#review-period-note").TextContent.Should().Be(
-            "The College's semester 2 ends in November; its window runs to 31 December, so December's work counts.");
-        cut.Find("#review-period").GetAttribute("aria-describedby").Should().Be("review-period-help review-period-note");
+        cut.FindAll("#review-period-note").Should().BeEmpty();
+        cut.Markup.Should().NotContain("ends in November");
+        cut.Find("#review-period").GetAttribute("aria-describedby").Should().Be("review-period-help");
     }
 
     [Fact]

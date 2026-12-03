@@ -332,7 +332,7 @@ public sealed class GetMsfProgrammeCoverageTests
             ("Semester 2, 2025", new DateOnly(2025, 12, 31), true),
             ("Semester 1, 2026", new DateOnly(2026, 6, 30), false));
 
-        // Ada's campaign that closed on 10 December 2025 covers PAED-002 in semester 2, 2025 (D40's December fold).
+        // Ada's campaign that closed on 10 December 2025 covers PAED-002 in semester 2, 2025 (D40, T429).
         var paediatrics = coverage.Programmes.Single(programme => programme.CurriculumId == Paediatrics);
         Counts(paediatrics, "PAED-002").Should().Equal((1, 2), (0, 4));
     }
