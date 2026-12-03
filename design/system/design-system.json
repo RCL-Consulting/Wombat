@@ -110,8 +110,8 @@
       "files": {
         "alert-triangle.svg": {
           "name": "alert-triangle.svg",
-          "blob": "2a79cb595787d3c31018cbea5e35661c",
-          "size": 131,
+          "blob": "1155cabce19c2c6726379868afd7c40f",
+          "size": 226,
           "type": "image/svg+xml"
         },
         "arrow-down.svg": {
@@ -140,14 +140,14 @@
         },
         "book.svg": {
           "name": "book.svg",
-          "blob": "d4ac817b70f55f657d8505b7bcd3b8c6",
-          "size": 160,
+          "blob": "488a7296cdb90fff7b5359e7e1d12417",
+          "size": 181,
           "type": "image/svg+xml"
         },
         "calendar.svg": {
           "name": "calendar.svg",
-          "blob": "c4f2f4804d541b96708fc6aa1f41bd3e",
-          "size": 174,
+          "blob": "1056fdf4036924c50f50514fa29f265f",
+          "size": 216,
           "type": "image/svg+xml"
         },
         "check.svg": {
@@ -170,26 +170,26 @@
         },
         "file-text.svg": {
           "name": "file-text.svg",
-          "blob": "ec0ffce1f62d706f5838971e906a304f",
-          "size": 176,
+          "blob": "b39eb6714e1357afb665e7d95717647f",
+          "size": 335,
           "type": "image/svg+xml"
         },
         "home.svg": {
           "name": "home.svg",
-          "blob": "6021566153702aa5b6cc3721bdaee40b",
-          "size": 131,
+          "blob": "f5a16360e40a1f6c6d5dca9bc919dc61",
+          "size": 259,
           "type": "image/svg+xml"
         },
         "inbox.svg": {
           "name": "inbox.svg",
-          "blob": "cb909ffb90e93ae9fc93f326b058c8f0",
-          "size": 133,
+          "blob": "150b83aa68ca7dcd9e265093a93f4f18",
+          "size": 268,
           "type": "image/svg+xml"
         },
         "info.svg": {
           "name": "info.svg",
-          "blob": "1628b5011bac1c0f408bb0c504ba63fb",
-          "size": 155,
+          "blob": "5753a0f35a761736073785056934c712",
+          "size": 177,
           "type": "image/svg+xml"
         },
         "key.svg": {
@@ -206,8 +206,8 @@
         },
         "pencil.svg": {
           "name": "pencil.svg",
-          "blob": "70d3d22f174f3f5099fb635529af905d",
-          "size": 138,
+          "blob": "7d20650d99c36b591d15c925688a0d09",
+          "size": 253,
           "type": "image/svg+xml"
         },
         "plus.svg": {
@@ -218,14 +218,14 @@
         },
         "search.svg": {
           "name": "search.svg",
-          "blob": "3a7dfc168948ed0b12d98849afa3abb9",
-          "size": 151,
+          "blob": "0d712ea0ea4d65326a59e73ebcfcf0e5",
+          "size": 153,
           "type": "image/svg+xml"
         },
         "settings.svg": {
           "name": "settings.svg",
-          "blob": "bda5842c9005af35a9eac17047474e68",
-          "size": 224,
+          "blob": "73efd35814c553d72c093cadcce91ff5",
+          "size": 464,
           "type": "image/svg+xml"
         },
         "shield.svg": {
@@ -236,20 +236,20 @@
         },
         "trash.svg": {
           "name": "trash.svg",
-          "blob": "4bc5a68f78bb7d71bf34e40e1a557545",
-          "size": 128,
+          "blob": "4dec5b56c291a7be26c3de10b62002aa",
+          "size": 222,
           "type": "image/svg+xml"
         },
         "user.svg": {
           "name": "user.svg",
-          "blob": "84d11da88027137f52de5b1082413c24",
-          "size": 156,
+          "blob": "cdcc7c6f6677747ce131c00c05574976",
+          "size": 177,
           "type": "image/svg+xml"
         },
         "users.svg": {
           "name": "users.svg",
-          "blob": "73410e7eac5b96f55f684086090ac168",
-          "size": 199,
+          "blob": "055fb307eb748e8868d4fc958346412c",
+          "size": 271,
           "type": "image/svg+xml"
         },
         "x.svg": {
@@ -543,8 +543,8 @@
   },
   "lastChange": {
     "by": "Renier Cloete",
-    "at": "2026-12-03T06:08:20Z",
+    "at": "2026-12-03T08:30:00Z",
     "via": "Claude Code · Wombat@da2131a3",
-    "note": "Re-synced to flow 21 as built (T420, 1bd18cf4, with its render sweep's eight fixes; replayed through acts 1 to 3, 6.14a and A.7.9, no flow 21 defect): no token added or changed, no icon added (plus on the editors' Add buttons). app.css gained flow 21's two sections (the builder's editors, shared; the workflow diagram) and the sweep's three rules (a nested hidden legend kept 1px, a stacked Moves key that breaks anywhere, the 238px top-to-bottom drawing under a 308px figure), re-copied into the bundle and checked byte for byte, with MainLayout's phone mark rule brought to T338's scope. No record added: the builder's parts are recorded with its three. ActivityTypeOutline (the row's read, Shown with all of / any of, the never-all-hold Alert, kept as written, Section: Move to…, Repeat this section…, the preview's hidden line in form order, T418's Who fills in input), ActivityTypeReadouts rewritten for a writer's editors (States and Moves tables edited in place, Fill with, the derived diagram with its narrow drawing and cut names, the credit cards and kept cards, Edit as JSON, the reader's States, as saved, the 1150px stack), ActivityTypeBuilder (Copy to a new type, a copy at ?from=, the name rule, the new refusal places and Publish lines, T407's wording-only mode, the copy's arrival focus), ActivityTypes (New from an existing type… and its dialog; Edit for a type whose words may change); flow 21 paragraphs on ConfirmDialog, RefusalSummary, FormField, Button, DataTable, Alert, ActivityForm and TabBar. Caught up since version 62: T401's Status sections with Reactivate… on CollegeRecord, SpecialityRecord and SubSpecialityRecord (previews redrawn), T390's pager past the smallest size (Epas), T385's whole dates (NeedsYouList, ExportPortfolio, and every preview that draws ActivityLink). The builder's and the three catalogue records' card heights measured in headless Chrome at 1180px; the README's flow 21 section, its known gaps (the sweep's fixes and leftovers; T424 to T427 from the replay) and its caught-up line."
+    "note": "Re-synced to flow 21 as built (T420, 1bd18cf4, with its render sweep's eight fixes; replayed through acts 1 to 3, 6.14a and A.7.9, no flow 21 defect): no token added or changed, no icon added (plus on the editors' Add buttons). app.css gained flow 21's two sections (the builder's editors, shared; the workflow diagram) and the sweep's three rules (a nested hidden legend kept 1px, a stacked Moves key that breaks anywhere, the 238px top-to-bottom drawing under a 308px figure), re-copied into the bundle and checked byte for byte, with MainLayout's phone mark rule brought to T338's scope. No record added: the builder's parts are recorded with its three. ActivityTypeOutline (the row's read, Shown with all of / any of, the never-all-hold Alert, kept as written, Section: Move to…, Repeat this section…, the preview's hidden line in form order, T418's Who fills in input), ActivityTypeReadouts rewritten for a writer's editors (States and Moves tables edited in place, Fill with, the derived diagram with its narrow drawing and cut names, the credit cards and kept cards, Edit as JSON, the reader's States, as saved, the 1150px stack), ActivityTypeBuilder (Copy to a new type, a copy at ?from=, the name rule, the new refusal places and Publish lines, T407's wording-only mode, the copy's arrival focus), ActivityTypes (New from an existing type… and its dialog; Edit for a type whose words may change); flow 21 paragraphs on ConfirmDialog, RefusalSummary, FormField, Button, DataTable, Alert, ActivityForm and TabBar. Caught up since version 62: T401's Status sections with Reactivate… on CollegeRecord, SpecialityRecord and SubSpecialityRecord (previews redrawn), T390's pager past the smallest size (Epas), T385's whole dates (NeedsYouList, ExportPortfolio, and every preview that draws ActivityLink). The builder's and the three catalogue records' card heights measured in headless Chrome at 1180px; the README's flow 21 section, its known gaps (the sweep's fixes and leftovers; T424 to T427 from the replay) and its caught-up line. Published 2026-12-03: first the 13 icons T338 redrew with Lucide's paths, uploaded again (their records here were still the T010 drawings); then the 67 changed project files (artifact version 66); this index last."
   }
 }
