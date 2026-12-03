@@ -108,3 +108,19 @@ each review), and the larger files of the PDF/UA build.
 `data-export-dlamini-portfolio-summary.pdf`. No act-5 step makes them, and making them on the replay's database would add
 export or download rows that the outcome queries and the appendix's checks count; render them with § 1's throwaway test on
 a scratch copy of a later dump.
+
+**The other five, re-captured by the appendix (2026-12-03, after A.8).** Downloaded from the app on scratch copies on
+:5187 with `Wombat:BaseUrl` set to the replay's `http://localhost:5186` (so the footers match the five above), page images
+re-rendered at 110 dpi; each file has /Lang en-ZA, a title, only the embedded Source Sans 3, Source Code Pro (portfolios)
+and Fraunces faces, and no GUID. The scratch databases were dropped.
+
+| File | Pages | SHA-256 (12) | Source |
+|---|---|---|---|
+| `portfolio-molefe-staff.pdf` | 11 | `48d8bd568cf4` | Prof Mbatha's export of Dr Molefe's record, 2023-01-15 to 2026-12-03, on a copy of `post-actA`; 323,390 bytes. Not the own file's bytes any more: act 6 renamed PAED-006 ("... in children"), which pages 2 and 5 print; its page images are still the own file's (`portfolio-molefe-p*.png`) |
+| `portfolio-duplessis-withdrawn.pdf` | 6 | `be160bb6b51b` | Prof Mbatha's export of the ended record, 2025-01-15 to 2026-12-01, on a copy of `scenario-r1203-pre-a515` (before A.8 re-admits him: on `post-actA` the export page offers only his new programme); "3, in 2 instruments", "6 moves"; 175,507 bytes |
+| `star-certificate-molefe-paed010-superseded.pdf` (#2) | 1 | `faa46ff9cfed` | Entrustment decisions' Download, `post-actA` copy |
+| `star-certificate-molefe-paed010-active.pdf` (#18) | 1 | `6829ed80bae8` | the same |
+| `data-export-dlamini-portfolio-summary.pdf` | 8 | `b027ca4a34f0` | the appendix's own A.1.5 download (zip `data-export-20261203-180354.zip`); "5, in 3 instruments", "15 moves"; 237,383 bytes |
+
+Every file in this directory is now this replay's.
+

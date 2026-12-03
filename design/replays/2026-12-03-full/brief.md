@@ -294,3 +294,42 @@ rows (T357, T170) reworded.
   PAED-012 13 (active again), PAED-006 7; 11.2's PAED-011 item 28; Dlamini's Mini-CEX 26 (PAED-012, credited);
   `cpsa_case_presentation_log` 27 (draft, no version); `msf_cpsa` 22. Ndlovu (profile 6) is on 11.2; Dlamini (3, expected
   completion 2028-07-14) and Mahlangu (5) on 11.1, superseded. One rebuild run.
+
+### Appendix (played 2026-12-03, 18:02–18:28 SAST; scratches to 18:40)
+
+**D = 2026-12-03** (the same day). The app was started at 18:02:54 with `start wombat_scenario_r1203 5186 smtp=keep` (sink
+at 87). The T405 replay's A.1 and A.7.12 scripts were copied into `<G>ct-A` (paths, D, ids); the rest are new (`s2a`
+to `s8`, `m.mjs` for the phone measures); each launches its own headless Chrome and closes it. A dump
+`recovery/scenario-r1203-pre-a515.dump` was taken after A.5.14 for the A.5.15 scratches.
+
+**Played:** all 80 steps, in order (A.5.15 on `_s1`, A.5.15a and A.5.15b on `_s2`, both from `pre-a515`, port 5187, the
+log sender). Gap: none on 77. Two **runbook-wrong** (T170), fixed in the appendix's commit: A.6.8 (Dr Patel's Recent
+decisions are four, the self-assessment's sign-off among them) and A.7.13 (the snapshot's h3 "The registrar's
+self-assessment and learning plan"). One **new-defect**, not fixed (A.8.2): after D61's re-admission, Dr du Plessis's
+Home lists the ended programme's Mini-CEX #25 under Recent decisions ("Credits nothing"). A.7.7 (T431): Decision panels
+is one table, no Who decides each EPA. A.7.9: the workflow drawing at 390 is the 296 px two-ends layout in a 308 px card
+(this headless Chrome draws no scrollbar; the T420 replay's 293 px card drew the 222 px column), never scaled or
+scrolled. A.7.14: every badge now read (Withdrawn 11.81, Ratified/Closed 11.23, the grey "As opportunity allows" 11.36);
+no review is Scheduled, so no grey badge on Committee reviews. T429: "3 more by 2026-12-31", no December notice (A.5.3,
+A.7.3). Harness, nothing lost: A.1.10's label-covered radio (rerun), A.4.2's early read (rerun), A.6.4's closed second
+browser (Dr Patel reactivated and locked again, so a second lock mail, 102, and SetUserLockout 4 as the outcome counts),
+A.7.1's keyboard typing dropped characters of the presenting problem (stored "A nimp for three days").
+
+**End.** Outcome queries all match (recorded in the appendix's Outcome state). Sink **105**: 88 (A.1.3) dlamini approved,
+89 (A.1.8) mahlangu rejected, 90 and 91 (A.1.8a) approved and complete, 92 (A.1.12) ndlovu erased, 93 and 94 the Demo
+digests, 95 (A.2.6) smit's digest, 96 (A.2.7) khumalo request, 97 to 99 (A.2.8) the nudges (mahlangu, patel, khumalo),
+100 (A.4.4) duplessis reset link, 101 and 102 (A.6.4) patel locked, 103 (A.7.1) patel request, 104 (A.7.2) dlamini
+completed, 105 (A.8.1) duplessis admitted; each From Wombat, no Reply-To, img 0, links agree. The log
+(`wombat_scenario_r1203.log`, from 18:02:54) names no cast address, holds no fail line and none of the appendix's free
+text. Dump `recovery/scenario-r1203-post-actA.dump` (0.27 MB). The app is stopped.
+
+**Scratch work** (port 5187, the log sender, `Wombat:BaseUrl` kept at 5186 by a scratchpad copy of the script; each
+database dropped): `states/invitations-list--copy-failed.png` on `_s3` (post-actA; an invitation issued, its delivery
+marked failed by SQL, Resend, Copy link with `writeText` stubbed to reject: "Could not copy. Select the link and copy it
+yourself."); the five stale PDFs (§ 6 of `design/flows/20-pdfs/replay-baseline.md`: molefe-staff and the two PAED-010
+certificates on `_s3`, du Plessis's withdrawn on `_s4` from `pre-a515`, since post-actA's export page offers only his new
+programme; the summary is A.1.5's own); `states/review-detail--entrustment-only.png` on `_s5` (post-act4), the one
+states row naming T422–T432 whose image predated today. `check_baseline_paths.py`: missing 0 (7 named but never taken).
+
+**For the integrator.** `wombat_scenario_r1203` is as the appendix left it (post-actA); the sink is left running (pid
+25836, 105 mails). No app and no Chrome of this replay is running. `pre-a515` is a scratch source only.

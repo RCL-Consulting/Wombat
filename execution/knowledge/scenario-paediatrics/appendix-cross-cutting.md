@@ -1,7 +1,8 @@
 # Appendix — cross-cutting
 
-**The T420 replay (2026-12-03) played only Steps A.7.9 and A.7.14 of this appendix**, out of order, after acts 1 to 3
-and Step 6.14a (the operator's "Acts 1–3 fresh + 3 checks"). Every other step's Actual is an earlier replay's.
+**The 2026-12-03 full replay played every step of this appendix**, in order, after acts 1 to 6 on the same day
+(D = 2026-12-03, `wombat_scenario_r1203`, the SMTP sink); A.5.15, A.5.15a and A.5.15b on scratch copies, as their
+Notes say. Every Actual below is that replay's.
 
 **Actuals before T361.** An Actual dated before the T361 replay describes the review page with deferral, which D53
 removed; the Expects are the page as built.
@@ -75,18 +76,16 @@ Expect: The menu item is lit and the tab reads "My data rights · Wombat"; under
     ratification or an appeal, a STAR revoked, about to expire or expired, a feedback request or report, a data rights
     decision, and the end of your programme."
   There is no optional-processing box (T318, Q6).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): D = 2026-12-01 (SAST; the appendix started 12:32). The menu
-  reads "Acting as Trainee": Home, Log an activity, My activities, MSF reports, My committee reviews, Export portfolio,
-  My progress, My data rights. Opened, it is lit, tab "My data rights · Wombat", the subtitle "Ask for a copy of your
-  data, a correction or erasure, and read the answers. Stop the regular reminder emails." Three h2 sections in order:
-  Your requests ("No requests yet." over "You have not asked for your data, a correction or erasure. Make a request
-  below."); Make a request (the intro naming Kgosi Kgari Teaching Hospital as quoted; Request type * as four radios,
-  none chosen, each with its sentence: Access, Export, Rectification, Erasure; Reason * with "0 of 4,000 characters";
-  "What happens next: ... While it waits you can withdraw it under Your requests."; Submit request); Reminder emails
-  ("... You can stop its regular reminders.", one checkbox "Stop the regular reminder emails", clear, Save), its help
-  word for word the Expect's ("Stops three regular reminders: ... and the end of your programme."). No
-  optional-processing box. Nothing saved; 1280 in 1280. Captured A.1.1-0-my-data-rights-empty.png.
-Gap: none (the T403 replay's runbook-wrong is gone: the Expect now quotes P1's help, as the page reads)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): D = 2026-12-03 (SAST; the appendix started 18:02:54, the app's
+  start). The menu reads "Acting as Trainee": Home, Log an activity, My activities, MSF reports, My committee reviews,
+  Export portfolio, My progress, My data rights. Opened, it is lit, tab "My data rights · Wombat", the subtitle as
+  quoted. Three h2 sections in order: Your requests ("No requests yet." over "You have not asked for your data, a
+  correction or erasure. Make a request below."); Make a request (the intro naming Kgosi Kgari Teaching Hospital;
+  Request type * as four radios, none chosen, each with its sentence: Access, Export, Rectification, Erasure; Reason *
+  with "0 of 4,000 characters"; "What happens next: ..."; Submit request); Reminder emails ("... You can stop its
+  regular reminders.", one checkbox, clear, Save), its help word for word the Expect's. No optional-processing box.
+  Nothing saved; 1280 in 1280. Captured A.1.1-0-my-data-rights-empty.png.
+Gap: none
 
 ### Step A.1.2 — Dr Dlamini requests an export of her data
 Role: Trainee — Dr Anele Dlamini
@@ -100,14 +99,13 @@ Expect: With no reason the request is refused before anything is sent: "Please p
   first": Submitted at the minute it was sent, in SAST (2026-10-28 00:01 SAST on the T379 replay, never UTC: T325),
   Export, the badge Submitted, the answer "Waiting for a decision.", and Withdraw named "Withdraw the Export request
   made ‹that time›" (T239). No Download. The submission sends no mail; the decision will (A.1.3).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Export with no reason: "Please provide a reason for your
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Export with no reason: "Please provide a reason for your
   request." under Reason, which is aria-invalid and holds the focus, Export still chosen; Your requests still "No
-  requests yet." (no row written). With the reason ("46 of 4,000 characters"): "Request submitted. You will be notified
-  when it is reviewed." heads Your requests and took the focus (div.action-result); the form cleared. Your requests
-  (caption "Your data rights requests, newest first"): "2026-12-01 12:33 SAST | Export | Submitted | Waiting for a
-  decision." with Withdraw named "Withdraw the Export request made 2026-12-01 12:33 SAST"; no Download. No mail (the
-  sink stayed at 13). Captured A.1.2-1-export-no-reason-refused.png and A.1.2-2-export-submitted.png. Free text in no
-  mail or log line.
+  requests yet.". With the reason ("46 of 4,000 characters"): "Request submitted. You will be notified when it is
+  reviewed." heads Your requests and took the focus (div.action-result); the form cleared. Your requests (caption "Your
+  data rights requests, newest first"): "2026-12-03 18:03 SAST | Export | Submitted | Waiting for a decision." with
+  Withdraw named "Withdraw the Export request made 2026-12-03 18:03 SAST"; no Download. No mail (the sink stayed at
+  87). Captured A.1.2-1 and A.1.2-2.
 Gap: none
 
 ### Step A.1.3 — Mr Smit approves the export from KGK's queue
@@ -146,30 +144,24 @@ Expect: The queue holds only KGK's requests (T112): the subtitle "Requests from 
     data, on My data rights.", with Open My data rights (`/account/data-rights`). It names neither the note nor the
     decider (T403, T18).
 Note: A Coordinator decides only their own institution's requests (T112), and never their own (F9, Q21).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Smit: Data rights requests from the menu, lit, tab "Data rights
-  requests · Wombat"; subtitle "Requests from people at Kgosi Kgari Teaching Hospital about their personal data: decide
-  each, and carry an approved correction through." Filters Type (All types, Access, Export, Rectification, Erasure) and
-  Status (All statuses, Submitted, Approved, Completed, Rejected, Withdrawn) by label, then Show; no Clear filters at
-  the defaults, no Apply filters; choosing Erasure alone left "Requests (1)". Arriving "Requests (1)": "2026-12-01
-  12:33 SAST | Anele Dlamini over dlamini@kgk.wombat.local | Export | Submitted |
-  01a2312a-8bc9-7cda-98b2-8c3cbe149087", Review named "Review the Export request from Anele Dlamini, 2026-12-01 12:33
-  SAST"; no pager. Erasure, Show: the focus on "Requests (0)", Clear filters appears, "No requests match" / "No Erasure
-  request at Kgosi Kgari Teaching Hospital. Clear filters to see every request." Export + Submitted, Show: "Requests
-  (1)" took the focus, caption "...newest first: Export, Submitted". The request: tab and h1 "Export request from Anele
-  Dlamini" under "Submitted 2026-12-01 12:33 SAST · Kgosi Kgari Teaching Hospital", Data rights requests lit, trail
-  Home › Data rights requests › the id; Request (Requester, Email, User id, Request id, Type, Status Submitted, Reason)
-  and Decide ("Approving makes the export ready at once: ...", Decision note * with "Anele Dlamini reads this note with
-  the decision on My data rights, and is emailed that it was decided. Who decided is not shown.", Reject, Approve);
-  1280 in 1280. Approve with no note: "A decision note is required." under the note, aria-invalid, with the focus. With
-  the note: "Request approved. Anele Dlamini is emailed, and can download the export from My data rights." (first
-  sentence bold) heads a new Decision section and took the focus; Status Completed; Decision Approved, Decided by
-  "Pieter Smit" over 44b1ad79-9079-493f-9b10-9ebe5177edde, Decided on and Completed on 2026-12-01 12:33 SAST, the note;
-  Decide gone. Mail 14 (12:33:37) → dlamini@kgk.wombat.local, "Your Export request was approved", h1 the same, From
-  Wombat <noreply@wombat.local>, no Reply-To, img 0, remote 0: "Your Export request was approved on 2026-12-01." /
-  "Read the answer, and download your data, on My data rights." / Open My data rights
-  (http://localhost:5186/account/data-rights) / "You got this email because you made a data rights request in Wombat.";
-  no note, no decider; links agree, the text twin the same; tags data-rights, approved; the only mail in the window.
-  Its link, opened signed in as Dr Dlamini, lands on My data rights. Free text in no mail or log line.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Smit: Data rights requests from the menu, lit; the subtitle as
+  quoted. Type (All types, Access, Export, Rectification, Erasure) and Status (All statuses, Submitted, Approved,
+  Completed, Rejected, Withdrawn) by label, then Show; no Clear filters at the defaults, no Apply filters; choosing
+  Erasure alone left "Requests (1)". Arriving "Requests (1)": "2026-12-03 18:03 SAST | Anele Dlamini over
+  dlamini@kgk.wombat.local | Export | Submitted | 01a23ca5-7c2e-7553-9319-6ae9ba4d992b", Review named "Review the
+  Export request from Anele Dlamini, 2026-12-03 18:03 SAST"; no pager. Erasure, Show: the focus on "Requests (0)",
+  Clear filters appears, "No requests match" / "No Erasure request at Kgosi Kgari Teaching Hospital. Clear filters to
+  see every request." Export + Submitted, Show: "Requests (1)" took the focus, caption "... newest first: Export,
+  Submitted". The request: tab and h1 "Export request from Anele Dlamini" under "Submitted 2026-12-03 18:03 SAST ·
+  Kgosi Kgari Teaching Hospital", lit, trail Home › Data rights requests › the id; Request and Decide as the Expect
+  words them. Approve with no note: "A decision note is required.", aria-invalid, focused. With the note: "Request
+  approved. Anele Dlamini is emailed, and can download the export from My data rights." heads a new Decision section
+  and took the focus; Status Completed; Decision Approved, Decided by "Pieter Smit" over
+  962a36ac-a4f3-4d30-ae8e-654cc06aafb1, Decided on and Completed on 2026-12-03 18:03 SAST, the note; Decide gone. Mail
+  88 (18:03:41) → dlamini@kgk.wombat.local, "Your Export request was approved", h1 the same: "Your Export request was
+  approved on 2026-12-03." / "Read the answer, and download your data, on My data rights." / Open My data rights
+  (/account/data-rights); From Wombat <noreply@wombat.local>, no Reply-To, img 0, links agree; no note, no decider. Its
+  link, opened as Dr Dlamini, lands on My data rights.
 Gap: none (the decider's id differs from the Expect's on this database)
 
 ### Step A.1.4 — Mr Smit cannot download what he approved
@@ -178,9 +170,9 @@ Route: /account/data-rights/download/{id:guid}
 Do: Open the download address of the request he has just approved. Its id is in the detail page's address.
 Expect: Page not found, with status 404. Nothing on the page says that the request exists. The reviewer approves; only
   the data subject, or a global Administrator, collects the bundle (T112).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): /account/data-rights/download/01a2312a-... as Smit: 404 at the
-  typed address, tab "Page not found · Wombat", "Page not found", "There is no page at this address.", "Check the
-  address, or start again from Home." and Go to Home; nothing names the request.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): /account/data-rights/download/01a23ca5-... as Smit: 404 at the
+  typed address, tab "Page not found · Wombat", "There is no page at this address.", "Check the address, or start again
+  from Home." and Go to Home; nothing names the request.
 Gap: none
 
 ### Step A.1.5 — Dr Dlamini downloads the export
@@ -214,29 +206,25 @@ Note: Since T277 the audit section is complete: every entry, the archive's too, 
   500 without saying so. Each time is named by the move it records (csS7); the T403 replay's request was made at 08:43.
   The Actual below is the T403 replay's, before flow 20 (T405): its zip's name was on UTC, its JSON version 2, and it
   verified nothing. The Actual below predates T277; the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): My data rights: "2026-12-01 12:33 SAST | Export | Completed"
-  (badge-completed) with "Approved on 2026-12-01: “Identity confirmed; export released to the data subject.”" (no
-  decider), Download (a link) named "Download the export of the Export request made 2026-12-01 12:33 SAST"; no
-  Withdraw. Download at 12:34:12 SAST saved data-export-20261201-123412.zip (SAST; 165,500 bytes, SHA-256 fcab4ad6991c,
-  kept): data-export.json (schemaVersion 3: profile, 4 activities, 1 committee review, 0 MSF campaigns, 2 progress
-  rows, 21 audit entries, 1 file: star-certificate-PAED-002-5-1e57bd55.pdf, kind StarCertificate, 4.37's) and
-  portfolio-summary.pdf (8 pages, SHA-256 a60647486b5e; /Lang en-ZA, title "Anele Dlamini · Portfolio · data export ·
-  Kgosi Kgari Teaching Hospital"; fonts Source Sans 3, Fraunces and Source Code Pro (the hash commands), all embedded;
-  no GUID). Page 1: "PORTFOLIO · DATA EXPORT", Anele Dlamini, "On 1 December 2026, Anele Dlamini is in training year 3
-  of the programme, which started on 15 January 2024.", "Part of Anele Dlamini’s data export: the Export request made
-  2026-12-01 12:33 SAST. It is the data-export summary of the whole record, with no period, beside data-export.json in
-  the same download.", facts from "Record as on 2026-12-01", Activities in this file "Every activity on record".
-  Contents: 1 STARs "1 in force on 2026-12-01, 1 no longer in force" p2; 2 "1 review" p2; 3 "15 EPAs" p3; "4 Activities
-  · 4, in 3 instruments" p6; 5 "none released" p7; "6 Audit trail · 12 moves on the 4 activities, and who made each"
-  p8; the end box on p8. Four activities, not the Expect's five: act 6 (not played) files her fifth (6.16); no Mini-CEX
-  #28. Footer on one line on every page; no heading alone at a foot, no row split. Verify, signed out in a fresh
-  context, the hash as computed: "Data-export summary verified. Wombat generated this PDF: its content is byte for byte
-  a data-export summary Wombat recorded." (first sentence bold) took the focus, then Request
-  01a2312a-8bc9-7cda-98b2-8c3cbe149087, Data subject 7a1e4089-f5ab-4bf4-aef7-081ac53396a2, Downloaded 2026-12-01 12:34
-  SAST, File "portfolio-summary.pdf, in data-export-20261201-123412.zip", and "People are shown by their Wombat user
-  ids, never by name. The institution that issued the document can say whose they are."; no name. No mail on download
-  (14 stays the last). Captured A.1.5-1-dlamini-completed-download.png and A.1.5-2-summary-verified.png (new).
-Gap: none (the counts are act 6's absence: 4 activities and 12 moves where the full story has 5)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): My data rights: "2026-12-03 18:03 SAST | Export | Completed"
+  (badge-completed) with "Approved on 2026-12-03: “Identity confirmed; export released to the data subject.”", no
+  decider, Download (a link) named "Download the export of the Export request made 2026-12-03 18:03 SAST"; no Withdraw.
+  Download at 18:03:55 saved data-export-20261203-180354.zip (SAST; 150,295 bytes): data-export.json, schemaVersion 4
+  (profile, 5 activities, 1 committee review, 0 MSF campaigns, 3 progress rows, 26 audit entries each with archived
+  false, 1 file: star-certificate-PAED-002-5-69d68ad9.pdf, kind StarCertificate, 4.37's), valid against
+  data-export.schema.json; and portfolio-summary.pdf (8 pages, SHA-256 b027ca4a34f0; /Lang en-ZA, title "Anele Dlamini
+  · Portfolio · data export · Kgosi Kgari Teaching Hospital"; Source Sans 3, Source Code Pro and Fraunces, embedded; no
+  GUID). Page 1: "PORTFOLIO · DATA EXPORT", Anele Dlamini, "On 3 December 2026, Anele Dlamini is in training year 3 of
+  the programme, which started on 15 January 2024.", "Part of Anele Dlamini’s data export: the Export request made
+  2026-12-03 18:03 SAST. It is the data-export summary of the whole record, with no period, beside data-export.json in
+  the same download.", "Record as on 2026-12-03", "Every activity on record". Contents "4 Activities · 5, in 3
+  instruments" p5 and "6 Audit trail · 15 moves on the 5 activities, and who made each" p8; act 6's #26 is in it,
+  A.7.1's Mini-CEX (#29) is not. Verify, signed out in a fresh context: "Data-export summary verified. Wombat generated
+  this PDF: its content is byte for byte a data-export summary Wombat recorded." (first sentence bold) took the focus,
+  then Request 01a23ca5-..., Data subject 05eaa831-21f4-48e8-9379-99f6d4e65efd, Downloaded 2026-12-03 18:03 SAST, File
+  "portfolio-summary.pdf, in data-export-20261203-180354.zip", and the user-ids sentence; no name. No mail on download
+  (88 stays the last). Captured A.1.5-1 and A.1.5-2.
+Gap: none
 
 ### Step A.1.6 — Dr du Plessis asks for access, then withdraws the request
 Role: Former trainee (no role; a trainee record) — Dr Pieter du Plessis
@@ -249,18 +237,16 @@ Expect: Dr du Plessis signs in to Home with no role: the menu reads Home, My pro
   Withdraw named "Withdraw the Access request made ‹its time›" (T387, R3-M05). Withdraw acts at once, with no dialog
   (Q14): "Request withdrawn." heads Your requests and takes the focus, and the row reads Withdrawn (the grey
   badge-withdrawn), "You withdrew it before a decision.", and offers nothing (R3-M06).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): He signs in to Home with no role: the menu reads Home, My
-  progress, My committee reviews, Export portfolio, My data rights (B1). Home: "Your training record", "Your programme
-  ended on 2026-11-29." (D−2), "Your record is kept, read-only: no target applies to you any more.", then My progress,
-  STARs as plain text ("No STAR was issued to you, so there is no certificate to download."), My activities, Export
-  portfolio. Access, "Everything held about me.": "Request submitted. You will be notified when it is reviewed." took
-  the focus; the row "2026-12-01 12:37 SAST | Access | Submitted | Waiting for a decision." with "Withdraw the Access
-  request made 2026-12-01 12:37 SAST". Withdraw acted at once, no dialog: "Request withdrawn." heads Your requests and
-  took the focus (div.action-result); the row reads Withdrawn (badge-withdrawn), "You withdrew it before a decision.",
-  its actions cell empty. No mail (14 stays the last). Captured A.1.6-0-duplessis-home.png,
-  A.1.6-1-duplessis-access-submitted.png and A.1.6-2-duplessis-withdrawn.png (with the "Request withdrawn." result).
-  Free text in no mail or log line.
-Gap: none (the T403 replay's harness gap is gone: the withdrawn capture holds the result)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): He signs in to Home with no role: the menu reads Home, My
+  progress, My committee reviews, Export portfolio, My data rights. Home: "Your training record", "Your programme ended
+  on 2026-12-01." (D−2), "Your record is kept, read-only: no target applies to you any more.", then My progress, STARs
+  as plain text ("No STAR was issued to you, so there is no certificate to download."), My activities, Export
+  portfolio. Access, "Everything held about me.": "Request submitted. ..." took the focus; the row "2026-12-03 18:04
+  SAST | Access | Submitted | Waiting for a decision." with "Withdraw the Access request made 2026-12-03 18:04 SAST".
+  Withdraw acted at once, no dialog: "Request withdrawn." heads Your requests and took the focus; the row reads
+  Withdrawn (badge-withdrawn), "You withdrew it before a decision.", its actions cell empty. No mail. Captured A.1.6-0
+  to -2.
+Gap: none
 
 ### Step A.1.7 — Dr Mahlangu asks for a correction
 Role: Trainee — Dr Nomsa Mahlangu
@@ -270,10 +256,9 @@ Do: Submit a Rectification request with the reason "My programme start is record
 Expect: "Request submitted. You will be notified when it is reviewed." takes the focus, and the request lists as
   Submitted, its time in SAST, "Waiting for a decision.", with Withdraw named "Withdraw the Rectification request made
   ‹its time›" (T387, R3-M07).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Mahlangu, Rectification with the reason: "Request submitted.
-  You will be notified when it is reviewed." took the focus; the row "2026-12-01 12:37 SAST | Rectification | Submitted
-  | Waiting for a decision." with "Withdraw the Rectification request made 2026-12-01 12:37 SAST". No mail. Free text
-  in no mail or log line.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Mahlangu, Rectification with the reason: "Request submitted.
+  You will be notified when it is reviewed." took the focus; the row "2026-12-03 18:04 SAST | Rectification | Submitted
+  | Waiting for a decision." with "Withdraw the Rectification request made 2026-12-03 18:04 SAST". No mail.
 Gap: none
 
 ### Step A.1.8 — Mr Smit reads the queue and rejects the correction
@@ -298,19 +283,18 @@ Expect: "Requests (3)" takes the focus, with no Clear filters (no filter is appl
     rejected": "Your Rectification request was rejected on `D`." and "Read the answer on My data rights.", with Open My
     data rights; no note, no decider.
 Note: A.1.8a carries an approved rectification through, which no page could before T387 (T112 § Still open).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Smit, both filters at All, Show: "Requests (3)" took the focus;
-  no Clear filters; newest first, each name over its address: Nomsa Mahlangu, Rectification, Submitted
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Smit, both filters at All, Show: "Requests (3)" took the
+  focus; no Clear filters; newest first, each name over its address: Nomsa Mahlangu, Rectification, Submitted
   (badge-submitted); Pieter du Plessis, Access, Withdrawn (badge-withdrawn); Anele Dlamini, Export, Completed
   (badge-completed). "Access request from Pieter du Plessis": its Request section ends "Pieter du Plessis withdrew this
   request before it was decided. There is nothing to decide."; no Decision, no Decide, no button. Mahlangu's Decide:
-  "Approving opens the Correction section: record each correction as it is made, then complete the request. Nomsa
-  Mahlangu is emailed at each step." Rejected with the note: "Request rejected. Nomsa Mahlangu is emailed, and reads
-  your note on My data rights." (first sentence bold) heads a new Decision section and took the focus; badge-declined
-  "Rejected"; Decision Rejected, Decided by Pieter Smit over his id, Decided on 2026-12-01 12:37 SAST, the note; no
-  Correction, no Decide. Mail 15 (12:37:26) → mahlangu@kgk.wombat.local, "Your Rectification request was rejected", h1
-  the same: "Your Rectification request was rejected on 2026-12-01." / "Read the answer on My data rights." / Open My
-  data rights (/account/data-rights); no note, no decider; From and no Reply-To as Q3, img 0, remote 0, links agree,
-  the twin the same; tags data-rights, rejected; the only mail in the window. Free text in no mail or log line.
+  "Approving opens the Correction section: ... Nomsa Mahlangu is emailed at each step." Rejected with the note:
+  "Request rejected. Nomsa Mahlangu is emailed, and reads your note on My data rights." (first sentence bold) heads a
+  new Decision section and took the focus; badge-declined "Rejected"; Decision Rejected, Decided by Pieter Smit over
+  his id, Decided on 2026-12-03 18:04 SAST, the note; no Correction, no Decide. Mail 89 (18:04:30) →
+  mahlangu@kgk.wombat.local, "Your Rectification request was rejected": "Your Rectification request was rejected on
+  2026-12-03." / "Read the answer on My data rights." / Open My data rights; no note, no decider; From, no Reply-To,
+  img 0, links agree.
 Gap: none
 
 ### Step A.1.8a — Dr Mahlangu has a misspelt last name corrected through a Rectification
@@ -362,33 +346,29 @@ Expect: The misspelling is saved: "Name saved." takes the focus and the top bar 
 Note: New in T387 (round 3's T1; F2, Q25, Q26). No staff page changes a name: the record says what was corrected and
   by whom, and the correction itself is the person's own save. The ids, the minutes and the request's time are the
   next replay's to pin (T6).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Mahlangu, from "Nomsa Mahlangu" in the top bar: Last name
-  "Mahlngu", Save name: "Name saved." took the focus, the top bar "Nomsa Mahlngu". Her second Rectification: "Request
-  submitted. ..." and it lists Submitted, "Waiting for a decision.", above A.1.7's Rejected one; no mail. Smit:
-  "Requests (4)"; both Rectification rows read "Nomsa Mahlngu" over mahlangu@kgk.wombat.local (12:39 and 12:37,
-  different minutes, so neither Review name carries seconds: N4 not reached). h1 and tab "Rectification request from
-  Nomsa Mahlngu". Approved: "Request approved. Nomsa Mahlngu is emailed. Record each correction below, then complete
-  the request." heads Decision and took the focus; badge-accepted "Approved"; Decided by Pieter Smit. Mail 16
-  (12:39:11) → mahlangu@kgk.wombat.local, "Your Rectification request was approved": "Your Rectification request was
-  approved on 2026-12-01." / "It is being corrected. You will be emailed again when it is complete; read the answer on
-  My data rights." / Open My data rights. Correction: "Record each change as it is made on the page that holds the
-  data." / "No correction is recorded yet."; Record * as the four described radios worded as the Expect quotes (naming
-  Nomsa Mahlngu), Value before *, Value after *, Record correction, "Once every correction is made and recorded,
-  complete the request. It then reads Completed here and on Nomsa Mahlngu's My data rights." and Complete request.
-  Complete request with nothing recorded: "Record at least one correction before completing the request.", the focus
-  kept on Complete request, still Approved. Mahlangu's row: Approved (badge-accepted), "Approved on 2026-12-01:
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Mahlangu, from "Nomsa Mahlangu" in the top bar: Last name
+  "Mahlngu", Save name: "Name saved." took the focus, the top bar "Nomsa Mahlngu". Her second Rectification lists
+  Submitted, "Waiting for a decision.", above A.1.7's Rejected one; no mail. Smit: "Requests (4)"; both Rectification
+  rows read "Nomsa Mahlngu" over mahlangu@kgk.wombat.local, in the same minute, so N4 holds: their Review names carry
+  seconds ("..., 2026-12-03 18:04:41 SAST" and "18:04:23 SAST"). h1 and tab "Rectification request from Nomsa Mahlngu".
+  Approved: "Request approved. Nomsa Mahlngu is emailed. Record each correction below, then complete the request."
+  heads Decision and took the focus; badge-accepted "Approved"; Decided by Pieter Smit. Mail 90 (18:04:45) → mahlangu@,
+  "Your Rectification request was approved": "... was approved on 2026-12-03." / "It is being corrected. You will be
+  emailed again when it is complete; read the answer on My data rights.". Correction: "Record each change as it is made
+  on the page that holds the data." / "No correction is recorded yet."; Record * as the four described radios worded as
+  quoted (naming Nomsa Mahlngu), Value before *, Value after *, Record correction, the completion sentence and Complete
+  request. Complete request with nothing recorded: "Record at least one correction before completing the request.", the
+  focus kept on Complete request, still Approved. Mahlangu's row: Approved (badge-accepted), "Approved on 2026-12-03:
   “Confirmed against the HPCSA register: the last name is Mahlangu.” Being corrected; it reads Completed once done.",
   no Withdraw, no Download; top bar "Nomsa Mahlngu". Corrective save "Name saved.", top bar "Nomsa Mahlangu". Smit
   reloaded: "Rectification request from Nomsa Mahlangu", each Record line names Nomsa Mahlangu. Recorded: "Correction
-  recorded: Account › Last name." heads Correction and took the focus; "Corrections recorded on this request": Account
-  › Last name, Mahlngu, Mahlangu, "Pieter Smit · 2026-12-01 12:39 SAST"; Value before cleared. Completed: "Request
-  completed. Nomsa Mahlangu is emailed, and reads it as Completed on My data rights." heads Correction and took the
-  focus; badge-completed; Decision adds Completed on 2026-12-01 12:39 SAST; the form and Complete request gone, the
-  table kept. Mail 17 (12:39:19) → mahlangu@kgk.wombat.local, "Your Rectification request is complete": "Your
-  Rectification request was completed on 2026-12-01." / "Read what was corrected on My data rights." / Open My data
-  rights. Each: From and no Reply-To as Q3, img 0, remote 0, links agree, the twin the same; tags data-rights, approved
-  and data-rights, completed. Mahlangu's row: Completed, "Completed on 2026-12-01. Corrected: Account › Last name."
-  Captured A.1.8a-1 to -8. Free text in no mail or log line.
+  recorded: Account › Last name." took the focus; "Corrections recorded on this request": Account › Last name, Mahlngu,
+  Mahlangu, "Pieter Smit · 2026-12-03 18:04 SAST"; the form cleared. Completed: "Request completed. Nomsa Mahlangu is
+  emailed, and reads it as Completed on My data rights." took the focus; badge-completed; Decision adds Completed on
+  2026-12-03 18:04 SAST; the form and Complete request gone, the table kept. Mail 91 (18:04:54) → mahlangu@, "Your
+  Rectification request is complete": "... was completed on 2026-12-03." / "Read what was corrected on My data
+  rights.". Mahlangu's row: Completed, "Completed on 2026-12-03. Corrected: Account › Last name." Captured A.1.8a-1 to
+  -8.
 Gap: none
 
 ### Step A.1.9 — Dr Mahlangu reads the decision
@@ -402,11 +382,11 @@ Expect: Your requests lists both Rectifications, newest first, and neither offer
     boundary (D42). Nothing to correct.”"
   - Each answer gives the decision, its day and its note, and never who decided (Q5). An email told Nomsa Mahlangu of
     each decision: the rejection at A.1.8, the approval and the completion at A.1.8a.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Reloaded, both Rectifications newest first, neither with an
-  action: "2026-12-01 12:39 SAST | Rectification | Completed (badge-completed) | Completed on 2026-12-01. Corrected:
-  Account › Last name." and "2026-12-01 12:37 SAST | Rectification | Rejected (badge-declined) | Rejected on
-  2026-12-01: “The whole January 2026 intake is admitted on 15 January, the semester boundary (D42). Nothing to
-  correct.”"; no decider named. Her three mails are 15, 16 and 17. Captured A.1.9-1-mahlangu-reads-rejected.png.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Reloaded, both Rectifications newest first, neither with an
+  action: "2026-12-03 18:04 SAST | Rectification | Completed (badge-completed) | Completed on 2026-12-03. Corrected:
+  Account › Last name." and "2026-12-03 18:04 SAST | Rectification | Rejected (badge-declined) | Rejected on
+  2026-12-03: “The whole January 2026 intake ... Nothing to correct.”"; no decider named. Her three mails are 89, 90
+  and 91. Captured A.1.9-1.
 Gap: none
 
 ### Step A.1.10 — Mr Smit schedules a formative check-in for Dr Ndlovu
@@ -419,15 +399,15 @@ Expect: The review opens as at Step 4.49: the subtitle "Formative check-in · Pa
   1", and the sitting bar Scheduled with "Formative: an interim check-in, no binding decision · evidence …" (T361). It
   is open, so the erasure at A.1.12 has a review to end. Decisions due's line reads "Formative check-in #N is open: it
   takes no seat." with Open check-in #N, as at Step 4.49.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Played in order, before A.1.11. Committee reviews → Schedule a
-  review: Paed Annual Review Panel, Sipho Ndlovu, Period 2026 S2 · 1 Jul to 31 Dec 2026, Scheduled on 2026-12-01 (the
-  default). Annual reads "15 EPAs will be on the agenda for 2026 S2." (11.1: act 6 did not move him to 11.2); Formative
-  check-in: "A formative review carries no agenda: it decides no EPA." Create review opened review #8, "Sipho Ndlovu ·
-  2026 S2", subtitle "Formative check-in · Paed Annual Review Panel · Training year 1"; sitting bar Scheduled,
-  "Formative: an interim check-in, no binding decision · evidence 2026-01-01 to 2026-12-31", "As of 12:40 SAST",
-  Refresh, Start review…. Decisions due (Trainee Sipho Ndlovu, Show; the focus on "Decisions"): "15 of 45 decisions due
-  in 2026 S2 shown: Sipho Ndlovu, outstanding.", then "Formative check-in #8 is open: it takes no seat." with Open
-  check-in #8 (/committee/reviews/8). No mail. Captured A.1.10-0 to -3.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Committee reviews → Schedule a review: Paed Annual Review
+  Panel, Sipho Ndlovu, Period 2026 S2 · 1 Jul to 31 Dec 2026, Scheduled on 2026-12-03 (the default). Annual reads "16
+  EPAs will be on the agenda for 2026 S2." (11.2, with PAED-016); Formative check-in: "A formative review carries no
+  agenda: it decides no EPA." Create review opened review #8, "Sipho Ndlovu · 2026 S2", subtitle "Formative check-in ·
+  Paed Annual Review Panel · Training year 1"; sitting bar Scheduled, "Formative: an interim check-in, no binding
+  decision · evidence 2026-01-01 to 2026-12-31", "As of 18:05 SAST", Refresh, Start review…. Decisions due (Trainee
+  Sipho Ndlovu, Show; the focus on "Decisions"): "16 of 46 decisions due in 2026 S2 shown: Sipho Ndlovu, outstanding.",
+  and "Open check-in #8" (/committee/reviews/8). No mail. Harness: the first run pressed the label-covered Formative
+  radio and timed out before Create review (nothing created); rerun by its label. Captured A.1.10-0 to -3.
 Gap: none
 
 ### Step A.1.11 — Dr Ndlovu requests erasure
@@ -439,11 +419,10 @@ Expect: The request is accepted although a review of Dr Ndlovu is scheduled: no 
   request (T258). "Request submitted. You will be notified when it is reviewed." takes the focus, and it lists as
   Submitted, its time in SAST, "Waiting for a decision.", with Withdraw named "Withdraw the Erasure request made ‹its
   time›" (T387, R3-M10).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Ndlovu, after review #8 was scheduled, Erasure with the reason:
-  "Request submitted. You will be notified when it is reviewed." took the focus; the row "2026-12-01 12:41 SAST |
-  Erasure | Submitted | Waiting for a decision." with "Withdraw the Erasure request made 2026-12-01 12:41 SAST". The
-  request was accepted with a review scheduled (T258). No mail. His browser stayed signed in for A.1.13. Free text in
-  no mail or log line.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Ndlovu, after review #8 was scheduled, Erasure with the
+  reason: "Request submitted. ..." took the focus; the row "2026-12-03 18:05 SAST | Erasure | Submitted | Waiting for a
+  decision." with "Withdraw the Erasure request made 2026-12-03 18:05 SAST". Accepted with a review scheduled (T258).
+  No mail. His browser stayed signed in for A.1.13.
 Gap: none
 
 ### Step A.1.12 — devadmin approves the erasure
@@ -494,35 +473,29 @@ Note: Without `Wombat__PseudonymSalt` the dialog's confirm is refused: "Nothing 
   (T282), `ApproveDataRightsRequestHandlerTests` and `ErasureEndsOpenRecordsPostgresTests` hold it. The activities
   clause is held by `ErasureLeftoversPostgresTests` and `DataRightsRequestPageTests`. The Actual below predates T413; the
   next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): devadmin: subtitle "Requests from people at every institution
-  about their personal data: decide each, and carry an approved correction through."; columns Submitted, Requester,
-  Institution, Type, Status, Request id, Actions; "Requests (5)", all KGK's, Ndlovu's first. Erasure, Show: "Requests
-  (1)" took the focus. "Erasure request from Sipho Ndlovu". Decide: "Approving erases Sipho Ndlovu's personal data at
-  once and cannot be undone. You are asked to confirm, with what it ends and keeps."; note help "Kept with the request.
-  Sipho Ndlovu will not read it: approving ends the account."; Reject and Approve and erase… (btn-outline). The dialog
-  "Erase Sipho Ndlovu's personal data?", the focus on Cancel: "This cannot be undone." / "Approving erases it now, in
-  one step, and completes the request." / "It ends:" / "The account and its sign-in. Sipho Ndlovu can no longer sign
-  in, and an open session ends within a minute." / "1 open committee review: Formative check-in #8, Paed Annual Review
-  Panel, Scheduled. It is withdrawn, and nothing more is decided at it." / "No MSF campaign: none about Sipho Ndlovu is
-  open." / "The programme, Paediatric EPA Curriculum (11.1), which ends today as Withdrawn." (11.1, not the Expect's
-  11.2: act 6 was not played) / "It keeps, under a pseudonym that names nobody: the ratified review #5, closed check-in
-  #6, the activities, progress and audit entries, and this request." Cancel closed it, the focus on Approve and erase…,
-  still Submitted. Erase and approve (12:41): "The personal data is erased. The request is approved and completed. 1
-  committee review was withdrawn and the programme ended today. The account is now deleted_user_d4d12a39; its open
-  session ends within a minute." (first sentence bold) took the focus, with the standing notice "This person's personal
-  data was erased on 2026-12-01, at this request. The request is kept as the record of it, under the pseudonym.";
-  "Erasure request from deleted_user_d4d12a39"; Requester over "Erased 2026-12-01", no Email; badge-completed; Reason
-  "Erased with the person's data on 2026-12-01."; Decided by Demo Administrator over cedd91ae-...; Decided on and
-  Completed on 2026-12-01 12:41 SAST; the note kept; no buttons. Mail 18 (12:41:10) → ndlovu@kgk.wombat.local (the
-  address before the erasure), "Your personal data has been erased from Wombat", h1 "Your personal data has been
-  erased": "Your Erasure request was approved on 2026-12-01, and your personal data has been erased from Wombat." /
-  "Your account is closed, and you can no longer sign in. Your training records are kept under a name that identifies
-  nobody." / "You got this email because your Erasure request was carried out. Wombat sends nothing more about this
-  account."; no link in either part; From and no Reply-To as Q3, img 0, remote 0; tags data-rights, erased; the only
-  mail in the window. The queue from the trail: "Requests (5)", the filter not kept (All types), first row
-  deleted_user_d4d12a39 over "Erased 2026-12-01", Completed, "Review the Erasure request from deleted_user_d4d12a39,
-  2026-12-01 12:41 SAST". Free text in no mail or log line.
-Gap: none (the pseudonym is deleted_user_d4d12a39 on this database; the curriculum 11.1 is act 6's absence)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): devadmin: the subtitle "Requests from people at every
+  institution about their personal data: ..."; columns Submitted, Requester, Institution, Type, Status, Request id,
+  Actions; "Requests (5)", all KGK's, Ndlovu's first. Erasure, Show: "Requests (1)" took the focus. "Erasure request
+  from Sipho Ndlovu". Decide: "Approving erases Sipho Ndlovu's personal data at once and cannot be undone. You are
+  asked to confirm, with what it ends and keeps."; the note's help as quoted; Reject and Approve and erase…
+  (btn-outline). The dialog "Erase Sipho Ndlovu's personal data?", the focus on Cancel: "This cannot be undone." /
+  "Approving erases it now, in one step, and completes the request." / "It ends:" / the account line / "1 open
+  committee review: Formative check-in #8, Paed Annual Review Panel, Scheduled. It is withdrawn, and nothing more is
+  decided at it." / "No MSF campaign: none about Sipho Ndlovu is open." / "The programme, Paediatric EPA Curriculum
+  (11.2), which ends today as Withdrawn." / "It keeps, under a pseudonym that names nobody: the ratified review #5,
+  closed check-in #6, the activities, progress and audit entries, and this request." Cancel closed it, the focus on
+  Approve and erase…, still Submitted. Erase and approve (18:06): "The personal data is erased. The request is approved
+  and completed. 1 committee review was withdrawn and the programme ended today. The account is now
+  deleted_user_82e3fade; its open session ends within a minute." (first sentence bold) took the focus; no activity of
+  his was in progress, so none is counted. The standing notice "This person's personal data was erased on 2026-12-03,
+  at this request. ..."; "Erasure request from deleted_user_82e3fade"; Requester over "Erased 2026-12-03", no Email;
+  badge-completed; Reason "Erased with the person's data on 2026-12-03."; Decided by Demo Administrator over
+  b98ef26a-...; Decided on and Completed on 2026-12-03 18:06 SAST; the note kept. Mail 92 (18:06:08) →
+  ndlovu@kgk.wombat.local, "Your personal data has been erased from Wombat", h1 "Your personal data has been erased",
+  the three sentences as quoted; no link. The queue from the trail: "Requests (5)", All types (the filter not kept),
+  first row deleted_user_82e3fade over "Erased 2026-12-03", Completed, "Review the Erasure request from
+  deleted_user_82e3fade, 2026-12-03 18:05 SAST".
+Gap: none (the pseudonym is deleted_user_82e3fade on this database)
 
 ### Step A.1.13 — Dr Ndlovu's open session ends, and he cannot sign in again
 Role: Trainee — Dr Sipho Ndlovu (the browser left signed in at A.1.11)
@@ -534,10 +507,10 @@ Expect: The tab leaves for the sign-in page by itself, which says "Your session 
   The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
   (T341); a reload shows the plain page. The refusal's address carries no code either.
 Note: The Actual below is the T405 replay's, before T341; the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): His tab, left on My data rights, went by itself 49 s after the
-  approval to /account/login?error=SessionEnded&returnUrl=%2Faccount%2Fdata-rights: alert-info "Your session has ended.
-  Sign in again." His old address and password: ?error=Refused, tab "Error: Sign in · Wombat", "Invalid email or
-  password.", nothing of an erasure. No further mail (18 stays the last).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): His tab, left on My data rights, went by itself 48 s after the
+  approval to the bare /account/login?returnUrl=%2Faccount%2Fdata-rights (T341): alert-info "Your session has ended.
+  Sign in again." His old address and password: the same bare address, tab "Error: Sign in · Wombat", "Invalid email or
+  password.", nothing of an erasure. No further mail.
 Gap: none
 
 ### Step A.1.14 — What the erasure left, as KGK sees it
@@ -568,20 +541,19 @@ Expect: No Dr Ndlovu remains among KGK's users or current trainees, and no row n
 Note: T276 ended what an erasure left open: his in-flight activities, the nominee ids in activity data, his address as
   a respondent and on invitations, and records created while the erasure ran (it now holds his account row). The
   Actual below predates T276; the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Mbatha: Users "People 14", no Ndlovu, no pseudonym; du
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Mbatha: Users "People 14", no Ndlovu, no pseudonym; du
   Plessis's and Molefe's Roles cells "No role" over "A completed or withdrawn registrar keeps an account and its
-  records.", Scope Paediatrics / Paediatrics, Active; nothing sideways at 901, 1000, 1100. Trainees: "Current trainees,
-  2 current" (Dlamini, Mahlangu); "Completed and closed, 3 ended", latest first: deleted_user_d4d12a39 (Paediatric EPA
-  Curriculum (11.1) over Paediatrics, "2026-01-15 to 2026-12-01 / Training year 1 when it ended", Withdrawn 2026-12-01,
-  "View deleted_user_d4d12a39's record"), Lerato Molefe (11.1, Completed 2026-12-01), Pieter du Plessis (11.1,
-  Withdrawn 2026-11-29); no address, no Ndlovu; nothing sideways at 901, 1000, 1100. Committee reviews: three
-  deleted_user_d4d12a39 rows: #8 (Formative check-in, Withdrawn, "None: the review was withdrawn"), #6 (Formative
-  check-in, Closed, "— None"), Act 4's (Annual progression, Ratified, "Outcome Deferred"). Review #8's bar: Withdrawn,
-  "Withdrawn on 2026-12-01. Withdrawn because the trainee's personal data was erased at their request. Nothing more is
-  decided at this review."; "No evidence was frozen: the review was withdrawn before it started."; no button. His
-  curriculum reads 11.1, not 11.2 (act 6 not played).
-Gap: none (the withdrawn review still draws the live Annexure A card, 15 EPAs on 11.1, and a sampling warning, as
-  before)
+  records.", Paediatrics / Paediatrics, Active; nothing sideways at 901, 1000, 1100. Trainees: "Current trainees, 2
+  current" (Dlamini, Mahlangu); "Completed and closed, 3 ended", latest first: deleted_user_82e3fade (Paediatric EPA
+  Curriculum (11.2) over Paediatrics, "2026-01-15 to 2026-12-03 / Training year 1 when it ended", Withdrawn 2026-12-03,
+  "View deleted_user_82e3fade's record"), Lerato Molefe (Completed 2026-12-03), Pieter du Plessis (Withdrawn
+  2026-12-01); no address. Committee reviews: three deleted_user_82e3fade rows: #8 (Formative check-in, Withdrawn,
+  "None: the review was withdrawn"), #6 (Formative check-in, Closed, "— None"), Act 4's (Annual progression, Ratified,
+  "Outcome Deferred"). Review #8's bar: Withdrawn, "Withdrawn on 2026-12-03. Withdrawn because the trainee's personal
+  data was erased at their request. Nothing more is decided at this review."; "No evidence was frozen: ..."; no button.
+  SQL: his activities 2 (declined), 3 (completed), 4 (discussed) under the pseudonym, none in a workflow; no activity's
+  data names his old id; no invitation or MSF invitation holds his address.
+Gap: none
 
 ## A.2 — Scheduled jobs
 
@@ -606,17 +578,15 @@ Expect: The page is subtitled "The eight jobs Wombat runs on a schedule. Run one
   - msf-invitation-expiry-reminder
   - scheduled-job-run-retention
   - weekly-coordinator-digest
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Scheduled jobs from the Platform group, lit, tab "Scheduled
-  jobs · Wombat"; subtitle "The eight jobs Wombat runs on a schedule. Run one now, disable or enable one, or read every
-  run in Run history."; Run history a header action. Columns Job, Schedule, Last run, Next run, Actions; no Enabled
-  column. The eight keys in the runbook's order, each over its description; scheduled-job-run-retention "Deletes job
-  run records and mail outcomes older than 90 days."; each schedule in words over its cron ("Daily at 09:00 SAST" over
-  "cron 0 7 * * *, UTC"; "Hourly, on the hour" over "cron 0 * * * *, UTC"; "Mondays at 10:00 SAST" over "cron 0 8 * *
-  1, UTC"); Last run in SAST over its Succeeded badge (activity-draft-nudge and msf-invitation-expiry-reminder
-  2026-11-29 03:50 SAST, the scheduler's first start; assessor-pending-nudge 06:10, Step 3.32's; audit-log-retention
-  05:00, entrustment-decision-expiry 05:30, scheduled-job-run-retention 06:00, msf-campaign-auto-close 08:00);
-  weekly-coordinator-digest "Not run yet", next "2026-11-30 10:00 SAST"; each Next run in SAST; Run now and Disable
-  named "Run now: <key>" and "Disable <key>". No portfolio-export-cleanup.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Scheduled jobs from the Platform group, lit, tab "Scheduled
+  jobs · Wombat"; the subtitle as quoted; Run history a header action. Columns Job, Schedule, Last run, Next run,
+  Actions; no Enabled column. The eight keys in the runbook's order, each over its description;
+  scheduled-job-run-retention "Deletes job run records and mail outcomes older than 90 days."; each schedule in words
+  over its cron ("Daily at 09:00 SAST" over "cron 0 7 * * *, UTC"; "Hourly, on the hour" over "cron 0 * * * *, UTC";
+  "Mondays at 10:00 SAST" over "cron 0 8 * * 1, UTC"); Last run in SAST over its Succeeded badge (the first start's
+  14:35 for six, assessor-pending-nudge 16:45, Step 3.32's; msf-campaign-auto-close 18:00); weekly-coordinator-digest
+  "Not run yet", next "2026-12-07 10:00 SAST"; Run now and Disable named "Run now: <key>" and "Disable <key>". No
+  portfolio-export-cleanup. Captured A.2.1-1.
 Gap: none
 
 ### Step A.2.2 — devadmin disables a job and enables it again
@@ -630,14 +600,12 @@ Expect: Disabling says "Disabled msf-campaign-auto-close. The scheduler will not
   is the next hour (R3-J03). Enabled after an hour it missed while disabled, it reads "Enabled msf-campaign-auto-close.
   It runs at the next check, within 30 seconds." instead, with that as its next run (K5). The scheduler does not run a
   disabled job. The audit log records both changes.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Disable msf-campaign-auto-close: "Disabled
-  msf-campaign-auto-close. The scheduler will not run it until you enable it." above the list took the focus; no
-  dialog. The row: Next run "None while disabled", the toggle "Enable" (named "Enable msf-campaign-auto-close"), Run
-  now aria-disabled="true", not disabled, tabindex 0, described by "Enable it to run it." shown under it. A press by
-  mouse, then Enter and Space by keyboard, sent nothing: no "Ran ..." result, the disable result still standing.
-  Enable: "Enabled msf-campaign-auto-close. Its next run is 2026-11-29 09:00 SAST." above the list, focused; Next run
-  2026-11-29 09:00 SAST (the next hour), Run now available again, Disable. (The audit rows are counted in the outcome
-  state.)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Disable msf-campaign-auto-close: "Disabled
+  msf-campaign-auto-close. The scheduler will not run it until you enable it." above the list took the focus. The row:
+  Next run "None while disabled", the toggle "Enable", Run now aria-disabled="true", not disabled, tabindex 0,
+  described by "Enable it to run it." under it; a press by mouse, then Enter and Space, sent nothing (the disable
+  result still standing). Enable: "Enabled msf-campaign-auto-close. Its next run is 2026-12-03 19:00 SAST." took the
+  focus; Next run 19:00 (the next hour), Run now and Disable again. (The audit rows are counted in the outcome state.)
 Gap: none
 
 ### Step A.2.3 — Mr Smit opts out of digest emails
@@ -652,17 +620,9 @@ Expect: The box is clear as the page opens. Its help names only mail that is sen
   data rights decision, and the end of your programme." Saved: "Reminder emails stopped." heads Reminder emails and takes the focus,
   and the box stays ticked (T387, Q24; R3-M11). Saving it again unchanged would say "Nothing changed: reminder emails
   are still stopped." (N3).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Smit, My data rights from the menu: "Stop the regular reminder
-  emails" clear as the page opened. Its help word for word: "Stops three regular reminders: the weekly coordinator
-  digest, the reminder of drafts left untouched for 14 days, and the reminder of requests that have waited more than 5
-  days for you to assess. Email about one particular thing is still sent: an invitation, an admission, a request that
-  names you, a move on an activity of yours, a coordinator's reminder, a committee's ratification or an appeal, a STAR
-  revoked, about to expire or expired, a feedback request or report, a data rights decision, and the end of your
-  programme." (P1, N2). Ticked, Save: "Reminder emails stopped." took the focus, the box stays ticked
-  (states/data-rights--saved.png). Then, for the states row, Export chosen and Submit request with no reason: "Reminder
-  emails stopped." went and "Please provide a reason for your request." stood alone under Reason, focused
-  (states/data-rights--one-result.png); nothing sent. Both captures checked against their rows. The unchanged save is
-  read at A.2.5.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Smit, My data rights from the menu: the box clear as the page
+  opened; its help word for word the Expect's. Ticked, Save: "Reminder emails stopped." took the focus, the box stays
+  ticked.
 Gap: none
 
 ### Step A.2.4 — devadmin runs the weekly digest, and Mr Smit is skipped
@@ -676,12 +636,11 @@ Expect: "Ran weekly-coordinator-digest: Succeeded at ‹YYYY-MM-DD hh:mm› SAST
   reaches smit@kgk.wombat.local.
 Note: Each mail is read in the SMTP sink by its address (README § Mail); the log names none (T282). The Demo
   Institution's dev coordinator may be sent a digest; ignore it.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Run now on weekly-coordinator-digest: "Ran
-  weekly-coordinator-digest: Succeeded at 2026-11-29 08:54 SAST." above the list, focused, once the run ended; the
-  row's last run 2026-11-29 08:54 SAST, Succeeded. The log: "WeeklyCoordinatorDigestJob: digests sent 1; coordinators
-  skipped: deactivated 0, opted out of digest emails 1, no email address 0, holds Trainee 0, no institution 0. Sends
-  failed 0." Its one mail, 91 (08:54:34) → coordinator@wombat.local, "Weekly digest: Demo Institution, 2026-11-29" (the
-  Demo Institution's dev coordinator, ignored; tags digest, coordinator-weekly); none to smit@kgk.wombat.local.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Run now on weekly-coordinator-digest: "Ran
+  weekly-coordinator-digest: Succeeded at 2026-12-03 18:07 SAST." above the list, focused, once the run ended; the
+  row's last run 18:07, Succeeded. The log: "WeeklyCoordinatorDigestJob: digests sent 1; coordinators skipped:
+  deactivated 0, opted out of digest emails 1, no email address 0, holds Trainee 0, no institution 0. Sends failed 0."
+  Its one mail, 93 → coordinator@wombat.local, "Weekly digest: Demo Institution, 2026-12-03" (ignored); none to smit@.
 Gap: none
 
 ### Step A.2.5 — Mr Smit opts back in
@@ -690,10 +649,9 @@ Route: /account/data-rights
 Do: Open My data rights. Under Reminder emails, untick "Stop the regular reminder emails" and press Save.
 Expect: The box is ticked as the page opens. Saved: "Reminder emails will be sent again." heads Reminder emails and
   takes the focus, and the box stays clear (T387, Q24; R3-M12).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Smit, My data rights: the box ticked as the page opened;
-  unticked, Save: "Reminder emails will be sent again." took the focus, the box now clear
-  (states/data-rights--reminders-on.png). Saved again unchanged: "Nothing changed: reminder emails are still sent."
-  took the focus, the box clear (states/data-rights--saved-unchanged.png). Both checked against their rows.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Smit: the box ticked as the page opened; unticked, Save:
+  "Reminder emails will be sent again." took the focus, the box clear. Saved again unchanged: "Nothing changed:
+  reminder emails are still sent." took the focus.
 Gap: none
 
 ### Step A.2.6 — devadmin runs the digest again, and Mr Smit gets it
@@ -715,21 +673,17 @@ Expect: smit@kgk.wombat.local is emailed "Weekly digest: Kgosi Kgari Teaching Ho
 Note: A second log line accounts for the earlier run's mail. On an SMTP server (the sink), which reported A.2.4's run's
   mail sent, it reads "mail of the run started ‹time›: sent 1, not delivered 0."; with the log sender, where nothing
   reports a send, it counts that mail as "not reported before the job ran again" (T283).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): "Ran weekly-coordinator-digest: Succeeded at 2026-11-29 08:54
-  SAST." above the list, focused. The log: "WeeklyCoordinatorDigestJob mail of the run started 2026-11-29 06:54:34Z:
-  sent 1, not delivered 0." (the sink reported the earlier mail sent; the Note's "not reported before the job ran
-  again" is the log sender's) and "digests sent 2; coordinators skipped: deactivated 0, opted out of digest emails 0,
-  no email address 0, holds Trainee 0, no institution 0. Sends failed 0." Two mails: 92 → coordinator@wombat.local
-  (Demo, ignored) and 93 (08:54:47) → smit@kgk.wombat.local, "Weekly digest: Kgosi Kgari Teaching Hospital,
-  2026-11-29", h1 "Your week at Kgosi Kgari Teaching Hospital", "Hi Pieter,", R3-G01's shape (nothing to list): "As
-  read on 2026-11-29 at 08:54 SAST, nothing needs a Coordinator at Kgosi Kgari Teaching Hospital: no registrar has gone
-  30 days without filing, no MSF report waits to be released, and no committee review is scheduled from 2026-11-29 to
-  2026-12-06."; the footer "You get this digest on Mondays at 10:00 SAST because you are a Coordinator at Kgosi Kgari
-  Teaching Hospital." and "On My data rights, under Reminder emails, tick “Stop the regular reminder emails” and press
-  Save. That also stops the other regular reminder emails." linking http://localhost:5186/account/data-rights; KGK
-  only. From and no Reply-To as Q3, img 0, remote 0, links agree, the twin the same; tags digest, coordinator-weekly.
-  Its link, opened as Mr Smit, lands on My data rights (lit). No list had members: G01, the mail pass's "nothing"
-  capture.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): "Ran weekly-coordinator-digest: Succeeded at 2026-12-03 18:08
+  SAST." above the list, focused. The log: "WeeklyCoordinatorDigestJob mail of the run started 2026-12-03 16:07:56Z:
+  sent 1, not delivered 0." (the sink reported A.2.4's mail sent) and "digests sent 2; coordinators skipped:
+  deactivated 0, opted out of digest emails 0, ... Sends failed 0." Mails 94 → coordinator@wombat.local (Demo, ignored)
+  and 95 (18:08:03) → smit@kgk.wombat.local, "Weekly digest: Kgosi Kgari Teaching Hospital, 2026-12-03", h1 "Your week
+  at Kgosi Kgari Teaching Hospital", "Hi Pieter,", nothing to list: "As read on 2026-12-03 at 18:08 SAST, nothing needs
+  a Coordinator at Kgosi Kgari Teaching Hospital: no registrar has gone 30 days without filing, no MSF report waits to
+  be released, and no committee review is scheduled from 2026-12-03 to 2026-12-10."; the footer "You get this digest on
+  Mondays at 10:00 SAST because you are a Coordinator at Kgosi Kgari Teaching Hospital." and the opt-out sentence
+  linking /account/data-rights; From, no Reply-To, img 0, links agree. Its link, opened as Mr Smit, lands on My data
+  rights.
 Gap: none
 
 ### Step A.2.7 — Dr Mahlangu leaves a draft and a request waiting
@@ -745,22 +699,18 @@ Expect: The first reads "Draft saved. It has not been submitted. It is in nobody
   lists the first and not the second. khumalo@kgk.wombat.local is emailed the second, "Nomsa Mahlangu asks you:
   Mini-CEX (Paediatrics) · ‹EPA›" (R3-A01's shape), linking it (T320, D58), where ‹EPA› is the code of the EPA chosen,
   which this step leaves to the replay (no title); the draft mails nobody.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Mahlangu: Log an activity, Mini-CEX (Paediatrics)
-  (/activities/new?type=mini_cex_cpsa), its EPA list offering 9 (PAED-001 to 004, 006 to 008, 012, 013). Both with
-  PAED-002, Khumalo, Ward, Moderate and a presenting problem; the button "Submit to Fatima Khumalo". Activity 26
-  (encounter 2026-11-26, D−3), Save draft: "Draft saved. It has not been submitted. It is in nobody's inbox until you
-  submit it." took the focus. Activity 27 (encounter 2026-11-27, D−2), Submit to Fatima Khumalo: "Submitted. It is now
-  Requested. It is in Fatima Khumalo's Activity inbox." took the focus. My activities' Needs you (1) lists 26 alone, as
-  Draft; 27 is under All activities (4) with Fatima Khumalo, Requested. Khumalo's inbox "2 waiting": du Plessis's CBD
-  (since 2026-11-29 06:03 SAST), then Mahlangu's Mini-CEX (since 08:55). One mail: 94 (08:55:49) →
-  khumalo@kgk.wombat.local, "Nomsa Mahlangu asks you: Mini-CEX (Paediatrics) · PAED-002", h1 "A request waits for you":
-  "Nomsa Mahlangu submitted a Mini-CEX (Paediatrics) on 2026-11-29 at 08:55 SAST and named you. It is now Requested, in
-  your Activity inbox." / "Your moves on it: Complete or Decline." / "EPA: PAED-002 — Managing common paediatric
-  presentations" / "Date observed: 2026-11-27" / Open the Mini-CEX (Paediatrics) (http://localhost:5186/activities/27)
-  / "You got this email because Nomsa Mahlangu named you on this request." / "Questions about it: ask Nomsa Mahlangu.";
-  From and no Reply-To as Q3, img 0, remote 0, links agree, the twin the same; tags activity, activity-request. Opened
-  as Dr Khumalo it lands on activity 27 (Activity inbox lit). The draft mailed nobody. Free text (the two presenting
-  problems) in no mail or log line.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Mahlangu: Log an activity, Mini-CEX (Paediatrics), its EPA
+  list offering 9 (PAED-001 to 004, 006 to 008, 012, 013). Both with PAED-002, Fatima Khumalo, Ward, Moderate and a
+  presenting problem; the button "Submit to Fatima Khumalo". Activity 27 (encounter 2026-11-30, D−3), Save draft:
+  "Draft saved. It has not been submitted. It is in nobody's inbox until you submit it." took the focus. Activity 28
+  (encounter 2026-12-01, D−2), Submit to Fatima Khumalo: "Submitted. It is now Requested. It is in Fatima Khumalo's
+  Activity inbox." took the focus. My activities' Needs you (1) lists 27 alone, as Draft; 28 is under All activities
+  (4) with Fatima Khumalo, Requested. Khumalo's inbox "2 waiting": du Plessis's CBD, then Mahlangu's Mini-CEX. One
+  mail: 96 (18:08:45) → khumalo@kgk.wombat.local, "Nomsa Mahlangu asks you: Mini-CEX (Paediatrics) · PAED-002", h1 "A
+  request waits for you", "Nomsa Mahlangu submitted a Mini-CEX (Paediatrics) on 2026-12-03 at 18:08 SAST and named you.
+  ...", "Your moves on it: Complete or Decline.", "EPA: PAED-002 — ...", "Date observed: 2026-12-01", Open the Mini-CEX
+  (Paediatrics) (/activities/28); From, no Reply-To, img 0, links agree. Opened as Dr Khumalo it lands on activity 28.
+  The draft mailed nobody.
 Gap: none
 
 ### Step A.2.8 — devadmin runs the two reminders against aged work
@@ -789,31 +739,23 @@ Note: This is a stand-in for elapsed time, since both jobs read the real clock. 
   `OccurredOn` back together, in one statement, and prints what it moved (T337), so the history does not contradict
   the mail's "draft for 15 days" or "waiting 6 days". Never age with a bare `UPDATE "Activities"`: it leaves the
   history rows where they were (T409). The Actual below predates T409; the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): The ageing waited for the scheduler's 09:00
-  activity-draft-nudge (09:00:16, "trainees reminded 0 (drafts 0)", no mail), so the step's mails are its Run now's.
-  Stand-in as the Note prescribes: UpdatedOn −15 days on 26 (now 2026-11-14) and −6 days on 27 (now 2026-11-23). Run
-  now on each: "Ran activity-draft-nudge: Succeeded at 2026-11-29 09:01 SAST." and "Ran assessor-pending-nudge:
-  Succeeded at 2026-11-29 09:02 SAST.", each above the list and focused. Mail 95 (09:01:57) →
-  mahlangu@kgk.wombat.local, "1 draft waits for you to submit or cancel it", h1 "Drafts waiting for you", "Hi Nomsa,",
-  "This draft has not changed for 14 days or more:", the item "Mini-CEX (Paediatrics) · PAED-002 · 2026-11-26: draft
-  for 15 days" linked to /activities/26, "Submit it, or cancel it if you no longer need it.", Open My activities
-  (/activities/mine), the footer "You get this email each day at 09:00 SAST while a draft of yours has not changed for
-  14 days." and the opt-out sentence linking My data rights; no "discard". Mail 97 (09:02:00) →
-  khumalo@kgk.wombat.local, "1 request waits for you: Mini-CEX (Paediatrics) from Nomsa Mahlangu", h1 "Requests waiting
-  for you", "Hi Fatima,", "This request names you and has waited more than 5 days:", the item "Mini-CEX (Paediatrics) ·
-  PAED-002 · 2026-11-27: from Nomsa Mahlangu, waiting 6 days" linked to /activities/27, Open your Activity inbox
-  (/activities/inbox), the footer "You get this email each day at 11:00 SAST while a request that names you has waited
-  more than 5 days." and the opt-out sentence. And mail 96 (09:02:00) → patel@kgk.wombat.local, "1 request waits for
-  you: Portfolio and Logbook Review (Paediatrics) from Pieter du Plessis", "Hi Mohammed,", "... PAED-015 · 2026-11-28:
-  from Pieter du Plessis, waiting 8 days" (/activities/10): du Plessis's request still waits (A.5.10), so it is due.
-  Each: From and no Reply-To as Q3, img 0, remote 0, links agree, the twin the same; tags nudge, draft-reminder and
-  nudge, assessor-pending (twice). Opened as their readers, 95's Open My activities lands on My activities and 97's
-  Open your Activity inbox on the Activity inbox (each lit). Logs: "ActivityDraftNudgeJob: trainees reminded 1 (drafts
-  1); trainees skipped: no such account 0, deactivated 0, opted out of digest emails 0, no email address 0. Sends
-  failed 0." and "AssessorPendingNudgeJob: assessors nudged 2 (activities 2); nominees skipped: no such account 0,
-  deactivated 0, opted out of digest emails 0, no email address 0. Sends failed 0."
-Gap: runbook-wrong: the Expect names Dr Khumalo's nudge only; Dr Patel's for du Plessis's waiting portfolio review
-  (mail 96) is due by the design and is the window's third mail
+Actual (2026-12-03, full replay, wombat_scenario_r1203): `age wombat_scenario_r1203 15 27` (1 activity, 1 history row;
+  UpdatedOn now 2026-11-18 16:08 UTC) and `age ... 6 28` (1 activity, 2 history rows; now 2026-11-27). Run now on each:
+  "Ran activity-draft-nudge: Succeeded at 2026-12-03 18:09 SAST." and "Ran assessor-pending-nudge: Succeeded at
+  2026-12-03 18:09 SAST.", focused. Mail 97 → mahlangu@, "1 draft waits for you to submit or cancel it", h1 "Drafts
+  waiting for you", "Hi Nomsa,", "This draft has not changed for 14 days or more:", "Mini-CEX (Paediatrics) · PAED-002
+  · 2026-11-30" linked to /activities/27, "draft for 15 days", "Submit it, or cancel it if you no longer need it.",
+  Open My activities; no "discard". Mail 99 → khumalo@, "1 request waits for you: Mini-CEX (Paediatrics) from Nomsa
+  Mahlangu", "Hi Fatima,", "This request names you and has waited more than 5 days:", "Mini-CEX (Paediatrics) ·
+  PAED-002 · 2026-12-01" linked to /activities/28, "from Nomsa Mahlangu, waiting 6 days", Open your Activity inbox.
+  Mail 98 → patel@, "1 request waits for you: Portfolio and Logbook Review (Paediatrics) from Pieter du Plessis", "Hi
+  Mohammed,", "... PAED-015 · 2026-12-02" (/activities/10), "from Pieter du Plessis, waiting 8 days". Each carries the
+  opt-out sentence linking My data rights; From, no Reply-To, img 0, links agree. Logs: "ActivityDraftNudgeJob:
+  trainees reminded 1 (drafts 1); trainees skipped: ... Sends failed 0." and "AssessorPendingNudgeJob: assessors nudged
+  2 (activities 2); nominees skipped: ... Sends failed 0." Opened after the ageing, 27's history reads Create
+  2026-11-18 18:08 SAST, 28's Create and Submit 2026-11-27 18:08 SAST, its status card "With Fatima Khumalo since
+  2026-11-27 18:08 SAST." (T409).
+Gap: none
 
 ### Step A.2.9 — devadmin runs the other five jobs
 Role: Administrator — devadmin
@@ -829,14 +771,12 @@ Expect: Each run reads Succeeded, and each job logs one line:
   - msf-invitation-expiry-reminder: "no respondent is due a reminder."
   - audit-log-retention: "complete. Total archived: 0.", since nothing is two years old.
   - scheduled-job-run-retention: "no old runs or mail outcomes to delete."
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): The five remaining jobs, one at a time, each "Ran <key>:
-  Succeeded at 2026-11-29 09:02 SAST." above the list, focused, and one log line each: "EntrustmentDecisionExpiryJob:
+Actual (2026-12-03, full replay, wombat_scenario_r1203): The five remaining jobs, one at a time, each "Ran <key>:
+  Succeeded at 2026-12-03 18:09 SAST." above the list, focused, and one log line each: "EntrustmentDecisionExpiryJob:
   expired 0 decisions (sent 0), reminded 0 expiring soon (sent 0). Trainees skipped 0. Sends failed 0.";
   "MsfCampaignAutoCloseJob: no expired campaigns found."; "MsfInvitationExpiryReminderJob: no respondent is due a
   reminder."; "AuditLogRetentionJob: complete. Total archived: 0."; "ScheduledJobRunRetentionJob: no old runs or mail
-  outcomes to delete." No mail (97 stays the last). The one STAR with an expiry inside 30 days is #2 (Dr Molefe,
-  PAED-010, expires 2026-12-19), Status 4, superseded at 5.6, ExpiryNoticeSent 0: so no expiry notice is due, and none
-  was sent by any run.
+  outcomes to delete." No mail (99 stays the last).
 Gap: none
 
 ### Step A.2.10 — devadmin reads the run history
@@ -859,21 +799,17 @@ Expect: Run history, subtitled "Every run of the eight jobs, newest first, kept 
   - Failed shows "No runs match these filters.", then "No runs match", "The filters are kept above. Clear them to see
     all ‹n›." and Clear the filters (R2-R03).
   - From today shows today's runs, those of this appendix among them (R3-R04). The day is a South African day.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Run history from the jobs header: tab and h1 "Run history",
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Run history from the jobs header: tab and h1 "Run history",
   subtitle "Every run of the eight jobs, newest first, kept for 90 days.", trail Home › Scheduled jobs › Run history.
-  Filters Job (All jobs, then the eight keys), Status (All, Running, Succeeded, Failed), "From (a South African day)"
-  and "To (a South African day)", Show. Unfiltered "27 runs." and "Showing 1–27 of 27": newest first, each job, its
-  start ("2026-11-29 09:02:15 SAST"), duration ("18 ms"), its badge and Ran by "Demo Administrator" (10: Step 3.32's at
-  06:10, A.2.4's, A.2.6's, A.2.8's two, A.2.9's five) or "Scheduler" (17: the seven at the first start 03:50,
-  msf-campaign-auto-close at 04:00, 05:00, 06:00, 07:00, 08:00 and 09:00, the daily audit-log-retention 05:00,
-  entrustment-decision-expiry 05:30, scheduled-job-run-retention 06:00 and activity-draft-nudge 09:00); no user id. The
-  count differs from the Expect's 21 by this replay's hours: the scheduler ran six hourly closes and the 09:00 draft
-  nudge since its start. Choosing weekly-coordinator-digest alone changed nothing ("27 runs.", the address bare); Show:
-  "2 runs." took the focus (p#runs-count), the address ?job=weekly-coordinator-digest, its two runs by hand (08:54:47,
-  08:54:34), Clear filters offered. All jobs and Failed, Show: "No runs match these filters." took the focus
-  (?status=Failed), the card "No runs match" / "The filters are kept above. Clear them to see all 27." / Clear the
-  filters. All and From 2026-11-29, Show: "27 runs." took the focus (?from=2026-11-29), every run today's.
-Gap: none
+  Filters Job (All jobs, then the eight keys), Status (All, Running, Succeeded, Failed), "From (a South African day)",
+  "To (a South African day)", Show. Unfiltered "21 runs." and "Showing 1–21 of 21": newest first, each job, its start
+  ("2026-12-03 18:09:34 SAST"), duration, badge and Ran by "Demo Administrator" (10: Step 3.32's, A.2.4's, A.2.6's,
+  A.2.8's two, A.2.9's five) or "Scheduler" (11: the seven at the first start 14:35 and msf-campaign-auto-close at
+  15:00, 16:07, 17:00 and 18:00); no user id. Choosing the digest alone changed nothing; Show: "2 runs." took the focus
+  (?job=weekly-coordinator-digest), Clear filters offered. All jobs and Failed: "No runs match these filters." took the
+  focus, "No runs match" / "The filters are kept above. Clear them to see all 21." / Clear the filters. All and From
+  2026-12-03: "21 runs." took the focus, every run today's.
+Gap: none (21 runs for the Expect's example count: this replay's hours)
 
 ## A.3 — Institutional sign-in (SSO)
 
@@ -894,14 +830,10 @@ Note: The form is drawn only once a provider is set up for KGK, which the replay
   admin, Sub-speciality admin, Coordinator, Committee member and Assessor, under "Staff roles only. Trainee and Pending
   trainee are never mapped: a registrar becomes a trainee only when admitted.". T288 (a mapping only for the
   provider's own institution) is the handlers' and unit-tested.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played between A.2.7 and A.2.8 (read-only, while A.2.8 waited
-  on the 09:00 scheduler). SSO mappings from the "Access and audit" group, lit. The page reads "SSO mappings", "Which
-  of your institution's sign-in groups give which Wombat role. A change applies at each person's next sign-in.", and
-  one card, "Institutional sign-in is not set up": "Institutional sign-in is not set up for Kgosi Kgari Teaching
-  Hospital. A Wombat administrator sets it up; ask them if your hospital signs staff in through its own system." and
-  "Until then, your people sign in with an email and a password, and there is nothing to change on this page." No
-  setting or restart named; no visible control in main (no form, no Wombat role select, no list, no Delete); no option
-  anywhere offers Trainee or Pending trainee. At 390 px nothing scrolls sideways (390 in 390).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): SSO mappings from "Access and audit", lit. "SSO mappings", the
+  subtitle as quoted, and one card "Institutional sign-in is not set up" with both sentences as quoted; no setting or
+  restart named; no form, select, table or button in main; nothing offers Trainee or Pending trainee. At 390 px nothing
+  scrolls sideways (390 in 390).
 Gap: none
 
 ### Step A.3.2 — The sign-in page offers no institutional sign-in
@@ -918,13 +850,12 @@ Expect: Under the line "Work-based assessment for specialist training." and the 
   Each answer's address is the bare `/account/login`, the code travelling in a one-time cookie; a typed
   `/account/login?error=Refused` shows the plain page (T341).
 Note: The Actual below is the T403 replay's, before T341; the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Signed out, the sign-in page reads "Work-based assessment for
-  specialist training." and "Sign in", then Email, Password with Show, Remember me, Sign in and "Forgotten your
-  password?"; no "or" divider, no "Sign in with ..." button. A wrong password for zulu@kgk.wombat.local:
-  ?error=Refused, tab "Error: Sign in · Wombat", "Invalid email or password." (#login-error, alert-danger) took the
-  focus, naming no institutional button. /account/sso-challenge/kgk returned to
-  /account/login?error=SsoUnknownProvider: "That institution's sign-in is not set up in Wombat. Sign in with your email
-  and password."
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Signed out: "Work-based assessment for specialist training.",
+  "Sign in", Email, Password with Show, Remember me, Sign in and "Forgotten your password?"; no "or", no "Sign in with
+  ..." button. A wrong password for zulu@: the bare /account/login (T341), tab "Error: Sign in · Wombat", "Invalid
+  email or password." (#login-error, alert-danger) took the focus. /account/sso-challenge/kgk returned to the bare
+  /account/login: "That institution's sign-in is not set up in Wombat. Sign in with your email and password."; a reload
+  shows the plain page, and a typed ?error=Refused shows the plain page (tab "Sign in · Wombat").
 Gap: none
 
 ### Step A.3.3 — The callback and link pages with no institutional sign-in in progress
@@ -937,11 +868,10 @@ Expect: The callback, with no institutional sign-in in progress, returns to the 
   headed "Institutional sign-in expired" and says "Your institutional sign-in has expired. Start again from the
   sign-in page." It offers Back to sign in and no password field (T149).
 Note: The Actual below is the T403 replay's, before T341; the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): /account/sso-callback returned to
-  /account/login?error=ExternalLoginUnavailable: "Your institution's sign-in did not complete. Sign in with your email
-  and password." /account/link-external: tab and heading "Institutional sign-in expired", "Your institutional sign-in
-  has expired. Start again from the sign-in page." and only Back to sign in, no password field. At 390 px nothing
-  scrolls sideways (390 in 390).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): /account/sso-callback returned to the bare /account/login with
+  no notice (T341). /account/link-external: tab and heading "Institutional sign-in expired", "Your institutional
+  sign-in has expired. Start again from the sign-in page." and only Back to sign in, no password field. At 390 px 390
+  in 390.
 Gap: none
 
 ## A.4 — Account self-service
@@ -962,14 +892,14 @@ Expect: On My account her name in the top bar is the current page (underlined), 
   Each reload is to the bare `/account/profile`, with no `?error=` or `?status=` (T341); a typed
   `/account/profile?error=LastNameMissing` shows the plain page.
 Note: The Actual below is the T403 replay's, before T341; the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): My account from "Sarah Botha" in the top bar: the name carries
-  aria-current="page", underlined, and it is the only lit link (nothing in the menu); tab "My account · Wombat".
-  Account: botha@kgk.wombat.local as text, Kgosi Kgari Teaching Hospital, Roles "Committee member" and "Assessor" one
-  per line; How you sign in: Password, "Your Wombat password.", Change password. Last name cleared: the browser's own
-  check ("Please fill out this field."), nothing posted (the address unchanged). A space: posted,
-  ?error=LastNameMissing, tab "Error: My account · Wombat", "Your name was not saved. Enter your last name." in the
-  Your name card took the focus; Last name aria-invalid, empty, naming "Enter your last name."; First name Sarah;
-  nothing saved. "Botha": ?status=saved, "Name saved." took the focus; the top bar names "Sarah Botha".
+Actual (2026-12-03, full replay, wombat_scenario_r1203): My account from "Sarah Botha" in the top bar: the name carries
+  aria-current="page" and is the only lit link; Account: botha@kgk.wombat.local as text, Kgosi Kgari Teaching Hospital,
+  Roles "Committee member" and "Assessor" one per line; How you sign in: Password, Change password. Last name cleared:
+  the browser's own check ("Please fill out this field."), nothing posted. A space: the bare /account/profile, tab
+  "Error: My account · Wombat", "Your name was not saved. Enter your last name." took the focus; Last name
+  aria-invalid, empty, naming "Enter your last name."; First name Sarah. "Botha": the bare /account/profile, "Name
+  saved." took the focus; the top bar names "Sarah Botha". A reload, and a typed ?error=LastNameMissing, show the plain
+  page.
 Gap: none
 
 ### Step A.4.2 — Dr Khumalo changes her password, getting it wrong first
@@ -1007,20 +937,20 @@ Note: Before this step, sign Dr Khumalo in on a second browser and leave it on h
   out. Wait 15 minutes, then sign in again." (states.md, Account and sign-in). The Actual below is the T403 replay's,
   before T341; the next replay records its own. The Actual below predates T286; the next replay records its own.
   Until T402 each failed row named the refusal's codes. The Actual below predates T402; the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): A second browser was first signed in as Khumalo on her Activity
-  inbox. Change password from My account (tab "Change password · Wombat", trail Home › My account › Change password):
-  "Choose a new password for signing in to Wombat.", the six rules under New password before anything is typed, and
-  toggles "Show current password", "Show new password", "Show confirm new password". Each refusal came back by a full
-  load, all three fields empty, tab "Error: Change password · Wombat", "Your password was not changed." and the reason
-  in the form's card, taking the focus (#change-password-error); the field concerned is aria-invalid and names it. (a)
-  ?error=PasswordMismatch, "Incorrect password.", Current password marked. (b) ?error=ConfirmationMismatch, "The
-  password confirmation does not match.", Confirm marked. (c) "qwertyui": "The new password needs:" "At least 12
-  characters.", "A digit (0 to 9).", "An upper-case letter.", "A symbol, such as ! or #."; nothing on lower case; New
-  password names "The new password does not meet the rules below." (d) ?status=password-updated, "Password updated."
-  took the focus; she stays signed in. Recorded in the replay's password file (WB_PW_KHUMALO the new one,
-  WB_PW_KHUMALO_A the old). The audit since the appendix's start holds no row for the change or the wrong current
-  password (Password actions: ResetUserPasswordCommand only, A.4.5's).
-Gap: F-A.4.2a, T286 (still: a password change and a wrong current password write no audit row; the Expect does not ask)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): A second browser was first signed in as Khumalo on her
+  Activity inbox. Change password from My account (trail Home › My account › Change password): "Choose a new password
+  for signing in to Wombat.", the six rules under New password, toggles "Show current password", "Show new password",
+  "Show confirm new password". Each refusal came back to the bare /account/change-password by a full load, fields
+  empty, tab "Error: Change password · Wombat", the card's "Your password was not changed." and reason with the focus
+  (#change-password-error). (a) "Incorrect password.", Current password marked. (b) "The password confirmation does not
+  match.", Confirm marked. (c) "The new password needs:" "At least 12 characters.", "A digit (0 to 9).", "An upper-case
+  letter.", "A symbol, such as ! or #."; nothing on lower case; New password names "The new password does not meet the
+  rules below." (d) the bare /account/profile, "Password updated." took the focus; she stays signed in. A reload, and a
+  typed ?error=PasswordMismatch, show the plain page. Audit: three ChangePasswordFailed (false) and one ChangePassword
+  (true), each "Fatima Khumalo", institution 2, the errors word for word the Expect's (T402). Recorded in the replay's
+  password file (WB_PW_KHUMALO the new, WB_PW_KHUMALO_A the old). Harness: the first script read the profile before its
+  navigation ended and stopped; nothing was changed by it.
+Gap: none (T286 holds: each try writes its row)
 
 ### Step A.4.3 — Dr Khumalo's other session ends
 Role: Assessor — Dr Fatima Khumalo (the second browser)
@@ -1032,11 +962,10 @@ Expect: The tab leaves for the sign-in page by a full page load, which says "You
   The address is the bare `/account/login` (only `returnUrl` follows it), the notice travelling in a one-time cookie
   (T341); a reload shows the plain page.
 Note: The Actual below is the T403 replay's, before T341; the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): The second browser's inbox left 53 s after the change, by a
-  full load, for /account/login?error=SessionEnded&returnUrl=%2Factivities%2Finbox: alert-info "Your session has ended.
-  Sign in again." The old password: ?error=Refused, "Invalid email or password." in its place. The new one brought her
-  back to /activities/inbox (Mahlangu's Mini-CEX, "6 days since 2026-11-23 08:55 SAST", then du Plessis's CBD, both
-  Requested).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): The second browser's inbox left 53 s after the change, by a
+  full load, for the bare /account/login?returnUrl=%2Factivities%2Finbox: alert-info "Your session has ended. Sign in
+  again." The old password: "Invalid email or password." in its place, the return address kept. The new one brought her
+  back to /activities/inbox (Mahlangu's Mini-CEX, "6 days since 2026-11-27 18:08 SAST", then du Plessis's CBD).
 Gap: none
 
 ### Step A.4.4 — Dr du Plessis has forgotten his password
@@ -1071,10 +1000,23 @@ Expect: "Reset your password" (h1 and tab): "Enter the email you sign in with. I
 Note: The reset by emailed link is T340 (flow 02's option B). A.4.5 then plays the administrator's reset, the other way
   back, over this one, and A.4.6 signs in with the password it sets. The Actual below predates T340; the next replay
   records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): "Forgotten your password?" led to /account/forgot-password, tab
-  "Forgotten password · Wombat": "Forgotten password", "A Wombat administrator can set a new password for you.", the
-  three steps word for word as the Expect quotes them, and Back to sign in, which returned to /account/login. No field;
-  no mail. (A first script read the page before it had loaded; a second read it as above.)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): "Forgotten your password?" led to /account/forgot-password:
+  tab and h1 "Reset your password", "Enter the email you sign in with. If it has a Wombat password, we will email it a
+  link to choose a new one.", Email (focused), Send reset link, Back to sign in. His address: "Check your email": "If
+  an account with a Wombat password uses duplessis@kgk.wombat.local, it will receive a link in the next few minutes.
+  The link works once, for 60 minutes." and, bold, "No email within a few minutes? Check the address, or ask your
+  Wombat administrator to set a new password for you."; the address bar /account/forgot-password; a reload shows the
+  form. Mail 100 (18:12:32) → duplessis@, "Reset your Wombat password", preheader "The link works for 60 minutes,
+  once.", h1 "Choose a new password", its button "Choose a new password". The link landed on /account/reset-password
+  with no query: "Choose a new password", "This link sets the password of the Wombat account d•••@kgk.wombat.local.",
+  New password (focused) with the six rules, Confirm new password, Set password. Ten characters: tab "Error: ...",
+  "Your password was not reset. The new password needs:" "At least 12 characters." (first sentence bold); New password
+  marked "The new password does not meet the rules below."; both fields empty. One meeting every rule: /account/login
+  with alert-info "Your password was reset. Sign in with your new password." (recorded, WB_PW_DUPLESSIS_EMAILSET). The
+  link again: "Reset link expired", "This link has expired or has already been used.", Ask for a new link. An unknown
+  address: the same "Check your email" page but the address, after as long (556 ms against 562), and the sink received
+  nothing. Audit: RequestPasswordResetCommand twice (the first "Pieter du Plessis", the second nobody),
+  ResetPasswordWithLinkCommand false then true, each naming him, every value [REDACTED].
 Gap: none
 
 ### Step A.4.5 — Prof Mbatha resets his password
@@ -1095,18 +1037,17 @@ Expect: Roles and scope reads "**Pieter du Plessis holds no role: they left the 
     with Pieter du Plessis out-of-band." The field is cleared.
   - The audit log records the reset with the password redacted (T101).
 Note: Resetting a password is 1 press and 1 field (the password, Reset password), at 1280 and at 390.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Users → "Manage Pieter du Plessis" (tab "Pieter du Plessis ·
-  Wombat"). Roles and scope: "Pieter du Plessis holds no role: they left the programme on 2026-11-27. They can still
-  sign in to read their training record (My progress) and their data rights." His Lockout lists only "They are sent no
-  activity reminders or weekly digests." and the records sentence. Password: "Sets a new password directly. The user is
-  not emailed; share the password securely out-of-band.", the field with "Show new password" and the six rules; Reset
-  password enabled while the field is empty. "shortpass1": in Password, under its heading, "The password was not reset.
-  The new password needs: At least 12 characters. An upper-case letter. A symbol, such as ! or #." took the focus; the
-  field emptied, aria-invalid, naming "The new password does not meet the rules below." A password meeting every rule:
-  "Password reset for Pieter du Plessis. Share the new password with Pieter du Plessis out-of-band." (first sentence
-  bold) took the focus; the field cleared. Audit: ResetUserPasswordCommand once false and once true, newPassword
-  "[REDACTED]" in both. Recorded (WB_PW_DUPLESSIS_ADMINSET; WB_PW_DUPLESSIS_A the original). At 390 px nothing scrolls
-  sideways; Add a role…, Show, Reset password and Lock out… are each 44 px. No mail.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Users → "Manage Pieter du Plessis". Roles and scope: "Pieter
+  du Plessis holds no role: they left the programme on 2026-12-01. They can still sign in to read their training record
+  (My progress) and their data rights.", with Add a role… and Admit to a programme… (D61). His Lockout lists only "They
+  are sent no activity reminders or weekly digests." and the records sentence. Password: "Sets a new password directly.
+  The user is not emailed; share the password securely out-of-band.", the field with Show and the six rules; Reset
+  password enabled while empty. Ten characters: in Password, "The password was not reset. The new password needs: At
+  least 12 characters." took the focus; the field emptied, aria-invalid, naming "The new password does not meet the
+  rules below." A password meeting every rule: "Password reset for Pieter du Plessis. Share the new password with
+  Pieter du Plessis out-of-band." (first sentence bold) took the focus; the field cleared. Audit:
+  ResetUserPasswordCommand false and true, newPassword "[REDACTED]". Recorded (WB_PW_DUPLESSIS_ADMINSET). At 390 px
+  nothing sideways, nothing in main under 44 px. No mail.
 Gap: none
 
 ### Step A.4.6 — Dr du Plessis signs in with it and chooses his own
@@ -1120,12 +1061,11 @@ Expect: He lands on Home, with the former trainee's card "Your training record" 
   My committee reviews, Export portfolio and My data rights (T403, B1). The change lands on My account with "Password updated."
   The change lands on the bare `/account/profile`, with no `?status=` (T341).
 Note: The Actual below is the T403 replay's, before T341; the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): With the password Prof Mbatha set he lands on /, no role: the
-  menu reads Home, My progress, My committee reviews, Export portfolio, My data rights (B1). Home's one card "Your
-  training record": "Your programme ended on 2026-11-27." (D−2), "Your record is kept, read-only: ...", My progress,
-  STARs as plain text ("No STAR was issued to you, so there is no certificate to download."), My activities, Export
-  portfolio (at 390 px nothing under 44 px in main, 390 in 390). My account → Change password to his own:
-  ?status=password-updated, "Password updated." took the focus. Recorded (WB_PW_DUPLESSIS his own).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): With the password Prof Mbatha set he lands on /, no role: the
+  menu reads Home, My progress, My committee reviews, Export portfolio, My data rights. Home's card "Your training
+  record": "Your programme ended on 2026-12-01.", My progress, STARs as plain text ("No STAR was issued to you, ..."),
+  My activities, Export portfolio. My account → Change password to his own: the bare /account/profile, "Password
+  updated." took the focus. Recorded (WB_PW_DUPLESSIS).
 Gap: none
 
 ### Step A.4.7 — Mr Smit signs out through the confirmation page
@@ -1143,15 +1083,14 @@ Note: Only the error page links to the confirmation page: its account row's Sign
   on the error page could carry a refused token. Everywhere else the account row's Sign out, in the top bar or the phone
   menu's foot, is a form that signs out at once. The Actual below is the T403 replay's, before T341; the next replay
   records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): /account/logout-confirm, tab "Sign out · Wombat", no nav: "Sign
-  out", "You are signed in as Pieter Smit (smit@kgk.wombat.local). Signing out ends your session in this browser.",
-  Cancel and Sign out; 390 in 390. Cancel returned him to Home, signed in. A typed GET /account/logout drew the same
-  page (200); its Cancel returned him to /, signed in. Sign out: /account/login?error=SignedOut, alert-info "You have
-  signed out." /msf/campaigns then went to /account/login?ReturnUrl=%2Fmsf%2Fcampaigns, and signing in brought him back
-  to MSF campaigns (lit), "Campaigns (2)": Pieter du Plessis, Default MSF, Withdrawn, 0, "—", closes 2026-12-13, View
-  campaign; Lerato Molefe, Released, 9, 8, View campaign and View report, each named for the campaign. One Logout in
-  the audit since the appendix's start.
-Gap: none
+Actual (2026-12-03, full replay, wombat_scenario_r1203): /account/logout-confirm, tab "Sign out · Wombat", no nav: "You
+  are signed in as Pieter Smit (smit@kgk.wombat.local). Signing out ends your session in this browser.", Cancel and
+  Sign out. Cancel returned him to Home, signed in. A typed /account/logout drew the same page (200); its Cancel
+  returned him to /, signed in. Sign out: the bare /account/login, alert-info "You have signed out." /msf/campaigns
+  then went to /account/login?ReturnUrl=%2Fmsf%2Fcampaigns, and signing in brought him back to MSF campaigns (lit):
+  Pieter du Plessis Withdrawn twice (closing 2026-12-17; act 3's harness campaign 3 is the second), then Lerato Molefe
+  Released, 9, 8, with View campaign and View report. One Logout (Pieter Smit) in the audit since the appendix's start.
+Gap: none (the second Withdrawn row is act 3's harness campaign, as act 3 recorded)
 
 ## A.5 — System pages
 
@@ -1162,11 +1101,11 @@ Do: Type the address of the Users page, then that of Scheduled jobs.
 Expect: Each time, "You cannot open this page": "Your role (Trainee) does not open this page." and "If you need it for
   your work, ask your institution's Wombat administrator.", with Go to Home, which takes her home. Nothing of the page
   she asked for is shown or named, and no switch of role is offered (T335, D6).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played before A.2.8 (read-only, as A.3). /admin/users went to
-  /access-denied?ReturnUrl=%2Fadmin%2Fusers, tab "You cannot open this page · Wombat": "You cannot open this page",
-  "Your role (Trainee) does not open this page.", "If you need it for your work, ask your institution's Wombat
-  administrator." and Go to Home, which took her to /. /admin/jobs gave the same. Nothing of either page named, no
-  switch offered, nothing lit; at 390 px nothing scrolls sideways.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): /admin/users went to
+  /access-denied?ReturnUrl=%2Fadmin%2Fusers, tab "You cannot open this page · Wombat": "Your role (Trainee) does not
+  open this page.", "If you need it for your work, ask your institution's Wombat administrator." and Go to Home, which
+  took her to /. /admin/jobs gave the same. Nothing of either page named, no switch offered, nothing lit; at 390 px 390
+  in 390.
 Gap: none
 
 ### Step A.5.2 — Prof Mbatha opens the Administrator's own pages
@@ -1178,12 +1117,12 @@ Expect: For both, "You cannot open this page": "Your role (Institutional admin) 
   offers neither, and nothing in it is lit on the refusal.
 Note: Since T392 (flow 15, Q1) her menu's Curriculum group is Curricula, EPAs, Activity types and Entrustment scales:
   Curriculum adoptions is gone, and its address lands on Curricula. The menu the Actual below lists predates it.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Her menu: Home; People: Invitations, Trainees, Assessors,
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Her menu: Home; People: Invitations, Trainees, Assessors,
   Users; Curriculum: Curricula, EPAs, Activity types, Entrustment scales; Reviews: Decisions due, Committee reviews,
-  Decision panels, Entrustment decisions; Access and audit: SSO mappings, Audit log; My data rights. Neither page is
-  offered. /admin/institutions and /admin/jobs each went to /access-denied (ReturnUrl kept): "Your role (Institutional
-  admin) does not open this page.", "If you need it for your work, ask the platform administrator." and Go to Home;
-  nothing lit. /admin/adoptions typed landed on /admin/curricula, "Curricula", Curricula lit.
+  Decision panels, Entrustment decisions; Access and audit: SSO mappings, Audit log; My data rights.
+  /admin/institutions and /admin/jobs each went to /access-denied: "Your role (Institutional admin) does not open this
+  page.", "If you need it for your work, ask the platform administrator." and Go to Home; nothing lit. /admin/adoptions
+  typed landed on /admin/curricula, Curricula lit.
 Gap: none
 
 ### Step A.5.3 — A forged dashboard switch
@@ -1192,7 +1131,7 @@ Route: /dashboard/switch/{role} → /
 Do: Open `/dashboard/switch/Administrator`.
 Expect: She is back on her own dashboard, still acting as a Trainee. A switch to a role she does not hold changes
   nothing and says nothing (no "You are now acting as" alert), and the sidebar offers her no switch: she holds one role.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): /dashboard/switch/Administrator redirected to /, "Trainee ·
+Actual (2026-12-03, full replay, wombat_scenario_r1203): /dashboard/switch/Administrator redirected to /, "Trainee ·
   Semester 2, 2026", Home lit; no "You are now acting as" alert, and the menu ("Acting as Trainee": Home to My data
   rights) offers no switch.
 Gap: none
@@ -1209,11 +1148,11 @@ Expect: For each, the "Page not found" page: "There is no page at this address."
   status is 404 (the browser's network panel) (T233).
   - `/placeholder/recent-activities` is Page not found too: the placeholder page went with the stubs (T335, flow 01).
   - Signed out, the unknown address first asks her to sign in, then shows Page not found.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Signed in, /portfolio/cv and /placeholder/recent-activities
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Signed in, /portfolio/cv and /placeholder/recent-activities
   each answered 404 at the typed address, tab "Page not found · Wombat": "There is no page at this address.", "Check
-  the address, or start again from Home." and Go to Home, no address repeated, nothing lit; at 390 px nothing scrolls
-  sideways. Signed out, /portfolio/cv went to /account/login?ReturnUrl=%2Fportfolio%2Fcv; signing in there gave Page
-  not found at /portfolio/cv, 404.
+  the address, or start again from Home." and Go to Home; no address repeated, nothing lit; 390 in 390. Signed out,
+  /portfolio/cv went to /account/login?ReturnUrl=%2Fportfolio%2Fcv; signing in gave Page not found at /portfolio/cv,
+  404.
 Gap: none
 
 ### Step A.5.5 — Another institution's records, by id
@@ -1230,13 +1169,12 @@ Expect: The institution stays at its address and shows "Institution unavailable"
 Note: The Demo Institution stands in for another institution only here. Its ids come from
   `SELECT "Id" FROM "Institutions" WHERE "Name" = 'Demo Institution'` and from `"AspNetUsers"`. On a host without the
   dev accounts, play the institution half only.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): As Prof Mbatha, /admin/institutions/1 (the Demo Institution, by
-  SQL) stays at its address, tab and h1 "Institution unavailable", trail Home › Institution unavailable, "This
-  institution does not exist, or you cannot open it." and Go to Home (the trail's Home besides); nothing lit, never
-  "You cannot open this page". /admin/institutions/999 reads word for word the same. The dev trainee's
-  /admin/users/ced972ad-... stays at its address, tab "User · Wombat", trail Home › Users › User, Users lit: "User",
-  "User unavailable / The user could not be found or is outside your scope." and Go to Users, no Back to users; an
-  unknown id (00000000-...-0001) reads the same. Neither reveals that the record exists.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As Prof Mbatha, /admin/institutions/1 (the Demo Institution)
+  stays at its address, tab and h1 "Institution unavailable", trail Home › Institution unavailable, "This institution
+  does not exist, or you cannot open it." and Go to Home; /admin/institutions/999 the same word for word. The dev
+  trainee's /admin/users/cff6645e-... stays at its address, tab "User · Wombat", trail Home › Users › User (Users lit):
+  "User unavailable", "The user could not be found or is outside your scope." and Go to Users, no Back to users; an
+  unknown id reads the same.
 Gap: none
 
 ### Step A.5.6 — Another registrar's activity, by id
@@ -1246,10 +1184,10 @@ Do: Open the address of Dr Mahlangu's submitted Mini-CEX from A.2.7.
 Expect: The page is headed "Activity unavailable" and reads "This activity does not exist, or you cannot open it.", with
   Go to My activities: the same page an id that does not exist shows, so nothing of the activity is shown and nothing
   tells her it exists (T101, C7).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): /activities/27 (Dr Mahlangu's requested Mini-CEX of A.2.7)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): /activities/28 (Dr Mahlangu's requested Mini-CEX of A.2.7)
   stays at its address, tab "Activity unavailable · Wombat", trail Home › My activities › Activity unavailable (My
-  activities lit): "Activity unavailable", "This activity does not exist, or you cannot open it." and Go to My
-  activities. /activities/99999 reads word for word the same.
+  activities lit): "This activity does not exist, or you cannot open it." and Go to My activities. /activities/99999
+  reads word for word the same.
 Gap: none
 
 ### Step A.5.7 — A data-rights request that is not his, by id
@@ -1261,12 +1199,11 @@ Expect: The page "Request unavailable": the tab "Request unavailable · Wombat",
   requests. No alert, no "Not found", no Back to list; Data rights requests stays lit (T387, Q13, Q17; R3-U01). An
   unknown id and another institution's request read the same, word for word, so the page does not tell them apart
   (T112, S14; R3-U02).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Mahlangu's rejected request
-  (01a2260d-54d9-7e7e-874b-d9d09f21467f, which opens for Smit) with its last digit changed to e: tab "Request
-  unavailable · Wombat", trail Home › Data rights requests › Request unavailable, "This data rights request does not
-  exist, or you cannot open it." with Go to Data rights requests; no alert, no "Not found", no Back to list; Data
-  rights requests stays lit. A second unknown id (digit d) reads the same. No other institution holds a request, so a
-  foreign id was not separately played.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Mahlangu's rejected request (01a23ca6-5730-...-698f663f0416,
+  which opens for Smit) with its last digit changed to e: tab "Request unavailable · Wombat", trail Home › Data rights
+  requests › Request unavailable, "This data rights request does not exist, or you cannot open it." with Go to Data
+  rights requests; no alert, no "Not found", no Back to list; Data rights requests lit. A second unknown id (d) reads
+  the same. No other institution holds a request.
 Gap: none
 
 ### Step A.5.8 — The error page
@@ -1283,10 +1220,9 @@ Note: Outside Development a failed page load is answered here with status 500 (T
   address) and Go to Home. On dev the developer exception page shows instead, and a failure inside a page shows the
   error bar ("This page no longer responds; …"); `Hosting/ErrorPageFlowTests` plays the failure (states.md § System
   pages).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Signed in, /Error: 200, tab "Nothing went wrong · Wombat",
-  "Nothing went wrong", "This is Wombat's error page, opened directly. No request failed, so there is nothing to
-  report." and Go to Home; no reference, no Try again. Signed out (a fresh context) it reads the same at /Error under
-  the signed-out bar (Sign in), with no sign-in first. At 390 px nothing scrolls sideways.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Signed in, /Error: 200, tab "Nothing went wrong · Wombat",
+  "This is Wombat's error page, opened directly. No request failed, so there is nothing to report." and Go to Home; no
+  reference, no Try again. Signed out it reads the same under the signed-out bar, with no sign-in first. 390 in 390.
 Gap: none
 
 ### Step A.5.9 — Dr Patel's menu offers nothing unbuilt
@@ -1295,8 +1231,8 @@ Route: /
 Do: Read the menu.
 Expect: Home and Activity inbox, then My data rights. There is no Recent activities: the flow 01 pick dropped it, and
   the nav links to no page that is not built (DESIGN.md § The NavMenu).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): "Acting as Assessor"; the menu reads Home and Activity inbox,
-  then My data rights. No Recent activities, no link to an unbuilt page.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): "Acting as Assessor"; Home and Activity inbox, then My data
+  rights. No Recent activities.
 Gap: none
 
 ### Step A.5.10 — Mr Smit reads what waits for an assessor
@@ -1314,16 +1250,14 @@ Expect: The card, in the warning stripe, is badged "3 waiting, 1 overdue", and l
   Reassign… (T359; neither is used here: Step A.5.15a plays Reassign… on a scratch copy).
 Note: Dr Mahlangu's request from A.2.7 has waited 6 days, under the 7 that make a request overdue, so it is listed
   without Overdue. The Actual below predates T359; the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Home's "Waiting for assessors" card (detail-card--warning)
-  badged "3 waiting, 1 overdue", "Oldest first. Overdue once it has waited 7 days. Its assessor is emailed after 5.":
-  "Portfolio and Logbook Review (Paediatrics) · PAED-015 · 2026-11-28, from Pieter du Plessis" (/activities/10),
-  Awaiting review, Overdue, "With Mohammed Patel", "Waiting 8 days"; "Mini-CEX (Paediatrics) · PAED-002 · 2026-11-27,
-  from Nomsa Mahlangu" (/activities/27; encounter D−2), Requested, no Overdue, "With Fatima Khumalo", "Waiting 6 days";
-  "Case-Based Discussion (Paediatrics) · PAED-002 · 2026-11-24, from Pieter du Plessis" (/activities/9), Requested,
-  "With Fatima Khumalo", "Waiting less than a day". Open Waiting for assessors opened /programme/waiting (lit): "3
-  waiting, 1 overdue" over the same three in that order (8 days since 2026-11-21 06:04 SAST; 6 days since 2026-11-23
-  08:55; less than a day since 2026-11-29 06:03), each with Send a reminder named for its assessor and row ("Send
-  Mohammed Patel a reminder about Portfolio and Logbook Review ..."); none sent. No Reassign. No mail.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Home's "Waiting for assessors" (detail-card--warning) badged
+  "3 waiting, 1 overdue": "Portfolio and Logbook Review (Paediatrics) · PAED-015 · 2026-12-02, from Pieter du Plessis"
+  (/activities/10), Awaiting review, Overdue, "With Mohammed Patel", "Waiting 8 days"; "Mini-CEX (Paediatrics) ·
+  PAED-002 · 2026-12-01, from Nomsa Mahlangu" (/activities/28; encounter D−2), Requested, no Overdue, "With Fatima
+  Khumalo", "Waiting 6 days"; "Case-Based Discussion (Paediatrics) · PAED-002 · 2026-11-28, from Pieter du Plessis"
+  (/activities/9), Requested, "With Fatima Khumalo", "Waiting less than a day". Open Waiting for assessors opened
+  /programme/waiting (lit), "3 waiting, 1 overdue" over the same three in that order, each with Send a reminder ("Send
+  Mohammed Patel a reminder about ...") and Reassign… ("Reassign ..., now with Mohammed Patel"); none used. No mail.
 Gap: none
 
 ### Step A.5.11 — Dr Botha's menu offers Programme trainees
@@ -1333,9 +1267,8 @@ Do: Read the menu.
 Expect: "Acting as Committee member", with "Switch to Assessor" under it, over Home, Programme trainees, Committee
   reviews and Decision panels, then My data rights. There is no Waiting for assessors: chasing work is not a Committee
   member's (T358, Q7).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): "Acting as Committee member", with "Switch to Assessor" under
-  it, over Home, Programme trainees, Committee reviews and Decision panels, then My data rights. No Waiting for
-  assessors.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): "Acting as Committee member", "Switch to Assessor" under it,
+  over Home, Programme trainees, Committee reviews and Decision panels, then My data rights. No Waiting for assessors.
 Gap: none
 
 ### Step A.5.12 — Dr Mokoena's menu offers no STAR review queue
@@ -1345,7 +1278,7 @@ Do: Read the menu.
 Expect: Home, Programme trainees, Waiting for assessors, Decisions due, Committee reviews, Decision panels and
   Entrustment decisions, then My data rights (T358, R2-Menus). The STAR review queue is not restored: Entrustment
   decisions, the programme's register of STARs, takes its place (DESIGN.md § The NavMenu).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): "Acting as Speciality admin", no switch, over Home, Programme
+Actual (2026-12-03, full replay, wombat_scenario_r1203): "Acting as Speciality admin", no switch, over Home, Programme
   trainees, Waiting for assessors, Decisions due, Committee reviews, Decision panels and Entrustment decisions, then My
   data rights. No STAR review queue.
 Gap: none
@@ -1355,10 +1288,10 @@ Role: Administrator — devadmin
 Route: /
 Do: Read the menu.
 Expect: The grouped menu of Step 1.1, with no System item: the flow 01 pick dropped it, with its placeholder.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): "Acting as Administrator", no switch, over Home; Platform:
-  Scheduled jobs, Audit log, SSO mappings, Data rights requests; Organisations: Institutions, Colleges; People: Users,
-  Invitations; Catalogue: EPAs, Curricula, Activity types, Entrustment scales; Reviews: Decisions due, Committee
-  reviews, Decision panels; then My data rights. No System item.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): "Acting as Administrator" over Home; Platform: Scheduled jobs,
+  Audit log, SSO mappings, Data rights requests; Organisations: Institutions, Colleges; People: Users, Invitations;
+  Catalogue: EPAs, Curricula, Activity types, Entrustment scales; Reviews: Decisions due, Committee reviews, Decision
+  panels; My data rights. No System item.
 Gap: none
 
 ### Step A.5.14 — Registrar pages Dr Zulu may not read, by address
@@ -1375,11 +1308,11 @@ Note: The ids: `SELECT p."Id" FROM "TraineeProfiles" p JOIN "AspNetUsers" u ON u
   "TraineeProfiles" p LEFT JOIN "AspNetUsers" u ON u."Id" = p."UserId" WHERE u."Id" IS NULL;`. On a host without the dev
   accounts, play the erased half only. The corpus holds no earlier profile of a current registrar, so a profile that is
   not the registrar's current one is covered by `GetProgrammeTraineeQueryTests` instead (round-3-check 3).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Ids by the Note's SQL: the dev trainee's profile 1, the erased
-  account's profile 6. /programme/trainees/1 and /6 each stay at the typed address with flow 01's page word for word:
-  tab "Page not found · Wombat", h1 "Page not found", "There is no page at this address.", "Check the address, or start
-  again from Home." and Go to Home; no trail, nothing lit, nothing of either registrar. For contrast
-  /programme/trainees/3 opens Anele Dlamini's page, Programme trainees lit.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): By the Note's SQL the dev trainee's profile is 1 and the
+  erased account's 6. /programme/trainees/1 and /6 each stay at the typed address with flow 01's page: tab "Page not
+  found · Wombat", h1 "Page not found", "There is no page at this address.", "Check the address, or start again from
+  Home." and Go to Home; no trail, nothing lit. For contrast /programme/trainees/3 opens Anele Dlamini's page,
+  Programme trainees lit.
 Gap: none
 
 ### Step A.5.15 — A reminder Wombat cannot send
@@ -1403,24 +1336,20 @@ Note: Scratch only: a lock and a cleared address are changes the story does not 
   Patel's after Mr Smit's list has been read: `UPDATE "AspNetUsers" SET "Email" = NULL, "NormalizedEmail" = NULL WHERE
   "Email" = 'patel@kgk.wombat.local';`. The flow 06 boards play the second refusal on Dr Zulu's Mini-CEX, which Step
   3.33 completed; the portfolio review is the request still with a named assessor whose address can be cleared.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): On a scratch copy: the state dumped as
-  scenario-t403-pre-a515-A, restored into wombat_scenario_t403_s515, started detached on :5187 without smtp=keep (the
-  log sender); wombat_scenario_t403 untouched; 5187 stopped after by its process id (read from its command line).
-  Smit's Waiting for assessors read first (three rows, each with Send a reminder). devadmin locked Dr Khumalo out (Lock
-  out…; the dialog "Lock out Fatima Khumalo?" named her 2 waiting requests, the oldest since 2026-11-23 08:55 SAST;
-  Lock out Fatima Khumalo): "Fatima Khumalo is locked out. Any open session ends within a minute." took the focus. On
-  the stale list, Send a reminder on du Plessis's CBD opened "Send Fatima Khumalo a reminder?", the focus on Don't
-  send, quoting the mail's subject: "Fatima Khumalo gets one email, “Pieter Smit sent you a reminder: Case-Based
-  Discussion (Paediatrics) from Pieter du Plessis”, about this request: ... It moves nothing: ..."; Send the reminder:
-  "Not sent. Fatima Khumalo's account is deactivated, so Wombat sends Fatima Khumalo no email. The request still
-  waits." above the table, with the focus; re-read, both Khumalo rows read "No reminder: Fatima Khumalo's account is
-  deactivated." Reactivate user: "Fatima Khumalo is reactivated and can sign in again."; Patel's address cleared by the
-  Note's UPDATE (1 row). The portfolio review, Send the reminder: "Not sent. Mohammed Patel has no email address in
-  Wombat. Ask your institutional admin to add one." in the same place, with the focus; that row then reads "No
-  reminder: Mohammed Patel has no email address in Wombat.", and Khumalo's rows offer Send a reminder again. SQL on the
-  scratch: ActivityReminders still 1 row; activities 9, 10 and 27 keep their UpdatedOn. The scratch log holds no Stub
-  email, and the sink stayed at 97: the refused reminders sent nothing.
-Gap: none (E1, the opt-out, is not exercised: nobody here opted out)
+Actual (2026-12-03, full replay, scratch wombat_scenario_r1203_s1): The state after A.5.14 dumped as
+  scenario-r1203-pre-a515, restored into wombat_scenario_r1203_s1, on :5187 with the log sender (dropped after). Smit's
+  Waiting for assessors read first (three rows). devadmin's Lock out… on Dr Khumalo: "Lock out Fatima Khumalo?" naming
+  her 2 waiting requests, the oldest since 2026-11-27 18:08 SAST; Lock out Fatima Khumalo. On the stale list, Send a
+  reminder on du Plessis's CBD opened "Send Fatima Khumalo a reminder?" (focus on Don't send), quoting "Pieter Smit
+  sent you a reminder: Case-Based Discussion (Paediatrics) from Pieter du Plessis"; Send the reminder: "Not sent.
+  Fatima Khumalo's account is deactivated, so Wombat sends Fatima Khumalo no email. The request still waits." above the
+  table, focused; re-read, both Khumalo rows read "No reminder: Fatima Khumalo's account is deactivated.". Reactivate
+  user; Patel's address cleared by the Note's UPDATE (1 row). The portfolio review, Send the reminder: "Not sent.
+  Mohammed Patel has no email address in Wombat. Ask your institutional admin to add one." in the same place, focused;
+  that row then reads "No reminder: Mohammed Patel has no email address in Wombat.", and Khumalo's rows offer Send a
+  reminder again. ActivityReminders still 1 row; activities 9, 10 and 28 keep their UpdatedOn; the scratch log holds no
+  reminder mail (its one Stub email is Khumalo's lock mail).
+Gap: none (E1 not exercised: nobody here opted out)
 
 ### Step A.5.15a — Dr Mokoena reassigns Dr Mahlangu's Mini-CEX to Dr Zulu
 Role: SpecialityAdmin and Assessor — Dr Refilwe Mokoena and Dr Thandi Zulu
@@ -1453,8 +1382,24 @@ Expect: Each row's Waiting cell ends with Send a reminder, then Reassign… (an 
     "Mini-CEX (Paediatrics) · PAED-002 is no longer with you", with no link; mahlangu@kgk.wombat.local, "Your Mini-CEX
     (Paediatrics) · PAED-002 is now with Thandi Zulu", linking the Mini-CEX.
   - Dr Zulu's Activity inbox lists the Mini-CEX from Nomsa Mahlangu, waiting less than a day.
-Actual: not yet replayed (T359 and T412 were built after the last replay; the next replay records it).
-Gap: none known
+Actual (2026-12-03, full replay, scratch wombat_scenario_r1203_s2): A fresh copy of scenario-r1203-pre-a515 on :5187
+  (the log sender; dropped after). Each Waiting cell ends with Send a reminder, then Reassign… (btn-outline, named
+  "Reassign Mini-CEX (Paediatrics) · PAED-002 · 2026-12-01, from Nomsa Mahlangu, now with Fatima Khumalo"). The dialog
+  "Reassign this request from Fatima Khumalo?": "Mini-CEX (Paediatrics) · PAED-002 · 2026-12-01 from Nomsa Mahlangu
+  waits for Fatima Khumalo. Whoever you choose has it in their Activity inbox, and its wait starts again. Fatima
+  Khumalo and Nomsa Mahlangu are emailed too."; the focus on the Assessor picker (Choose…, Sarah Botha, David Naidoo,
+  Mohammed Patel, Thandi Zulu; no Fatima Khumalo); Note (optional) "Kept in the request's history, which the registrar
+  reads. Not in any email."; Keep it with Fatima Khumalo and Reassign. Nobody chosen: "Choose who has it instead."
+  under the picker, the dialog open. Thandi Zulu with the note: the dialog closed, "Reassigned. It is now with Thandi
+  Zulu, in their Activity inbox, and its wait starts again. Fatima Khumalo is no longer named on it." above the table,
+  focused; the row now "Thandi Zulu", "Less than a day", Send a reminder offered, no "Reminded …"; still "3 waiting, 1
+  overdue". The Mini-CEX: "With Thandi Zulu since 2026-12-03 18:30 SAST."; history ends "Reassign | Fatima Khumalo →
+  Thandi Zulu | Refilwe Mokoena | 2026-12-03 18:30 SAST" then "Note: Dr Khumalo is on leave until February.". Three
+  Stub emails in the log: "Refilwe Mokoena asks you: Mini-CEX (Paediatrics) · PAED-002" (activity-request), "Mini-CEX
+  (Paediatrics) · PAED-002 is no longer with you" and "Your Mini-CEX (Paediatrics) · PAED-002 is now with Thandi Zulu"
+  (activity-reassigned); the note in no log line (the log sender names no address, so the readers are the subjects').
+  Dr Zulu's inbox (as Assessor): the Mini-CEX from Nomsa Mahlangu, "Less than a day".
+Gap: none
 
 ### Step A.5.15b — Dr Mahlangu names another assessor once hers is locked out
 Role: Trainee and Administrator — Dr Nomsa Mahlangu and devadmin
@@ -1474,8 +1419,16 @@ Expect: Before the lock the page offers Dr Mahlangu no way to name anyone else: 
   Fatima Khumalo, and the history ends with Reassign, "Thandi Zulu → Fatima Khumalo", Nomsa Mahlangu. One mail:
   khumalo@kgk.wombat.local, "Nomsa Mahlangu asks you: Mini-CEX (Paediatrics) · PAED-002", "Nomsa Mahlangu reassigned a
   Mini-CEX (Paediatrics) to you on `D` …". Dr Zulu is locked out, so she is not mailed, and Dr Mahlangu made the change.
-Actual: not yet replayed (T359 and T412 were built after the last replay; the next replay records it).
-Gap: none known
+Actual (2026-12-03, full replay, scratch wombat_scenario_r1203_s2): On A.5.15a's scratch. Before the lock Dr Mahlangu's
+  Mini-CEX reads "With Thandi Zulu since ..." and "Nothing for you to do. You can cancel the request until Thandi Zulu
+  acts on it.", only Cancel request…; no Name another assessor. devadmin locked Dr Zulu. Reloaded: "Name another
+  assessor": "Thandi Zulu can no longer be named as assessor on this request. Choose someone else; they have it in
+  their Activity inbox at once.", the Assessor picker (Botha, Khumalo, Naidoo, Patel; no Zulu), Note (optional),
+  Reassign. Fatima Khumalo, Reassign: "Reassigned. It is now with Fatima Khumalo, in their Activity inbox, and its wait
+  starts again. Thandi Zulu is no longer named on it." at the top, focused; the card gone; "With Fatima Khumalo since
+  2026-12-03 18:31 SAST."; history ends "Reassign | Thandi Zulu → Fatima Khumalo | Nomsa Mahlangu". One Stub email,
+  "Nomsa Mahlangu asks you: Mini-CEX (Paediatrics) · PAED-002". devadmin then reactivated Dr Zulu.
+Gap: none
 
 ### Step A.5.16 — Mr Smit looks for registrars with nothing filed
 Role: Coordinator — Mr Pieter Smit
@@ -1492,12 +1445,10 @@ Expect: Home's "Nothing filed in 30 days" reads "Every current registrar has fil
 Note: Dr Molefe has completed, Dr du Plessis has withdrawn and Dr Ndlovu has been erased, so two registrars are current.
   A replay played over more than 30 days lists those with nothing filed since `D−30`, and its heading reads the count's
   form above.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Home's "Nothing filed in 30 days" reads "Every current
-  registrar has filed something in the last 30 days." under "Current registrars with nothing filed (a draft is not
-  filed) in the last 30 days. A registrar admitted less than 30 days ago is not listed." Open in Programme trainees
-  opened /programme/trainees?filed=true, Programme trainees lit, "Nothing filed in 30 days" ticked; "0 of 2 current
-  registrars" (focused), then "No registrar matches these filters.", "Nothing filed in 30 days." and Clear filters. The
-  singular and plural headings are not reachable today (the Note).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Home's "Nothing filed in 30 days" reads "Every current
+  registrar has filed something in the last 30 days." Open in Programme trainees opened /programme/trainees?filed=true,
+  Programme trainees lit, "Nothing filed in 30 days" ticked; "0 of 2 current registrars" (focused), "No registrar
+  matches these filters.", "Nothing filed in 30 days." and Clear filters.
 Gap: none
 
 ## A.6 — Platform operations
@@ -1515,20 +1466,16 @@ Expect: The list, subtitled "The institutions that hold Wombat's people and reco
   says "Kgosi Kgari Teaching Hospital saved. Its contact email is now paediatrics@kgk.wombat.local.", which takes the
   focus. Status reads Active, "A new invitation can name it.", with Deactivate…, in a section of its own; there is no
   Active box.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Institutions from the Organisations group, lit, tab
-  "Institutions · Wombat", subtitled "The institutions that hold Wombat's people and records.", Create institution in
-  the header. Columns Name, Short code, Contact email, Status, Created, Actions: Demo Institution (DEMO,
-  admin@demo.local, Active, 2026-11-29) and Kgosi Kgari Teaching Hospital (KGK, paeds-admin@kgk.wombat.local, Active,
-  2026-11-29), each with Edit named "Edit <name>". KGK's Edit opened /admin/institutions/2: tab and h1 "Kgosi Kgari
-  Teaching Hospital", "KGK · Active" under it, trail Home › Institutions › Kgosi Kgari Teaching Hospital, no Back link,
-  no checkbox; Name *, Short code *, Contact email ("Optional."), Cancel and Save; then a Status section of its own:
-  Active, "A new invitation can name it.", Deactivate…. Deactivate… opened "Deactivate Kgosi Kgari Teaching Hospital?"
-  with the focus on Cancel: "No new invitation can be issued for it until it is reactivated. Its people, their records
-  and the invitations already sent are kept. You can reactivate it on this page."; Escape closed it, the focus back on
-  Deactivate…; reopened, Cancel closed it the same way; never confirmed. Contact email paediatrics@kgk.wombat.local,
-  Save: "Kgosi Kgari Teaching Hospital saved. Its contact email is now paediatrics@kgk.wombat.local." took the focus
-  (#institution-result); Status still Active with Deactivate…. At 390 and 768 the record does not scroll sideways (390
-  in 390, 768 in 768), no control in main under 44 px at 390.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Institutions from Organisations, lit; subtitle "The
+  institutions that hold Wombat's people and records."; Create institution in the header; columns Name, Short code,
+  Contact email, Status, Created, Actions: Demo Institution (DEMO, admin@demo.local, Active, 2026-12-03) and Kgosi
+  Kgari Teaching Hospital (KGK, paeds-admin@kgk.wombat.local, Active, 2026-12-03), each Edit named for it. KGK's: tab
+  and h1 the name, "KGK · Active", trail Home › Institutions › Kgosi Kgari Teaching Hospital, no Back link, no
+  checkbox; Name *, Short code *, Contact email ("Optional."), Cancel and Save; Status: Active, "A new invitation can
+  name it.", Deactivate…. Its dialog "Deactivate Kgosi Kgari Teaching Hospital?" (focus on Cancel) closed by Escape and
+  by Cancel, the focus back on Deactivate…; never confirmed. Saved: "Kgosi Kgari Teaching Hospital saved. Its contact
+  email is now paediatrics@kgk.wombat.local." took the focus; still Active. 390 in 390 (nothing in main under 44 px)
+  and 768 in 768.
 Gap: none
 
 ### Step A.6.2 — devadmin reads the system health card
@@ -1542,16 +1489,12 @@ Expect: System health's three lines, in this order, each its state as a word on 
   never run). Accounts reads 24, every account but an erased one: Step 1.11's 11 and the fourteen people Act 2
   registered, 25, less Dr Ndlovu's, erased in A.1.12. Under it, "Every account Wombat holds but an erased one." and
   "None is locked.". Scheduled jobs and Users are buttons in the cards' footers.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played after A.2.7, before A.6.1 (read-only, while A.2.8 waited
-  on the 09:00 scheduler). Home, "Administrator · Semester 2, 2026". System health's three lines in order, each its
-  word on a badge (badge-completed), no dot (0 .status-dot) and no "(T0": Database "OK", "The database answers."; Mail
-  "OK", "Mail is sent. Last sent 2026-11-29 08:55 SAST; none waiting; none dropped in the last 24 hours."; Scheduled
-  jobs "OK", "All 8 jobs last succeeded." Accounts "24 accounts", "Every account Wombat holds but an erased one.",
-  "None is locked."; Scheduled jobs and Users are btn-outline links in the cards' footers (dashboard-card-footer).
-  Captured as states/home--administrator-mail-ok.png, checked against its row (Mail OK with the sink's sentence).
-Gap: runbook-wrong (sink): the Expect's Mail "Not configured", "Mail is written to the log, not sent." is the log
-  sender's; against the sink it reads OK, "Mail is sent. Last sent 2026-11-29 08:55 SAST; none waiting; none dropped in
-  the last 24 hours.", as the brief's sink-mode item gives it
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Home's System health in order, each its word on a badge
+  (badge-completed), no dot, no task id: Database OK, "The database answers."; Mail OK, "Mail is sent. Last sent
+  2026-12-03 18:12 SAST; none waiting; none dropped in the last 24 hours." (the sink); Scheduled jobs OK, "All 8 jobs
+  last succeeded.". Accounts "24 accounts", "Every account Wombat holds but an erased one.", "None is locked.";
+  Scheduled jobs and Users are outline buttons in the footers.
+Gap: none
 
 ### Step A.6.3 — Prof Mbatha edits her own institution
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
@@ -1567,15 +1510,13 @@ Expect: The contact email starts at `paediatrics@kgk.wombat.local`, A.6.1's save
   `2|hod.paediatrics@kgk.wombat.local|t`.
 Note: Correcting the contact email is 2 presses and 1 field from Home (Open Kgosi Kgari Teaching Hospital, the email,
   Save changes), at 1280 and at 390.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Home's "Your institution" card (Name, Short code, Contact email
-  paediatrics@kgk.wombat.local, Status "Active" over "Set by a Wombat administrator.") ends with "Open Kgosi Kgari
-  Teaching Hospital". It opened "Kgosi Kgari Teaching Hospital", trail Home › Kgosi Kgari Teaching Hospital, "Your
-  institution's name, short code and contact email." with Name, Short code, Contact email (starting at
-  paediatrics@kgk.wombat.local), Status as text ("Active", "Set by a Wombat administrator."), Cancel and Save changes:
-  no box, no Deactivate, no Back link. Saved hod.paediatrics@kgk.wombat.local: "Kgosi Kgari Teaching Hospital saved.
-  Its contact email is now hod.paediatrics@kgk.wombat.local." (first sentence bold) took the focus, in
-  #institution-result. At 390 px nothing scrolls sideways and no control in main is under 44 px. Cancel led to /, whose
-  card reads Contact email hod.paediatrics@kgk.wombat.local. (The SQL check is in the outcome state.)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Home's "Your institution" card (Contact email
+  paediatrics@kgk.wombat.local, Status "Active" over "Set by a Wombat administrator.") ends with Open Kgosi Kgari
+  Teaching Hospital. Its page: trail Home › Kgosi Kgari Teaching Hospital, the email starting at A.6.1's, Status as
+  text, Cancel and Save changes; no box, no Deactivate, no Back link. Saved hod.paediatrics@kgk.wombat.local: "Kgosi
+  Kgari Teaching Hospital saved. Its contact email is now hod.paediatrics@kgk.wombat.local." (first sentence bold) took
+  the focus. At 390 nothing sideways, nothing in main under 44 px. Cancel led to /, whose card reads
+  hod.paediatrics@kgk.wombat.local. (SQL in the outcome state.)
 Gap: none
 
 ### Step A.6.4 — Prof Mbatha locks Dr Patel out
@@ -1607,22 +1548,23 @@ Expect: Before the lock, Lockout reads "Locking out the user prevents sign-in im
     locked. Reactivating (A.6.7) sends nothing.
 Note: Locking out and reactivating is 3 presses (Lock out…, Lock out Mohammed Patel, Reactivate user), at 1280 and at 390.
   The Actual below predates T411; the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Dr Patel was first signed in on a second browser, on his
-  Activity inbox. Users → "Manage Mohammed Patel": Status Active. Lockout: "Locking out the user prevents sign-in
-  immediately. Until they are reactivated:", only "They are sent no activity reminders or weekly digests." and "They
-  cannot be named as an activity's assessor.", then the records sentence, and an outline Lock out… named "Lock out
-  Mohammed Patel"; no Pending invitations card (h2s Roles and scope, Assessor training, Sign-in and access). The dialog
-  "Lock out Mohammed Patel?": the opening sentence, the same two lines, "1 request is waiting for Mohammed Patel, since
-  2026-11-21 06:04 SAST. It stays with them; it does not move to anyone else, and no reminder is sent about it." over
-  "Pieter du Plessis · Portfolio and Logbook Review (Paediatrics) · PAED-015 · waiting since 2026-11-21 06:04 SAST ·
-  overdue", the records sentence, Keep access and Lock out Mohammed Patel (btn-danger); the focus on Keep access. Keep
-  access closed it, locking nothing, the focus back on Lock out…. Lock out Mohammed Patel: "Mohammed Patel is locked
-  out. Any open session ends within a minute." (first sentence bold) took the focus, in Lockout; Status the "Locked
-  out" badge (badge-declined status-locked, with its icon); "This user is currently locked out and cannot sign in."
-  with Reactivate user. Then the script stopped on a locator and closed Dr Patel's second browser, so the lock was
-  played once more to show A.6.5: Reactivate user, Dr Patel signed in again on a second browser, Lock out… and Lock out
-  Mohammed Patel ("Mohammed Patel is locked out. ..."); Users then reads his Status "Locked out"
-  (A.6.4-6-users-locked.png, new). These add two SetUserLockout rows (four in all, as T400's).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Dr Patel first signed in on a second browser, on his inbox.
+  "Manage Mohammed Patel": Lockout "Locking out the user prevents sign-in immediately. Until they are reactivated:",
+  only "They are sent no activity reminders or weekly digests." and "They cannot be named as an activity's assessor.",
+  the records sentence, an outline Lock out… named "Lock out Mohammed Patel"; h2s Roles and scope, Assessor training,
+  Sign-in and access (no Pending invitations). The dialog "Lock out Mohammed Patel?": the opening sentence, the two
+  lines, "1 request is waiting for Mohammed Patel, since 2026-11-25 16:34 SAST. It stays with them; ..." (bold first
+  part) over "Pieter du Plessis · Portfolio and Logbook Review (Paediatrics) · PAED-015 · waiting since 2026-11-25
+  16:34 SAST · overdue", the records sentence, Keep access (focused) and Lock out Mohammed Patel (btn-danger). Keep
+  access locked nothing, sent nothing, the focus back on Lock out…. Locked: "Mohammed Patel is locked out. Any open
+  session ends within a minute." (first sentence bold) took the focus; Status the Locked out badge with its icon; "This
+  user is currently locked out and cannot sign in." with Reactivate user. Mail 101 (18:16:09) → patel@, "Your Wombat
+  account is locked": "An administrator locked the Wombat account for patel@kgk.wombat.local on 2026-12-03. You cannot
+  sign in until an administrator unlocks it, and every session you had open has ended." / "Your records are kept as
+  they are. If you think this is a mistake, ask your Wombat administrator."; no button, no reason. Harness: the script
+  then stopped on an ambiguous Users locator and closed Dr Patel's browser, so for A.6.5 he was reactivated, signed in
+  again and locked once more (mail 102, the second lock cycle's; two more SetUserLockout rows). Users then reads his
+  Status "Locked out".
 Gap: none
 
 ### Step A.6.5 — Dr Patel's session ends, and he cannot sign in
@@ -1636,9 +1578,9 @@ Expect: The tab leaves for the sign-in page, which says "Your session has ended.
 Note: A locked account, locked by an administrator or by wrong passwords, is refused in a wrong password's words, so the
   page says nothing about which accounts are locked (T287, in T339). The Actual below is the T403 replay's, before T341;
   the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): The second browser's inbox left 56 s after the (second) lock
-  for /account/login?error=SessionEnded&returnUrl=%2Factivities%2Finbox: alert-info "Your session has ended. Sign in
-  again." His own password: ?error=Refused, tab "Error: Sign in · Wombat", "Invalid email or password.", nothing about
+Actual (2026-12-03, full replay, wombat_scenario_r1203): The second browser's inbox left 57 s after the (second) lock
+  for the bare /account/login?returnUrl=%2Factivities%2Finbox: alert-info "Your session has ended. Sign in again."; a
+  reload shows the plain page. His password: tab "Error: Sign in · Wombat", "Invalid email or password.", nothing about
   a lock.
 Gap: none
 
@@ -1648,9 +1590,9 @@ Route: /activities/new → /activities/new?type=mini_cex_cpsa
 Do: Start a Mini-CEX (Paediatrics) and open its assessor list. Then leave without saving.
 Expect: KGK's other assessors are listed (Dr Zulu, Dr Naidoo, Dr Botha and Dr Khumalo), but not Dr Patel, and never
   herself (T102). Nothing is saved.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Mini-CEX (Paediatrics) (/activities/new?type=mini_cex_cpsa):
-  the Assessor list offers Sarah Botha, Fatima Khumalo, David Naidoo and Thandi Zulu (each with the address), not Dr
-  Patel, not herself. Left by Home; nothing written.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Mini-CEX (Paediatrics): the Assessor list offers Sarah Botha,
+  Fatima Khumalo, David Naidoo and Thandi Zulu (each with the address), not Dr Patel, not herself. Left by Home;
+  nothing written.
 Gap: none
 
 ### Step A.6.7 — Prof Mbatha reactivates Dr Patel
@@ -1659,9 +1601,9 @@ Route: /admin/users/{UserId}
 Do: Press Reactivate user.
 Expect: One press, no dialog (Q5). In Lockout, focused: "Mohammed Patel is reactivated and can sign in again." His Status
   reads Active, and Lockout lists his two lines again with Lock out…. Roles and scope lists Assessor with Remove….
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Reactivate user, one press, no dialog: "Mohammed Patel is
-  reactivated and can sign in again." took the focus, in Lockout; Status Active, Lockout lists his two lines with Lock
-  out…, Roles and scope lists Assessor with Remove….
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Reactivate user, one press, no dialog: "Mohammed Patel is
+  reactivated and can sign in again." took the focus, in Lockout; Status Active; Lockout lists his two lines with Lock
+  out…; Roles and scope lists Assessor with Remove…. No mail (102 stays the last).
 Gap: none
 
 ### Step A.6.8 — Dr Patel signs in again
@@ -1671,15 +1613,16 @@ Do: Sign in with his own password.
 Expect: He lands on his Assessor dashboard. "Waiting for you", in the warning stripe, is badged "1 waiting, 1 overdue"
   and lists Dr du Plessis's Portfolio and Logbook Review, from Pieter du Plessis, Awaiting review with Overdue beside
   it, "Waiting 8 days", as his inbox lists it, "8 days" over "since `D−8` … SAST" (T297, T335, T350). Recent decisions
-  lists the three he decided on `D`. Dr Dlamini's assessor list names him again (checked at A.7.1).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): On the second browser's sign-in page (returnUrl kept from
-  A.6.5) his password brought him to the Activity inbox; signed in afresh he lands on /, "Assessor · Semester 2, 2026".
-  "Waiting for you" (detail-card--warning, border rgb(154, 84, 0)), "1 waiting, 1 overdue": "Portfolio and Logbook
-  Review (Paediatrics) · PAED-015 · 2026-11-28", from Pieter du Plessis, Awaiting review, Overdue, "Waiting 8 days",
-  Open Activity inbox; the inbox lists it "8 days" over "since 2026-11-21 06:04 SAST" (D−8). Recent decisions: Dr
-  Dlamini's Mini-CEX (PAED-012), Dr Molefe's DOPS (PAED-001), Dr Mahlangu's DOPS (PAED-002), each Completed 2026-11-29,
-  with All your decisions.
-Gap: none
+  lists the four he decided on `D`, the self-assessment's sign-off among them (Step 3.17a, T170). Dr Dlamini's
+  assessor list names him again (checked at A.7.1).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Signed in he lands on /, "Assessor · Semester 2, 2026".
+  "Waiting for you" "1 waiting, 1 overdue": "Portfolio and Logbook Review (Paediatrics) · PAED-015 · 2026-12-02", from
+  Pieter du Plessis, Awaiting review, Overdue, "Waiting 8 days", Open Activity inbox; the inbox lists it "8 days" over
+  "since 2026-11-25 16:34 SAST". Recent decisions: Dr Dlamini's Mini-CEX (PAED-012), Dr Molefe's Self-Assessment and
+  Learning Plan (Signed off), Dr Molefe's DOPS (PAED-001), Dr Mahlangu's DOPS (PAED-002), each 2026-12-03, with All
+  your decisions.
+Gap: runbook-wrong (T170), fixed in the appendix's commit: the Expect counted three decisions; Step 3.17a's sign-off of
+  the self-assessment makes four
 
 ### Step A.6.9 — devadmin opens his own account
 Role: Administrator — devadmin
@@ -1691,15 +1634,13 @@ Expect: The page's subtitle reads "Your own account: your roles and how you sign
   (T278), and no Pending invitations card (T376, Q9). Sign-in and access holds only Institutional sign-in: "No
   institutional sign-in is linked. Demo Administrator signs in with an email and a password." On Users his row reads Institution "Global (no institution)",
   Roles Administrator and Scope "—" (U14).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Played with A.6.2. Users, "devadmin" in Name or email, Show:
-  "Demo Administrator devadmin@wombat.local | Global (no institution) | Administrator | — | Active | Manage" (Name,
-  Institution, Roles, Scope, Status, Actions). Manage opens "Demo Administrator", subtitle "Your own account: your
-  roles and how you sign in.", the note "This is your own account, so you cannot change its roles, lockout or password
-  here. Another administrator can change your roles or lockout. Change your password from your account." with "Change
-  your password". Roles and scope lists Administrator with no Remove… and no Add a role…; Sign-in and access holds only
-  Institutional sign-in: "No institutional sign-in is linked. Demo Administrator signs in with an email and a
-  password." No Password, Lockout or Pending invitations card; the only visible controls are the trail's and Change
-  your password.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Users, "devadmin", Show: "Demo Administrator
+  devadmin@wombat.local | Global (no institution) | Administrator | — | Active | Manage". Manage: "Demo Administrator",
+  subtitle "Your own account: your roles and how you sign in.", the note "This is your own account, so you cannot
+  change its roles, lockout or password here. Another administrator can change your roles or lockout. Change your
+  password from your account." with "Change your password"; Roles and scope lists Administrator with no Remove… or Add
+  a role…; Sign-in and access holds only Institutional sign-in: "No institutional sign-in is linked. Demo Administrator
+  signs in with an email and a password." No Password, Lockout or Pending invitations card.
 Gap: none
 
 ### Step A.6.10 — The health endpoint
@@ -1708,7 +1649,7 @@ Route: /health
 Do: Request `/health` without signing in.
 Expect: Status 200 with the body "Healthy". The check includes the database (T097), and the body stays terse because
   the endpoint is public.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): Without cookies: HTTP 200, text/plain, body "Healthy",
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Without cookies: HTTP 200, text/plain, body "Healthy",
   Cache-Control "no-store, no-cache", with the CSP and nosniff headers.
 Gap: none
 
@@ -1750,29 +1691,25 @@ Expect: Focus follows the page's order. On the picker, Tab reaches Mini-CEX (Pae
     records the filing as 20 days after the encounter.
   - patel@kgk.wombat.local is emailed the request, "Anele Dlamini asks you: Mini-CEX (Paediatrics) · PAED-002"
     (R3-A01's shape), Date observed `D−20`, linking the activity (T320, D58).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 1280 px, keyboard only (09:14 SAST). Log an activity from
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 1280 px, keyboard only (18:18 SAST). Log an activity from
   the menu by Tab and Enter: the picker, the focus on the h1 "Log an activity" with no ring; Tab walks the "Rated by an
   assessor" links (CBD, CSR, CCA, Direct Observation, DOPS) to Mini-CEX (Paediatrics), each with the 2px rgb(45, 108,
   223) ring; Enter opened /activities/new?type=mini_cex_cpsa, the focus on the h1, no ring. Tab: "Choose another type",
-  then EPA, Assessor, Date observed (three segments with the ring, then Chrome's own picker button), Clinical setting,
-  Presenting problem, Case complexity, Submit; each labelled "<label> *" and aria-required, Assessor's ("The supervisor
-  who observed you. They complete this assessment.") and Date observed's help in aria-describedby. The EPA list offers
-  9 (PAED-001 to 004, 006 to 008, 012, 013). The empty Submit opened activity 28 as a Draft: "Saved as a draft, but not
-  submitted. Fix the 6 fields below and submit again." took the focus (#refusal-summary), each of its six lines a link
-  to its field; the six fields aria-invalid. On the draft, by keyboard: PAED-002; the button read Submit until Dr Patel
-  was named, then "Submit to Mohammed Patel"; 2026-11-09 typed (year, Right arrow, month, day: Chrome's date field here
-  reads year first) put "This encounter was 20 days ago. It can still be filed, but a filing more than 14 days after
-  the encounter is recorded as late." in its live region (also on a fresh form); Ward, a presenting problem, Moderate;
-  the line above the actions ends "Filed today, 20 days after the encounter: it will be recorded as late." Submit to
-  Mohammed Patel: "Submitted. It is now Requested. It is in Mohammed Patel's Activity inbox." took the focus; history
-  "Submit Draft → Requested ... Filed 20 days after the encounter". (A first pass typed the date month first, which
-  Chrome read as year 110920; that submit was refused, "Date observed: A valid date is required.", and nothing was
-  kept; a second pass filled the draft as above.) Mail 98 (09:17:13) → patel@kgk.wombat.local, "Anele Dlamini asks you:
-  Mini-CEX (Paediatrics) · PAED-002", h1 "A request waits for you", "Anele Dlamini submitted a Mini-CEX (Paediatrics)
-  on 2026-11-29 at 09:17 SAST and named you. ...", "EPA: PAED-002 — Managing common paediatric presentations", "Date
-  observed: 2026-11-09" (D−20), Open the Mini-CEX (Paediatrics) (/activities/28); From and no Reply-To as Q3, img 0,
-  remote 0, links agree, the twin the same; the only mail (the draft's create mailed nobody). Free text (the presenting
-  problem) in no mail or log line.
+  then EPA, Assessor, Date observed (three segments with the ring, then Chrome's picker button), Clinical setting,
+  Presenting problem, Case complexity, Submit, Save draft; each labelled "<label> *" and aria-required, Assessor's and
+  Date observed's help in aria-describedby. The EPA list offers 9 (PAED-001 to 004, 006 to 008, 012, 013). The empty
+  Submit opened activity 29 as a Draft: "Saved as a draft, but not submitted. Fix the 6 fields below and submit again."
+  took the focus (#refusal-summary), its six lines links to their fields; the six fields aria-invalid. On the draft, by
+  keyboard from the summary's first link: PAED-002; the button read Submit until Dr Patel was named, then "Submit to
+  Mohammed Patel"; 2026-11-13 typed (year, Right arrow, month, day) put "This encounter was 20 days ago. It can still
+  be filed, but a filing more than 14 days after the encounter is recorded as late." in its live region
+  (#observed_on-filing-notice, role status; also on a fresh form); Ward, a presenting problem, Moderate; the line above
+  the actions "Filed today, 20 days after the encounter: it will be recorded as late." Submit to Mohammed Patel:
+  "Submitted. It is now Requested. It is in Mohammed Patel's Activity inbox." took the focus; history "Submit Draft →
+  Requested ... Filed 20 days after the encounter". Mail 103 (18:18:43) → patel@, "Anele Dlamini asks you: Mini-CEX
+  (Paediatrics) · PAED-002", h1 "A request waits for you", "Date observed: 2026-11-13" (D−20), Open the Mini-CEX
+  (Paediatrics) (/activities/29); From, no Reply-To, img 0, links agree; the only mail. Harness: keyboard typing into
+  the presenting problem dropped characters ("A nimp for three days" stored); free text only.
 Gap: none
 
 ### Step A.7.2 — Dr Patel completes it on his phone
@@ -1790,25 +1727,21 @@ Expect: Home's "Waiting for you" is badged "2 waiting, 1 overdue". The inbox's r
   review's row, Open the next and Back to Activity inbox; the completed page folds nothing, and it is read-only to both
   of them. dlamini@kgk.wombat.local is emailed "Your Mini-CEX (Paediatrics) · PAED-002 moved to Completed" (R3-A02's
   shape), "Mohammed Patel chose Complete on …", linking the activity (T320, D58).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px. The bar: Wombat, "Acting as Assessor", Menu (56 px);
-  the menu opens Home, Activity inbox, My data rights (44 px rows, 8 to 382); following a link folds it. Home: "Waiting
-  for you" "2 waiting, 1 overdue" (its capture A.7.2-1 was not re-taken). The inbox: 390 in 390; rows stack as grid
-  blocks (17 to 373), the review first, then "Mini-CEX (Paediatrics) · PAED-002 · 2026-11-09, from Anele Dlamini", each
-  one link named for it (45 px and up), no Open button. Activity 28: the trail one "Activity inbox" link; "Your move.
-  Anele Dlamini asked you on 2026-11-29 09:17 SAST."; "Filed 20 days after the encounter: recorded as late."; her
-  request read-only and folded ("Request", Show, "Filled in by Anele Dlamini, 2026-11-29"). Entrustment next: six rung
-  radios abreast (50 to 340); the three feedback fields 33 to 357. Complete, Discard changes, Decline stack full width
-  (16 to 374), 44 px each; About under them. History folds into "All 2 moves". Rated 3b, three feedback fields,
-  Complete: "Completed. 1 more waits for you." took the focus, then the review's row (Overdue, "Waiting 8 days, since
-  2026-11-21 06:04 SAST."), Open the next and Back to Activity inbox (16 to 374, 44 px); the completed page reads
-  "Done. You completed it on 2026-11-29 09:18 SAST." and "Rated 3b. Credited 1 item to PAED-002.", no enabled control
-  left. Nothing scrolls sideways. Mail 99 (09:18:45) → dlamini@kgk.wombat.local, "Your Mini-CEX (Paediatrics) ·
-  PAED-002 moved to Completed", h1 "Your Mini-CEX (Paediatrics) moved to Completed": "Mohammed Patel chose Complete on
-  2026-11-29 at 09:18 SAST: Requested → Completed." / "Read it on its page." / EPA and "Date observed: 2026-11-09" /
-  Open the Mini-CEX (Paediatrics) (/activities/28) / "You got this email because Mohammed Patel moved an activity of
-  yours."; From and no Reply-To as Q3, img 0, remote 0, links agree, the twin the same; none to Dr Patel, the mover.
-  Opened as Dr Dlamini it lands on activity 28 (My activities lit). Free text (the three feedback fields) in no mail or
-  log line.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 390 px. The bar: Wombat, "Acting as Assessor", Menu (56
+  px); the menu opens Home, Activity inbox, My data rights (44 px rows); following a link folds it. Home: "Waiting for
+  you" "2 waiting, 1 overdue". The inbox: 390 in 390; rows stack (links 33 to 357), the review first, then "Mini-CEX
+  (Paediatrics) · PAED-002 · 2026-11-13, from Anele Dlamini", each one link named for it (45 px and up), no Open
+  button. Activity 29: the trail one "Activity inbox" link; "Your move. Anele Dlamini asked you on 2026-12-03 18:18
+  SAST."; "Filed 20 days after the encounter: recorded as late."; her request read-only and folded ("Request", Show,
+  "Filled in by Anele Dlamini, 2026-12-03"), reading Hide while open. Entrustment next: six rung radios abreast (33 to
+  357); the three feedback fields. Complete, Discard changes, Decline stack full width (16 to 374), 44 px each; About
+  under them. History folds into "All 2 moves". Rated 3b, three feedback fields, Complete: "Completed. 1 more waits for
+  you." took the focus, then the review's row (Overdue, "Waiting 8 days, since 2026-11-25 16:34 SAST."), Open the next
+  and Back to Activity inbox (16 to 374, 44 px); the completed page "Done. You completed it on 2026-12-03 18:19 SAST."
+  and "Rated 3b. Credited 1 item to PAED-002.", folds nothing, no enabled control left. 390 in 390. Mail 104 (18:19:30)
+  → dlamini@, "Your Mini-CEX (Paediatrics) · PAED-002 moved to Completed": "Mohammed Patel chose Complete on 2026-12-03
+  at 18:19 SAST: Requested → Completed.", "Date observed: 2026-11-13", Open the Mini-CEX (Paediatrics)
+  (/activities/29); none to Dr Patel.
 Gap: none
 
 ### Step A.7.3 — Dr Dlamini on her phone
@@ -1825,20 +1758,17 @@ Expect: The dashboard's cards stack, each Furthest short row's figure under its 
   the row's Download is 44 px tall and the row's width (T387, R3-M04 at 390); each row's link or action stays
   reachable.
 Note: The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px. The bar "Acting as Trainee" (56 px); the menu's rows
-  44 px (Home to My data rights, then Sign out at its foot). Home's cards stack at 16 to 374 (Your targets, Needs you,
-  Recent decisions, My authorisations); each Furthest short row's figure under its name ("PAED-003 — ..." over "0 of 3
-  this semester · 3 more by 2026-11-30"), each name a 48 px link. My progress: This period, "Each semester · 10 EPAs",
-  "Once a year · 6 EPAs" and the Entrustment panel stack as grid rows (thead block), 356 in 356, each EPA link a 48 px
-  block, the other cells labelled ("Semester 2, 2026: ", "Committee decides: ", "STAR against training year 3: ", "Year
-  3 target: ", "Latest rating: " ...); no chart; nothing sideways. PAED-001's page: the chart drawn at 322 px (viewBox
-  0 0 322 288, the desktop 900-wide one not drawn), never scaled, in the region "Rating chart for PAED-001" (324 px),
-  with its table stacked under it (322 in 322). My activities: each row a grid block, 356 in 356, each Credit link ("1
-  item") 44 px. My data rights: Your requests a grid block per row (tr 42 to 348, 306 in 306, thead block), "Type: ",
-  "Status: ", "Answer: " labelled, Submitted not, the Actions cell unlabelled, its link "Download the export of the
-  Export request made 2026-11-29 08:43 SAST", 44 px and the cell's width (58 to 332); nothing under 44 px in main; 390
-  in 390 on every page. The Reminder emails help reads P1's words. Captured as states/data-rights--narrow.png (checked
-  against its row).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 390 px. The bar "Acting as Trainee" (56 px); the menu's
+  rows 44 px. Home's cards stack; each Furthest short row's figure under its name ("PAED-003 — ..." over "0 of 3 this
+  semester · 3 more by 2026-12-31", T429; no December notice), each name a 48 px link. My progress: This period
+  ("Semester 2, 2026 ends on 2026-12-31."), "Each semester · 10 EPAs", "Once a year · 6 EPAs" and the Entrustment panel
+  stack as grid rows, 356 in 356, each EPA link a 48 px block, the other cells labelled ("Semester 2, 2026", "Committee
+  decides", "STAR against training year 3", "Year 3 target", "Latest rating" ...). PAED-001's page: the chart drawn at
+  322 px (viewBox 0 0 322 288; the 900-wide one not drawn), never scaled, its table stacked under it (322 in 322). My
+  activities: grid blocks, 356 in 356, each Credit link ("1 item") 44 px. My data rights: Your requests a grid block
+  per row (306 in 306), "Type", "Status", "Answer" labelled, Submitted not, the Actions cell unlabelled, its link
+  "Download the export of the Export request made 2026-12-03 18:03 SAST" 44 px and the cell's width (58 to 332).
+  Nothing under 44 px in main, 390 in 390 on every page. Retaken states/data-rights--narrow.png.
 Gap: none
 
 ### Step A.7.4 — Dr Molefe's record on her phone
@@ -1851,16 +1781,14 @@ Expect: Home's card says that she completed her programme on `D` and links the r
   its foot (R3-H08). My progress
   shows her read-only record of past periods (T252), its cards fitting the width; her charts are on each EPA's page,
   not on My progress (T355).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px, as Dr Molefe (completed 2026-11-29). The bar: Wombat
-  and Menu, no "Acting as" (56 px). Menu pressed: Home, My progress, My committee reviews, Export portfolio, My data
-  rights (44 px rows), then "Lerato Molefe" and Sign out at its foot (B1, R3-H08); captured as
-  states/home--narrow-former-trainee-menu.png, checked against its row. Home's one card "Your training record": "You
-  completed your programme on 2026-11-29.", "Your record is kept, read-only: ...", the four pages as links (My progress
-  "... to training year 4 ...", My authorisations "Your 15 STARs in force, ...", My activities, Export portfolio),
-  nothing under 44 px, 390 in 390. My progress: "Your record of the programme you ended: ...", "You completed your
-  programme on 2026-11-29. This page is your record of it and is read-only: ...", My authorisations and My activities;
-  her programme card and each EPA's periods, the Annexure A panel stacked (356 in 356); no chart; nothing under 44 px;
-  nothing sideways.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 390 px, as Dr Molefe (completed 2026-12-03). The bar:
+  Wombat and Menu, no "Acting as" (56 px). Menu: Home, My progress, My committee reviews, Export portfolio, My data
+  rights (44 px rows), then "Lerato Molefe" and Sign out at its foot; retaken
+  states/home--narrow-former-trainee-menu.png. Home's one card "Your training record": "You completed your programme on
+  2026-12-03.", the record's four pages as links (My progress, My authorisations "Your 15 STARs in force, ...", My
+  activities, Export portfolio), nothing under 44 px, 390 in 390. My progress: "Your record of the programme you ended:
+  ...", the read-only sentence, its programme card and periods, the Annexure A panel stacked (356 in 356); no chart;
+  nothing under 44 px; nothing sideways.
 Gap: none
 
 ### Step A.7.5 — Mr Smit on his phone
@@ -1878,18 +1806,16 @@ Expect: Home's header action, Start an MSF campaign, is a row of its own below t
   Type and Status stack, each select 44px tall, with Show 44px under them; no Clear filters at the defaults and no
   Apply filters in the header (T328); "Requests (5)" over the five KGK rows, stacked (the queue stacks from 1100px),
   each a block with every field under its column's name and its Review 44px; no pager; nothing scrolls sideways.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px. The bar "Acting as Coordinator" (56 px). Home's
-  Start an MSF campaign is a row of its own (16 to 374, y155, 44 px); the cards stack in one track (16 to 374): Waiting
-  for assessors ("3 waiting, 1 overdue"), Nothing filed in 30 days, Invitations nearing expiry; nothing under 44 px.
-  MSF campaigns: 356 in 356, a grid block per row, Pieter du Plessis (Withdrawn, 0, "—") first, then Lerato Molefe
-  (Released, 9, 8), each action 44 px (33 to 357) and named for its campaign; nothing sideways. Campaign 1 keeps its
-  gutter (the h1 16 to 374); its invitee table counts by group, 319 in 319; no "@" on the page. Decisions due (Status
-  "Every status", Show; the focus on "Decisions, page 1 of 2"): Period, Trainee, Status, EPA stack (41 to 349, 44 px),
-  Show 44 px and the width; "Counts for the 15 EPAs due in 2026 S2" a 44 px fold summary, opened one 330 px grid block
-  per EPA; each decision a grid block (356), its action 44 px; the "review #n" links 27 px (the only controls under 44,
-  as T400 read them); Previous, Next and the page size 44 px. The data-rights queue: Type (y263) and Status (y363)
-  stack, 44 px, Show 44 px (y431); no Clear filters, no Apply filters; "Requests (5)" over five stacked grid blocks
-  (356 in 356), the fields labelled, each Review 44 px; no pager; nothing sideways.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 390 px. The bar "Acting as Coordinator" (56 px). Home's
+  Start an MSF campaign a row of its own (16 to 374, y155, 44 px); the cards stack (Waiting for assessors, Nothing
+  filed in 30 days, Invitations nearing expiry); nothing under 44 px. MSF campaigns: grid blocks (356 in 356), du
+  Plessis's Withdrawn rows first (two: act 3's harness campaign), then Lerato Molefe Released, 9, 8, each field
+  labelled, each action 44 px. Campaign 1 keeps its gutter (h1 16 to 374); its invitee table counts by group (319 in
+  319); no "@" on the page. Decisions due, Status "Every status", Show: the focus on "Decisions, page 1 of 2"; filters
+  stack 44 px, Show 44 px; "Counts for the 15 EPAs due in 2026 S2" a 44 px fold, opened one 330 px grid block per EPA;
+  each decision a grid block (356); the "review #n" links 27 px (the only controls under 44, over the 24 px floor). The
+  data-rights queue: Type (y263) and Status (y363) 44 px, Show 44 px (y431); no Clear filters, no Apply filters;
+  "Requests (5)" over five grid blocks (356 in 356), labelled, each Review 44 px; no pager. 390 in 390 throughout.
 Gap: none
 
 ### Step A.7.6 — Dr Zulu on her phone
@@ -1912,14 +1838,15 @@ Expect: Home's Registrars and Targets by EPA cards are one column: each registra
 Note: The board R2-Steps also draws 44 px row actions and dialogs at the foot of the screen at 390: those belong to a
   review in progress, which review #7 no longer is. states.md's "Narrow, in progress" row checks them at Steps
   4.16–4.19 and 4.24–4.25, with the chart links.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px. "Acting as Committee member" wraps and the bar grows
-  to 59 px. Home: Registrars and Targets by EPA one column, nothing under 44 px, 390 in 390. Committee reviews: 356 in
-  356, a grid block per review. Review #7: "Lerato Molefe's progress" a 44 px target (16 to 166) under the h1; Decision
-  (y985) above Agenda (y1231); the agenda stacked lines (tbody rows display block, 13 rows, role table kept); the other
-  tables grid blocks (306 in 306) but the curriculum-by-semester table (784 px), which scrolls in its 306 px container;
-  each chart at 322 px (viewBox 322), never scaled, in "Rating chart for PAED-001", "... PAED-010" and "... PAED-012".
-  Nothing under 44 px in main, nothing sideways. At 768 the agenda still stacks (rows block), 768 in 768, the wider
-  tables scrolling in their 410 px containers.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 390 px. "Acting as Committee member" wraps, the bar 59 px.
+  Home: Registrars and Targets by EPA one column, each registrar's name and each EPA's a 44/48 px block, nothing under
+  44 px, 390 in 390. Committee reviews: 356 in 356, a grid block per review. Review #7: "Lerato Molefe's progress" a 44
+  px target under the h1; the sitting bar static; Decision (y985) above Agenda (y1311); the agenda stacked lines (rows
+  display block, role table kept, 13 rows); the other tables grid blocks (306) but the curriculum-by-semester table
+  (784), which scrolls in its 306 px container; each chart at 322 px (viewBox 322), never scaled, in "Rating chart for
+  PAED-001", "... PAED-010" and "... PAED-012". Nothing under 44 px, nothing sideways. At 768 the agenda still stacks
+  (rows block, 410 in 410), 768 in 768, the wider tables scrolling in their 410 px containers. (At 768 the snapshot's
+  self-assessment link, T170, is a 21 px text link; the Expect does not ask.)
 Gap: none
 
 ### Step A.7.7 — Dr Mokoena on her phone
@@ -1935,16 +1862,18 @@ Expect: Home stacks Waiting for assessors, badged "3 waiting, 1 overdue", Regist
   revoked and superseded rows' lines wrap under them, never cut (C22). Nothing scrolls sideways.
 Note: Until T358 no menu item led to Entrustment decisions for a speciality admin, and the page lit nothing, under the
   trail Home › Entrustment decisions. The Actual below predates T431; the next replay records its own.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px. The bar "Acting as Speciality admin" (56 px). Home
-  stacks Waiting for assessors ("3 waiting, 1 overdue"), Registrars ("2 registrars") and Targets by EPA; nothing under
-  44 px. The menu: Home, Programme trainees, Waiting for assessors, Decisions due, Committee reviews, Decision panels,
-  Entrustment decisions, My data rights, Sign out (44 px). Decision panels: the list and Who decides each EPA (three
-  tables) stack as grid blocks, 356 in 356. Decisions due reads as at A.7.5 (filters 44 px, "review #n" links 27 px).
-  Entrustment decisions: lit, no trail; "Issued STARs (entrustment decisions) · 18 shown"; 356 in 356, the rows grid
-  blocks, each action 44 px; the revoked row's line ("Revoked 2026-11-29 at 07:39 SAST by Refilwe Mokoena: Staged on
-  evidence about PAED-001, not PAED-002; to be decided again.") and "Superseded by STAR #18, issued 2026-11-29." each
-  wrap under their rows, their cells' scrollWidth = clientWidth (324), neither cut. 390 in 390. (Its Trainee search
-  field is 38 px at 390, over the 24 px floor; the Expect does not ask.)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 390 px. The bar "Acting as Speciality admin" (56 px). Home
+  stacks Waiting for assessors ("3 waiting, 1 overdue"), Registrars ("2 registrars") and Targets by EPA, KGK-001 first
+  ("0 of 2 registrars met in 2026", "Kgosi Kgari Teaching Hospital's own"), then PAED-002 ...; nothing under 44 px. The
+  menu: Home, Programme trainees, Waiting for assessors, Decisions due, Committee reviews, Decision panels, Entrustment
+  decisions, My data rights (44 px). Decision panels: one table, a grid block per panel (356 in 356): Paed Annual
+  Review Panel, Speciality · Paediatrics, "4: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg
+  (external)", Edit; no Who decides each EPA (T431). Decisions due reads as at A.7.5 ("review #n" 27 px). Entrustment
+  decisions: lit, no trail; caption "Issued STARs (entrustment decisions) · 18 shown"; grid blocks (356 in 356), each
+  "review #n" link and action 44 px; the revoked row's line ("Revoked 2026-12-03 at 17:15 SAST by Refilwe Mokoena:
+  Staged on evidence about PAED-001, not PAED-002; to be decided again.") and "Superseded by STAR #18, issued
+  2026-12-03." wrap under their rows (scrollWidth = clientWidth, 324). 390 in 390. (Its Trainee search field is 38 px,
+  over the floor; the Expect does not ask.)
 Gap: none
 
 ### Step A.7.8 — Dr Sithole on his phone
@@ -1956,12 +1885,11 @@ Expect: As for Dr Mokoena, scoped to Dr Sithole's sub-speciality: Home stacks th
   reads as Dr Mokoena's (A.5.12), each row 44px. Committee reviews: Schedule a review is a 44px row of its own under the
   header, and each review a block (the trainee, then Panel, Period over its window, Type, State, Decision, and Open
   44px). Decisions due reads as at Step A.7.5.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px. The folded bar "Acting as" over "Sub-speciality
-  admin" on two lines, the bar 59 px; nothing cut. Home stacks the same three cards (Waiting for assessors "3 waiting,
-  1 overdue", Registrars, Targets by EPA); nothing under 44 px. His menu reads as hers, 44 px rows. Committee reviews:
-  Schedule a review a 44 px row under the header (16 to 374, y144); a grid block per review (first
-  deleted_user_d4d12a39: the trainee, Panel, Period over its window, Type, State, Decision "None: the review was
-  withdrawn", Open 44 px). Decisions due as at A.7.5. Nothing sideways.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 390 px. The folded bar "Acting as" over "Sub-speciality
+  admin" on two lines, the bar 59 px; nothing cut. Home stacks Waiting for assessors, Registrars, Targets by EPA;
+  nothing under 44 px. His menu reads as Dr Mokoena's, 44 px rows. Committee reviews: Schedule a review a 44 px row (16
+  to 374); a grid block per review (first deleted_user_82e3fade: the trainee, Panel, Period over its window, Type,
+  State, Decision "None: the review was withdrawn", Open). Decisions due as at A.7.5. Nothing sideways.
 Gap: none
 
 ### Step A.7.8a — Programme trainees, a registrar's page and Waiting for assessors on a phone and a tablet
@@ -1981,15 +1909,15 @@ Expect: At 390 px both lists' tables stack, a block per row: each registrar's na
   sideways at either width.
 Note: The flow 06 boards number this step A.7.9; Prof Mbatha's phone step already holds that number, so it is A.7.8a,
   after the speciality admins' (as Step 6.14a was placed).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px. Dr Zulu's Programme trainees: Short on and Training
-  year stack (41 to 349, 44 px), Show 44 px and the width; a grid block per row, each name a 44 px link (33 to 357);
-  the pager 44 px. Dr Mahlangu's page (/programme/trainees/5): the trail one 44 px "Programme trainees" link; the
-  sections stack, nothing under 44 px; Waiting for assessors lists her Mini-CEX (PAED-002, 2026-11-27, "With Fatima
-  Khumalo", "Waiting 6 days") with no Send a reminder; her two charts at 322 px, never scaled, in "Rating chart for
-  PAED-002" and "... PAED-004". Mr Smit's Waiting for assessors: the two filters stack, Show 44 px; each row a grid
-  block, each Send a reminder 44 px and the row's width (33 to 357). At 768: both lists stack in a 460 px container; Dr
-  Zulu's Home (Registrars, Targets by EPA, 282 to 744) and Mr Smit's three cards in one track (282 to 744). Nothing
-  scrolls sideways at either width (390 in 390, 768 in 768).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 390 px. Dr Zulu's Programme trainees: the filters stack,
+  Show 308 x 44; a grid block per row, each name a 44 px link; labelled cells. Dr Mahlangu's page
+  (/programme/trainees/5): the trail one link back, "Export Nomsa Mahlangu's portfolio" 358 x 44; the sections stack,
+  nothing under 44 px; Waiting for assessors lists her Mini-CEX (PAED-002, 2026-12-01, "With Fatima Khumalo", "Waiting
+  6 days") with no Send a reminder; her two charts at 322 px, never scaled, in "Rating chart for PAED-002" and "...
+  PAED-004". Mr Smit's Waiting for assessors: the filters stack, Show 44 px; each row a grid block, each Send a
+  reminder and Reassign… 44 px and the row's width (33 to 357). At 768: both lists stack in a 460 px container; Dr
+  Zulu's Home (Registrars, Targets by EPA, 307 to 719) and Mr Smit's three cards in one track (307 to 719). Nothing
+  scrolls sideways at either width.
 Gap: none
 
 ### Step A.7.9 — Prof Mbatha on her phone
@@ -2025,27 +1953,29 @@ Expect: Nothing scrolls sideways on any of them (T323).
     since its two columns do not fit the card at 1:1, neither scaled nor scrolled; Edit as JSON closed.
 Note: Since T392 (flow 15, Q1) her menu has no Curriculum adoptions, and Home's Curriculum card ends in Open Curricula;
   the menu the Actual below lists predates it. The Actual below predates T420; the next replay records its own.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Played out of order, after acts 1 to 3 and 6.14a only (acts 4 to
-  6 and A.1 to A.7.8a not replayed; nothing set up). At 390 px (375 inside the scrollbar): nothing scrolls sideways on
-  Home, Users, the user page, Trainees, the profile, or the builder on Form, Preview, Edit the form and Workflow
-  (scrollWidth equal to clientWidth on each), and nothing in main is under 44 px. Home: the three cards stacked; Invite
-  a person, Open Users, Open Curricula and Open Kgosi Kgari Teaching Hospital 44 px, People's counts 58. Users: Name or
-  email, Role and Status stacked, Show and Clear, a block per person. Dr Dlamini's account: Roles and scope "Trainee"
-  and "System-managed" apart, Add a role…; Password, Institutional sign-in and Lockout one under another, Show 44 px;
-  Lockout's trainee line ("They are not a current trainee. …") and the reminders line; no Back to users. Trainees: five
-  current, a block each with Edit 44 px; Completed and closed reads "No programme has ended yet." (act 5 not played, so
-  no block to check). Her profile (/admin/trainees/edit?id=3), "Anele Dlamini's programme", no Back to trainees, "Export
-  Anele Dlamini's portfolio" (16 to 359, 44 px) in its header; Curriculum, Programme start date, Expected completion
-  date, then the last day with Mark complete… and Deactivate… (44 px). The builder (Activity types → "Edit KGK Teaching
-  Session Log", /admin/activity-types/23): five tabs in one row at y537, each 44 px, Form role "tab" and aria-selected
-  true; Show offers "Edit the form" and "Preview" (44 px labels); Preview put "Live preview" at y786, the page
-  unscrolled. Edit the form: each row's Edit, Up, Down and Delete; Supervising consultant's reads "Shown when Audience
-  is Registrars.". Workflow: States and Moves stacked, a block per row (display grid), the label over its key, cells
-  labelled "Kind:", "Who may write the form in it:", "From:", "To:", "Who moves it:", "Checks:", "Note:", "Fields
-  required:"; every Edit, Delete, Add state, Add move 44 px; under them "Drawn from the tables", the one-column top to
-  bottom drawing (222×348 at 1:1 in a 293 px card; the two-column one, 296 wide, hidden), not scaled or scrolled; Edit
-  as JSON closed. Captured `states/activity-type-edit--workflow-narrow.png`.
-Gap: none
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 390 px (390 inside: this headless Chrome draws no
+  scrollbar, where the T420 replay's drew 15 px): nothing scrolls sideways on Home, Users, the user page, Trainees, the
+  profile, or the builder on Form, Preview, Edit the form and Workflow, and nothing in main is under 44 px. Home: the
+  three cards stacked; Invite a person, Open Users, Open Curricula and Open Kgosi Kgari Teaching Hospital 44 px,
+  People's counts 58. Users: Name or email, Role and Status stacked (41 to 349, 44 px), Show and Clear full width, a
+  block per person (Roles, Scope, Status labelled). Dr Dlamini's account: Roles and scope "Trainee" and
+  "System-managed" apart, Add a role…; Password, Institutional sign-in and Lockout one under another, Show 44 px;
+  Lockout's trainee line and the reminders line; no Back to users. Trainees: Current trainees a block per row (Dlamini,
+  Mahlangu) with Edit 44 px; Completed and closed three blocks, the latest end first (deleted_user_82e3fade, Lerato
+  Molefe, Pieter du Plessis), each View 44 px. Her profile (/admin/trainees/edit?id=3), "Anele Dlamini's programme", no
+  Back to trainees, "Export Anele Dlamini's portfolio" in its header; Curriculum (with the superseded-11.1 line),
+  Programme start date, Expected completion date, then End this programme's last day with Mark complete… and
+  Deactivate…. The builder (Activity types → "Edit KGK Teaching Session Log", /admin/activity-types/24): five tabs in
+  one row at y537, 44 px, Form role "tab" aria-selected true; Show offers "Edit the form" and "Preview" (44 px);
+  Preview put "Live preview" at y786, the page unscrolled. Edit the form: each row's Edit, Up, Down and Delete;
+  Supervising consultant's reads "Shown when Audience is Registrars.". Workflow: States and Moves stacked, a block per
+  row, the label over its key ("Draft / draft"), cells labelled "Kind:", "Who may write the form in it:", "From:",
+  "To:", "Who moves it:", "Checks:", "Note:", "Fields required:"; every Edit, Delete, Add state, Add move 44 px; under
+  them "Drawn from the tables", drawn from the start at the top (296 x 232 at 1:1 in its 308 px card: Draft over Logged
+  and Cancelled, the two end states side by side; the 530 px left-to-right and the 222 px one-column drawings hidden),
+  not scaled or scrolled; Edit as JSON closed. Retaken states/activity-type-edit--workflow-narrow.png.
+Gap: none (with no page scrollbar the card is 308 px, so the 296 px drawing fits and is drawn; the T420 replay's 293 px
+  card drew the 222 px one)
 
 ### Step A.7.10 — Dr Kruger on his phone
 Role: CollegeAdmin — Dr Anton Kruger
@@ -2072,22 +2002,20 @@ Expect: Nothing scrolls sideways on any of them (T323; T392, S16; T394).
 Note: Not this step's to check: Dr Kruger's link reads "Add item". Round 3 measured the Institutional admin's "Add your
   institution's own item" beside "Items (n)" at 36 px at 390; below 641 px the build sets it at 44 px (T392, decision 2).
   No step reaches it on her phone yet; a later replay that does checks it there.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px; nothing sideways and nothing under 44 px in main on
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 390 px; nothing sideways and nothing under 44 px in main on
   any page. The bar "Acting as College admin". Home's National catalogue card: "Your College's specialities, EPAs,
   curricula and activity types. An institution can adopt a curriculum version once you open it." with Specialities,
   EPAs, Curricula and Activity types, each 44 px. EPAs: grid blocks (356 in 356), columns EPA, Sub-speciality, Status,
-  Actions, no College cell; each row's link named "PAED-001 — Providing paediatric emergency care to children".
-  Curricula: 3 stacked blocks (Neonatology EPA Curriculum (1.0) Held back, 11.2 Open, 11.1 Open), Edit and Items 44 px.
-  The items (/admin/curricula/4/items), "Items of Paediatric EPA Curriculum (11.2)": grid blocks, columns EPA, Target
-  and decision, Minimum level, Minimum by training year, Tools, Actions, no window or weight; "Edit PAED-001" and
-  "Remove PAED-001" 44 px. Edit PAED-001 opened /admin/curricula/4/items/18, "Edit PAED-001 — Providing paediatric
-  emergency care to children", subtitle "On Paediatric EPA Curriculum (11.2). It applies to every institution that has
-  adopted it. Adopted by 1 institution, Kgosi Kgari Teaching Hospital; no registrar in training on it."; one field a
-  row (49 to 341), Save item (y3471) on top of Cancel (y3539), 44 px each. Cancel returned to the items with the focus
-  on its Edit (#item-18-open). Edit this version opened /admin/curricula/4, "Paediatric EPA Curriculum (11.2)":
-  Sub-speciality a read-out "Paediatrics / Paediatrics"; one field a row; Open for adoption 44 px with its help and the
-  reach "Adopted by 1 institution, Kgosi Kgari Teaching Hospital; no registrar in training on it." under it; Save
-  (y1275) over Hold back… and Cancel (y1387), 44 px. Cancel returned to Curricula.
+  Actions, no College cell; each row's link named "PAED-001 — Providing paediatric emergency care to children" (45 px).
+  Curricula: three blocks (Neonatology EPA Curriculum (1.0) Held back, 11.2 Open, 11.1 Open). The items
+  (/admin/curricula/4/items): columns EPA, Target and decision, Minimum level, Minimum by training year, Tools,
+  Actions, no window or weight; "Edit PAED-001" and "Remove PAED-001" 44 px. Edit PAED-001
+  (/admin/curricula/4/items/18): "Edit PAED-001 — Providing paediatric emergency care to children", the subtitle word
+  for word the Expect's; one field a row; Save item (y3346) on top of Cancel (y3414), 44 px. Cancel returned to the
+  items with the focus on its Edit (#item-18-open). Edit this version (/admin/curricula/4): "Paediatric EPA Curriculum
+  (11.2)"; Sub-speciality a read-out "Paediatrics / Paediatrics"; Open for adoption with its help and "Adopted by 1
+  institution, Kgosi Kgari Teaching Hospital; no registrar in training on it." under it; Save (y1275) over Hold back…
+  and Cancel (y1387), 44 px. Cancel returned to Curricula.
 Gap: none
 
 ### Step A.7.11 — devadmin on his phone
@@ -2098,13 +2026,11 @@ Expect: Each job is a stacked block, its state, next run, Run now and Disable in
   R3-J01-390). The run-history filters stack, and its runs stack likewise, under "‹n› runs." (A.2.10's, plus each
   msf-campaign-auto-close the scheduler has run since: 22 in the T398 replay's hours; R3-R05). Institutions' rows
   stack too, KGK's contact hod.paediatrics@kgk.wombat.local (A.6.3). Nothing scrolls sideways.
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): At 390 px. The bar "Acting as Administrator"; Home nothing
-  under 44 px. Scheduled jobs: each job a grid block (356 in 356): the key over its description, its schedule and cron,
-  Last run (activity-draft-nudge 2026-11-29 09:01 SAST Succeeded), Next run, then Run now (33 to 106) and Disable (114
-  to 179), 44 px each, in view. Run history: Job, Status, From, To stack (41 to 349, 44 px), Show 44 px under them; "27
-  runs." (A.2.10's 27; no scheduler run since) over grid blocks. Institutions: Create institution a 44 px row (16 to
-  374); two grid blocks, KGK's "Kgosi Kgari Teaching Hospital KGK hod.paediatrics@kgk.wombat.local Active 2026-11-29
-  Edit". Nothing scrolls sideways (390 in 390 on each).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 390 px. The bar "Acting as Administrator"; Home nothing
+  under 44 px. Scheduled jobs: each job a grid block (356 in 356), Schedule, Last run, Next run labelled, Run now (33
+  to 106) and Disable (114 to 179), 44 px each, in view. Run history: the filters stack, Show 44 px; "21 runs." over
+  grid blocks. Institutions: two grid blocks, KGK's "Kgosi Kgari Teaching Hospital KGK hod.paediatrics@kgk.wombat.local
+  Active 2026-12-03 Edit". 390 in 390 on each.
 Gap: none
 
 ### Step A.7.12 — The anonymous pages on a phone
@@ -2121,18 +2047,16 @@ Expect: The sign-in card fits the width. Every field, toggle, button and link on
   hash kept on one line in its field (a text field scrolls; it does not wrap).
 Note: The Actual below is the T403 replay's, before flow 20's subtitle and note (T405); the next replay records its
   own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): At 390 px, signed out. Sign-in: Email, Password, Show, Sign in
-  and "Forgotten your password?" each 44 px (41 to 349); Remember me's box 20 px, its label 44 px; Sign in full width
-  (41 to 349); the h1 24 px (1.5rem); 390 in 390. Forgotten password: h1 24 px, Back to sign in 44 px; 390 in 390.
-  Verify: subtitle "Check whether a portfolio, a certificate or a data-export summary was produced by Wombat, without
-  signing in." Dr Molefe's newest export (Step 5.23's, kept portfolio-0610b2a4ee97.pdf, SHA-256 0610b2a4ee97 recomputed
-  from the kept bytes and equal to 5.23's), typed in UPPER CASE with a space after every 8 digits (one line in its 44
-  px field, scrolling, 625 in 266): "Export verified. Wombat generated this PDF: its content is byte for byte an export
-  Wombat recorded." took the focus, above the form, over its details in one column: First generated 2026-12-01 12:22
-  SAST, Exported "Once", Trainee and First exported by (her user id each), Filter 2023-01-15 to 2026-12-01, File
-  portfolio-0610b2a4ee97.pdf, and "People are shown by their Wombat user ids, never by name. The institution that
-  issued the document can say whose they are."; no name; the answer 16 to 374, 390 in 390. Captured
-  A.7.12-1-login-390.png, A.7.12-2-forgot-390.png and A.7.12-3-verify-390.png.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 390 px, signed out. Sign-in: the email and password fields,
+  Show, Sign in and "Forgotten your password?" each 44 px (41 to 349; Remember me's box 20 px, its label 44 px); Sign
+  in full width; the h1 24 px (1.5rem); the card 0 to 390, 390 in 390. Forgotten password: the field, Send reset link
+  and Back to sign in 44 px; h1 24 px; 390 in 390. Verify: the subtitle as quoted. Dr Molefe's newest export (Step
+  5.23's kept portfolio-38538cbaac97.pdf, SHA-256 recomputed from the bytes), typed in upper case with a space after
+  every 8 digits (one line in its 44 px field, scrolling, 625 in 266): "Export verified. Wombat generated this PDF: its
+  content is byte for byte an export Wombat recorded." took the focus, above the form, over its details in one column:
+  First generated 2026-12-03 17:35 SAST, Exported "Once", Trainee and First exported by (her user id each), Filter
+  2023-01-15 to 2026-12-03, File portfolio-38538cbaac97.pdf, and the user-ids sentence; no name; the answer 16 to 374,
+  358 in 358. Captured A.7.12-1 to -3.
 Gap: none
 
 ### Step A.7.13 — Dr Zulu hears a populated review with a screen reader
@@ -2144,7 +2068,8 @@ Expect: The h1, "Lerato Molefe · `<P>`", is announced on arrival. The sections 
   sitting" (visually hidden), "Before the committee decides", "Decision" (above the agenda, the review being ratified),
   "Agenda", "Entrustment against Annexure A", "Multi-source feedback by EPA", "Evidence snapshot", "Rating trajectory by
   EPA" and "Appeals" (T361, T280). Below them, h3s: "Sampling concentration warnings", the decision's "Graduate
-  (programme complete)", each EPA group of the snapshot and "Not about a single EPA", and each EPA's chart.
+  (programme complete)", the snapshot's "The registrar's self-assessment and learning plan" (T170), each EPA group of
+  the snapshot and "Not about a single EPA", and each EPA's chart.
   - Every section is a region named by its heading.
   - Each trajectory chart is announced by its EPA, and a table follows it that a screen reader reads, with one row per
     observation (T085).
@@ -2154,17 +2079,18 @@ Expect: The h1, "Lerato Molefe · `<P>`", is announced on arrival. The sections 
   - Nothing announces itself on arrival: on this page only a result, the decision form's quorum line and Refresh's
     status are live (round 3 item 21), and a ratified review shows none of them. Nothing is dismissible, and no
     control is unnamed (no "×", T280).
-Actual (2026-11-29, T403 replay, wombat_scenario_t403): No screen reader can be driven here; the DOM and its roles of
-  review 7 were read in its place at 1280 px, as Dr Zulu. The focus arrives on the h1 "Lerato Molefe · 2026 S2". The
-  h2s in order: "The sitting" (visually hidden), "Before the committee decides", "Decision", "Agenda", "Entrustment
-  against Annexure A", "Multi-source feedback by EPA", "Evidence snapshot", "Rating trajectory by EPA", "Appeals" (the
-  four dialogs' own h2s besides, closed), each a region named by it. h3s: Sampling concentration warnings, "Graduate
-  (programme complete)", each snapshot EPA group (PAED-001, 010, 012), "Not about a single EPA", each EPA's chart. Each
-  chart in a region "Rating chart for PAED-001" (010, 012), with its "The ratings, oldest first" table. Every table has
+Actual (2026-12-03, full replay, wombat_scenario_r1203): No screen reader can be driven here; the DOM and roles of
+  review 7 were read at 1280 px as Dr Zulu. The focus arrives on the h1 "Lerato Molefe · 2026 S2". h2s in order: "The
+  sitting" (visually hidden), "Before the committee decides", "Decision", "Agenda", "Entrustment against Annexure A",
+  "Multi-source feedback by EPA", "Evidence snapshot", "Rating trajectory by EPA", "Appeals", each a region named by
+  it. h3s: Sampling concentration warnings, "Graduate (programme complete)", "The registrar's self-assessment and
+  learning plan" (T170), each snapshot EPA group (PAED-001, 010, 012), "Not about a single EPA", each EPA's chart, each
+  chart in a region "Rating chart for PAED-001" (010, 012) with its "The ratings, oldest first" table. Every table has
   column headers and row headers (the agenda "13 EPAs for 2026 S2": 4 columns, 13 row headers). No unnamed link or
-  button, no "×". Badges plain words (Ratified, Decided, At or above). Nothing announces on arrival (the one live
-  region empty).
-Gap: none
+  button, no "×". Badges plain words (Ratified, Decided, At or above). Nothing announces on arrival (no live region
+  holds text).
+Gap: runbook-wrong (T170), fixed in the appendix's commit: the Expect's h3s lacked the snapshot's self-assessment
+  heading
 
 ### Step A.7.14 — Prof Mbatha's pages, checked for contrast
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
@@ -2191,21 +2117,21 @@ Note: Since 2026-09-27 (T335, flow 01; T322), `Design/ContrastTests` computes ev
   the state's colour on the edge. White (`--on-fill`) is 5.95:1 on the danger button and 5.88:1 on the success one. The
   focus ring is 4.61:1 on the page background, and an input's border 3.60:1 there. The nav's controls take
   `--nav-focus-ring`, 14.07:1 on the gradient's start.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Played out of order, after acts 1 to 3, 6.14a and A.7.9 only
-  (acts 4 to 6 not replayed, so no committee review exists); nothing set up. At 1280 px, ratios computed from the
-  rendered colours (no axe here). Sign-in: #333 on white 12.63; Sign in white on #2D6CDF 4.86; input border #7B848D
-  3.80; Show pressed (aria-pressed true), white on #2D6CDF 4.86. The nav gradient (#052767 to #3A0647): items #D7D7D7
-  9.78 and 11.25; the current item white on the .32 fill 5.27 and 6.08. Muted on the page #686F77 on #F8F9FA 4.83. "Name
-  saved." (My account from the top bar's name, saved unchanged) #333 on #E8F5E9 11.23, edge #1A7340; "Your password was
-  not changed. The password confirmation does not match." #333 on #FFF5F5 11.81, edge #B8322A, nothing changed; the
-  invalid input's border 5.95. Lock out Mohammed Patel (btn-danger) white on #B8322A 5.95, then Keep access (4.86), Dr
-  Patel still Active. The builder (KGK Teaching Session Log, no draft): Publish btn-success, aria-disabled true, not
-  disabled, white on #1A7340 5.88; "Save a draft to publish." #686F77 on #F8F9FA 4.83. Focus ring #2D6CDF 4.86 on white,
-  4.61 on the page. Committee reviews: "No reviews yet", no badge; Decisions due: its "Not scheduled" and "As
-  opportunity allows" badges #333 on #F1F3F5 11.36. Review 7 does not exist. Every badge class app.css defines, drawn on
-  an element made on the page: 11.23 to 11.89. Every pair read meets WCAG 2.1 AA.
-Gap: not-played: the badges on a committee review and on Committee reviews' rows (Dr Molefe's review 7): act 4 was not
-  replayed, so there is none; app.css's badge classes were read instead, and `Design/ContrastTests` covers them.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 1280 px, ratios computed from the rendered colours (no axe
+  here). Sign-in: #333 on white 12.63; Sign in white on #2D6CDF 4.86; the input border 3.80; Show pressed (aria-pressed
+  true) 4.86. The nav gradient (#052767 to #3A0647): items 9.78 and 11.25; the current item white on the .32 fill 5.27
+  and 6.08. Muted #686F77 on #F8F9FA 4.83. Committee reviews' badges, now present (act 4 to A.1 made them): Withdrawn
+  (badge-declined) #333 on #FFF5F5 11.81, edge #B8322A; Ratified and Closed (badge-completed) #333 on #E8F5E9 11.23,
+  edge #1A7340; no review is Scheduled, so no grey badge there. Review 7: Ratified, Decided, At or above, 11.23.
+  Decisions due: "Revoked: re-decide" 11.81, "Not decided" 11.89, "As opportunity allows" (grey) 11.36. "Name saved."
+  (My account, saved unchanged) #333 on #E8F5E9 11.23, edge #1A7340; "Your password was not changed. The password
+  confirmation does not match." #333 on #FFF5F5 11.81, edge #B8322A; the invalid input's border 5.95; nothing changed.
+  Lock out Mohammed Patel (btn-danger) white on #B8322A 5.95, Keep access 4.86, then Keep access: Dr Patel still
+  Active. The builder (KGK Teaching Session Log, no draft): Publish btn-success, aria-disabled true, not disabled,
+  white on #1A7340 5.88; "Save a draft to publish." 4.83; Save draft (primary) 4.86. Focus ring 2px #2D6CDF: 4.86 on
+  white, 4.61 on the page. Every pair meets WCAG 2.1 AA.
+Gap: none (the T420 replay's not-played badges are read; a grey Scheduled badge on Committee reviews has no row to
+  show)
 
 ## A.8 — Back into training
 
@@ -2235,8 +2161,24 @@ Expect: His page's Roles and scope reads "Pieter du Plessis holds no role: they 
     found".
 Note: An existing account that holds other roles keeps them and its scope, and is offered only the curricula inside that
   scope (D61). Admission also takes away a Pending trainee role an institutional sign-in recorded (T377).
-Actual:
-Gap:
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Before the admission Dr Molefe's page offers "Admit Lerato
+  Molefe to a programme"; Dr Dlamini's and Prof Mbatha's own offer none; /admin/trainees/admit?userId=<Dlamini's id>
+  reads "Registrar not found" ("No registrar waiting for admission has this link.", Go to Trainees). Dr du Plessis's
+  page: Roles and scope "Pieter du Plessis holds no role: they left the programme on 2026-12-01. ..." then an outline
+  "Admit to a programme…" (a link, btn-outline) named "Admit Pieter du Plessis to a programme". It opened "Admit Pieter
+  du Plessis", "Admit an existing account into the institution's curriculum. Its other roles stay."; Who is being
+  admitted: Email, Institution Kgosi Kgari Teaching Hospital, Scope Paediatrics / Paediatrics, Roles "None", Registered
+  2026-12-03; Programme: Curriculum "Choose a curriculum", "Paediatric EPA Curriculum (11.2)" (11.1 is superseded),
+  over "This account holds no role, so choose from the curricula Kgosi Kgari Teaching Hospital has adopted. Admitting
+  sets its scope from it."; Programme start 2026-12-03, Expected completion empty; "When you admit:" lists four lines,
+  the fourth "Any earlier training record of Pieter du Plessis's stays as it is, readable beside the new one.". Admit
+  Pieter du Plessis: /admin/trainees, "Pieter du Plessis admitted to the Paediatric EPA Curriculum (11.2), training
+  year 1, from 2026-12-03. Expected completion 2027-12-03, derived from the curriculum window: change it under Edit."
+  focused; he is under Current trainees (3 current); Completed and closed still lists his ended row, whose View opens
+  the record unchanged (11.1, "Left the programme: 2026-12-01", archived). His page lists Trainee, "System-managed", no
+  Admit. Mail 105 (18:27:37) → duplessis@, "You are admitted: Paediatric EPA Curriculum (11.2)": "... in training year
+  1." / "If you were signed in to Wombat, you have been signed out once: ...", Sign in to Wombat.
+Gap: none
 
 ### Step A.8.2 — Dr du Plessis signs in as a trainee again
 Role: Trainee — Dr Pieter du Plessis
@@ -2246,26 +2188,32 @@ Expect: The admission ended his open session (T279); he signs in as a Trainee. H
   an activity, and Home and My progress read the new programme, training year 1, with nothing filed in it. The record
   of the programme he left in Act 5 is kept: its activities, reviews and profile are unchanged, and staff still read it
   from Trainees' "Completed and closed".
-Actual:
-Gap:
+Actual (2026-12-03, full replay, wombat_scenario_r1203): His session, open on Home before the admission, left 48 s
+  after it for /account/login?returnUrl=%2F, "Your session has ended. Sign in again." (T279). Signed in: "Acting as
+  Trainee", the menu Home, Log an activity, My activities, MSF reports, My committee reviews, Export portfolio, My
+  progress, My data rights. Home: "Trainee · Semester 2, 2026", "Training year 1", no target this semester or year
+  ("you started part-way through it", targets from Semester 1, 2027), Needs you empty; but Recent decisions lists the
+  ended programme's Mini-CEX #25 ("PAED-002 · 2026-12-02, to David Naidoo, Completed, 2026-12-03, Credits nothing"). My
+  progress: "Training year 1 · Semester 2, 2026", "You started the programme on 2026-12-03. ..." and "none apply yet".
+  The ended record is unchanged (A.8.1).
+Gap: new-defect: a re-admitted registrar's Home lists the ended programme's activity under Recent decisions (#25,
+  "Credits nothing"); the Expect reads the new programme with nothing in it. Not fixed (D61/T374's Home, not today's
+  work)
 
 ## Outcome state
 
-Replay check (2026-11-12, T400 replay, wombat_scenario_t400): match. With <appendix start> = 2026-11-12 07:24:00+02:
-  the five KGK requests (0,5,1) (1,3,1) (1,4,1) (2,4,1) (4,4,1); one correction (Account.LastName, Mahlngu to
-  Mahlangu, by smit@kgk.wombat.local) and Mahlangu reading Nomsa Mahlangu; one erasure (pseudonym equal to the user
-  name, no email, name or password, no institution, lockout infinity) with 0 roles, 0 logins and 0 activities on the
-  original id, its Reason scrubbed to "Erased with the person's data on 2026-11-12." and the decision note kept; the
-  profile inactive since 2026-11-12; reviews (false,4,false) (true,6,false) (true,7,true); eight jobs enabled, each
-  run once by devadmin and the digest twice, 0 failed today; 0 SSO mappings; nobody opted out, Patel not locked; KGK
+Replay check (2026-12-03, full replay, wombat_scenario_r1203): match. With <appendix start> = 2026-12-03 18:02:54+02:
+  the five KGK requests (0,5,1) (1,3,1) (1,4,1) (2,4,1) (4,4,1); one correction (Account.LastName, Mahlngu to Mahlangu,
+  by smit@kgk.wombat.local), Mahlangu reading Nomsa Mahlangu; one erasure (pseudonym equal to the user name, no email,
+  name or password, no institution, lockout infinity) with 0 roles, 0 logins and 0 activities on the original id, its
+  Reason "Erased with the person's data on 2026-12-03." and the note kept; the profile inactive since 2026-12-03;
+  reviews (false,4,false) (true,6,false) (true,7,true); eight jobs enabled, each run once by devadmin and the digest
+  twice, 0 failed today; 0 SSO mappings; du Plessis (false,true) (true,false); nobody opted out, Patel not locked; KGK
   hod.paediatrics@kgk.wombat.local and active; 0 unredacted submits. Audit: Submit 5, Withdraw 1, Approve 3, Reject 1,
-  ApplyRectification 1, CompleteRectificationRequest 1, ResetUserPassword one false and one true, RunScheduledJobNow 9
-  and SetUserLockout 4. Mahlangu has draft 26 and requested 27 (encounters D-3 and D-2); Dlamini's 28 is completed.
-  The current log (wombat_scenario_t400.log, since act 6's restart): 11 Stub emails, the three digests, the three
-  nudges and the five data-rights notices (50 in all with the earlier log's 39). A.5.15 was played on the scratch copy
-  wombat_scenario_t400_s515 only (from recovery/scenario-t400-pre-a515-A.dump; its log gained no mail), now stopped.
-  Dr Khumalo's password was changed once (A.4.2) and Dr du Plessis's twice (A.4.5, A.4.6). Snapshot
-  recovery/scenario-t400-post-actA.dump.
+  ApplyRectification 1, CompleteRectificationRequest 1, ResetUserPassword one false and one true, RunScheduledJobNow 9,
+  SetUserLockout 4. Mahlangu has draft 27 and requested 28 (encounters D−3 and D−2); Dlamini's 29 is completed. The
+  sink: mails 88 to 105 (18 in the appendix; two lock mails at A.6.4, the harness's re-lock). Snapshot
+  recovery/scenario-r1203-post-actA.dump.
 
 The appendix changed shared state as follows:
 - Dr Ndlovu's account is erased, and the formative check-in scheduled for him at A.1.10 is withdrawn.
