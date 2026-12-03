@@ -105,7 +105,7 @@ public sealed class WbaToolAllowListPostgresTests : IAsyncLifetime
         ("PAED-015", QuotaPeriod.Semester, 1),
     ];
 
-    /// <summary>The College's twelve instruments, as (key, Annexure A display name), ordinal by key.</summary>
+    /// <summary>The College's thirteen instruments (T170 added the self-assessment), as (key, Annexure A display name), ordinal by key.</summary>
     private static readonly (string Key, string Name)[] Vocabulary =
     [
         ("cbd", "CBD"),
@@ -120,10 +120,11 @@ public sealed class WbaToolAllowListPostgresTests : IAsyncLifetime
         ("portfolio_review", "Portfolio and logbook review"),
         ("rca", "RCA"),
         ("reflective_exercise", "Reflective exercise"),
+        ("self_assessment", "Self-assessment and learning plan"),
     ];
 
     /// <summary>
-    /// The seeded types that ARE College instruments, ordinal by type key: the twelve CPSA seeds and the generic
+    /// The seeded types that ARE College instruments, ordinal by type key: the thirteen CPSA seeds and the generic
     /// Mini-CEX, DOPS and CBD. ACAT and the other generics are not instruments the College names, so D21 leaves them
     /// unkeyed.
     /// </summary>
@@ -144,10 +145,11 @@ public sealed class WbaToolAllowListPostgresTests : IAsyncLifetime
         ("portfolio_review_cpsa", "portfolio_review"),
         ("rca_cpsa", "rca"),
         ("reflective_exercise_cpsa", "reflective_exercise"),
+        ("self_assessment_cpsa", "self_assessment"),
     ];
 
     /// <summary>
-    /// The instruments seeded after T122 shipped: T120's four, T154's two and T164's learner feedback. A seed added after T122 is keyed where it
+    /// The instruments seeded after T122 shipped: T120's four, T154's two, T164's learner feedback and T170's self-assessment. A seed added after T122 is keyed where it
     /// is new, by the seeder on create, with no migration: on an upgraded database they are the only types a boot
     /// creates.
     /// </summary>
@@ -160,6 +162,7 @@ public sealed class WbaToolAllowListPostgresTests : IAsyncLifetime
         ("clinical_audit_cpsa", "clinical_audit"),
         ("portfolio_review_cpsa", "portfolio_review"),
         ("learner_feedback_cpsa", "learner_feedback"),
+        ("self_assessment_cpsa", "self_assessment"),
     ];
 
     /// <summary>Every activity type the two seeders had created when T122 shipped.</summary>
@@ -328,7 +331,7 @@ public sealed class WbaToolAllowListPostgresTests : IAsyncLifetime
 
                 types.Select(type => type.Key).Should().BeEquivalentTo(
                     TypesSeededBeforeT122.Concat(TypesAddedAfterT122.Select(added => added.TypeKey)),
-                    "the ten generic seeds and the twelve CPSA seeds");
+                    "the ten generic seeds and the thirteen CPSA seeds");
                 types.Should().OnlyContain(type => type.OwnerUserId == SeedOwnerUserId);
                 types.Where(type => type.WbaToolKey != null)
                     .OrderBy(type => type.Key, StringComparer.Ordinal)
@@ -434,7 +437,7 @@ public sealed class WbaToolAllowListPostgresTests : IAsyncLifetime
             (await StoredTypesAsync(fixture.Schema)).Should().BeEquivalentTo(
                 typesAfterMigration.Concat(TypesAddedAfterT122.Select(added => new TypeRow(added.TypeKey, added.ToolKey, SeedOwnerUserId))),
                 "no existing type is re-stamped, and the only types created are the ones seeded after T122");
-            (await ScalarAsync<long>(fixture.Schema, """SELECT COUNT(*) FROM "WbaTools" """)).Should().Be(12);
+            (await ScalarAsync<long>(fixture.Schema, """SELECT COUNT(*) FROM "WbaTools" """)).Should().Be(13);
 
             var secondBoot = await BootAsync(fixture.Schema);
 
