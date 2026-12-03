@@ -114,3 +114,38 @@ Mbatha's. The log names no cast address. Dump `recovery/scenario-r1203-post-act1
   25, `{CopyId}` 26. The `*_cpsa` types a registrar files: mini_cex 11, dops 12, cbd 13, direct_observation 14, cca 15,
   rca 16, chart_stimulated_recall 17, reflective_exercise 18, clinical_audit 19, portfolio_review 20, self_assessment 21.
 - The Chrome profiles are under `<G>\profiles` (all four stopped).
+
+### Act 2 (played 2026-12-03, 14:56–16:20 SAST)
+
+**D = 2026-12-03** (the same day as act 1). The T420 replay's act-2 scripts were copied into `<G>\act-2` (paths, the
+database name and van Rensburg's user id changed; `outcome.sql` lost `DecisionBodyKey`, which T431 dropped). Chrome on
+9333 mbatha, 9351 a2-staff, 9352 a2-mahlangu (the held tab), 9353 a2-second, 9354 a2-anon. The app was restarted once
+at 16:07 (the same `start … smtp=keep`) while the hour 2.26 needs passed; Mahlangu's held tab was reopened on Home
+from her profile before 2.29, and `watch31.mjs` saw it move 31 s after her admission.
+
+**Played:** all 44 steps (2.1 to 2.44), in order. Gap: none on 42. One runbook-wrong, fixed on master `4679c9a6`: 2.23's
+Expect (T431's rewrite) still put Sarah Botha before David Naidoo; the list orders members by display name (T370's
+`PanelOrder`). One **new-defect**, not fixed (2.12): pressing Invitations in the menu while Invitations is open does not
+re-read the list. Checked twice on purpose (after 2.26's SentOn was cleared, and after du Plessis registered at 2.27): the
+menu press kept the old rows; a reload, or another page and back, showed the change. No task filed (the harness script
+was not found from this session); the coordinator may file it. T431 holds through 2.20–2.25 (no Decides for, no
+"Who decides each EPA"); T429 shows at 2.33 and 2.39 ("ends on 2026-12-31", "3 more by 2026-12-31", no December notice);
+T170 at 2.42 (twelve types, "4 types" discussed). The 2.26 copy-refused state was not reached (clearing the clipboard
+permission on a CDP-attached Chrome does not block it).
+
+**End.** Outcome queries all as their comments (15 users and roles; scopes; 5 profiles pinned, J−3y … J, completions
+2027-01-14 … 2030-01-14; training D−8y, D−6y, D−1 month; panel Scope 2, 1 zulu, 2 botha, 2 naidoo, 3 vanrensburg;
+invitations 15 | 1 | 0; activities and reviews 0 | 0). Sink **23**: act 2's seq 3–11 staff invitations (2.2–2.7), 12–16
+registrars' (2.16, 16 the revoked ndlvou@), 17 ndlovu@ (2.17), 18 du Plessis's resend (2.26, "Your new Wombat invitation
+link: …"), 19–23 "You are admitted: Paediatric EPA Curriculum (11.1)" to molefe, dlamini, duplessis, mahlangu (2.29) and
+ndlovu (2.30). The act's logs (`wombat_scenario_r1203-20261203-160700.log` and `wombat_scenario_r1203.log`) name no cast
+address and hold no exception. Dump `recovery/scenario-r1203-post-act2.dump` (0.23 MB).
+
+**For act 3's agent.**
+- Database `wombat_scenario_r1203` (state: the post-act2 dump). The app is **stopped**; start it with `start
+  wombat_scenario_r1203 5186 smtp=keep` after `mail.py status` answers (23 mails). The sink is left running (pid 25836).
+- Passwords: `<G>\replay-pw.env` holds WB_PW_ for KRUGER, MBATHA, SMIT, PATEL, ZULU, NAIDOO, BOTHA, KHUMALO,
+  VANRENSBURG, MOKOENA, SITHOLE, MOLEFE, DLAMINI, NDLOVU, MAHLANGU, DUPLESSIS.
+- Ids: panel 1 (Paed Annual Review Panel); trainee profiles Molefe 2, Dlamini 3, du Plessis 4, Mahlangu 5, Ndlovu 6;
+  Zulu's assessor profile 1; EPA ids PAED-001 … 015 are 2 … 16. Act 1's ids hold.
+- Khumalo is "Fatima" since 2.41. All Chrome profiles under `<G>\profiles` are stopped.
