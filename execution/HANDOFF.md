@@ -45,9 +45,11 @@ T422 and T423 proposed. Build notes: round-2-review.md § Build notes (the round
 no flow 21 fault. Design system **version 67** (planned 63; the type's releases moved the count): records `5a08c5dd`,
 index `a3363b8f`; T338's 13 redrawn icons re-uploaded. DESIGN.md's condition read brought to the code (`75116a7c`).
 BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
-- **For review (the operator's):** T425 (a hidden field's typed value is kept and stored: keep or drop?); T424, T426,
-  T427 (builder polish); T422, T423. Catalogue records' Status button not full width at 390 (noted, not filed).
+- **Proposals reviewed (operator, 2026-12-03):** all six promoted, files filled in (the harness's `propose` left
+  them as bare templates): T422, T425 at P2 (T425 decided: drop a hidden field's value at every save); T423 reframed
+  (the portfolio groups by type, not name); T424, T426, T427 at P3, one builder batch. `wombat_scenario_t420` dropped,
+  the sink stopped (operator). Catalogue records' Status button not full width at 390 (noted, not filed).
 - **Replay leftovers:** acts 4-6 and most of the appendix not replayed this time; 2.31's reload not played;
   `replay-pw.env` holds two WB_PW_KRUGER lines (the last is right).
 
-**Next:** T157, the deploy (operator); the proposals.
+**Next:** T422 and T425 (P2), then the builder batch and T423; T157, the deploy (operator).
