@@ -126,12 +126,16 @@ Do: Open Decisions due from the menu. Look for an Institution filter. Switch Per
   creating. Back on Decisions due, switch Period to `<P>` and press Show.
 Expect: No Institution filter is offered, because she reads her own institution. The same five registrars and 75 rows
   as Step 4.1. For `<Y>` S1 the statuses follow that period's windows:
-  - every registrar's six semester EPAs read Missed ("`<Y>` S1 has ended with nothing decided or on an open review's
-    agenda.", T361). Mahlangu and Ndlovu started on 15 January, inside the semester's first month, so their windows
-    count too (D42);
+  - Molefe's, Dlamini's and du Plessis's six semester EPAs read Missed ("`<Y>` S1 has ended with nothing decided or on
+    an open review's agenda.", T361);
+  - Mahlangu's and Ndlovu's six semester EPAs read "Not yet assessed", a grey badge, "Not assessed in `<Y>` S1: the
+    College assesses a trainee only after six months of training, which ended on `<Y>`-07-14, after `<Y>` S1 closed.
+    Optional, never missed." (T432, T430): they started on `J`, 15 January, so their six full months ended after the
+    semester did, and those EPAs were never due. `D` is after `<Y>`-07-14, so the sentence is in the past tense; before
+    it, "The trainee starts being assessed at the first sitting after `<Y>`-07-14: …";
   - the annual EPAs read "Due by year end", so PAED-003 and 006 are never Missed;
   - PAED-008, 009 and 013 read "As opportunity allows", since an optional EPA is never missed;
-  - By EPA reads Missed 5 on the six semester EPAs.
+  - By EPA reads Missed 3 and Optional 2 on the six semester EPAs.
   A Missed row's Schedule opens Schedule a review filled with the panel, that registrar and the row's own period (F1),
   "`<Y>` S1 · 1 Jan to 30 Jun `<Y>`", the window `<Y>`-01-01 to `<Y>`-06-30. Period's help begins "`<Y>` S1 has ended. A
   review can still sit for it: sittings are often held after the period ends." Review type offers Annual progression
@@ -139,6 +143,8 @@ Expect: No Institution filter is offered, because she reads her own institution.
   S1's plan as the planner gives it: "PAED-001, PAED-002, PAED-004, PAED-005, PAED-010 and PAED-012 are due at this
   sitting.", the six annual EPAs "Due by year end" and PAED-008, 009 and 013 "As opportunity allows". Cancel returns to
   Decisions due on `<Y>` S1. Nothing is created.
+Note: The Actual below predates T432 (Mahlangu's and Ndlovu's semester 1 rows then read Missed: 30 Missed, By EPA
+  Missed 5); the next replay records its own.
 Actual (2026-12-01, T405 replay, wombat_scenario_t405): No Institution filter (Period, Trainee, Status, EPA). 2026 S2:
   75 of 75. 2026 S1 + Show: "75 of 75 decisions due in 2026 S1 shown."; 30 Missed "2026 S1 has ended with nothing
   decided or on an open review's agenda." (six per registrar, Mahlangu and Ndlovu too); 30 "Due by year end"; 15 "As

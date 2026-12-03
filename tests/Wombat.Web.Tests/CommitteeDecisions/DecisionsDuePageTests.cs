@@ -327,6 +327,51 @@ public sealed partial class DecisionsDuePageTests : WombatTestContext
     }
 
     [Fact]
+    public void AWindowBeforeSixMonthsOfTraining_ReadsNotYetAssessed_InGrey_WithTheDayTheMonthsEnd_AndCountsAsOptional()
+    {
+        // T432: a 15 January starter's semester 1 ends on 30 June, before their six months end on 14 July (T430).
+        _sender.Due = query => Task.FromResult<EntrustmentDecisionsDueDto?>(Result(query.AcademicYear, query.Semester,
+        [
+            Row("trainee-a", "Ada Trainee", 1, "PAED-001", "Acute admission", EntrustmentDecisionDueStatus.NotYetAssessed,
+                window: "2026 S1", periodKey: "2026-1", periodLabel: "2026 S1", sixMonthsEndOn: new DateOnly(2026, 7, 14))
+        ], hasEnded: true));
+
+        var cut = Render();
+
+        var row = cut.Find("#due-item-trainee-a-1");
+        Text(row.QuerySelector(".badge")!).Should().Be("Not yet assessed");
+        row.QuerySelector(".badge")!.ClassList.Should().Contain("badge-draft");
+        Text(row.QuerySelector(".status-cell p")!).Should().Be(
+            "The trainee starts being assessed at the first sitting after 2026-07-14: six months of training, as the College " +
+            "requires. Optional in 2026 S1, never missed.");
+        cut.FindAll("#due-summary tbody td[data-label=Missed]").Select(Text).Should().Equal("0");
+        cut.FindAll("#due-summary tbody td[data-label=Optional]").Select(Text).Should().Equal("1");
+        Text(cut.Find("#due-summary caption")).Should().EndWith(
+            "Optional: a partial period, not yet assessed, or decided as opportunity allows.");
+        cut.FindAll("#due-status option").Select(Text).Should().Contain("Not yet assessed");
+    }
+
+    [Fact]
+    public void OnceTheSixMonthsHaveEnded_TheRowStaysNotYetAssessed_AndSaysItInThePastTense()
+    {
+        // T432 review: a 15 January starter's semester 1, read on 2026-12-01.
+        _sender.Due = query => Task.FromResult<EntrustmentDecisionsDueDto?>(Result(query.AcademicYear, query.Semester,
+        [
+            Row("trainee-a", "Ada Trainee", 1, "PAED-001", "Acute admission", EntrustmentDecisionDueStatus.NotYetAssessed,
+                window: "2026 S1", periodKey: "2026-1", periodLabel: "2026 S1", sixMonthsEndOn: new DateOnly(2026, 7, 14),
+                sixMonthsHaveEnded: true)
+        ], hasEnded: true));
+
+        var cut = Render();
+
+        var row = cut.Find("#due-item-trainee-a-1");
+        Text(row.QuerySelector(".badge")!).Should().Be("Not yet assessed");
+        Text(row.QuerySelector(".status-cell p")!).Should().Be(
+            "Not assessed in 2026 S1: the College assesses a trainee only after six months of training, which ended on " +
+            "2026-07-14, after 2026 S1 closed. Optional, never missed.");
+    }
+
+    [Fact]
     public void WhereAnOpenReviewHoldsTheSeat_TheRowOpensIt_AndItsSentenceNamesThePanelItSitsBefore()
     {
         _sender.Due = query => Task.FromResult<EntrustmentDecisionsDueDto?>(Result(query.AcademicYear, query.Semester,
@@ -564,9 +609,11 @@ public sealed partial class DecisionsDuePageTests : WombatTestContext
         int? holdingReviewId = null,
         bool mayOpenHolding = false,
         string? reviewPanel = null,
-        string? holdingPanel = null)
+        string? holdingPanel = null,
+        DateOnly? sixMonthsEndOn = null,
+        bool sixMonthsHaveEnded = false)
         => new(traineeId, name, epaId, code, title, window, status, reviewId, mayOpen, starId, schedulePanelId, schedulePanelName,
-            periodKey, periodLabel, holdingReviewId, mayOpenHolding, reviewPanel, holdingPanel);
+            periodKey, periodLabel, holdingReviewId, mayOpenHolding, reviewPanel, holdingPanel, sixMonthsEndOn, sixMonthsHaveEnded);
 
     /// <summary>
     /// The answer: Ada's seat held by review #42 before Paed Annual Review Panel, and check-in #6 open; Lerato's seat

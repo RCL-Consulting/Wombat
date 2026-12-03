@@ -123,8 +123,8 @@ public enum CommitteeWindowStanding
     Decided = 4,
 
     /// <summary>
-    /// Its window has ended and no sitting held it, where it was not optional (not decided as opportunity allows, and not a
-    /// partial period).
+    /// Its window has ended and no sitting held it, where it was not optional (not decided as opportunity allows, not a
+    /// partial period, and not a window that ends before the trainee's six full months of training, T432).
     /// </summary>
     Missed = 5
 }
@@ -352,8 +352,8 @@ public static class CommitteeAgendaStatus
     /// the trainee.
     /// </param>
     /// <param name="mayBeMissed">
-    /// False for an EPA decided as opportunity allows (O7) and for a window the trainee joined part-way through
-    /// (Decision 9): neither is ever missed.
+    /// False for an EPA decided as opportunity allows (O7), for a window the trainee joined part-way through
+    /// (Decision 9), and for one that ends before their six full months of training (T432): none is ever missed.
     /// </param>
     /// <param name="windowEnd">The window's last counted day: <see cref="AcademicPeriod.End" /> of its last semester.</param>
     public static CommitteeWindowStanding WindowStanding(
@@ -444,8 +444,17 @@ public static class CommitteeAgendaStatus
     /// sitting has decided it since, the window's STARs counted with its lines. Then a
     /// window whose decision was revoked reads so ("re-decide") ahead of <b>Missed</b>, which is
     /// <see cref="WindowStanding" />'s one computation. What is left is still to be decided and not scheduled, and says why it
-    /// cannot be missed where it cannot: a partial period (Decision 9), an EPA decided as opportunity allows (O7), or an
-    /// annual EPA before its year's last semester (Decision 5).
+    /// cannot be missed where it cannot: a partial period (Decision 9), an EPA decided as opportunity allows (O7), a window
+    /// that ends before the trainee's six full months of training (T432), or an annual EPA before its year's last semester
+    /// (Decision 5).
+    /// </para>
+    /// <para>
+    /// <b>Not yet assessed</b> (T432; the College's answer to § 3F question 4): the trainee has not completed six full
+    /// months of training by the end of the window's last day (<see cref="TrainingMonths.SixFullMonthsByEndOf" />), so no
+    /// sitting the planner plans before then holds the EPA (T430), and its window is neither missed nor to be scheduled. A
+    /// start on 15 January reads so for semester 1, which ends on 30 June, before the months end on 14 July; a start on 1
+    /// January completes them on 30 June, and its semester 1 can be missed. The one definition of six months is
+    /// <see cref="TrainingMonths" />, read on the programme start the planner reads.
     /// </para>
     /// </remarks>
     /// <param name="lines">
@@ -459,6 +468,7 @@ public static class CommitteeAgendaStatus
     /// <see cref="QuotaWindowStatus.NotStarted" /> (<see cref="CommitteeAgendaLine.IsDueAt" />).
     /// </param>
     /// <param name="period">The semester the page asks about.</param>
+    /// <param name="programmeStart">The trainee's programme start, from which their six full months are read (T432).</param>
     /// <param name="today">The programme's today (<see cref="ProgrammeCalendar.DateOf" />): only "missed" reads it.</param>
     public static EntrustmentDecisionDueStatus DecisionDue(
         IEnumerable<AgendaLineStanding> lines,
@@ -466,6 +476,7 @@ public static class CommitteeAgendaStatus
         bool isOpportunistic,
         QuotaWindow window,
         AcademicPeriod period,
+        DateOnly programmeStart,
         DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(lines);
@@ -475,7 +486,9 @@ public static class CommitteeAgendaStatus
         var stars = starsInWindow.ToArray();
         var lineStandings = lines.ToArray();
         var partial = window.Status == QuotaWindowStatus.ExemptPartialPeriod;
-        var standing = WindowStanding(lineStandings, stars, mayBeMissed: !isOpportunistic && !partial, window.End, today);
+        var beforeSixMonths = !TrainingMonths.SixFullMonthsByEndOf(programmeStart, window.End);
+        var standing = WindowStanding(
+            lineStandings, stars, mayBeMissed: !isOpportunistic && !partial && !beforeSixMonths, window.End, today);
 
         switch (standing)
         {
@@ -507,6 +520,11 @@ public static class CommitteeAgendaStatus
         if (isOpportunistic)
         {
             return EntrustmentDecisionDueStatus.AsOpportunityAllows;
+        }
+
+        if (beforeSixMonths)
+        {
+            return EntrustmentDecisionDueStatus.NotYetAssessed;
         }
 
         return window.Semesters[^1] == period

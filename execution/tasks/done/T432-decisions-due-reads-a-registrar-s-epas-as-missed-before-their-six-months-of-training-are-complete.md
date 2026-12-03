@@ -1,12 +1,14 @@
 ---
 id: T432
 title: Decisions due reads a registrar's EPAs as Missed before their six months of training are complete
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-03
 promoted: 2026-12-03
+started: 2026-12-03
+completed: 2026-12-03
 ---
 
 # T432 — Decisions due reads a registrar's EPAs as Missed before their six months of training are complete
@@ -32,8 +34,16 @@ the registrar's six months are complete is not Missed; it reads as "Not yet asse
 
 ## Verification
 
-- [ ] A 15 January starter's semester 1 EPAs are not Missed on Decisions due — Application + bUnit
+- [x] A 15 January starter's semester 1 EPAs are not Missed on Decisions due — Application + bUnit
 
 ## Related
 
 T430, College Q4 (EPA-PROGRAMME § 3F).
+
+## Outcome (2026-12-03)
+
+q29 (`228f78f1`, review `f3277f77`): `EntrustmentDecisionDueStatus.NotYetAssessed` when an EPA's window ends strictly
+before the registrar's six full months (`TrainingMonths.SixFullMonthsByEndOf`, T430's one definition); for good, never
+Missed (the operator's reading of College Q4: those EPAs were never due); grey badge, counted as Optional; the sentence
+turns past tense once the months have ended. Runbook 4.2: Mahlangu's and Ndlovu's S1 EPAs, 18 Missed not 30.
+Domain 1217, Application 5142, Architecture 58, Web 5624.

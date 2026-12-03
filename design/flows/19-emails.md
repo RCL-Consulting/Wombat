@@ -965,7 +965,7 @@ Expect:
   - **The list:** the row reads Released, Invitations 9, Responses 8, with "View campaign" and "View report" and no
     Withdraw.
 
-Step 4.27 — Dr Zulu ratifies, and the STARs are issued (act-4-annual-review.md:751)
+Step 4.27 — Dr Zulu ratifies, and the STARs are issued (act-4-annual-review.md:757)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Choose Ratify… in the sitting bar, read the dialog, and confirm.
@@ -994,7 +994,7 @@ Expect:
     healthcare teams: level 5", in EPA-code order; "Read the decision on your review’s page. Each STAR is on My
     authorisations."; Read your review, linking `/committee/my-reviews/1`. It holds no rationale (T101, D58).
 
-Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs (act-4-annual-review.md:1106)
+Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs (act-4-annual-review.md:1112)
 Role: SpecialityAdmin — Dr Refilwe Mokoena
 Route: /admin/entrustment-decisions
 Do: Open Entrustment decisions from the menu. Choose Revoke on Dr Dlamini's PAED-002 decision. Press Revoke the STAR
@@ -1021,7 +1021,7 @@ Expect:
     paediatric presentations", Level 3b, and Open My authorisations (`/portfolio/authorisations`), without the reason
     (T367). The blank press mails nobody.
 
-Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1359)
+Step 4.43 — Dr Mahlangu lodges an appeal (act-4-annual-review.md:1365)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int} → /committee/my-reviews
 Do: View her ratified review and read it. Press Lodge appeal with the reason blank. Then give the reason "The single
@@ -1053,7 +1053,7 @@ Expect:
     `/committee/reviews/4`. It carries no word of the reason (T403, Q17; T101). Nobody else is emailed; the blank
     press mails nobody.
 
-Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1480)
+Step 4.47 — Dr Zulu remits the decision (act-4-annual-review.md:1486)
 Role: CommitteeMember (chair) — Dr Thandi Zulu
 Route: /committee/reviews/{ReviewId:int}
 Do: Keep Remitted, Satisfactory with Observations, and the rationale "The stalled Mini-CEX was the assessor's delay;
@@ -1078,7 +1078,7 @@ Expect:
     your review’s page.", with Read your review, linking `/committee/my-reviews/4`. It holds neither the rationale nor
     the conditions (T101, D58).
 
-Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1522)
+Step 4.48 — Dr Mahlangu reads the outcome (act-4-annual-review.md:1528)
 Role: Trainee — Dr Nomsa Mahlangu
 Route: /committee/my-reviews → /committee/my-reviews/{ReviewId:int}
 Do: Open My committee reviews and view the review.

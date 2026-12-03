@@ -52,7 +52,14 @@ public enum EntrustmentDecisionDueStatus
     NotScheduled = 8,
 
     /// <summary>Its window has ended with nothing decided, and no sitting held it.</summary>
-    Missed = 9
+    Missed = 9,
+
+    /// <summary>
+    /// Its window ends before the trainee's six full months of training are complete (<see cref="TrainingMonths" />, T432;
+    /// the College's answer to § 3F question 4): the trainee starts being assessed at the first sitting after them, so the
+    /// planner holds it back (T430). Optional, and never missed.
+    /// </summary>
+    NotYetAssessed = 10
 }
 
 /// <summary>One EPA due for one trainee in the period, and where its decision stands. (T131 slice 6)</summary>
@@ -89,6 +96,14 @@ public enum EntrustmentDecisionDueStatus
 /// The panel the holding review sits before, which may be another panel in the same seat than
 /// <paramref name="SchedulePanelName" /> (T364, T259). Null when nothing holds the seat.
 /// </param>
+/// <param name="SixMonthsEndOn">
+/// The last day of the trainee's six full months of training (<see cref="TrainingMonths.SixFullMonthsEndOn" />) on a
+/// <see cref="EntrustmentDecisionDueStatus.NotYetAssessed" /> row, which its sentence names (T432). Null on every other row.
+/// </param>
+/// <param name="SixMonthsHaveEnded">
+/// Whether that day was before today, so the row's sentence says it in the past tense (T432 review). The status does not
+/// change with it: the window ended before the months did, so its EPAs were never due, and it is never missed.
+/// </param>
 public sealed record EntrustmentDecisionDueDto(
     string TraineeUserId,
     string TraineeName,
@@ -107,7 +122,9 @@ public sealed record EntrustmentDecisionDueDto(
     int? HoldingReviewId,
     bool MayOpenHoldingReview,
     string? ReviewPanelName = null,
-    string? HoldingPanelName = null)
+    string? HoldingPanelName = null,
+    DateOnly? SixMonthsEndOn = null,
+    bool SixMonthsHaveEnded = false)
 {
     /// <summary>Whether nothing yet decides it: every status but Decided.</summary>
     public bool IsOutstanding => Status != EntrustmentDecisionDueStatus.Decided;
@@ -116,7 +133,9 @@ public sealed record EntrustmentDecisionDueDto(
 /// <summary>How the trainees stand on one EPA in the period: the page's summary row. (T131 slice 6)</summary>
 /// <param name="Due">How many trainees owe a decision on the EPA in the period, whatever its status.</param>
 /// <param name="ToSchedule">Not scheduled, due by year end, or revoked: no open review holds it yet.</param>
-/// <param name="Optional">A partial period, or decided as opportunity allows: never missed.</param>
+/// <param name="Optional">
+/// A partial period, before six months of training (T432), or decided as opportunity allows: never missed.
+/// </param>
 public sealed record EntrustmentDecisionDueEpaSummaryDto(
     int EpaId,
     string EpaCode,
@@ -202,6 +221,7 @@ public sealed record EntrustmentDecisionsDueDto(
                     or EntrustmentDecisionDueStatus.Revoked),
                 group.Count(item => item.Status == EntrustmentDecisionDueStatus.Missed),
                 group.Count(item => item.Status is EntrustmentDecisionDueStatus.PartialPeriod
+                    or EntrustmentDecisionDueStatus.NotYetAssessed
                     or EntrustmentDecisionDueStatus.AsOpportunityAllows)))
             .OrderBy(summary => summary.EpaCode, StringComparer.Ordinal)
             .ThenBy(summary => summary.EpaId)
@@ -239,7 +259,8 @@ public sealed record EntrustmentDecisionsDueDto(
 /// </para>
 /// <para>
 /// <b>Where it stands</b> is <see cref="CommitteeAgendaStatus.DecisionDue" />, over the records the planner reads
-/// (<see cref="DecisionWindowRecords" />). A STAR is in the window when the sitting that issued it sat for a period the
+/// (<see cref="DecisionWindowRecords" />), with the trainee's programme start, so a window that ends before their six
+/// full months of training reads Not yet assessed, never Missed (T432), as the planner holds it back (T430). A STAR is in the window when the sitting that issued it sat for a period the
 /// window holds, so a sitting held after its period ends still decides that period. A line still due or not decided at
 /// another institution's panel (a review the trainee stranded when they moved) says nothing about where the decision
 /// stands here; a Decided line, like a STAR, goes with the trainee.
@@ -520,6 +541,10 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
         }
 
         var userIds = inScope.Keys.ToArray();
+
+        // ActiveProfiles is PreferredProfiles narrowed to the active one, and a trainee holds at most one: the profile, and so
+        // the programme start, the agenda planner reads (AgendaPlanner.LoadContextAsync), so the six months this page
+        // reads (T432) are the ones a sitting holds back by (T430).
         var profiles = await TraineeScopeResolver.ActiveProfiles(_dbContext)
             .AsNoTracking()
             .Where(profile => profile.InstitutionId == institutionId && userIds.Contains(profile.UserId))
@@ -555,9 +580,13 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
             item.IsOpportunistic,
             window,
             period,
+            trainee.ProgrammeStart,
             today);
 
         var (reviewId, starId) = ReferenceOf(status, stars, standings, window.End, today);
+        DateOnly? sixMonthsEndOn = status == EntrustmentDecisionDueStatus.NotYetAssessed
+            ? TrainingMonths.SixFullMonthsEndOn(trainee.ProgrammeStart)
+            : null;
 
         // The panel the Schedule link fills in: one eligible for this trainee, and only when the scheduling rule would accept
         // the caller putting the trainee before it (picker = gate).
@@ -592,7 +621,9 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
             holding?.Id,
             MayOpenHoldingReview: false,
             ReviewPanelName: null,
-            HoldingPanelName: holding?.PanelName);
+            HoldingPanelName: holding?.PanelName,
+            SixMonthsEndOn: sixMonthsEndOn,
+            SixMonthsHaveEnded: sixMonthsEndOn is { } endOn && today > endOn);
     }
 
     /// <summary>

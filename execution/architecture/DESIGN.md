@@ -3196,7 +3196,8 @@ alike (T361, D53): a line not decided at a sitting wants attention again, it is 
 uses the same badges: Not yet decided is `badge-draft`, On the agenda of an open review is `badge-submitted`, Decided is
 `badge-completed`, Not decided is `badge-accepted`, and Missed is `badge-declined`. "Missed" is computed when the page is
 read, never stored: the window has ended with nothing decided, not decided at a sitting that counts (E3), or on an open
-review's agenda. An EPA decided as opportunity allows, or in a partial period, is never missed.
+review's agenda. An EPA decided as opportunity allows, in a partial period, or in a window that ends before the trainee's
+six full months of training (T432), is never missed.
 
 The review is read again after every action on the page, done or refused (T260), and on Refresh: the review with its
 agenda through `GetCommitteeReviewByIdQuery`, then the staged decisions, the sampling report, the MSF count and the
@@ -3620,7 +3621,8 @@ decisions, whatever other role admits them (T185's trainee rung): the page shows
   `.fold-hide`), 44px at every width. Inside it a `.table-container` (`tabindex="0"`, `role="region"`, named "By EPA, 2026
   S2, scrollable") holds an eight-column `.clinic-table--stack.clinic-table--stack-wide`: EPA (the row header), Due,
   Decided, Scheduled, Not decided, To schedule, Missed and Optional, each count `data-label`led. Its caption says what the
-  last three count. It is the whole period at a glance (M3).
+  last three count ("Optional: a partial period, not yet assessed, or decided as opportunity allows.", T432). It is the
+  whole period at a glance (M3).
 - **The Decisions heading** (`h2#due-list-heading`, `tabindex="-1"`) says the page while there is more than one
   ("Decisions, page 2 of 4", `.list-section-page`), and takes the focus after Show and after a page turn (C9, T264). Under
   it the count (`#due-count.list-section-count`, `role="status"`): "75 of 75 decisions due in 2026 S2 shown.", then what
@@ -3663,7 +3665,7 @@ decisions, whatever other role admits them (T185's trainee rung): the page shows
 |---|---|
 | Decided | `badge-completed` |
 | Not decided | `badge-accepted` |
-| Scheduled (grey, as a scheduled review is on Committee reviews: S7), Not scheduled, Due by year end, Partial period, As opportunity allows | `badge-draft` |
+| Scheduled (grey, as a scheduled review is on Committee reviews: S7), Not scheduled, Due by year end, Partial period, Not yet assessed (T432), As opportunity allows | `badge-draft` |
 | Missed, Revoked: re-decide | `badge-declined` |
 
 Decided means a STAR from a sitting for a period in the window that still decides it, whether or not an agenda line
@@ -3675,7 +3677,15 @@ order reviews were scheduled in), so a Not decided that a later, since-revoked d
 re-decide". It shows only when the line was due at that sitting or its window has ended (E3), so an EPA decided as
 opportunity allows and left unstaged reads Not decided once its window ends. Missed is computed when the page is read, as on the agenda: the window has
 ended with nothing decided or on an open review's agenda, and an EPA decided as opportunity allows, or in a
-partial period, is never missed. The agenda planner, its "routed elsewhere" list and its "Already decided in this
+partial period, is never missed. Nor is one whose window ends before the trainee's six full months of training are
+complete (T432; T430, the College's answer to § 3F question 4; `TrainingMonths.SixFullMonthsByEndOf`, read on the
+programme start the planner reads): where no STAR, open agenda, Not decided or revocation says otherwise it reads "Not
+yet assessed", grey, with "The trainee starts being assessed at the first sitting after 2026-07-14: six months of
+training, as the College requires. Optional in 2026 S1, never missed.", the scheduling preview's words (T430), whether
+the window has ended or not; once that day has passed, "Not assessed in 2026 S1: the College assesses a trainee only after
+six months of training, which ended on 2026-07-14, after 2026 S1 closed. Optional, never missed." It never lapses into
+Missed: the window's EPAs were never due. By EPA counts it as Optional. A start on 15 January reads so for semester 1, which ends
+on 30 June; a start on 1 January completes its months on 30 June, and its semester 1 can be missed. The agenda planner, its "routed elsewhere" list and its "Already decided in this
 window" sentence read the same rule (`CommitteeAgendaStatus.IsDecided`), so a sitting never plans as due an EPA this page
 calls decided (T215). An open review's own lines are read against it too, so a line this page calls decided reads
 "Decided elsewhere" on the review and never holds back its Record or Ratify; and "Revoked: re-decide" is

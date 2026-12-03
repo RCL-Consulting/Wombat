@@ -39,6 +39,16 @@ public sealed class TrainingMonthsTests
     public void SixFullMonthsBy_NeedsTheSittingAfterTheMonthsEnd(string sittingOn, bool complete)
         => Assert.Equal(complete, TrainingMonths.SixFullMonthsBy(new DateOnly(2026, 1, 15), DateOnly.Parse(sittingOn)));
 
+    [Theory]
+    // T432: semester 1 ends on 30 June. A 1 January start completes the months that day; a 15 January start does not.
+    [InlineData("2026-01-01", "2026-06-30", true)]
+    [InlineData("2026-01-02", "2026-06-30", false)]
+    [InlineData("2026-01-15", "2026-06-30", false)]
+    [InlineData("2026-01-15", "2026-07-14", true)]
+    [InlineData("2026-01-15", "2026-12-31", true)]
+    public void SixFullMonthsByEndOf_CountsThatDaysTraining(string start, string lastDay, bool complete)
+        => Assert.Equal(complete, TrainingMonths.SixFullMonthsByEndOf(DateOnly.Parse(start), DateOnly.Parse(lastDay)));
+
     [Fact]
     public void SixFullMonthsEndOn_NeverEndsEarlierForALaterStart()
     {

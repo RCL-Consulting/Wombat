@@ -128,6 +128,7 @@ public static class DecisionsDueText
         EntrustmentDecisionDueStatus.NotDecided,
         EntrustmentDecisionDueStatus.Scheduled,
         EntrustmentDecisionDueStatus.PartialPeriod,
+        EntrustmentDecisionDueStatus.NotYetAssessed,
         EntrustmentDecisionDueStatus.AsOpportunityAllows,
         EntrustmentDecisionDueStatus.Decided
     ];
@@ -144,6 +145,7 @@ public static class DecisionsDueText
         EntrustmentDecisionDueStatus.AsOpportunityAllows => "As opportunity allows",
         EntrustmentDecisionDueStatus.NotScheduled => "Not scheduled",
         EntrustmentDecisionDueStatus.Missed => "Missed",
+        EntrustmentDecisionDueStatus.NotYetAssessed => "Not yet assessed",
         _ => status.ToString()
     };
 
@@ -202,8 +204,33 @@ public static class DecisionsDueText
                 : $"{item.WindowLabel} has not ended, and no open review's agenda holds it." + HoldingSentence(item)),
             EntrustmentDecisionDueStatus.Missed => DueSentence.Plain(
                 $"{item.WindowLabel} has ended with nothing decided or on an open review's agenda." + HoldingSentence(item)),
+            EntrustmentDecisionDueStatus.NotYetAssessed => DueSentence.Plain(NotYetAssessedSentence(item) + HoldingSentence(item)),
             _ => DueSentence.Plain(string.Empty)
         };
+    }
+
+    /// <summary>
+    /// A window that ends before the trainee's six full months of training (T432), in the scheduling preview's voice (T430,
+    /// <see cref="CommitteeAgendaText.NotYetAssessed" />): "The trainee starts being assessed at the first sitting after
+    /// 2026-07-14: six months of training, as the College requires. Optional in 2026 S1, never missed." Once the day has
+    /// passed it is said in the past tense, in the review line's voice (<see cref="CommitteeAgendaText.BeforeSixMonthsNote" />):
+    /// "Not assessed in 2026 S1: the College assesses a trainee only after six months of training, which ended on
+    /// 2026-07-14, after 2026 S1 closed. Optional, never missed." (T432 review)
+    /// </summary>
+    private static string NotYetAssessedSentence(EntrustmentDecisionDueDto item)
+    {
+        if (item.SixMonthsEndOn is not { } endOn)
+        {
+            return $"The trainee starts being assessed after six months of training, as the College requires. Optional in {item.WindowLabel}, never missed.";
+        }
+
+        return item.SixMonthsHaveEnded
+            ? string.Create(
+                CultureInfo.InvariantCulture,
+                $"Not assessed in {item.WindowLabel}: the College assesses a trainee only after six months of training, which ended on {endOn:yyyy-MM-dd}, after {item.WindowLabel} closed. Optional, never missed.")
+            : string.Create(
+                CultureInfo.InvariantCulture,
+                $"The trainee starts being assessed at the first sitting after {endOn:yyyy-MM-dd}: six months of training, as the College requires. Optional in {item.WindowLabel}, never missed.");
     }
 
     /// <summary>The status sentence as one string.</summary>
@@ -301,7 +328,7 @@ public static class DecisionsDueText
     /// <summary>By EPA's caption: what the last three columns count.</summary>
     public static string ByEpaCaption(EntrustmentDecisionsDueDto result)
         => $"How many trainees stand where on each EPA due in {result.PeriodLabel}. To schedule: not scheduled, due by year " +
-           "end, or revoked. Optional: a partial period, or decided as opportunity allows.";
+           "end, or revoked. Optional: a partial period, not yet assessed, or decided as opportunity allows.";
 
     /// <summary>By EPA's scroll region's name.</summary>
     public static string ByEpaRegion(EntrustmentDecisionsDueDto result) => $"By EPA, {result.PeriodLabel}, scrollable";

@@ -596,7 +596,7 @@ that message's, not this list's; the operator decided each change the same day):
 | 1 June | "It is a date set out for Semester 1 review" | Not a fixed date: follow-up asks which date and who sets it. Interim (30 June) stands |
 | 2 December | "July – December" | **Semester 2 and the academic year end on 31 December** (D40 revised; [T429]) |
 | 3 Per-semester | "Not sure" | Interim stands (a target each semester, D39) |
-| 4 Part-way | Starting mid-period (e.g. April): "must only be assessed after a full 6 month of completion of training at next review date – that would be December" | D42's semester rule confirmed (a January start is held to semester 1, a later one is exempt); **a registrar reaches a committee sitting only after six full months of training** ([T430]). Finishing part-way: unanswered |
+| 4 Part-way | Starting mid-period (e.g. April): "must only be assessed after a full 6 month of completion of training at next review date – that would be December" | D42's semester rule confirmed (a January start is held to semester 1, a later one is exempt); **a registrar reaches a committee sitting only after six full months of training** ([T430]), and Decisions due reads a window that ends before them as not yet assessed, never missed ([T432]). Finishing part-way: unanswered |
 | 5 Programme length | (no answer) | Interim stands; follow-up |
 | 6 Currency | "Not sure" | Interim stands (a decision cadence, not an expiry) |
 | 7 Clinical observed interaction | "Keep as separate tools" | Confirms D12 and [T122] as built |

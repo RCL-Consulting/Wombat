@@ -125,6 +125,7 @@ public sealed class BadgeForStatusTableTests
             (EntrustmentDecisionDueStatus.DueByYearEnd, Grey),
             (EntrustmentDecisionDueStatus.PartialPeriod, Grey),
             (EntrustmentDecisionDueStatus.AsOpportunityAllows, Grey),
+            (EntrustmentDecisionDueStatus.NotYetAssessed, Grey),
             (EntrustmentDecisionDueStatus.Missed, Red),
             (EntrustmentDecisionDueStatus.Revoked, Red));
     }

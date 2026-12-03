@@ -44,4 +44,13 @@ public static class TrainingMonths
     /// </summary>
     public static bool SixFullMonthsBy(DateOnly programmeStart, DateOnly sittingOn)
         => sittingOn > SixFullMonthsEndOn(programmeStart);
+
+    /// <summary>
+    /// Whether a registrar who started on <paramref name="programmeStart" /> has completed six full months of training by the
+    /// end of <paramref name="lastDay" />: the day is the months' last day or later. A period ending on 30 June finds a
+    /// start on 1 January complete, so a sitting for it held from 1 July plans its EPAs (T430), and a start on 15 January
+    /// not (T432).
+    /// </summary>
+    public static bool SixFullMonthsByEndOf(DateOnly programmeStart, DateOnly lastDay)
+        => lastDay >= SixFullMonthsEndOn(programmeStart);
 }

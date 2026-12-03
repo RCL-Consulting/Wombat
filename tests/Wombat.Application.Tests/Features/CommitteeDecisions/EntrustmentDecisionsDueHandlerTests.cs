@@ -2,6 +2,7 @@ using System.Security.Claims;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Security;
 using Wombat.Application.Features.CommitteeDecisions;
 using Wombat.Application.Features.EntrustmentDecisions;
 using Wombat.Application.Tests.TestHelpers;
@@ -100,6 +101,99 @@ public sealed class EntrustmentDecisionsDueHandlerTests
         Status(due, Trainee, "PAED-003").Should().Be(EntrustmentDecisionDueStatus.Missed);
         Status(due, Trainee, "PAED-001").Should().Be(EntrustmentDecisionDueStatus.Missed);
         Status(due, Trainee, "PAED-008").Should().Be(EntrustmentDecisionDueStatus.AsOpportunityAllows);
+    }
+
+    // ---- Six full months of training (T432; T430, College Q4) ---------------------------------------------------------
+
+    [Fact]
+    public async Task AFifteenJanuaryStarter_SemesterOneEpas_AreNotYetAssessed_NeverMissed_AndNamesTheDayTheMonthsEnd()
+    {
+        // Semester 1 ends on 30 June; six full months from 15 January end on 14 July, so no sitting the planner plans
+        // before then holds them (T430).
+        await using var db = await SeededDbAsync();
+        await StartOnAsync(db, Trainee, new DateOnly(2026, 1, 15));
+
+        var due = await DueAsync(db, 2026, 1);
+
+        Status(due, Trainee, "PAED-001").Should().Be(EntrustmentDecisionDueStatus.NotYetAssessed);
+        Status(due, Trainee, "PAED-002").Should().Be(EntrustmentDecisionDueStatus.NotYetAssessed);
+        Row(due, Trainee, "PAED-001").SixMonthsEndOn.Should().Be(new DateOnly(2026, 7, 14));
+        Status(due, Trainee, "PAED-003").Should().Be(
+            EntrustmentDecisionDueStatus.DueByYearEnd, "its window is the year, which ends after the six months");
+        Row(due, Trainee, "PAED-003").SixMonthsEndOn.Should().BeNull();
+        Status(due, Trainee, "PAED-008").Should().Be(EntrustmentDecisionDueStatus.AsOpportunityAllows);
+
+        var paed001 = due.ByEpa.Single(summary => summary.EpaCode == "PAED-001");
+        (paed001.Missed, paed001.ToSchedule).Should().Be((0, 0));
+        paed001.Optional.Should().Be(2, "Ada before her six months, and the late starter's partial period");
+
+        // While semester 1 is still open it is not offered as Not scheduled either.
+        var open = Row(await DueAsync(db, 2026, 1, today: new DateOnly(2026, 5, 1)), Trainee, "PAED-001");
+        (open.Status, open.SixMonthsHaveEnded).Should().Be((EntrustmentDecisionDueStatus.NotYetAssessed, false));
+    }
+
+    [Fact]
+    public async Task AfterTheSixMonthsEnd_ASemesterBeforeThem_StaysNotYetAssessed_AndSaysTheDayHasPassed()
+    {
+        // T432 review: the window's EPAs were never due, so the row does not lapse into Missed once the months end.
+        await using var db = await SeededDbAsync();
+        await StartOnAsync(db, Trainee, new DateOnly(2026, 1, 15));
+
+        Row(await DueAsync(db, 2026, 1, today: new DateOnly(2026, 7, 14)), Trainee, "PAED-001").SixMonthsHaveEnded
+            .Should().BeFalse("the months' last day has not yet passed");
+        var after = Row(await DueAsync(db, 2026, 1, today: new DateOnly(2026, 12, 1)), Trainee, "PAED-001");
+        (after.Status, after.SixMonthsEndOn, after.SixMonthsHaveEnded).Should().Be(
+            (EntrustmentDecisionDueStatus.NotYetAssessed, new DateOnly(2026, 7, 14), true));
+    }
+
+    [Fact]
+    public async Task TheStartIsTheActiveProfiles_ThePreferredProfileThePlannerReads_NotALaterPastOnes()
+    {
+        // T432 review: a past profile with a higher id and a 15 January start must not move Ada's six months.
+        await using var db = await SeededDbAsync();
+        await StartOnAsync(db, Trainee, new DateOnly(2026, 1, 1));
+        db.TraineeProfiles.Add(Profile(60, Trainee, InstitutionA, new DateOnly(2026, 1, 15), isActive: false));
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        (await TraineeScopeResolver.PreferredProfiles(db).Where(profile => profile.UserId == Trainee)
+                .Select(profile => profile.ProgrammeStartDate).SingleAsync())
+            .Should().Be(new DateOnly(2026, 1, 1), "the planner's profile is the active one");
+        Status(await DueAsync(db, 2026, 1), Trainee, "PAED-001").Should().Be(
+            EntrustmentDecisionDueStatus.Missed, "the page reads the same start: its months ended with semester 1");
+    }
+
+    [Fact]
+    public async Task AFirstJanuaryStarter_CompletesTheMonthsWithSemesterOne_SoWhatNothingDecidedIsMissed()
+    {
+        await using var db = await SeededDbAsync();
+        await StartOnAsync(db, Trainee, new DateOnly(2026, 1, 1));
+
+        var due = await DueAsync(db, 2026, 1);
+
+        Status(due, Trainee, "PAED-001").Should().Be(EntrustmentDecisionDueStatus.Missed);
+        Row(due, Trainee, "PAED-001").SixMonthsEndOn.Should().BeNull();
+        due.ByEpa.Single(summary => summary.EpaCode == "PAED-001").Missed.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task AFifteenJanuaryStarter_SemesterTwoEpas_CanBeMissed()
+    {
+        await using var db = await SeededDbAsync();
+        await StartOnAsync(db, Trainee, new DateOnly(2026, 1, 15));
+
+        var due = await DueAsync(db, 2026, 2, today: new DateOnly(2027, 1, 5));
+
+        Status(due, Trainee, "PAED-001").Should().Be(EntrustmentDecisionDueStatus.Missed);
+        Status(due, Trainee, "PAED-003").Should().Be(EntrustmentDecisionDueStatus.Missed);
+    }
+
+    private static async Task StartOnAsync(ApplicationDbContext db, string traineeUserId, DateOnly start)
+    {
+        var profile = await db.TraineeProfiles.SingleAsync(entity => entity.UserId == traineeUserId);
+        profile.ProgrammeStartDate = start;
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
     }
 
     [Fact]
@@ -753,9 +847,16 @@ public sealed class EntrustmentDecisionsDueHandlerTests
         QuotaWindow? window = null,
         int semester = 1,
         bool opportunistic = false,
-        DateOnly? today = null)
+        DateOnly? today = null,
+        DateOnly? programmeStart = null)
         => CommitteeAgendaStatus.DecisionDue(
-            lines, stars, opportunistic, window ?? SemesterWindow(semester), new AcademicPeriod(2026, semester), today ?? Today);
+            lines,
+            stars,
+            opportunistic,
+            window ?? SemesterWindow(semester, programmeStart),
+            new AcademicPeriod(2026, semester),
+            programmeStart ?? OnTime,
+            today ?? Today);
 
     [Fact]
     public void AStandingStar_DecidesAheadOfEverything()
@@ -865,6 +966,21 @@ public sealed class EntrustmentDecisionsDueHandlerTests
         Read([], [], window: YearWindow(), semester: 2).Should().Be(
             EntrustmentDecisionDueStatus.NotScheduled, "semester 2 is the year's last: an annual EPA closes there");
         Read([], [], window: YearWindow(), semester: 2, today: new DateOnly(2027, 1, 1)).Should().Be(EntrustmentDecisionDueStatus.Missed);
+        Read([], [], programmeStart: new DateOnly(2026, 1, 15)).Should().Be(EntrustmentDecisionDueStatus.NotYetAssessed);
+        Read([], [], programmeStart: new DateOnly(2026, 1, 1)).Should().Be(EntrustmentDecisionDueStatus.Missed);
+    }
+
+    [Fact]
+    public void BeforeSixMonths_AFactOnRecord_StillSaysWhereItStands()
+    {
+        // T432: only Missed, Not scheduled and Due by year end give way; a decision, an agenda or a revocation is the record.
+        var start = new DateOnly(2026, 1, 15);
+        Read([], [StarAt(true)], programmeStart: start).Should().Be(EntrustmentDecisionDueStatus.Decided);
+        Read([LineAt(CommitteeAgendaLineState.Due, CommitteeReviewState.Scheduled)], [], programmeStart: start)
+            .Should().Be(EntrustmentDecisionDueStatus.Scheduled);
+        Read([], [StarAt(false)], programmeStart: start).Should().Be(EntrustmentDecisionDueStatus.Revoked);
+        Read([LineAt(CommitteeAgendaLineState.NotDecided, CommitteeReviewState.Ratified, closing: true)], [], programmeStart: start)
+            .Should().Be(EntrustmentDecisionDueStatus.NotDecided);
     }
 
     // ---- The requests -----------------------------------------------------------------------------------------------
