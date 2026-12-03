@@ -257,3 +257,40 @@ ratification (molefe, 5.6), 83 the graduation (molefe, 5.18), 84 the request (na
 - Activities: #25 du Plessis's Mini-CEX PAED-002 (encounter 2026-12-02, completed, credits nothing). The next new
   activity is #26.
 - Kept: `<G>\keep\portfolio-8d6e355f2c35.pdf`, `portfolio-38538cbaac97.pdf`, and the three certificates.
+
+### Act 6 (played 2026-12-03, 17:43–17:56 SAST)
+
+**D = 2026-12-03** (the same day). The app was started at 17:43:06 with `start wombat_scenario_r1203 5186 smtp=keep`
+(sink at 85). No earlier act-6 scripts survived, so `<G>\act-6` holds new ones (`sA`–`sK`, `item.mjs`, and act 5's
+`h.mjs` with sign-in helpers for devadmin and Dr Kruger); each launches its own headless Chrome and closes it. Two
+harness slips, nothing sent: 6.18's first run looked for a rung label by `for` (the rung is a radio named "4"), and
+6.41's first run looked for My activities in the menu (a former trainee reaches it from the record's link).
+
+**Played:** all 42 steps (6.1 to 6.41, with 6.14a), in order. Gap: none on 41. One **runbook-wrong**, fixed in the act's
+commit: 6.14a's copy dialog offers 21 types (CPSA eleven, DEMO-C ten), not 20 with ten: T170's `self_assessment_cpsa`.
+T170 elsewhere: Dr Kruger's list "23 activity types." (thirteen `*_cpsa`), "24" after his draft, Prof Mbatha's 26; the
+draft is type **27** (one higher than the T420 replay's 26). T422 at 6.14a: Prof Mbatha's /admin/activity-types/27 reads
+"Activity type unavailable", Activity types lit, no id. Flow 21's 6.14a: the copy dialog, the MSF type's words-only
+editor (no Copy to a new type, Workflow and Credit read only), the scope radios, Neonatology in the Sub-speciality
+select. T431: 6.26's and 6.30's item forms have no Decided by field. T429: "… by 2026-12-31" at 6.15, 6.24, 6.27; no
+December notice. T357: KGK-001 marked in muted words, no badge (6.27, 6.35, 6.37). The pause (6.17–6.24) and the
+rebuild (6.38: 15 re-read, 14 credited, 9 tallies, 0 stale, 15 re-stamped) as written.
+
+**End.** Outcome queries all as their comments (activity 26 credited 1; 27 types, 13 `*_cpsa`; Molefe and du Plessis
+hold no role). Sink **87**: seq 86 (6.16) patel, "Anele Dlamini asks you: Mini-CEX (Paediatrics) · PAED-012"; 87 (6.18)
+dlamini, "Your Mini-CEX (Paediatrics) · PAED-012 moved to Completed"; each From Wombat, no Reply-To, img 0, links agree.
+The act's logs (`wombat_scenario_r1203-20261203-180005.log`, from 17:43:06, and `wombat_scenario_r1203.log`, a read-only
+restart at 18:00 to retake one state) name no cast address and hold no fail line or the act's free text. Dump
+`recovery/scenario-r1203-post-act6.dump` (0.26 MB), taken at 17:57 before that restart. States: the act's paused-EPA,
+local-item, adoption and move rows retaken; `activity-types-list--copy-dialog` (Prof Mbatha's, Step 1.32's state) was
+overwritten by Dr Kruger's dialog and retaken as hers at 18:00 (22 types, three groups); its row and the two local-item
+rows (T357, T170) reworded.
+
+**For the appendix's agent.**
+- Database `wombat_scenario_r1203` (state: the post-act6 dump). The app is **stopped**; start it with `start
+  wombat_scenario_r1203 5186 smtp=keep` after `mail.py status` answers (87 mails). The sink is left running (pid 25836).
+- Ids: College CNSA 3; scale CNSA 3; speciality Neurology 3; sub-specialities Adult Neurology 3, Neonatology 4;
+  curricula Neonatology 1.0 3 (held back), 11.2 4 (open, KGK's active adoption 2); EPAs KGK-001 17, PAED-016 18,
+  PAED-012 13 (active again), PAED-006 7; 11.2's PAED-011 item 28; Dlamini's Mini-CEX 26 (PAED-012, credited);
+  `cpsa_case_presentation_log` 27 (draft, no version); `msf_cpsa` 22. Ndlovu (profile 6) is on 11.2; Dlamini (3, expected
+  completion 2028-07-14) and Mahlangu (5) on 11.1, superseded. One rebuild run.
