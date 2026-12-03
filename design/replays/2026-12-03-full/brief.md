@@ -4,6 +4,19 @@ The whole runbook (`execution/knowledge/scenario-paediatrics/`: acts 1 to 6 and 
 database built from master**, after flow 21 and the day's three drains. Asked by the operator ("run the full replay").
 **One agent per act**, in order, each handed the database as the act before left it, with a dump after each act.
 
+## Result (2026-12-03, 14:34–18:30 SAST)
+
+Played whole on `wombat_scenario_r1203` (PostgreSQL 18, master `f24e92f8` and the runbook fixes below), D = 2026-12-03:
+act 1 `c8463c18`, act 2 `b17d1017`, act 3 `c3dad458`, act 4 `e3bb0deb`, act 5 `0c832228`, act 6 `7b2b448f`, appendix
+`a3dea252`. **342 steps, no regression from the day's work and no app fix needed.** Gaps: runbook-wrong (fixed in the
+act commits or `fae445da`, `4679c9a6`, `78f46bdc`), mostly counts T170's seed shifted; harness slips (all replayed; act 3
+left a second withdrawn MSF campaign for du Plessis); four new defects, proposed: T433 (a menu press on the open page does
+not re-read it), T434 ("a Self-Assessment and learning plan"), T435 (a re-admitted trainee's Home shows the old
+programme), T436 (a finished portfolio prints an EPA's current title). Every outcome query matched; the sink held 105
+mails, all expected; no log named a cast address. The flow 20 PDF baseline is re-captured (ten files), and
+`check_baseline_paths.py` reports missing 0. Not shown on this date: T429's November exemption (du Plessis's last day
+fell in December). Dumps `recovery/scenario-r1203-post-act{1..6,A}.dump`.
+
 ## Why this replay
 
 Everything built since the last whole replay (flow 20, T405, 2026-12-01) has been checked by the suites but not by a

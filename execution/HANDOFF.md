@@ -2,43 +2,9 @@
 
 Cap: 80 lines. The most recent session only; `harness.py trim` archives the rest into `log/`.
 
-## Session 2026-12-02 (Opus): the second queue drain
+## Session 2026-12-03 (Opus): flow 21, three drains, the College's answers, T275, the full replay
 
-The operator: T359 yes; T347, T352 accepted as built; T340's lockout clear kept and T414 filed; "promote all the
-proposals"; "drain the queue again"; T388 institution wins; T374 admit an existing account (D61); T407 wording only;
-T363 all four; T406 held back; drop the leaked test schemas. Triage (two Sonnet), then q10–q19, one Opus and one Sonnet
-review each; squashed `7d690b79`, `81914646`, `03a5d6f4`, `dd648a95`, `3128c73c`, `d1285c82`, `edd4c2d4`, `f84a4909`,
-`1206c409`, `d675ffd5`. 35 closed (T378, T384, T389, T393 found done). Migrations: T365_AgendaLineIsOpportunistic,
-T359_ReminderPerAssessor. Final: 0 warnings; 975/5063/1294/58/5255/604. **Not pushed.**
-- **For review (the operator's):** T411's mail wording, no mail on unlock, not listed on My data rights; T404 whether a
-  graduate's menu shows MSF reports; T407 CollegeAdmin may edit words, name and description locked, a release discards
-  a words draft; T374 the Admit link on every staff page, Trainee comes first; T377 a hand-removed role returns at SSO
-  while the group grants it; T359 institutional admins and Administrators cannot reassign; T414 ten networks can send
-  ten mails an hour; T411 one lock mail per lock cycle; adopted on recommendation: T386, T410.
-- **For the deploy (T157):** two more migrations; forms open at the deploy are refused once (`__Host-Antiforgery`);
-  `Email__SmtpHost` needed (lock mails). Possible follow-ups not filed: an admin's name change on an SSO account reverts.
-- **T406 + T415 done (`b074155b`):** QuestPDF 2026.9.2 fixes the GC corruption (0 bad in 693 stressed renders); the no-GC
-  workaround is gone; veraPDF 1.30.4 (C:\Users\Renier\tools\verapdf) passes all 11 PDFs on PDF/UA-1. Deploy: QuestPDF's
-  native files were renamed. PDF baseline hashes stale.
-- **Lesson:** parallel batches ran Integration at once on one dev DB: 2 h runs, 152 leaked `it_` schemas (dropped).
-  Builders now skip Integration; it runs once on master (memory saved). `wombat_scenario_q19` left in PostgreSQL.
-- **The next replay:** A.5.15a–b, A.8.1–2 new; many Expects carry "predates T…"; PDF and EPA-list screenshots stale.
-
-**After:** T106 split and closed: item 1 done by T342, 5 into T019-c, T419 dropped (operator); T416-T418 built
-(`acaf2d6a`, review must fixed): readers judge by the pin, typed form values (older rows retyped on their next move),
-a Who fills in input. Suites 1030/5085/1314/58/5269/604.
-
-**Then:** the College message (`knowledge/college-message-2026-12.md`, fifteen questions, ready to send); the T019 plan
-adopted ("proceed", all five recommendations): T019-b..g dropped for T420 (flow 21) and T421 (F1, built `dd021f27`:
-one show_if evaluator; equals on a multi-choice = includes, set = non-blank). Flow 21: brief and round 1 ask
-(`4471f469`, answers `d109b1c8`), canvas "Wombat 21" https://claude.ai/artifact/EHjQK7VWHXYoqprGFwXj5d with the design
-system, the mark and 32 references. Deploy (T157): also scan show_if operators (local DBs hold only not_equals).
-
-**Flow 21 designed (T420):** round 1 (20 boards; pick: the hybrid on A, with C's Fill-with chips; `4fa0d235`),
-round 2 (167; three Sonnet reviews; 73 findings merged, Q15-Q22 all as recommended; `1de98c56`, `01a15419`), round 3
-(148, on page Round 3 of the same canvas; check `5f9dd696`: ready to build, 6 should residuals). Decisions in the
-brief § 6 (T14 final-state moves refused, T18 duplicate names refused, T2 Scale/Likert compare, T13 "rule", Q14 values).
-T422 and T423 proposed. Build notes: round-2-review.md § Build notes (the round 3 Spec lacks them; read the file).
+The 2 December part (the second drain, T106, the College message, flow 21's design) is in `log/_handoff_history.md`.
 
 **Flow 21 done (T420, 2026-12-03):** squash `1bd18cf4`; replay "Acts 1-3 fresh + 3 checks" on `wombat_scenario_t420`
 (kept, with the sink and dumps post-act1..3, post-actA): acts `f7396ad0`, `42adb9de`, `a2b0090a`, checks `6b5bd8b8`;
@@ -77,4 +43,9 @@ BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
 - **For the next replay:** acts 4-6 and the appendix (flow 21 played 1-3 only); 3.17a and 4.16's slot; act counts shifted by T170's seed; T431's rewritten steps; PDF baseline
   predates T429; activity-type ids shift by one from msf_cpsa.
 
-**Next:** T157, the deploy (operator); the College follow-up (`knowledge/college-message-2026-12-followup.md`) to send.
+- **Full replay (operator: "run the full replay"):** acts 1–6 and the appendix on `wombat_scenario_r1203` (PG 18, kept,
+  with its sink and dumps), one Opus per act: 342 steps, no regression; runbook counts fixed; T433–T436 proposed. Tools
+  now use PG 18's client (`4e84d943`). Result: `design/replays/2026-12-03-full/brief.md` § Result.
+
+**Next:** T157, the deploy (operator); the College follow-up (`knowledge/college-message-2026-12-followup.md`) to send;
+T433–T436 for the operator to rank.
