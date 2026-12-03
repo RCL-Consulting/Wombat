@@ -67,7 +67,7 @@ $appDir = Join-Path $root ".scenario-app"
 $recoveryDir = Join-Path $root "recovery"
 $webProject = Join-Path $root "src/Wombat.Web/Wombat.Web.csproj"
 
-$pgBin = "C:\Program Files\PostgreSQL\16\bin"
+$pgBin = "C:\Program Files\PostgreSQL\18\bin"
 $psql = Join-Path $pgBin "psql.exe"
 $pgDump = Join-Path $pgBin "pg_dump.exe"
 $pgRestore = Join-Path $pgBin "pg_restore.exe"

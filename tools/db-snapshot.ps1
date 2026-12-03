@@ -21,7 +21,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$pgBin = "C:\Program Files\PostgreSQL\16\bin"
+$pgBin = "C:\Program Files\PostgreSQL\18\bin"
 $pgDump = Join-Path $pgBin "pg_dump.exe"
 $pgRestore = Join-Path $pgBin "pg_restore.exe"
 $psql = Join-Path $pgBin "psql.exe"
