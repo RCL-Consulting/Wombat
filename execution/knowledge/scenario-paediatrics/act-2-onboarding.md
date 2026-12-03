@@ -673,8 +673,8 @@ Do: Sign in, open Decision panels and Edit the panel. Seat Botha as Member, pres
 Expect: The list offers her New panel and an Edit on this panel, a Speciality-scoped panel in her speciality at her
   institution (T194). The panel's page has no Decides for section (T431). Save panel reads "Panel members updated.
   Thandi Zulu chairs, with 2 members and 1 external member.", with the focus on it. Back on the list, Members names the
-  four, "4: Thandi Zulu (chair), …, John van Rensburg (external)", with Sarah Botha, then David Naidoo, between (the
-  members in the picker's surname order).
+  four, "4: Thandi Zulu (chair), …, John van Rensburg (external)", with David Naidoo, then Sarah Botha, between (the
+  chair first, then the members by display name: T370's `PanelOrder`, not the picker's surname order).
 Note: The Actual below predates T431; the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): The list offered her New panel and "Edit Paed Annual Review
   Panel" (Members "3: Thandi Zulu (chair), David Naidoo, John van Rensburg (external)"). On the panel's page Decides
