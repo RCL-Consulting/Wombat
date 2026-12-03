@@ -752,6 +752,7 @@ seeded types share a name: the ten Demo types are named without "(Paediatrics)".
 | `portfolio_review_cpsa` | Portfolio and Logbook Review (Paediatrics) | Portfolio and logbook review | unrated; credits nothing |
 | `msf_cpsa` | Multi-Source Feedback (Paediatrics) | MSF | system-managed; credits nothing (D8) |
 | `learner_feedback_cpsa` | Learner Feedback (Paediatrics) | Learner feedback | system-managed; credits nothing (D35) |
+| `self_assessment_cpsa` | Self-Assessment and Learning Plan (Paediatrics) | Self-assessment and learning plan | unrated; credits nothing (T170) |
 
 ### Step 1.25 — A College instrument is read-only to KGK
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
@@ -1157,7 +1158,7 @@ Gap: none
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/activity-types
 Do: Press Activity types in the trail and read the list. Then search `KGK` and press Show.
-Expect: "26 activity types." above the table, 25 rows, and no two share a name. Her own two types come first, by name,
+Expect: "25 activity types." above the table, 25 rows, and no two share a name. Her own two types come first, by name,
   then the others by name in one run, interleaved, not grouped (T398, Q11: "Mini-CEX" and "Mini-CEX (Paediatrics)" are
   neighbours); the groups below are for reading, not the page's order:
   - `KGK QI Project`, set by "Kgosi Kgari Teaching Hospital" over "Institution", Published "Not published", Draft
@@ -1171,7 +1172,7 @@ Expect: "26 activity types." above the table, 25 rows, and no two share a name. 
   New from an existing type… (T420, R3-F01). The search leaves her two rows only, under "2 of 25 activity types match
   “KGK”.", which takes the focus. Which of these types a KGK registrar is offered is checked in Act 2.
 Note: The no-match state is read here too (states.md): searched for `zzz`, the page reads 'No activity types match
-  "zzz".' and "The search is kept above. Clear it to see all 24.", with Clear the search, not the empty catalogue's
+  "zzz".' and "The search is kept above. Clear it to see all 25.", with Clear the search, not the empty catalogue's
   words (T326). The Actual below predates T420; the next replay records its own.
 Actual (2026-12-03, T420 replay, wombat_scenario_t420): "24 activity types.", 24 rows, 24 distinct names: KGK QI
   Project (Kgosi Kgari Teaching Hospital over Institution, Not published, "Saved 2026-12-03", Active, "Edit KGK QI
@@ -1192,8 +1193,8 @@ Expect: New from an existing type… (aria-haspopup "dialog") opens the dialog "
   published version is copied into a new draft in Kgosi Kgari Teaching Hospital: the form, the workflow and the
   credit rules. Nothing is saved until you press Save draft." "Copy which type?" is required and takes the focus, on
   "Choose a type", with the help "The published types you can read. A type a Wombat release writes is not offered.".
-  It offers 21 types in three groups by whose they are (R2-F02, F03): Kgosi Kgari Teaching Hospital (1, KGK Teaching
-  Session Log), CPSA (10) and DEMO-C (10), each by name. KGK QI Project is not offered (it is unpublished), nor the two
+  It offers 22 types in three groups by whose they are (R2-F02, F03): Kgosi Kgari Teaching Hospital (1, KGK Teaching
+  Session Log), CPSA (11) and DEMO-C (10), each by name. KGK QI Project is not offered (it is unpublished), nor the two
   types a Wombat release writes (Q18).
   - **Copy** goes to /admin/activity-types/new?from=`{ActivityTypeId}`, headed "New activity type", on Details, Publish
     unavailable with "Save a draft to publish.". A standing info line above the strip reads "A copy of KGK Teaching
