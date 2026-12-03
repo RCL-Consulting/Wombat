@@ -40,7 +40,9 @@ round 2 (167; three Sonnet reviews; 73 findings merged, Q15-Q22 all as recommend
 brief § 6 (T14 final-state moves refused, T18 duplicate names refused, T2 Scale/Likert compare, T13 "rule", Q14 values).
 T422 and T423 proposed. Build notes: round-2-review.md § Build notes (the round 3 Spec lacks them; read the file).
 
-**Next:** flow 21's build plan and lanes (§ 0 F2/F3, lanes A-D), reviews, render sweep, replay, design system re-sync
+**Flow 21 built and replaying (2026-12-03):** squash `1bd18cf4`; replay "Acts 1-3 fresh + 3 checks" on `wombat_scenario_t420` (sink kept): act 1 `f7396ad0` (T424), act 2 `42adb9de`, act 3 `a2b0090a`, no flow 21 regression; T425 proposed (a hidden field's typed value is stored, by design; operator decides). Checks agent running: 6.14a, A.7.9, A.7.14, scratch state captures, dump post-actA. Then: design system v63, BRIEF § 11, close T420, STATE, push.
+
+**Was next:** flow 21's build plan and lanes (§ 0 F2/F3, lanes A-D), reviews, render sweep, replay, design system re-sync
 (v63); then T157 (the deploy).
 
 ## Session 2026-11-30 to 12-01 (Opus): T405, flow 20 (the PDFs), with T310: done
