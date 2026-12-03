@@ -1,12 +1,14 @@
 ---
 id: T425
 title: Drop a hidden field's value at save
-status: queued
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-03
 promoted: 2026-12-03
+started: 2026-12-03
+completed: 2026-12-03
 ---
 
 # T425 — Drop a hidden field's value at save
@@ -36,11 +38,12 @@ read the data after dropping. The page keeps a typed value until the save. DESIG
 
 ## Verification
 
-- [ ] 3.19's path: the hidden consultant is not in `DataJson` after Log — Application test, and the step replayed
-- [ ] A shown value is stored (3.18b) — test
-- [ ] A hidden user field is not judged by `NomineeGate` — test
-- [ ] A chain (a hidden field whose value another condition reads) behaves as documented — test
-- [ ] Suites green; Integration once on master
+- [x] 3.19's path: the hidden consultant is not in `DataJson` after Log — Application test (`HiddenFieldDropTests`); **the
+      step not replayed on a live database** (the next replay records 3.19's Actual)
+- [x] A shown value is stored (3.18b) — test
+- [x] A hidden user field is not judged by `NomineeGate` — test
+- [x] A chain (a hidden field whose value another condition reads) behaves as documented — test
+- [x] Suites green; Integration once on master
 
 ## Related
 
@@ -62,3 +65,11 @@ T420, T421 (`ShowIf`); `NomineeGate.cs`, `SchemaValidator`.
 - S1: erasure renames a nominee id in `DroppedJson` but not free text, the same limit as `SnapshotJson`.
 - S2: the access report omits `DroppedJson` as it omits `SnapshotJson`: consistent, both history.
 - S3: a nominee `user` field no `field:` rule names may still be hidden, and its value dropped (and recorded).
+
+## Outcome (2026-12-03)
+
+q20 (`ef443537`, reviews `59f12d2d`, `07f88d13`; squash `e773d975`). Operator: drop at every save, and record it.
+Drops settle to a fixed point; recorded in `ActivityTransition.DroppedJson` (migration `T425_TransitionDroppedJson`) on the
+create's or move's row, or a `#save-draft` row that no move reader counts; the audit entry names fields only (review M1).
+Publish refuses a condition that could hide a field a `field:` rule names (`ShowIfHidesActorField`). Suites on master:
+1176/5166/1348/58/5616/604, 0 warnings.

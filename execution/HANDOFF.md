@@ -45,11 +45,16 @@ T422 and T423 proposed. Build notes: round-2-review.md § Build notes (the round
 no flow 21 fault. Design system **version 67** (planned 63; the type's releases moved the count): records `5a08c5dd`,
 index `a3363b8f`; T338's 13 redrawn icons re-uploaded. DESIGN.md's condition read brought to the code (`75116a7c`).
 BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
-- **Proposals reviewed (operator, 2026-12-03):** all six promoted, files filled in (the harness's `propose` left
-  them as bare templates): T422, T425 at P2 (T425 decided: drop a hidden field's value at every save); T423 reframed
-  (the portfolio groups by type, not name); T424, T426, T427 at P3, one builder batch. `wombat_scenario_t420` dropped,
-  the sink stopped (operator). Catalogue records' Status button not full width at 390 (noted, not filed).
+- **Third drain (operator: "empty the queue", 2026-12-03):** six proposals promoted (T425 decided: drop a hidden
+  field's value at every save, then "drop, but record it"); q20–q23, one Opus each, Sonnet reviews (T425 three), squashed:
+  T422 `e18177fb` (one role-aware list rule: a CollegeAdmin's institution claim no longer reads that institution's
+  types), T424/T426/T427 `b3c7965b`, T423 `36682d73`, T425 `e773d975` (migration T425_TransitionDroppedJson; a
+  `#save-draft` history row; the audit names fields only). Integration 604 once on master. T428 proposed.
+- **For review (the operator's):** T423's ", set by ‹owner›" headings and "(i of n)"; T425's refusal words
+  (build-contracts § 6) and the S1–S3 notes (erasure leaves free text; access report omits DroppedJson; a nominated
+  field no `field:` rule names can still be hidden); 3.19 not yet replayed live. Harness: `task propose` drops `--why`.
+- **For the deploy (T157):** one more migration (T425).
 - **Replay leftovers:** acts 4-6 and most of the appendix not replayed this time; 2.31's reload not played;
   `replay-pw.env` holds two WB_PW_KRUGER lines (the last is right).
 
-**Next:** T422 and T425 (P2), then the builder batch and T423; T157, the deploy (operator).
+**Next:** T157, the deploy (operator); T428 is the operator's to rank.
