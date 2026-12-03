@@ -1,11 +1,12 @@
 ---
 id: T432
 title: Decisions due reads a registrar's EPAs as Missed before their six months of training are complete
-status: proposed
-priority:
+status: queued
+priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-03
+promoted: 2026-12-03
 ---
 
 # T432 — Decisions due reads a registrar's EPAs as Missed before their six months of training are complete
