@@ -1,0 +1,85 @@
+# The 2026-12-03 full replay — brief
+
+The whole runbook (`execution/knowledge/scenario-paediatrics/`: acts 1 to 6 and the appendix) played on a **fresh
+database built from master**, after flow 21 and the day's three drains. Asked by the operator ("run the full replay").
+**One agent per act**, in order, each handed the database as the act before left it, with a dump after each act.
+
+## Why this replay
+
+Everything built since the last whole replay (flow 20, T405, 2026-12-01) has been checked by the suites but not by a
+person's journey. Acts 1–3 were replayed for flow 21 this morning (`f7396ad0`, `42adb9de`, `a2b0090a`) but only
+before most of the following landed; acts 4–6 and the appendix last ran on 2026-12-01. Since then, on master:
+
+| Task | What a replayer will see | Runbook steps written for it, not yet played |
+|---|---|---|
+| T420 (flow 21) | the builder's editors | 1.24–1.32, 1.27b, 1.27c, 3.18, 3.18b, 6.14a, A.7.9, A.7.14 (played this morning) |
+| T422 | the type editor and copy read only what the list shows | — |
+| T423, T428 | same-named types split, with owner words, in the portfolio and the committee snapshot | — |
+| T424, T426, T427 | builder preview note; Who box refusal; a named state's delete | — |
+| T425 | a hidden field's value dropped at save and recorded ("Removed when hidden") | 3.18b, 3.19 |
+| T429 | semester 2 and the year end 31 December; no December notice | Expects in acts 2–6 at `12-31` |
+| T430 | a registrar off a sitting's agenda until six months of training | act 4 setup note |
+| T431 | one committee decides every EPA; no neonatal routing | 2.20–2.25, 4.13, 4.14, 6.26, 6.30, A.7.7 |
+| T170 | the six-monthly self-assessment, signed off by a mentor | 3.17a (new), 4.16's slot, counts in acts 1–6 |
+| T432 | Decisions due: "Not yet assessed" before six months | 4.2 |
+
+Many Expects carry "Note: The Actual below predates T…": write the new Actual, leave the Note.
+
+## The setup (act 1's agent does it, then records it here)
+
+- **`<G>`** = `C:\Users\Renier\AppData\Local\Temp\claude\67560d182d14635f\30e0c4a9-8b2b-42ec-afae-717cb5bb63ce\scratchpad\g1203`:
+  - `pw\`: the T420 replay's helpers (`lib.mjs`, `chrome.mjs`, playwright-core). `castPw` now reads the **last**
+    `WB_PW_<SURNAME>` line, so a re-registration's new password wins.
+  - `sink\`: `sink.mjs`, `mail.py`, `shot.mjs`, with **no mail yet**; start it detached before the app
+    (`Start-Process node -ArgumentList '<G>\sink\sink.mjs' -WindowStyle Hidden`) and check `python -I <G>\sink\mail.py status`.
+  - `replay-pw.env`: **empty**; this replay's own. No other replay's file is read.
+  - `act-<N>\`: each act's scripts and `out\`.
+- **The database** `wombat_scenario_r1203` on **PostgreSQL 18** (dev moved there with T275; `tools\scenario-replay.ps1`
+  now uses 18's client): `powershell -File tools\scenario-replay.ps1 create wombat_scenario_r1203`, then `publish`
+  from master (record the commit), then `start wombat_scenario_r1203 5186 smtp=keep` on **port 5186**. Record the last
+  migration applied on start (expect `..._T431_OneCommitteeDecidesEveryEpa` or later). Scratch apps: port 5187, without
+  `smtp=keep`, on `wombat_scenario_r1203_s<n>` restored from a dump; drop each scratch database when done.
+- **The day.** D is each act's own real date in South African time; record it per act. `J` is 2026-01-15. Dates are
+  computed from D (README § The clock). An act played on a later day says so; a date that differs for that reason is
+  an Actual, not a regression. D in December reads the December end (T429): "‹n› more by ‹Y›-12-31", no notice.
+- **Dumps:** `recovery/scenario-r1203-post-act1.dump`, `-act2`, …, `-actA` (`tools\scenario-replay.ps1 dump
+  wombat_scenario_r1203 scenario-r1203-post-act<N>`). Never committed.
+
+## The mechanics (unchanged; read them there)
+
+`design/flows/21-builder-editors/replay-brief.md` §§ "The cast's passwords", "The browser" and "What to record, per
+step" hold for this replay with these substitutions: `g420` → `g1203`, `wombat_scenario_t420` → `wombat_scenario_r1203`,
+the Actual tag `(<D>, T420 replay, wombat_scenario_t420)` → **`(<D>, full replay, wombat_scenario_r1203)`**. In short:
+**no password is ever printed, written into a tracked file or quoted**; full-page captures go through `shot()` (it scrolls
+to the top first; check the top-left pixel is the sidebar's navy); press Tab after `fill`; one long-lived headless Chrome
+per person (`node <G>\pw\chrome.mjs <port> <name>`), stopped at the act's end.
+
+**Screenshots:** `design/baseline/act-<N>/<step>-<n>-<slug>.png` (gitignored), keeping a step's existing file name for
+the same state. `states.md` rows are captured at the step their row names; a row whose words changed with a task above
+is retaken. At the end of the appendix, `python -I design/tools/check_baseline_paths.py` should report `missing 0`
+(rows that need a scratch are taken on a scratch from `post-actA`, as flow 21's brief describes).
+
+## How a fault is reported
+
+- A **fault in anything listed above** that is **small** (one component, one rule, one word, one runbook line) is fixed
+  on master as its own commit, the app republished and restarted, and the step replayed; its Gap reads
+  `regression-<task> (fixed <commit>): …`. Run the suites the fix touches (never `--no-build`; **never Integration** —
+  the integrator runs it once at the end). Anything larger is **not fixed**: it is the step's Gap and goes in the act's
+  report.
+- Gap classes: **regression-‹task›**, **known-task** (cite it), **runbook-wrong**, **new-defect**, **not-played**,
+  **harness**.
+- Stop and report only if the app, the sink or the database is broken so the act cannot continue.
+
+## Each act's end
+
+1. The act file's outcome queries (`act-<N>\outcome.sql` if the act has one, `tools\scenario-replay.ps1 sql`), each
+   against its comment.
+2. The sink's count and every mail the act caused, by seq, step, To and Subject; the act's part of the app log
+   searched for the cast's addresses (none may appear).
+3. The dump.
+4. The act file's Actuals and Gaps, and any `states.md` changes, committed on master as
+   `docs(replay): full replay act <N> (2026-12-03)`, with the trailer `Co-Authored-By: Claude Opus 5.5
+   <noreply@anthropic.com>`. Baseline images are not committed. **Never push.**
+5. A short section below, "Act <N>", for the next act's agent: D, the ids recorded, the app/sink state, anything odd.
+
+## Acts
