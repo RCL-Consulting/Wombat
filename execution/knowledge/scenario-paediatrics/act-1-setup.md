@@ -80,16 +80,13 @@ Note: The sign-in page offers no institutional sign-in, because dev configures n
   starts on a Monday after 10:00 SAST or a Tuesday before it, and then the line reads "All 8 jobs last succeeded."
   The replay runs against the SMTP sink (README § Mail, T403), so Mail reads OK; Not configured is the log sender's
   line, read on a start without `smtp=keep` (Q18).
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Sign-in (no institutional sign-in offered) landed on Home, tab
-  "Home · Wombat", "Administrator · Semester 2, 2026", no header action, no switch; two cards. System health in order:
-  Database "OK", "The database answers."; Mail "OK", "Nothing sent since 2026-09-04 02:02 SAST; none waiting; none
-  dropped in the last 24 hours." (read 02:02 SAST on D: now less 90 days); Scheduled jobs "OK", "7 jobs last
-  succeeded. weekly-coordinator-digest has not run yet: its first run is 2026-12-07 10:00 SAST.", Scheduled jobs in
-  the footer. Accounts "9" over "accounts", "Every account Wombat holds but an erased one.", "None is locked.", Users.
-  No Maintenance card. Sidebar "Acting as Administrator" over Home; Platform (Scheduled jobs, Audit log, SSO mappings,
-  Data rights requests); Organisations (Institutions, Colleges); People (Users, Invitations); Catalogue (EPAs,
-  Curricula, Activity types, Entrustment scales); Reviews (Decisions due, Committee reviews, Decision panels); My data
-  rights; "Demo Administrator", Sign out. Sink 0 mails.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Sign-in (no institutional sign-in) landed on Home,
+  "Administrator · Semester 2, 2026", no header action, no switch; System health in order: Database "OK", "The
+  database answers."; Mail "OK", "Nothing sent since 2026-09-04 14:38 SAST; none waiting; none dropped in the last 24
+  hours." (now less 90 days); Scheduled jobs "OK", "7 jobs last succeeded. weekly-coordinator-digest has not run yet:
+  its first run is 2026-12-07 10:00 SAST.", Scheduled jobs in the footer. Accounts "9", "Every account Wombat holds
+  but an erased one.", "None is locked.", Users. No Maintenance card. The sidebar grouped as the Expect, Home lit;
+  "Demo Administrator", Sign out. Sink 0 mails.
 Gap: none
 
 ### Step 1.2 — The CPSA is among the Colleges
@@ -105,10 +102,10 @@ Expect: Under the subtitle "The national Colleges. Each College's admin keeps it
     of South Africa; owns the national Paediatric EPA catalogue.";
   - `Demo College` (`DEMO-C`).
   Create college sits beside the h1 (Q20). No College is named "College of Paediatricians" alone.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: Colleges from the nav, the quoted subtitle,
-  caption "Every College", Create college beside the h1; two rows, College of Paediatricians of South Africa (CPSA,
-  the description word for word, Active, 2026-12-03) and Demo College (DEMO-C, Active, 2026-12-03), each Edit and
-  Specialities named for the row. No "College of Paediatricians" alone.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected: the quoted subtitle, Create college, caption
+  "Every College"; College of Paediatricians of South Africa (CPSA, the description word for word, Active, 2026-12-03)
+  and Demo College (DEMO-C, Active, 2026-12-03), each "Edit …" and "Specialities of …" named for the row. No "College
+  of Paediatricians" alone.
 Gap: none
 
 ### Step 1.3 — The CPSA's own record
@@ -124,12 +121,11 @@ Expect: The page is "College of Paediatricians of South Africa", and so is its t
   are.", with Deactivate… (an outline button that asks first) (D56; flow 18's Q5). Leaving saves nothing, and the list
   is unchanged.
 Note: The Actual below predates T401; the next replay records its own.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Edit opened /admin/colleges/2: h1 and tab "College of
-  Paediatricians of South Africa", "CPSA · Active", trail Home › Colleges › College of Paediatricians of South Africa,
-  no Back link. Under "* marks a field you must fill in." Name, Short code and Description hold 1.2's values, then
-  Cancel and Save; no Active box. A Status region: "Active A new invitation can name it. Deactivating it changes only
-  that: …, carry on as they are." with Deactivate…. Cancel returned to the unchanged list. {CollegeId} = 2.
-Gap: none (T401 no longer differs: the Status section is built)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): /admin/colleges/2, h1 and tab "College of Paediatricians of
+  South Africa", "CPSA · Active", the trail, no Back; Name, Short code, Description hold 1.2's values; Cancel, Save,
+  no Active box; Status "Active A new invitation can name it. Deactivating it changes only that: …, carry on as they
+  are." with Deactivate…. Cancel returned to the unchanged list. {CollegeId} = 2.
+Gap: none
 
 ### Step 1.4 — The CPSA ladder has six rungs
 Role: Administrator — the platform operator
@@ -148,12 +144,11 @@ Expect: The list has two scales: `CPSA Paediatric Entrustment Scale v11.1` at 6 
   Remove: "Rungs can be reordered or removed only while nothing uses this scale." sits above Add level (T395, Q16).
 Note: Scales are platform records (T057). Only an Administrator opens one. An InstitutionalAdmin (Step 1.22) and a
   CollegeAdmin (Step 1.15) read the list, and only an Administrator opens a scale's page (D57).
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: two scales, CPSA Paediatric Entrustment Scale
-  v11.1 at 6 and O-R Scale at 5; Create scale; Edit and Delete… on each row ("Delete CPSA Paediatric Entrustment Scale
-  v11.1"). Edit opened /admin/entrustment-scales/2, h1 and tab "CPSA Paediatric Entrustment Scale v11.1", "A ladder
-  shared by every College and institution.", h2s Details and Levels; rows headed Order 1-6, labelled 1, 2, 3a, 3b, 4,
-  5, from "Not entrusted to act…" to "Supervises others…"; no Up, Down or Remove, "Rungs can be reordered or removed
-  only while nothing uses this scale." above Add level. Cancel returned unsaved. {ScaleId} = 2.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected: two scales, the CPSA ladder 6 and O-R Scale 5;
+  Create scale; "Edit …" and "Delete …" per row. /admin/entrustment-scales/2, h1 and tab as quoted, "A ladder shared
+  by every College and institution.", Details and Levels; Order 1 to 6 labelled 1, 2, 3a, 3b, 4, 5, "Not entrusted to
+  act…" to "Supervises others…"; no Up, Down or Remove, "Rungs can be reordered or removed only while nothing uses
+  this scale." above Add level. Cancel saved nothing. {ScaleId} = 2.
 Gap: none
 
 ### Step 1.5 — Invite Dr Kruger as the CPSA's CollegeAdmin
@@ -197,21 +192,18 @@ Expect:
 Note: Only an Administrator is offered College admin (T093). With `Email__SmtpHost` unset (the log sender), nothing ever
   reports the mail as sent. After an hour the row reads "Not delivered", with a note row under it, and offers Resend (T283). That state
   belongs to `states.md`.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): The list: "Invitations", the quoted subtitle, Invite a person,
-  "No active invitations" / "Issue an invitation to create the first onboarding link.". Invite a person: tab "Invite a
-  person · Wombat", trail Home › Invitations › Invite a person, the two lines; Email starred; eight role radios with
-  descriptions, none chosen, no Administrator, no scope field. College admin draws "College *" alone ("Choose a
-  College", CPSA, Demo College). First press: "A college is required for a college administrator.", the select
-  aria-invalid and focused; no link. Second press: the result focused, "Invitation issued for
-  kruger@cmsa.wombat.local. Its email is being sent. Copy the link below — it is shown only once.", the labelled link,
-  "It works until 2026-12-17. …", Open Invitations, the form under "Invite the next person"; Copy link: "Link copied."
-  and "Copied", the clipboard equal to the field. At 390 nothing sideways. The row: "1 active", the quoted caption,
-  "College admin" over CPSA, 2026-12-03 over "02:04 SAST", 2026-12-17, Delivery "Sent" as the list landed and after a
-  10 s reload, Revoke…. Mail seq 1, To kruger@cmsa.wombat.local, "Your Wombat invitation: College admin at College of
-  Paediatricians of South Africa", From Wombat <noreply@wombat.local>, no Reply-To, h1 "Register for Wombat", img 0,
-  remote 0, "You are invited to Wombat as College admin at College of Paediatricians of South Africa.", "… it works
-  until 2026-12-17.", links agree on /account/register/start; no inviter, no "Questions" line; the log "(tags:
-  invitation) sent on attempt 1."
+Actual (2026-12-03, full replay, wombat_scenario_r1203): The list: the quoted subtitle, "No active invitations" /
+  "Issue an invitation to create the first onboarding link.". Invite a person (tab too, trail as quoted): the two
+  lines, Email *, eight role radios with descriptions, none chosen, no Administrator, no scope field. College admin
+  drew "College *" alone (Choose a College, CPSA, Demo College). First press: "A college is required for a college
+  administrator.", the select invalid and focused, no link. Second press: the result focused, "Invitation issued for
+  kruger@cmsa.wombat.local. Its email is being sent. Copy the link below — it is shown only once.", "Registration link
+  for …", "It works until 2026-12-17. …", Open Invitations, "Invite the next person"; Copy link: "Link copied.",
+  "Copied", the clipboard equal to the field; 390 nothing sideways. The row: "1 active", the caption, "College admin"
+  over CPSA, 2026-12-03 over "14:39 SAST", 2026-12-17, "Sent" at once and after a 10 s reload, Revoke…. Mail seq 1, To
+  kruger@cmsa.wombat.local, "Your Wombat invitation: College admin at College of Paediatricians of South Africa", h1
+  "Register for Wombat", the two sentences ("… until 2026-12-17."), the links agree, no inviter, no "Questions" line,
+  img 0, remote 0; logged "(tags: invitation) sent on attempt 1.".
 Gap: none
 
 ## Phase 1.B — The Administrator creates KGK and invites Prof Mbatha
@@ -238,13 +230,13 @@ Expect: The list, subtitled "The institutions that hold Wombat's people and reco
 Note: This step used to be an SQL stand-in (T159). Played through the page, the save now writes KGK's audit row, which
   the stand-in never did. Since T376 the create form refuses in Wombat's words (InstitutionCreate.razor, the record's
   own refusals), so F-1.6b is expected closed.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: the list subtitled as quoted, one row Demo
-  Institution (DEMO, Active, 2026-12-03, Edit). Create institution: the quoted subtitle and lines, Name *, Short code
-  *, Contact email ("Optional."), no Status. The empty Save: "Type the institution's name. The record was not saved."
-  and "Type a short code. The record was not saved.", Name focused. Save landed on /admin/institutions/2, h1 and tab
-  "Kgosi Kgari Teaching Hospital", "KGK · Active", "Kgosi Kgari Teaching Hospital created." focused; Status "Active A
-  new invitation can name it." with Deactivate…. The trail's Institutions: KGK a second row, Active, 2026-12-03.
-  {InstitutionId} = 2.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected: the list subtitled as quoted, Demo Institution
+  (DEMO, Active, 2026-12-03, Edit). The create form: the quoted subtitle, Name * ("Up to 200 characters."), Short code
+  * ("Up to 32 characters."), Contact email ("Optional."), no Status. The empty Save: "Type the institution's name.
+  The record was not saved." and "Type a short code. The record was not saved.", Name focused. Save:
+  /admin/institutions/2, h1 and tab "Kgosi Kgari Teaching Hospital", "KGK · Active", "Kgosi Kgari Teaching Hospital
+  created." focused; Status "Active A new invitation can name it." with Deactivate…. The trail's Institutions: KGK a
+  second row, Active, 2026-12-03. {InstitutionId} = 2.
 Gap: none
 
 ### Step 1.7 — Invite Prof Mbatha as KGK's InstitutionalAdmin
@@ -260,13 +252,12 @@ Expect: No role is chosen until one is picked: Institutional admin is chosen her
   mbatha@kgk.wombat.local is emailed "Your Wombat invitation: Institutional admin at Kgosi Kgari Teaching Hospital"
   (R3-I02's shape), tagged `invitation`, reading "You are invited to Wombat as Institutional admin at Kgosi
   Kgari Teaching Hospital."; it names no inviter (issued by the Administrator, T403, Q14).
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Institutional admin draws "Institution *" alone ("Choose an
-  institution", Demo Institution, Kgosi Kgari Teaching Hospital). The result focused, "Invitation issued for
-  mbatha@kgk.wombat.local. …", "It works until 2026-12-17. …"; Copy link "Link copied.", "Copied", clipboard equal. "2
-  active": Mbatha first, "Institutional admin" over KGK, 2026-12-03 02:05 SAST, "Sent" (at once and after a 10 s
-  reload), then Kruger. Mail seq 2, To mbatha@kgk.wombat.local, "Your Wombat invitation: Institutional admin at Kgosi
-  Kgari Teaching Hospital", R3-I02's shape, "You are invited to Wombat as Institutional admin at Kgosi Kgari Teaching
-  Hospital.", no inviter; tagged invitation.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Institutional admin drew "Institution *" alone (Choose an
+  institution, Demo Institution, KGK). The result focused, "Invitation issued for mbatha@kgk.wombat.local. …", "It
+  works until 2026-12-17. …"; Copy link, the clipboard equal. "2 active": Mbatha first, "Institutional admin" over
+  KGK, 14:39 SAST, "Sent" at once and after a 10 s reload, then Kruger. Mail seq 2, To mbatha@kgk.wombat.local, "Your
+  Wombat invitation: Institutional admin at Kgosi Kgari Teaching Hospital", R3-I02's shape, "You are invited to Wombat
+  as Institutional admin at Kgosi Kgari Teaching Hospital.", no inviter.
 Gap: none
 
 ## Phase 1.C — Dr Kruger and Prof Mbatha register
@@ -291,15 +282,14 @@ Expect: The link answers with a redirect to `/account/register`, so the address 
   and Activity types (T394, Q12, Q17). The sidebar reads "Acting as College admin" over Home, Specialities, EPAs,
   Curricula, Activity types and Entrustment scales, then My data rights: the College writes its disciplines' activity
   types in the builder (T300, D52), and reads the scales (D57). The top bar names him "Anton Kruger".
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Seq 1's link answered 303 to /account/register; the address
-  holds no query and the source no token. "Complete registration" (tab too): "This invitation is for
-  kruger@cmsa.wombat.local, as College admin at College of Paediatricians of South Africa."; Email with "The address
-  this invitation is for. It cannot be changed here."; First name, Last name, Password with the six rules, Confirm
-  password, Register; "Not expecting this invitation? Ignore it: its link works until 2026-12-17." Register landed on
-  Home, "College admin · Semester 2, 2026", one National catalogue card with the quoted sentence and Specialities,
-  EPAs, Curricula, Activity types; sidebar "Acting as College admin" over Home, Specialities, EPAs, Curricula,
-  Activity types, Entrustment scales, My data rights; "Anton Kruger". Password in this replay's untracked file
-  (WB_PW_KRUGER). Sink still 2.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Seq 1's link answered 303 to /account/register; no token in
+  the address or the source. "Complete registration" (tab too), "This invitation is for kruger@cmsa.wombat.local, as
+  College admin at College of Paediatricians of South Africa.", Email with "The address this invitation is for. It
+  cannot be changed here.", First name, Last name, Password with six rules, Confirm password, Register, "Not expecting
+  this invitation? Ignore it: its link works until 2026-12-17." Register landed on Home, "College admin · Semester 2,
+  2026", the one National catalogue card with the quoted sentence and its four links; sidebar "Acting as College
+  admin" over Home, Specialities, EPAs, Curricula, Activity types, Entrustment scales, My data rights; "Anton Kruger".
+  Password in this replay's untracked file (WB_PW_KRUGER).
 Gap: none
 
 ### Step 1.9 — A used link is refused
@@ -309,10 +299,8 @@ Do: In another fresh session, open Kruger's link again.
 Expect: The page is "Invitation already used" (its tab too): "This invitation has already been used: an account was
   registered from it." and "If it was yours, sign in with that account.", with Sign in and "Forgotten your password?".
   It offers no form. The page refuses up front whatever no input could put right (T285).
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: in a fresh session seq 1's link reads "Invitation
-  already used" (tab too), "This invitation has already been used: an account was registered from it.", "If it was
-  yours, sign in with that account.", Sign in (/account/login) and "Forgotten your password?"
-  (/account/forgot-password); no form.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected: in a fresh session seq 1's link reads
+  "Invitation already used" (tab too), the two quoted lines, Sign in and "Forgotten your password?"; no form.
 Gap: none
 
 ### Step 1.10 — Prof Mbatha registers
@@ -340,15 +328,13 @@ Expect: The page reads "This invitation is for mbatha@kgk.wombat.local, as Insti
 Note: Until T376 (flow 12) the specialities card counted the whole national catalogue, 2 and 2 (T291 item 4, F-1.10a),
   and Entrustment decisions was reached only from Home's Quick links. The build counts KGK's adoptions, for the replay
   to confirm.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Seq 2's link redirected (303) with no token in the address or
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Seq 2's link redirected (303), no token in the address or
   source; "This invitation is for mbatha@kgk.wombat.local, as Institutional admin at Kgosi Kgari Teaching Hospital."
-  Register landed on Home, "Institutional admin · Semester 2, 2026", Invite a person (/admin/invitations/new); no
-  waiting line, no Quick links. People "1" "Institutional admin" (link "1 Institutional admin" to
-  /admin/users?role=InstitutionalAdmin), "1 account: yours.", Open Users; Curriculum 0 and 0, "Nothing is adopted yet.
-  Adopt the College's curriculum to set up a programme.", Open Curricula; Your institution (KGK,
-  paeds-admin@kgk.wombat.local, "Active" over "Set by a Wombat administrator.", Open Kgosi Kgari Teaching Hospital to
-  /admin/institutions/2). Sidebar as the Expect, no Curriculum adoptions; "Nolwazi Mbatha". Password in WB_PW_MBATHA.
-  Sink still 2.
+  Register landed on Home, "Institutional admin · Semester 2, 2026", Invite a person; no waiting line, no Quick links.
+  People "1" Institutional admin ("1 Institutional admin"), "1 account: yours.", Open Users; Curriculum 0 and 0,
+  "Nothing is adopted yet. Adopt the College's curriculum to set up a programme.", Open Curricula; Your institution as
+  the Expect, "Active" over "Set by a Wombat administrator.", Open Kgosi Kgari Teaching Hospital. The sidebar as the
+  Expect, no Curriculum adoptions; "Nolwazi Mbatha". Password in WB_PW_MBATHA. Sink still 2.
 Gap: none
 
 ### Step 1.11 — Both invitations are spent
@@ -358,8 +344,8 @@ Do: Reload the invitations list, then go Home.
 Expect: Active invitations reads "No active invitations", because a used invitation leaves the list. Home's Accounts
   reads two higher than in Step 1.1: 11 where Step 1.1 read 9, Dr Kruger's and Prof Mbatha's accounts added (Steps 1.8,
   1.10).
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: the reloaded list reads "No active invitations";
-  Home's Accounts "11". Mail now "Mail is sent. Last sent 2026-12-03 02:05 SAST; none waiting; none dropped in the
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected: the reloaded list "No active invitations";
+  Home's Accounts "11"; Mail now "Mail is sent. Last sent 2026-12-03 14:39 SAST; none waiting; none dropped in the
   last 24 hours."
 Gap: none
 
@@ -385,11 +371,11 @@ Expect: He is redirected to his own College's tree, `/admin/colleges/{CollegeId}
   It offers no Back to colleges and no other link to the Colleges list, which does not admit him (T291 item 2, Q9). His
   menu's Specialities stays lit on it (T331), and the trail above the header reads Home › Specialities › College of
   Paediatricians of South Africa.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Specialities went on to /admin/colleges/2/specialities, h1 and
-  tab "Specialities", the quoted subtitle, trail Home › Specialities › College of Paediatricians of South Africa. One
-  section, h2 Paediatrics, "Specialist training in Paediatrics. · Active", Edit ("Edit the speciality Paediatrics")
-  and Create sub-speciality ("Create sub-speciality of Paediatrics"); caption "Sub-specialities of Paediatrics", one
-  row. No Demo speciality; Create speciality; no Back or Colleges link. {SpecialityId} = 2.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Specialities went on to /admin/colleges/2/specialities, h1
+  and tab "Specialities", the quoted subtitle, the trail; one section Paediatrics, "Specialist training in
+  Paediatrics. · Active", "Edit the speciality Paediatrics" and "Create sub-speciality of Paediatrics"; caption
+  "Sub-specialities of Paediatrics", one row. No Demo speciality; Create speciality; no Back or Colleges link.
+  {SpecialityId} = 2.
 Gap: none
 
 ### Step 1.13 — The Paediatrics sub-speciality
@@ -404,10 +390,10 @@ Expect: The old address sends him, in place, to the tree at the Paediatrics sect
   Entrustment Scale v11.1`, Active, and Edit, named "Edit the sub-speciality Paediatrics". There is no "Speciality:
   Paediatrics" and no Back to specialities. The sub-speciality shares its speciality's name, and there is no "General
   Paediatrics".
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Typed /admin/specialities/2/sub-specialities landed on
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Typed /admin/specialities/2/sub-specialities landed on
   /admin/colleges/2/specialities#speciality-2; the row Paediatrics, "General paediatric specialist training
-  programme.", CPSA Paediatric Entrustment Scale v11.1, Active, Edit named "Edit the sub-speciality Paediatrics". No
-  "General Paediatrics". {SubSpecialityId} = 2.
+  programme.", the CPSA ladder, Active, "Edit the sub-speciality Paediatrics". No "General Paediatrics".
+  {SubSpecialityId} = 2.
 Gap: none
 
 ### Step 1.14 — The sub-speciality defaults to the CPSA ladder
@@ -427,11 +413,11 @@ Expect: The page is "Paediatrics" (its tab too), subtitled "Sub-speciality of Pa
   The seeder set this default when it created the sub-speciality, and never resets it (T187). So Act 4's STAR picker
   offers the six rungs only (T076).
 Note: The Actual below predates T401; the next replay records its own.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Edit opened /admin/specialities/2/sub-specialities/2, h1 and
-  tab "Paediatrics", "Sub-speciality of Paediatrics", the trail as quoted; Default entrustment scale on the CPSA
-  ladder, also "No default — offer every scale" and O-R Scale; the quoted help; Cancel and Save, no Active box; a
-  Status region with the D56 sentence and Deactivate…. Cancel returned to /admin/colleges/2/specialities#speciality-2.
-Gap: none (T401 no longer differs: the Status section is built)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): /admin/specialities/2/sub-specialities/2, h1 and tab
+  "Paediatrics", "Sub-speciality of Paediatrics", the trail; Default entrustment scale on the CPSA ladder, also "No
+  default — offer every scale" and O-R Scale; the quoted help; Cancel and Save, no Active box; Status with the D56
+  sentence and Deactivate…. Cancel returned to /admin/colleges/2/specialities#speciality-2.
+Gap: none
 
 ### Step 1.15 — The College reads the scales
 Role: CollegeAdmin — Dr Anton Kruger
@@ -445,9 +431,8 @@ Expect: Entrustment scales is lit. Under the subtitle "The rating ladders that a
 Note: D57: the College reads the ladders its sub-specialities and items name, as an institution's administrator does
   (Step 1.22). He chooses a sub-speciality's default from them (Step 1.14), and each item's Minimum level names its
   ladder (Step 1.18).
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: Entrustment scales lit, the reader's subtitle,
-  caption "Entrustment scales, by name", columns Name, Description, Levels; CPSA ladder 6 and O-R Scale 5; no Create
-  scale, no actions, no link.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected: Entrustment scales lit, the reader's subtitle,
+  caption "Entrustment scales, by name", the CPSA ladder 6 and O-R Scale 5; no Create scale, no actions, no link.
 Gap: none
 
 ### Step 1.16 — The 15 v11.1 EPAs
@@ -463,10 +448,9 @@ Expect: Under the subtitle "College of Paediatricians of South Africa's EPAs. A 
     N3).
   The Demo `EPA-001` is not listed, because a CollegeAdmin reads only his own College's EPAs. Create EPA sits in the
   header (beside the h1 from 1024 px, Q20).
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: the quoted subtitle and caption, columns EPA,
-  Sub-speciality, Status, Actions (no College); 15 rows PAED-001 to PAED-015, each Paediatrics / Paediatrics, Active,
-  Edit named by its full label; no EPA-001; Create EPA. Under the table the pager (T390): "Showing 1–15 of 15",
-  Previous, Next, "EPAs per page".
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected: the quoted subtitle and caption, no College
+  column; 15 rows PAED-001 to PAED-015, each Paediatrics / Paediatrics, Active, Edit; no EPA-001; Create EPA; the
+  pager "Showing 1–15 of 15".
 Gap: none
 
 **The 15 EPAs** (`src/Wombat.Infrastructure/Persistence/Seeds/paediatric-epa-v11.1.json`; the list does not show the
@@ -500,7 +484,7 @@ Expect: Under the subtitle "College of Paediatricians of South Africa's curricul
   `Paediatric EPA Curriculum (11.1)`, Discipline `Paediatrics / Paediatrics`, effective `2026-01-01`, Items 15, Status
   Open (the College has released it for adoption, T9), offering Edit and Items. The header offers Create curriculum. The
   Demo `IM Core Curriculum` is not listed.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: the quoted subtitle and caption, no College
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected: the quoted subtitle and caption, no College
   column; one row Paediatric EPA Curriculum (11.1), Paediatrics / Paediatrics, 2026-01-01, 15, Open, Edit and Items;
   Create curriculum; no IM Core. {CurriculumId} = 2.
 Gap: none
@@ -527,13 +511,12 @@ Expect: The page is "Items of Paediatric EPA Curriculum (11.1)" (its h1 and tab)
     explains how an EPA would be freed (T392, F3).
 Note: The Actual below predates T431 (PAED-004 and 005 read "…, by the Neonatal team Clinical Competency Committee");
   the next replay records its own.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: /admin/curricula/2/items, h1 and tab as quoted,
-  trail Home › Curricula › Items of …, the subtitle, Edit this version ("Edit this version of Paediatric EPA
-  Curriculum (11.1)"); the warning opening "No institution has adopted this version yet."; "Items (15)" with "Every
-  national EPA of Paediatrics is already on this curriculum, …" and no Add item; 15 rows checked against the table
-  cell by cell (target over decision, rung over the ladder, the year minima, the tools), each Edit and Remove… named
-  for its EPA. Nothing sideways at 1280.
-Gap: none
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected: /admin/curricula/2/items, h1 and tab, trail,
+  subtitle, Edit this version ("Edit this version of Paediatric EPA Curriculum (11.1)"); the warning opening "No
+  institution has adopted this version yet."; "Items (15)" with "Every national EPA of Paediatrics is already on this
+  curriculum, …", no Add item; 15 rows matching the table cell by cell, PAED-004 and 005 "Decided each semester" with
+  no committee named (T431); "Edit PAED-001", "Remove PAED-001". Nothing sideways at 1280.
+Gap: none (T431 no longer differs)
 
 **The 15 curriculum items.** The targets are from Annexure B (T130, D39), the minima and tools from Annexure A (T122),
 and the decisions from T131 (no EPA names a committee: one CCC decides all fifteen, T431):
@@ -589,8 +572,8 @@ Expect: Curricula is subtitled "The College curricula Kgosi Kgari Teaching Hospi
   to. Adopt one under Curricula.", with Go to Curricula, and offers no Create EPA (T392, Q12). An InstitutionalAdmin
   reads the national EPAs of the disciplines her institution has adopted, plus its own EPAs, and there are none of
   either.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: Curricula subtitled as quoted, no Create
-  curriculum; "No curricula yet" with its sentence; Open for adoption: the notice, 11.1 (CPSA, 15) over "Your
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected: Curricula subtitled as quoted, no Create
+  curriculum; "No curricula yet" and its sentence; Open for adoption: the notice, 11.1 (CPSA, 15) over "Your
   institution has adopted no Paediatrics / Paediatrics version yet." and IM Core Curriculum (2026.1) over its line,
   each Adopt. EPAs: "No EPAs yet", the quoted sentence, Go to Curricula, no Create EPA.
 Gap: none
@@ -609,7 +592,7 @@ Expect: Adopt asks nothing: a first adoption of a discipline supersedes nothing 
     her institution has adopted is not offered again (Q7), so it cannot be adopted twice.
   - **The old address.** `/admin/adoptions` lands on Curricula (`/admin/curricula`), and her menu has no Curriculum
     adoptions (T392, Q1, S21).
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Adopt opened no dialog; "Paediatric EPA Curriculum (11.1)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Adopt opened no dialog; "Paediatric EPA Curriculum (11.1)
   adopted. New admissions to Paediatrics / Paediatrics join it." focused; no picker. 11.1 under Curricula you train
   against, "15 national · 0 your own", "Adopted on 2026-12-03", Items; Open for adoption only IM Core. Typed
   /admin/adoptions landed on /admin/curricula; no Curriculum adoptions in her menu.
@@ -642,15 +625,15 @@ Expect: Each page now shows the adopted catalogue:
     its own, KGK must first create a local EPA of Paediatrics.
   - Home's Curriculum card reads "1" over "speciality adopted" and "1" over "sub-speciality adopted", with "Paediatrics
     / Paediatrics, from the CPSA's Paediatric EPA Curriculum (11.1)." (T291 item 4, T376), and Open Curricula.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected. EPAs: the quoted subtitle, Create EPA, caption
-  "EPAs your institution reads", the 15 PAED EPAs, each a link, each "Set by the College."; PAED-001's page
-  /admin/epas/2 a record "… · Set by the College, so read only here". Curricula: "Adopted on 2026-12-03", Items, no
-  Edit. Items: "… · adopted by your institution on 2026-12-03", the institution notice, 15 rows each View beside "Set
-  by the College.", "Every EPA your institution could add is already on this curriculum: … first create a local EPA of
-  Paediatrics."; nothing sideways. View PAED-001 (/admin/curricula/2/items/2): the quoted title and subtitle, EPA,
-  Target and decision, Minimum level 5, Year 1: 3a … Year 4: 5, Completion window 12 months, Weight —, Tools; no
-  input. Back returned with "View PAED-001" focused. Home's Curriculum card 1 and 1, "Paediatrics / Paediatrics, from
-  the CPSA's Paediatric EPA Curriculum (11.1)."
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected. EPAs: the quoted subtitle, Create EPA, caption
+  "EPAs your institution reads", the 15 PAED EPAs, each a link, each "Set by the College."; PAED-001 (/admin/epas/2) a
+  record "… · Set by the College, so read only here". Curricula: "Adopted on 2026-12-03", Items, no Edit. Items: "… ·
+  adopted by your institution on 2026-12-03", the institution notice, 15 rows each View beside "Set by the College.",
+  "Every EPA your institution could add is already on this curriculum: … first create a local EPA of Paediatrics.";
+  nothing sideways. View PAED-001 (/admin/curricula/2/items/2): the quoted title and subtitle, EPA, Target and
+  decision, Minimum level 5, Year 1: 3a … Year 4: 5, Completion window 12 months, Weight —, Tools; no input. Back
+  returned with "View PAED-001" focused. Home's Curriculum 1 and 1, "Paediatrics / Paediatrics, from the CPSA's
+  Paediatric EPA Curriculum (11.1)."
 Gap: none
 
 ### Step 1.22 — The ladder, read-only to KGK
@@ -662,8 +645,8 @@ Expect: The page is subtitled "The rating ladders that assessment forms and comm
   scales, by name", shows `CPSA Paediatric Entrustment Scale v11.1` at 6 levels and `O-R Scale` at 5, each with its
   description. It offers no Create scale and has no actions column, because only an Administrator changes a scale
   (T057, T239).
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): As expected: the quoted subtitle, caption "Entrustment scales,
-  by name", two rows with descriptions, columns Name, Description, Levels; no button or link in the table.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected: the quoted subtitle, caption "Entrustment
+  scales, by name", two rows with descriptions (6 and 5), no button or link in the table.
 Gap: none
 
 ### Step 1.23 — KGK's own record
@@ -691,14 +674,14 @@ Note: Until T376 nothing in her nav or Home led to the record, which was headed 
   Create institution form that `CreateInstitutionCommand` always refused her (F-1.23c). Until T400 the Demo
   Institution's id sent her to Page not found. Correcting the contact email is
   2 presses and 1 field from Home (Open Kgosi Kgari Teaching Hospital, the email, Save changes), at 1280 and at 390.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Open Kgosi Kgari Teaching Hospital opened
-  /admin/institutions/2, heading and tab "Kgosi Kgari Teaching Hospital", trail Home › Kgosi Kgari Teaching Hospital,
-  nothing lit in her menu; "Your institution's name, short code and contact email."; Name, Short code KGK, Contact
-  email paeds-admin@kgk.wombat.local; Status "Active" over "Set by a Wombat administrator." as text; Cancel and Save
-  changes; no Back, Deactivate, Active box or list link. 390: nothing sideways, no control under 44 px.
-  /admin/institutions/new: "You cannot open this page", "Your role (Institutional admin) does not open this page.", Go
-  to Home. /admin/institutions/1 and /99999 stay at their address: "Institution unavailable" (tab too), "This
-  institution does not exist, or you cannot open it.", Go to Home.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Open Kgosi Kgari Teaching Hospital opened
+  /admin/institutions/2, heading and tab as quoted, trail Home › Kgosi Kgari Teaching Hospital, nothing lit; "Your
+  institution's name, short code and contact email."; Name, Short code KGK, Contact email
+  paeds-admin@kgk.wombat.local; Status "Active" over "Set by a Wombat administrator." as text; Cancel and Save
+  changes; no Back, Deactivate, Active box or list link; 390 nothing sideways, no control under 44 px.
+  /admin/institutions/new: "You cannot open this page", "Your role (Institutional admin) does not open this page.".
+  /admin/institutions/1 and /99999 stay at their address: "Institution unavailable" (tab too), "This institution does
+  not exist, or you cannot open it.", Go to Home.
 Gap: none
 
 ## Phase 1.F — The College's instruments, and one KGK type from the builder
@@ -727,12 +710,13 @@ Expect: The page is subtitled "The forms registrars file and assessors complete.
   learner-feedback campaign writes them, and nobody is offered them when filing an activity. Each row says so between
   its name and its key: "Written by the MSF release." and "Written by the learner-feedback release." (Q9).
 Note: The Actual below predates T420; the next replay records its own.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Activity types (lit), the quoted subtitle, New activity type
-  and beside it "New from an existing type…" (a button, aria-haspopup "dialog"); "22 activity types.". Typing `cpsa`
-  alone changed nothing. Show: "12 of 22 activity types match “cpsa”." focused, the twelve each "CPSA" over
-  "Speciality · Paediatrics", Version 1, None, Active, View named for the row ("View Mini-CEX (Paediatrics)"); the two
-  release lines between name and key. Clear: the focus in the emptied search, "22 activity types.", 22 rows by name,
-  all View; the Demo rows "DEMO-C" over "Speciality · General Medicine". States capture activity-types-list--search.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Activity types, the quoted subtitle, New activity type and
+  "New from an existing type…" (a button, aria-haspopup "dialog"); "23 activity types.". Typing `cpsa` alone changed
+  nothing. Show: "13 of 23 activity types match “cpsa”." focused, the thirteen (Self-Assessment and Learning Plan
+  (Paediatrics) among them, T170) each "CPSA" over "Speciality · Paediatrics", Version 1, None, Active, View named for
+  the row; the two release lines between name and key. Clear: the focus in the emptied search, "23 activity types.",
+  23 rows by name, all View; Demo rows "DEMO-C" over "Speciality · General Medicine". States capture
+  activity-types-list--search retaken.
 Gap: none
 
 The thirteen instruments come from `ActivityTypeSeedCatalogue`, which sets each one's key, name and instrument. No two
@@ -800,22 +784,16 @@ Expect: The page is headed "Mini-CEX (Paediatrics)", not "Edit …", and the bro
   speciality."
 Note: Do not save a draft on a seeded type, even as an Administrator or the College (D52): a seeded type with an
   operator's draft stops receiving seed updates (T103). The Actual below predates T420; the next replay records its own.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): View opened /admin/activity-types/11, h1 and tab "Mini-CEX
-  (Paediatrics)", the subtitle, owner line "CPSA · Speciality · Paediatrics"; the header's one action "Copy to a new
-  type", a link (not pressed); the notice (no role) "Set by the College that owns Paediatrics. You can read this
-  activity type here, but not change it."; strip "Version 1, 2026-12-03, Wombat's catalogue", Draft "None". Four tabs,
-  Form selected. Form settings as text: "Date observed (observed_on)", "Supervision required for this encounter
-  (overall_level)", "EPA (epa_id)". Sections Request (six fields), Entrustment, Feedback (three long texts), rows by
-  label ("User · Names an Assessor · assessor_user_id · Required"); thirteen View buttons named for their row and
-  nothing else. overall_level's View: Type Scale, Entrustment scale "CPSA Paediatric Entrustment Scale v11.1",
-  Required Yes, Who fills it in "Whoever fills in its section (the usual).", Shown "Always". The preview's EPA picker
-  the 15 PAED EPAs, no EPA-001, and the Assessor's nobody line. Details as text (mini_cex_cpsa, Mini-CEX, Active;
-  Versions 1, 2026-12-03, Wombat's catalogue). Workflow with no button, JSON or diagram: the line, "States, as saved"
-  (row headers label over key: Draft draft "Where a new one starts", "The registrar, or whoever filed it (the
-  usual)."; Requested "The person Assessor names"; Completed "Final", "Nobody: it is final."; Declined and Cancelled
-  "Nobody: no move leaves it.") and "Moves, as saved" exactly as the Expect, Cancel "Draft or Requested". Credit: the
-  quoted sentence, no JSON, no Add. The trail returned to the list. States capture
-  activity-type-edit--college-instrument.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): View opened /admin/activity-types/11, h1 and tab "Mini-CEX
+  (Paediatrics)", the subtitle, owner line "CPSA · Speciality · Paediatrics", the one action "Copy to a new type" (a
+  link, not pressed); the notice (no role); strip "Version 1, 2026-12-03, Wombat's catalogue", Draft "None"; four
+  tabs, Form selected. Form settings as text "Date observed (observed_on)", "Supervision required for this encounter
+  (overall_level)", "EPA (epa_id)"; sections Request (six fields), Entrustment, Feedback (three long texts), rows by
+  label; thirteen View buttons named for their row and nothing else. overall_level's View: Scale, "CPSA Paediatric
+  Entrustment Scale v11.1", Required Yes, Shown "Always". The preview's EPA picker the 15 PAED EPAs, and the
+  Assessor's nobody line. Details as text (mini_cex_cpsa, Mini-CEX, Active; Versions 1, 2026-12-03, Wombat's
+  catalogue, the sentence). Workflow with no button, JSON or diagram: the line, "States, as saved" and "Moves, as
+  saved" exactly as the Expect. Credit: the quoted sentence, no JSON, no Add. The trail returned to the list.
 Gap: none
 
 ### Step 1.26 — Start KGK's teaching log
@@ -850,17 +828,15 @@ Expect: The list's header offers New activity type and, beside it, New from an e
   Publish and Discard draft….
 Note: The key and name cannot collide with a seed, since every seeded key is a bare family or ends `_cpsa`. The type
   has no instrument key, so no tool list restricts which EPA it is filed against (D21, D45). The Actual below predates T420; the next replay records its own.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): New activity type opened /admin/activity-types/new on Details,
-  h1 and tab "New activity type", owner line "Kgosi Kgari Teaching Hospital · Institution", strip "Not published" /
-  "None", Publish with "Save a draft to publish.". The two lines; Key* and Name*; Scope "Institution · Kgosi Kgari
-  Teaching Hospital" over "The one scope you can write in."; This tool is on "Not a WBA instrument" with the twelve;
-  Active ticked. The default draft: Form one section Details holding "Title · Text · title · Required"; Workflow as
-  tables (Draft, Submitted final; Submit, Draft to Submitted, "The registrar", "The whole form") with the diagram
-  "Workflow: Draft to Submitted"; Credit "Credits nothing.", Add a credit rule with "Choose the form's EPA field on
-  the Form tab to add a credit rule." (no EPA field yet), Edit as JSON closed (aria-expanded false, no textarea). Save
-  draft moved to /admin/activity-types/23 (no token), on Details, "Draft saved." focused at 150 ms to 1.5 s; headed
-  and tabbed "Edit KGK Teaching Session Log"; strip "Saved 2026-12-03 by Nolwazi Mbatha"; Save draft, Publish, Discard
-  draft…. {ActivityTypeId} = 23.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): New activity type: /admin/activity-types/new on Details, h1
+  and tab "New activity type", owner line "Kgosi Kgari Teaching Hospital · Institution", strip "Not published" /
+  "None"; the two lines; Key* and Name*; Scope "Institution · Kgosi Kgari Teaching Hospital" over "The one scope you
+  can write in."; This tool is on "Not a WBA instrument" with the thirteen; Active ticked. The default draft: Form one
+  section Details, "Title · Text · title · Required"; Workflow Draft to Submitted by Submit ("The registrar", "The
+  whole form"); Credit "Credits nothing.", Edit as JSON closed. Save draft moved to /admin/activity-types/24 (no
+  token), on Details, "Draft saved." focused from 150 ms to 1.5 s; "Edit KGK Teaching Session Log" (tab too); strip
+  "Saved 2026-12-03 by Nolwazi Mbatha"; Save draft, Publish, Discard draft…. {ActivityTypeId} = 24 (T170's seeded type
+  moved it up one).
 Gap: none
 
 ### Step 1.27 — The form, and a duplicate key refused
@@ -913,22 +889,18 @@ Expect: Each Edit opens its editor in place, under its row, its key focused; Add
     offers an active Assessor at the registrar's institution, never the registrar." Whom it offers depends on the
     registrar filing it.
 Note: The Actual below predates T418; the next replay records its own. The Actual below predates T420; the next replay records its own.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Each Edit opened its editor under its row, its key focused, "*
-  marks a field you must fill in."; one editor at a time. Type offers the thirteen labels. Each Add field added a row
-  "New field" with its editor open and Field key (field_1) focused. The section's editor: Who fills in this section,
-  blank, read "The registrar, or whoever filed it (the usual).", then Shown (Always, "Shown always.") and "Repeat this
-  section…"; a field's: Who fills in this field read "Whoever fills in its section (the usual).", Required, Shown
-  (Always, "Shown always."), Section "This form has one section, so ‹label› cannot move. Add a section to move it.",
-  no select. The User field: Names a "Assessor (default)", Institutional admin, Coordinator, Committee member,
-  Trainee, row "User · Names an Assessor · supervisor_user_id". The mistaken save: the summary focused, "Nothing was
-  saved. Everything you typed is kept.", "Form: Field key 'topic' is used by 2 fields ('Topic' in 'Teaching session',
-  'Audience' in 'Teaching session'); give each field its own key."; at Topic "Key 'topic' is also the key of Audience.
-  …", at Audience "… of Topic. …"; tab "Form 1 problem". The line opened Audience's editor, Field key focused,
-  aria-invalid, described by its refusal. Form settings offer "Date delivered (delivered_on)", only "None — this form
-  asserts no entrustment level", "EPA (epa_id)". The corrected save: "Draft saved." focused, on Form, summary and
-  count gone. The preview: Teaching session, a text box, the EPA picker (15 PAED, no EPA-001), a date, a choice of
-  four, a long text, a person picker (Select… alone), the first five starred, and "In the preview this offers nobody:
-  …". Saved draft: no editable_by, no show_if.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Each Edit opened its editor under its row, its key focused,
+  "* marks a field you must fill in."; the thirteen type labels. Each Add field added "New field" with its editor open
+  and Field key (field_1) focused. The section's editor: Who fills in this section blank, "The registrar, or whoever
+  filed it (the usual).", Shown (Always, "Shown always."), "Repeat this section…"; a field's: "Whoever fills in its
+  section (the usual).", Required, Shown, Section "This form has one section, so ‹label› cannot move. …". The User
+  field: Names a "Assessor (default)", Institutional admin, Coordinator, Committee member, Trainee; row "User · Names
+  an Assessor · supervisor_user_id". The mistaken save: summary focused, "Nothing was saved. Everything you typed is
+  kept.", "Form: Field key 'topic' is used by 2 fields ('Topic' in 'Teaching session', 'Audience' in 'Teaching
+  session'); give each field its own key."; the two field lines; "Form 1 problem". The line opened Audience's editor,
+  Field key focused, aria-invalid, described by its refusal. Pickers "Date delivered (delivered_on)", only the None
+  rating, "EPA (epa_id)". The corrected save: "Draft saved." focused, summary and count gone; the preview Teaching
+  session with six inputs, the EPA picker 15 PAED, the first five starred, and "In the preview this offers nobody: …".
 Gap: none
 
 ### Step 1.27b — Supervising consultant shown only for Registrars
@@ -954,19 +926,16 @@ Expect: The editor ends with Shown, after Who fills in this field and Required, 
     "audience", "operator": "equals", "value": "Registrars" }`; nothing else in the form changed.
 Note: New in T420 (flow 21, Q3, Q14; boards R3-A01 to A03, R2-A06). 1.27 types Audience's options one per line, so the
   stored value is the label, Registrars.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Supervising consultant's editor ends Required, Shown (Always,
-  "Shown always."), Section (the one-section sentence, no select). Only when… drew "Condition 1", Field focused,
-  offering Choose a field, Topic (topic), EPA (epa_id), Date delivered (delivered_on), Audience (audience), Learning
-  objectives (objectives), not itself; Test on "is" (is, is not, is filled in, is not filled in); Value disabled until
-  a field. Audience: Value Choose a value, Interns, Medical students, Nursing staff, Registrars; no Remove on one row;
-  read "Shown when Audience is Registrars.". The preview left the picker out and read above the form "Hidden now by
-  its condition: Supervising consultant."; Registrars in the preview brought it back and the line went; Select… hid it
-  again. Done: the focus on "Edit field Supervising consultant", the row "Shown when Audience is Registrars." under
-  its type line. Save draft: "Draft saved." focused; stored show_if {"field": "audience", "value": "Registrars",
-  "operator": "equals"} (read at 1.30's query), one show_if in the form. While the picker is hidden the preview still
-  reads "In the preview this offers nobody: …" under the form.
-Gap: new: the preview's line about the person picker stays while its field is hidden by the condition (minor, not
-  fixed)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): The editor ends Required, Shown (Always, "Shown always."),
+  Section (the one-section sentence). Only when… drew "Condition 1", Field focused, offering Topic, EPA, Date
+  delivered, Audience, Learning objectives (each with its key), not itself; Test "is" of is, is not, is filled in, is
+  not filled in; Value Choose a value, Interns, Medical students, Nursing staff, Registrars; no Remove; read "Shown
+  when Audience is Registrars.". The preview left the picker out with "Hidden now by its condition: Supervising
+  consultant." above the form, and no line about the picker (T424); Registrars brought it back with "In the preview
+  this offers nobody: …"; Select… hid it again. Done: focus on "Edit field Supervising consultant", the row "Shown
+  when Audience is Registrars.". Save draft: "Draft saved." focused; stored show_if {"field": "audience", "value":
+  "Registrars", "operator": "equals"}, the only one.
+Gap: none (the T420 replay's preview-line finding is gone: T424)
 
 ### Step 1.27c — KGK QI Project: one PDSA cycle, repeated three times
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
@@ -1002,20 +971,16 @@ Expect: The first Save draft moves to /admin/activity-types/`{QiProjectId}`, "Dr
     `qi_project`'s three PDSA sections (keys, labels, types and Required), and nothing else of it.
 Note: New with T420 (flow 21, lane D): no replay has played it. KGK QI Project stays an unpublished draft, so no
   registrar is offered it; it is in the list from here on (Step 1.31).
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): The first Save draft (This tool is "Not a WBA instrument")
-  moved to /admin/activity-types/24, "Draft saved." focused, on Details; {QiProjectId} = 24. After the second, one
-  section PDSA cycle (pdsa) of four rows "Long text · plan · Required" … "Long text · act · Required"; the preview
-  Plan, Do, Study, Act each starred. The section's editor ends Who fills in, Shown (Always, "Shown always."), "Repeat
-  this section…" aria-expanded "false", no panel. Pressed: the panel #rp-sec-0
-  (.detail-card.note-panel.note-panel--form, the button's aria-controls), "Repeat PDSA cycle", "How many times*"
-  focused and empty, "From 2 to 10. Each copy is an ordinary section: …", "The first copy keeps each field's Required;
-  …", Cancel and Repeat. With 3 (on change): "It will write these sections in place of PDSA cycle:" and the three
-  lines as the Expect ("…, required as now", "…, optional"), the button "Repeat 3 times". Repeat 3 times: three
-  sections pdsa_1 to pdsa_3, cycle 1's four Required, the others not; the focus on h3 "PDSA cycle 1", described by
-  "Wrote 3 sections: PDSA cycle 1, PDSA cycle 2 and PDSA cycle 3. Nothing is saved until Save draft."; the outline
-  names each field with its key ("Plan (pdsa_1_plan)"), the labels stay "Plan"; the preview the three, cycle 1's
-  starred. Save draft: "Draft saved." focused, the status line gone; the stored draft's three sections equal the
-  seeded qi_project's pdsa_1 to pdsa_3 (keys, titles, labels, types, Required), parsed and compared.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): The first Save draft (This tool is "Not a WBA instrument")
+  moved to /admin/activity-types/25, "Draft saved." focused, on Details; {QiProjectId} = 25. After the second: PDSA
+  cycle (pdsa), four rows "Long text · plan · Required" … "Long text · act · Required". The section's editor ends with
+  "Repeat this section…", aria-expanded "false", no panel. Pressed: #rp-sec-0
+  (.detail-card.note-panel.note-panel--form), "Repeat PDSA cycle", "How many times*" focused and empty, the help and
+  the Required line, Cancel and Repeat. With 3: "It will write these sections in place of PDSA cycle:" and the three
+  lines ("…, required as now", "…, optional"), "Repeat 3 times". Pressed: pdsa_1 to pdsa_3, cycle 1's four Required,
+  the others not; focus on h3 "PDSA cycle 1", described by "Wrote 3 sections: PDSA cycle 1, PDSA cycle 2 and PDSA
+  cycle 3. Nothing is saved until Save draft.". Save draft: "Draft saved." focused, the line gone; the stored sections
+  equal the seeded qi_project's three (keys, titles, labels, types, Required), compared in SQL.
 Gap: none
 
 ### Step 1.28 — The workflow, and a `field:` rule refused
@@ -1066,26 +1031,21 @@ Expect: The Workflow tab opens on the default draft as two tables (R3-D01): "Dra
     registrar, or whoever filed the log for them, either logs the session or cancels the draft; logging checks the
     whole form (`validation: all`), and cancelling checks formats only (`draft`, T105).
 Note: The Actual below predates T420; the next replay records its own.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): The Workflow tab: "Draft, where a new one starts · Submitted,
-  final", "A new activity starts in" on Draft; h3 States over the States table (Draft "Where a new one starts", "The
-  registrar, or whoever filed it (the usual)."; Submitted "Final", "Nobody: it is final."), h3 Moves (Submit, Draft,
-  Submitted, "The registrar", "The whole form", No, —), each Edit and Delete named for its row; "Drawn from the
-  tables", the diagram "Workflow: Draft to Submitted" and its sentence; Edit as JSON closed. Edit state Submitted: Key
-  focused, Final ticked, no Who input; `logged` renamed it in Submit's To and the start select. Add state: "New state"
-  (state_1), not final, Key focused, row "Nobody: no move leaves it.", its Who blank read "The registrar, or whoever
-  filed it (the usual).", help ending "Each section's and field's own rule still applies: a person must meet both.".
-  Submit's editor: From Draft and Cancelled, "A final state is not offered: nothing moves on from it."; Fill with the
-  three chips; the help without "state can narrow"; the first chip put subject|creator, focus on the input, "Reads:
-  The registrar, or whoever filed it. It replaced: subject.". Add move: "Move 1" (move_1), Key focused; filled,
-  Cancel, Draft, Cancelled, "Formats only". First save refused: summary focused, "Workflow, move Cancel: Transition
-  'cancel' actor names 'field:topic', but 'topic' is not a User field; a field: rule must name a User field.",
-  "Workflow 1 problem"; Cancel's row "Wombat cannot put this rule in words; it is saved as written.
-  subject|field:topic" and "Move Cancel cannot be read: 'topic' (Topic) is not a User field, so it names nobody.". The
-  line opened Cancel's editor, Who moves it focused, aria-invalid, described by those words first. The chip:
-  subject|creator, "Reads: … It replaced: subject|field:topic.". Second save: "Draft saved." focused on Workflow,
-  summary, count and editors gone; States Draft, Logged (Final), Cancelled ("Nobody: no move leaves it."); Moves Log
-  and Cancel as the Expect; diagram "Workflow: Draft to Logged or Cancelled". The stored workflow is the one below,
-  key for key.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): The Workflow tab: "Draft, where a new one starts · Submitted,
+  final", the start select on Draft; States (Draft "Where a new one starts", the usual; Submitted "Final", "Nobody: it
+  is final."), Moves (Submit, Draft, Submitted, "The registrar", "The whole form", No, —), "Edit state Draft" etc.;
+  "Drawn from the tables", img "Workflow: Draft to Submitted" and its sentence; Edit as JSON closed. Edit state
+  Submitted: Key focused, Final ticked, no Who input; `logged` renamed it in Submit's To and the start select. Add
+  state: "New state" (state_1), Key focused, "Nobody: no move leaves it.", Who read as the usual, help ending "Each
+  section's and field's own rule still applies: a person must meet both.". Submit's editor: From Draft and Cancelled
+  with "A final state is not offered: …"; the three chips; the chip put subject|creator, focus on the input, "Reads:
+  The registrar, or whoever filed it. It replaced: subject.". Add move: "Move 1" (move_1), Key focused. First save
+  refused: summary focused, "Workflow, move Cancel: Transition 'cancel' actor names 'field:topic', but 'topic' is not
+  a User field; a field: rule must name a User field.", "Workflow 1 problem"; Cancel's row "Wombat cannot put this
+  rule in words; it is saved as written. subject|field:topic" and "Move Cancel cannot be read: 'topic' (Topic) is not
+  a User field, so it names nobody."; the line focused Who moves it, aria-invalid, described by those words first. The
+  chip: "… It replaced: subject|field:topic.". Second save: "Draft saved." focused, summary, count and editors gone;
+  States and Moves as the Expect; "Workflow: Draft to Logged or Cancelled". The stored workflow equals the one below.
 Gap: none
 
 The workflow Step 1.28 saves through the editor. The DSL, including `editable_by` and the actor grammar (`subject`, `creator`, `role:`,
@@ -1121,10 +1081,9 @@ Expect: The Credit tab reads "Credits nothing." and "An activity of this type co
   not held to the programme start, and it gets no 14-day late-filing warning (`EncounterDatePolicy.CanCredit`, D15).
 Note: The credit rules are written through the credit editor since T420 (flow 21): a card a rule, its editor in place,
   and the JSON behind Edit as JSON. The Actual below predates T420; the next replay records its own.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): The Credit tab reads "Credits nothing." and "An activity of
-  this type counts towards no curriculum item, and its encounter date may not be after today."; Add a credit rule with
-  its plus icon, enabled, no reason beside it; Edit as JSON closed (aria-expanded false, no textarea). Nothing
-  changed.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): The Credit tab: "Credits nothing." and "An activity of this
+  type counts towards no curriculum item, and its encounter date may not be after today."; Add a credit rule with its
+  icon, enabled, no reason; Edit as JSON closed (aria-expanded false, no textarea). Nothing changed.
 Gap: none
 
 ### Step 1.30 — Publish version 1
@@ -1144,12 +1103,11 @@ Expect: "Published version 1." takes the focus above the tabs, and Credit stays 
     Versions, one row: 1, `D`, Nolwazi Mbatha, and "Activities filed under a version stay on it."; Publish version 2
     unavailable, with "Save a draft to publish." under it.
 Note: The Actual below predates T420; the next replay records its own.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): Publish from Credit asked nothing: "Published version 1."
-  focused, Credit still selected. Discard draft… gone; Publish aria-disabled "true" (not disabled) described by "Save
-  a draft to publish." beside it; Enter on it did nothing. Strip "Version 1, 2026-12-03, Nolwazi Mbatha", Draft
-  "None"; the header now also offers Copy to a new type. Details: the result still reads; Key `kgk_teaching_log` over
-  "Fixed: version 1 is published.". Publish tab: "There is no draft to publish: version 1 is what registrars file.
-  Save a draft to publish.", Versions 1, 2026-12-03, Nolwazi Mbatha, the sentence, Publish version 2 with "Save a
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Publish from Credit asked nothing: "Published version 1."
+  focused, Credit still selected; Discard draft… gone; Publish aria-disabled "true" described by "Save a draft to
+  publish."; Enter on it did nothing. Strip "Version 1, 2026-12-03, Nolwazi Mbatha", Draft "None"; Copy to a new type
+  now in the header. Details: the result still reads; Key `kgk_teaching_log` over "Fixed: version 1 is published.".
+  Publish tab: the quoted line, Versions 1, 2026-12-03, Nolwazi Mbatha, the sentence, Publish version 2 with "Save a
   draft to publish.". The Form row still "Shown when Audience is Registrars."; version 1 stores the show_if (outcome
   query).
 Gap: none
@@ -1174,14 +1132,14 @@ Expect: "25 activity types." above the table, 25 rows, and no two share a name. 
 Note: The no-match state is read here too (states.md): searched for `zzz`, the page reads 'No activity types match
   "zzz".' and "The search is kept above. Clear it to see all 25.", with Clear the search, not the empty catalogue's
   words (T326). The Actual below predates T420; the next replay records its own.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): "24 activity types.", 24 rows, 24 distinct names: KGK QI
-  Project (Kgosi Kgari Teaching Hospital over Institution, Not published, "Saved 2026-12-03", Active, "Edit KGK QI
-  Project"), KGK Teaching Session Log (Version 1, None, "Edit KGK Teaching Session Log"), then the other 22 by name in
-  one run ("Mini-CEX" beside "Mini-CEX (Paediatrics)"), all View; New activity type and New from an existing type… in
-  the header. `KGK` and Show: "2 of 24 activity types match “KGK”." focused, her two rows. `zzz`: 'No activity types
-  match "zzz".', "The search is kept above. Clear it to see all 24.", Clear the search, the panel focused; Clear the
-  search put the focus in the emptied search. At 390 nothing sideways, no control under 44 px.
-Gap: none
+Actual (2026-12-03, full replay, wombat_scenario_r1203): "25 activity types.", 25 rows, 25 distinct names: KGK QI
+  Project (Not published, "Saved 2026-12-03", "Edit KGK QI Project"), KGK Teaching Session Log (Version 1, None, "Edit
+  KGK Teaching Session Log"), then the other 23 by name in one run ("Mini-CEX" beside "Mini-CEX (Paediatrics)"), all
+  View. `KGK` and Show: "2 of 25 activity types match “KGK”." focused, her two rows. `zzz`: 'No activity types match
+  "zzz".', "The search is kept above. Clear it to see all 25.", Clear the search, the panel focused; Clear the search
+  put the focus in the emptied search. At 390 nothing sideways, no control under 44 px.
+Gap: runbook-wrong (fixed fae445da): the Expect read "26 activity types." and the Note "all 24"; T170's seeded type
+  makes 25
 
 ### Step 1.32 — Copy KGK's teaching log to a new type
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
@@ -1214,28 +1172,26 @@ Expect: New from an existing type… (aria-haspopup "dialog") opens the dialog "
 Note: New with T420 (flow 21, lane D): no replay has played it. Copy to a new type, on a published type's own header,
   reaches the same address; no step presses it. A name another type she can read already holds is refused at Name
   (T18), and a source the dialog would not offer reads as Unavailable at this address (Q18); neither is played.
-Actual (2026-12-03, T420 replay, wombat_scenario_t420): New from an existing type… opened "New from an existing type":
-  "Its published version is copied into a new draft in Kgosi Kgari Teaching Hospital: the form, the workflow and the
-  credit rules. Nothing is saved until you press Save draft."; "Copy which type?*" focused on "Choose a type", help
-  "The published types you can read. A type a Wombat release writes is not offered."; 21 types in three groups: Kgosi
-  Kgari Teaching Hospital (KGK Teaching Session Log), CPSA (10, no MSF or Learner Feedback), DEMO-C (10); no KGK QI
-  Project. Copy with nothing chosen (states capture): "Choose a type to copy.", the select aria-invalid and focused,
-  the dialog open. Copy: /admin/activity-types/new?from=23, "New activity type", focus on the h1, on Details, Publish
-  "Save a draft to publish.", "A copy of KGK Teaching Session Log, version 1. Nothing is saved until you press Save
-  draft."; Key blank, Name "KGK Teaching Session Log (copy)", the Scope read-out, Description blank, Active ticked;
-  This tool is aria-required on "Choose what this type is" with Not a WBA instrument and the twelve, described by "Not
-  copied: choose what this type is. KGK Teaching Session Log is not a WBA instrument." then the built help (no T179).
-  Form, Workflow and Credit hold version 1 (the six fields with the condition and the preview's hidden line; Draft,
-  Logged, Cancelled with Log and Cancel; Credits nothing). Save draft with This tool is unchosen (states capture):
-  refused before sending, "Details: Choose what this type is." in the summary, focused, and at the select, "Details 1
-  problem". Chosen, Save draft moved to /admin/activity-types/25, on Details, "Draft saved." focused, "Edit KGK Case
-  Presentation Log", the info line gone, This tool is "Not a WBA instrument" with the built help alone. {CopyId} = 25.
-  The list: "25 activity types.", KGK Case Presentation Log, KGK QI Project, KGK Teaching Session Log first.
-Gap: none
+Actual (2026-12-03, full replay, wombat_scenario_r1203): The dialog "New from an existing type", the quoted body;
+  "Copy which type?*" focused on "Choose a type", the help; 22 types in three groups: Kgosi Kgari Teaching Hospital
+  (KGK Teaching Session Log), CPSA (11, with Self-Assessment and Learning Plan; no MSF or Learner Feedback), DEMO-C
+  (10); no KGK QI Project. Copy unchosen: "Choose a type to copy.", the select invalid and focused, the dialog open.
+  Copy: /admin/activity-types/new?from=24, "New activity type", focus on the h1, "A copy of KGK Teaching Session Log,
+  version 1. Nothing is saved until you press Save draft."; Key blank, Name "KGK Teaching Session Log (copy)", the
+  Scope read-out, Description blank, Active ticked; This tool is aria-required on "Choose what this type is" (Not a
+  WBA instrument and the thirteen), described by "Not copied: choose what this type is. KGK Teaching Session Log is
+  not a WBA instrument." then the built help (no T179). Form, Workflow, Credit hold version 1. Save draft unchosen:
+  "Details: Choose what this type is.", "Details 1 problem". Chosen: /admin/activity-types/26, "Draft saved." focused,
+  "Edit KGK Case Presentation Log", the info line gone, the built help alone. {CopyId} = 26. The list: "26 activity
+  types.", KGK Case Presentation Log, KGK QI Project, KGK Teaching Session Log first.
+Gap: runbook-wrong (fixed fae445da): the Expect read 21 types with CPSA 10; T170's seeded self-assessment makes 22,
+  CPSA 11
 
 ## Act 1 outcome state
 
-Replay check (2026-12-03, T420 replay, wombat_scenario_t420): every query matches, with 8 successful Save drafts and 2
+Replay check (2026-12-03, full replay, wombat_scenario_r1203): every query matches, 8 successful Save drafts and
+2 refusals, the _cpsa query 14 rows (13 seeded with self_assessment_cpsa, and kgk_teaching_log), 26 types.
+Earlier (2026-12-03, T420 replay, wombat_scenario_t420): every query matched, with 8 successful Save drafts and 2
 refusals (Step 1.27's duplicate key and Step 1.28's field: rule were each played once; 1.32's unchosen instrument is
 refused in the page and sends nothing). Earlier (2026-11-12, T400 replay): every query matched, with 3 Save drafts.
 The audit holds no failed AdoptCurriculumCommand. The three failed rows store the refusals' own words ("A college is

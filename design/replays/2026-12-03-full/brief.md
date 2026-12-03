@@ -83,3 +83,34 @@ is retaken. At the end of the appendix, `python -I design/tools/check_baseline_p
 5. A short section below, "Act <N>", for the next act's agent: D, the ids recorded, the app/sink state, anything odd.
 
 ## Acts
+
+### Act 1 (played 2026-12-03, 14:34–14:51 SAST)
+
+**The setup.** Master `f24e92f8` (`publish`, Debug, to `.scenario-app\bin`). The sink started detached first
+(`sink.pid` 25836), 0 mails. `wombat_scenario_r1203` created empty on PostgreSQL 18 at 14:34, the app started at 14:35
+with `start wombat_scenario_r1203 5186 smtp=keep`: 95 migrations applied, the last
+`20261203110000_T431_OneCommitteeDecidesEveryEpa`; the scheduler's catch-up ran seven jobs, none sent mail. **D =
+2026-12-03** (a Thursday). Act 1's scripts are the T420 replay's, copied into `<G>\act-1` (only `s1_8.mjs`'s `g420` path
+and the type id 23 → 24 changed). Chrome on 9331 devadmin, 9332 Kruger, 9333 Mbatha, 9334 anonymous.
+
+**Played:** all 34 steps (1.1 to 1.32, with 1.27b and 1.27c). Gap: none on 32; two runbook-wrong, fixed on master
+`fae445da` (no app change, so no republish): 1.31's Expect and Note counted 26 and 24 types, 1.32's dialog 21 with
+CPSA 10, both before T170 seeded `self_assessment_cpsa` (now 25, and 22 with CPSA 11); the instruments table gained
+its row. T424 closed the T420 replay's 1.27b finding (the preview's picker line no longer stands while the field is
+hidden); T431 shows at 1.18 (no committee named). The outcome queries all match (26 types, 8 successful Save drafts,
+2 refused, 1 refused invitation; `_cpsa` query 14 rows). Sink 2: seq 1 (1.5) Kruger's invitation, seq 2 (1.7)
+Mbatha's. The log names no cast address. Dump `recovery/scenario-r1203-post-act1.dump` (0.22 MB). Captures under
+`design/baseline/act-1/` and the act's `states/` rows (the builder's and the list's, including the two T170 changed:
+`activity-types-list--search`, `--all`); every new capture's top-left is the sidebar's navy, but the sign-in pages, the
+390 px ones (the top bar) and the dialog (its backdrop).
+
+**For act 2's agent.**
+- Database `wombat_scenario_r1203` (state: the post-act1 dump). The app is **stopped**; start it with
+  `start wombat_scenario_r1203 5186 smtp=keep` after `python -I <G>\sink\mail.py status` answers (2 mails). The
+  sink is left running; if it is down, start it detached first.
+- Passwords: `<G>\replay-pw.env` holds `WB_PW_KRUGER` and `WB_PW_MBATHA`.
+- Ids: `{CollegeId}` 2, `{ScaleId}` 2, `{InstitutionId}` 2, `{SpecialityId}` 2, `{SubSpecialityId}` 2, `{CurriculumId}`
+  2, `{ActivityTypeId}` **24** (kgk_teaching_log; one higher than the T420 replay's, T170's seeded type), `{QiProjectId}`
+  25, `{CopyId}` 26. The `*_cpsa` types a registrar files: mini_cex 11, dops 12, cbd 13, direct_observation 14, cca 15,
+  rca 16, chart_stimulated_recall 17, reflective_exercise 18, clinical_audit 19, portfolio_review 20, self_assessment 21.
+- The Chrome profiles are under `<G>\profiles` (all four stopped).
