@@ -280,7 +280,7 @@
     else
     {
       yield return ReviewWords.RestsOn(staged.EvidenceItemIds
-        .Select((id, index) => named[index]?.SourceLabel ?? $"item #{id}")
+        .Select((id, index) => named[index]?.ItemLabel ?? $"item #{id}")
         .ToArray());
       foreach (var hint in ReviewWords.Hints(named.OfType<CommitteeEvidenceDto>().ToArray(), line.EpaId, line.EpaCode))
       {

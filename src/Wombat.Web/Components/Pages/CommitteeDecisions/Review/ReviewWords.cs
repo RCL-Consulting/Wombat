@@ -627,7 +627,7 @@ public static class ReviewWords
     public static string PickLabel(CommitteeEvidenceDto line)
     {
         ArgumentNullException.ThrowIfNull(line);
-        return string.IsNullOrWhiteSpace(line.AssessorName) ? line.SourceLabel : $"{line.SourceLabel} · {line.AssessorName}";
+        return string.IsNullOrWhiteSpace(line.AssessorName) ? line.ItemLabel : $"{line.ItemLabel} · {line.AssessorName}";
     }
 
     /// <summary>The picker's detail: "Rated 5 · 2026-09-23 · Completed", "Not recorded" for a rating nobody gave.</summary>
@@ -659,7 +659,7 @@ public static class ReviewWords
     }
 
     /// <summary>Read's name: "Read Mini-CEX (Paediatrics) #12" (label in name).</summary>
-    public static string ReadName(CommitteeEvidenceDto line) => $"Read {line.SourceLabel}";
+    public static string ReadName(CommitteeEvidenceDto line) => $"Read {line.ItemLabel}";
 
     public const string ReadLabel = "Read";
     public const string LevelLabel = "Authorised level";
@@ -728,7 +728,7 @@ public static class ReviewWords
 
     /// <summary>"Mini-CEX (Paediatrics) #12 · PAED-001".</summary>
     public static string ReaderHeading(CommitteeEvidenceDto line)
-        => string.IsNullOrWhiteSpace(line.EpaCode) ? line.SourceLabel : $"{line.SourceLabel} · {line.EpaCode}";
+        => string.IsNullOrWhiteSpace(line.EpaCode) ? line.ItemLabel : $"{line.ItemLabel} · {line.EpaCode}";
 
     /// <summary>"Back to PAED-001": restores the form as typed.</summary>
     public static string ReaderBack(string epaCode) => $"Back to {epaCode}";

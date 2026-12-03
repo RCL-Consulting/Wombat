@@ -1,12 +1,14 @@
 ---
 id: T428
 title: The committee evidence snapshot groups by instrument name, so two same-named types with no instrument merge
-status: queued
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-03
 promoted: 2026-12-03
+started: 2026-12-03
+completed: 2026-12-03
 ---
 
 # T428 — The committee evidence snapshot groups by instrument name, so two same-named types with no instrument merge
@@ -32,9 +34,17 @@ needed beyond re-seeding), group instrument-less rows by it, and name colliding 
 
 ## Verification
 
-- [ ] Two same-named types with no instrument show as two groups in the evidence snapshot — a test
-- [ ] Instrument grouping unchanged for types that declare one
+- [x] Two same-named types with no instrument show as two groups in the evidence snapshot — a test
+- [x] Instrument grouping unchanged for types that declare one
 
 ## Related
 
 T423 (`36682d73`), CR-3 (flow 20).
+
+## Outcome (2026-12-03)
+
+q24 (`e3e9d9ba`, review `b35f22e9`): `CommitteeEvidenceItems.ActivityTypeId` (migration
+`T428_EvidenceActivityTypeId`, filled from each line's activity); instrument-less lines group by type id; T423's heading
+rule shared as `ActivityTypeHeadings` (portfolio output unchanged); a clashing line's label names its owner
+("Reflection, set by … #12") in the table, the picker, the reader and the agenda. Tests: Application
+`CommitteeEvidenceSnapshotTests`, Web `EvidenceSnapshotGroupsTests` and two label tests.

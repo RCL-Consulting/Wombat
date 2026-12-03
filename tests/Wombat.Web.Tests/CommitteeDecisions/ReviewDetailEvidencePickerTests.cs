@@ -113,6 +113,24 @@ public sealed class ReviewDetailEvidencePickerTests : TestContext
     }
 
     [Fact]
+    public void AClashingLinesLabel_NamesItsOwner_AndAUniqueOneDoesNot()
+    {
+        // T428 review: where two types share a name, the line's label is the heading that says whose its type is.
+        var clashing = Line(1, 101, 7, "PAED-001", "Acute admission") with
+        {
+            InstrumentKey = null, ActivityTypeId = 40, TypeHeading = "Mini-CEX, set by the platform"
+        };
+        var unique = Line(2, 102, 8, "PAED-002", "Ward round") with
+        {
+            InstrumentKey = null, ActivityTypeId = 41, TypeHeading = "Mini-CEX"
+        };
+        var (cut, _) = RenderPage(evidence: [clashing, unique]);
+
+        LabelText(cut, 1).Should().StartWith("Mini-CEX, set by the platform #101 Rated 3a");
+        LabelText(cut, 2).Should().StartWith("Mini-CEX #102 Rated 3a");
+    }
+
+    [Fact]
     public void ChoosingAnEpa_ListsItsLinesFirst_AndTheOthersBehindAButton_WithoutDroppingThem()
     {
         // T361 (round 3 items 20, 30): the chosen EPA's lines first; the others behind a button with aria-expanded.

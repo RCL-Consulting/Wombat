@@ -73,6 +73,31 @@ public sealed class ReviewDetailEvidenceGroupingTests : TestContext
         table.QuerySelector("a")!.GetAttribute("href").Should().Be("/activities/101?from=review-30&at=snap-1");
     }
 
+    [Fact]
+    public void AClashingLinesItem_NamesItsOwner_AndAUniqueOneReadsAsBefore()
+    {
+        // T428 review: two types sharing a name; each line's item is the heading that says whose its type is.
+        var cut = RenderPage(Review(
+            Line(1, 101, 7, "PAED-001", "Acute admission", "Reflection", rating: null, isRated: false) with
+            {
+                ActivityTypeId = 40, TypeHeading = "Reflection, set by the platform"
+            },
+            Line(2, 102, 7, "PAED-001", "Acute admission", "Reflection", rating: null, isRated: false) with
+            {
+                ActivityTypeId = 41, TypeHeading = "Reflection, set by Kgosi Kgari Teaching Hospital"
+            },
+            Line(3, 103, 7, "PAED-001", "Acute admission", "CCA", rating: "3a") with
+            {
+                ActivityTypeId = 42, TypeHeading = "CCA"
+            }));
+
+        EpaTable(cut, 7).QuerySelectorAll("tbody th[scope=row]").Select(header => header.TextContent.Trim())
+            .Should().Equal(
+                "CCA (Paediatrics) #103",
+                "Reflection, set by Kgosi Kgari Teaching Hospital #102",
+                "Reflection, set by the platform #101");
+    }
+
     /// <summary>
     /// T220: a line's State column is the label frozen with it, not its key: a submitted clinical audit reads "Awaiting
     /// supervisor", as it does on its own page.

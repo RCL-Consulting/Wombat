@@ -1,4 +1,3 @@
-using System.Globalization;
 using Wombat.Application.Features.Activities;
 using Wombat.Domain.Activities;
 
@@ -21,6 +20,7 @@ internal sealed record PortfolioTypeGroup(int ActivityTypeId, string Heading, Li
 /// (no read of the key). The heading prints the name.
 /// </summary>
 /// <remarks>
+/// The heading is <see cref="ActivityTypeHeadings" />'s, the rule the committee's evidence snapshot shares (T428).
 /// Where two groups of the one file share a name (trimmed, case folded, as the name rule compares), each such heading
 /// says whose its type is, in the words the activity-type list's Set by and the copy chooser use
 /// (<see cref="ActivityTypeAdminScope.OwnerWordsAsync" />): "Mini-CEX, set by CPSA", "Mini-CEX, set by Kgosi Kgari
@@ -34,12 +34,14 @@ internal static class PortfolioTypeGroups
 {
     /// <summary>The types among these activities whose name another type among them shares: whose owners to read.</summary>
     public static IReadOnlyList<(int ActivityTypeId, ActivityScope Scope, int? ScopeId)> SharingAName(IEnumerable<Activity> activities)
-        => Types(activities)
-            .GroupBy(type => Fold(type.Name), StringComparer.Ordinal)
-            .Where(group => group.Count() > 1)
-            .SelectMany(group => group)
+    {
+        var types = Types(activities);
+        var sharing = ActivityTypeHeadings.SharingAName(types.Select(type => (type.Id, type.Name))).ToHashSet();
+        return types
+            .Where(type => sharing.Contains(type.Id))
             .Select(type => (type.Id, type.Scope, type.ScopeId))
             .ToList();
+    }
 
     /// <summary>
     /// The groups in print order: by heading (<see cref="ReportOrder" />), then id; each group's activities newest
@@ -51,7 +53,7 @@ internal static class PortfolioTypeGroups
     {
         ArgumentNullException.ThrowIfNull(owners);
         var list = activities.ToList();
-        var headings = Headings(Types(list), owners);
+        var headings = ActivityTypeHeadings.Name(Types(list).Select(type => (type.Id, type.Name)), owners);
 
         return list
             .GroupBy(activity => activity.ActivityTypeId)
@@ -63,58 +65,6 @@ internal static class PortfolioTypeGroups
             .ThenBy(group => group.ActivityTypeId)
             .ToList();
     }
-
-    private static Dictionary<int, string> Headings(
-        IReadOnlyList<TypeRef> types,
-        IReadOnlyDictionary<int, ActivityTypeOwnerWords> owners)
-    {
-        var headings = types.ToDictionary(type => type.Id, type => type.Name);
-
-        // The owner alone, then the owner with the discipline: the first that tells every type sharing the name apart,
-        // else the fuller one, unless it says the same of them all.
-        var tieBreakers = new Func<TypeRef, string>[]
-        {
-            type => owners.TryGetValue(type.Id, out var owner) ? $", set by {owner.Owner}" : string.Empty,
-            type => owners.TryGetValue(type.Id, out var owner)
-                ? owner.Discipline is { } discipline ? $", set by {owner.Owner} for {discipline}" : $", set by {owner.Owner}"
-                : string.Empty,
-        };
-
-        foreach (var group in Shared(types, headings))
-        {
-            var suffixes = tieBreakers
-                .Select(tieBreaker => group.Select(tieBreaker).ToList())
-                .FirstOrDefault(candidate => candidate.Distinct(StringComparer.Ordinal).Count() == group.Count)
-                ?? group.Select(tieBreakers[^1]).ToList();
-            if (suffixes.Distinct(StringComparer.Ordinal).Count() == 1)
-            {
-                continue;
-            }
-
-            for (var index = 0; index < group.Count; index++)
-            {
-                headings[group[index].Id] += suffixes[index];
-            }
-        }
-
-        foreach (var group in Shared(types, headings))
-        {
-            for (var index = 0; index < group.Count; index++)
-            {
-                headings[group[index].Id] += string.Create(CultureInfo.InvariantCulture, $" ({index + 1} of {group.Count})");
-            }
-        }
-
-        return headings;
-    }
-
-    /// <summary>The types whose headings are still alike, a group for each, each in id order.</summary>
-    private static List<List<TypeRef>> Shared(IReadOnlyList<TypeRef> types, Dictionary<int, string> headings)
-        => types
-            .GroupBy(type => Fold(headings[type.Id]), StringComparer.Ordinal)
-            .Where(group => group.Count() > 1)
-            .Select(group => group.OrderBy(type => type.Id).ToList())
-            .ToList();
 
     /// <summary>Each type once, in id order, as its activities carry it.</summary>
     private static List<TypeRef> Types(IEnumerable<Activity> activities)
@@ -128,6 +78,4 @@ internal static class PortfolioTypeGroups
 
     /// <summary>A type as its activities carry it, by the id they hold.</summary>
     private sealed record TypeRef(int Id, string Name, ActivityScope Scope, int? ScopeId);
-
-    private static string Fold(string name) => name.Trim().ToUpperInvariant();
 }

@@ -376,6 +376,8 @@ internal static class CommitteeEvidenceSnapshot
                 EpaTitle = epa?.Title,
                 InstrumentKey = instrumentKey,
                 InstrumentName = instrumentName,
+                // T428: the type, so a line whose type declares no instrument groups by it, never by its name alone.
+                ActivityTypeId = activity.ActivityTypeId,
                 IsRatedInstrument = profile.IsRatedInstrument,
                 RatingOrder = rating,
                 RatingLabel = ratingLabel,

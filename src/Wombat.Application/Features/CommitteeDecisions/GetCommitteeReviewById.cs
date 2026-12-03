@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Security;
 using Wombat.Application.Common.Users;
+using Wombat.Application.Features.Activities;
+using Wombat.Domain.Activities;
 using Wombat.Domain.CommitteeDecisions;
 using Wombat.Domain.Curricula;
 using Wombat.Domain.Identity;
@@ -142,6 +144,9 @@ public sealed class GetCommitteeReviewByIdQueryHandler : IRequestHandler<GetComm
                 .SingleOrDefaultAsync(cancellationToken)
             : null;
 
+        // T428: the heading of each instrument-less type's group, by the rule the portfolio's headings share.
+        var typeHeadings = await TypeHeadingsAsync(dbContext, detail.EvidenceItems, cancellationToken);
+
         return detail with
         {
             TraineeName = names.NameOf(review.TraineeUserId),
@@ -184,6 +189,9 @@ public sealed class GetCommitteeReviewByIdQueryHandler : IRequestHandler<GetComm
                 })),
             EvidenceItems = detail.EvidenceItems
                 .Select(item => item.AssessorUserId is { } assessor ? item with { AssessorName = names.NameOf(assessor) } : item)
+                .Select(item => item.ActivityTypeId is { } typeId && typeHeadings.TryGetValue(typeId, out var heading)
+                    ? item with { TypeHeading = heading }
+                    : item)
                 .ToArray(),
             Decisions = detail.Decisions
                 .Select(decision => decision with
@@ -192,6 +200,53 @@ public sealed class GetCommitteeReviewByIdQueryHandler : IRequestHandler<GetComm
                 })
                 .ToArray()
         };
+    }
+
+    /// <summary>
+    /// The heading of each instrument-less type's group in the snapshot, by type id (T428): its name as frozen, and where
+    /// another such type in the snapshot shares it, or a College instrument in it is called the same, whose it is
+    /// (<see cref="ActivityTypeHeadings" />, the rule the portfolio's headings use, T423). Owners are read only for the
+    /// types that need them, and only for types whose activities the snapshot already shows this caller.
+    /// </summary>
+    private static async Task<IReadOnlyDictionary<int, string>> TypeHeadingsAsync(
+        IApplicationDbContext dbContext,
+        IReadOnlyList<CommitteeEvidenceDto> items,
+        CancellationToken cancellationToken)
+    {
+        var types = items
+            .Where(item => item.SourceType == CommitteeEvidenceSourceType.Activity && item.InstrumentKey is null)
+            .Where(item => item.ActivityTypeId is not null)
+            .Select(item => (Id: item.ActivityTypeId!.Value, Name: item.InstrumentName ?? string.Empty))
+            .ToList();
+        if (types.Count == 0)
+        {
+            return new Dictionary<int, string>();
+        }
+
+        var instruments = items
+            .Where(item => item.InstrumentKey is not null)
+            .Select(item => item.InstrumentName)
+            .OfType<string>()
+            .ToList();
+
+        var sharing = ActivityTypeHeadings.SharingAName(types, instruments);
+        var owners = new Dictionary<int, ActivityTypeOwnerWords>();
+        if (sharing.Count > 0)
+        {
+            var scopes = await dbContext.Set<ActivityType>()
+                .AsNoTracking()
+                .Where(type => sharing.Contains(type.Id))
+                .Select(type => new { type.Id, type.Scope, type.ScopeId })
+                .ToListAsync(cancellationToken);
+            var words = await ActivityTypeAdminScope.OwnerWordsAsync(
+                dbContext, scopes.Select(type => (type.Id, type.Scope, type.ScopeId)).ToList(), cancellationToken);
+            foreach (var (id, word) in words)
+            {
+                owners[id] = word;
+            }
+        }
+
+        return ActivityTypeHeadings.Name(types, owners, instruments);
     }
 
     /// <summary>

@@ -1432,11 +1432,11 @@
                     <th scope="row" role="rowheader">
                       @if (line.ActivityId is int activityId)
                       {
-                        <a href="@ReviewLinks.ActivityFromReview(activityId, review.Id, line.Id)">@line.SourceLabel</a>
+                        <a href="@ReviewLinks.ActivityFromReview(activityId, review.Id, line.Id)">@line.ItemLabel</a>
                       }
                       else
                       {
-                        @line.SourceLabel
+                        @line.ItemLabel
                       }
                     </th>
                     <td role="cell" data-label="Assessor">@line.AssessorName</td>
@@ -1473,11 +1473,11 @@
               <li id="@ReviewLinks.SnapshotLineId(item.Id)">
                 @if (item.ActivityId is int activityId)
                 {
-                  <a href="@ReviewLinks.ActivityFromReview(activityId, review.Id, item.Id)">@item.SourceLabel</a>
+                  <a href="@ReviewLinks.ActivityFromReview(activityId, review.Id, item.Id)">@item.ItemLabel</a>
                 }
                 else
                 {
-                  <strong>@item.SourceLabel</strong>
+                  <strong>@item.ItemLabel</strong>
                 }
                 <span>@($" · {item.Summary}")</span>
               </li>

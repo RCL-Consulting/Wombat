@@ -1311,7 +1311,15 @@ with nothing to do says why in its status cell.
 A table **grouped by one column** puts each group in its own `<tbody>`, and the group's first row opens with
 `<th scope="rowgroup" rowspan="n">` naming it; `app.css` aligns that label to the top of its group. No new class. The
 committee review's evidence snapshot is one table per EPA, grouped by instrument (T167). A card that holds such a table
-is an `article.detail-card--compact` whose `<h4>` it names with `aria-labelledby`.
+is an `article.detail-card--compact` whose `<h4>` it names with `aria-labelledby`. A line whose type declares no
+instrument is grouped by its type, never by its name (T428; `EvidenceSnapshotGroups`, the type's id frozen on the line):
+two such types sharing a name are two runs of rows, not one interleaved by date, and one called as a College instrument
+is not merged into it. Groups sort by heading A–Z: the instrument's name, or the type's, where another type in the
+snapshot (or an instrument in it) shares it, with whose it is by the portfolio's rule (`ActivityTypeHeadings`, T423),
+"Reflection, set by the platform". The table prints no group heading; where a type's name clashes, the line's item
+label (in the table and in the evidence picker) is that heading in place of the name, "Reflection, set by the platform
+#12" (`CommitteeEvidenceDto.ItemLabel`); a unique name reads as before. The owner's words are read with the page, not
+frozen.
 
 **Users' table** (2026-10-23, T376, flow 12, lane U; S1, S2, S20): one scope per person, in its own column (Users) or the
 user page's who line, never a scope per role (Q4); exempt are Home's People card and flow 11's forms, which name a role's

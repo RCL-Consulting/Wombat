@@ -54,6 +54,14 @@ public sealed class CommitteeEvidence
     public string? InstrumentName { get; set; }
 
     /// <summary>
+    /// The activity's type (<c>Activity.ActivityTypeId</c>), so a line whose type declares no instrument is grouped by its
+    /// type rather than by <see cref="InstrumentName" />, which is then only the type's name and two types can share it
+    /// (T428). Null on a campaign line, and on an activity line whose activity was gone when T428's migration filled it.
+    /// Not a foreign key, for the reason <see cref="ActivityId" /> is not.
+    /// </summary>
+    public int? ActivityTypeId { get; set; }
+
+    /// <summary>
     /// Whether the activity's pinned version rates the trainee at all (it declares a <c>rated_level_field</c>, T126).
     /// False is an unrated instrument; true with no <see cref="RatingOrder" /> is a rating nobody recorded.
     /// </summary>

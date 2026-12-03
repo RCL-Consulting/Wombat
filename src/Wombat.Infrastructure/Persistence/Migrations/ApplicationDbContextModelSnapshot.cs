@@ -853,6 +853,9 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<int?>("ActivityId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("ActivityTypeId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("AssessorUserId")
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)");

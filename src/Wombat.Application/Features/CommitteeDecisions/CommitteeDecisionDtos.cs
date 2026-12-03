@@ -253,8 +253,35 @@ public sealed record CommitteeEvidenceDto(
     string? SourceState = null,
     bool? SourceFinished = null,
     string? AssessorUserId = null,
-    string? SourceStateLabel = null)
+    string? SourceStateLabel = null,
+    int? ActivityTypeId = null)
 {
+    /// <summary>
+    /// The heading the snapshot groups a line under when its type declares no instrument (T428): the type's name, and
+    /// where another type in the snapshot shares it, or a College instrument in it is called the same, whose the type is
+    /// (<see cref="Wombat.Application.Features.Activities.ActivityTypeHeadings" />). Filled by
+    /// <c>GetCommitteeReviewByIdQuery</c>; null on a line with an instrument, a line frozen before T428 whose activity is
+    /// gone, and from the commands, whose mapper reads no owner. The page then prints <see cref="InstrumentName" />.
+    /// </summary>
+    /// <remarks>
+    /// Read live, not frozen: the name is the one frozen at Start, but whose the type is is read when the page is, so an
+    /// owner renamed since (an institution, a College's short code) changes the words. Which lines group together does not
+    /// change; that rests on the frozen <see cref="ActivityTypeId" />.
+    /// </remarks>
+    public string? TypeHeading { get; init; }
+
+    /// <summary>
+    /// The line's item label as the snapshot table and the evidence picker print it (T428 review): its
+    /// <see cref="SourceLabel" />, except where its type's name clashes with another's in the snapshot, when the heading
+    /// that says whose it is takes the name's place, "Reflection, set by the platform #12". A unique name reads as before.
+    /// </summary>
+    public string ItemLabel
+        => ActivityId is int activityId &&
+           !string.IsNullOrWhiteSpace(TypeHeading) &&
+           !string.Equals(TypeHeading, InstrumentName, StringComparison.Ordinal)
+            ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{TypeHeading} #{activityId}")
+            : SourceLabel;
+
     /// <summary>
     /// An activity line frozen before T167, which recorded none of the columns above: every activity line frozen since
     /// carries its encounter date. The page lists these as they were written rather than under an EPA they never named.
@@ -561,6 +588,11 @@ public sealed record CommitteeReviewDetailDto(
         string? NameOf(string? userId)
             => userId is not null && names.TryGetValue(userId, out var name) ? name : null;
 
+        var headings = earlier.EvidenceItems
+            .Where(item => item.TypeHeading is not null)
+            .GroupBy(item => item.Id)
+            .ToDictionary(group => group.Key, group => group.First().TypeHeading!);
+
         return this with
         {
             TraineeName = earlier.TraineeName,
@@ -584,6 +616,12 @@ public sealed record CommitteeReviewDetailDto(
                 .Select(member => member with { MaySit = member.MaySit || seated.Contains(member.UserId) })),
             Decisions = Decisions
                 .Select(decision => decision with { Attendees = PanelOrder.Sort(decision.Attendees.Select(Named)) })
+                .ToArray(),
+            // T428 review: a clashing line's heading, which only the query reads, so its label keeps the owner's words.
+            EvidenceItems = EvidenceItems
+                .Select(item => item.TypeHeading is null && headings.TryGetValue(item.Id, out var heading)
+                    ? item with { TypeHeading = heading }
+                    : item)
                 .ToArray()
         };
     }

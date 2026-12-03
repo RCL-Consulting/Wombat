@@ -46,7 +46,7 @@ public sealed record EvidenceSnapshotView(
 }
 
 /// <summary>
-/// Groups a frozen snapshot by EPA and then by instrument, keeping every line in every state (T135): the panel reads a
+/// Groups a frozen snapshot by EPA and then by instrument (a type with no instrument by its type, T428), keeping every line in every state (T135): the panel reads a
 /// run of declines as evidence too, so nothing is filtered here.
 /// </summary>
 public static class EvidenceSnapshotGroups
@@ -72,11 +72,13 @@ public static class EvidenceSnapshotGroups
             {
                 var first = group.First();
                 var instruments = group
-                    .GroupBy(line => InstrumentOf(line), StringComparer.Ordinal)
-                    .OrderBy(instrument => instrument.Key, StringComparer.OrdinalIgnoreCase)
+                    .GroupBy(line => GroupKeyOf(line), StringComparer.Ordinal)
+                    .Select(instrument => (Heading: HeadingOf(instrument.First()), Key: instrument.Key, Lines: instrument))
+                    .OrderBy(instrument => instrument.Heading, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(instrument => instrument.Key, StringComparer.Ordinal)
                     .Select(instrument => new EvidenceInstrumentGroup(
-                        instrument.Key,
-                        instrument
+                        instrument.Heading,
+                        instrument.Lines
                             .OrderBy(line => line.ObservedOn)
                             .ThenBy(line => line.ActivityId)
                             .ToArray()))
@@ -154,6 +156,24 @@ public static class EvidenceSnapshotGroups
 
         return line.IsRatedInstrument == true ? "Not recorded" : "Unrated";
     }
+
+    /// <summary>
+    /// What an EPA's lines are grouped by (T428): a line whose type declares an instrument by the instrument's name, as
+    /// always, so the College's instrument gathers every type that is one; a line whose type declares none by that type,
+    /// since its "instrument name" is then only the type's name, which two types can share; a line frozen before T428
+    /// whose activity is gone by the name, as before.
+    /// </summary>
+    private static string GroupKeyOf(CommitteeEvidenceDto line)
+        => line.InstrumentKey is null && line.ActivityTypeId is int typeId
+            ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"type:{typeId}")
+            : $"name:{InstrumentOf(line)}";
+
+    /// <summary>
+    /// The group's heading: the instrument's name, or for a type with none the heading the query gave it, which says
+    /// whose the type is where another shares its name (<see cref="CommitteeEvidenceDto.TypeHeading" />).
+    /// </summary>
+    private static string HeadingOf(CommitteeEvidenceDto line)
+        => line.InstrumentKey is null && !string.IsNullOrWhiteSpace(line.TypeHeading) ? line.TypeHeading : InstrumentOf(line);
 
     private static string InstrumentOf(CommitteeEvidenceDto line)
         => string.IsNullOrWhiteSpace(line.InstrumentName) ? "Unnamed instrument" : line.InstrumentName;

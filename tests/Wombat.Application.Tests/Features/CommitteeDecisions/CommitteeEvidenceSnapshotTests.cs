@@ -10,6 +10,7 @@ using Wombat.Domain.Epas;
 using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
 using Wombat.Domain.MultiSourceFeedback;
+using Wombat.Application.Tests.TestHelpers;
 using Wombat.Tests.Shared;
 using Wombat.Infrastructure.Persistence;
 
@@ -570,6 +571,80 @@ public sealed class CommitteeEvidenceSnapshotTests
         (await StartAsync(db)).ChairRatedEveryLine.Should().BeNull("the chair rated nothing, so they did not rate everything");
     }
 
+    [Fact]
+    public async Task ALine_StoresItsActivityType_WithAnInstrumentOrWithout()
+    {
+        // T428: the frozen row names the type, so a line whose type declares no instrument can be grouped by it.
+        await using var db = CreateDb();
+        await SeedAsync(db);
+        var cca = await SeedTypeAsync(db, "cca_cpsa", "cca");
+        var reflective = await SeedTypeAsync(db, "reflective_exercise_cpsa", wbaToolKey: null);
+        var rated = AddActivity(db, cca, "completed", Rated(3), Paed001);
+        var unrated = AddActivity(db, reflective, "completed", """{ "epa_id": 7, "observed_on": "2026-02-10" }""", Paed001);
+        await db.SaveChangesAsync();
+
+        var started = await StartAsync(db);
+
+        started.EvidenceItems.Single(item => item.ActivityId == rated.Id).ActivityTypeId.Should().Be(cca.Id);
+        started.EvidenceItems.Single(item => item.ActivityId == unrated.Id).ActivityTypeId.Should().Be(reflective.Id);
+        (await db.CommitteeEvidenceItems.SingleAsync(item => item.ActivityId == unrated.Id)).ActivityTypeId
+            .Should().Be(reflective.Id, "the id is frozen on the row, not only mapped onto the DTO");
+        started.EvidenceItems.Should().OnlyContain(item => item.SourceType != CommitteeEvidenceSourceType.Activity
+            || item.ActivityTypeId != null);
+    }
+
+    [Fact]
+    public async Task TwoTypesSharingANameWithNoInstrument_AreHeadedByWhoseTheyAre()
+    {
+        // T428: the page reads two groups, each saying whose its type is, by the rule the portfolio's headings use (T423).
+        await using var db = CreateDb();
+        await SeedAsync(db);
+        db.Institutions.Add(new Institution { Id = 1, Name = "Kgosi Kgari Teaching Hospital", ShortCode = "KGK" });
+        await db.SaveChangesAsync();
+        var platform = await SeedTypeAsync(db, "reflective_exercise_cpsa", wbaToolKey: null, name: "Reflection",
+            typeKey: "reflection_platform");
+        var hospital = await SeedTypeAsync(db, "reflective_exercise_cpsa", wbaToolKey: null, name: "Reflection",
+            typeKey: "reflection_kgk", scope: ActivityScope.Institution, scopeId: 1);
+        var plain = await SeedTypeAsync(db, "reflective_exercise_cpsa", wbaToolKey: null, typeKey: "reflection_paed");
+        var cca = await SeedTypeAsync(db, "cca_cpsa", "cca");
+        const string data = """{ "epa_id": 7, "observed_on": "2026-02-10" }""";
+        var fromPlatform = AddActivity(db, platform, "completed", data, Paed001);
+        var fromHospital = AddActivity(db, hospital, "completed", data, Paed001);
+        var fromPlain = AddActivity(db, plain, "completed", data, Paed001);
+        var rated = AddActivity(db, cca, "completed", Rated(3), Paed001);
+        await db.SaveChangesAsync();
+        await StartAsync(db);
+
+        var detail = await new GetCommitteeReviewByIdQueryHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
+            new GetCommitteeReviewByIdQuery(ReviewId, TestPrincipals.Administrator()), CancellationToken.None);
+
+        string? HeadingOf(Activity activity) => detail.EvidenceItems.Single(item => item.ActivityId == activity.Id).TypeHeading;
+        HeadingOf(fromPlatform).Should().Be("Reflection, set by the platform");
+        HeadingOf(fromHospital).Should().Be("Reflection, set by Kgosi Kgari Teaching Hospital");
+        HeadingOf(fromPlain).Should().Be("Reflective exercise (Paediatrics)", "a name no other type shares prints plain");
+        HeadingOf(rated).Should().BeNull("a line with an instrument is headed by the instrument");
+    }
+
+    [Fact]
+    public async Task ATypeWithNoInstrument_CalledAsAnInstrumentInTheSnapshotIs_SaysWhoseItIs()
+    {
+        // T428: before, a type called "CCA" that declares no instrument merged into the College's CCA group; now it is its
+        // own group, and its heading says whose it is so it does not read as the instrument.
+        await using var db = CreateDb();
+        await SeedAsync(db);
+        var cca = await SeedTypeAsync(db, "cca_cpsa", "cca");
+        var lookalike = await SeedTypeAsync(db, "reflective_exercise_cpsa", wbaToolKey: null, name: "CCA", typeKey: "cca_local");
+        AddActivity(db, cca, "completed", Rated(3), Paed001);
+        var local = AddActivity(db, lookalike, "completed", """{ "epa_id": 7, "observed_on": "2026-02-10" }""", Paed001);
+        await db.SaveChangesAsync();
+        await StartAsync(db);
+
+        var detail = await new GetCommitteeReviewByIdQueryHandler(db, FakeUserDirectory.PanelMembersOf(db)).Handle(
+            new GetCommitteeReviewByIdQuery(ReviewId, TestPrincipals.Administrator()), CancellationToken.None);
+
+        detail.EvidenceItems.Single(item => item.ActivityId == local.Id).TypeHeading.Should().Be("CCA, set by the platform");
+    }
+
     // ---- Fixture -------------------------------------------------------------------------------------------------
 
     private static string Rated(int level, string assessor = "assessor-a")
@@ -652,7 +727,11 @@ public sealed class CommitteeEvidenceSnapshotTests
         ApplicationDbContext db,
         string key,
         string? wbaToolKey,
-        Func<string, string>? editSchema = null)
+        Func<string, string>? editSchema = null,
+        string? name = null,
+        string? typeKey = null,
+        ActivityScope scope = ActivityScope.Global,
+        int? scopeId = null)
     {
         var schema = ReadSeedFile(key, "schema.json");
         if (editSchema is not null)
@@ -664,8 +743,10 @@ public sealed class CommitteeEvidenceSnapshotTests
         var credit = ReadSeedFile(key, "credit.json");
         var type = new ActivityType
         {
-            Key = key,
-            Name = key == "reflective_exercise_cpsa" ? "Reflective exercise (Paediatrics)" : key,
+            Key = typeKey ?? key,
+            Name = name ?? (key == "reflective_exercise_cpsa" ? "Reflective exercise (Paediatrics)" : key),
+            Scope = scope,
+            ScopeId = scopeId,
             Version = 1,
             IsActive = true,
             OwnerUserId = "seed-system",

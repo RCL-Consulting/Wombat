@@ -82,7 +82,8 @@ internal static class CommitteeDecisionMappings
                     item.SourceFinished,
                     item.AssessorUserId,
                     // T220: the frozen label, else the key of a line frozen before labels were.
-                    item.SourceStateLabel ?? item.SourceState))
+                    item.SourceStateLabel ?? item.SourceState,
+                    item.ActivityTypeId))
                 .ToArray(),
             review.IsFormative,
             review.ReviewType)
