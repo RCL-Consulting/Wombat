@@ -71,7 +71,8 @@ BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
   Sonnet reviews (two for T429 and T170), squashed: T429 `28ed134b` (31 December end; a November finish is now exempt),
   T430 `200f1de4` (six months before a sitting; stored on the review), T170 `81b4cfd9` (self_assessment_cpsa, mentor
   sign-off, committee slot, PDF row; runbook step 3.17a not yet played), T431 `74b61827` (decision bodies dropped).
-  Integration found T170's and T430's test pins (`b6ad3f3e`): 595/595 on PG 18. T432 proposed (Decisions due).
+  Integration found T170's and T430's test pins (`b6ad3f3e`): 595/595 on PG 18. Then T432 `d276babb` (operator: "T432"): Decisions due reads a
+  pre-six-months window as Not yet assessed, for good (integrator's reading of Q4; review wanted it to lapse); 595/595.
 - **For the deploy (T157):** now also migrations T430_ReviewAssessedBeforeSixMonths, T431_OneCommitteeDecidesEveryEpa.
 - **For the next replay:** acts 4-6 and the appendix (flow 21 played 1-3 only); 3.17a and 4.16's slot; act counts shifted by T170's seed; T431's rewritten steps; PDF baseline
   predates T429; activity-type ids shift by one from msf_cpsa.
