@@ -1,11 +1,12 @@
 ---
 id: T428
 title: The committee evidence snapshot groups by instrument name, so two same-named types with no instrument merge
-status: proposed
-priority:
+status: queued
+priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-03
+promoted: 2026-12-03
 ---
 
 # T428 — The committee evidence snapshot groups by instrument name, so two same-named types with no instrument merge
