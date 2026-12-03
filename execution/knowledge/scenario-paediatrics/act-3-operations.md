@@ -575,9 +575,11 @@ Expect: The picker lists it under Discussed or reviewed, not rated. Its form has
   the first day of the six months to the last." The Mentor picker offers exactly KGK's active Assessors, as Step 3.1's
   does. No lateness warning shows: it credits nothing. Submit reads "Submitted. It is now Awaiting sign-off. It is in
   Mohammed Patel's Activity inbox.", and patel@kgk.wombat.local is emailed the request (R3-A01's shape). Sign off with
-  the comments empty is refused, "Mentor's comments: A value is required."; with them it reads "Signed off. Nothing
-  else waits for you.", the state is Signed off and read-only to both, and the Sign off row is credited "—". Dr
-  Molefe's progress does not change.
+  the comments empty is refused, "Mentor's comments: A value is required."; with them it reads "Signed off. 1 more
+  waits for you.", with Dr du Plessis's portfolio review (Step 3.22, left with him) as the next row; the state is
+  Signed off and read-only to both, and the Sign off row is credited "—". molefe@kgk.wombat.local is emailed "Your
+  Self-Assessment and Learning Plan (Paediatrics) moved to Signed off" (R3-A02's shape). Dr Molefe's progress does not
+  change.
 Actual: not yet played (T170).
 Gap: not yet played (T170).
 
@@ -1905,9 +1907,10 @@ Replay check (2026-12-03, T420 replay, wombat_scenario_t420): match on all five 
   - one questionnaire, Default MSF;
   - Dr Molefe's campaign Released, with 8 responses from 9 invitations whose addresses were removed at the close;
   - Dr du Plessis's draft Withdrawn.
-- **The audit trail:** four failed commands in this act.
-- **Mail:** the MSF invitations (nine, plus one resent), the release mail to Dr Molefe (Step 3.46), Mr Smit's one
-  reminder to Dr Zulu (Step 3.31) and two nudge digests. Nothing about any activity's moves.
+- **The audit trail:** five failed commands in this act (four before Step 3.17a's refused sign-off).
+- **Mail:** each request to its assessor and each move to its registrar (T320, D58), the MSF invitations (nine, plus
+  one resent), the release mail to Dr Molefe (Step 3.46), Mr Smit's one reminder to Dr Zulu (Step 3.31) and two nudge
+  digests.
 - **Reminders:** one row in `ActivityReminders`, the Mini-CEX's, sent by Mr Smit to Dr Zulu on `D` (T358).
 
 ```sql
@@ -1947,7 +1950,7 @@ SELECT count(*) FROM "ActivityReminders";                              -- 1 (Ste
 SELECT "Action", count(*) FROM "AuditEntries"
 WHERE NOT "Success" AND "OccurredAt" >= '<the sitting''s start, UTC>'
 GROUP BY 1 ORDER BY 1;
--- CreateActivityCommand 2 · TransitionActivityCommand 2
+-- CreateActivityCommand 2 · TransitionActivityCommand 3 (2 before T170's Step 3.17a)
 ```
 
 Snapshot the database to `recovery/scenario-post-act3.dump`.
