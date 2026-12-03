@@ -87,3 +87,24 @@ replay's day, its base URL and its unplayed act 6.
 - `design/flows/20-pdfs.md` § 3 lists the old counts (11 / 5 / 8 pages, "28 page images and 8 PDFs"): now du Plessis has 6
   pages and the directory also holds `portfolio-molefe-running` and `star-certificate-molefe-paed010-2-active`.
 - PyMuPDF was already installed in the user site-packages (loaded as in act 4's `pdf.py`); PIL 12.1.1 likewise.
+
+## 6. Re-captured by the 2026-12-03 full replay, act 5 (after T429, T170, T423, T425)
+
+The act's own downloads (`wombat_scenario_r1203`, D = 2026-12-03, PDFs on QuestPDF 2026.9.2), copied over the § 2 names
+with their page images re-rendered at 110 dpi. The differences from § 2 are expected: T429 (a running period reads
+"‹n› more by 2026-12-31"), T170 (the self-assessment #24: "9, in 6 instruments", "25 moves", a Self-assessment row on
+each review), and the larger files of the PDF/UA build.
+
+| File | Pages | SHA-256 (12) | Source |
+|---|---|---|---|
+| `portfolio-molefe-running.pdf` | 11 | `8d6e355f2c35` | 5.9 = 5.10 = 5.12; contents 2, 3, 3, 6, 10, 10; 325,898 bytes |
+| `portfolio-molefe-own.pdf` | 11 | `38538cbaac97` | 5.23 (completed); contents 2, 3, 4, 7, 10, 11; 323,351 bytes |
+| `star-certificate-molefe-paed001-active.pdf` (#1) | 1 | `a80fa5987745` | 4.39 = 5.8 = 5.22 |
+| `star-certificate-molefe-paed010-2-active.pdf` (#2, Active) | 1 | `cd4f6aea5f65` | 4.35 (kept) |
+| `star-certificate-dlamini-paed002-revoked.pdf` (#5) | 1 | `69d68ad9cd87` | 4.37 (kept) |
+
+**Not re-captured (still § 2's, predating T429 and T170):** `portfolio-molefe-staff.pdf`, `portfolio-duplessis-withdrawn.pdf`,
+`star-certificate-molefe-paed010-superseded.pdf`, `star-certificate-molefe-paed010-active.pdf` and
+`data-export-dlamini-portfolio-summary.pdf`. No act-5 step makes them, and making them on the replay's database would add
+export or download rows that the outcome queries and the appendix's checks count; render them with § 1's throwaway test on
+a scratch copy of a later dump.

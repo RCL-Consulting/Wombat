@@ -217,3 +217,43 @@ States retaken: `decisions-due--missed` (Mbatha, S1, after the act: the same row
   (Revoked). Decisions 1–6 (6 supersedes 4); appeal 1 remitted.
 - Kept for 5.14a: `<G>\keep\star-certificate-PAED-010-2-cd4f6aea.pdf` (and the PAED-001 and revoked PAED-002 ones).
 - Zulu, Botha and Naidoo act as Committee member; van Rensburg is a CommitteeMember only.
+
+### Act 5 (played 2026-12-03, 17:27–17:38 SAST)
+
+**D = 2026-12-03** (the same day; so `D−2`, du Plessis's last day, is 2026-12-01, in December). The app was started at
+17:27:32 with `start wombat_scenario_r1203 5186 smtp=keep` (sink at 81). The T405 replay's act-5 scripts were copied into
+`<G>\act-5` (paths, D, `envPw` reading the last line, the mail seqs 82/83, the kept file names); each launches its own
+headless Chrome and closes it. Two harness mends: radios and checkboxes covered by their labels pressed by the label
+(`force`), and two small probes added (`r517.mjs`, the Add a role panel and the Admit link; `r522.mjs`, MSF reports' View).
+
+**Played:** all 30 steps (5.1 to 5.29, with 5.14a). Gap: none on all 30; no fix was needed. T370 holds (Present names
+Naidoo before Botha). T404 now holds at 5.22 (MSF reports opens for the graduate, with View). T382 holds at 5.28 (the
+cancelled DOPS, stored on 2026-12-03, carries no note). T429: no December notice on My progress (5.15, 5.26), "3 more by
+2026-12-31" in the PDF; the November exemption cannot show today, since `D` and `D−2` are both in December, so 5.20 and
+5.28 read their period's target (the act's clock note). T170 in the PDF: Contents "4 Activities · 9, in 6 instruments"
+and "6 Audit trail · 25 moves on the 9 activities" (25 printed: 18 + 4 + 3), both reviews' "Self-assessment:
+Self-Assessment and Learning Plan (Paediatrics) #24 · Signed off · dated 2026-12-02 · Mentor: Mohammed Patel", and the
+card "#24 · Signed off · encounter 2026-12-02"; T423: section 4's headings unchanged (every name unique); T425: no draft
+row in the trail. The running portfolio is `portfolio-8d6e355f2c35.pdf` (11 pages, contents 2, 3, 3, 6, 10, 10), the
+graduate's `portfolio-38538cbaac97.pdf` (11 pages, 2, 3, 4, 7, 10, 11). Act 3's harness campaign 3 shows nowhere in act 5.
+
+**End.** Outcome queries all as their comments (Molefe f, 2026-12-03; du Plessis f, 2026-12-01; no roles; 15 STARs at
+or above their minima; review 7 = 2, 4, 7, 4, 0 staged; exports 8d6e355f2c35 x3, 38538cbaac97 x1; after the last day
+#25 completed, plus #8 and #10 without the state filter; no PAED-002 row for du Plessis). Sink **85**: seq 82 the
+ratification (molefe, 5.6), 83 the graduation (molefe, 5.18), 84 the request (naidoo, 5.24), 85 the completion
+(duplessis, 5.25); each From Wombat, no Reply-To, img 0, links agree. The act's log (`wombat_scenario_r1203.log`, from
+17:27:32) names no cast address, holds no fail line and none of the act's free text. Dump
+`recovery/scenario-r1203-post-act5.dump` (0.25 MB). Baseline: act-5 captures; states `my-progress--exit-met`,
+`--completed`, `--withdrawn` retaken (T429); the PDF baseline's five files re-captured
+(`design/flows/20-pdfs/replay-baseline.md` § 6), five left stale and named there.
+
+**For act 6's agent.**
+- Database `wombat_scenario_r1203` (state: the post-act5 dump). The app is **stopped**; start it with `start
+  wombat_scenario_r1203 5186 smtp=keep` after `mail.py status` answers (85 mails). The sink is left running (pid 25836).
+- Current trainees: Dlamini (profile 3), Mahlangu (5), Ndlovu (6). Ended: Molefe (profile 2, Completed 2026-12-03),
+  du Plessis (profile 4, Withdrawn 2026-12-01); neither holds a role.
+- Reviews: #7 Molefe's pre-graduation, Ratified, Graduate. STARs: Molefe #1, #3, #6–#18 active (15), #2 Superseded by
+  #18; Dlamini #4 PAED-001 4, #5 PAED-002 3b Revoked.
+- Activities: #25 du Plessis's Mini-CEX PAED-002 (encounter 2026-12-02, completed, credits nothing). The next new
+  activity is #26.
+- Kept: `<G>\keep\portfolio-8d6e355f2c35.pdf`, `portfolio-38538cbaac97.pdf`, and the three certificates.
