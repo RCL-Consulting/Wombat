@@ -182,3 +182,38 @@ reads 2, 3.55's "Msf" 21. 3.43: harness (the stand-in, not the hour), as before.
   self-assessment 24 (Signed off, period 2026-06-04 to 2026-12-02). MSF campaign 1 Released (Molefe); 2 and 3 Withdrawn
   (du Plessis). Zulu and Botha act as Committee member; Naidoo as Assessor.
 - Chrome profiles `a3-*` under `<G>\profiles`, all stopped.
+
+### Act 4 (played 2026-12-03, 17:08–17:20 SAST)
+
+**D = 2026-12-03** (the same day; semester 2, so T430's six-months rule holds nothing back: every agenda held 15 EPAs,
+Mahlangu's and Ndlovu's six months having ended 2026-07-14). The app was started at 17:07:57 with `start
+wombat_scenario_r1203 5186 smtp=keep` (sink at 73). The T405 replay's act-4 scripts were copied into `<G>\act-4` (paths,
+D, the snapshot item ids +1 for the self-assessment, the mail seqs); each script launches its own headless Chrome and
+closes it, so no CDP profile was used. One harness slip: 4.49's first run pressed the label-covered Formative radio and
+timed out before Create (nothing created); rerun by its label.
+
+**Played:** all 50 steps (4.1 to 4.51; there is no 4.21). Gap: none on all 50; no fix was needed. T432 at 4.2: Mahlangu's
+and Ndlovu's twelve S1 semester rows read "Not yet assessed" (grey) with the past-tense sentence, 18 Missed, By EPA
+Missed 3 / Optional 2; T365 no longer shows (the S1 Agenda reads 008/009/013 "As opportunity allows"). T431 at 4.13
+and 4.14: the panel page has two sections and "Its members can, even while its reviews are open."; the list has no
+Decides for and no "Who decides each EPA". T170 at 4.16: the snapshot (10 items) opens on "The registrar's
+self-assessment and learning plan", #24, "Mentor: Mohammed Patel · Signed off · …"; the other four snapshots read "None
+is dated within this review's window." T429: no Period help line (4.1), no semester-2 note (4.6), no rule line over
+the list (4.7), "3 more by 2026-12-31" (4.40). T370 now holds: every Present list names Naidoo before Botha. Act 3's
+harness campaign 3 does not show in act 4 (no step counts campaigns or "Msf" rows).
+
+**End.** Outcome queries all as their comments (frozen lines molefe 10 with the self-assessment). Sink **81**: seq 74–78
+the ratifications (molefe, dlamini, duplessis, mahlangu, ndlovu), 79 the revocation (dlamini), 80 the appeal (zulu),
+81 the remit (mahlangu); each From Wombat, no Reply-To, img 0, links agree. The act's log (`wombat_scenario_r1203.log`,
+from 17:07:57) names no cast address and holds no fail line. Dump `recovery/scenario-r1203-post-act4.dump` (0.25 MB).
+States retaken: `decisions-due--missed` (Mbatha, S1, after the act: the same rows), `panel-edit--open-reviews` (new),
+`panels-list--member`, `review-detail--in-progress` (copies of 4.13-1, 4.14-1, 4.16-1).
+
+**For act 5's agent.**
+- Database `wombat_scenario_r1203` (state: the post-act4 dump). The app is **stopped**; start it with `start
+  wombat_scenario_r1203 5186 smtp=keep` after `mail.py status` answers (81 mails). The sink is left running (pid 25836).
+- Reviews: Molefe #1, Dlamini #2, du Plessis #3, Mahlangu #4 (Closed, remitted), Ndlovu #5, Ndlovu's formative #6.
+  STARs: Molefe #1 PAED-001 5, #2 PAED-010 4 (expires 2026-12-23), #3 PAED-012 5; Dlamini #4 PAED-001 4, #5 PAED-002 3b
+  (Revoked). Decisions 1–6 (6 supersedes 4); appeal 1 remitted.
+- Kept for 5.14a: `<G>\keep\star-certificate-PAED-010-2-cd4f6aea.pdf` (and the PAED-001 and revoked PAED-002 ones).
+- Zulu, Botha and Naidoo act as Committee member; van Rensburg is a CommitteeMember only.

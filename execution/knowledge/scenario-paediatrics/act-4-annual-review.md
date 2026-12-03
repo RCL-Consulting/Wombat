@@ -104,18 +104,18 @@ Expect: The opening sentence names `<P>`, "5 trainees you oversee at Kgosi Kgari
   4" (T264). The filters leave five PAED-004 rows, one per registrar ("5 of 75 decisions due in `<P>` shown: Not
   scheduled, PAED-004."), with Clear filters offered; By EPA does not change. No Missed row exists.
 Note: The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Act began 11:42 SAST (sink at 1). Smit's menu Home, Programme
-  trainees, Waiting for assessors, Decisions due, MSF campaigns, Committee reviews, Decision panels, Data rights
-  requests, My data rights; Decisions due lit. Period 2026 S2, Status "Outstanding: not yet decided"; Period's help
-  "The College's semester 2 ends in November; its window runs to 31 December, so December's work counts."; the opening
-  sentence names 2026 S2, "the 5 trainees you oversee at Kgosi Kgari Teaching Hospital" and what Missed means. By EPA
-  "Counts for the 15 EPAs due in 2026 S2": Due 5 on all 15, To schedule 5 on twelve, Optional 5 on PAED-008/009/013,
-  Missed 0. "75 of 75 decisions due in 2026 S2 shown.", 20 a page; Next through 4 pages, the focus on h2 "Decisions,
-  page 2 of 4" (3, 4); 30 semester rows "No open review holds it, and 2026 S2 has not ended.", 30 annual "... and 2026
-  has not ended.", 15 "As opportunity allows"; one action a row, Schedule. Not scheduled + PAED-004 + Show: "5 of 75
-  decisions due in 2026 S2 shown: Not scheduled, PAED-004.", five rows, one per registrar, Clear filters; By EPA
-  unchanged. No Missed row. No sideways scroll at 1280. No mail. (Read text identical to the T403 replay's but for the
-  dates.)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Act began 17:08 SAST (app started 17:07:57; sink at 73).
+  Smit's menu Home, Programme trainees, Waiting for assessors, Decisions due, MSF campaigns, Committee reviews,
+  Decision panels, Data rights requests, My data rights; Decisions due lit. Period 2026 S2, Status "Outstanding: not
+  yet decided"; Period has no help line (T429: nothing between the Period select and Trainee). The opening sentence
+  names 2026 S2, "the 5 trainees you oversee at Kgosi Kgari Teaching Hospital" and what Missed means. By EPA "Counts
+  for the 15 EPAs due in 2026 S2": Due 5 on all 15, To schedule 5 on twelve, Optional 5 on PAED-008/009/013, Missed 0.
+  "75 of 75 decisions due in 2026 S2 shown.", 20 a page; Next through 4 pages, the focus on h2 "Decisions, page 2 of
+  4" (3, 4); 30 semester rows "No open review holds it, and 2026 S2 has not ended.", 30 annual "... and 2026 has not
+  ended.", 15 "As opportunity allows"; one action a row, Schedule, named "Schedule a review of Anele Dlamini for
+  PAED-001 before Paed Annual Review Panel". Not scheduled + PAED-004 + Show: "5 of 75 decisions due in 2026 S2 shown:
+  Not scheduled, PAED-004.", five rows, one per registrar, Clear filters; By EPA unchanged. No Missed row. No sideways
+  scroll at 1280. No mail.
 Gap: none
 
 ### Step 4.2 — Prof Mbatha reads the same period
@@ -145,19 +145,21 @@ Expect: No Institution filter is offered, because she reads her own institution.
   Decisions due on `<Y>` S1. Nothing is created.
 Note: The Actual below predates T432 (Mahlangu's and Ndlovu's semester 1 rows then read Missed: 30 Missed, By EPA
   Missed 5); the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): No Institution filter (Period, Trainee, Status, EPA). 2026 S2:
-  75 of 75. 2026 S1 + Show: "75 of 75 decisions due in 2026 S1 shown."; 30 Missed "2026 S1 has ended with nothing
-  decided or on an open review's agenda." (six per registrar, Mahlangu and Ndlovu too); 30 "Due by year end"; 15 "As
-  opportunity allows"; By EPA Missed 5 on 001/002/004/005/010/012. Dlamini's PAED-001 Missed row's Schedule opened
-  /committee/reviews/new?panel=1&trainee=...&period=2026-1&return=... filled: Paed Annual Review Panel, Anele Dlamini ·
-  Training year 3, 2026 S1 · 1 Jan to 30 Jun 2026, window 2026-01-01 to 2026-06-30, Scheduled on 2026-12-01; Period
-  help begins "2026 S1 has ended. A review can still sit for it: sittings are often held after the period ends."; types
-  Annual progression review (chosen), Pre-graduation, Entrustment-only, Formative check-in. Agenda "15 EPAs will be on
-  the agenda for 2026 S1.", "PAED-001, PAED-002, PAED-004, PAED-005, PAED-010 and PAED-012 are due at this sitting.",
-  then nine lines "Due by year end": the six annual EPAs and also PAED-008, 009 and 013. Cancel returned to
+Actual (2026-12-03, full replay, wombat_scenario_r1203): No Institution filter (Period, Trainee, Status, EPA). 2026
+  S2: 75 of 75. 2026 S1 + Show: "75 of 75 decisions due in 2026 S1 shown."; Molefe's, Dlamini's and du Plessis's six
+  semester EPAs (18 rows) Missed "2026 S1 has ended with nothing decided or on an open review's agenda."; Mahlangu's
+  and Ndlovu's twelve "Not yet assessed", a grey badge (badge-draft), "Not assessed in 2026 S1: the College assesses a
+  trainee only after six months of training, which ended on 2026-07-14, after 2026 S1 closed. Optional, never missed."
+  (past tense; T432); 30 "Due by year end" (none Missed); 15 "As opportunity allows"; By EPA Missed 3 and Optional 2
+  on 001/002/004/005/010/012. Dlamini's PAED-001 Missed row's Schedule opened
+  /committee/reviews/new?panel=1&trainee=...&period=2026-1&return=... filled: Paed Annual Review Panel, Anele Dlamini
+  · Training year 3, 2026 S1 · 1 Jan to 30 Jun 2026, window 2026-01-01 to 2026-06-30, Scheduled on 2026-12-03; Period
+  help begins "2026 S1 has ended. A review can still sit for it: sittings are often held after the period ends.";
+  types Annual progression review (chosen), Pre-graduation, Entrustment-only, Formative check-in. Agenda "15 EPAs will
+  be on the agenda for 2026 S1.", "PAED-001, PAED-002, PAED-004, PAED-005, PAED-010 and PAED-012 are due at this
+  sitting.", the six annual EPAs "Due by year end", PAED-008, 009 and 013 "As opportunity allows". Cancel returned to
   /committee/decisions-due?period=2026-1&status=Missed (2026 S1); back on S2: 75 of 75. Nothing created.
-Gap: known T365 (still: the schedule page's S1 Agenda lists the optional PAED-008, 009 and 013 as "Due by year end",
-  where Decisions due reads "As opportunity allows")
+Gap: none (T365's S1 Agenda now reads PAED-008, 009 and 013 "As opportunity allows", as the Expect says)
 
 ### Step 4.3 — Dr Mokoena reads what is due in her speciality
 Role: SpecialityAdmin — Dr Refilwe Mokoena
@@ -171,13 +173,14 @@ Expect:
     badged "5 registrars".
   - **The page:** the same five registrars, all in Paediatrics, and 75 rows, each with one action, Schedule.
   - **Entrustment decisions** is in the menu (Step A.7.7 opens it from there); no card on Home names it.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Home "Speciality admin · Semester 2, 2026". Menu Home,
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Home "Speciality admin · Semester 2, 2026". Menu Home,
   Programme trainees, Waiting for assessors, Decisions due, Committee reviews, Decision panels, Entrustment decisions,
   My data rights; Decisions due lit on its page. Cards Waiting for assessors "2 waiting, 1 overdue" (du Plessis's
-  Portfolio and Logbook Review, With Mohammed Patel, Awaiting review, Overdue, "Waiting 10 days"; his CBD, With Fatima
-  Khumalo, Requested, "Waiting 2 days": act 3's rows carry 2026-11-29), Registrars "5 registrars", Targets by EPA; no
-  card names Entrustment decisions. Decisions due: "the 5 trainees you oversee at Kgosi Kgari Teaching Hospital", "75
-  of 75 decisions due in 2026 S2 shown.", one action, Schedule, on every row (20 of 20 on page 1).
+  Portfolio and Logbook Review, With Mohammed Patel, Awaiting review, Overdue, "Waiting 8 days", aged at 3.30; his
+  CBD, With Fatima Khumalo, Requested, "Waiting less than a day"), Registrars "5 registrars", Targets by EPA
+  ("Semester 2, 2026 ends on 2026-12-31."); no card names Entrustment decisions. Decisions due: "the 5 trainees you
+  oversee at Kgosi Kgari Teaching Hospital", "75 of 75 decisions due in 2026 S2 shown.", one action, Schedule, on
+  every row (20 of 20 on page 1).
 Gap: none
 
 ### Step 4.4 — Dr Sithole reads what is due in his sub-speciality
@@ -186,10 +189,10 @@ Route: /account/login → / → /committee/decisions-due
 Do: Sign in and open Decisions due.
 Expect: The same five registrars and 75 rows as Step 4.3: all five train in the Paediatrics sub-speciality Dr Sithole
   administers. Dr Sithole's menu and Home's cards read as Dr Mokoena's.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Home "Sub-speciality admin · Semester 2, 2026"; menu and the
-  three cards as Mokoena's ("2 waiting, 1 overdue", Registrars "5 registrars", Targets by EPA; no Entrustment decisions
-  card). Decisions due lit: "the 5 trainees you oversee at Kgosi Kgari Teaching Hospital", "75 of 75 decisions due in
-  2026 S2 shown.", Schedule on every row (20 of 20 on page 1).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Home "Sub-speciality admin · Semester 2, 2026"; menu and the
+  three cards as Mokoena's ("2 waiting, 1 overdue", "5 registrars", Targets by EPA; no Entrustment decisions card).
+  Decisions due lit: "the 5 trainees you oversee at Kgosi Kgari Teaching Hospital", "75 of 75 decisions due in 2026 S2
+  shown.", Schedule on every row (20 of 20 on page 1).
 Gap: none
 
 ### Step 4.5 — Dr Naidoo is not offered what is due
@@ -199,11 +202,11 @@ Do: He still acts as Assessor, his choice from Step 3.5: choose Switch to Commit
   Decisions due in the menu, then type its address.
 Expect: His menu has Committee reviews and Decision panels but no Decisions due. The typed address lands on the
   access-denied page, and nothing in his menu is lit there: the page is for the roles that schedule reviews.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Home "Assessor" (menu Home, Activity inbox, My data rights)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Home "Assessor" (menu Home, Activity inbox, My data rights)
   with "Switch to Committee member". After it: "You are now acting as Committee member."; menu Home, Programme
   trainees, Committee reviews, Decision panels, My data rights; no Decisions due. Typed /committee/decisions-due ->
   /access-denied?ReturnUrl=%2Fcommittee%2Fdecisions-due, "You cannot open this page", "None of your roles (Committee
-  member, Assessor) opens this page."; no menu item lit. Sink still 1.
+  member, Assessor) opens this page."; no menu item lit. Sink still 73.
 Gap: none
 
 ## Phase 4.B — Scheduling the five reviews
@@ -248,21 +251,21 @@ Expect:
     a review (E2). He leaves it for the chair.
   - **Evidence snapshot:** "No evidence has been frozen yet. Starting the review captures the current bundle."
 Note: The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Committee reviews "Schedule progression reviews and open
-  existing ones.", "No reviews yet". Schedule a review opened /committee/reviews/new, tab "Schedule a review · Wombat",
-  trail Home > Committee reviews > Schedule a review. Trainee disabled ("Choose a panel first. The list holds the
-  trainees at its institution you can schedule.") until the one panel is chosen, then the five, each "<name> · Training
-  year n" (Lerato Molefe · Training year 4). Period "2026 S2 · 1 Jul to 31 Dec 2026" filled 2026-01-01 to 2026-12-31
-  and added "The College's semester 2 ends in November; its window runs to 31 December, so December's work counts.";
-  Scheduled on 2026-12-01. Review type radios: Annual progression review (chosen) with "The semester-2 sitting decides
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Committee reviews "Schedule progression reviews and open
+  existing ones.", "No reviews yet". Schedule a review opened /committee/reviews/new, tab "Schedule a review ·
+  Wombat", trail Home > Committee reviews > Schedule a review. Trainee disabled ("Choose a panel first. The list holds
+  the trainees at its institution you can schedule.") until the one panel is chosen, then the five, each "<name> ·
+  Training year n" (Lerato Molefe · Training year 4). Period "2026 S2 · 1 Jul to 31 Dec 2026" filled 2026-01-01 to
+  2026-12-31 with no semester-2 note (its only help the standing "The semester the committee decides for. ...");
+  Scheduled on 2026-12-03. Review type radios: Annual progression review (chosen) with "The semester-2 sitting decides
   the trainee's progression for the year.", Pre-graduation review, Formative check-in. Agenda "15 EPAs will be on the
   agenda for 2026 S2.", "PAED-001, PAED-002, PAED-003, PAED-004, PAED-005, PAED-006, PAED-007, PAED-010, PAED-011,
   PAED-012, PAED-014 and PAED-015 are due at this sitting.", PAED-008/009/013 "As opportunity allows". Create review
   opened /committee/reviews/1: h1 "Lerato Molefe · 2026 S2", tab "Lerato Molefe · 2026 S2 · Wombat", subtitle "Annual
   progression review · Paed Annual Review Panel · Training year 4" with "Lerato Molefe's progress"; bar Scheduled, "15
-  EPAs on the agenda", "Summative · evidence 2026-01-01 to 2026-12-31", "As of 11:43 SAST", Refresh, Start review…
+  EPAs on the agenda", "Summative · evidence 2026-01-01 to 2026-12-31", "As of 17:09 SAST", Refresh, Start review…
   (offered to Smit, left). "No evidence has been frozen yet. Starting the review captures the current bundle." No
-  sideways scroll.
+  sideways scroll at 768 or 390.
 Gap: none
 
 ### Step 4.7 — Mr Smit schedules Dr Dlamini's and Dr du Plessis's reviews
@@ -278,12 +281,13 @@ Expect: Each opens as Scheduled with a 15-EPA preview like Step 4.6's. Committee
   - State Scheduled, a grey badge, as on Decisions due;
   - Decision Pending.
   There is no Mode column (C8). Each row's Open is named by the review it opens.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Reviews #2 ("Anele Dlamini · 2026 S2", Training year 3) and #3
-  ("Pieter du Plessis · 2026 S2", Training year 2), each Scheduled after "15 EPAs will be on the agenda for 2026 S2.",
-  bar "15 EPAs on the agenda". The list under the College's semester-2 line and the caption "Committee reviews at Kgosi
-  Kgari Teaching Hospital, newest scheduled first": columns Trainee, Panel, Period, Type, State, Decision, Actions (no
-  Mode); three rows "2026 S2 / 2026-01-01 to 2026-12-31", Annual progression, Scheduled (grey badge), Pending; each
-  Open named "Open the 2026 S2 review of <trainee> before Paed Annual Review Panel". No sideways scroll.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Reviews #2 ("Anele Dlamini · 2026 S2", Training year 3) and
+  #3 ("Pieter du Plessis · 2026 S2", Training year 2), each Scheduled after "15 EPAs will be on the agenda for 2026
+  S2.", bar "15 EPAs on the agenda". The list: "Schedule progression reviews and open existing ones.", Schedule a
+  review, then the caption "Committee reviews at Kgosi Kgari Teaching Hospital, newest scheduled first" with no rule
+  line above it; columns Trainee, Panel, Period, Type, State, Decision, Actions (no Mode); three rows "2026 S2 /
+  2026-01-01 to 2026-12-31", Annual progression, Scheduled (grey badge-draft), Pending; each Open named "Open the 2026
+  S2 review of <trainee> before Paed Annual Review Panel". No sideways scroll.
 Gap: none
 
 ### Step 4.8 — A second review of Dr Molefe for the same period is refused
@@ -299,12 +303,13 @@ Expect: Before Create, the Agenda says the seat is held (T309 item 1): "Already 
   holds three rows.
 Note: The race, a seat taken from a second tab after the page read it and refused at Create in the same sentence, is a
   scratch state in states.md, not played here (F5).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Panel, Molefe and 2026 S2: before Create the Agenda reads
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Panel, Molefe and 2026 S2: before Create the Agenda reads
   "Already held. Review #1 already puts Lerato Molefe before Paed Annual Review Panel for 2026 S2 (scheduled on
-  2026-12-01). A trainee has one binding review for each period before the panels that decide the same EPAs, until it
+  2026-12-03). A trainee has one binding review for each period before the panels that decide the same EPAs, until it
   is ratified: open that review, or ratify it before scheduling another.", "A formative check-in takes no seat: choose
   Formative check-in under Review type to schedule one." and "Create review is not offered: review #1 already holds
-  2026 S2 for Lerato Molefe."; Cancel and Open review #1, no Create review. The list still three rows.
+  2026 S2 for Lerato Molefe."; Cancel and Open review #1, no Create review. No sideways scroll at 390. The list still
+  three rows.
 Gap: none
 
 ### Step 4.9 — Dr Mokoena schedules Dr Mahlangu's review from what is due
@@ -325,16 +330,17 @@ Expect:
   - **The review opens as Scheduled,** and Start review… is not offered to her. Her sitting bar, static under the title,
     says: "Only the coordinators of the panel's institution, and those of its members who are active committee members
     there, can start this review." (T194, E2), with "As of hh:mm SAST" and Refresh.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Decisions due, Every status + PAED-001: Dlamini, du Plessis and
-  Molefe Scheduled, "On the agenda of review #2/#3/#1 before Paed Annual Review Panel, which is still open.", each with
-  Open review #n; Mahlangu and Ndlovu Not scheduled. Trainee Molefe: "Review #1 (annual progression) holds 2026 S2
-  before Paed Annual Review Panel, scheduled on 2026-12-01." with Open review #1; Trainee Mahlangu: "No open review
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Decisions due, Every status + PAED-001: Dlamini, du Plessis
+  and Molefe Scheduled, "On the agenda of review #2/#3/#1 before Paed Annual Review Panel, which is still open.", each
+  with Open review #n; Mahlangu and Ndlovu Not scheduled. Trainee Molefe: "Review #1 (annual progression) holds 2026
+  S2 before Paed Annual Review Panel, scheduled on 2026-12-03." with Open review #1; Trainee Mahlangu: "No open review
   holds 2026 S2." with Schedule a review, which opened
   /committee/reviews/new?panel=1&trainee=...&period=2026-2&return=... filled: Paed Annual Review Panel, Nomsa Mahlangu
-  · Training year 1, 2026 S2 · 1 Jul to 31 Dec 2026, 2026-01-01 to 2026-12-31, Scheduled on 2026-12-01; preview 15
-  EPAs. Review #4 "Nomsa Mahlangu · 2026 S2", Scheduled; no Start review…; her bar static: "Only the coordinators of
-  the panel's institution, and those of its members who are active committee members there, can start this review.",
-  "As of 11:44 SAST", Refresh.
+  · Training year 1, 2026 S2 · 1 Jul to 31 Dec 2026, 2026-01-01 to 2026-12-31, Scheduled on 2026-12-03; preview "15
+  EPAs will be on the agenda for 2026 S2." with the twelve due and 008/009/013 "As opportunity allows": nothing held
+  back for six months (T430; her six months ended 2026-07-14). Review #4 "Nomsa Mahlangu · 2026 S2", Scheduled; no
+  Start review…; her bar static: "Only the coordinators of the panel's institution, and those of its members who are
+  active committee members there, can start this review.", "As of 17:10 SAST", Refresh.
 Gap: none
 
 ### Step 4.10 — Dr Sithole schedules Dr Ndlovu's review from what is due
@@ -345,12 +351,13 @@ Do: On Decisions due, press Schedule on one of Dr Ndlovu's rows. Set Scheduled o
 Expect: As Step 4.9: the form is filled, the review opens as Scheduled, and Start review… is not offered: the sitting
   bar says who can start it. Decisions due then reads Scheduled on all 75 rows, and By EPA reads Scheduled 5 and To
   schedule 0 for every EPA.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Trainee Ndlovu: "No open review holds 2026 S2." with Schedule a
-  review. His PAED-001 row's Schedule opened the form filled (panel, Sipho Ndlovu · Training year 1, 2026 S2, window
-  2026-01-01 to 2026-12-31, Scheduled on 2026-12-01, Annual progression). Review #5 "Sipho Ndlovu · 2026 S2" Scheduled,
-  no Start review, the same "Only the coordinators ..." sentence, "As of 11:44 SAST", Refresh. Decisions due, Every
-  status: "75 of 75 decisions due in 2026 S2 shown: every status.", all 75 Scheduled; By EPA (re-read read-only as Prof
-  Mbatha, as the T403 replay did) Due 5, Scheduled 5, To schedule 0 on every EPA.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Trainee Ndlovu: "No open review holds 2026 S2." with Schedule
+  a review. His PAED-001 row's Schedule opened the form filled (panel, Sipho Ndlovu · Training year 1, 2026 S2, window
+  2026-01-01 to 2026-12-31, Scheduled on 2026-12-03, Annual progression); preview 15 EPAs, the same twelve due (T430:
+  nothing held back). Review #5 "Sipho Ndlovu · 2026 S2" Scheduled, no Start review, the same "Only the coordinators
+  ..." sentence, "As of 17:10 SAST", Refresh. Decisions due, Every status: "75 of 75 decisions due in 2026 S2 shown:
+  every status.", all 75 Scheduled; By EPA (read again read-only as Prof Mbatha, as the earlier replays did) Due 5,
+  Scheduled 5, To schedule 0 on every EPA.
 Gap: none
 
 ### Step 4.11 — Dr Naidoo lists the panel's reviews
@@ -362,10 +369,10 @@ Expect:
     lists the five reviews of the panel he sits on, all Scheduled, with Decision Pending.
   - **Dlamini's review:** Start review… is offered to him in the sitting bar, as a member who may sit on the panel (E2).
     He leaves it.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Acting as Committee member (kept from 4.5). Subtitle "Open
-  existing committee reviews.", no Schedule a review; five rows (Ndlovu, Mahlangu, du Plessis, Dlamini, Molefe), Annual
-  progression, Scheduled, Pending. Dlamini's review #2 offers him Start review… in a reader's bar ("As of 11:44 SAST",
-  Refresh); left.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Acting as Committee member (kept from 4.5). Subtitle "Open
+  existing committee reviews.", no Schedule a review; five rows (Ndlovu, Mahlangu, du Plessis, Dlamini, Molefe),
+  Annual progression, Scheduled, Pending. Dlamini's review #2 offers him Start review… in a reader's bar ("As of 17:10
+  SAST", Refresh); left.
 Gap: none
 
 ### Step 4.12 — Prof Mbatha checks the schedule
@@ -376,10 +383,10 @@ Expect: Committee reviews offers Schedule a review and lists all five reviews. D
   rows, each with Open review #N, which opens the review holding it; no row offers Schedule. With Dr Ndlovu filtered,
   the line reads "Review #N (annual progression) holds `<P>` before Paed Annual Review Panel, scheduled on `D`." with
   Open review #N.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Committee reviews offers Schedule a review and lists the five.
-  Decisions due, Every status: 75 rows, all Scheduled, each with an Open review link that opens the review its sentence
-  names (75 of 75 checked), no row offers Schedule. Trainee Ndlovu: "Review #5 (annual progression) holds 2026 S2
-  before Paed Annual Review Panel, scheduled on 2026-12-01." with Open review #5.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Committee reviews offers Schedule a review and lists the
+  five. Decisions due, Every status: 75 rows, all Scheduled, each with an Open review link that opens the review its
+  sentence names (75 of 75 checked), no row offers Schedule. Trainee Ndlovu: "Review #5 (annual progression) holds
+  2026 S2 before Paed Annual Review Panel, scheduled on 2026-12-03." with Open review #5.
 Gap: none
 
 ### Step 4.13 — The panel's page names its open reviews
@@ -392,12 +399,13 @@ Expect: About this panel's Open reviews names the first review still open before
   reviews are open (T431: one committee decides every EPA).
 Note: Until T431 this step read the lock on Decides for (F5), the College committee a panel sat as. The Actual below
   predates T431; the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Decision panels -> Paed Annual Review Panel ->
-  /committee/panels/1. About this panel: Scope Speciality: Paediatrics, Institution, Open reviews "Review #1 (2026 S2,
-  scheduled) and 4 more". Decides for "General panel", no select and no Save committee: "It cannot change now. Review
-  #1 (2026 S2, scheduled) still sits before this panel. What a review decides, and its agenda, follow the College
-  committee the panel sat as when it was scheduled, so the panel keeps what it sits as until its open reviews are
-  ratified, or closed if formative." with Open review #1. No sideways scroll at 1280.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Decision panels (Name, Scope, Members, Actions; no Decides
+  for column) -> Paed Annual Review Panel -> /committee/panels/1, "Speciality panel · Paediatrics · Kgosi Kgari
+  Teaching Hospital". Two sections, About this panel and Who sits on it. About this panel: Scope Speciality:
+  Paediatrics, Institution Kgosi Kgari Teaching Hospital, Open reviews "Review #1 (2026 S2, scheduled) and 4 more" (a
+  link for her, who may open it), and "Its name, scope, institution and speciality cannot change once it is created.
+  Its members can, even while its reviews are open." No Decides for, no lock. Who sits on it: Chair select and the
+  seats table, Save panel. No sideways scroll at 1280.
 Gap: none
 
 ## Phase 4.C — Before the sitting
@@ -410,11 +418,11 @@ Expect: `Paed Annual Review Panel` with Scope "Speciality · Paediatrics" and Me
   There is no New panel button and no Edit column: she manages no panel (T239, T256). There is no Decides for column and
   no "Who decides each EPA": this panel decides every EPA, PAED-004 and 005 included (T431).
 Note: The Actual below predates T431; the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Acting as Committee member; Decision panels lit. One row: Paed
-  Annual Review Panel, Speciality · Paediatrics, General panel, "4: Thandi Zulu (chair), Sarah Botha, David Naidoo,
-  John van Rensburg (external)"; no New panel, no Edit. Who decides each EPA: PAED-004, PAED-005 -> Paed Annual Review
-  Panel, "No panel covering this programme sits as the Neonatal team Clinical Competency Committee, so the general
-  panel decides."; PAED-001 to PAED-003, PAED-006 to PAED-015 -> the same panel.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Acting as Committee member; Decision panels lit. "The panels
+  that take entrustment and progression decisions at Kgosi Kgari Teaching Hospital." One row: Paed Annual Review
+  Panel, Speciality · Paediatrics, "4: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)";
+  columns Name, Scope, Members (no Decides for, no Actions); no New panel, no Edit, no control at all; no "Who decides
+  each EPA" (T431).
 Gap: none
 
 ### Step 4.15 — Dr Zulu reads Dr Molefe's review before starting it
@@ -452,21 +460,23 @@ Expect: The page is one column, the agenda its spine (T361, round 3):
     not named. "Not counted: 2 records in the review window with no rating by a named assessor …" says her two MSF
     records are not counted (T135, D44).
   - **Appeals:** "No appeal has been lodged against this review."
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Review #1: h1 and tab "Lerato Molefe · 2026 S2", subtitle
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Review #1: h1 and tab "Lerato Molefe · 2026 S2", subtitle
   "Annual progression review · Paed Annual Review Panel · Training year 4" with "Lerato Molefe's progress"; no Review
-  or Pending card. The chair's bar: Scheduled, "15 EPAs on the agenda", "Summative · evidence 2026-01-01 to
-  2026-12-31", Start review…. Before the committee decides first; Agenda "15 EPAs for 2026 S2",
-  EPA/Window/State/Evidence (no Action), windows 2026 S2 on the six semester EPAs and 2026 on the nine, twelve "Due at
-  this sitting", 008/009/013 "As opportunity allows" with "Decided as opportunity allows: optional.", 0 items each.
-  Decision "No decision has been recorded yet.". "In training year 4 on 2026-12-01.", "0 at or above · 0 below · 15
-  with no decision, of 15 EPAs", "0 of 15 EPAs at their exit level by STAR decision (level 5: 0 of 9 · level 4: 0 of
-  6). Not yet: PAED-001, ... PAED-015.", "For information only. ..."; PAED-001, 010, 012 names link to their charts.
-  MSF "2 of 15 EPAs covered so far" (PAED-010 and 012 Covered), the rest "None released" / "None released yet". "No
-  evidence has been frozen yet. Starting the review captures the current bundle." PAED-001's chart "Lerato Molefe · 3
-  ratings in the review window, 2026-01-01 to 2026-12-31, from Thandi Zulu, David Naidoo and Mohammed Patel. 2 at the
-  minimum, 1 below.", its table under it; sampling names PAED-010 (1 rating · 1 assessor · 1 source) and PAED-012 (2 ·
-  2 · 2), not PAED-001; "Not counted: 2 records in the review window with no rating by a named assessor ..."; "No
-  appeal has been lodged against this review.".
+  or Pending card. The chair's bar (sticky): Scheduled, "15 EPAs on the agenda", "Summative · evidence 2026-01-01 to
+  2026-12-31", Start review…. Before the committee decides first: "PAED-010 · 1 rating · 1 assessor · 1 source. Fewer
+  than three distinct assessors across this EPA's evidence.", "PAED-012 · 2 ratings · 2 assessors · 2 sources. ..."
+  (not PAED-001), "Not counted: 2 records in the review window with no rating by a named assessor ...". Agenda "15
+  EPAs for 2026 S2", EPA/Window/State/Evidence (no Action), windows 2026 S2 on the six semester EPAs and 2026 on the
+  nine, twelve "Due at this sitting", 008/009/013 "As opportunity allows" with "Decided as opportunity allows:
+  optional.", 0 items each. Decision "No decision has been recorded yet.". "In training year 4 on 2026-12-03.", "0 at
+  or above · 0 below · 15 with no decision, of 15 EPAs", "0 of 15 EPAs at their exit level by STAR decision (level 5:
+  0 of 9 · level 4: 0 of 6). Not yet: PAED-001, ... PAED-015.", "For information only. ..."; PAED-001, 010, 012 names
+  link to #trajectory-2/11/13-h (Enter on PAED-010's moves the focus to its chart). MSF "2 of 15 EPAs covered so far"
+  in Semester 2, 2026 (PAED-010 and 012 Covered, "Default MSF #1, closed 2026-12-03"), the rest "None released" /
+  "None released yet". "No evidence has been frozen yet. Starting the review captures the current bundle." PAED-001's
+  chart "Lerato Molefe · 3 ratings in the review window, 2026-01-01 to 2026-12-31, from Thandi Zulu, David Naidoo and
+  Mohammed Patel. 2 at the minimum, 1 below.", its table under it (no Today); "No appeal has been lodged against this
+  review.". No sideways scroll at 390.
 Gap: none
 
 ## Phase 4.D — Dr Molefe's sitting
@@ -504,23 +514,27 @@ Expect:
     at least one other." It names no EPA: no line holds Record back (D53).
   - **Start** is also offered to a member who may sit, the Coordinator and the Administrator, never while the chair
     cannot act (E2).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Dialog "Start Lerato Molefe's review for 2026 S2?": "Starting
-  freezes the evidence: the 9 items observed from 2026-01-01 to 2026-12-31 (8 activities and the MSF campaign report)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Dialog "Start Lerato Molefe's review for 2026 S2?": "Starting
+  freezes the evidence: the 10 items observed from 2026-01-01 to 2026-12-31 (9 activities and the MSF campaign report)
   become this review's snapshot, each in the state it is in now. Anything finished later is not added."; no left-out
   sentence; focus on "Not yet"; confirm "Start review". Then "Review started." atop the agenda, focused. Bar In
-  progress, "None staged", "Present: the chair · one more member needed", Go to the decision. Caption "15 EPAs for 2026
-  S2 · none staged"; each line counts its items (PAED-001 3, 010 2, 012 3, the rest 0) and offers Stage only. Snapshot
-  "Frozen when the review started, 2026-12-01 · 9 items", h3 per EPA, lines by instrument A-Z (PAED-001: CBD #13 David
-  Naidoo 5, DOPS #14 Mohammed Patel 4, Mini-CEX #12 Thandi Zulu 5), each linked with assessor, rating, encounter,
-  state; MSF #22/#23 "Not recorded", Recorded, under PAED-010/012; the campaign report under "Not about a single EPA",
-  now reading "Default MSF #1 · Released · 8 responses · closed 2026-11-29 · evidence recorded for PAED-010 and
-  PAED-012, one activity each" (the T403 replay's read "... · Multi-source feedback. State: Released; responses 8;
-  ..."). Decision form: Category "Select a category…", Rationale, "About the EPAs not decided (optional)" with "The
-  registrar sees this once the review is ratified.", Conditions, Present: Thandi Zulu (chair) ticked and locked, Sarah
-  Botha, David Naidoo, John van Rensburg (external). Record decision… aria-disabled with "Only the chair is ticked. A
-  committee decision needs at least two panel members present: the chair and at least one other."; no EPA named.
-Gap: none (Present lists Sarah Botha before David Naidoo, where the Expect names Naidoo first; T370, still proposed,
-  says the order is not stable)
+  progress, "None staged", "Present: the chair · one more member needed", Go to the decision. Caption "15 EPAs for
+  2026 S2 · none staged"; each line counts its items and offers Stage only. Snapshot "Frozen when the review started,
+  2026-12-03 · 10 items", opening on h3 "The registrar's self-assessment and learning plan", "Page 8's fourth source
+  for every EPA's decision: the registrar's self-reflection on the milestones achieved and their learning plan,
+  written every six months and signed off by their mentor.", then "Self-Assessment and Learning Plan (Paediatrics) #24
+  · Mentor: Mohammed Patel · Signed off · about no EPA · unrated · encounter 2026-12-02 · last changed 2026-12-03
+  16:59 SAST", linked (/activities/24?from=review-1&at=snap-1); not under "Not about a single EPA" (T170). Then an h3
+  per EPA, lines by instrument A-Z (PAED-001: CBD #13 David Naidoo 5, DOPS #14 Mohammed Patel 4, Mini-CEX #12 Thandi
+  Zulu 5), each linked with assessor, rating, encounter, state; MSF #22/#23 "Not recorded", Recorded, under
+  PAED-010/012; under "Not about a single EPA" only "Default MSF #1 · Released · 8 responses · closed 2026-12-03 ·
+  evidence recorded for PAED-010 and PAED-012, one activity each". Decision form: Category "Select a category…",
+  Rationale, "About the EPAs not decided (optional)" with "The registrar sees this once the review is ratified.",
+  Conditions, Present: Thandi Zulu (chair) ticked and locked, David Naidoo, Sarah Botha, John van Rensburg (external).
+  Record decision… aria-disabled (not disabled) with "Only the chair is ticked. A committee decision needs at least
+  two panel members present: the chair and at least one other."; no EPA named. The sticky bar never covers Sign out
+  (1280, 768).
+Gap: none (the Present list now names David Naidoo before Sarah Botha, as the Expect does)
 
 ### Step 4.17 — Dr Zulu stages PAED-001 at level 5
 Role: CommitteeMember (chair) — Dr Thandi Zulu
@@ -554,20 +568,20 @@ Expect:
     Staged, "Level 5 · issued `D` · no expiry." and "Rests on 2 items of the snapshot: Mini-CEX (Paediatrics) #12;
     Case-Based Discussion (Paediatrics) #13." (round 3 item 30), with Remove… in its Action cell. The caption and the
     bar read "1 staged".
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Snapshot "Mini-CEX (Paediatrics) #12" ->
-  /activities/12?from=review-1&at=snap-8: Completed, "Done. You completed it on 2026-11-29 06:06 SAST." (act 3's day),
-  "Rated 5. Credited 1 item to PAED-001."; no move (its only buttons sit in a closed dialog); only back link "Back to
-  Lerato Molefe · 2026 S2" (/committee/reviews/1#snap-8). Stage on PAED-001: "Stage a decision on PAED-001" under its
-  row, focus on Authorised level; "Year 4 target 5 · no STAR yet · 3 ratings in the review window · MSF: None released
-  yet", "Rating chart for PAED-001". Level 1, 2, 3a, 3b, 4, 5 under "CPSA Paediatric Entrustment Scale v11.1", help
-  "Rungs of CPSA Paediatric Entrustment Scale v11.1, the ladder this EPA is assessed on."; Issued 2026-12-01. Evidence
-  CBD #13, DOPS #14, Mini-CEX #12 first, each with tick and Read, then "Show the other 6 snapshot lines". Read swapped
-  in the Mini-CEX; "Back to PAED-001" restored level 5 and rationale. Stage pending decision aria-disabled with "Name
-  at least one item of the evidence snapshot."; one tick: "Only one item is named. The College's rule is that an
-  entrustment decision is never taken from a single form."; #12 and #13: "Pending entrustment decision staged."
-  focused; line Staged, "Level 5 · issued 2026-12-01 · no expiry.", "Rests on 2 items of the snapshot: Mini-CEX
-  (Paediatrics) #12; Case-Based Discussion (Paediatrics) #13.", Remove…; caption "15 EPAs for 2026 S2 · 1 staged", bar
-  "1 staged". Free text in no mail or log line.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Snapshot "Mini-CEX (Paediatrics) #12" ->
+  /activities/12?from=review-1&at=snap-9: Completed, "Done. You completed it on 2026-12-03 16:37 SAST.", "Rated 5.
+  Credited 1 item to PAED-001."; no move (its only buttons sit in a closed dialog); only back link "Back to Lerato
+  Molefe · 2026 S2" (/committee/reviews/1#snap-9), which returned with the focus on that snapshot row. Stage on
+  PAED-001: "Stage a decision on PAED-001" under its row, focus on Authorised level; "Year 4 target 5 · no STAR yet ·
+  3 ratings in the review window · MSF: None released yet", "Rating chart for PAED-001". Level 1, 2, 3a, 3b, 4, 5
+  under "CPSA Paediatric Entrustment Scale v11.1", help "Rungs of CPSA Paediatric Entrustment Scale v11.1, the ladder
+  this EPA is assessed on."; Issued 2026-12-03. Evidence CBD #13, DOPS #14, Mini-CEX #12 first, each with tick and
+  Read, then "Show the other 7 snapshot lines". Read swapped in the Mini-CEX; "Back to PAED-001" restored level 5 and
+  the rationale. Stage pending decision aria-disabled with "Name at least one item of the evidence snapshot."; one
+  tick: "Only one item is named. The College's rule is that an entrustment decision is never taken from a single
+  form."; #12 and #13: "Pending entrustment decision staged." focused; line Staged, "Level 5 · issued 2026-12-03 · no
+  expiry.", "Rests on 2 items of the snapshot: Mini-CEX (Paediatrics) #12; Case-Based Discussion (Paediatrics) #13.",
+  Remove… (outline); caption "15 EPAs for 2026 S2 · 1 staged", bar "1 staged".
 Gap: none
 
 ### Step 4.18 — An expiry before the issue date is refused
@@ -581,12 +595,13 @@ Expect: PAED-010's open line lists its two lines first: the Direct Observation [
   date." at the top of the line's form, with the focus there, and Expires on marked with "An expiry date must be after
   the issue date." (round 3 item 15). Nothing is staged, the form keeps what was typed, PAED-010 still reads Due at this
   sitting, and the bar still reads "1 staged".
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): PAED-010's open line lists its two lines first: Direct
-  Observation (Paediatrics) #17 · Thandi Zulu Rated 5, and Multi-Source Feedback (Paediatrics) #22 "Not recorded".
-  Level 4, Issued 2026-12-01, Expires 2026-11-30 (D-1), the rationale, both ticked: "Not staged. An expiry date must be
-  after the issue date." at the top of the line's form, focused; Expires on aria-invalid, described by "An expiry date
-  must be after the issue date.". Level, ticks and rationale kept; PAED-010 still "Due at this sitting"; bar "1
-  staged". Free text in no mail or log line.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): PAED-010's open line ("Year 4 target 5 · no STAR yet · 1
+  rating in the review window · MSF: Covered") lists its two lines first: Direct Observation (Paediatrics) #17 ·
+  Thandi Zulu Rated 5, and Multi-Source Feedback (Paediatrics) #22 "Not recorded", then "Show the other 8 snapshot
+  lines". Level 4, Issued 2026-12-03, Expires 2026-12-02 (D-1), the rationale, both ticked: "Not staged. An expiry
+  date must be after the issue date." at the top of the line's form, focused; Expires on aria-invalid, described by
+  "An expiry date must be after the issue date.". Level, ticks and rationale kept; PAED-010 still "Due at this
+  sitting"; bar "1 staged".
 Gap: none
 
 ### Step 4.19 — Dr Zulu stages PAED-010 with an expiry, and PAED-012
@@ -607,13 +622,13 @@ Expect: Both are staged, each with "Pending entrustment decision staged." under 
     decision removed." under the line, PAED-012's line reads Due at this sitting with Stage, and the bar reads "2
     staged".
   - **Staged again,** it reads Staged, and the bar reads "3 staged".
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Expires 2026-12-21 (D+20): "Pending entrustment decision
-  staged.", PAED-010 "Level 4 · issued 2026-12-01 · expires 2026-12-21." on #17 and MSF #22. PAED-012 at 5 on Mini-CEX
-  #15 and CBD #16: staged, "Level 5 · issued 2026-12-01 · no expiry."; bar "3 staged". Remove… (outline, named "Remove
-  the staged decision on PAED-012") opened "Remove the staged decision on PAED-012?", "Its level 5, its rationale and
-  the 2 snapshot items it rests on are discarded. PAED-012 is due at this sitting again.", focus "Keep it". "Remove the
-  decision": "Pending entrustment decision removed." focused; PAED-012 "Due at this sitting" with Stage; bar "2
-  staged". Staged again: Staged, bar "3 staged". Free text in no mail or log line.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Expires 2026-12-23 (D+20): "Pending entrustment decision
+  staged.", PAED-010 "Level 4 · issued 2026-12-03 · expires 2026-12-23." on #17 and MSF #22. PAED-012 at 5 on Mini-CEX
+  #15 and CBD #16: staged, "Level 5 · issued 2026-12-03 · no expiry.", Evidence 3 items; bar "3 staged". Remove…
+  (outline, named "Remove the staged decision on PAED-012") opened "Remove the staged decision on PAED-012?", "Its
+  level 5, its rationale and the 2 snapshot items it rests on are discarded. PAED-012 is due at this sitting again.",
+  focus "Keep it". "Remove the decision": "Pending entrustment decision removed." focused; PAED-012 "Due at this
+  sitting" with Stage; bar "2 staged". Staged again: Staged, bar "3 staged".
 Gap: none
 
 ### Step 4.20 — A second decision on PAED-001 is refused
@@ -624,10 +639,11 @@ Do: In "Stage a decision on an EPA not on this agenda", at the agenda's foot, ch
 Expect: Refused: "Not staged. An entrustment decision on PAED-001 is already staged at this review. Remove it to stage
   another." at the top of that form, with the focus there. PAED-001's line still holds exactly one decision, "Level 5
   · issued `D` · no expiry.", and the bar still reads "3 staged".
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Foot form "Stage a decision on an EPA not on this agenda":
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Foot form "Stage a decision on an EPA not on this agenda":
   PAED-001, level 4, a rationale and DOPS (Paediatrics) #14: "Not staged. An entrustment decision on PAED-001 is
   already staged at this review. Remove it to stage another." at the top of that form, focused. PAED-001 still one
-  decision, "Level 5 · issued 2026-12-01 · no expiry."; bar "3 staged". Free text in no mail or log line.
+  decision, "Level 5 · issued 2026-12-03 · no expiry."; bar "3 staged". Free text in no mail or log line (sink 73
+  throughout 4.15-4.20).
 Gap: none
 
 There is no Step 4.21: it deferred the other closing lines, and there is no deferral (D53, T361). The twelve lines
@@ -650,14 +666,14 @@ Expect: Dr Naidoo sees everything the chair sees:
   SAST" with Refresh. Refresh reads the review again in place, keeping the scroll and the focus, and says what changed:
   with nothing changed, "As of hh:mm SAST. No change." (round 3 item 21). Decision reads "No decision has been
   recorded yet."
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Naidoo (acting as Committee member) sees the sampling, agenda,
-  Decision, standing, MSF, snapshot, trajectory and Appeals sections; PAED-001/010/012 Staged with their decisions and
-  "Rests on ..." in their lines, the rest "Due at this sitting" (008/009/013 "As opportunity allows"). Agenda
-  EPA/Window/State/Evidence (no Action); no Stage, Remove…, foot form or decision form (his only visible button
-  Refresh). Bar static (reader's): In progress, "3 staged", "Only the panel's chair, Thandi Zulu, can stage entrustment
-  decisions and record the committee's decision.", "As of 11:46 SAST", Refresh. Refresh at the top and at scroll 1,200:
-  "As of 11:46 SAST. No change.", scroll kept (0, 1,200) and the focus kept where it was (the h1). Decision reads "No
-  decision has been recorded yet."
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Naidoo (acting as Committee member) sees the sampling,
+  agenda, Decision, standing, MSF, snapshot, trajectory and Appeals sections; PAED-001/010/012 Staged with their
+  decisions and "Rests on ..." in their lines, the rest "Due at this sitting" (008/009/013 "As opportunity allows");
+  caption "15 EPAs for 2026 S2 · 3 staged". Agenda EPA/Window/State/Evidence (no Action); no Stage, Remove…, foot form
+  or decision form (his only visible button Refresh). Bar static (reader's): In progress, "3 staged", "Only the
+  panel's chair, Thandi Zulu, can stage entrustment decisions and record the committee's decision.", "As of 17:13
+  SAST", Refresh. Refresh at the top and at scroll 1,200: "As of 17:13 SAST. No change.", scroll kept (0, 1,200) and
+  the focus kept where it was (the h1). Decision reads "No decision has been recorded yet."
 Gap: none
 
 ### Step 4.23 — Recording without a second member present is refused
@@ -671,11 +687,11 @@ Expect: Go to the decision moves the focus to the Decision heading. With only th
   other." (T165, D46). Pressing it moves the focus to that line, opens no dialog and sends nothing, so the audit log
   gains no row (Step 4.38). The review stays In progress, with nothing recorded; the server's refusal stays only as
   the backstop.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Go to the decision moved the focus to h2 "Decision".
-  Satisfactory Progress and the rationale, only Thandi Zulu (chair, locked): Record decision… aria-disabled, the quorum
-  line "Only the chair is ticked. A committee decision needs at least two panel members present: the chair and at least
-  one other." Pressed (forced, as it is aria-disabled): focus moved to that line, no dialog, nothing sent (Step 4.38).
-  Still In progress, bar "Present: the chair · one more member needed".
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Go to the decision moved the focus to h2 "Decision".
+  Satisfactory Progress and the rationale, only Thandi Zulu (chair, locked): Record decision… aria-disabled, the
+  quorum line "Only the chair is ticked. A committee decision needs at least two panel members present: the chair and
+  at least one other." Pressed (forced, as it is aria-disabled): focus moved to that line, no dialog, nothing sent
+  (Step 4.38: no failed row). Still In progress, bar "Present: the chair · one more member needed".
 Gap: none
 
 ### Step 4.24 — Recording without a category is refused
@@ -689,8 +705,8 @@ Expect: The quorum line reads "4 present: the chair and 3 others. The quorum is 
   decides the trainee's progression, so its decision records a progression category. Choose one." at the top of the
   Decision section, with the focus there, and Category marked "Choose a progression category." (T131 slice 5). Nothing
   is sent and nothing is recorded.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Naidoo, Botha, van Rensburg ticked: "4 present: the chair and 3
-  others. The quorum is met.", bar "4 present · quorum met"; Record decision… available with "Recording fixes the 3
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Naidoo, Botha, van Rensburg ticked: "4 present: the chair and
+  3 others. The quorum is met.", bar "4 present · quorum met"; Record decision… available with "Recording fixes the 3
   staged decisions, and records the 12 EPAs not staged as not decided." Category back to "Select a category…" and
   pressed: no dialog; "Not recorded. This review decides the trainee's progression, so its decision records a
   progression category. Choose one." at the top of Decision, focused; Category aria-invalid with "Choose a progression
@@ -720,20 +736,19 @@ Expect:
     this sitting" with "To be decided at her final review." (E1). No Action column.
   - **No chair-rated warning:** five assessors rated her lines, so "The chair rated all of this evidence" is not shown
     (D46 warns of that case and refuses nothing).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Dialog "Record Satisfactory Progress for Lerato Molefe?":
-  "Fixes 3 staged decisions: PAED-001 at 5, PAED-010 at 4 (expires 2026-12-21), PAED-012 at 5.", "Records 12 EPAs as
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Dialog "Record Satisfactory Progress for Lerato Molefe?":
+  "Fixes 3 staged decisions: PAED-001 at 5, PAED-010 at 4 (expires 2026-12-23), PAED-012 at 5.", "Records 12 EPAs as
   not decided: PAED-002, PAED-003, PAED-004, PAED-005, PAED-006, PAED-007, PAED-008, PAED-009, PAED-011, PAED-013,
-  PAED-014 and PAED-015.", "Present: Thandi Zulu (chair), Sarah Botha, David Naidoo, John van Rensburg (external)",
+  PAED-014 and PAED-015.", "Present: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)",
   "Afterwards only a decision that no longer fits the trainee's curriculum can be removed."; focus "Not yet", confirm
-  "Record decision". "Decision recorded." in Decision, now above the agenda, focused. Bar Decided, "Satisfactory
-  Progress · 3 decisions to issue", Ratify…. Decision "Satisfactory Progress", the rationale, "About the EPAs not
-  decided: To be decided at her final review.", "Present: Thandi Zulu (chair), Sarah Botha, David Naidoo, John van
-  Rensburg (external)". "Fixed when the committee's decision was recorded: ratifying issues exactly these."; three
-  staged lines keep their decisions, no Remove…; the other twelve "Not decided at this sitting" with "To be decided at
-  her final review."; no Action column. No "The chair rated all of this evidence". Rationale and note in no mail or log
-  line.
-Gap: none (the Present lists read Sarah Botha before David Naidoo, where the Expect names Naidoo first; T370, still
-  proposed, says the order is not stable)
+  "Record decision". At 17:13 "Decision recorded." in Decision, now above the agenda, focused. Bar Decided,
+  "Satisfactory Progress · 3 decisions to issue", Ratify…. Decision "Satisfactory Progress", the rationale, "About the
+  EPAs not decided: To be decided at her final review.", "Present: Thandi Zulu (chair), David Naidoo, Sarah Botha,
+  John van Rensburg (external)". "Fixed when the committee's decision was recorded: ratifying issues exactly these.";
+  three staged lines keep their decisions, no Remove…; the other twelve "Not decided at this sitting" with "To be
+  decided at her final review."; no Action column. No "The chair rated all of this evidence". Rationale and note in no
+  mail or log line.
+Gap: none (the Present lists now read as the Expect: Naidoo before Botha)
 
 ### Step 4.26 — Prof Mbatha reads the decided review, and is not offered Ratify
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
@@ -746,12 +761,13 @@ Expect: The list reads Decided, Satisfactory Progress, for Dr Molefe's review. T
   admins (round 3 item 19). The sitting bar is a reader's, static: Decided, "Satisfactory Progress · 3 decisions to
   issue", "Only the panel's chair, Thandi Zulu, can ratify the committee's decision.", and "As of hh:mm SAST" with
   Refresh. Only the chair ratifies, with no administrator's bypass (D46).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): List row: Molefe, Decided, Satisfactory Progress. Review #1:
+Actual (2026-12-03, full replay, wombat_scenario_r1203): List row: Molefe, Decided, Satisfactory Progress. Review #1:
   subtitle "Annual progression review · Paed Annual Review Panel · Training year 4", no "Lerato Molefe's progress";
-  decision with "Present:" above the agenda; "Fixed when the committee's decision was recorded: ratifying issues
-  exactly these."; no Ratify…, no Remove…, agenda EPA/Window/State/Evidence. Bar a reader's, static: Decided,
-  "Satisfactory Progress · 3 decisions to issue", "Only the panel's chair, Thandi Zulu, can ratify the committee's
-  decision.", "As of 11:46 SAST", Refresh.
+  decision with "Present: Thandi Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)" above the
+  agenda; "Fixed when the committee's decision was recorded: ratifying issues exactly these."; no Ratify…, no Remove…,
+  agenda EPA/Window/State/Evidence; her visible buttons Export Lerato Molefe's portfolio and Refresh. Bar a reader's,
+  static: Decided, "Satisfactory Progress · 3 decisions to issue", "Only the panel's chair, Thandi Zulu, can ratify
+  the committee's decision.", "As of 17:13 SAST", Refresh.
 Gap: none
 
 ### Step 4.27 — Dr Zulu ratifies, and the STARs are issued
@@ -784,23 +800,24 @@ Expect:
     authorisations."; Read your review, linking `/committee/my-reviews/1`. It holds no rationale (T101, D58).
 Note: F-4.27a is closed by T403: the ratification's mail is sent (R3-C01, above). The Gap below is the T400 replay's,
   as it recorded it; the next replay records its own. T363: a decided line says its level and expiry. The Actual below predates T363; the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Dialog "Ratify and issue 3 STARs to Lerato Molefe?": "PAED-001
-  at 5, issued 2026-12-01", "PAED-010 at 4, issued 2026-12-01, expires 2026-12-21", "PAED-012 at 5, issued 2026-12-01",
-  "PAED-002 and 11 others were not decided at this sitting.", "Ratifying cannot be undone: nothing on this review can
-  change afterwards."; nothing about mail; focus "Not yet"; confirm "Ratify and issue 3 STARs". At 11:46 "Decision
-  ratified." under the bar, focused; bar Ratified, "Satisfactory Progress · 3 STARs issued". "Nothing is pending:
-  ratifying the review issued what was staged as STARs, and the agenda names each one." PAED-001 "STAR #1.", PAED-010
-  "STAR #2.", PAED-012 "STAR #3."; the other twelve "Not decided at this sitting" with "To be decided at her final
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Dialog "Ratify and issue 3 STARs to Lerato Molefe?":
+  "PAED-001 at 5, issued 2026-12-03", "PAED-010 at 4, issued 2026-12-03, expires 2026-12-23", "PAED-012 at 5, issued
+  2026-12-03", "PAED-002 and 11 others were not decided at this sitting.", "Ratifying cannot be undone: nothing on
+  this review can change afterwards."; nothing about mail; focus "Not yet"; confirm "Ratify and issue 3 STARs". At
+  17:13:31 "Decision ratified." under the bar, focused; bar (now a reader's) Ratified, "Satisfactory Progress · 3
+  STARs issued", no Ratify…. "Nothing is pending: ratifying the review issued what was staged as STARs, and the agenda
+  names each one." PAED-001 Decided "STAR #1. Level 5.", PAED-010 "STAR #2. Level 4, expires 2026-12-23.", PAED-012
+  "STAR #3. Level 5." (T363); the other twelve "Not decided at this sitting" with "To be decided at her final
   review."; "2 at or above · 1 below · 12 with no decision, of 15 EPAs"; "2 of 15 EPAs at their exit level by STAR
-  decision (level 5: 2 of 9 · level 4: 0 of 6)". Mail: seq 2 (the only mail in the window), To molefe@kgk.wombat.local,
-  "Your annual progression review is ratified: 3 STARs issued", From Wombat <noreply@wombat.local>, no Reply-To, h1
-  "Your review is ratified": "Thandi Zulu, the chair, ratified your 2026 S2 annual progression review on 2026-12-01.
-  Its outcome is Satisfactory Progress, and it issued 3 STARs:", "PAED-001 — Providing paediatric emergency care to
-  children: level 5", "PAED-010 — Leading and operating within a clinical team: level 4, expires 2026-12-21", "PAED-012
-  — Communicating with and counselling patients, caregivers and healthcare teams: level 5", "Read the decision on your
-  review’s page. Each STAR is on My authorisations.", Read your review -> http://localhost:5186/committee/my-reviews/1;
-  no rationale; <img> 0, remote 0; links agree; the text twin carries every line. Log tags "committee,
-  review-ratified", sent on attempt 1.
+  decision (level 5: 2 of 9 · level 4: 0 of 6)". No control left on the page. Mail: seq 74 (17:13:30), the only one in
+  the window, To molefe@kgk.wombat.local, "Your annual progression review is ratified: 3 STARs issued", From Wombat
+  <noreply@wombat.local>, no Reply-To, h1 "Your review is ratified": "Thandi Zulu, the chair, ratified your 2026 S2
+  annual progression review on 2026-12-03. Its outcome is Satisfactory Progress, and it issued 3 STARs:", "PAED-001 —
+  Providing paediatric emergency care to children: level 5", "PAED-010 — Leading and operating within a clinical team:
+  level 4, expires 2026-12-23", "PAED-012 — Communicating with and counselling patients, caregivers and healthcare
+  teams: level 5", "Read the decision on your review’s page. Each STAR is on My authorisations.", Read your review ->
+  http://localhost:5186/committee/my-reviews/1; no rationale; <img> 0, remote 0; links agree; the text twin carries
+  every line. Log "committee, review-ratified" sent on attempt 1.
 Gap: none
 
 ## Phase 4.E — The other four sittings
@@ -823,15 +840,16 @@ Expect:
     009 and 013 "As opportunity allows"; the bar reads "2 staged".
   - **Record decision…** is held back only by the quorum: it becomes available once a second member is ticked (Step
     4.29).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Review #2: dialog "Start Anele Dlamini's review for 2026 S2?"
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Review #2: dialog "Start Anele Dlamini's review for 2026 S2?"
   counts "the 4 items observed from 2026-01-01 to 2026-12-31 (4 activities)", focus "Not yet"; "Review started."
-  focused. Snapshot "Frozen when the review started, 2026-12-01 · 4 items": PAED-001 CBD #18 Zulu 3b, Clinical Case
-  Analysis #19 Botha 4, Mini-CEX #1 Naidoo 4 and PAED-004 Mini-CEX #20 Khumalo 4, all Completed. PAED-001 at 4 and
-  PAED-002 at 3b, each on Mini-CEX #1 and CCA #19. PAED-002's open line ("Year 3 target 4 · no STAR yet · 0 ratings in
-  the review window · MSF: None released yet") lists none of its own first; the picker said "None of the named items is
-  about PAED-002." and staged; the staged line repeats it. 001/002 Staged, the other ten closing lines "Due at this
-  sitting", 008/009/013 "As opportunity allows"; bar "2 staged". Record decision… aria-disabled only on the quorum line
-  ("Only the chair is ticked. ..."). Both rationales in no mail or log line.
+  focused. Snapshot "Frozen when the review started, 2026-12-03 · 4 items": the self-assessment heading with "None is
+  dated within this review's window." (T170), then PAED-001 CBD #18 Zulu 3b, Clinical Case Analysis #19 Botha 4,
+  Mini-CEX #1 Naidoo 4 and PAED-004 Mini-CEX #20 Khumalo 4, all Completed. PAED-001 at 4 and PAED-002 at 3b, each on
+  Mini-CEX #1 and CCA #19. PAED-002's open line ("Year 3 target 4 · no STAR yet · 0 ratings in the review window ·
+  MSF: None released yet") lists none of its own first; the picker said "None of the named items is about PAED-002."
+  and staged; the staged line repeats it. 001/002 Staged, the other ten closing lines "Due at this sitting",
+  008/009/013 "As opportunity allows"; bar "2 staged". Record decision… aria-disabled only on the quorum line ("Only
+  the chair is ticked. ...").
 Gap: none
 
 ### Step 4.29 — Dr Zulu records and ratifies Dr Dlamini's decision
@@ -854,25 +872,22 @@ Expect:
   - **The mail** (R3-C01's shape): dlamini@kgk.wombat.local is emailed "Your annual progression review is ratified: 2
     STARs issued", listing PAED-001 at level 4 and PAED-002 at level 3b, linking the review's page (T320, D58).
 Note: T363: a decided line says its level. The Actual below predates T363; the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Naidoo and Botha ticked: "3 present: the chair and 2 others.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Naidoo and Botha ticked: "3 present: the chair and 2 others.
   The quorum is met.", hint "Recording fixes the 2 staged decisions, and records the 13 EPAs not staged as not
   decided.". Record dialog "Fixes 2 staged decisions: PAED-001 at 4, PAED-002 at 3b." and "Records 13 EPAs as not
   decided: PAED-003, PAED-004, PAED-005, PAED-006, PAED-007, PAED-008, PAED-009, PAED-010, PAED-011, PAED-012,
-  PAED-013, PAED-014 and PAED-015.", "Present: Thandi Zulu (chair), Sarah Botha, David Naidoo"; "Decision recorded.";
+  PAED-013, PAED-014 and PAED-015.", "Present: Thandi Zulu (chair), David Naidoo, Sarah Botha"; "Decision recorded.";
   Ratify dialog "Ratify and issue 2 STARs to Anele Dlamini?", "PAED-003 and 12 others were not decided at this
-  sitting.", focus "Not yet"; "Decision ratified.", Ratified, "Satisfactory Progress · 2 STARs issued". Decision
-  "Present: Thandi Zulu (chair), Sarah Botha, David Naidoo". PAED-001 "STAR #4.", PAED-002 "STAR #5."; the other
-  thirteen "Not decided at this sitting" with "Not at a decision point this year.". "1 at or above · 1 below · 13 with
-  no decision, of 15 EPAs". Mail: seq 3 (11:50), the only one in the window, To dlamini@kgk.wombat.local, "Your annual
-  progression review is ratified: 2 STARs issued", From Wombat <noreply@wombat.local>, no Reply-To, h1 "Your review is
-  ratified", "Thandi Zulu, the chair, ratified your 2026 S2 annual progression review on 2026-12-01. Its outcome is
+  sitting.", focus "Not yet"; at 17:14:10 "Decision ratified.", Ratified, "Satisfactory Progress · 2 STARs issued".
+  Decision "Present: Thandi Zulu (chair), David Naidoo, Sarah Botha". PAED-001 "STAR #4. Level 4.", PAED-002 "STAR #5.
+  Level 3b."; the other thirteen "Not decided at this sitting" with "Not at a decision point this year.". "1 at or
+  above · 1 below · 13 with no decision, of 15 EPAs". Mail: seq 75 (17:14:09), the only one in the window, To
+  dlamini@kgk.wombat.local, "Your annual progression review is ratified: 2 STARs issued", From Wombat, no Reply-To, h1
+  "Your review is ratified", "... ratified your 2026 S2 annual progression review on 2026-12-03. Its outcome is
   Satisfactory Progress, and it issued 2 STARs:", "PAED-001 — Providing paediatric emergency care to children: level
-  4", "PAED-002 — Managing common paediatric presentations: level 3b", "Read the decision on your review’s page. Each
-  STAR is on My authorisations.", Read your review -> http://localhost:5186/committee/my-reviews/2; no rationale; <img>
-  0, remote 0; links agree, twin complete; tags "committee, review-ratified". The rationale and note typed are in no
-  mail or log line.
-Gap: none (the Present lists read Sarah Botha before David Naidoo, where the Expect names Naidoo first; T370, still
-  proposed, says the order is not stable)
+  4", "PAED-002 — Managing common paediatric presentations: level 3b", Read your review ->
+  http://localhost:5186/committee/my-reviews/2; no rationale; <img> 0, remote 0; links agree.
+Gap: none (the Present lists now read as the Expect)
 
 ### Step 4.30 — Dr du Plessis's sitting: progress with an observation, no STAR
 Role: CommitteeMember (chair) — Dr Thandi Zulu
@@ -903,23 +918,24 @@ Expect:
     no STAR issued", review 3: "Its outcome is Satisfactory with Observations, and it issued no STAR." and "Read the
     decision on your review’s page. You can lodge an appeal there." It quotes neither the rationale nor the condition
     (T101, D58).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Review #3 started (dialog "the 5 items ... (5 activities)",
-  "Review started." focused). Snapshot "· 5 items": PAED-002 CBD #9 Fatima Khumalo Requested and DOPS #8 Cancelled
-  ("not recorded (created 2026-11-29)"); PAED-004 Teaching Session Log #6 Logged; PAED-015 Log #5 Logged and Portfolio
-  and Logbook Review #10 Awaiting review; #7 (J-1y-56d) not in it. "No rating by a named assessor to chart in this
-  review's window." Record aria-disabled until David Naidoo was ticked, then available; dialog "Fixes no staged
-  decision." and "Records 15 EPAs as not decided: PAED-001, PAED-002, ... and PAED-015.". Decision "Satisfactory with
-  Observations", "About the EPAs not decided: Not at a decision point this year.", "Conditions: At least two Mini-CEX
-  before the next sitting.", "Present: Thandi Zulu (chair), David Naidoo". Ratify dialog "Ratify Pieter du Plessis's
-  review?", "PAED-001 and 14 others were not decided at this sitting.", confirm "Ratify the review". Ratified; bar
-  "Satisfactory with Observations · no STAR issued"; "Nothing was staged when the review was ratified, so ratifying it
-  issued no STAR."; all fifteen "Not decided at this sitting" with "Not at a decision point this year." Mail: seq 4
-  (11:50), the only one in the window, To duplessis@kgk.wombat.local, "Your annual progression review is ratified: no
-  STAR issued", h1 "Your review is ratified", "Thandi Zulu, the chair, ratified your 2026 S2 annual progression review
-  on 2026-12-01. Its outcome is Satisfactory with Observations, and it issued no STAR.", "Read the decision on your
-  review’s page. You can lodge an appeal there.", Read your review -> http://localhost:5186/committee/my-reviews/3;
-  neither rationale nor condition; From and no Reply-To as seq 3; <img> 0, remote 0; links agree, twin complete; tags
-  "committee, review-ratified". Rationale and condition in no mail or log line.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Review #3 started (dialog "the 5 items ... (5 activities)",
+  "Review started." focused). Snapshot "· 5 items": the self-assessment heading with "None is dated within this
+  review's window."; PAED-002 CBD #9 Fatima Khumalo Requested and DOPS #8 Cancelled ("not recorded (created
+  2026-12-03)"); PAED-004 KGK Teaching Session Log #6 Logged; PAED-015 Log #5 Logged and Portfolio and Logbook Review
+  #10 Mohammed Patel Awaiting review; #7 (J-1y-56d) not in it. "No rating by a named assessor to chart in this
+  review's window." Record aria-disabled until David Naidoo was ticked, then available ("Recording records the 15 EPAs
+  not staged as not decided."); dialog "Fixes no staged decision." and "Records 15 EPAs as not decided: PAED-001,
+  PAED-002, ... and PAED-015.". Decision "Satisfactory with Observations", "About the EPAs not decided: Not at a
+  decision point this year.", "Conditions: At least two Mini-CEX before the next sitting.", "Present: Thandi Zulu
+  (chair), David Naidoo". Ratify dialog "Ratify Pieter du Plessis's review?", "PAED-001 and 14 others were not decided
+  at this sitting.", confirm "Ratify the review". Ratified; bar "Satisfactory with Observations · no STAR issued";
+  "Nothing was staged when the review was ratified, so ratifying it issued no STAR."; all fifteen "Not decided at this
+  sitting" with "Not at a decision point this year." Mail: seq 76 (17:14:22), the only one in the window, To
+  duplessis@kgk.wombat.local, "Your annual progression review is ratified: no STAR issued", h1 "Your review is
+  ratified", "... on 2026-12-03. Its outcome is Satisfactory with Observations, and it issued no STAR.", "Read the
+  decision on your review’s page. You can lodge an appeal there.", Read your review ->
+  http://localhost:5186/committee/my-reviews/3; neither rationale nor condition; From Wombat, no Reply-To; <img> 0;
+  links agree.
 Gap: none
 
 ### Step 4.31 — Dr Mahlangu's sitting: additional training
@@ -942,18 +958,19 @@ Expect:
     issued": "Thandi Zulu, the chair, ratified your 2026 S2 annual progression review on `D`. Its outcome is Inadequate
     Progress — Additional Training, and it issued no STAR." and "Read the decision on your review’s page. You can lodge
     an appeal there.", with Read your review, linking `/committee/my-reviews/4`.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Review #4 started ("the 2 items ... (2 activities)"). Snapshot
-  PAED-002 DOPS #11 Mohammed Patel 3a and PAED-004 Mini-CEX #21 Thandi Zulu 3a, both Completed. Sampling names PAED-002
-  and PAED-004, "1 rating · 1 assessor · 1 source". Record dialog "Fixes no staged decision.", "Records 15 EPAs as not
-  decided: ...". "Inadequate Progress — Additional Training", "About the EPAs not decided: Not enough observed evidence
-  yet this year.", "Present: Thandi Zulu (chair), Sarah Botha, John van Rensburg (external)"; Ratify dialog "Ratify
-  Nomsa Mahlangu's review?"; "Decision ratified.", Ratified, "no STAR issued"; all fifteen "Not decided at this
-  sitting" with "Not enough observed evidence yet this year." Mail: seq 5 (11:50), the only one in the window, To
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Review #4 started ("the 2 items ... (2 activities)").
+  Snapshot: the self-assessment heading with "None is dated within this review's window."; PAED-002 DOPS #11 Mohammed
+  Patel 3a and PAED-004 Mini-CEX #21 Thandi Zulu 3a, both Completed. Sampling names PAED-002 and PAED-004, "1 rating ·
+  1 assessor · 1 source". Record dialog "Fixes no staged decision.", "Records 15 EPAs as not decided: ...".
+  "Inadequate Progress — Additional Training", "About the EPAs not decided: Not enough observed evidence yet this
+  year.", "Present: Thandi Zulu (chair), Sarah Botha, John van Rensburg (external)"; Ratify dialog "Ratify Nomsa
+  Mahlangu's review?"; "Decision ratified.", Ratified, "no STAR issued"; all fifteen "Not decided at this sitting"
+  with "Not enough observed evidence yet this year." Mail: seq 77 (17:14:36), the only one in the window, To
   mahlangu@kgk.wombat.local, "Your annual progression review is ratified: no STAR issued", h1 "Your review is
-  ratified": "Thandi Zulu, the chair, ratified your 2026 S2 annual progression review on 2026-12-01. Its outcome is
-  Inadequate Progress — Additional Training, and it issued no STAR.", "Read the decision on your review’s page. You can
-  lodge an appeal there.", Read your review -> http://localhost:5186/committee/my-reviews/4; no rationale; links agree,
-  twin complete; tags "committee, review-ratified". Free text in no mail or log line.
+  ratified": "Thandi Zulu, the chair, ratified your 2026 S2 annual progression review on 2026-12-03. Its outcome is
+  Inadequate Progress — Additional Training, and it issued no STAR.", "Read the decision on your review’s page. You
+  can lodge an appeal there.", Read your review -> http://localhost:5186/committee/my-reviews/4; no rationale; links
+  agree.
 Gap: none
 
 ### Step 4.32 — Dr Ndlovu's sitting: the outcome deferred
@@ -978,19 +995,18 @@ Expect:
   - **The mail** (R3-C02's shape): ndlovu@kgk.wombat.local is emailed "Your annual progression review is ratified: no
     STAR issued", review 5: "Its outcome is Deferred, and it issued no STAR." (Deferred is the progression category,
     not D53's deferral) and "You can lodge an appeal there." (A5).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Review #5 started ("the 3 items ... (3 activities)"). Snapshot:
-  PAED-001 Reflective Exercise #4 Unrated Discussed; PAED-002 Mini-CEX #2 Fatima Khumalo Declined and #3 Sarah Botha 3a
-  Completed. Trajectory PAED-002 alone, "Sipho Ndlovu · 1 rating in the review window, 2026-01-01 to 2026-12-31, from
-  Sarah Botha. At the minimum." Sampling names PAED-002, "1 rating · 1 assessor · 1 source". "Outcome Deferred", "About
-  the EPAs not decided: Too early in the programme to decide.", "Present: Thandi Zulu (chair), Sarah Botha"; Ratified,
-  "Outcome Deferred · no STAR issued"; all fifteen "Not decided at this sitting" with "Too early in the programme to
-  decide." Mail: seq 6 (11:51), the only one in the window, To ndlovu@kgk.wombat.local, "Your annual progression review
-  is ratified: no STAR issued", h1 "Your review is ratified", "Thandi Zulu, the chair, ratified your 2026 S2 annual
-  progression review on 2026-12-01. Its outcome is Deferred, and it issued no STAR.", "Read the decision on your
-  review’s page. You can lodge an appeal there.", Read your review -> http://localhost:5186/committee/my-reviews/5;
-  links agree, twin complete; tags "committee, review-ratified". Free text in no mail or log line.
-Gap: none (the T403 replay's "Its outcome is Outcome Deferred" no longer occurs: the mail reads "Its outcome is
-  Deferred")
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Review #5 started ("the 3 items ... (3 activities)").
+  Snapshot: the self-assessment heading with "None is dated within this review's window."; PAED-001 Reflective
+  Exercise #4 Sarah Botha Unrated Discussed; PAED-002 Mini-CEX #2 Fatima Khumalo Not recorded Declined and #3 Sarah
+  Botha 3a Completed. Trajectory PAED-002 alone, "Sipho Ndlovu · 1 rating in the review window, 2026-01-01 to
+  2026-12-31, from Sarah Botha. At the minimum." Sampling names PAED-002, "1 rating · 1 assessor · 1 source". "Outcome
+  Deferred", "About the EPAs not decided: Too early in the programme to decide.", "Present: Thandi Zulu (chair), Sarah
+  Botha"; Ratified, "Outcome Deferred · no STAR issued"; all fifteen "Not decided at this sitting" with "Too early in
+  the programme to decide." Mail: seq 78 (17:14:51), the only one in the window, To ndlovu@kgk.wombat.local, "Your
+  annual progression review is ratified: no STAR issued", h1 "Your review is ratified", "... on 2026-12-03. Its
+  outcome is Deferred, and it issued no STAR.", "Read the decision on your review’s page. You can lodge an appeal
+  there.", Read your review -> http://localhost:5186/committee/my-reviews/5; links agree.
+Gap: none
 
 ## Phase 4.F — What the programme sees after the sitting
 
@@ -1005,12 +1021,12 @@ Expect: All five read Ratified, Type Annual progression; there is no Mode column
   - Outcome Deferred for Ndlovu.
   No state or category prints an enum name (T250). Molefe's review shows its decision, agenda and STAR numbers, and
   offers Smit no Ratify or Start, only the header's "Export Lerato Molefe's portfolio" (T379, Step 5.12).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Committee reviews: columns Trainee, Panel, Period, Type, State,
-  Decision, Actions (no Mode); all five Ratified, Annual progression; Decision Satisfactory Progress (Molefe, Dlamini),
-  Satisfactory with Observations (du Plessis), Inadequate Progress — Additional Training (Mahlangu), Outcome Deferred
-  (Ndlovu); no enum name. Review #1: bar Ratified, "Satisfactory Progress · 3 STARs issued"; "Present: Thandi Zulu
-  (chair), Sarah Botha, David Naidoo, John van Rensburg (external)"; STAR #1, #2, #3 in the agenda; no Ratify or Start
-  offered to Smit (his only visible button "Export Lerato Molefe's portfolio").
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Committee reviews: columns Trainee, Panel, Period, Type,
+  State, Decision, Actions (no Mode); all five Ratified, Annual progression; Decision Satisfactory Progress (Molefe,
+  Dlamini), Satisfactory with Observations (du Plessis), Inadequate Progress — Additional Training (Mahlangu), Outcome
+  Deferred (Ndlovu); no enum name. Review #1: bar Ratified, "Satisfactory Progress · 3 STARs issued"; "Present: Thandi
+  Zulu (chair), David Naidoo, Sarah Botha, John van Rensburg (external)"; STAR #1, #2, #3 in the agenda; no Ratify or
+  Start offered to Smit (his only visible button "Export Lerato Molefe's portfolio").
 Gap: none
 
 ### Step 4.34 — Prof Mbatha reads what is due after the sitting
@@ -1029,12 +1045,13 @@ Expect:
   - **By EPA:** PAED-001 reads Due 5, Decided 2 and Not decided 3.
   - **Actions:** each row has one (C3). A Not decided row offers only Schedule, since no open review holds its seat now;
     its review is a link in its sentence. A Decided row offers none: "Decided: nothing to schedule".
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Default: "70 of 75 decisions due in 2026 S2 shown." Every
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Default: "70 of 75 decisions due in 2026 S2 shown." Every
   status: "75 of 75 decisions due in 2026 S2 shown: every status.": Decided 5 ("STAR #1/#2/#3, issued at review #1."
-  for Molefe 001/010/012, "STAR #4/#5, issued at review #2." for Dlamini 001/002), each "Decided: nothing to schedule",
-  no action; Not decided 55, badge amber, "Not decided at review #N. A later sitting for 2026 S2 plans it again." (25)
-  or "... for 2026 plans it again." (30), the review a link in the sentence, one action Schedule; As opportunity allows
-  15, "Decided as opportunity allows: optional, never missed.". By EPA: PAED-001 Due 5, Decided 2, Not decided 3.
+  for Molefe 001/010/012, "STAR #4/#5, issued at review #2." for Dlamini 001/002), each "Decided: nothing to
+  schedule", no action; Not decided 55, badge amber (badge-accepted), "Not decided at review #N. A later sitting for
+  2026 S2 plans it again." (25) or "... for 2026 plans it again." (30), the review a link in the sentence, one action
+  Schedule; As opportunity allows 15, "Decided as opportunity allows: optional, never missed.". By EPA: PAED-001 Due
+  5, Decided 2, Not decided 3.
 Gap: none
 
 ### Step 4.35 — Prof Mbatha reads the issued STARs
@@ -1081,32 +1098,32 @@ Expect:
 Note: Each time is named by the move it records (csS7); the T403 replay's were 07:33 (Step 4.27's ratification), 06:06
   (Direct Observation #17's last move) and 07:17 (the MSF record's). The certificate is the T405 one (flow 20); the
   Actual below is the T403 replay's, before it, and quotes the old certificate. The next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Mbatha's Home holds People, Curriculum and Your institution, no
-  Quick links. Her menu -> Entrustment decisions, lit, no trail, tab "Entrustment decisions · Wombat", subtitle "Issued
-  Statements of Awarded Responsibility across the programme." Caption "Issued STARs (entrustment decisions) · 5 shown";
-  columns Trainee, EPA, Level, Issued, Expires, Status, Actions; five rows, the trainee the row header, all Active,
-  issued 2026-12-01, in order Dlamini PAED-002 3b, PAED-001 4, Molefe PAED-012 5, PAED-010 4 expiring 2026-12-21,
-  PAED-001 5; Expires "—" where none. Each Issued carries "review #n", a link named "Open review #n". Each row offers
-  Download and Revoke, named "Download the certificate of Lerato Molefe's PAED-010 decision, issued 2026-12-01" /
-  "Revoke ...". Downloaded at 11:52 and kept: star-certificate-PAED-010-2-1379c444.pdf, 72,823 bytes, 1 page, SHA-256
-  1379c4449d50; /Lang en-ZA, title "Lerato Molefe · STAR #2 · PAED-010 at level 4"; fonts Source Sans 3 (Regular,
-  Semibold, Bold) and Fraunces, embedded; no GUID. In order: Kgosi Kgari Teaching Hospital, "Statement of Awarded
-  Responsibility", "STAR #2"; the box "Active", "In force from 2026-12-01 until 2026-12-21, its last day, as issued.",
-  "Later changes are not shown here; check the file to see its status now."; "What this statement says": "As issued on
-  2026-12-01, Kgosi Kgari Teaching Hospital certifies that Lerato Molefe is entrusted with PAED-010, Leading and
-  operating within a clinical team, at level 4, until 2026-12-21, its last day."; Trainee Lerato Molefe; EPA "PAED-010
-  · Leading and operating within a clinical team"; Level 4 over "Unsupervised practice. The trainee carries the
-  responsibility for the activity."; EPAs and entrustment scale "College of Paediatricians of South Africa (CPSA) ·
-  Paediatric EPA Curriculum (11.1) · CPSA Paediatric Entrustment Scale v11.1"; Issued 2026-12-01; Expires 2026-12-21;
-  Issued by "Kgosi Kgari Teaching Hospital · Paed Annual Review Panel · committee review #1"; Ratified "2026-12-01 at
-  11:46 SAST by Thandi Zulu (chair)" (Step 4.27's); the rationale as typed; Evidence "Direct Observation (Paediatrics)
-  #17 · Completed · EPA PAED-010 · rated 5 · encounter 2026-11-25 · last changed 2026-11-29 06:06 SAST" and
-  "Multi-Source Feedback (Paediatrics) #22 · Recorded · EPA PAED-010 · no rating recorded · encounter 2026-11-29 · last
-  changed 2026-11-29 07:17 SAST" (act 3's day and times: the encounter is D-4 of act 3's D); no checking line; the
-  footer on one line "Page 1 of 1 · Check this file at http://localhost:5186/portfolio/verify with its SHA-256" with
-  the Wombat mark. No "This certifies", "is authorised to perform" or "Chair signature on file". Trainee "Molefe"
-  typed: caption still "5 shown" until Show; after Show "· 3 shown", the status "3 shown", Molefe's three rows, Clear
-  filters beside Show. No sideways scroll at 768 or 390.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Mbatha's Home holds People, Curriculum and Your institution,
+  no Quick links. Her menu -> Entrustment decisions, lit, no trail, tab "Entrustment decisions · Wombat", subtitle
+  "Issued Statements of Awarded Responsibility across the programme." Caption "Issued STARs (entrustment decisions) ·
+  5 shown"; columns Trainee, EPA, Level, Issued, Expires, Status, Actions; five rows, the trainee the row header, all
+  Active, issued 2026-12-03, in order Dlamini PAED-002 3b, PAED-001 4, Molefe PAED-012 5, PAED-010 4 expiring
+  2026-12-23, PAED-001 5; Expires "—" where none. Each Issued carries "review #n", a link named "Open review #n". Each
+  row offers Download and Revoke, named "Download the certificate of Lerato Molefe's PAED-010 decision, issued
+  2026-12-03" / "Revoke ...". Downloaded at 17:15 and kept: star-certificate-PAED-010-2-cd4f6aea.pdf, 55,815 bytes, 1
+  page, SHA-256 cd4f6aea5f65; /Lang en-ZA, title "Lerato Molefe · STAR #2 · PAED-010 at level 4"; fonts Source Sans 3
+  (Regular, Semibold, Bold) and Fraunces, embedded; no GUID. In order: Kgosi Kgari Teaching Hospital, "Statement of
+  Awarded Responsibility", "STAR #2"; the box "Active", "In force from 2026-12-03 until 2026-12-23, its last day, as
+  issued.", "Later changes are not shown here; check the file to see its status now."; "What this statement says": "As
+  issued on 2026-12-03, Kgosi Kgari Teaching Hospital certifies that Lerato Molefe is entrusted with PAED-010, Leading
+  and operating within a clinical team, at level 4, until 2026-12-23, its last day."; Trainee Lerato Molefe; EPA
+  "PAED-010 · Leading and operating within a clinical team"; Level 4 over "Unsupervised practice. The trainee carries
+  the responsibility for the activity."; EPAs and entrustment scale "College of Paediatricians of South Africa (CPSA)
+  · Paediatric EPA Curriculum (11.1) · CPSA Paediatric Entrustment Scale v11.1"; Issued 2026-12-03; Expires
+  2026-12-23; Issued by "Kgosi Kgari Teaching Hospital · Paed Annual Review Panel · committee review #1"; Ratified
+  "2026-12-03 at 17:13 SAST by Thandi Zulu (chair)" (Step 4.27's); the rationale as typed; Evidence "Direct
+  Observation (Paediatrics) #17 · Completed · EPA PAED-010 · rated 5 · encounter 2026-11-29 · last changed 2026-12-03
+  16:38 SAST" (D-4; act 3's move) and "Multi-Source Feedback (Paediatrics) #22 · Recorded · EPA PAED-010 · no rating
+  recorded · encounter 2026-12-03 · last changed 2026-12-03 16:53 SAST" (3.46's release); no checking line; the footer
+  "Page 1 of 1 · Check this file at http://localhost:5186/portfolio/verify with its SHA-256" with the Wombat mark. No
+  "This certifies", "is authorised to perform" or "Chair signature on file". Trainee "Molefe" typed: caption still "5
+  shown" until Show; after Show "· 3 shown", the status "3 shown", Molefe's three rows, Clear filters beside Show. No
+  sideways scroll at 768 or 390.
 Gap: none
 
 ### Step 4.36 — Dr Mokoena revokes one of Dr Dlamini's STARs
@@ -1138,22 +1155,22 @@ Expect:
 Note: Until T358 the page was linked from no nav item or dashboard card for her role, and was reached by typing its
   address. Until T366 the revocation was an inline section whose Confirm revocation stayed disabled until the reason
   box lost focus (T260), and which said "The trainee is notified." though nothing was sent (T319).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): From the menu's Entrustment decisions: lit, no trail; the same
-  five rows. "Revoke Anele Dlamini's PAED-002 decision, issued 2026-12-01" opened the dialog "Revoke Anele Dlamini's
-  PAED-002 STAR?": "PAED-002 — Managing common paediatric presentations, level 3b, issued 2026-12-01. Revocation is
-  immediate and cannot be undone.", "Anele Dlamini is sent an email saying the STAR was revoked and by whom, with a
-  link to My authorisations, unless Anele Dlamini's account is deactivated. The reason is not in the email: ...". Focus
-  in Revocation reason; Revoke the STAR beside Cancel, enabled from the start. Pressed blank: "Give a reason for the
-  revocation." under the box (aria-invalid), dialog open, focus in the box, no mail (sink 6). Revoked at 11:52: "Anele
-  Dlamini's PAED-002 STAR is revoked." above the table, focused; row Revoked, Download only, with the line "Revoked
-  2026-12-01 at 11:52 SAST by Refilwe Mokoena: Staged on evidence about PAED-001, not PAED-002; to be decided again."
-  Mail: seq 7, the only one in the window, To dlamini@kgk.wombat.local, "Your PAED-002 STAR was revoked", From Wombat
+Actual (2026-12-03, full replay, wombat_scenario_r1203): From the menu's Entrustment decisions: lit, no trail; the
+  same five rows. "Revoke Anele Dlamini's PAED-002 decision, issued 2026-12-03" opened the dialog "Revoke Anele
+  Dlamini's PAED-002 STAR?": "PAED-002 — Managing common paediatric presentations, level 3b, issued 2026-12-03.
+  Revocation is immediate and cannot be undone.", "Anele Dlamini is sent an email saying the STAR was revoked and by
+  whom, with a link to My authorisations, unless Anele Dlamini's account is deactivated. The reason is not in the
+  email: ...", "The EPA reads 'Revoked: re-decide' on Decisions due, ...". Focus in Revocation reason; Revoke the STAR
+  beside Cancel, enabled from the start. Pressed blank: "Give a reason for the revocation." under the box
+  (aria-invalid), dialog open, focus in the box, no mail (sink 78). Revoked at 17:15: "Anele Dlamini's PAED-002 STAR
+  is revoked." above the table, focused; row Revoked, Download only, with the line "Revoked 2026-12-03 at 17:15 SAST
+  by Refilwe Mokoena: Staged on evidence about PAED-001, not PAED-002; to be decided again." Mail: seq 79 (17:15:59),
+  the only one in the window, To dlamini@kgk.wombat.local, "Your PAED-002 STAR was revoked", From Wombat
   <noreply@wombat.local>, no Reply-To, h1 "A STAR was revoked": "Refilwe Mokoena revoked one of your STARs on
-  2026-12-01. It is no longer in force.", "My authorisations lists it under No longer in force, with the reason, and
+  2026-12-03. It is no longer in force.", "My authorisations lists it under No longer in force, with the reason, and
   its certificate states it.", "EPA: PAED-002 — Managing common paediatric presentations", "Level: 3b", Open My
   authorisations -> http://localhost:5186/portfolio/authorisations; no word of the reason; <img> 0, remote 0; links
-  agree; twin complete; tags "entrustment, revoked". The reason is in no mail or log line. Its link, opened as Dr
-  Dlamini, lands on My authorisations (Step 4.42).
+  agree. Its link, opened as Dr Dlamini, lands on My authorisations (Step 4.42).
 Gap: none
 
 ### Step 4.37 — Dr Sithole reads the list and what must be decided again
@@ -1183,24 +1200,22 @@ Expect:
 Note: Each time is named by the move it records (csS7); the T403 replay's were 07:39 (Step 4.36's revocation) and 07:35
   (Step 4.29's ratification). The Actual below is the T403 replay's, before flow 20's certificate (T405), and quotes the
   old one ("REVOKED"); the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): From the menu's Entrustment decisions: lit, no trail. Status
-  options All, Active, Expired, Revoked, Superseded. Revoked + Show: Dlamini's PAED-002 with "Revoked 2026-12-01 at
-  11:52 SAST by Refilwe Mokoena: Staged on evidence about PAED-001, not PAED-002; to be decided again."; Active + Show:
-  4 rows. The revoked certificate, kept: star-certificate-PAED-002-5-1e57bd55.pdf, 81,372 bytes, 1 page, SHA-256
-  1e57bd555b10; /Lang en-ZA, title "Anele Dlamini · STAR #5 · PAED-002 at level 3b"; Source Sans 3 and Fraunces
-  embedded; no GUID. In order: "STAR #5"; the box "Revoked · no longer in force" (Revoked first, in red), "Revoked on
-  2026-12-01 at 11:52 SAST by Refilwe Mokoena.", "Reason: Staged on evidence about PAED-001, not PAED-002; to be
-  decided again.", "This statement no longer authorises anything."; the statement "This statement recorded the
-  committee’s decision to entrust Anele Dlamini with PAED-002, Managing common paediatric presentations, at level 3b
-  from 2026-12-01, with no expiry; it was revoked on 2026-12-01 and no longer authorises anything."; Expires "No
-  expiry"; Issued by "... · committee review #2"; Ratified "2026-12-01 at 11:50 SAST by Thandi Zulu (chair)" (Step
-  4.29's); evidence Mini-CEX (Paediatrics) #1 and Clinical Case Analysis (Paediatrics) #19, each "· last changed
-  2026-11-29 hh:mm SAST"; the checking line "To check that Wombat produced this certificate, enter its SHA-256 at
-  http://localhost:5186/portfolio/verify, without an account." at the page's foot above the footer; footer on one line;
-  no "REVOKED" stamp, no "authorised to perform". Decisions due: default "71 of 75 decisions due in 2026 S2 shown.";
-  Every status + PAED-002: Dlamini's PAED-002 "Revoked: re-decide", "STAR #5, issued for 2026 S2, was revoked. Schedule
-  a review to decide it again." with one action, Schedule. By EPA PAED-002: Due 5, Decided 0, Not decided 4, To
-  schedule 1.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): From the menu's Entrustment decisions: lit, no trail. Status
+  options All, Active, Expired, Revoked, Superseded. Revoked + Show: Dlamini's PAED-002 with "Revoked 2026-12-03 at
+  17:15 SAST by Refilwe Mokoena: Staged on evidence about PAED-001, not PAED-002; to be decided again."; Active +
+  Show: 4 rows. The revoked certificate, kept: star-certificate-PAED-002-5-69d68ad9.pdf, 57,098 bytes, 1 page. In
+  order: "STAR #5"; the box "Revoked · no longer in force", "Revoked on 2026-12-03 at 17:15 SAST by Refilwe Mokoena.",
+  "Reason: Staged on evidence about PAED-001, not PAED-002; to be decided again.", "This statement no longer
+  authorises anything."; the statement "This statement recorded the committee’s decision to entrust Anele Dlamini with
+  PAED-002, Managing common paediatric presentations, at level 3b from 2026-12-03, with no expiry; it was revoked on
+  2026-12-03 and no longer authorises anything."; Expires "No expiry"; Issued by "... · committee review #2"; Ratified
+  "2026-12-03 at 17:14 SAST by Thandi Zulu (chair)" (Step 4.29's); evidence Mini-CEX (Paediatrics) #1 and Clinical
+  Case Analysis (Paediatrics) #19, each "· last changed 2026-12-03 hh:mm SAST" (16:28, 16:43); the checking line "To
+  check that Wombat produced this certificate, enter its SHA-256 at http://localhost:5186/portfolio/verify, without an
+  account."; no "REVOKED" stamp, no "authorised to perform". Decisions due: default "71 of 75 decisions due in 2026 S2
+  shown."; Every status + PAED-002: Dlamini's PAED-002 "Revoked: re-decide", "STAR #5, issued for 2026 S2, was
+  revoked. Schedule a review to decide it again." with one action, Schedule. By EPA PAED-002: Due 5, Decided 0, Not
+  decided 4, To schedule 1.
 Gap: none
 
 ### Step 4.38 — Prof Mbatha reads the sitting in the audit log
@@ -1218,17 +1233,18 @@ Expect:
     "[REDACTED]" (T101, T361).
   - **The revocation's entry:** "1 action.", its person Refilwe Mokoena (R3-L10, R2-E05). Its stored Reason is
     "[REDACTED]".
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Audit log from her menu: filters Category, Action, Person's
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Audit log from her menu: filters Category, Action, Person's
   user id, Subject type, From (SAST), To (SAST), Result. Typing RecordCommitteeDecisionCommand alone changed nothing
-  ("56 actions." unchanged); Show wrote /admin/audit?action=RecordCommitteeDecisionCommand&shown=... and "5 actions."
-  took the focus, the window "Read from 2026-11-30 11:52 SAST to 11:52 SAST, when you pressed Show. Turning a page
-  keeps this window." Five rows, 2026-12-01 11:46:15 to 11:51:03 SAST, Thandi Zulu, Command, Success; no Failed row
+  ("311 actions." unchanged); Show wrote /admin/audit?action=RecordCommitteeDecisionCommand&shown=... and "5 actions."
+  took the focus, the window "Read from 2026-12-02 17:16 SAST to 17:16 SAST, when you pressed Show. Turning a page
+  keeps this window." Five rows, 2026-12-03 17:13:21 to 17:14:48 SAST, Thandi Zulu, Command, Success; no Failed row
   (SQL: none). The newest entry: tab "Audit entry · Wombat", h2s What happened, Who and What it was done to; no
   Payload. Its trail's Audit log (re-read read-only) returned to the filtered list, "5 actions.", the focus on that
   entry's Detail. SQL (SummaryJson cast to jsonb): each keeps category (1, 1, 2, 3, 6), reviewId (1-5) and
   presentUserIds (4, 3, 2, 3, 2 ids) and holds rationale, conditions and undecidedNote as "[REDACTED]".
-  RevokeEntrustmentDecisionCommand + Show: "1 action.", focused; one Success row at 2026-12-01 11:52:20 SAST by Refilwe
-  Mokoena; stored {"reason": "[REDACTED]", "decisionId": 5}.
+  RevokeEntrustmentDecisionCommand + Show: "1 action.", focused; one Success row at 2026-12-03 17:15:59 SAST by
+  Refilwe Mokoena; stored {"reason": "[REDACTED]", "decisionId": 5}. (The act's one failed command is 4.20's refused
+  StagePendingEntrustmentDecisionCommand.)
 Gap: none
 
 ## Phase 4.G — The registrars read their outcomes
@@ -1254,25 +1270,21 @@ Expect: Home's My authorisations card reads "2 at or above · 1 below · 12 with
 Note: Each time is named by the move it records (csS7); the T403 replay's were 07:33 (Step 4.27's ratification) and
   06:06 (each activity's last move). The Actual below is the T403 replay's, before flow 20's certificate (T405); the
   next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): At 11:54 SAST. Home's My authorisations card: "2 at or above ·
-  1 below · 12 with no decision, of 15 EPAs", one STAR "PAED-010 — Leading and operating within a clinical team" (link
-  /portfolio/progress/11), "4, below training year 4's level of 5 · expires 2026-12-21", footer "Open My
-  authorisations". It opens /portfolio/authorisations, trail Home > My progress > My authorisations, subtitle "The
-  Statements of Awarded Responsibility (STAR) the committee has issued you, and their certificates." In force: three
-  cards by EPA code, each with Authorised level, Issued 2026-12-01 and the rationale: PAED-001 5 "No expiry", PAED-010
-  4 "2026-12-21" with the badge "Expires in 20 days", PAED-012 5 "No expiry". Downloads named "Download certificate for
-  PAED-001/010/012". No "No longer in force" section. The PAED-001 certificate, kept:
-  star-certificate-PAED-001-1-fa2077ee.pdf, 73,298 bytes, 1 page, SHA-256 fa2077ee10c7; /Lang en-ZA, title "Lerato
-  Molefe · STAR #1 · PAED-001 at level 5"; Source Sans 3 and Fraunces embedded; no GUID. "STAR #1"; the box "Active",
-  "In force from 2026-12-01, with no expiry, as issued.", "Later changes are not shown here; check the file to see its
-  status now."; "As issued on 2026-12-01, Kgosi Kgari Teaching Hospital certifies that Lerato Molefe is entrusted with
-  PAED-001, Providing paediatric emergency care to children, at level 5, with no expiry."; Ratified "2026-12-01 at
-  11:46 SAST by Thandi Zulu (chair)" (Step 4.27's); evidence "Mini-CEX (Paediatrics) #12 · Completed · EPA PAED-001 ·
-  rated 5 · encounter 2026-11-17 · last changed 2026-11-29 06:06 SAST" and "Case-Based Discussion (Paediatrics) #13 ·
-  ... · last changed 2026-11-29 06:06 SAST" (act 3's moves); no checking line; footer on one line with the mark. The
-  focus stayed on the Download button. No sideways scroll at 1280, 768 or 390.
-Gap: none (played at 11:54 SAST, 09:54 UTC, when the UTC and South African days agree, so T325's clock is not told
-  apart here)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): At 17:17 SAST (15:17 UTC). Home's My authorisations card: "2
+  at or above · 1 below · 12 with no decision, of 15 EPAs", one STAR "PAED-010 — Leading and operating within a
+  clinical team" (link /portfolio/progress/11), "4, below training year 4's level of 5 · expires 2026-12-23", footer
+  "Open My authorisations". It opens /portfolio/authorisations, trail Home > My progress > My authorisations, subtitle
+  "The Statements of Awarded Responsibility (STAR) the committee has issued you, and their certificates." In force:
+  three cards by EPA code, each with Authorised level, Issued 2026-12-03 and the rationale: PAED-001 5 "No expiry",
+  PAED-010 4 "2026-12-23" with the badge "Expires in 20 days", PAED-012 5 "No expiry". Downloads named "Download
+  certificate for PAED-001/010/012". No "No longer in force" section. The PAED-001 certificate, kept:
+  star-certificate-PAED-001-1-a80fa598.pdf, 55,764 bytes, 1 page; "STAR #1"; the box "Active", "In force from
+  2026-12-03, with no expiry, as issued.", "Later changes are not shown here; check the file to see its status now.";
+  Ratified "2026-12-03 at 17:13 SAST by Thandi Zulu (chair)" (Step 4.27's); evidence "Mini-CEX (Paediatrics) #12 ·
+  Completed · EPA PAED-001 · rated 5 · encounter 2026-11-21 · last changed 2026-12-03 16:37 SAST" and "Case-Based
+  Discussion (Paediatrics) #13 · ... · last changed 2026-12-03 16:39 SAST" (act 3's moves); no checking line; footer
+  with the mark. The focus stayed on the Download button. No sideways scroll at 1280, 768 or 390.
+Gap: none (played when the UTC and South African days agree, so T325's clock is not told apart here)
 
 ### Step 4.40 — Dr Molefe reads her progress against Annexure A
 Role: Trainee — Dr Lerato Molefe
@@ -1288,17 +1300,16 @@ Expect: The index's STAR column, headed "STAR against training year 4", reads "A
   Each EPA's name links to its page, and each Latest rating, "4 · Encounter <date>" and the like, is a link to its
   activity (T355). The exit rule says it gates nothing. The page reads the same table as the committee's (T166).
 Note: The Actual below predates T429 (semester 2 and the year end on 31 December; no December notice); the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): My progress (lit): the index's STAR column "STAR against
-  training year 4": PAED-001 and PAED-012 "At or above 5", PAED-010 "Below 4 · expires 2026-12-21", the others "No
-  decision". "You are in training year 4 on 2026-12-01." "2 at or above · 1 below · 12 with no decision, of 15 EPAs",
-  "2 of 15 EPAs at their exit level by STAR decision (level 5: 2 of 9 · level 4: 0 of 6)". PAED-001 5, At or above
-  target 5, exit Reached; PAED-012 the same; PAED-010 4 "Issued 2026-12-01, expires 2026-12-21", Below target 5, Not
-  yet. Names link /portfolio/progress/<EpaId>; Latest rating "4 · Encounter 2026-11-20" -> /activities/14, PAED-010's
-  -> /activities/17, PAED-012's -> /activities/16. "For information only. ..."; the same table as the committee's. EPA
-  pages: PAED-010 4, Below, Expires 2026-12-21, "5 · not yet"; PAED-001 5, At or above, "5 · reached". (D falls in
-  December: the page now adds "The 2026 academic year ended on 2026-11-30. Encounters observed in December still count
-  towards semester 2, 2026 ...", and each shortfall reads "n more; encounters in December still count towards ..."
-  where the T403 replay's read "n more by 2026-11-30".)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): My progress (lit), "Training year 4 · Semester 2, 2026",
+  "Semester 2, 2026 ends on 2026-12-31." (no December notice, T429; shortfalls read "n more by 2026-12-31"). The
+  index's STAR column "STAR against training year 4": PAED-001 and PAED-012 "At or above 5", PAED-010 "Below 4 ·
+  expires 2026-12-23", the others "No decision". "You are in training year 4 on 2026-12-03." "2 at or above · 1 below
+  · 12 with no decision, of 15 EPAs", "2 of 15 EPAs at their exit level by STAR decision (level 5: 2 of 9 · level 4: 0
+  of 6)". PAED-001 5, At or above target 5, exit Reached; PAED-012 the same; PAED-010 4 "Issued 2026-12-03, expires
+  2026-12-23", Below target 5, Not yet. Names link /portfolio/progress/<EpaId>; Latest rating "4 · Encounter
+  2026-11-24" -> /activities/14, PAED-010's -> /activities/17, PAED-012's -> /activities/16. "For information only.
+  ..."; the same table as the committee's. EPA pages: PAED-010 Entrustment 4, Below, Expires 2026-12-23, "5 · not
+  yet"; PAED-001 5, At or above, "5 · reached".
 Gap: none
 
 ### Step 4.41 — Dr Molefe reads her review, and not the committee's page
@@ -1323,21 +1334,20 @@ Expect:
       twelve, due and optional alike: no reason, and no Deferred (T361, D53, E1).
   - **The committee's page** lands on access-denied, as before.
 Note: T363: her agenda's decided lines say their level and expiry. The Actual below predates T363; the next replay records its own.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): My committee reviews, caption "Your committee reviews, newest
-  first": one row, its header the Period "2026 S2" with "2026-01-01 to 2026-12-31" on its own line, Annual progression,
-  Ratified, Satisfactory Progress; View "View the 2026 S2 review before Paed Annual Review Panel" ->
+Actual (2026-12-03, full replay, wombat_scenario_r1203): My committee reviews, caption "Your committee reviews, newest
+  first": one row, its header the Period "2026 S2" with "2026-01-01 to 2026-12-31" on its own line, Annual
+  progression, Ratified, Satisfactory Progress; View "View the 2026 S2 review before Paed Annual Review Panel" ->
   /committee/my-reviews/1. There: h1 and tab "2026 S2 annual progression review", trail > My committee reviews > 2026
   S2 annual progression review, subtitle Paed Annual Review Panel; Panel, Sits for 2026 S2, Evidence window 2026-01-01
   to 2026-12-31, Type "Annual progression review", State Ratified. Decisions: "Satisfactory Progress", the rationale,
-  "About the EPAs not decided: To be decided at her final review.", "Present: Thandi Zulu (chair), Sarah Botha, David
-  Naidoo, John van Rensburg (external)". Appeal: the lodge block offered, with the appeal body "today, Thandi Zulu
-  (chair) and John van Rensburg (external).", "Up to 4,000 characters.", "0 of 4,000 characters", Lodge appeal; unused.
-  Agenda EPA/Window/Outcome: "Decided" "STAR #1./#2./#3." on 001/010/012; the other twelve "Not decided at this
-  sitting" with "To be decided at her final review."; no Deferred. No sideways scroll at 1280, 768 or 390. Seq 2's
-  link, opened signed in as Dr Molefe, lands on /committee/my-reviews/1, h1 "2026 S2 annual progression review". Typed
-  /committee/reviews/1 -> /access-denied, "You cannot open this page".
-Gap: none (the Present line reads Sarah Botha before David Naidoo, where the Expect names Naidoo first; T370, still
-  proposed, says the order is not stable)
+  "About the EPAs not decided: To be decided at her final review.", "Present: Thandi Zulu (chair), David Naidoo, Sarah
+  Botha, John van Rensburg (external)". Appeal: the lodge block offered ("today, Thandi Zulu (chair) and John van
+  Rensburg (external).", "Up to 4,000 characters.", "0 of 4,000 characters", Lodge appeal); unused. Agenda
+  EPA/Window/Outcome: Decided "STAR #1. Level 5." on PAED-001, "STAR #2. Level 4, expires 2026-12-23." on PAED-010,
+  "STAR #3. Level 5." on PAED-012 (T363); the other twelve "Not decided at this sitting" with "To be decided at her
+  final review."; no Deferred. No sideways scroll at 1280, 768 or 390. Seq 74's link, opened signed in as Dr Molefe,
+  lands on /committee/my-reviews/1. Typed /committee/reviews/1 -> /access-denied, "You cannot open this page".
+Gap: none (the Present line now reads as the Expect)
 
 ### Step 4.42 — Dr Dlamini reads what stands after the revocation
 Role: Trainee — Dr Anele Dlamini
@@ -1349,16 +1359,16 @@ Expect: In force holds one card, PAED-001 at `4`, "No expiry". No longer in forc
   (F4). Her review's page reads Ratified, and its decision Satisfactory Progress with its rationale and "Present:
   Thandi Zulu (chair), David Naidoo, Sarah Botha". The agenda still reads Decided with "STAR #4." on PAED-001 and "STAR
   #5." on PAED-002, because it records what the sitting did.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Home's card "1 at or above · 0 below · 14 with no decision, of
-  15 EPAs" -> Open My authorisations: In force one card, PAED-001 level 4, "No expiry", its rationale. No longer in
-  force: PAED-002, Level 3b, Status Revoked, Since 2026-12-01, Why "Revoked by Refilwe Mokoena: Staged on evidence
-  about PAED-001, not PAED-002; to be decided again.", Download named "Download certificate for PAED-002 (revoked)". No
-  sideways scroll at 1280, 768 or 390. Seq 7's link, opened signed in as Dr Dlamini, lands on
-  /portfolio/authorisations, h1 "My authorisations". Her review /committee/my-reviews/2: Ratified, "Satisfactory
-  Progress", its rationale, "Present: Thandi Zulu (chair), Sarah Botha, David Naidoo"; agenda PAED-001 and PAED-002
-  Decided (STAR #4 and #5).
-Gap: none (the Present line reads Sarah Botha before David Naidoo, where the Expect names Naidoo first; T370, still
-  proposed, says the order is not stable)
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Home's card "1 at or above · 0 below · 14 with no decision,
+  of 15 EPAs" -> Open My authorisations: In force one card, PAED-001 level 4, "No expiry", its rationale. No longer in
+  force ("STARs that are no longer in force: revoked, or past their expiry"), a table: PAED-002, Level 3b, Status
+  Revoked, Since 2026-12-03, Why "Revoked by Refilwe Mokoena: Staged on evidence about PAED-001, not PAED-002; to be
+  decided again.", Download named "Download certificate for PAED-002 (revoked)". No sideways scroll at 1280, 768 or
+  390. Seq 79's link, opened signed in as Dr Dlamini, lands on /portfolio/authorisations, h1 "My authorisations". Her
+  review /committee/my-reviews/2: Ratified, "Satisfactory Progress", its rationale, "Present: Thandi Zulu (chair),
+  David Naidoo, Sarah Botha"; agenda PAED-001 and PAED-002 Decided ("STAR #4. Level 4.", "STAR #5. Level 3b."), the
+  other thirteen "Not decided at this sitting".
+Gap: none (the Present line now reads as the Expect)
 
 ## Phase 4.H — An appeal
 
@@ -1393,26 +1403,25 @@ Expect:
     with John van Rensburg (external). Read the appeal on the review’s page.", with Open the review, linking
     `/committee/reviews/4`. It carries no word of the reason (T403, Q17; T101). Nobody else is emailed; the blank
     press mails nobody.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): /committee/my-reviews/4: "Inadequate Progress — Additional
+Actual (2026-12-03, full replay, wombat_scenario_r1203): /committee/my-reviews/4: "Inadequate Progress — Additional
   Training", its rationale, "Present: Thandi Zulu (chair), Sarah Botha, John van Rensburg (external)"; all fifteen
   lines "Not decided at this sitting" with "Not enough observed evidence yet this year."; Appeal: What happens next,
   "Your appeal is heard by the panel's appeal body: today, Thandi Zulu (chair) and John van Rensburg (external).", who
   reads the reason, Why you are appealing with "Up to 4,000 characters." and "0 of 4,000 characters", Lodge appeal.
-  Pressed blank: "Give your reason for appealing." under the field (aria-invalid), focus in it, no dialog, no mail. The
-  counter read "40 of 4,000 characters" after 40 typed keys and "153 of 4,000 characters" at the end. Dialog "Lodge
-  your appeal?": "Against the 2026 S2 annual progression review's decision, Inadequate Progress — Additional
+  Pressed blank: "Give your reason for appealing." under the field (aria-invalid), focus in it, no dialog, no mail.
+  The counter read "40 of 4,000 characters" after 40 typed keys and "153 of 4,000 characters" at the end. Dialog
+  "Lodge your appeal?": "Against the 2026 S2 annual progression review's decision, Inadequate Progress — Additional
   Training."; focus on Keep editing, which closed it with the focus on Lodge appeal and the reason kept; no mail (sink
-  7). Lodge appeal (11:55): "Appeal lodged." heads Appeal, focused; State Under appeal; "Your appeal", Open, "Lodged
-  2026-12-01", "Heard by Thandi Zulu (chair) and John van Rensburg (external).", her reason; form gone, agenda kept.
-  Back on My committee reviews the row reads Under appeal. Mail: seq 8, the only one in the window, To
-  zulu@kgk.wombat.local, "Appeal lodged: Nomsa Mahlangu’s annual progression review", From Wombat
+  79). Lodge appeal (17:17:54): "Appeal lodged." heads Appeal, focused; State Under appeal; "Your appeal", Open,
+  "Lodged 2026-12-03", "Heard by Thandi Zulu (chair) and John van Rensburg (external).", her reason; form gone, agenda
+  kept. Back on My committee reviews the row reads Under appeal. Mail: seq 80 (17:17:53), the only one in the window,
+  To zulu@kgk.wombat.local, "Appeal lodged: Nomsa Mahlangu’s annual progression review", From Wombat
   <noreply@wombat.local>, no Reply-To, h1 "An appeal waits for the appeal body": "Nomsa Mahlangu lodged an appeal on
-  2026-12-01 against the decision of the 2026 S2 annual progression review, Inadequate Progress — Additional
+  2026-12-03 against the decision of the 2026 S2 annual progression review, Inadequate Progress — Additional
   Training.", "You chair the appeal body of the Paed Annual Review Panel, with John van Rensburg (external). Read the
   appeal on the review’s page.", Open the review -> http://localhost:5186/committee/reviews/4; no word of the reason;
-  nobody else mailed; <img> 0, remote 0; links agree; twin complete; tags "committee, appeal-lodged". Its link, opened
-  signed in as Dr Zulu (after 4.47), lands on /committee/reviews/4 "Nomsa Mahlangu · 2026 S2". The reason is in no mail
-  or log line.
+  nobody else mailed; <img> 0, remote 0; links agree. Its link, opened signed in as Dr Zulu (after 4.47), lands on
+  /committee/reviews/4 "Nomsa Mahlangu · 2026 S2".
 Gap: none
 
 ### Step 4.44 — Dr Naidoo sees who hears the appeal
@@ -1424,12 +1433,12 @@ Expect: The list shows her review Under appeal. The sitting bar carries Go to th
   `D`", "Heard by Thandi Zulu (chair) and John van Rensburg (external)." and its reason. It offers him no form. After
   the entry it says "Only the appeal body can resolve the appeal: the panel's chair, Thandi Zulu, and its external
   member, John van Rensburg." (T213, T237)
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Acting as Committee member. The list shows Mahlangu's review
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Acting as Committee member. The list shows Mahlangu's review
   Under appeal. The bar (a reader's) reads Under appeal, "Inadequate Progress — Additional Training · no STAR issued"
-  and Go to the appeal; pressed, the focus moves to h2 "Appeals". Appeals: "Appeal by Nomsa Mahlangu", Open, "Lodged
-  2026-12-01", "Heard by Thandi Zulu (chair) and John van Rensburg (external).", the reason, then "Only the appeal body
-  can resolve the appeal: the panel's chair, Thandi Zulu, and its external member, John van Rensburg."; no form. No
-  sideways scroll at 1280 or 390.
+  and Go to the appeal; pressed, the focus moves to h2 "Appeals" (at 1280 and 390). Appeals: "Appeal by Nomsa
+  Mahlangu", Open, "Lodged 2026-12-03", "Heard by Thandi Zulu (chair) and John van Rensburg (external).", the reason,
+  then "Only the appeal body can resolve the appeal: the panel's chair, Thandi Zulu, and its external member, John van
+  Rensburg."; no form. No sideways scroll at 1280 or 390.
 Gap: none
 
 ### Step 4.45 — Dr van Rensburg, the external member, is offered the appeal
@@ -1452,14 +1461,14 @@ Expect:
     - Present, with both Thandi Zulu (chair) and himself ticked and locked;
     - beside Resolve appeal, the quorum line "2 present: the chair and 1 other. The quorum is met."
   - **Nothing changes** until he submits.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Acting as Committee member. Committee reviews lists the five,
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Acting as Committee member. Committee reviews lists the five,
   Mahlangu's Under appeal. The Appeals section offers the resolve form after the entry: Outcome, two radios under the
   legend "Outcome", neither chosen: "Dismissed: the decision stands" and "Remitted: the appeal body replaces the
   decision"; no Upheld; help "Dismissed leaves the committee's decision in force. Remitted replaces it with a decision
   the appeal body takes now, recorded below with who sat for it. Either closes the review, and nothing reopens it."
   Resolve appeal with none: "Choose an outcome." under the group, focus on the first radio, nothing resolved. Remitted
-  reveals Replacement category ("Select a category…"), Replacement rationale, Replacement conditions (not required) and
-  Present, Thandi Zulu (chair) and John van Rensburg (external) ticked and locked, and beside Resolve appeal "2
+  reveals Replacement category ("Select a category…"), Replacement rationale, Replacement conditions (not required)
+  and Present, Thandi Zulu (chair) and John van Rensburg (external) ticked and locked, and beside Resolve appeal "2
   present: the chair and 1 other. The quorum is met." Each radio read whole at 1280, 768 and 390; no sideways scroll.
   Left unresolved.
 Gap: none
@@ -1475,12 +1484,12 @@ Expect: Before pressing, the quorum line reads "Only the chair is ticked. A comm
   and at least one other." after the form's actions, in the Appeals section, with the focus on it (T165: a remit
   records its own quorate sitting; T361, round 3 item 15). What Dr Zulu chose and typed is kept, and the review stays
   Under appeal. The refused remit mails nobody (T320, D58).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Remitted, Satisfactory with Observations and 4.47's rationale;
-  for her only Thandi Zulu (chair) is ticked and locked. The quorum line before pressing: "Only the chair is ticked. A
-  committee decision needs at least two panel members present: the chair and at least one other." Resolve appeal: no
-  dialog; the result after the form's actions in the Appeals section took the focus, reading "Resolve appeal was
-  refused: A committee decision needs at least two panel member..." (the script logged its first 80 characters);
-  nothing sent (sink 8 before and after). Outcome, category and rationale kept; bar still Under appeal.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Remitted, Satisfactory with Observations and 4.47's
+  rationale; for her only Thandi Zulu (chair) is ticked and locked. The quorum line before pressing: "Only the chair
+  is ticked. A committee decision needs at least two panel members present: the chair and at least one other." Resolve
+  appeal: no dialog; the result after the form's actions in the Appeals section took the focus, reading "Resolve
+  appeal was refused: A committee decision needs at least two panel member..." (the script logged its first 80
+  characters); nothing sent (sink 80 before and after). Outcome, category and rationale kept; bar still Under appeal.
 Gap: none
 
 ### Step 4.47 — Dr Zulu remits the decision
@@ -1507,22 +1516,21 @@ Expect:
     with Observations replaces Inadequate Progress — Additional Training, and it is final." and "Read the decision on
     your review’s page.", with Read your review, linking `/committee/my-reviews/4`. It holds neither the rationale nor
     the conditions (T101, D58).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Conditions written and Sarah Botha ticked: "2 present: the
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Conditions written and Sarah Botha ticked: "2 present: the
   chair and 1 other. The quorum is met." Dialog "Remit Nomsa Mahlangu's appeal?": "Satisfactory with Observations
   replaces Inadequate Progress — Additional Training.", "Present: Thandi Zulu (chair), Sarah Botha", "This closes the
-  2026 S2 review. Nothing reopens it, and no STAR changes."; focus on Go back; confirm "Remit the appeal". At 11:56
+  2026 S2 review. Nothing reopens it, and no STAR changes."; focus on Go back; confirm "Remit the appeal". At 17:18:29
   "Appeal resolved." heading the Appeals section has the focus. Bar Closed, "Satisfactory with Observations · no STAR
   issued", no control. Decision: "Satisfactory with Observations", the rationale, "About the EPAs not decided: Not
   enough observed evidence yet this year.", "Conditions: Two observed Mini-CEX and one DOPS before the next review.",
   "Present: Thandi Zulu (chair), Sarah Botha"; below it "Inadequate Progress — Additional Training", "Replaced on
-  appeal by the decision above.". Appeals: Remitted, "Lodged 2026-12-01 · Resolved 2026-12-01 by Thandi Zulu",
-  "Remitted: the appeal body replaced the decision. The replacement decision is above."; no form. Mail: seq 9 (11:56),
-  the only one in the window, To mahlangu@kgk.wombat.local, "Your appeal is remitted: Satisfactory with Observations",
-  From Wombat <noreply@wombat.local>, no Reply-To, h1 "Your appeal is resolved": "Thandi Zulu resolved your appeal on
-  2026-12-01: Remitted. Satisfactory with Observations replaces Inadequate Progress — Additional Training, and it is
-  final.", "Read the decision on your review’s page.", Read your review ->
-  http://localhost:5186/committee/my-reviews/4; neither rationale nor conditions; <img> 0, remote 0; links agree; twin
-  complete; tags "committee, appeal-resolved". Rationale and conditions in no mail or log line.
+  appeal by the decision above.". Appeals: Remitted, "Lodged 2026-12-03 · Resolved 2026-12-03 by Thandi Zulu",
+  "Remitted: the appeal body replaced the decision. The replacement decision is above."; no form. Mail: seq 81
+  (17:18:27), the only one in the window, To mahlangu@kgk.wombat.local, "Your appeal is remitted: Satisfactory with
+  Observations", From Wombat <noreply@wombat.local>, no Reply-To, h1 "Your appeal is resolved": "Thandi Zulu resolved
+  your appeal on 2026-12-03: Remitted. Satisfactory with Observations replaces Inadequate Progress — Additional
+  Training, and it is final.", "Read the decision on your review’s page.", Read your review ->
+  http://localhost:5186/committee/my-reviews/4; neither rationale nor conditions; <img> 0, remote 0; links agree.
 Gap: none
 
 ### Step 4.48 — Dr Mahlangu reads the outcome
@@ -1542,16 +1550,17 @@ Expect: The row reads State Closed and Decision Satisfactory with Observations, 
   closed and cannot be appealed again." No appeal form is offered. The agenda's fifteen lines still read "Not decided at
   this sitting" with "Not enough observed evidence yet this year.": the replacement carries the first decision's
   sentence (T361, E5).
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Row: State Closed, Decision Satisfactory with Observations, the
-  outcome seq 9 named; that mail's link, opened signed in as Dr Mahlangu, lands on /committee/my-reviews/4 ("2026 S2
-  annual progression review"): State Closed; Decisions, newest first: "Satisfactory with Observations", its rationale,
-  "About the EPAs not decided: Not enough observed evidence yet this year.", "Conditions: Two observed Mini-CEX and one
-  DOPS before the next review.", "Present: Thandi Zulu (chair), Sarah Botha"; then "Inadequate Progress — Additional
-  Training", "Replaced on appeal by the decision above.", its rationale and "Present: Thandi Zulu (chair), Sarah Botha,
-  John van Rensburg (external)". Appeal: "Your appeal", Remitted, "Lodged 2026-12-01 · Resolved 2026-12-01 by Thandi
-  Zulu", "Remitted: the appeal body replaced the decision. The decision above is theirs, and it is final.", her reason,
-  "This review is closed and cannot be appealed again."; no appeal form. The fifteen lines "Not decided at this
-  sitting" with "Not enough observed evidence yet this year." No sideways scroll at 768 or 390.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Row: State Closed, Decision Satisfactory with Observations,
+  the outcome seq 81 named; that mail's link, opened signed in as Dr Mahlangu, lands on /committee/my-reviews/4 ("2026
+  S2 annual progression review"): State Closed; Decisions, newest first: "Satisfactory with Observations", its
+  rationale, "About the EPAs not decided: Not enough observed evidence yet this year.", "Conditions: Two observed
+  Mini-CEX and one DOPS before the next review.", "Present: Thandi Zulu (chair), Sarah Botha"; then "Inadequate
+  Progress — Additional Training", "Replaced on appeal by the decision above.", its rationale and "Present: Thandi
+  Zulu (chair), Sarah Botha, John van Rensburg (external)". Appeal: "Your appeal", Remitted, "Lodged 2026-12-03 ·
+  Resolved 2026-12-03 by Thandi Zulu", "Remitted: the appeal body replaced the decision. The decision above is theirs,
+  and it is final.", her reason, "This review is closed and cannot be appealed again."; no appeal form. The fifteen
+  lines "Not decided at this sitting" with "Not enough observed evidence yet this year." No sideways scroll at 768 or
+  390.
 Gap: none
 
 ## Phase 4.I — A formative check-in
@@ -1574,17 +1583,18 @@ Expect:
     column (C8).
   - **Decisions due's line:** "No open review holds `<P>`." with Schedule a review, and "Formative check-in #N is open:
     it takes no seat." with Open check-in #N.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Schedule a review: Paed Annual Review Panel, Sipho Ndlovu, 2026
-  S2, Scheduled on 2026-12-01; before the type changed the Agenda read "15 EPAs will be on the agenda for 2026 S2." (no
-  "Already held": his binding review is Ratified). Review type Formative check-in: its help "Closes without a binding
-  decision and cannot issue entrustment decisions. Use for interim progress check-ins. It takes no seat for the
-  period." The Agenda then "A formative review carries no agenda: it decides no EPA." Created review #6: h1 "Sipho
-  Ndlovu · 2026 S2", subtitle "Formative check-in · Paed Annual Review Panel · Training year 1". Bar Scheduled,
-  "Formative: an interim check-in, no binding decision · evidence 2026-01-01 to 2026-12-31", "As of 11:56 SAST",
-  Refresh, Start review… for Smit. No Decision, Agenda or Appeals section. List (no Mode column): Type "Formative
-  check-in", Scheduled, Decision "— None". Decisions due, Trainee Ndlovu: "15 of 75 decisions due in 2026 S2 shown:
-  Sipho Ndlovu, outstanding."; "No open review holds 2026 S2." with Schedule a review, and "Formative check-in #6 is
-  open: it takes no seat." with Open check-in #6 (/committee/reviews/6).
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Schedule a review: Paed Annual Review Panel, Sipho Ndlovu,
+  2026 S2, Scheduled on 2026-12-03; before the type changed the Agenda read "15 EPAs will be on the agenda for 2026
+  S2." (no "Already held": his binding review is Ratified). Review type Formative check-in (pressed by its label; the
+  script's first run pressed the covered radio and timed out before Create, creating nothing): its help "Closes
+  without a binding decision and cannot issue entrustment decisions. Use for interim progress check-ins. It takes no
+  seat for the period." The Agenda then "A formative review carries no agenda: it decides no EPA." Created review #6:
+  h1 "Sipho Ndlovu · 2026 S2", subtitle "Formative check-in · Paed Annual Review Panel · Training year 1". Bar
+  Scheduled, "Formative: an interim check-in, no binding decision · evidence 2026-01-01 to 2026-12-31", "As of 17:20
+  SAST", Refresh, Start review… for Smit. No Decision, Agenda or Appeals section. List (no Mode column): Type
+  "Formative check-in", Scheduled, Decision "— None". Decisions due, Trainee Ndlovu: "15 of 75 decisions due in 2026
+  S2 shown: Sipho Ndlovu, outstanding."; "No open review holds 2026 S2." with Schedule a review, and "Formative
+  check-in #6 is open: it takes no seat." with Open check-in #6 (/committee/reviews/6).
 Gap: none
 
 ### Step 4.50 — Dr Zulu starts and closes the check-in
@@ -1603,16 +1613,17 @@ Expect:
     decision recorded", and nothing is offered.
   - **Other readers** (Dr Naidoo, Mr Smit) read "Only the panel's chair, Thandi Zulu, can close this review." in a
     static bar while it is in progress, with "As of hh:mm SAST" and Refresh, and no button to close it.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): Subtitle "Formative check-in · Paed Annual Review Panel ·
+Actual (2026-12-03, full replay, wombat_scenario_r1203): Subtitle "Formative check-in · Paed Annual Review Panel ·
   Training year 1". Start dialog "Start Sipho Ndlovu's review for 2026 S2?", "... the 3 items observed from 2026-01-01
   to 2026-12-31 (3 activities) ...", focus "Not yet"; confirm "Start review": "Review started." with the focus on it.
   Bar In progress, "Formative: an interim check-in, no binding decision", Close review… (the chair's only button).
-  Snapshot "Frozen when the review started, 2026-12-01 · 3 items", the same three as review #5; standing "In training
-  year 1 on 2026-12-01" and MSF follow it. Naidoo and Smit read a static bar, "Only the panel's chair, Thandi Zulu, can
-  close this review.", "As of 11:56 SAST", Refresh, no close button. Close dialog "Close Sipho Ndlovu's formative
-  check-in?", "It records no decision and issues no STAR. Nothing on it can change once it is closed.", focus on "Not
-  yet"; confirm "Close review". "Formative review closed.", focused; bar Closed, "Formative check-in · no decision
-  recorded"; nothing offered. No mail.
+  Snapshot "Frozen when the review started, 2026-12-03 · 3 items" (the self-assessment heading "None is dated within
+  this review's window."), the same three as review #5; standing "In training year 1 on 2026-12-03" and MSF follow it.
+  Naidoo and Smit read a static bar, "Only the panel's chair, Thandi Zulu, can close this review.", "As of 17:20
+  SAST", Refresh, no close button. Close dialog "Close Sipho Ndlovu's formative check-in?", "It records no decision
+  and issues no STAR. Nothing on it can change once it is closed.", focus on "Not yet" (Escape closed it, focus back
+  on Close review…); confirm "Close review". "Formative review closed.", focused; bar Closed, "Formative check-in · no
+  decision recorded"; nothing offered. No mail.
 Gap: none
 
 ### Step 4.51 — Dr Ndlovu reads both reviews
@@ -1625,19 +1636,29 @@ Expect: Two rows for `<P>`, the check-in first: newest first, by scheduled date 
   check-in", reads Type "Formative check-in" and State Closed, and under Decisions "No binding decision. A formative
   check-in records no decision and issues no STAR."; it has no Appeal section and no agenda (S13). The annual review's
   page, "`<P>` annual progression review", reads Outcome Deferred and offers the lodge block, unused.
-Actual (2026-12-01, T405 replay, wombat_scenario_t405): My committee reviews: two rows for 2026 S2, the check-in first:
-  "Formative check-in", Closed, "No binding decision", View -> /committee/my-reviews/6; then Annual progression,
-  Ratified, Outcome Deferred (/committee/my-reviews/5). The check-in's page "2026 S2 formative check-in": Type
-  "Formative check-in", State Closed; Decisions "No binding decision. A formative check-in records no decision and
-  issues no STAR."; no Appeal section, no agenda, no lodge form; no sideways scroll at 390. The annual review's page
-  "2026 S2 annual progression review": Outcome Deferred with its rationale, "About the EPAs not decided: Too early in
-  the programme to decide.", "Present: Thandi Zulu (chair), Sarah Botha", the lodge block offered and unused, the
-  15-line agenda.
+Actual (2026-12-03, full replay, wombat_scenario_r1203): My committee reviews: two rows for 2026 S2, the check-in
+  first: "Formative check-in", Closed, "No binding decision", View "View the 2026 S2 formative review before Paed
+  Annual Review Panel" -> /committee/my-reviews/6; then Annual progression, Ratified, Outcome Deferred
+  (/committee/my-reviews/5). The check-in's page "2026 S2 formative check-in": Type "Formative check-in", State
+  Closed; Decisions "No binding decision. A formative check-in records no decision and issues no STAR."; no Appeal
+  section, no agenda, no lodge form; no sideways scroll at 390. The annual review's page "2026 S2 annual progression
+  review": Outcome Deferred with its rationale, "About the EPAs not decided: Too early in the programme to decide.",
+  "Present: Thandi Zulu (chair), Sarah Botha", the lodge block offered and unused, the 15-line agenda. Sink 81 at the
+  act's end (17:20).
 Gap: none
 
 ## Outcome state
 
-Replay check (2026-11-12, T400 replay, wombat_scenario_t400): match on all six queries (six reviews: four binding
+Replay check (2026-12-03, full replay, wombat_scenario_r1203): match on all six queries (six reviews: dlamini,
+  duplessis, molefe and ndlovu binding at 4, mahlangu binding at 6, ndlovu formative at 6; 75 agenda lines, molefe
+  3/12, dlamini 2/13, the other three 0/15; six decisions, each with a note, molefe 1 (4 present), dlamini 1 (3),
+  duplessis 2 (2), mahlangu 3 (3) then 2 (2, superseding 4), ndlovu 6 (2); five STARs, Dlamini's PAED-002 Revoked,
+  PAED-010 expiring 2026-12-23 (D+20), 2 evidence links each; 0 pending, 1 remitted; frozen lines molefe 10 (the
+  self-assessment, T170), dlamini 4, duplessis 5, mahlangu 2, ndlovu 3 and 3). Played 17:08 to 17:20 SAST on D =
+  2026-12-03, 50 steps, Gap: none on all. The sink went from 73 to 81: seq 74-78 the five ratifications, 79 the
+  revocation, 80 the appeal to Dr Zulu, 81 the remit, each From Wombat, no Reply-To, img 0, links agree; the act's log
+  names no cast address and holds no fail line. Snapshot recovery/scenario-r1203-post-act4.dump. Earlier,
+  (2026-11-12, T400 replay, wombat_scenario_t400): match on all six queries (six reviews: four binding
   Ratified, Mahlangu's Closed, Ndlovu's formative Closed, stored with ReviewType 1; 75 agenda lines, 5 Decided and 70
   Not decided: molefe 3/12, dlamini 2/13, the other three 0/15; six decisions, each with a note, Molefe 4, Dlamini 3,
   du Plessis 2, Mahlangu 3 then 2, Ndlovu 2 present, decision 6 superseding 4; five STARs, Dlamini's PAED-002 Revoked,
