@@ -53,8 +53,13 @@ BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
 - **For review (the operator's):** T423's ", set by ‹owner›" headings and "(i of n)"; T425's refusal words
   (build-contracts § 6) and the S1–S3 notes (erasure leaves free text; access report omits DroppedJson; a nominated
   field no `field:` rule names can still be hidden); 3.19 not yet replayed live. Harness: `task propose` drops `--why`.
-- **For the deploy (T157):** one more migration (T425).
+- **Then T428** (operator: "promote T428 and do it"): `9ecb2b76`, migration T428_EvidenceActivityTypeId; a clashing
+  evidence line's label names its owner. Suites 1176/5169/1348/58/5623/604.
+- **T275 (operator: "then T275"; dev database only, PG 16 left running for ClinicAssist):** waits on the operator
+  creating the `wombat` login on the 18 cluster (port 5433) with dev's password; then dump wombat_t002_verify, restore,
+  repoint the user secret's port, Integration on 18.
+- **For the deploy (T157):** two more migrations (T425, T428).
 - **Replay leftovers:** acts 4-6 and most of the appendix not replayed this time; 2.31's reload not played;
   `replay-pw.env` holds two WB_PW_KRUGER lines (the last is right).
 
-**Next:** T157, the deploy (operator); T428 is the operator's to rank.
+**Next:** T275 once the login exists; T157, the deploy (operator).

@@ -19,8 +19,8 @@ editors (T420, `1bd18cf4`; T019's features), done 2026-12-03, design system vers
 
 - **The runbook** (`knowledge/scenario-paediatrics/`): replayed whole against flow 19 and an SMTP sink (T403,
   2026-11-29); acts 4, 5, A.1 and A.7.12 against flow 20 (T405); acts 1-3 fresh against flow 21 (T420, 12-03): no regression.
-- **Open: 7 queued (T157 and the College-gated six); none in progress; 2 blocked (T128, T275); 1 proposed (T428).**
-  Third drain 2026-12-03: T422, T423, T424, T425 (drop + record hidden values), T426, T427 closed.
+- **Open: 7 queued (T157 and the College-gated six); none in progress; 2 blocked (T128, T275); 0 proposed.**
+  Third drain 2026-12-03: T422, T423, T424, T425 (drop + record hidden values), T426, T427 closed; then T428 (`9ecb2b76`).
   - **Two drains** (2026-12-01, 12-02): 79 closed; then T106 split, T421 (F1), T420 (flow 21). T406, T415 done.
 - **Gated on the College or the operator:** T139, T170, T146, T152, T153, T171 (`knowledge/college-message-2026-12.md`, ready to send).
 
