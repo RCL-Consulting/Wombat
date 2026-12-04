@@ -59,5 +59,17 @@ BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
   the self-assessment form is in the logbook, attachment not received; other-institution assessors stay out (T152:
   operator's drop or keep); D36 closed (MSF evidence only). Linode firewall `wombat` attached (deploy/README).
 
-**Next:** T437 when the host replies (test 465 from the box, then a reset); the College follow-up (`knowledge/college-message-2026-12-followup.md`) to send;
-T433–T436 for the operator to rank.
+- **Drain (operator: "do them all", 2026-12-04):** q29–q32, Opus builds, Sonnet reviews (two rounds for T436, T139),
+  cherry-picked: T439 `07181a14` (audit on PAED-010; migration T439_ClinicalAuditOnPaed010); T433 `effffeb5` (a menu item
+  on its own page redraws it: `MainLayout` keys the page); T434 `6f7d2d76` (noun lowers hyphenated words); T435
+  `e8b6eaae`+`785ef18f`; T436 `67010799`+`646ce511` (an ended record names EPAs as it ended, everywhere); T139
+  `68be964f`..`686b6b36` (completion = start + 48 months − 1 day + leave; `TraineeLeaves`; `WindowMonths` dropped;
+  erasure, export v5, hold, 730-day cap); T438 + `664c1c59` (institution's semester-1 review date; Decisions due).
+  Integration found test pins (`a3959946`, `19c69b51`) and T438's NULL-passing check (fixed in place). Suites
+  1274/5196/1375/60/5649/603. **For the deploy:** migrations T439, T139 (destructive: drops `WindowMonths`, rewrites every
+  completion), T438. **For review (Proposed):** T139 leave pushes completion only, 730-day cap, admins record leave;
+  T438 semesters fixed, the date moves the sitting, April–September, Missed on the review day; T436 certificate frozen
+  and a re-admitted trainee's old record reads live; T433 a half-filled form resets on its own menu item. T440 proposed.
+
+**Next:** T437 when the host replies (test 465 from the box, then a reset); the logbook for T170's form; T152 drop or
+keep; a replay of 2.30 (leave), A.8.2 and act 6's retitle against these changes.
