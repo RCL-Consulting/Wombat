@@ -987,7 +987,8 @@ public sealed class PaediatricCatalogueSeeder
     /// <param name="WbaTools">
     /// The instruments that may credit this EPA, as vocabulary keys (T122). Annexure A's verbatim cell sits beside it
     /// as <c>annexureTools</c>, deliberately unread, with the College's two aliases (D4, D12) resolved in the
-    /// vocabulary and EPA 7's addition of Direct observation (D12) noted as <c>wbaToolsNote</c>.
+    /// vocabulary, and the College's additions noted as <c>wbaToolsNote</c>: Direct observation on EPA 7 (D12) and the
+    /// clinical audit on EPA 10 (D45, T439).
     /// </param>
     /// <param name="DecisionCadence">
     /// Annexure B's entrustment-decision cadence, <c>semester</c> or <c>annual</c>, or null for none (T131). An explicit

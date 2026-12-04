@@ -70,13 +70,15 @@ public sealed class PaediatricCatalogueToolSeedTests
     ];
 
     /// <summary>
-    /// Instruments the College added to an EPA beyond its Annexure A cell. One so far: on 2026-09-20 the College ruled
-    /// that EPA 7 does not exclude general Direct observation (D12). Typed here rather than read from the catalogue's
-    /// <c>wbaToolsNote</c>, which is prose for a reader.
+    /// Instruments the College added to an EPA beyond its Annexure A cell. Two so far: on 2026-09-20 the College ruled
+    /// that EPA 7 does not exclude general Direct observation (D12), and on 2026-12-04 it added the clinical audit to
+    /// EPA 10, whose descriptor 10.5 is "Conduct a clinical audit" (D45 revised, T439). Typed here rather than read from
+    /// the catalogue's <c>wbaToolsNote</c>, which is prose for a reader.
     /// </summary>
     private static readonly (string Code, string ToolKey)[] CollegeAmendments =
     [
         ("PAED-007", "direct_observation"),
+        ("PAED-010", "clinical_audit"),
     ];
 
     /// <summary>
@@ -95,7 +97,7 @@ public sealed class PaediatricCatalogueToolSeedTests
         ("PAED-007", ["direct_observation", "dops", "mini_cex", "msf"]),
         ("PAED-008", ["cbd", "dops", "mini_cex", "msf", "reflective_exercise"]),
         ("PAED-009", ["cbd", "direct_observation", "msf"]),
-        ("PAED-010", ["direct_observation", "msf"]),
+        ("PAED-010", ["clinical_audit", "direct_observation", "msf"]),
         ("PAED-011", ["cbd", "direct_observation", "msf"]),
         ("PAED-012", ["cbd", "chart_stimulated_recall", "mini_cex", "msf"]),
         ("PAED-013", ["cbd", "direct_observation", "mini_cex", "msf"]),
@@ -168,8 +170,8 @@ public sealed class PaediatricCatalogueToolSeedTests
     /// <summary>
     /// The T122 migration's <c>PermittedTools</c> as it shipped, typed out. PERMANENT: a shipped migration never
     /// changes, so this snapshot never follows the catalogue. A later change to a tool list is a new migration, and
-    /// this table stays as it is. It happens to equal <see cref="ExpectedAllowLists" /> today; that is deliberately
-    /// not asserted, because the day the College changes a list the two must be allowed to part.
+    /// this table stays as it is. It equalled <see cref="ExpectedAllowLists" /> until the College added the clinical
+    /// audit to EPA 10 (T439), whose own migration carries that change; the two have now parted, as they were meant to.
     /// </summary>
     private static readonly (string Code, string ToolsJson)[] T122PermittedToolsSnapshot =
     [
@@ -655,9 +657,10 @@ public sealed class PaediatricCatalogueToolSeedTests
     }
 
     /// <summary>
-    /// T154: the two instruments seeded last are permitted on exactly the EPAs whose Annexure A cell names them, on a
-    /// freshly booted database, judged by the predicate the picker and the write path share. Clinical audit is named
-    /// by EPAs 1, 2 and 3; portfolio and logbook review by EPA 15 alone. The instrument is read from each seed's
+    /// T154: the two instruments seeded last are permitted on exactly the EPAs whose list names them, on a freshly
+    /// booted database, judged by the predicate the picker and the write path share. Clinical audit is named by
+    /// Annexure A on EPAs 1, 2 and 3, and by the College's amendment on EPA 10 (T439); portfolio and logbook review by
+    /// EPA 15 alone. The instrument is read from each seed's
     /// catalogue entry, so a seed keyed as the wrong instrument fails here by name.
     /// </summary>
     /// <remarks>
@@ -665,7 +668,7 @@ public sealed class PaediatricCatalogueToolSeedTests
     /// lists; the next test pins what the picker offers from them, and <c>RemainingWbaToolsTests</c> the filing.
     /// </remarks>
     [Theory]
-    [InlineData("clinical_audit_cpsa", new[] { "PAED-001", "PAED-002", "PAED-003" })]
+    [InlineData("clinical_audit_cpsa", new[] { "PAED-001", "PAED-002", "PAED-003", "PAED-010" })]
     [InlineData("portfolio_review_cpsa", new[] { "PAED-015" })]
     public async Task TheT154Instruments_ArePermittedOnExactlyTheEpasAnnexureANamesThemOn(string seedKey, string[] expectedCodes)
     {
@@ -697,7 +700,7 @@ public sealed class PaediatricCatalogueToolSeedTests
     /// instrument), so a seed that lost its pointer or its key would be offered every EPA again and fail here.
     /// </summary>
     [Theory]
-    [InlineData("clinical_audit_cpsa", new[] { "PAED-001", "PAED-002", "PAED-003" })]
+    [InlineData("clinical_audit_cpsa", new[] { "PAED-001", "PAED-002", "PAED-003", "PAED-010" })]
     [InlineData("portfolio_review_cpsa", new[] { "PAED-015" })]
     [InlineData("reflective_exercise_cpsa", new[] { "PAED-001", "PAED-003", "PAED-008", "PAED-014" })]
     public async Task AnUnratedInstrumentsEpaPicker_OffersAV11TraineeExactlyTheEpasItsListNames(string seedKey, string[] expectedCodes)
@@ -1180,6 +1183,41 @@ public sealed class PaediatricCatalogueToolSeedTests
         }
 
         Regex.Matches(sql, @"\('[a-z_]+', '[a-z_]+'\)").Should().HaveCount(8, "each seeded instrument type is stamped exactly once");
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // The T439 migration
+    // ---------------------------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// T439's frozen literals must name what the seeder names today: the v11.1 curriculum and EPA PAED-010 by their
+    /// seed keys, and the instrument the College added. A drifted key would stamp no row, with nobody told.
+    /// </summary>
+    [Fact]
+    public void TheT439Migration_NamesTheCataloguesPaed010Item_AndTheClinicalAudit()
+    {
+        T439_ClinicalAuditOnPaed010.CurriculumSeedKey.Should().Be(PaediatricCatalogueSeeder.CurriculumSeedKey(CatalogueVersion));
+        T439_ClinicalAuditOnPaed010.EpaSeedKey.Should().Be(PaediatricCatalogueSeeder.EpaSeedKey("PAED-010"));
+        T439_ClinicalAuditOnPaed010.ToolKey.Should().Be("clinical_audit");
+        CollegeAmendments.Should().Contain(("PAED-010", T439_ClinicalAuditOnPaed010.ToolKey), "the migration carries the College's amendment, and only it");
+    }
+
+    /// <summary>
+    /// The stamp is the catalogue's national item only, adds to a list rather than replacing it, leaves a null
+    /// ("any instrument") alone, and tests membership canonically, never as text, so a second run matches nothing.
+    /// Its behaviour on PostgreSQL is pinned by <c>ClinicalAuditOnPaed010MigrationPostgresTests</c>.
+    /// </summary>
+    [Fact]
+    public void TheT439Stamp_IsScopedToTheCataloguesNationalItem_AndAddsOnlyWhereTheKeyIsAbsent()
+    {
+        var sql = T439_ClinicalAuditOnPaed010.BuildAddClinicalAudit();
+
+        sql.Should().Contain("c.\"SeedKey\" = 'cpsa:paediatrics:curriculum:v11.1'");
+        sql.Should().Contain("e.\"SeedKey\" = 'cpsa:paediatrics:epa:PAED-010'");
+        sql.Should().Contain("ci.\"OwningInstitutionId\" IS NULL", "an institution's local item is never the College's to change");
+        sql.Should().Contain("jsonb_typeof(ci.\"PermittedToolsJson\") = 'array'", "null means any instrument, which already permits the audit");
+        sql.Should().Contain("NOT (ci.\"PermittedToolsJson\" @> '[\"clinical_audit\"]'::jsonb)", "membership is tested on jsonb, never as text");
+        sql.Should().Contain("ORDER BY t.key COLLATE \"C\"", "the list is written in the normaliser's ordinal order");
     }
 
     // ---------------------------------------------------------------------------------------------------------------

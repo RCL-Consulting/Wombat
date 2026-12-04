@@ -172,6 +172,48 @@ public sealed class RemainingWbaToolsTests
     }
 
     /// <summary>
+    /// T439: the College added the clinical audit to EPA 10's instruments (descriptor 10.5, "Conduct a clinical audit";
+    /// D45 revised). An audit whose evidence EPA is PAED-010 is accepted at create, handed on and signed off, under the
+    /// list the shipped catalogue gives PAED-010, read from the catalogue file rather than typed here.
+    /// </summary>
+    [Fact]
+    public async Task AClinicalAudit_WhoseEvidenceEpaIsPaed010_IsAcceptedUnderTheCataloguesList()
+    {
+        var paed010Tools = CatalogueToolsFor("PAED-010");
+        paed010Tools.Should().Contain("clinical_audit", "the College added the audit to EPA 10 on 2026-12-04");
+
+        var options = await SeededAsync("clinical_audit_cpsa", "clinical_audit");
+        await using (var db = new ApplicationDbContext(options))
+        {
+            (await db.Epas.SingleAsync(epa => epa.Id == PermittingEpaId)).Code = "PAED-010";
+            (await db.CurriculumItems.SingleAsync(item => item.Id == PermittingItemId)).PermittedToolsJson =
+                CurriculumItem.NormalizePermittedToolsJson(paed010Tools);
+            await db.SaveChangesAsync();
+        }
+
+        var draft = await CreateAsync(options, AuditData());
+        await TransitionAsync(options, draft.Id, "submit", TraineeId);
+        var signedOff = await TransitionAsync(options, draft.Id, "sign_off", AssessorId, patch: """
+            { "supervisor_comments": "A complete cycle, led from the ward team." }
+            """);
+
+        signedOff.CurrentState.Should().Be("signed_off");
+        (await StoredAsync(options, draft.Id)).EpaId.Should().Be(PermittingEpaId, "the audit is evidence for PAED-010 (T137)");
+    }
+
+    /// <summary>The instrument keys the shipped catalogue permits on one EPA (its <c>wbaTools</c>).</summary>
+    private static string[] CatalogueToolsFor(string code)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Persistence", "Seeds", "paediatric-epa-v11.1.json");
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        return document.RootElement.GetProperty("epas").EnumerateArray()
+            .Single(epa => epa.GetProperty("code").GetString() == code)
+            .GetProperty("wbaTools").EnumerateArray()
+            .Select(tool => tool.GetString()!)
+            .ToArray();
+    }
+
+    /// <summary>
     /// D34: the report is a link, because Wombat stores no files. The link is held to <c>http(s)://</c> so a note like
     /// "on the shared drive" is refused at the first save, and a <c>javascript:</c> URL can never be stored.
     /// </summary>
@@ -389,7 +431,7 @@ public sealed class RemainingWbaToolsTests
         var attempt = () => CreateAsync(options, UnratedData(seedKey, ForbiddingEpaId));
 
         (await attempt.Should().ThrowAsync<InvalidOperationException>())
-            .Which.Message.Should().StartWith($"EPA: {toolKey} cannot be used as evidence for PAED-010");
+            .Which.Message.Should().StartWith($"EPA: {toolKey} cannot be used as evidence for PAED-009");
 
         await using var db = new ApplicationDbContext(options);
         (await db.Activities.CountAsync()).Should().Be(0, "a refused create leaves no draft behind");
@@ -405,7 +447,7 @@ public sealed class RemainingWbaToolsTests
         var attempt = () => TransitionAsync(options, draft.Id, "submit", TraineeId, patch: $$"""{ "epa_id": {{ForbiddingEpaId}} }""");
 
         (await attempt.Should().ThrowAsync<InvalidOperationException>())
-            .Which.Message.Should().Contain("cannot be used as evidence for PAED-010");
+            .Which.Message.Should().Contain("cannot be used as evidence for PAED-009");
         var stored = await StoredAsync(options, draft.Id);
         stored.CurrentState.Should().Be("draft");
         stored.EpaId.Should().Be(PermittingEpaId);
@@ -721,7 +763,7 @@ public sealed class RemainingWbaToolsTests
         db.EntrustmentScales.Add(new EntrustmentScale { Id = CpsaScaleId, Name = CpsaScaleName, SeedKey = CpsaScaleSeedKey });
         db.Epas.AddRange(
             new Epa { Id = PermittingEpaId, Code = "PAED-001", Title = "Permits this tool" },
-            new Epa { Id = ForbiddingEpaId, Code = "PAED-010", Title = "Does not permit this tool" });
+            new Epa { Id = ForbiddingEpaId, Code = "PAED-009", Title = "Does not permit this tool" });
         db.CurriculumItems.AddRange(
             new CurriculumItem
             {
@@ -743,7 +785,9 @@ public sealed class RemainingWbaToolsTests
                 MinimumLevelOrder = RungThreeA,
                 WindowMonths = 12,
                 ScaleId = CpsaScaleId,
-                PermittedToolsJson = """["direct_observation","msf"]"""
+                // EPA 9's list, which names none of the instruments tested here. EPA 10's served until the College
+                // added the clinical audit to it (T439).
+                PermittedToolsJson = """["cbd","direct_observation","msf"]"""
             });
         db.Set<TraineeProfile>().Add(new TraineeProfile
         {

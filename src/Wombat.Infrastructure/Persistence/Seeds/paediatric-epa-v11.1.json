@@ -575,9 +575,11 @@
         "Direct observation"
       ],
       "wbaTools": [
+        "clinical_audit",
         "direct_observation",
         "msf"
       ],
+      "wbaToolsNote": "clinical_audit is not in Annexure A's cell for this EPA. The College added it on 2026-12-04: descriptor 10.5 is \"Conduct a clinical audit\" (D45, T439).",
       "decisionCadence": "semester",
       "decisionOpportunistic": false,
       "currency": "Essential — each semester (six months)"

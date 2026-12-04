@@ -518,7 +518,8 @@ Actual (2026-12-03, full replay, wombat_scenario_r1203): As expected: /admin/cur
   no committee named (T431); "Edit PAED-001", "Remove PAED-001". Nothing sideways at 1280.
 Gap: none (T431 no longer differs)
 
-**The 15 curriculum items.** The targets are from Annexure B (T130, D39), the minima and tools from Annexure A (T122),
+**The 15 curriculum items.** The targets are from Annexure B (T130, D39), the minima and tools from Annexure A (T122) with the
+College's two additions (Direct observation on PAED-007, D12; the clinical audit on PAED-010, T439),
 and the decisions from T131 (no EPA names a committee: one CCC decides all fifteen, T431):
 
 | EPA | Target | Decision | Minimum level | Minimum by training year (1 / 2 / 3 / 4) | Tools |
@@ -532,7 +533,7 @@ and the decisions from T131 (no EPA names a committee: one CCC decides all fifte
 | PAED-007 | 1 per semester | Decided each academic year | 5 | 3a / 3b / 4 / 5 | Direct observation, DOPS, Mini-CEX, MSF |
 | PAED-008 | 1 per academic year | Decided each academic year, as opportunity allows | 4 | 2 / 3a / 3b / 4 | CBD, DOPS, Mini-CEX, MSF, Reflective exercise |
 | PAED-009 | 1 per academic year | Decided each academic year, as opportunity allows | 4 | 2 / 3a / 3b / 4 | CBD, Direct observation, MSF |
-| PAED-010 | 3 per semester | Decided each semester | 5 | 3a / 3b / 4 / 5 | Direct observation, MSF |
+| PAED-010 | 3 per semester | Decided each semester | 5 | 3a / 3b / 4 / 5 | Clinical audit, Direct observation, MSF |
 | PAED-011 | 1 per academic year | Decided each academic year | 4 | 2 / 3a / 3b / 4 | CBD, Direct observation, MSF |
 | PAED-012 | 3 per semester | Decided each semester | 5 | 3a / 3b / 4 / 5 | CBD, Chart-stimulated recall, Mini-CEX, MSF |
 | PAED-013 | 1 per academic year | Decided each academic year, as opportunity allows | 4 | 2 / 3a / 3b / 4 | CBD, Direct observation, Mini-CEX, MSF |
