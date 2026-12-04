@@ -70,4 +70,7 @@ Flow 21 (T420), the third drain and T428 are in `log/_handoff_history.md`.
 
 - **T440 done** (operator: "T440"): `3ed20b6d`, one `IndefiniteArticle` rule for the page and the emails ("an ACAT", "an x-ray review").
 
+- **Pushed and deployed** (operator, 2026-12-04 12:24): `cec585b7`; dump `pre-T153-20261204-1223.dump`; migration T153 applied
+  (no campaigns on production); health, smoke 12/12, cookie pass.
+
 **Next:** T437 when the host replies (test 465 from the box, then a reset); the logbook for T170's form; a replay of 2.30 (leave), A.8.2 and act 6's retitle against these changes.
