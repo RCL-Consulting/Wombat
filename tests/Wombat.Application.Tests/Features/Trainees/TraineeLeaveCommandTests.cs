@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Moq;
+using Wombat.Application.Common;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.Trainees;
 using Wombat.Application.Tests.TestHelpers;
@@ -60,7 +61,7 @@ public sealed class TraineeLeaveCommandTests : IAsyncLifetime
     }
 
     private Task<TraineeLeaveResult> RecordAsync(DateOnly from, DateOnly to, TraineeLeaveKind kind, System.Security.Claims.ClaimsPrincipal? caller = null)
-        => new RecordTraineeLeaveCommandHandler(_db).Handle(
+        => new RecordTraineeLeaveCommandHandler(_db, new TraineeCreditLock(_db)).Handle(
             new RecordTraineeLeaveCommand(_profileId, from, to, kind, caller ?? TestPrincipals.InstitutionalAdmin(Kgk)),
             CancellationToken.None);
 
@@ -106,7 +107,7 @@ public sealed class TraineeLeaveCommandTests : IAsyncLifetime
         var recorded = await RecordAsync(new DateOnly(2027, 3, 1), new DateOnly(2027, 3, 31), TraineeLeaveKind.LongSick);
         _db.ChangeTracker.Clear();
 
-        var result = await new RemoveTraineeLeaveCommandHandler(_db).Handle(
+        var result = await new RemoveTraineeLeaveCommandHandler(_db, new TraineeCreditLock(_db)).Handle(
             new RemoveTraineeLeaveCommand(_profileId, recorded.Leave.Single().Id, TestPrincipals.Administrator()),
             CancellationToken.None);
 
@@ -194,7 +195,7 @@ public sealed class TraineeLeaveCommandTests : IAsyncLifetime
     [Fact]
     public async Task AnUnknownProfile_IsNotFound()
     {
-        var act = () => new RecordTraineeLeaveCommandHandler(_db).Handle(
+        var act = () => new RecordTraineeLeaveCommandHandler(_db, new TraineeCreditLock(_db)).Handle(
             new RecordTraineeLeaveCommand(_profileId + 100, new DateOnly(2027, 3, 1), new DateOnly(2027, 3, 31), TraineeLeaveKind.Maternity, TestPrincipals.Administrator()),
             CancellationToken.None);
 
@@ -204,11 +205,92 @@ public sealed class TraineeLeaveCommandTests : IAsyncLifetime
     [Fact]
     public async Task RemovingLeaveOfAnotherProfile_IsRefused()
     {
-        var act = () => new RemoveTraineeLeaveCommandHandler(_db).Handle(
+        var act = () => new RemoveTraineeLeaveCommandHandler(_db, new TraineeCreditLock(_db)).Handle(
             new RemoveTraineeLeaveCommand(_profileId, 999, TestPrincipals.Administrator()),
             CancellationToken.None);
 
         await act.Should().ThrowAsync<TraineeProfileRefusedException>();
+    }
+
+    // ── The hold (T139 review) ──────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Recording_HoldsTheProfileBeforeReadingIt_AndCommitsTheHoldAfterItsSave()
+    {
+        var events = new List<string>();
+
+        await new RecordTraineeLeaveCommandHandler(_db, new RecordingMoveLock(_db, events)).Handle(
+            new RecordTraineeLeaveCommand(_profileId, new DateOnly(2027, 3, 1), new DateOnly(2027, 3, 31), TraineeLeaveKind.Maternity, TestPrincipals.Administrator()),
+            CancellationToken.None);
+
+        events.Should().Equal($"hold move {_profileId} (anything read: False)", "commit (saved: True)");
+    }
+
+    [Fact]
+    public async Task Removing_HoldsTheProfileBeforeReadingIt_AndCommitsTheHoldAfterItsSave()
+    {
+        var recorded = await RecordAsync(new DateOnly(2027, 3, 1), new DateOnly(2027, 3, 31), TraineeLeaveKind.LongSick);
+        _db.ChangeTracker.Clear();
+        var events = new List<string>();
+
+        await new RemoveTraineeLeaveCommandHandler(_db, new RecordingMoveLock(_db, events)).Handle(
+            new RemoveTraineeLeaveCommand(_profileId, recorded.Leave.Single().Id, TestPrincipals.Administrator()),
+            CancellationToken.None);
+
+        events.Should().Equal($"hold move {_profileId} (anything read: False)", "commit (saved: True)");
+    }
+
+    [Fact]
+    public async Task ARefusedLeave_NeverCommitsTheHold()
+    {
+        var events = new List<string>();
+
+        var act = () => new RecordTraineeLeaveCommandHandler(_db, new RecordingMoveLock(_db, events)).Handle(
+            new RecordTraineeLeaveCommand(_profileId, new DateOnly(2025, 3, 1), new DateOnly(2025, 3, 31), TraineeLeaveKind.Maternity, TestPrincipals.Administrator()),
+            CancellationToken.None);
+
+        await act.Should().ThrowAsync<TraineeProfileRefusedException>();
+        events.Should().Equal($"hold move {_profileId} (anything read: False)");
+    }
+
+    [Fact]
+    public async Task ACallerWhoDoesNotAdministerTrainees_TakesNoHold()
+    {
+        var events = new List<string>();
+
+        var act = () => new RecordTraineeLeaveCommandHandler(_db, new RecordingMoveLock(_db, events)).Handle(
+            new RecordTraineeLeaveCommand(_profileId, new DateOnly(2027, 3, 1), new DateOnly(2027, 3, 31), TraineeLeaveKind.Maternity, TestPrincipals.Trainee("mahlangu", Kgk)),
+            CancellationToken.None);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+        events.Should().BeEmpty();
+    }
+
+    /// <summary>Records when the move's hold is taken and committed, as <c>TraineeProfileMoveTests</c>' does.</summary>
+    private sealed class RecordingMoveLock(ApplicationDbContext db, List<string> events) : ITraineeCreditLock
+    {
+        public Task<ICreditHold> HoldForMoveAsync(int traineeProfileId, CancellationToken cancellationToken)
+        {
+            events.Add($"hold move {traineeProfileId} (anything read: {db.ChangeTracker.Entries().Any()})");
+            return Task.FromResult<ICreditHold>(new Hold(db, events));
+        }
+
+        public Task<ICreditHold> HoldForEndAsync(int traineeProfileId, CancellationToken cancellationToken)
+            => throw new NotSupportedException("A leave never holds for an end.");
+
+        public Task<ICreditHold> HoldForCreditAsync(IReadOnlyCollection<string> traineeUserIds, CancellationToken cancellationToken)
+            => throw new NotSupportedException("A leave never holds for credit.");
+
+        private sealed class Hold(ApplicationDbContext db, List<string> events) : ICreditHold
+        {
+            public Task CommitAsync(CancellationToken cancellationToken)
+            {
+                events.Add($"commit (saved: {!db.ChangeTracker.HasChanges()})");
+                return Task.CompletedTask;
+            }
+
+            public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+        }
     }
 
     [Theory]

@@ -74,18 +74,27 @@ public sealed class RecordTraineeLeaveCommandValidator : AbstractValidator<Recor
 public sealed class RecordTraineeLeaveCommandHandler : IRequestHandler<RecordTraineeLeaveCommand, TraineeLeaveResult>
 {
     private readonly IApplicationDbContext _dbContext;
+    private readonly ITraineeCreditLock _traineeCreditLock;
 
-    public RecordTraineeLeaveCommandHandler(IApplicationDbContext dbContext)
+    public RecordTraineeLeaveCommandHandler(IApplicationDbContext dbContext, ITraineeCreditLock traineeCreditLock)
     {
         _dbContext = dbContext;
+        _traineeCreditLock = traineeCreditLock;
     }
 
     public async Task<TraineeLeaveResult> Handle(RecordTraineeLeaveCommand request, CancellationToken cancellationToken)
     {
+        // Asked before the hold, so a caller who may not administer trainees waits on nothing (T290).
+        TraineeAdministrationRules.DemandTraineeAdministration(request.Principal);
+
+        // T139 review: the profile save's hold (T304), taken before the profile is read and committed with the save, so a
+        // leave and a change of start, or two leaves, serialise: each judges the leave the other committed.
+        await using var hold = await _traineeCreditLock.HoldForMoveAsync(request.TraineeProfileId, cancellationToken);
         var profile = await TraineeLeaveAccess.ProfileAsync(_dbContext, request.TraineeProfileId, request.Principal, cancellationToken);
 
         profile.RecordLeave(request.FromDate, request.ToDate, request.Kind);
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await hold.CommitAsync(cancellationToken);
 
         return new TraineeLeaveResult(profile.ExpectedCompletionDate, TraineeLeaveDto.ListOf(profile));
     }
@@ -112,18 +121,27 @@ public sealed class RemoveTraineeLeaveCommandValidator : AbstractValidator<Remov
 public sealed class RemoveTraineeLeaveCommandHandler : IRequestHandler<RemoveTraineeLeaveCommand, TraineeLeaveResult>
 {
     private readonly IApplicationDbContext _dbContext;
+    private readonly ITraineeCreditLock _traineeCreditLock;
 
-    public RemoveTraineeLeaveCommandHandler(IApplicationDbContext dbContext)
+    public RemoveTraineeLeaveCommandHandler(IApplicationDbContext dbContext, ITraineeCreditLock traineeCreditLock)
     {
         _dbContext = dbContext;
+        _traineeCreditLock = traineeCreditLock;
     }
 
     public async Task<TraineeLeaveResult> Handle(RemoveTraineeLeaveCommand request, CancellationToken cancellationToken)
     {
+        // Asked before the hold, so a caller who may not administer trainees waits on nothing (T290).
+        TraineeAdministrationRules.DemandTraineeAdministration(request.Principal);
+
+        // T139 review: the profile save's hold (T304), taken before the profile is read and committed with the save, so a
+        // leave and a change of start, or two leaves, serialise: each judges the leave the other committed.
+        await using var hold = await _traineeCreditLock.HoldForMoveAsync(request.TraineeProfileId, cancellationToken);
         var profile = await TraineeLeaveAccess.ProfileAsync(_dbContext, request.TraineeProfileId, request.Principal, cancellationToken);
 
         profile.RemoveLeave(request.LeaveId);
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await hold.CommitAsync(cancellationToken);
 
         return new TraineeLeaveResult(profile.ExpectedCompletionDate, TraineeLeaveDto.ListOf(profile));
     }

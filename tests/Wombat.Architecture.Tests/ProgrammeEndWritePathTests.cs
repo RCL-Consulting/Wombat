@@ -50,8 +50,21 @@ public class ProgrammeEndWritePathTests
         "Wombat.Application.Features.Trainees.DeactivateTraineeProfileCommandHandler"
     ];
 
-    /// <summary>The setters of what a stored profile's credit is judged against: its curriculum and its start (T304).</summary>
-    private static readonly string[] MoveMembers = ["set_CurriculumId", "set_ProgrammeStartDate"];
+    /// <summary>
+    /// The setters of what a stored profile's credit is judged against: its curriculum and its start (T304), and the domain's
+    /// own change of start (T139), which sets it inside the entity, out of the scan's sight.
+    /// </summary>
+    private static readonly string[] MoveMembers = ["set_CurriculumId", "set_ProgrammeStartDate", "ChangeProgrammeStart"];
+
+    /// <summary>The members that change a profile's recorded leave, and with it its expected completion (T139).</summary>
+    private static readonly string[] LeaveMembers = ["RecordLeave", "RemoveLeave"];
+
+    /// <summary>The two that exist today: Record leave and Remove on the trainee profile page.</summary>
+    private static readonly string[] KnownLeaveWriters =
+    [
+        "Wombat.Application.Features.Trainees.RecordTraineeLeaveCommandHandler",
+        "Wombat.Application.Features.Trainees.RemoveTraineeLeaveCommandHandler"
+    ];
 
     /// <summary>The one that exists today: Save profile on the trainee profile page.</summary>
     private static readonly string[] KnownMovers = ["Wombat.Application.Features.Trainees.UpdateTraineeProfileCommandHandler"];
@@ -111,10 +124,33 @@ public class ProgrammeEndWritePathTests
             .Should().BeEquivalentTo(KnownMovers, "guard: the IL scan must see the profile save, calling the hold");
     }
 
+    /// <summary>
+    /// T139 review: a change to a profile's leave holds the profile as a save does (<c>HoldForMoveAsync</c>), from before it
+    /// reads it until its save commits, so a leave and a change of start, or two leaves, serialise and each is judged against
+    /// what the other committed. Without the hold two overlapping leaves recorded at once both pass the overlap check.
+    /// </summary>
+    [Fact]
+    public void Whatever_changes_a_profiles_leave_holds_it()
+    {
+        Scan()
+            .Where(type => type.ChangesLeave && !type.HoldsForMove)
+            .Select(type => $"{type.TopLevelType} calls TraineeProfile.RecordLeave/RemoveLeave without ITraineeCreditLock.{HoldForMove}")
+            .Should().BeEmpty("a leave is judged against the profile's start and its other leave, which a concurrent save may change (T139)");
+    }
+
+    [Fact]
+    public void The_scan_still_sees_the_known_leave_writers_and_their_holds()
+    {
+        Scan()
+            .Where(type => type.ChangesLeave && type.HoldsForMove)
+            .Select(type => type.TopLevelType)
+            .Should().BeEquivalentTo(KnownLeaveWriters, "guard: the IL scan must see both leave handlers, each calling the hold");
+    }
+
     // ─── Helpers: Cecil ──────────────────────────────────────────────────────
 
     private sealed record ScannedType(
-        string TopLevelType, IReadOnlySet<string> Ends, bool HoldsForEnd, bool Moves, bool Creates, bool HoldsForMove);
+        string TopLevelType, IReadOnlySet<string> Ends, bool HoldsForEnd, bool Moves, bool Creates, bool HoldsForMove, bool ChangesLeave);
 
     private static List<ScannedType> Scan()
         => new[] { ApplicationAssembly, InfrastructureAssembly, ApiAssembly, WebAssembly }.SelectMany(ScanAssembly).ToList();
@@ -152,7 +188,10 @@ public class ProgrammeEndWritePathTests
                 var holdsForMove = calls.Any(call => call!.DeclaringType?.FullName == TraineeCreditLock &&
                                                      string.Equals(call.Name, HoldForMove, StringComparison.Ordinal));
 
-                return new ScannedType(topLevel.FullName, ends, holds, moves, creates, holdsForMove);
+                var changesLeave = calls.Any(call => call!.DeclaringType?.FullName == ProfileEntity &&
+                                                     LeaveMembers.Contains(call.Name, StringComparer.Ordinal));
+
+                return new ScannedType(topLevel.FullName, ends, holds, moves, creates, holdsForMove, changesLeave);
             })
             .ToList();
     }
