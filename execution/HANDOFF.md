@@ -68,4 +68,6 @@ Flow 21 (T420), the third drain and T428 are in `log/_handoff_history.md`.
   T153_MsfCampaignInstitution; picker = create; trainee list active only). Suites 1274/5234/1390/60/5653/606.
   **For review (Proposed):** D62, D63, D64. **For the deploy:** T153's migration (fills every campaign).
 
+- **T440 done** (operator: "T440"): `3ed20b6d`, one `IndefiniteArticle` rule for the page and the emails ("an ACAT", "an x-ray review").
+
 **Next:** T437 when the host replies (test 465 from the box, then a reset); the logbook for T170's form; a replay of 2.30 (leave), A.8.2 and act 6's retitle against these changes.
