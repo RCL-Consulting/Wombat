@@ -56,10 +56,37 @@ create refuses. Non-crediting types, and subjects with no profile, are unaffecte
 
 ## Verification
 
-- [ ] A General Medicine `acat` filed about a paediatric-profile subject is refused at create, with a message carrying
-      no raw ids — `ActivityService` test
-- [ ] The CPSA and institution-scoped types are unaffected — tests on the seeded catalogue
-- [ ] The menu and the write path agree — `ListActivityTypesNarrowingTests`
+- [x] A General Medicine `acat` filed about a paediatric-profile subject is refused at create, with a message carrying
+      no raw ids — `ActivityService` test. `CreditingTypeScopeTests.AGeneralMedicineAcat_FiledAboutAPaediatricRegistrar_IsRefusedAtCreate_InWordsCarryingNoIds`
+      (no digit, no user id, nothing stored); on the seeded catalogue `CreditingTypeScopeSeedTests.TheSeededAcat_FiledAboutAPaediatricRegistrar_IsRefusedAtCreate`.
+      The filing move of a draft too: `ADraft_IsRefusedAtItsFiling_OnceTheRegistrarsProgrammeHasMovedOutsideTheTypesScope`.
+- [x] The CPSA and institution-scoped types are unaffected — tests on the seeded catalogue. `CreditingTypeScopeSeedTests`
+      (both seeders booted): a v11.1 paediatric registrar is admitted every CPSA type and no crediting generic one; an IM
+      Core registrar every generic type and only the non-crediting CPSA ones. The seeds hold no institution-scoped type,
+      so that half is `CreditingTypeScopeTests.AnotherInstitutionsCreditingType_IsRefused_AndTheRegistrarsOwnInstitutionsIsCreated`
+      and `ATypeThatCreditsNothing_IsFiledOutsideItsScope_AsBefore`.
+- [x] The menu and the write path agree — `ListActivityTypesNarrowingTests` (`ACreditingTypeOfAnotherInstitution…`,
+      `ACreditingTypeOfAnotherDiscipline_IsNotOffered_EvenToAViewerWhoseClaimsCarryIt`); the create-vs-menu parity is
+      `CreditingTypeScopeTests.TheMenuOffersExactlyTheTypesTheCreateAdmits` and, over the seeds,
+      `TheMenu_ForAPaediatricRegistrarWithBothDisciplinesClaims_OffersNoGeneralMedicineTypeThatCredits`.
+      Suites (2026-12-04, worktree q33): Domain 1274, Application 5216, Infrastructure 1379 (+2 skipped), Architecture 60,
+      Web 5649, all green. Integration not run (no Postgres-specific change; its fixtures file `mini_cex_cpsa` about a
+      paediatric registrar or non-crediting institution types, which D62 admits).
+
+## Outcome
+
+Decided as the candidate, recorded as **D62** (Proposed) in `knowledge/EPA-PROGRAMME.md` § 3. One predicate,
+`ActivityTypeCreditScope` (Application), asked by `ListActivityTypesQuery` (given a subject) and by `ActivityService` at
+create (before anything is built) and at the author's filing move of a draft (beside D55's check, against the pinned
+version's rules). The programme is the preferred profile credit reads (`TraineeScopeResolver`); a level that does not
+resolve matches nothing. The refusal names the type ("'ACAT' belongs to another discipline, so it cannot count towards
+this registrar's curriculum and cannot be filed about them."; "another institution" for an institution-scoped type). The
+MSF staged path keeps its own every-type check but now shares the comparisons (`Covers`). The rules are parsed only for a
+type that would otherwise be refused, so a malformed rule on an in-scope type still fails where it did. Two test fixtures
+gained what the rule reads: `RemainingWbaToolsTests`' picker test its curriculum and sub-speciality rows, and
+`ActivityReadAuthorizationTests` a well-formed `{ "counts_for": [] }` in place of `{}` (its type is deliberately outside the
+subject's speciality and credits nothing). The subject of an activity never changes after create (only erasure rewrites it),
+so there is no change-of-subject path to guard.
 
 ## Related
 

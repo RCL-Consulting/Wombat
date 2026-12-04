@@ -508,7 +508,7 @@ public sealed class ActivityReadAuthorizationTests
             Version = 1,
             SchemaJson = SchemaJson,
             WorkflowJson = workflowJson,
-            CreditRulesJson = "{}",
+            CreditRulesJson = NoCredit,
             DisplayFieldsJson = """["epa_id","overall_level"]""",
             OwnerUserId = "admin-1",
             CreatedOn = DateTime.UtcNow
@@ -520,7 +520,7 @@ public sealed class ActivityReadAuthorizationTests
             Version = 1,
             SchemaJson = SchemaJson,
             WorkflowJson = workflowJson,
-            CreditRulesJson = "{}",
+            CreditRulesJson = NoCredit,
             DisplayFieldsJson = activityType.DisplayFieldsJson,
             PublishedByUserId = "admin-1",
             PublishedOn = DateTime.UtcNow
@@ -528,6 +528,10 @@ public sealed class ActivityReadAuthorizationTests
 
         dbContext.ActivityTypes.Add(activityType);
     }
+
+    // Credits nothing, and well formed: the type is deliberately outside the subject's speciality, which D62 (T146)
+    // refuses only for a type that declares credit. The stamp, not the type's scope, is what these facts are about.
+    private const string NoCredit = """{ "counts_for": [] }""";
 
     private const string SchemaJson = """
         {

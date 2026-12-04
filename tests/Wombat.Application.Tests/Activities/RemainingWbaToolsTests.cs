@@ -533,6 +533,18 @@ public sealed class RemainingWbaToolsTests
             }
 
             db.Epas.Add(new Epa { Id = PermittingEpaId, Code = "PAED-001", Title = "An EPA on the ladder" });
+
+            // The curriculum's discipline is read since D62 (T146): a crediting type is offered only inside its scope.
+            const int paediatricsSubSpecialityId = 70;
+            db.Set<Wombat.Domain.Institutions.SubSpeciality>().Add(new Wombat.Domain.Institutions.SubSpeciality
+            {
+                Id = paediatricsSubSpecialityId, SpecialityId = paediatricsSpecialityId, Name = "Paediatrics"
+            });
+            db.Set<Curriculum>().Add(new Curriculum
+            {
+                Id = CurriculumId, SubSpecialityId = paediatricsSubSpecialityId, Name = "Paediatric EPA Curriculum",
+                Version = "11.1", EffectiveFrom = ProgrammeStart
+            });
             db.CurriculumItems.Add(new CurriculumItem
             {
                 Id = PermittingItemId,

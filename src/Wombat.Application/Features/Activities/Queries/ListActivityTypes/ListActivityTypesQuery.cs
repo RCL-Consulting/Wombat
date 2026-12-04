@@ -21,7 +21,8 @@ namespace Wombat.Application.Features.Activities.Queries.ListActivityTypes;
 /// </summary>
 /// <param name="SubjectUserId">
 /// The person the activity will be ABOUT, when that is known. Supplying it narrows the list to types
-/// whose rating ladder the subject's curriculum could actually credit (T123 defect 3). Omit it — the
+/// whose rating ladder the subject's curriculum could actually credit (T123 defect 3), and drops a crediting type whose
+/// scope the subject's programme lies outside (D62, T146), as the create refuses it. Omit it — the
 /// builder's preview, an admin surface — and only the claims filter applies.
 /// </param>
 public sealed record ListActivityTypesQuery(ClaimsPrincipal Principal, string? SubjectUserId = null)
@@ -77,6 +78,13 @@ public sealed class ListActivityTypesQueryHandler : IRequestHandler<ListActivity
             request.SubjectUserId,
             cancellationToken);
 
+        // D62 (T146): a crediting type is offered only when the subject's programme lies inside its scope, the predicate
+        // ActivityService asks at create and at filing, so the menu does not offer what the write path refuses. Unlike the
+        // ladder narrowing, this one is backed by a refusal. No subject (the builder's preview), no narrowing.
+        var programme = string.IsNullOrWhiteSpace(request.SubjectUserId)
+            ? null
+            : await ActivityTypeCreditScope.ProgrammeOfAsync(_dbContext, request.SubjectUserId.Trim(), cancellationToken);
+
         return candidates
             .Where(candidate => offered is null || offered.Contains(candidate.Id))
             .Select(candidate =>
@@ -85,6 +93,14 @@ public sealed class ListActivityTypesQueryHandler : IRequestHandler<ListActivity
                 // activity is pinned to.
                 var (shape, creditsNothing) = ActivityTypeShapes.Of(
                     candidate.SchemaJson, candidate.WorkflowJson, candidate.CreditRulesJson);
+
+                return (Candidate: candidate, Shape: shape, CreditsNothing: creditsNothing);
+            })
+            .Where(row => ActivityTypeCreditScope.Admits(
+                row.Candidate.Scope, row.Candidate.ScopeId, declaresCredit: !row.CreditsNothing, programme))
+            .Select(row =>
+            {
+                var (candidate, shape, creditsNothing) = row;
 
                 return new ActivityTypeListItemDto(
                     candidate.Id,

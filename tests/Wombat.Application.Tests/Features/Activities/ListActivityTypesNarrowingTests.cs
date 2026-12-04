@@ -344,6 +344,66 @@ public sealed class ListActivityTypesNarrowingTests
         offered.Should().NotContain("mini_cex_paed", "profile 90's legacy ladder is not the trainee's programme");
     }
 
+    /// <summary>
+    /// D62 (T146). The claims filter admits a type of the caller's institution; a crediting one is still dropped when the
+    /// subject's programme is at another institution, because the create refuses it. A type that credits nothing stays.
+    /// </summary>
+    [Fact]
+    public async Task ACreditingTypeOfAnotherInstitutionThanTheSubjectsProgramme_IsNotOffered_ButOneThatCreditsNothingIs()
+    {
+        await using var db = CreateDb();
+        SeedLadders(db);
+        SeedTypes(db);
+        SeedTrainee(db, "moved", pinnedTo: null, institutionId: 3);
+        await db.SaveChangesAsync();
+
+        var offered = await Offer(db, "moved");
+
+        offered.Should().BeEquivalentTo(["reflective_note"],
+            "every other fixture type credits, and is institution 2's, where this registrar does not train");
+    }
+
+    /// <summary>
+    /// D62 (T146), the discipline half: a viewer whose claims carry two specialities is offered a crediting type of each
+    /// by the claims filter alone; only the one whose speciality the subject's curriculum belongs to survives, which is
+    /// what the create admits. With no subject (the builder's preview) both stay.
+    /// </summary>
+    [Fact]
+    public async Task ACreditingTypeOfAnotherDiscipline_IsNotOffered_EvenToAViewerWhoseClaimsCarryIt()
+    {
+        await using var db = CreateDb();
+        SeedLadders(db);
+        SeedTrainee(db, "ndlovu", pinnedTo: null);
+        db.Set<Wombat.Domain.Institutions.SubSpeciality>().Add(new Wombat.Domain.Institutions.SubSpeciality
+        {
+            Id = 1, SpecialityId = 5, Name = "Paediatrics"
+        });
+        const string credit = """{"counts_for":[{"amount":1,"curriculum_item_match":{"epa_field":"epa_id"}}]}""";
+        const string schema = """{"version":1,"sections":[{"key":"d","title":"D","fields":[{"key":"epa_id","type":"epa","label":"EPA"}]}]}""";
+        AddType(db, 50, "paediatric_tool", schema, credit, ActivityScope.Speciality, 5);
+        AddType(db, 60, "medicine_tool", schema, credit, ActivityScope.Speciality, 6);
+        AddType(db, 61, "medicine_unrated", schema, null, ActivityScope.Speciality, 6);
+        AddType(db, 70, "paediatric_sub_tool", schema, credit, ActivityScope.SubSpeciality, 1);
+        await db.SaveChangesAsync();
+
+        var viewer = new ClaimsPrincipal(new ClaimsIdentity(
+        [
+            new Claim(ClaimTypes.NameIdentifier, "ndlovu"),
+            new Claim("speciality_id", "5"),
+            new Claim("speciality_id", "6"),
+            new Claim("sub_speciality_id", "1")
+        ], "test"));
+
+        var handler = new ListActivityTypesQueryHandler(db);
+        var forSubject = (await handler.Handle(new ListActivityTypesQuery(viewer, "ndlovu"), CancellationToken.None))
+            .Select(item => item.Key).ToList();
+        var preview = (await handler.Handle(new ListActivityTypesQuery(viewer), CancellationToken.None))
+            .Select(item => item.Key).ToList();
+
+        forSubject.Should().BeEquivalentTo("paediatric_tool", "paediatric_sub_tool", "medicine_unrated");
+        preview.Should().BeEquivalentTo("paediatric_tool", "paediatric_sub_tool", "medicine_unrated", "medicine_tool");
+    }
+
     private static async Task<IReadOnlyList<string>> Offer(ApplicationDbContext db, string subjectUserId)
     {
         var handler = new ListActivityTypesQueryHandler(db);
@@ -416,7 +476,14 @@ public sealed class ListActivityTypesNarrowingTests
           {"key":"{{fieldKey}}","type":"scale","label":"Level","required":true,"scale_key":"{{scaleKey}}"}]}]}
         """;
 
-    private static void AddType(ApplicationDbContext db, int id, string key, string schemaJson, string? creditRulesJson)
+    private static void AddType(
+        ApplicationDbContext db,
+        int id,
+        string key,
+        string schemaJson,
+        string? creditRulesJson,
+        ActivityScope scope = ActivityScope.Institution,
+        int scopeId = 2)
     {
         db.ActivityTypes.Add(new ActivityType
         {
@@ -427,8 +494,8 @@ public sealed class ListActivityTypesNarrowingTests
             IsActive = true,
             OwnerUserId = "admin",
             CreatedOn = DateTime.UtcNow,
-            Scope = ActivityScope.Institution,
-            ScopeId = 2,
+            Scope = scope,
+            ScopeId = scopeId,
             SchemaJson = schemaJson,
             CreditRulesJson = creditRulesJson
         });

@@ -108,6 +108,12 @@ public sealed partial class ActivityService : IActivityService
 
         var (schema, workflow) = ParsePublished(activityType);
 
+        // D62 (T146). A crediting type is filed only about a registrar whose programme lies inside its scope: credit reads
+        // the subject's curriculum whatever the type's scope, so the scope has to bind here or nowhere. The live published
+        // rules ARE the pinned version's. Before anything is built, like D55's check; the menu asks the same predicate.
+        await ActivityTypeCreditScope.EnsureAdmitsAsync(
+            _dbContext, activityType, activityType.CreditRulesJson, subjectUserId, cancellationToken);
+
         var subjectScope = await SubjectScopeResolver.ResolveAsync(_dbContext, subjectUserId, cancellationToken);
 
         var utcNow = UtcNow();
@@ -525,6 +531,14 @@ public sealed partial class ActivityService : IActivityService
         if (isTheFiling && !await HasCurrentProgrammeAsync(activity.SubjectUserId, cancellationToken))
         {
             throw new InvalidOperationException(ActivityFilingRules.NoCurrentProgramme);
+        }
+
+        // D62 (T146). The filing of a draft is asked again, as D55 asks it: a registrar re-admitted to another discipline's
+        // programme since the draft was saved does not file it there. Against the pinned version's rules.
+        if (isTheFiling)
+        {
+            await ActivityTypeCreditScope.EnsureAdmitsAsync(
+                _dbContext, activity.ActivityType, version.CreditRulesJson, activity.SubjectUserId, cancellationToken);
         }
 
         // T122, D20: a changed credit target is checked on any move that can still lead to credit; an unchanged one is
@@ -1054,9 +1068,9 @@ public sealed partial class ActivityService : IActivityService
     /// </summary>
     /// <remarks>
     /// <para>
-    /// The interactive path never needs this: <c>ListActivityTypesQuery</c> only offers a
-    /// Speciality-scoped type to someone whose claims carry that speciality, so the picker is the
-    /// narrowing. A system-written record has no picker, and the caller's own subject list may be
+    /// The interactive path asks a narrower question: since D62 (T146) a crediting type is refused at create and at
+    /// filing when the subject's programme lies outside its scope (<see cref="ActivityTypeCreditScope" />), and a type
+    /// that credits nothing is offered by the caller's claims. A system-written record has no picker, and the caller's own subject list may be
     /// scoped differently — the MSF trainee picker is scoped by institution, not by speciality — so the
     /// narrowing has to be applied here or not at all.
     /// </para>
@@ -1077,14 +1091,14 @@ public sealed partial class ActivityService : IActivityService
         (int? InstitutionId, int? SpecialityId, int? SubSpecialityId) subjectScope,
         string subjectUserId)
     {
-        var matches = activityType.Scope switch
-        {
-            ActivityScope.Global => true,
-            ActivityScope.Institution => subjectScope.InstitutionId == activityType.ScopeId,
-            ActivityScope.Speciality => subjectScope.SpecialityId == activityType.ScopeId,
-            ActivityScope.SubSpeciality => subjectScope.SubSpecialityId == activityType.ScopeId,
-            _ => false
-        };
+        // The comparisons are D62's (ActivityTypeCreditScope), which the interactive path asks of a crediting type. This
+        // path asks them of every type, credit or not, and of the stamp's scope, which falls back to the identity row.
+        var matches = ActivityTypeCreditScope.Covers(
+            activityType.Scope,
+            activityType.ScopeId,
+            subjectScope.InstitutionId,
+            subjectScope.SpecialityId,
+            subjectScope.SubSpecialityId);
 
         if (!matches)
         {
