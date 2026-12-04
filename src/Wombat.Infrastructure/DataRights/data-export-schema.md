@@ -1,4 +1,4 @@
-# data-export.json, version 4
+# data-export.json, version 5
 
 Generated from `data-export.schema.json` by `DataExportSchemaTests`; do not edit by hand. Regenerate by running
 that class with `WOMBAT_WRITE_SCHEMA_REFERENCE=1`.
@@ -9,9 +9,10 @@ Everything Wombat holds about one person, as the data-export.json file in the zi
 
 | Field | Type | Always there | Description |
 |---|---|---|---|
-| `schemaVersion` | integer, always 4 | yes | This file's version. 2 (T130): a progress entry is one semester's tally. 3 (T405): each recorded document says its kind. 4 (T277): the audit section lists every entry, live and archived, each saying whether it was archived; before, it was the newest 500 live entries. |
+| `schemaVersion` | integer, always 5 | yes | This file's version. 2 (T130): a progress entry is one semester's tally. 3 (T405): each recorded document says its kind. 4 (T277): the audit section lists every entry, live and archived, each saying whether it was archived; before, it was the newest 500 live entries. 5 (T139): the person's trainee profiles, with their programme dates and recorded leave. |
 | `generatedOn` | string (date-time) | yes | When the download was made (UTC). |
 | `profile` | `profile` | no | The person's account. Left out when the account no longer exists. |
+| `traineeProfiles` | array of `traineeProfile` | yes | Every programme the person was admitted to as a trainee, running or ended, oldest start first. |
 | `activities` | array of `activity` | yes | Every activity the person is the subject or the author of, in any state. |
 | `committeeReviews` | array of `committeeReview` | yes | Every committee review of the person. |
 | `msfCampaigns` | array of `msfCampaign` | yes | Every feedback campaign about the person. The respondents' answers are not here: they are given to the person only as the released, pooled report. |
@@ -34,6 +35,33 @@ The person's account.
 | `actingRole` | string | no | The acting role the person last chose (T335). Left out until they first switch. |
 | `specialityIds` | array of integer | yes | The ids of the specialities the account is scoped to. |
 | `subSpecialityIds` | array of integer | yes | The ids of the sub-specialities the account is scoped to. |
+
+## `traineeProfile`
+
+One programme the person was admitted to (T139).
+
+| Field | Type | Always there | Description |
+|---|---|---|---|
+| `id` | integer | yes | The trainee profile's id. |
+| `institutionId` | integer | yes | The id of the institution the person trains at on this programme. |
+| `curriculumId` | integer | yes | The id of the curriculum version the programme follows. |
+| `programmeStartDate` | string (date) | yes | The programme's first day. |
+| `expectedCompletionDate` | string (date) | yes | The last day of 48 months of training from the start, pushed out by every day of recorded leave: a plan, not an end. |
+| `isActive` | boolean | yes | True while the programme runs; false once it has ended. |
+| `completedOn` | string (date) | no | The day the programme was completed (graduation). Left out unless it was. |
+| `deactivatedOn` | string (date) | no | The last day of a programme ended without completing it (a withdrawal or an erasure). Left out unless it was. |
+| `leave` | array of `traineeLeave` | yes | The leave recorded on the programme, earliest first. |
+
+## `traineeLeave`
+
+One recorded interruption of training (T139), which pushed the expected completion out by its days.
+
+| Field | Type | Always there | Description |
+|---|---|---|---|
+| `fromDate` | string (date) | yes | The first day of leave. |
+| `toDate` | string (date) | yes | The last day of leave. |
+| `kind` | string: Maternity, LongSick | yes | The kind of leave: Maternity or LongSick (long sick leave). |
+| `days` | integer | yes | The days it holds, both ends included. |
 
 ## `activity`
 

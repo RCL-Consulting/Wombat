@@ -26,7 +26,7 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
     /// shape or meaning bumps it, the schema and its reference (<c>data-export-schema.md</c>) in the same commit;
     /// <c>DataExportSchemaTests</c> fails when they disagree.
     /// </summary>
-    internal const int CurrentSchemaVersion = 4;
+    internal const int CurrentSchemaVersion = 5;
 
     /// <summary>South Africa's offset from UTC, all year (as <see cref="ProgrammeCalendar" />): the zip's name (Q3).</summary>
     private static readonly TimeSpan SouthAfricanOffset = TimeSpan.FromHours(2);
@@ -75,6 +75,7 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
         // DataExportSummary), since every kind Wombat produces is recorded in the one table.
         // Version 4 (T277): the audit section is every entry the person made, the archived ones too, each saying whether
         // it was archived; before, it was the newest 500 live entries, cut without saying so.
+        // Version 5 (T139 review): the person's trainee profiles, each with its programme dates and its recorded leave.
         var report = new AccessReport { SchemaVersion = CurrentSchemaVersion, GeneratedOn = now };
 
         // Profile
@@ -98,6 +99,33 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
                 SubSpecialityIds = user.SubSpecialityScopes.Select(s => s.SubSpecialityId).ToArray()
             };
         }
+
+        // Trainee profiles (T139 review): every programme of the person's, running or ended, with its dates and the leave
+        // recorded on it (dated maternity and long sick leave). Oldest start first.
+        var traineeProfiles = await _dbContext.Set<Wombat.Domain.Identity.TraineeProfile>()
+            .AsNoTracking()
+            .Include(p => p.Leave)
+            .Where(p => p.UserId == userId)
+            .OrderBy(p => p.ProgrammeStartDate)
+            .ThenBy(p => p.Id)
+            .ToListAsync(cancellationToken);
+        report.TraineeProfiles = traineeProfiles
+            .Select(p => new TraineeProfileSection
+            {
+                Id = p.Id,
+                InstitutionId = p.InstitutionId,
+                CurriculumId = p.CurriculumId,
+                ProgrammeStartDate = p.ProgrammeStartDate,
+                ExpectedCompletionDate = p.ExpectedCompletionDate,
+                IsActive = p.IsActive,
+                CompletedOn = p.CompletedOn,
+                DeactivatedOn = p.DeactivatedOn,
+                Leave = p.Leave
+                    .OrderBy(l => l.FromDate)
+                    .Select(l => new TraineeLeaveSection { FromDate = l.FromDate, ToDate = l.ToDate, Kind = l.Kind.ToString(), Days = l.Days })
+                    .ToList()
+            })
+            .ToList();
 
         // Activities
         report.Activities = await _dbContext.Set<Activity>()
@@ -300,6 +328,7 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
         public int SchemaVersion { get; set; }
         public DateTime GeneratedOn { get; set; }
         public ProfileSection? Profile { get; set; }
+        public List<TraineeProfileSection> TraineeProfiles { get; set; } = [];
         public List<ActivitySection> Activities { get; set; } = [];
         public List<CommitteeReviewSection> CommitteeReviews { get; set; } = [];
         public List<MsfCampaignSection> MsfCampaigns { get; set; } = [];
@@ -322,6 +351,31 @@ internal sealed class AccessReportBuilder : IAccessReportBuilder
 
         public int[] SpecialityIds { get; set; } = [];
         public int[] SubSpecialityIds { get; set; } = [];
+    }
+
+    /// <summary>One programme of the person's (T139 review): its dates, and the leave that pushed its completion out.</summary>
+    private sealed class TraineeProfileSection
+    {
+        public int Id { get; set; }
+        public int InstitutionId { get; set; }
+        public int CurriculumId { get; set; }
+        public DateOnly ProgrammeStartDate { get; set; }
+        public DateOnly ExpectedCompletionDate { get; set; }
+        public bool IsActive { get; set; }
+        public DateOnly? CompletedOn { get; set; }
+        public DateOnly? DeactivatedOn { get; set; }
+        public List<TraineeLeaveSection> Leave { get; set; } = [];
+    }
+
+    private sealed class TraineeLeaveSection
+    {
+        public DateOnly FromDate { get; set; }
+        public DateOnly ToDate { get; set; }
+
+        /// <summary>Maternity or LongSick (<c>TraineeLeaveKind</c>).</summary>
+        public string Kind { get; set; } = string.Empty;
+
+        public int Days { get; set; }
     }
 
     private sealed class ActivitySection

@@ -66,7 +66,7 @@ public sealed class DataExportSchemaTests
 
         // Guard: every section is there and non-empty, and so is every optional field, so additionalProperties: false
         // catches a field the code writes and the schema does not describe, and required catches one it no longer writes.
-        foreach (var section in new[] { "activities", "committeeReviews", "msfCampaigns", "curriculumProgress", "auditEntries", "portfolioExports" })
+        foreach (var section in new[] { "traineeProfiles", "activities", "committeeReviews", "msfCampaigns", "curriculumProgress", "auditEntries", "portfolioExports" })
         {
             document.RootElement.GetProperty(section).GetArrayLength().Should().BeGreaterThan(0, $"guard: {section} is exercised");
         }
@@ -113,6 +113,7 @@ public sealed class DataExportSchemaTests
         Enum(definitions, "msfCampaign", "state").Should().Equal(System.Enum.GetNames<MsfCampaignState>());
         Enum(definitions, "auditEntry", "category").Should().Equal(System.Enum.GetNames<AuditCategory>());
         Enum(definitions, "portfolioExport", "kind").Should().Equal(System.Enum.GetNames<ProducedDocumentKind>());
+        Enum(definitions, "traineeLeave", "kind").Should().Equal(System.Enum.GetNames<Wombat.Domain.Identity.TraineeLeaveKind>());
     }
 
     [Fact]
@@ -150,6 +151,21 @@ public sealed class DataExportSchemaTests
             SpecialityScopes = [new WombatIdentityUserSpecialityScope { UserId = Subject, SpecialityId = 1 }],
             SubSpecialityScopes = [new WombatIdentityUserSubSpecialityScope { UserId = Subject, SubSpecialityId = 1 }]
         });
+        // T139 review: a completed programme with leave on it, and a withdrawn one, so both ends and the leave are written.
+        var completed = new Wombat.Domain.Identity.TraineeProfile
+        {
+            Id = 1, UserId = Subject, InstitutionId = 1, CurriculumId = 1, ProgrammeStartDate = new DateOnly(2020, 1, 15),
+            ExpectedCompletionDate = Wombat.Domain.Identity.TraineeProfile.ExpectedFor(new DateOnly(2020, 1, 15)), IsActive = true
+        };
+        completed.RecordLeave(new DateOnly(2021, 3, 1), new DateOnly(2021, 3, 31), Wombat.Domain.Identity.TraineeLeaveKind.Maternity);
+        completed.Complete(new DateOnly(2024, 2, 14), new DateOnly(2026, 11, 30));
+        var withdrawn = new Wombat.Domain.Identity.TraineeProfile
+        {
+            Id = 2, UserId = Subject, InstitutionId = 1, CurriculumId = 1, ProgrammeStartDate = new DateOnly(2025, 1, 15),
+            ExpectedCompletionDate = Wombat.Domain.Identity.TraineeProfile.ExpectedFor(new DateOnly(2025, 1, 15)), IsActive = true
+        };
+        withdrawn.Deactivate(new DateOnly(2026, 6, 30), new DateOnly(2026, 11, 30));
+        db.Set<Wombat.Domain.Identity.TraineeProfile>().AddRange(completed, withdrawn);
         db.Set<Activity>().Add(new Activity
         {
             Id = 1, ActivityTypeId = 1, SubjectUserId = Subject, CreatedByUserId = Subject, CurrentState = "draft",

@@ -8,6 +8,7 @@
   "required": [
     "schemaVersion",
     "generatedOn",
+    "traineeProfiles",
     "activities",
     "committeeReviews",
     "msfCampaigns",
@@ -17,9 +18,9 @@
   ],
   "properties": {
     "schemaVersion": {
-      "description": "This file's version. 2 (T130): a progress entry is one semester's tally. 3 (T405): each recorded document says its kind. 4 (T277): the audit section lists every entry, live and archived, each saying whether it was archived; before, it was the newest 500 live entries.",
+      "description": "This file's version. 2 (T130): a progress entry is one semester's tally. 3 (T405): each recorded document says its kind. 4 (T277): the audit section lists every entry, live and archived, each saying whether it was archived; before, it was the newest 500 live entries. 5 (T139): the person's trainee profiles, with their programme dates and recorded leave.",
       "type": "integer",
-      "const": 4
+      "const": 5
     },
     "generatedOn": {
       "description": "When the download was made (UTC).",
@@ -29,6 +30,11 @@
     "profile": {
       "description": "The person's account. Left out when the account no longer exists.",
       "$ref": "#/$defs/profile"
+    },
+    "traineeProfiles": {
+      "description": "Every programme the person was admitted to as a trainee, running or ended, oldest start first.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/traineeProfile" }
     },
     "activities": {
       "description": "Every activity the person is the subject or the author of, in any state.",
@@ -85,6 +91,39 @@
           "type": "array",
           "items": { "description": "A sub-speciality id.", "type": "integer" }
         }
+      }
+    },
+    "traineeProfile": {
+      "description": "One programme the person was admitted to (T139).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "institutionId", "curriculumId", "programmeStartDate", "expectedCompletionDate", "isActive", "leave"],
+      "properties": {
+        "id": { "description": "The trainee profile's id.", "type": "integer" },
+        "institutionId": { "description": "The id of the institution the person trains at on this programme.", "type": "integer" },
+        "curriculumId": { "description": "The id of the curriculum version the programme follows.", "type": "integer" },
+        "programmeStartDate": { "description": "The programme's first day.", "type": "string", "format": "date" },
+        "expectedCompletionDate": { "description": "The last day of 48 months of training from the start, pushed out by every day of recorded leave: a plan, not an end.", "type": "string", "format": "date" },
+        "isActive": { "description": "True while the programme runs; false once it has ended.", "type": "boolean" },
+        "completedOn": { "description": "The day the programme was completed (graduation). Left out unless it was.", "type": "string", "format": "date" },
+        "deactivatedOn": { "description": "The last day of a programme ended without completing it (a withdrawal or an erasure). Left out unless it was.", "type": "string", "format": "date" },
+        "leave": {
+          "description": "The leave recorded on the programme, earliest first.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/traineeLeave" }
+        }
+      }
+    },
+    "traineeLeave": {
+      "description": "One recorded interruption of training (T139), which pushed the expected completion out by its days.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fromDate", "toDate", "kind", "days"],
+      "properties": {
+        "fromDate": { "description": "The first day of leave.", "type": "string", "format": "date" },
+        "toDate": { "description": "The last day of leave.", "type": "string", "format": "date" },
+        "kind": { "description": "The kind of leave: Maternity or LongSick (long sick leave).", "type": "string", "enum": ["Maternity", "LongSick"] },
+        "days": { "description": "The days it holds, both ends included.", "type": "integer" }
       }
     },
     "activity": {

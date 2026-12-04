@@ -56,7 +56,7 @@ public sealed class AccessReportAuditEntriesTests
             .Select(entry => (Number: int.Parse(entry.GetProperty("id").GetString()![^12..]), Archived: entry.GetProperty("archived").GetBoolean()))
             .ToList();
 
-        document.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(4);
+        document.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(5);
         entries.Select(entry => entry.Number).Should().Equal(
             new[] { 1, 2, 3, 1_000 }.Concat(Enumerable.Range(4, 500).Reverse()).Append(1_001),
             "every entry the subject made, the three newer first, then the tie from its highest id down, the archived one " +

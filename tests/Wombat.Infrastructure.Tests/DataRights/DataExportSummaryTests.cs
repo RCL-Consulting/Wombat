@@ -138,7 +138,7 @@ public sealed partial class DataExportSummaryTests
             .BuildAsync(Subject, ExportRequest, CancellationToken.None);
 
         using var document = Json(export);
-        document.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(4);
+        document.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(5);
         document.RootElement.GetProperty("generatedOn").GetDateTime().Should().Be(Downloaded.UtcDateTime);
         document.RootElement.GetProperty("portfolioExports").EnumerateArray()
             .Select(row => (row.GetProperty("contentHash").GetString(), row.GetProperty("kind").GetString()))
