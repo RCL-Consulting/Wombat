@@ -2,6 +2,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Features.Institutions.Commands.SetInstitutionReviewDate;
+using Wombat.Domain.Curricula;
 using Wombat.Domain.Institutions;
 
 namespace Wombat.Application.Features.Institutions.Queries.GetInstitutionById;
@@ -22,9 +24,23 @@ public sealed class GetInstitutionByIdQueryHandler : IRequestHandler<GetInstitut
             return null;
         }
 
-        return await _dbContext.Set<Institution>()
+        var row = await _dbContext.Set<Institution>()
             .Where(entity => entity.Id == request.Id)
-            .Select(entity => new InstitutionDto(entity.Id, entity.Name, entity.ShortCode, entity.ContactEmail, entity.IsActive, entity.CreatedOn))
+            .Select(entity => new
+            {
+                Dto = new InstitutionDto(entity.Id, entity.Name, entity.ShortCode, entity.ContactEmail, entity.IsActive, entity.CreatedOn),
+                entity.SemesterOneReviewMonth,
+                entity.SemesterOneReviewDay
+            })
             .SingleOrDefaultAsync(cancellationToken);
+
+        // T438: the committee review date the record's page shows and sets.
+        return row is null
+            ? null
+            : row.Dto with
+            {
+                ReviewDate = InstitutionReviewDateDto.Of(
+                    row.Dto.Id, CommitteeReviewDate.From(row.SemesterOneReviewMonth, row.SemesterOneReviewDay))
+            };
     }
 }

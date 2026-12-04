@@ -305,7 +305,12 @@ national programme different targets in the same month. **Consequence: [T130] is
 before it buckets anything: **whether June itself falls in the first semester or the second.** Recorded here as Jan–Jun /
 Jul–Dec, which is the reading of "boundary in June" this register has taken; a June encounter is the only thing that
 moves if it is wrong. It is § 3F question 1 (the College's 2026-12-03 answer: a date set for the semester 1 review, so
-a follow-up asks which); D40 fixed the reading in code.
+a follow-up asks which); D40 fixed the reading in code. **2026-12-04 (the College, follow-up question 1; [T438]):** "Each
+university will set their own review date for the CCC but it would always be 6 monthly." The boundary stays national
+and fixed, so this decision stands: what each institution sets is its committee's review date, six months apart
+(`Institution.SemesterOneReviewMonth`/`Day`, `CommitteeReviewDate`), which moves the sitting a registrar's six months are
+counted to, never the semester an encounter is bucketed in (the operator's reading, Proposed; if the College meant the
+semesters themselves to move, this decision reopens).
 
 **D15 — A deadline for filing after the encounter? — CLOSED 2026-09-20. A soft warning beyond
 fourteen days, and no hard refusal.** Fourteen, not the ninety proposed. **Consequence: this is new
@@ -618,7 +623,7 @@ operator; numbers are that message's):
 
 | Q | The College's answer (verbatim where short) | What Wombat does |
 |---|---|---|
-| 1 Semester 1 review date | "Each university will set their own review date for the CCC but it would always be 6 monthly" | Not national: each institution sets its own review date, six months apart. Today both boundaries are fixed (30 June, 31 December). Proposed as [T438] |
+| 1 Semester 1 review date | "Each university will set their own review date for the CCC but it would always be 6 monthly" | Not national: each institution sets its own review date, six months apart. **Built in [T438]** (migration `T438_InstitutionReviewDate`), on the operator's reading (Proposed): the semesters stay fixed (January–June, July–December, D13, D40); the date moves the committee's sitting, not the buckets. An institution's administrator sets the semester-1 review's day (April to September) on its record; semester 2's is six months later. The decisions-due page counts [T430]'s six months to that review and reads a window as missed only once it and the review have passed ([T432]); the agenda planner already read the sitting's own date. Unset reads as before |
 | 2 Finishing part-way | "I think so" | The interim (one who finishes before the semester's last month is exempt from it) stands, now with the College's tentative yes |
 | 3 Programme length | "Yes - fixed 4 years. However when they go on maternity leave or long sick leave this time gets added. For them to have a full 4 years training in months" | Settles [T139]: the expected completion date is 48 months of training from the programme start, pushed out by recorded leave (maternity, long sick leave). **Built in [T139]** (migration `T139_FourYearsOfTrainingPlusLeave`): the last day of 48 months from the start, plus every day of leave, which an administrator of the trainee records on their programme page; `WindowMonths` deleted. Leave moves only the completion (Proposed; the operator may decide it also pauses targets or T430's six months) |
 | 4 Audit on EPA 10 | "Add audit form" | The clinical audit joins PAED-010's tool list (D45 revised): a catalogue edit plus a migration. Built in [T439] (migration `T439_ClinicalAuditOnPaed010`) |

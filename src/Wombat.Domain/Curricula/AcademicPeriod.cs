@@ -17,6 +17,11 @@ namespace Wombat.Domain.Curricula;
 /// recomputed from <c>Activity.ObservedOn</c>, and rows the replay does not reproduce are removed.
 /// </para>
 /// <para>
+/// <b>Not an institution's review date</b> (T438). The College said each university sets its own committee review date,
+/// six months apart. That moves the sitting (<see cref="CommitteeReviewDate" />), not these semesters: every registrar's
+/// encounters are bucketed alike, whatever day their committee sits.
+/// </para>
+/// <para>
 /// <b>Not a training year.</b> <c>TraineeProfile.GetStage</c> counts 365-day blocks from each trainee's own
 /// programme start, and it selects the per-stage minimum level. A period is a fixed calendar window shared by
 /// every registrar in the country, and it selects the bucket. The two disagree by construction (D17): one

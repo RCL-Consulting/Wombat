@@ -427,6 +427,33 @@ public static class CommitteeAgendaStatus
         => state is CommitteeReviewState.Scheduled or CommitteeReviewState.InProgress or CommitteeReviewState.Decided;
 
     /// <summary>
+    /// The last day before a window counts as closed for the decisions-due page (T438): its own last day, or, where the
+    /// institution's review for the window's last semester falls after it, the day before that review. So the window is
+    /// missed, and a non-closing Not decided counts, once both the window and the institution's sitting for it have passed.
+    /// With no review date set it is the window's last day, the rule before T438.
+    /// </summary>
+    public static DateOnly ClosesOn(QuotaWindow window, CommitteeReviewDate? reviewDate)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        return CommitteeReviewDate.ReviewOn(reviewDate, window.Semesters[^1]) is { } reviewOn && reviewOn.AddDays(-1) > window.End
+            ? reviewOn.AddDays(-1)
+            : window.End;
+    }
+
+    /// <summary>
+    /// Whether the trainee will not have completed six full months of training by the sitting that decides the window
+    /// (T432, T438): the institution's review for its last semester, where it has set one, read as the planner reads a
+    /// sitting (<see cref="TrainingMonths.SixFullMonthsBy" />); else the end of the window's last day.
+    /// </summary>
+    public static bool BeforeSixMonths(DateOnly programmeStart, QuotaWindow window, CommitteeReviewDate? reviewDate)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        return CommitteeReviewDate.ReviewOn(reviewDate, window.Semesters[^1]) is { } reviewOn
+            ? !TrainingMonths.SixFullMonthsBy(programmeStart, reviewOn)
+            : !TrainingMonths.SixFullMonthsByEndOf(programmeStart, window.End);
+    }
+
+    /// <summary>
     /// Where the decision on an EPA due for <paramref name="period" /> stands for one trainee, as the decisions-due page
     /// shows it (T131 slice 6): <see cref="WindowStanding" />'s reading of the agenda lines, with the STARs of the window taken
     /// as the fact of a decision, and "still to be decided" told apart by why.
@@ -456,6 +483,14 @@ public static class CommitteeAgendaStatus
     /// January completes them on 30 June, and its semester 1 can be missed. The one definition of six months is
     /// <see cref="TrainingMonths" />, read on the programme start the planner reads.
     /// </para>
+    /// <para>
+    /// <b>The institution's review date</b> (T438): where the institution has set one (<paramref name="reviewDate" />), the
+    /// six months are counted to the review that sits for the window's last semester, as the planner counts them to the
+    /// sitting it plans (<see cref="TrainingMonths.SixFullMonthsBy" />), and the window is missed, or a sitting's Not decided
+    /// counts, only once that review has passed as well as the window (<see cref="ClosesOn" />). A review on 15 May finds a
+    /// 1 January start short of six months, so semester 1 is Not yet assessed; one on 15 July finds a 15 January start
+    /// complete, and semester 1 is not missed until 15 July. With none set, both read the window's last day, as before.
+    /// </para>
     /// </remarks>
     /// <param name="lines">
     /// The agenda lines about the EPA in the window, as for <see cref="WindowStanding" />: no line still due or not decided on a
@@ -470,6 +505,7 @@ public static class CommitteeAgendaStatus
     /// <param name="period">The semester the page asks about.</param>
     /// <param name="programmeStart">The trainee's programme start, from which their six full months are read (T432).</param>
     /// <param name="today">The programme's today (<see cref="ProgrammeCalendar.DateOf" />): only "missed" reads it.</param>
+    /// <param name="reviewDate">The institution's committee review date (T438), or null when it has set none.</param>
     public static EntrustmentDecisionDueStatus DecisionDue(
         IEnumerable<AgendaLineStanding> lines,
         IEnumerable<StarStanding> starsInWindow,
@@ -477,7 +513,8 @@ public static class CommitteeAgendaStatus
         QuotaWindow window,
         AcademicPeriod period,
         DateOnly programmeStart,
-        DateOnly today)
+        DateOnly today,
+        CommitteeReviewDate? reviewDate = null)
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(starsInWindow);
@@ -486,9 +523,9 @@ public static class CommitteeAgendaStatus
         var stars = starsInWindow.ToArray();
         var lineStandings = lines.ToArray();
         var partial = window.Status == QuotaWindowStatus.ExemptPartialPeriod;
-        var beforeSixMonths = !TrainingMonths.SixFullMonthsByEndOf(programmeStart, window.End);
+        var beforeSixMonths = BeforeSixMonths(programmeStart, window, reviewDate);
         var standing = WindowStanding(
-            lineStandings, stars, mayBeMissed: !isOpportunistic && !partial && !beforeSixMonths, window.End, today);
+            lineStandings, stars, mayBeMissed: !isOpportunistic && !partial && !beforeSixMonths, ClosesOn(window, reviewDate), today);
 
         switch (standing)
         {

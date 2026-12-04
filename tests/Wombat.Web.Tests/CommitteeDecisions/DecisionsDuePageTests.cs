@@ -372,6 +372,26 @@ public sealed partial class DecisionsDuePageTests : WombatTestContext
     }
 
     [Fact]
+    public void WhereTheInstitutionSetsAReviewDate_TheIntroNamesIt_AndAPastSixMonthsNamesTheReview()
+    {
+        // T438: a committee that sits on 15 May and 15 November; a 1 January starter's semester 1, read on 2026-09-24.
+        var row = Row("trainee-a", "Ada Trainee", 1, "PAED-001", "Acute admission", EntrustmentDecisionDueStatus.NotYetAssessed,
+            window: "2026 S1", periodKey: "2026-1", periodLabel: "2026 S1", sixMonthsEndOn: new DateOnly(2026, 6, 30),
+            sixMonthsHaveEnded: true) with { ReviewOn = new DateOnly(2026, 5, 15) };
+        _sender.Due = query => Task.FromResult<EntrustmentDecisionsDueDto?>(
+            Result(query.AcademicYear, query.Semester, [row], hasEnded: true) with { ReviewDatesLabel = "15 May and 15 November" });
+
+        var cut = Render();
+
+        Text(cut.Find("#due-intro")).Should().EndWith(
+            "The committee reviews on 15 May and 15 November. Missed is read today: the EPA's window and the committee's " +
+            "review for it have passed with nothing decided or on an open review's agenda.");
+        Text(cut.Find("#due-item-trainee-a-1 .status-cell p")).Should().Be(
+            "Not assessed in 2026 S1: the College assesses a trainee only after six months of training, which ended on " +
+            "2026-06-30, after the committee's review for 2026 S1 on 2026-05-15. Optional, never missed.");
+    }
+
+    [Fact]
     public void WhereAnOpenReviewHoldsTheSeat_TheRowOpensIt_AndItsSentenceNamesThePanelItSitsBefore()
     {
         _sender.Due = query => Task.FromResult<EntrustmentDecisionsDueDto?>(Result(query.AcademicYear, query.Semester,

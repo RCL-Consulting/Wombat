@@ -188,6 +188,67 @@ public sealed class EntrustmentDecisionsDueHandlerTests
         Status(due, Trainee, "PAED-003").Should().Be(EntrustmentDecisionDueStatus.Missed);
     }
 
+    // ---- The institution's own review date (T438; College follow-up Q1) ------------------------------------------------
+
+    [Fact]
+    public async Task AMayReview_FindsAFirstJanuaryStarterShortOfSixMonths_SoSemesterOneIsNotYetAssessed()
+    {
+        // With no date set this trainee's semester 1 is Missed (above): the months end on 30 June, with the semester. A
+        // committee that sits on 15 May has not reached them, so its semester-1 sitting does not assess her (T430).
+        await using var db = await SeededDbAsync();
+        await StartOnAsync(db, Trainee, new DateOnly(2026, 1, 1));
+        await ReviewOnAsync(db, InstitutionA, 5, 15);
+
+        var due = await DueAsync(db, 2026, 1);
+
+        var row = Row(due, Trainee, "PAED-001");
+        (row.Status, row.SixMonthsEndOn, row.SixMonthsHaveEnded, row.ReviewOn).Should().Be(
+            (EntrustmentDecisionDueStatus.NotYetAssessed, (DateOnly?)new DateOnly(2026, 6, 30), true, (DateOnly?)new DateOnly(2026, 5, 15)));
+        due.ReviewDatesLabel.Should().Be("15 May and 15 November");
+
+        // Her semester 2 is reviewed on 15 November, after her six months: it can be missed once the year is out.
+        Status(await DueAsync(db, 2026, 2, today: new DateOnly(2027, 1, 5)), Trainee, "PAED-001")
+            .Should().Be(EntrustmentDecisionDueStatus.Missed);
+    }
+
+    [Fact]
+    public async Task AJulyReview_FindsAFifteenJanuaryStarterComplete_AndSemesterOneIsMissedOnlyOnceTheReviewHasPassed()
+    {
+        // With no date set this trainee's semester 1 is Not yet assessed: the months end on 14 July, after 30 June. A
+        // committee that sits for semester 1 on 20 July finds them complete.
+        await using var db = await SeededDbAsync();
+        await StartOnAsync(db, Trainee, new DateOnly(2026, 1, 15));
+        await ReviewOnAsync(db, InstitutionA, 7, 20);
+
+        Status(await DueAsync(db, 2026, 1, today: new DateOnly(2026, 7, 10)), Trainee, "PAED-001").Should().Be(
+            EntrustmentDecisionDueStatus.NotScheduled, "the window has ended, but the committee's sitting for it is still to come");
+        Status(await DueAsync(db, 2026, 1, today: new DateOnly(2026, 7, 19)), Trainee, "PAED-001")
+            .Should().Be(EntrustmentDecisionDueStatus.NotScheduled);
+        var missed = Row(await DueAsync(db, 2026, 1, today: new DateOnly(2026, 7, 20)), Trainee, "PAED-001");
+        (missed.Status, missed.ReviewOn).Should().Be((EntrustmentDecisionDueStatus.Missed, (DateOnly?)null));
+    }
+
+    [Fact]
+    public async Task AReviewDateAtAnotherInstitution_ChangesNothingHere()
+    {
+        await using var db = await SeededDbAsync();
+        await StartOnAsync(db, Trainee, new DateOnly(2026, 1, 1));
+        await ReviewOnAsync(db, InstitutionB, 5, 15);
+
+        var due = await DueAsync(db, 2026, 1);
+
+        Status(due, Trainee, "PAED-001").Should().Be(EntrustmentDecisionDueStatus.Missed, "A has set no review date");
+        due.ReviewDatesLabel.Should().BeNull();
+    }
+
+    private static async Task ReviewOnAsync(ApplicationDbContext db, int institutionId, int month, int day)
+    {
+        var institution = await db.Institutions.SingleAsync(entity => entity.Id == institutionId);
+        institution.SetReviewDate(new CommitteeReviewDate(month, day));
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+    }
+
     private static async Task StartOnAsync(ApplicationDbContext db, string traineeUserId, DateOnly start)
     {
         var profile = await db.TraineeProfiles.SingleAsync(entity => entity.UserId == traineeUserId);

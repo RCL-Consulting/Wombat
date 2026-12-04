@@ -2081,6 +2081,12 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<int?>("SemesterOneReviewDay")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SemesterOneReviewMonth")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ShortCode")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -2098,7 +2104,10 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.HasIndex("ShortCode")
                         .IsUnique();
 
-                    b.ToTable("Institutions", (string)null);
+                    b.ToTable("Institutions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Institutions_SemesterOneReview", "(\"SemesterOneReviewMonth\" IS NULL AND \"SemesterOneReviewDay\" IS NULL) OR (\"SemesterOneReviewMonth\" BETWEEN 4 AND 9 AND \"SemesterOneReviewDay\" >= 1 AND \"SemesterOneReviewDay\" <= CASE WHEN \"SemesterOneReviewMonth\" IN (4, 6, 9) THEN 30 ELSE 31 END)");
+                        });
                 });
 
             modelBuilder.Entity("Wombat.Domain.Institutions.InstitutionBrand", b =>

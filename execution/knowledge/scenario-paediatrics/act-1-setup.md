@@ -662,6 +662,12 @@ Expect: KGK's record opens at `/admin/institutions/{InstitutionId}`, titled by i
   - Name * (KGK's name), Short code * (`KGK`) and Contact email (`paeds-admin@kgk.wombat.local`);
   - Status read out, not a field: "Active" over "Set by a Wombat administrator." (M8);
   - Cancel, to Home, and Save changes. There is no Back link beside the heading.
+  - Below the form, a section "Committee review dates" (T438): "The day your committee reviews semester 1 each year.
+    Semester 2's review is six months later. The semesters themselves stay January to June and July to December.",
+    then "Not set: each semester's review is read as falling when the semester ends, on 30 June and 31 December.", a
+    "Semester 1 review" group with Month (Not set, April to September) and Day (Not set, 1 to 31), both Not set, and
+    Save review dates. She changes nothing: KGK sets no review date in the scenario, so every committee reading in
+    acts 4 and 5 is the semester's end, as before T438.
   She is offered nothing that would deactivate KGK, neither a Deactivate nor an Active she can untick, and no link
   to the Institutions list: deactivating an institution and listing them belong to an Administrator alone
   (`DeactivateInstitutionCommand`; DESIGN.md § Table system, T211).
@@ -671,7 +677,7 @@ Expect: KGK's record opens at `/admin/institutions/{InstitutionId}`, titled by i
   "This institution does not exist, or you cannot open it." and Go to Home, under the trail Home › Institution
   unavailable; never "You cannot open this page" (T400, Q17, R2-I20). The product never confirms that a record outside
   her institution exists (CLAUDE.md § InstitutionalAdmin scope-aware powers): an unknown id reads the same.
-Note: Until T376 nothing in her nav or Home led to the record, which was headed "Edit institution", and `/new` drew a
+Note: The Actual below predates T438 (the Committee review dates section); the next replay records its own. Until T376 nothing in her nav or Home led to the record, which was headed "Edit institution", and `/new` drew a
   Create institution form that `CreateInstitutionCommand` always refused her (F-1.23c). Until T400 the Demo
   Institution's id sent her to Page not found. Correcting the contact email is
   2 presses and 1 field from Home (Open Kgosi Kgari Teaching Hospital, the email, Save changes), at 1280 and at 390.

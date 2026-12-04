@@ -4893,7 +4893,14 @@ Name (I08). Saved, the result above the form takes the focus: "**‹name› save
 (`<wbr>` after the @) or "… It has no contact email now." (I07). A failed read is `StatePanel`'s Alert, "Could not load the
 institution. Nothing has changed. …", with Try again; an id outside their scope is Institution unavailable with Go to
 Home (T400, Q17; until then Page not found). The
-Administrator's view of the same route is below. **`/admin/institutions/new` is the Administrator's alone** (S12):
+Administrator's view of the same route is below. **Committee review dates (T438), for both readers:** under the form, a
+`section.user-section` of its own (h2 "Committee review dates", named by `aria-labelledby`), its sentence, what is stored
+("The committee reviews on 15 May and 15 November." or "Not set: …, on 30 June and 31 December."), then its own
+`form.form-container` (`novalidate`): a `fieldset.form-group` "Semester 1 review" holding Month (Not set, April to
+September) and Day (Not set, 1 to 31) as `.form-select`s in a `.form-grid`, and `FormActions` "Save review dates". Its own
+command (`SetInstitutionReviewDateCommand`), so the record's Save never sends it. Half a date, or a day the month lacks, is
+refused under Day, marked, described and focused (S22); saved, the result above the form says "‹name›'s committee now
+reviews on ‹day› and ‹day›." **`/admin/institutions/new` is the Administrator's alone** (S12):
 `InstitutionCreate`, a page of its own under the `Administrator` policy, so an Institutional admin's is Access denied.
 
 #### The institutions (`/admin/institutions`, `/new`, `/{Id}`, the Administrator's; T400, flow 18, Q5, R2-I01–I06, R3-I07–I16, I22)

@@ -55,11 +55,16 @@ public sealed class ActivityReminderPostgresTests : IAsyncLifetime
             (await Catalog.ColumnExistsAsync(schema, "TraineeProfiles", "AdmittedOn")).Should().BeFalse("guard: before T358");
             (await Catalog.TableExistsAsync(schema, "ActivityReminders")).Should().BeFalse("guard: before T358");
 
+            // T438 added Institutions.SemesterOneReviewMonth and SemesterOneReviewDay, which the current model writes and this
+            // schema lacks: lent for the domain's writes below, and taken back before the migrations run, which add them.
+            await ExecuteAsync(schema, """ALTER TABLE "Institutions" ADD COLUMN "SemesterOneReviewMonth" integer, ADD COLUMN "SemesterOneReviewDay" integer""");
             int institutionId, curriculumId;
             await using (var db = NewContext(schema))
             {
                 (institutionId, curriculumId) = await AddProgrammeAsync(db);
             }
+
+            await ExecuteAsync(schema, """ALTER TABLE "Institutions" DROP COLUMN "SemesterOneReviewMonth", DROP COLUMN "SemesterOneReviewDay" """);
 
             await ExecuteAsync(
                 schema,

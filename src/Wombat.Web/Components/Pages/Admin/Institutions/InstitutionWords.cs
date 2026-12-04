@@ -120,6 +120,47 @@ public static class InstitutionWords
 
     public static string Reactivated(string name) => $"{name} reactivated. A new invitation can name it again.";
 
+    // ─── The committee review date (T438) ───────────────────────────────────
+
+    public const string ReviewHeading = "Committee review dates";
+
+    /// <summary>What the date does, under the heading (T438).</summary>
+    public const string ReviewIntro =
+        "The day your committee reviews semester 1 each year. Semester 2's review is six months later. The semesters " +
+        "themselves stay January to June and July to December.";
+
+    public const string ReviewLegend = "Semester 1 review";
+
+    public const string ReviewMonthLabel = "Month";
+
+    public const string ReviewDayLabel = "Day";
+
+    public const string ReviewNotSet = "Not set";
+
+    public const string ReviewSave = "Save review dates";
+
+    /// <summary>A save that failed for a reason that is no refusal (T329): fixed words, the failure logged.</summary>
+    public const string ReviewSaveFailed =
+        "Could not save the review dates. Nothing has changed. Try again, or come back in a few minutes.";
+
+    /// <summary>The month options: April to September (<c>CommitteeReviewDate</c>'s range).</summary>
+    public static readonly IReadOnlyList<(int Month, string Name)> ReviewMonths =
+    [
+        (4, "April"), (5, "May"), (6, "June"), (7, "July"), (8, "August"), (9, "September")
+    ];
+
+    /// <summary>What the stored date is: "The committee reviews on 15 May and 15 November.", or the default's sentence.</summary>
+    public static string ReviewNow(string? semesterOne, string? semesterTwo)
+        => semesterOne is not null && semesterTwo is not null
+            ? $"The committee reviews on {semesterOne} and {semesterTwo}."
+            : "Not set: each semester's review is read as falling when the semester ends, on 30 June and 31 December.";
+
+    /// <summary>The saved result (T438).</summary>
+    public static string ReviewSaved(string name, string? semesterOne, string? semesterTwo)
+        => semesterOne is not null && semesterTwo is not null
+            ? $"{name}'s committee now reviews on {semesterOne} and {semesterTwo}."
+            : $"{name}'s review dates are not set now: each semester's review falls when the semester ends.";
+
     /// <summary>A failure's first sentence, which the result bolds (R3-I22), and the rest.</summary>
     public static (string Lead, string Remainder) SplitFirstSentence(string message)
     {

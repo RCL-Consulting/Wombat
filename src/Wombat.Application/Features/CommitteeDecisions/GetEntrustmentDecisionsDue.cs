@@ -104,6 +104,11 @@ public enum EntrustmentDecisionDueStatus
 /// Whether that day was before today, so the row's sentence says it in the past tense (T432 review). The status does not
 /// change with it: the window ended before the months did, so its EPAs were never due, and it is never missed.
 /// </param>
+/// <param name="ReviewOn">
+/// On a <see cref="EntrustmentDecisionDueStatus.NotYetAssessed" /> row, the institution's committee review that sits for the
+/// window's last semester, when the institution has set a review date (T438): the sitting the six months were counted to,
+/// which the row's sentence names. Null otherwise, and the sentence names the window's close, as before.
+/// </param>
 public sealed record EntrustmentDecisionDueDto(
     string TraineeUserId,
     string TraineeName,
@@ -124,7 +129,8 @@ public sealed record EntrustmentDecisionDueDto(
     string? ReviewPanelName = null,
     string? HoldingPanelName = null,
     DateOnly? SixMonthsEndOn = null,
-    bool SixMonthsHaveEnded = false)
+    bool SixMonthsHaveEnded = false,
+    DateOnly? ReviewOn = null)
 {
     /// <summary>Whether nothing yet decides it: every status but Decided.</summary>
     public bool IsOutstanding => Status != EntrustmentDecisionDueStatus.Decided;
@@ -201,6 +207,12 @@ public sealed record EntrustmentDecisionsDueDto(
     IReadOnlyList<DecisionsDueTraineeDto> Trainees,
     bool HasEnded)
 {
+    /// <summary>
+    /// The institution's committee review dates, "15 May and 15 November" (T438), or null when it has set none and each
+    /// semester's review is read as falling when the semester ends.
+    /// </summary>
+    public string? ReviewDatesLabel { get; init; }
+
     /// <summary>How many trainees owe at least one decision in the period.</summary>
     public int TraineeCount => Items.Select(item => item.TraineeUserId).Distinct(StringComparer.Ordinal).Count();
 
@@ -255,7 +267,8 @@ public sealed record EntrustmentDecisionsDueDto(
 /// (<see cref="StarCurriculum.AdmittedItems" />, scoped on <c>OwningInstitutionId</c>) that has a decision cadence, in its
 /// cadence window holding the period (<see cref="QuotaWindow.For" />, read on the period's last day), when the trainee had
 /// started by the period's end (<see cref="CommitteeAgendaLine.IsDueAt" />): someone who starts in semester 2 owes
-/// nothing in semester 1, their annual EPAs included. No calendar is read but <see cref="AcademicPeriod" />'s.
+/// nothing in semester 1, their annual EPAs included. No calendar is read but <see cref="AcademicPeriod" />'s, and the
+/// institution's own committee review date where it has set one (<see cref="CommitteeReviewDate" />, T438).
 /// </para>
 /// <para>
 /// <b>Where it stands</b> is <see cref="CommitteeAgendaStatus.DecisionDue" />, over the records the planner reads
@@ -333,16 +346,22 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
             return null;
         }
 
-        var institutionName = await _dbContext.Set<Institution>()
+        var institutionRow = await _dbContext.Set<Institution>()
             .AsNoTracking()
             .Where(institution => institution.Id == institutionId)
-            .Select(institution => institution.Name)
+            .Select(institution => new { institution.Name, institution.SemesterOneReviewMonth, institution.SemesterOneReviewDay })
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (institutionName is null)
+        if (institutionRow is null)
         {
             return null;
         }
+
+        var institutionName = institutionRow.Name;
+
+        // The institution's own committee review date (T438): the sitting each window's six months and its close are read
+        // against; null reads the semester's own end, as before.
+        var reviewDate = CommitteeReviewDate.From(institutionRow.SemesterOneReviewMonth, institutionRow.SemesterOneReviewDay);
 
         var period = new AcademicPeriod(request.AcademicYear, request.Semester);
         var today = request.Today ?? ProgrammeCalendar.DateOf(DateTime.UtcNow);
@@ -353,7 +372,10 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
         if (trainees.Count == 0)
         {
             return new EntrustmentDecisionsDueDto(
-                institutionId, institutionName, period.Year, period.Semester, period.ToString(), [], [], hasEnded);
+                institutionId, institutionName, period.Year, period.Semester, period.ToString(), [], [], hasEnded)
+            {
+                ReviewDatesLabel = ReviewDatesLabelOf(reviewDate)
+            };
         }
 
         var traineeIds = trainees.Select(trainee => trainee.UserId).ToArray();
@@ -440,7 +462,8 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
                         .Where(line => line.State == CommitteeAgendaLineState.Decided || line.PanelInstitutionId == institutionId)
                         .ToArray(),
                     panels,
-                    openReviews[trainee.UserId]));
+                    openReviews[trainee.UserId],
+                    reviewDate));
             }
         }
 
@@ -470,8 +493,15 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
                 .OrderBy(_ => 0)
                 .ThenBySurname(trainee => trainee.UserId, contacts)
                 .ToArray(),
-            hasEnded);
+            hasEnded)
+        {
+            ReviewDatesLabel = ReviewDatesLabelOf(reviewDate)
+        };
     }
+
+    /// <summary>"15 May and 15 November" (T438), or null when the institution has set no review date.</summary>
+    internal static string? ReviewDatesLabelOf(CommitteeReviewDate? reviewDate)
+        => reviewDate is { } date ? $"{date.SemesterOneLabel} and {date.SemesterTwoLabel}" : null;
 
     /// <summary>
     /// The trainee line's seat (T364, C2): the panel the trainee's rows name for Schedule, which the caller may schedule
@@ -567,7 +597,8 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
         DecisionWindowRecords records,
         IReadOnlyList<RecordedAgendaLine> lines,
         IReadOnlyList<DecisionPanel> panels,
-        IEnumerable<OpenSeatReview> openReviews)
+        IEnumerable<OpenSeatReview> openReviews,
+        CommitteeReviewDate? reviewDate)
     {
         var stars = records.StarsIn(trainee.UserId, item.EpaId, window)
             .Select(star => (Star: star, Standing: records.Standing(star, window)))
@@ -581,9 +612,10 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
             window,
             period,
             trainee.ProgrammeStart,
-            today);
+            today,
+            reviewDate);
 
-        var (reviewId, starId) = ReferenceOf(status, stars, standings, window.End, today);
+        var (reviewId, starId) = ReferenceOf(status, stars, standings, CommitteeAgendaStatus.ClosesOn(window, reviewDate), today);
         DateOnly? sixMonthsEndOn = status == EntrustmentDecisionDueStatus.NotYetAssessed
             ? TrainingMonths.SixFullMonthsEndOn(trainee.ProgrammeStart)
             : null;
@@ -623,7 +655,8 @@ public sealed class GetEntrustmentDecisionsDueQueryHandler
             ReviewPanelName: null,
             HoldingPanelName: holding?.PanelName,
             SixMonthsEndOn: sixMonthsEndOn,
-            SixMonthsHaveEnded: sixMonthsEndOn is { } endOn && today > endOn);
+            SixMonthsHaveEnded: sixMonthsEndOn is { } endOn && today > endOn,
+            ReviewOn: sixMonthsEndOn is null ? null : CommitteeReviewDate.ReviewOn(reviewDate, window.Semesters[^1]));
     }
 
     /// <summary>

@@ -125,7 +125,10 @@ Do: Open Decisions due from the menu. Look for an Institution filter. Switch Per
   and press Show, then open By EPA. Press Schedule on one Missed row and read the form it opens, then Cancel without
   creating. Back on Decisions due, switch Period to `<P>` and press Show.
 Expect: No Institution filter is offered, because she reads her own institution. The same five registrars and 75 rows
-  as Step 4.1. For `<Y>` S1 the statuses follow that period's windows:
+  as Step 4.1. KGK sets no committee review date (Step 1.23, T438), so the six months and Missed are read against each
+  semester's own end, 30 June and 31 December, and the opening sentence names no review date. (An institution that sets
+  one, say 15 May, would read its semester-1 sitting on 15 May: a `J` start is then short of six months there too, and a
+  window is Missed only once both it and the review have passed.) For `<Y>` S1 the statuses follow that period's windows:
   - Molefe's, Dlamini's and du Plessis's six semester EPAs read Missed ("`<Y>` S1 has ended with nothing decided or on
     an open review's agenda.", T361);
   - Mahlangu's and Ndlovu's six semester EPAs read "Not yet assessed", a grey badge, "Not assessed in `<Y>` S1: the

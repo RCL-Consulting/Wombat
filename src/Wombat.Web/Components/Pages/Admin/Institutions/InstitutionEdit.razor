@@ -7,6 +7,7 @@
 @inject IJSRuntime JS
 @inject ILogger<InstitutionEdit> Logger
 @using Wombat.Web.Components.Pages.Admin.Invitations
+@using Wombat.Application.Features.Institutions.Commands.SetInstitutionReviewDate
 
 <PageTitle>@PageHeading · Wombat</PageTitle>
 
@@ -144,6 +145,51 @@
           </FormActions>
         </EditForm>
 
+        @* T438: the committee's review date, for both readers. Its own form and its own command, so saving the record above
+           never touches it. The semesters do not move: only the day the committee sits for each. *@
+        <section class="user-section" aria-labelledby="institution-review-heading">
+          <h2 id="institution-review-heading">@InstitutionWords.ReviewHeading</h2>
+          <p>@InstitutionWords.ReviewIntro</p>
+          <p id="@ReviewNowId">@InstitutionWords.ReviewNow(_storedReview?.SemesterOneLabel, _storedReview?.SemesterTwoLabel)</p>
+          <EditForm Model="_reviewModel" OnSubmit="SaveReviewAsync" FormName="institution-review" class="form-container" novalidate>
+            <fieldset class="form-group" aria-describedby="@ReviewNowId">
+              <legend>@InstitutionWords.ReviewLegend</legend>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="@ReviewMonthId">@InstitutionWords.ReviewMonthLabel</label>
+                  <select id="@ReviewMonthId" class="form-select" @bind="_reviewModel.Month" @bind:after="ClearReviewField">
+                    <option value="">@InstitutionWords.ReviewNotSet</option>
+                    @foreach (var (month, name) in InstitutionWords.ReviewMonths)
+                    {
+                      <option value="@month">@name</option>
+                    }
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="@ReviewDayId">@InstitutionWords.ReviewDayLabel</label>
+                  <select id="@ReviewDayId" class="@(_reviewError is null ? "form-select" : "form-select input-validation-error")"
+                          aria-invalid="@(_reviewError is null ? null : "true")"
+                          aria-describedby="@(_reviewError is null ? null : ReviewMessageId)"
+                          @bind="_reviewModel.Day" @bind:after="ClearReviewField">
+                    <option value="">@InstitutionWords.ReviewNotSet</option>
+                    @for (var day = 1; day <= 31; day++)
+                    {
+                      <option value="@day">@day</option>
+                    }
+                  </select>
+                  @if (_reviewError is not null)
+                  {
+                    <p id="@ReviewMessageId" class="validation-message">@_reviewError</p>
+                  }
+                </div>
+              </div>
+            </fieldset>
+            <FormActions>
+              <button type="submit" class="btn btn-primary" disabled="@_changingStatus" aria-disabled="@InFlight.AriaDisabled(_savingReview)">@InstitutionWords.ReviewSave</button>
+            </FormActions>
+          </EditForm>
+        </section>
+
         @if (_isAdministrator)
         {
           @* T11, T12, N4: one "Status", the section's h2. The trigger the stored state allows, never the other (DESIGN.md's
@@ -218,11 +264,28 @@
   public const string EmailId = "institution-email";
   public const string DeactivateTriggerId = "institution-deactivate";
   public const string ReactivateTriggerId = "institution-reactivate";
+  public const string ReviewMonthId = "institution-review-month";
+  public const string ReviewDayId = "institution-review-day";
+  public const string ReviewNowId = "institution-review-now";
+  public const string ReviewMessageId = "institution-review-day-message";
 
   [Parameter]
   public int Id { get; set; }
 
   private readonly InstitutionFields _model = new();
+
+  // T438: the review date's form, and what is stored. The selects hold the option's value; empty is Not set.
+  private readonly ReviewFields _reviewModel = new();
+  private InstitutionReviewDateDto? _storedReview;
+  private string? _reviewError;
+  private bool _savingReview;
+
+  private sealed class ReviewFields
+  {
+    public string? Month { get; set; }
+
+    public string? Day { get; set; }
+  }
   private ConfirmDialog? _confirmDeactivate;
   private ConfirmDialog? _confirmReactivate;
   private string? _errorMessage;
@@ -255,7 +318,7 @@
   private sealed record SavedRecord(string Lead, string? Email, bool NoEmail);
 
   /// <summary>A save or a status change has been sent and has not answered, so nothing else may be sent. (T234)</summary>
-  private bool Busy => _saving || _changingStatus;
+  private bool Busy => _saving || _changingStatus || _savingReview;
 
   /// <summary>The read answered that there is no such institution the caller may open (Q17).</summary>
   private bool IsUnavailable => _read && !_loading && _loadError is null && _storedName is null;
@@ -341,7 +404,83 @@
     _storedName = institution.Name;
     _storedShortCode = institution.ShortCode;
     _storedIsActive = institution.IsActive;
+
+    // Only the record's own read carries the review date (T438); the record's save answers without it and leaves it be.
+    if (institution.ReviewDate is { } review)
+    {
+      FillReview(review);
+    }
   }
+
+  private void FillReview(InstitutionReviewDateDto review)
+  {
+    _storedReview = review;
+    _reviewModel.Month = review.Month?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    _reviewModel.Day = review.Day?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+  }
+
+  private void ClearReviewField() => _reviewError = null;
+
+  /// <summary>
+  /// Saves the committee's review date (T438): both the month and the day, or Not set for both. The page's own check comes
+  /// first, under Day, focused; the command's refusal lands in the same place. Anything else is fixed words, logged.
+  /// </summary>
+  private async Task SaveReviewAsync()
+  {
+    if (Busy)
+    {
+      return;
+    }
+
+    ClearResults();
+    _reviewError = null;
+    var month = ParseOption(_reviewModel.Month);
+    var day = ParseOption(_reviewModel.Day);
+    if (month.HasValue != day.HasValue)
+    {
+      _reviewError = SetInstitutionReviewDateCommandValidator.BothOrNeither;
+    }
+    else if (month is { } m && day is { } d && d > DateTime.DaysInMonth(2001, m))
+    {
+      _reviewError = SetInstitutionReviewDateCommandValidator.NotADay;
+    }
+
+    if (_reviewError is not null)
+    {
+      _focusFieldId = ReviewDayId;
+      return;
+    }
+
+    _savingReview = true;
+    try
+    {
+      var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+      var review = await Sender.Send(new SetInstitutionReviewDateCommand(Id, month, day, authState.User));
+      FillReview(review);
+      _statusMessage = InstitutionWords.ReviewSaved(_storedName ?? string.Empty, review.SemesterOneLabel, review.SemesterTwoLabel);
+      _focusResult = true;
+    }
+    catch (FluentValidation.ValidationException exception)
+    {
+      _reviewError = exception.Errors.Select(error => error.ErrorMessage).FirstOrDefault() ?? SetInstitutionReviewDateCommandValidator.NotADay;
+      _focusFieldId = ReviewDayId;
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+      Logger.LogError(exception, "Institution {InstitutionId}'s review date could not be saved.", Id);
+      _errorMessage = InstitutionWords.ReviewSaveFailed;
+      _focusResult = true;
+    }
+    finally
+    {
+      _savingReview = false;
+    }
+  }
+
+  private static int? ParseOption(string? value)
+    => int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number)
+      ? number
+      : null;
 
   /// <remarks>
   /// The focus moves once the browser has the render that shows the result, after any dialog that sent it has closed

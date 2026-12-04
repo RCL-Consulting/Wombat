@@ -215,7 +215,8 @@ public static class DecisionsDueText
     /// 2026-07-14: six months of training, as the College requires. Optional in 2026 S1, never missed." Once the day has
     /// passed it is said in the past tense, in the review line's voice (<see cref="CommitteeAgendaText.BeforeSixMonthsNote" />):
     /// "Not assessed in 2026 S1: the College assesses a trainee only after six months of training, which ended on
-    /// 2026-07-14, after 2026 S1 closed. Optional, never missed." (T432 review)
+    /// 2026-07-14, after 2026 S1 closed. Optional, never missed." (T432 review) Where the institution has set a review date,
+    /// the past tense names the review the months were counted to instead of the window's close (T438).
     /// </summary>
     private static string NotYetAssessedSentence(EntrustmentDecisionDueDto item)
     {
@@ -225,9 +226,13 @@ public static class DecisionsDueText
         }
 
         return item.SixMonthsHaveEnded
-            ? string.Create(
-                CultureInfo.InvariantCulture,
-                $"Not assessed in {item.WindowLabel}: the College assesses a trainee only after six months of training, which ended on {endOn:yyyy-MM-dd}, after {item.WindowLabel} closed. Optional, never missed.")
+            ? item.ReviewOn is { } reviewOn
+                ? string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"Not assessed in {item.WindowLabel}: the College assesses a trainee only after six months of training, which ended on {endOn:yyyy-MM-dd}, after the committee's review for {item.WindowLabel} on {reviewOn:yyyy-MM-dd}. Optional, never missed.")
+                : string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"Not assessed in {item.WindowLabel}: the College assesses a trainee only after six months of training, which ended on {endOn:yyyy-MM-dd}, after {item.WindowLabel} closed. Optional, never missed.")
             : string.Create(
                 CultureInfo.InvariantCulture,
                 $"The trainee starts being assessed at the first sitting after {endOn:yyyy-MM-dd}: six months of training, as the College requires. Optional in {item.WindowLabel}, never missed.");
@@ -314,7 +319,10 @@ public static class DecisionsDueText
         var trainees = result.TraineeCount == 1 ? "1 trainee" : $"{result.TraineeCount} trainees";
         return $"The EPAs due for an entrustment decision in {result.PeriodLabel} for the {trainees} you oversee at " +
                $"{result.InstitutionName}, by each EPA's decision cadence: every semester, or once a year. " +
-               "Missed is read today: the EPA's window has ended with nothing decided or on an open review's agenda.";
+               (result.ReviewDatesLabel is { } reviewDates
+                   ? $"The committee reviews on {reviewDates}. Missed is read today: the EPA's window and the committee's " +
+                     "review for it have passed with nothing decided or on an open review's agenda."
+                   : "Missed is read today: the EPA's window has ended with nothing decided or on an open review's agenda.");
     }
 
     /// <summary>By EPA's fold: "Counts for the 15 EPAs due in 2026 S2".</summary>

@@ -8,7 +8,13 @@ public sealed class InstitutionConfiguration : IEntityTypeConfiguration<Institut
 {
     public void Configure(EntityTypeBuilder<Institution> builder)
     {
-        builder.ToTable("Institutions");
+        // T438: a semester-1 committee review day, April to September, or none (both null): CommitteeReviewDate.IsValid in SQL.
+        builder.ToTable("Institutions", table => table.HasCheckConstraint(
+            "CK_Institutions_SemesterOneReview",
+            "(\"SemesterOneReviewMonth\" IS NULL AND \"SemesterOneReviewDay\" IS NULL) OR " +
+            "(\"SemesterOneReviewMonth\" BETWEEN 4 AND 9 AND \"SemesterOneReviewDay\" >= 1 AND " +
+            "\"SemesterOneReviewDay\" <= CASE WHEN \"SemesterOneReviewMonth\" IN (4, 6, 9) THEN 30 ELSE 31 END)"));
+        builder.Ignore(entity => entity.ReviewDate);
         builder.Property(entity => entity.Name).HasMaxLength(200).IsRequired();
         builder.Property(entity => entity.ShortCode).HasMaxLength(32).IsRequired();
         builder.Property(entity => entity.ContactEmail).HasMaxLength(320);

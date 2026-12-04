@@ -101,7 +101,7 @@ public sealed class InstitutionEditStatusTests : TestContext
 
         cut.FindAll("input[type=checkbox]").Should().BeEmpty("T400: there is no Active box; Save never asks");
         cut.FindAll("#institution-status").Should().BeEmpty("the Status section says it");
-        var section = cut.Find("section.user-section");
+        var section = cut.Find("section.user-section[aria-labelledby=institution-status-heading]");
         section.GetAttribute("aria-labelledby").Should().Be("institution-status-heading");
         Text(section.QuerySelector("h2")!).Should().Be("Status");
         Text(section.QuerySelector("p")!).Should().Be("Active A new invitation can name it.");
@@ -125,9 +125,9 @@ public sealed class InstitutionEditStatusTests : TestContext
         var cut = RenderPage(new FakeSender(isActive: false));
 
         PageButtons(cut).Select(Text).Should().Equal("Save", "Reactivate…");
-        Text(cut.Find("section.user-section p")).Should().Be(
+        Text(cut.Find("section.user-section[aria-labelledby=institution-status-heading] p")).Should().Be(
             "Inactive No new invitation can name it. Its people, their records and the invitations already sent are kept.");
-        cut.Find("section.user-section p .badge").ClassList.Should().Contain("badge-withdrawn");
+        cut.Find("section.user-section[aria-labelledby=institution-status-heading] p .badge").ClassList.Should().Contain("badge-withdrawn");
         Text(cut.Find(".page-subtitle")).Should().Be("KGK · Inactive");
     }
 
@@ -252,7 +252,7 @@ public sealed class InstitutionEditStatusTests : TestContext
         _auth.SetClaims(new Claim(ClaimTypes.NameIdentifier, "devadmin"));
         var cut = RenderPage(new FakeSender());
 
-        cut.FindAll("section.user-section").Should().ContainSingle();
+        cut.FindAll("section.user-section[aria-labelledby=institution-status-heading]").Should().ContainSingle();
     }
 
     [Fact]
@@ -263,7 +263,7 @@ public sealed class InstitutionEditStatusTests : TestContext
         _auth.SetClaims(new Claim(ClaimTypes.NameIdentifier, "devadmin"));
         var cut = RenderPage(new FakeSender());
 
-        cut.FindAll("section.user-section").Should().BeEmpty();
+        cut.FindAll("section.user-section[aria-labelledby=institution-status-heading]").Should().BeEmpty();
         Text(cut.Find("#institution-status")).Should().Be("Active");
     }
 
@@ -301,8 +301,12 @@ public sealed class InstitutionEditStatusTests : TestContext
 
     private static IElement PageButton(IRenderedFragment cut, string label) => PageButtons(cut).Single(button => Text(button) == label);
 
+    /// <summary>The record's and the Status section's buttons: the review date's section is T438's, with its own tests.</summary>
     private static IReadOnlyList<IElement> PageButtons(IRenderedFragment cut)
-        => cut.FindAll("button").Where(button => button.Closest("dialog") is null).ToList();
+        => cut.FindAll("button")
+            .Where(button => button.Closest("dialog") is null &&
+                             button.Closest("section[aria-labelledby=institution-review-heading]") is null)
+            .ToList();
 
     private static IElement ConfirmButton(IRenderedFragment cut, string label)
         => cut.FindAll("dialog button").Single(button => Text(button) == label);

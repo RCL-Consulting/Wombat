@@ -52,6 +52,8 @@ public sealed class AppealOutcomeMigrationPostgresTests : IAsyncLifetime
             await ExecuteAsync(schema, """ALTER TABLE "CommitteeDecisions" ADD COLUMN "UndecidedNote" character varying(4000)""");
             // T430 added CommitteeReviews.AssessedBeforeSixMonths and SixMonthsEndOn, lent and taken back the same way.
             await ExecuteAsync(schema, """ALTER TABLE "CommitteeReviews" ADD COLUMN "AssessedBeforeSixMonths" boolean NOT NULL DEFAULT false, ADD COLUMN "SixMonthsEndOn" date""");
+            // T438 added Institutions.SemesterOneReviewMonth and SemesterOneReviewDay, lent and taken back the same way.
+            await ExecuteAsync(schema, """ALTER TABLE "Institutions" ADD COLUMN "SemesterOneReviewMonth" integer, ADD COLUMN "SemesterOneReviewDay" integer""");
 
             int upheld, dismissed, remitted, open;
             await using (var db = NewContext(schema))
@@ -91,6 +93,7 @@ public sealed class AppealOutcomeMigrationPostgresTests : IAsyncLifetime
 
             await ExecuteAsync(schema, """ALTER TABLE "CommitteeDecisions" DROP COLUMN "UndecidedNote" """);
             await ExecuteAsync(schema, """ALTER TABLE "CommitteeReviews" DROP COLUMN "AssessedBeforeSixMonths", DROP COLUMN "SixMonthsEndOn" """);
+            await ExecuteAsync(schema, """ALTER TABLE "Institutions" DROP COLUMN "SemesterOneReviewMonth", DROP COLUMN "SemesterOneReviewDay" """);
             (await ExecuteAsync(schema, """UPDATE "CommitteeAppeals" SET "Outcome" = 1 WHERE "Id" = $1""", upheld))
                 .Should().Be(1, "guard: before T307 an Upheld outcome could be stored");
 
