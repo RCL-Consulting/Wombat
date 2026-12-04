@@ -1,11 +1,13 @@
 ---
 id: T439
 title: The clinical audit cannot be filed against PAED-010; the College says to add it to EPA 10's tool list
-status: proposed
-priority:
+status: in_progress
+priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-04
+promoted: 2026-12-04
+started: 2026-12-04
 ---
 
 # T439 — The clinical audit cannot be filed against PAED-010; the College says to add it to EPA 10's tool list

@@ -1,11 +1,12 @@
 ---
 id: T434
 title: The self-assessment's noun reads 'a Self-Assessment and learning plan'
-status: proposed
-priority:
+status: queued
+priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-03
+promoted: 2026-12-04
 ---
 
 # T434 — The self-assessment's noun reads 'a Self-Assessment and learning plan'

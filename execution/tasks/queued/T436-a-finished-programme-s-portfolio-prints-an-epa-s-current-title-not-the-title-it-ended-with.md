@@ -1,11 +1,12 @@
 ---
 id: T436
 title: A finished programme's portfolio prints an EPA's current title, not the title it ended with
-status: proposed
-priority:
+status: queued
+priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-03
+promoted: 2026-12-04
 ---
 
 # T436 — A finished programme's portfolio prints an EPA's current title, not the title it ended with
