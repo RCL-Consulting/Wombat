@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Security;
 using Wombat.Application.Common.Users;
+using Wombat.Application.Features.Curricula;
 using Wombat.Domain.EntrustmentDecisions;
 
 namespace Wombat.Application.Features.EntrustmentDecisions;
@@ -64,8 +65,22 @@ public sealed class GetDecisionsForTraineeQueryHandler
 
         var names = await UserDisplayNames.ResolveAsync(_users, decisions.Select(d => d.RevokedByUserId), cancellationToken);
 
+        // T436: an ended programme's record names each EPA as the programme left it, as its portfolio's STAR table does.
+        var epaNames = await ProgrammeItems.EndedEpaNamesAsync(_dbContext, request.TraineeUserId, cancellationToken);
+
         return decisions
-            .Select(d => d.ToDto() with { RevokedByName = d.RevokedByUserId is null ? null : names.NameOf(d.RevokedByUserId) })
+            .Select(d =>
+            {
+                var dto = d.ToDto();
+                var (code, title) = epaNames.NameOf(d.EpaId, dto.EpaCode, dto.EpaTitle);
+                return dto with
+                {
+                    EpaCode = code,
+                    EpaTitle = title,
+                    RevokedByName = d.RevokedByUserId is null ? null : names.NameOf(d.RevokedByUserId)
+                };
+            })
+            .OrderBy(dto => dto.EpaCode, StringComparer.Ordinal)
             .ToArray();
     }
 }

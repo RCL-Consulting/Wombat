@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Users;
 using Wombat.Application.Features.Activities.Services;
+using Wombat.Application.Features.Curricula;
 using Wombat.Domain.MultiSourceFeedback;
 
 namespace Wombat.Application.Features.MultiSourceFeedback;
@@ -88,7 +89,10 @@ public sealed class GetCampaignAggregateReportQueryHandler
         // to send them to their own (T269).
         var callerIsSubject = MsfCampaignRules.IsCaller(request.Principal, campaign.SubjectUserId);
 
-        var report = _aggregationService.BuildReport(campaign, recorded[campaign.Id], nameTeachingContexts: !callerIsSubject);
+        // T436: a campaign about a trainee whose programme has ended names its EPAs as the record and its portfolio do.
+        var epaNames = await ProgrammeItems.EndedEpaNamesAsync(_dbContext, campaign.SubjectUserId, cancellationToken);
+        var report = _aggregationService.BuildReport(
+            campaign, recorded[campaign.Id], nameTeachingContexts: !callerIsSubject, epaNames: epaNames);
 
         // Before release, which named EPAs the release would record: the predicate it drops an EPA by, asked now (T369,
         // M6). Released, BuildReport has already set each to what was recorded.

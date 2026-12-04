@@ -336,6 +336,32 @@ public sealed class ActivityListProjectionTests
             .Which.Should().BeEquivalentTo([TraineeId, "departed-trainee", AssessorId]);
     }
 
+    /// <summary>
+    /// T436: on an ended programme's record a row names its EPA as the programme left it (the list it ended with); an EPA
+    /// on no such list reads as it stands, and the row's name reads the ended code too.
+    /// </summary>
+    [Fact]
+    public async Task SubjectList_OfAnEndedProgramme_NamesEachEpaAsTheProgrammeLeftIt()
+    {
+        await using var db = await SeededAsync();
+        var profile = Profile(1, active: false, deactivatedOn: new DateOnly(2026, 3, 19));
+        profile.RecordEndedCurriculum(
+        [
+            new Wombat.Domain.Identity.EndedCurriculumItem(
+                1, HistoryEpaId, false, 1, Wombat.Domain.Curricula.QuotaPeriod.Semester, 1, null, null, null, false,
+                "PAED-001-OLD", "Take a history, as it ended")
+        ]);
+        db.TraineeProfiles.Add(profile);
+        await db.SaveChangesAsync();
+
+        var rows = await SubjectListAsync(db);
+
+        Row(rows, 1).Should().Match<ActivitySummaryDto>(row =>
+            row.EpaCode == "PAED-001-OLD" && row.EpaTitle == "Take a history, as it ended");
+        Row(rows, 2).Should().Match<ActivitySummaryDto>(row =>
+            row.EpaCode == "PAED-002" && row.EpaTitle == "Lead a ward round");
+    }
+
     // ---- fixtures ---------------------------------------------------------------------------------------------------
 
     private static async Task<IReadOnlyList<ActivitySummaryDto>> SubjectListAsync(ApplicationDbContext db)

@@ -61,3 +61,29 @@ so, store the title in the ended list and read it there.
   `GetEpaTrajectoryForTraineeTests.AnEndedProgrammesChart_IsHeadedByTheNameItEndedWith`; Domain `EndedCurriculumItemTests`
   (+3). Integration's T312 migration test expects no names (built, not run). Suites: Domain 1220, Application 5147,
   Infrastructure 1370 (+2 skipped), Architecture 58, Web 5624.
+
+### Review fixes (2026-12-04)
+
+- **Also frozen** for an ended preferred profile, through `ProgrammeItems.EndedEpaNamesAsync(traineeUserId)` (the
+  preferred profile when it has ended; empty while it runs) and `NameOf`:
+  - the record's STAR list (`GetDecisionsForTraineeQuery`) and an EPA's STAR history (`GetDecisionHistoryForEpaQuery`),
+    now agreeing with the portfolio's STAR table;
+  - My activities / the record's activity list (`ListActivitiesBySubjectQuery`), its code feeding the row names;
+  - the trajectory's evidence rows (their names, from the ended code), as well as its heading;
+  - the MSF report's covered EPAs (`IMsfAggregationService.BuildReport` takes `epaNames`; `GetCampaignAggregateReport`
+    and the PDF pass them), so the web report and the PDF agree;
+  - an activity's page (`GetActivityByIdQuery`, About card and name) and a graduate's Home (`DecidedOnYours`);
+  - **Proposed:** the STAR certificate (`EntrustmentCertificatePdfService`) of a trainee whose programme has ended prints
+    the ended-with name, its successor line too, consistent with the record and the portfolio.
+- **Left live, with reason:** `ActivityRowDetails` reads no EPA itself (it names from the codes its callers give);
+  its `EpaCodeAsync` has no caller. Its callers left live are working lists of in-flight work across trainees (Needs
+  you, Waiting for you, Decided by you, Waiting for assessors, the reminder, a user's waiting requests); committee
+  actions (agenda planning, starting a review, decisions due, sampling warnings, ratify) act on running programmes and
+  a review stores its own snapshot; STAR admin lists, staging and revoking; the expiry job's and move notices' emails
+  (an event's words at the time); programme oversight (coverage, MSF programme coverage, paused items of a running
+  programme); and the catalogue's own pages.
+- **Tests added:** `EndedCurriculumListTests.HerStarList_AndAnEpasStarHistory_NameTheEpaAsTheProgrammeLeftIt`,
+  `ActivityListProjectionTests.SubjectList_OfAnEndedProgramme_NamesEachEpaAsTheProgrammeLeftIt`,
+  `GetEpaTrajectoryForTraineeTests.AnEndedProgrammesChart_IsHeadedByTheNameItEndedWith` (evidence row name),
+  `LearnerFeedbackCampaignTests.TheReport_OfAnEndedTraineesCampaign_NamesTheEpaAsTheProgrammeLeftIt`. Suites: Domain
+  1220, Application 5150, Infrastructure 1370 (+2 skipped), Architecture 58, Web 5624; Integration built.

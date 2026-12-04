@@ -1,3 +1,4 @@
+using Wombat.Application.Features.Curricula;
 using Wombat.Domain.MultiSourceFeedback;
 
 namespace Wombat.Application.Features.MultiSourceFeedback;
@@ -15,10 +16,15 @@ public interface IMsfAggregationService
     /// them (<see cref="MsfCampaignAggregateReportDto.TeachingContextsResponded" />). True only for the campaign's own
     /// report to whoever runs it; never for the trainee, the portfolio PDF or a committee snapshot. (T164)
     /// </param>
+    /// <param name="epaNames">
+    /// The subject's ended programme's EPA names (T436, <see cref="ProgrammeItems.EndedEpaNames" />): a covered EPA on the
+    /// list it ended with is named as the programme left it. Null or empty, as the EPA stands.
+    /// </param>
     MsfCampaignAggregateReportDto BuildReport(
         MsfCampaign campaign,
         IEnumerable<MsfRecordedEpa> recordedEpas,
-        bool nameTeachingContexts = false);
+        bool nameTeachingContexts = false,
+        IReadOnlyDictionary<int, EndedEpaName>? epaNames = null);
 }
 
 public sealed class MsfAggregationService : IMsfAggregationService
@@ -26,7 +32,8 @@ public sealed class MsfAggregationService : IMsfAggregationService
     public MsfCampaignAggregateReportDto BuildReport(
         MsfCampaign campaign,
         IEnumerable<MsfRecordedEpa> recordedEpas,
-        bool nameTeachingContexts = false)
+        bool nameTeachingContexts = false,
+        IReadOnlyDictionary<int, EndedEpaName>? epaNames = null)
     {
         ArgumentNullException.ThrowIfNull(campaign);
         ArgumentNullException.ThrowIfNull(recordedEpas);
@@ -118,15 +125,16 @@ public sealed class MsfAggregationService : IMsfAggregationService
             survivingCategoryCount,
             campaign.CoveredEpas
                 .Where(covered => covered.Epa is not null)
-                .Select(covered => new MsfCoveredEpaDto(
-                    covered.EpaId,
-                    covered.Epa.Code,
-                    covered.Epa.Title,
-                    recordedEpaIds.Contains(covered.EpaId))
+                .Select(covered =>
                 {
-                    // Once released, what will be recorded is what was (T369, M6). Before, the report query asks the
-                    // release's own predicate; nothing here can.
-                    WillBeRecorded = released && recordedEpaIds.Contains(covered.EpaId)
+                    // T436: an ended programme's EPA as the programme left it.
+                    var (code, title) = epaNames.NameOf(covered.EpaId, covered.Epa.Code, covered.Epa.Title);
+                    return new MsfCoveredEpaDto(covered.EpaId, code, title, recordedEpaIds.Contains(covered.EpaId))
+                    {
+                        // Once released, what will be recorded is what was (T369, M6). Before, the report query asks the
+                        // release's own predicate; nothing here can.
+                        WillBeRecorded = released && recordedEpaIds.Contains(covered.EpaId)
+                    };
                 })
                 .OrderBy(covered => covered.Code, StringComparer.Ordinal)
                 .ToList(),

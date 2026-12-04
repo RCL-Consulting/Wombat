@@ -994,7 +994,9 @@ public sealed class PortfolioPdfServiceTests
     private sealed class ThrowingMsfAggregationService : IMsfAggregationService
     {
         // Never reached: the seeded data has no released MSF campaigns.
-        public MsfCampaignAggregateReportDto BuildReport(MsfCampaign campaign, IEnumerable<MsfRecordedEpa> recordedEpas, bool nameTeachingContexts = false)
+        public MsfCampaignAggregateReportDto BuildReport(
+            MsfCampaign campaign, IEnumerable<MsfRecordedEpa> recordedEpas, bool nameTeachingContexts = false,
+            IReadOnlyDictionary<int, Wombat.Application.Features.Curricula.EndedEpaName>? epaNames = null)
             => throw new NotSupportedException();
     }
 

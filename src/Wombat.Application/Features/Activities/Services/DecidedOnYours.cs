@@ -4,6 +4,7 @@ using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Security;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Queries;
+using Wombat.Application.Features.Curricula;
 using Wombat.Application.Features.Curricula.Quota;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Activities.Workflow;
@@ -159,6 +160,14 @@ public static class DecidedOnYours
                     .Select(epa => new { epa.Id, epa.Code, epa.Title, epa.IsActive })
                     .ToListAsync(cancellationToken))
                 .ToDictionary(epa => epa.Id, epa => (epa.Code, epa.Title, InForce: epa.IsActive));
+        // T436: a graduate's Home reads her ended programme, and names each EPA as the programme left it.
+        var endedNames = await ProgrammeItems.EndedEpaNamesAsync(dbContext, callerUserId, cancellationToken);
+        foreach (var (epaId, epa) in epas.ToList())
+        {
+            var (code, title) = endedNames.NameOf(epaId, epa.Code, epa.Title);
+            epas[epaId] = (code, title, epa.InForce);
+        }
+
         (string Code, string Title, bool InForce)? EpaOf(Activity activity)
             => activity.EpaId is int epaId && epas.TryGetValue(epaId, out var found) ? found : null;
 

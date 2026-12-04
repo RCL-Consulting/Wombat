@@ -54,7 +54,7 @@ internal sealed partial class PortfolioPdfService
             cancellationToken);
 
         var msfReports = msfCampaigns
-            .Select(campaign => _msfAggregationService.BuildReport(campaign, recordedMsfEpas[campaign.Id]))
+            .Select(campaign => _msfAggregationService.BuildReport(campaign, recordedMsfEpas[campaign.Id], epaNames: epaNames))
             .ToList();
 
         // The releasers by name (T142, cdS12), in one read through the shared name map.
@@ -66,13 +66,7 @@ internal sealed partial class PortfolioPdfService
         return new MsfSectionData(MsfSectionData.PrintOrder(msfReports
             .Select(report => report with
             {
-                ReleasedByName = report.ReleasedByUserId is { } releaser ? names.GetValueOrDefault(releaser, releaser) : null,
-                // T436: an EPA on the list an ended programme ended with, as the programme left it.
-                CoveredEpas = report.CoveredEpas
-                    .Select(epa => epaNames.GetValueOrDefault(epa.EpaId) is { } ended
-                        ? epa with { Code = ended.Code, Title = ended.Title }
-                        : epa)
-                    .ToList()
+                ReleasedByName = report.ReleasedByUserId is { } releaser ? names.GetValueOrDefault(releaser, releaser) : null
             })));
     }
 }

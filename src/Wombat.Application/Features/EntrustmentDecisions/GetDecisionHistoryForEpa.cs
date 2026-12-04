@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Security;
+using Wombat.Application.Features.Curricula;
 using Wombat.Domain.EntrustmentDecisions;
 
 namespace Wombat.Application.Features.EntrustmentDecisions;
@@ -52,6 +53,15 @@ public sealed class GetDecisionHistoryForEpaQueryHandler
             .ThenByDescending(d => d.Id)
             .ToListAsync(cancellationToken);
 
-        return decisions.Select(d => d.ToDto()).ToArray();
+        // T436: an ended programme's record names the EPA as the programme left it, as its STAR list does.
+        var epaNames = await ProgrammeItems.EndedEpaNamesAsync(_dbContext, request.TraineeUserId, cancellationToken);
+        return decisions
+            .Select(d =>
+            {
+                var dto = d.ToDto();
+                var (code, title) = epaNames.NameOf(d.EpaId, dto.EpaCode, dto.EpaTitle);
+                return dto with { EpaCode = code, EpaTitle = title };
+            })
+            .ToArray();
     }
 }

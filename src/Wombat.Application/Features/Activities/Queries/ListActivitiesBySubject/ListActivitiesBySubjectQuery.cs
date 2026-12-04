@@ -5,6 +5,7 @@ using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Security;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Services;
+using Wombat.Application.Features.Curricula;
 using Wombat.Application.Features.Curricula.Quota;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Activities.Workflow;
@@ -165,6 +166,24 @@ public sealed class ListActivitiesBySubjectQueryHandler : IRequestHandler<ListAc
                         .FirstOrDefault()
                 })
             .ToListAsync(cancellationToken);
+
+        // T436: an ended programme's record names each EPA as the programme left it; a running one reads the EPA as it is.
+        var epaNames = await ProgrammeItems.EndedEpaNamesAsync(_dbContext, request.SubjectUserId, cancellationToken);
+        if (epaNames.Count > 0)
+        {
+            rows = rows
+                .Select(row =>
+                {
+                    if (row.EpaCode is null)
+                    {
+                        return row;
+                    }
+
+                    var (code, title) = epaNames.NameOf(row.EpaId, row.EpaCode, row.EpaTitle ?? string.Empty);
+                    return row with { EpaCode = code, EpaTitle = title };
+                })
+                .ToList();
+        }
 
         var pageFacts = rows
             .Select(row => new ActivityRowFacts(

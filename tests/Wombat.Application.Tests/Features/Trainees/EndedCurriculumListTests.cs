@@ -182,6 +182,28 @@ public sealed class EndedCurriculumListTests
     }
 
     [Fact]
+    public async Task HerStarList_AndAnEpasStarHistory_NameTheEpaAsTheProgrammeLeftIt()
+    {
+        // T436 review: the STAR list on her record agrees with her portfolio's STAR table, frozen at the end.
+        await using var db = CreateDb();
+        await SeedAsync(db);
+        await CompleteAsync(db);
+        var epa = db.Epas.Single(entity => entity.Id == 3);
+        epa.Title = "Corrected title";
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var stars = await new GetDecisionsForTraineeQueryHandler(db, FakeUserDirectory.Empty).Handle(
+            new GetDecisionsForTraineeQuery(Graduate, TestPrincipals.Administrator()), CancellationToken.None);
+        stars.Single(star => star.EpaId == 3).EpaTitle.Should().Be("Manage a ward");
+        stars.Select(star => star.EpaCode).Should().Equal("PAED-001", "PAED-002", "PAED-003");
+
+        var history = await new GetDecisionHistoryForEpaQueryHandler(db).Handle(
+            new GetDecisionHistoryForEpaQuery(Graduate, 3, TestPrincipals.Administrator()), CancellationToken.None);
+        history.Single().EpaTitle.Should().Be("Manage a ward");
+    }
+
+    [Fact]
     public async Task AListStoredBeforeT436_HoldsNoNames_AndItsRecordReadsTheLiveOnes()
     {
         await using var db = CreateDb();

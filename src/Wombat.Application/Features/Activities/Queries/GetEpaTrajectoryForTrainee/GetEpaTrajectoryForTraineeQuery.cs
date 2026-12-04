@@ -325,7 +325,7 @@ public sealed class GetEpaTrajectoryForTraineeQueryHandler
             ? (new Dictionary<int, string>(), null)
             : await NameRowsAsync(
                 _users, readable, ratings.Select(rating => rating.ActivityId).ToArray(),
-                ratings.Select(rating => rating.AssessorUserId), request.Principal, cancellationToken);
+                ratings.Select(rating => rating.AssessorUserId), request.Principal, ladders.EpaNames, cancellationToken);
 
         return rawPoints
             .GroupBy(entry => entry.EpaId)
@@ -615,6 +615,7 @@ public sealed class GetEpaTrajectoryForTraineeQueryHandler
         int[] activityIds,
         IEnumerable<string> assessorUserIds,
         ClaimsPrincipal principal,
+        IReadOnlyDictionary<int, EndedEpaName> epaNames,
         CancellationToken cancellationToken)
     {
         var rows = await (
@@ -663,7 +664,8 @@ public sealed class GetEpaTrajectoryForTraineeQueryHandler
                 row.CreatedByUserId,
                 row.CurrentState,
                 row.EpaId,
-                row.EpaCode,
+                // T436: an ended programme's row is named by the code its EPA ended with, as the chart is headed.
+                row.EpaCode is null ? null : epaNames.NameOf(row.EpaId, row.EpaCode, string.Empty).Code,
                 row.ObservedOn,
                 row.ObservedOnDeclared,
                 row.DataJson,

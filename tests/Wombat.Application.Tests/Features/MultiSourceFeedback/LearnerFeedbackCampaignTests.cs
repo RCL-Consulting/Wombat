@@ -314,6 +314,40 @@ public sealed class LearnerFeedbackCampaignTests
     }
 
     /// <summary>
+    /// T436: a campaign about a trainee whose programme has ended names its EPAs as the programme left them, as the
+    /// record and the portfolio do; a retitle after the end does not reach it. While the programme runs it reads live.
+    /// </summary>
+    [Fact]
+    public async Task TheReport_OfAnEndedTraineesCampaign_NamesTheEpaAsTheProgrammeLeftIt()
+    {
+        await using var db = CreateDb();
+        Seed(db);
+        var campaign = AddUnderReviewCampaign(db, LearnerFeedbackTemplateId, [Paed015],
+            (MsfRespondentCategory.Learner, "Ward round"));
+        await db.SaveChangesAsync();
+        (await db.Epas.SingleAsync(epa => epa.Id == Paed015)).Title = "Teach, supervise and assess";
+        await db.SaveChangesAsync();
+
+        (await ReportAsync(db, campaign.Id, TestPrincipals.Administrator()))!.CoveredEpas.Single().Title
+            .Should().Be("Teach, supervise and assess", "a running programme reads the EPA as it stands");
+
+        var profile = await db.Set<TraineeProfile>().SingleAsync();
+        var lastDay = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+        profile.Deactivate(lastDay, lastDay);
+        profile.RecordEndedCurriculum(
+        [
+            new EndedCurriculumItem(
+                515, Paed015, false, 1, Wombat.Domain.Curricula.QuotaPeriod.AcademicYear, 4, null, null, null, false,
+                "PAED-015", "Teach and supervise")
+        ]);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        (await ReportAsync(db, campaign.Id, TestPrincipals.Administrator()))!.CoveredEpas.Single()
+            .Should().Match<MsfCoveredEpaDto>(epa => epa.Code == "PAED-015" && epa.Title == "Teach and supervise");
+    }
+
+    /// <summary>
     /// The other direction: an <c>msf_cpsa</c> row naming a learner-feedback campaign, which no release writes, does not
     /// make it recorded. Each campaign is read from its own kind's type, not from whichever type names it.
     /// </summary>

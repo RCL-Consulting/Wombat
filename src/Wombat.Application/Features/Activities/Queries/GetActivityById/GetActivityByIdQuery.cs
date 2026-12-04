@@ -3,6 +3,7 @@ using MediatR;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Services;
+using Wombat.Application.Features.Curricula;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Epas;
@@ -86,6 +87,14 @@ public sealed class GetActivityByIdQueryHandler : IRequestHandler<GetActivityByI
                 .Where(candidate => candidate.Id == activity.EpaId.Value)
                 .Select(candidate => new { candidate.Code, candidate.Title, candidate.IsActive })
                 .FirstOrDefaultAsync(cancellationToken);
+        // T436: an activity on an ended programme's record names its EPA as the programme left it, as the record's list does.
+        if (epa is not null)
+        {
+            var epaNames = await ProgrammeItems.EndedEpaNamesAsync(_dbContext, activity.SubjectUserId, cancellationToken);
+            var (endedCode, endedTitle) = epaNames.NameOf(activity.EpaId, epa.Code, epa.Title);
+            epa = epa with { Code = endedCode, Title = endedTitle };
+        }
+
         var epaCode = epa?.Code;
 
         var form = PinnedForm.Parse(activity.SchemaJson, activity.WorkflowJson);

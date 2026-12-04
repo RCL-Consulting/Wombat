@@ -220,6 +220,32 @@ public static class ProgrammeItems
     }
 
     /// <summary>
+    /// <see cref="EndedEpaNames(TraineeProfile?)" /> for <paramref name="traineeUserId" />'s record: their preferred profile
+    /// (<see cref="Wombat.Application.Common.Security.TraineeScopeResolver.PreferredProfiles" />), the programme every reader
+    /// of a trainee's record reads. Empty while that programme runs, and for no profile.
+    /// </summary>
+    public static async Task<IReadOnlyDictionary<int, EndedEpaName>> EndedEpaNamesAsync(
+        IApplicationDbContext dbContext,
+        string traineeUserId,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(dbContext);
+
+        var profile = await Wombat.Application.Common.Security.TraineeScopeResolver.PreferredProfiles(dbContext)
+            .AsNoTracking()
+            .Where(entity => entity.UserId == traineeUserId && !entity.IsActive)
+            .FirstOrDefaultAsync(cancellationToken);
+        return EndedEpaNames(profile);
+    }
+
+    /// <summary>The ended-with name of <paramref name="epaId" /> when the map holds one, else the live one (T436).</summary>
+    public static (string Code, string Title) NameOf(
+        this IReadOnlyDictionary<int, EndedEpaName>? names, int? epaId, string code, string title)
+        => epaId is { } id && names is not null && names.TryGetValue(id, out var ended)
+            ? (ended.Code, ended.Title)
+            : (code, title);
+
+    /// <summary>
     /// How many ended programmes on <paramref name="curriculumId" /> hold <paramref name="curriculumItemId" /> on the list
     /// they ended with (T312, review B1): what a removal of the item would rewrite.
     /// </summary>

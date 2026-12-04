@@ -1053,6 +1053,9 @@ public sealed class GetEpaTrajectoryForTraineeTests
 
         (trajectory.EpaCode, trajectory.EpaTitle).Should().Be((before.EpaCode, before.EpaTitle));
         trajectory.EpaTitle.Should().NotBe("Retitled after the end");
+        // Each evidence row is named by the code it ended with too (T436 review), as My activities names it.
+        trajectory.Points.Single().ActivityName.Should().Be(before.Points.Single().ActivityName)
+            .And.Contain(before.EpaCode).And.NotContain("RENAMED-7");
     }
 
     /// <summary>

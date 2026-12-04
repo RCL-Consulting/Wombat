@@ -7,6 +7,7 @@ using QuestPDF.Infrastructure;
 using Wombat.Application.Common.Email;
 using Wombat.Application.Common.Interfaces;
 using Wombat.Application.Common.Options;
+using Wombat.Application.Features.Curricula;
 using Wombat.Application.Features.EntrustmentDecisions;
 using Wombat.Domain.Curricula;
 using Wombat.Domain.EntrustmentDecisions;
@@ -259,11 +260,20 @@ internal sealed class EntrustmentCertificatePdfService : IEntrustmentCertificate
             .Select(scale => scale.Name)
             .FirstOrDefaultAsync(cancellationToken);
 
+        // T436 (Proposed): a STAR of a trainee whose programme has ended names its EPA as the programme left it, as the
+        // record and the portfolio's STAR table do. A successor is a STAR on the same EPA, so it reads the same name.
+        var epaNames = await ProgrammeItems.EndedEpaNamesAsync(_dbContext, decision.TraineeUserId, cancellationToken);
+        var (epaCode, epaTitle) = epaNames.NameOf(decision.EpaId, decision.Epa.Code, decision.Epa.Title);
+        if (successor is not null)
+        {
+            successor = successor with { EpaCode = epaNames.NameOf(decision.EpaId, successor.EpaCode, string.Empty).Code };
+        }
+
         return new CertificateData(
             DecisionId: decision.Id,
             TraineeName: names(decision.TraineeUserId),
-            EpaCode: decision.Epa.Code,
-            EpaTitle: decision.Epa.Title,
+            EpaCode: epaCode,
+            EpaTitle: epaTitle,
             LevelLabel: decision.AuthorisedLevel.Label,
             LevelDescription: decision.AuthorisedLevel.Description,
             CollegeName: await CollegeNameAsync(decision.Epa.SubSpecialityId, cancellationToken),
