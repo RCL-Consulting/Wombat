@@ -139,8 +139,8 @@ public sealed class WeeklyCoordinatorDigestPostgresTests : IAsyncLifetime
 
                 var template = new MsfTemplate { Name = "T117 MSF" };
                 db.MsfTemplates.Add(template);
-                var underReviewA = Campaign(template, "a-busy", today);
-                var underReviewB = Campaign(template, "b-idle", today);
+                var underReviewA = Campaign(template, "a-busy", host, today);
+                var underReviewB = Campaign(template, "b-idle", elsewhere.Id, today);
                 db.MsfCampaigns.AddRange(underReviewA, underReviewB);
 
                 db.CommitteeReviews.AddRange(
@@ -219,11 +219,12 @@ public sealed class WeeklyCoordinatorDigestPostgresTests : IAsyncLifetime
         return trainee;
     }
 
-    private static MsfCampaign Campaign(MsfTemplate template, string subjectUserId, DateOnly today)
+    private static MsfCampaign Campaign(MsfTemplate template, string subjectUserId, int raisedAt, DateOnly today)
         => new()
         {
             Template = template,
             SubjectUserId = subjectUserId,
+            InstitutionId = raisedAt, // T153: the institution that raised it
             CreatedByUserId = "someone",
             CreatedOn = DateTime.UtcNow.AddDays(-40),
             OpensOn = today.AddDays(-40),

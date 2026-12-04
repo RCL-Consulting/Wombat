@@ -120,9 +120,9 @@ public sealed class StartPreviewPostgresTests : IAsyncLifetime
                 reviewId = review.Id;
 
                 db.MsfCampaigns.AddRange(
-                    Campaign(template.Id, MsfCampaignState.Released, new DateTime(2026, 9, 10, 18, 0, 0, DateTimeKind.Utc)),
-                    Campaign(template.Id, MsfCampaignState.UnderReview, new DateTime(2026, 9, 20, 18, 0, 0, DateTimeKind.Utc)),
-                    Campaign(template.Id, MsfCampaignState.Released, new DateTime(2026, 6, 30, 18, 0, 0, DateTimeKind.Utc)));
+                    Campaign(template.Id, host, MsfCampaignState.Released, new DateTime(2026, 9, 10, 18, 0, 0, DateTimeKind.Utc)),
+                    Campaign(template.Id, host, MsfCampaignState.UnderReview, new DateTime(2026, 9, 20, 18, 0, 0, DateTimeKind.Utc)),
+                    Campaign(template.Id, host, MsfCampaignState.Released, new DateTime(2026, 6, 30, 18, 0, 0, DateTimeKind.Utc)));
                 await db.SaveChangesAsync();
             }
 
@@ -152,11 +152,12 @@ public sealed class StartPreviewPostgresTests : IAsyncLifetime
         }
     }
 
-    private static MsfCampaign Campaign(int templateId, MsfCampaignState state, DateTime closed)
+    private static MsfCampaign Campaign(int templateId, int raisedAt, MsfCampaignState state, DateTime closed)
         => new()
         {
             SubjectUserId = TraineeUserId,
             TemplateId = templateId,
+            InstitutionId = raisedAt, // T153: the institution that raised it
             CreatedByUserId = "coordinator-t361",
             CreatedOn = closed.AddDays(-30),
             OpensOn = DateOnly.FromDateTime(closed.AddDays(-30)),
