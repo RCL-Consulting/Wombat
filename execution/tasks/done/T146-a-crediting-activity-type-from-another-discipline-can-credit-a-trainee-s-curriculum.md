@@ -1,13 +1,14 @@
 ---
 id: T146
 title: A crediting activity type from another discipline can credit a trainee's curriculum
-status: in_progress
+status: done
 priority: P3
 owner: agent
 model: opus
 depends_on: []
 created: 2026-09-23
 started: 2026-12-04
+completed: 2026-12-04
 ---
 
 # T146 — A type scoped to one discipline credits whatever curriculum its subject is on

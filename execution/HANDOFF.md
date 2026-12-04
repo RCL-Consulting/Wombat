@@ -6,21 +6,7 @@ Cap: 80 lines. The most recent session only; `harness.py trim` archives the rest
 
 The 2 December part (the second drain, T106, the College message, flow 21's design) is in `log/_handoff_history.md`.
 
-**Flow 21 done (T420, 2026-12-03):** squash `1bd18cf4`; replay "Acts 1-3 fresh + 3 checks" on `wombat_scenario_t420`
-(kept, with the sink and dumps post-act1..3, post-actA): acts `f7396ad0`, `42adb9de`, `a2b0090a`, checks `6b5bd8b8`;
-no flow 21 fault. Design system **version 67** (planned 63; the type's releases moved the count): records `5a08c5dd`,
-index `a3363b8f`; T338's 13 redrawn icons re-uploaded. DESIGN.md's condition read brought to the code (`75116a7c`).
-BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
-- **Third drain (operator: "empty the queue", 2026-12-03):** six proposals promoted (T425 decided: drop a hidden
-  field's value at every save, then "drop, but record it"); q20–q23, one Opus each, Sonnet reviews (T425 three), squashed:
-  T422 `e18177fb` (one role-aware list rule: a CollegeAdmin's institution claim no longer reads that institution's
-  types), T424/T426/T427 `b3c7965b`, T423 `36682d73`, T425 `e773d975` (migration T425_TransitionDroppedJson; a
-  `#save-draft` history row; the audit names fields only). Integration 604 once on master. T428 proposed.
-- **For review (the operator's):** T423's ", set by ‹owner›" headings and "(i of n)"; T425's refusal words
-  (build-contracts § 6) and the S1–S3 notes (erasure leaves free text; access report omits DroppedJson; a nominated
-  field no `field:` rule names can still be hidden); 3.19 not yet replayed live. Harness: `task propose` drops `--why`.
-- **Then T428** (operator: "promote T428 and do it"): `9ecb2b76`, migration T428_EvidenceActivityTypeId; a clashing
-  evidence line's label names its owner. Suites 1176/5169/1348/58/5623/604.
+Flow 21 (T420), the third drain and T428 are in `log/_handoff_history.md`.
 - **T275 done:** dev moved to PostgreSQL 18.3 (port 5433): the operator reset the 18 cluster's postgres password and made
   `wombat`; `wombat_t002_verify` restored there (counts match), user secret's port 5432 → 5433, Integration 604/604 on 18.
   16 left running (ClinicAssist; the old wombat copy and replay DBs stay there). Production's version not read (SSH
@@ -75,5 +61,11 @@ BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
   migrations T439, T139, T438 applied (no trainee profiles on production, so T139 rewrote nothing); PAED-010 lists
   `clinical_audit`; 23 types unchanged; health, smoke (12/12) and cookie checks pass. Mail still blocked (465/587/25 silent).
 
-**Next:** T437 when the host replies (test 465 from the box, then a reset); the logbook for T170's form; T152 drop or
-keep; a replay of 2.30 (leave), A.8.2 and act 6's retitle against these changes.
+- **The queue emptied (operator: "complete the queued tasks", 2026-12-04):** T152 dropped (the College, `4a391d83`);
+  q33-q35, Opus builds, Sonnet reviews (two rounds for T153), cherry-picked: T146 `cfd2b66b` (D62: a crediting type files
+  only inside its scope; menu agrees), T171 `cc1c90f9` (D64: an audited move to the current version; refused when credit
+  differs), T153 `32ff7b12`+`597494c9` (D63: a campaign keeps the institution that raised it, migration
+  T153_MsfCampaignInstitution; picker = create; trainee list active only). Suites 1274/5234/1390/60/5653/606.
+  **For review (Proposed):** D62, D63, D64. **For the deploy:** T153's migration (fills every campaign).
+
+**Next:** T437 when the host replies (test 465 from the box, then a reset); the logbook for T170's form; a replay of 2.30 (leave), A.8.2 and act 6's retitle against these changes.

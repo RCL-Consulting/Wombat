@@ -1,12 +1,13 @@
 ---
 id: T153
 title: A trainee who has left an institution still files new activities there, and is shown its staff to nominate
-status: in_progress
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-24
 started: 2026-12-04
+completed: 2026-12-04
 ---
 
 # T153 — A trainee who has left an institution still files new activities there, and is shown its staff to nominate

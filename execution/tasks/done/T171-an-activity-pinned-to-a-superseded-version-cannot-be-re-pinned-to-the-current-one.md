@@ -1,12 +1,13 @@
 ---
 id: T171
 title: An activity pinned to a superseded version cannot be re-pinned to the current one
-status: in_progress
+status: done
 priority: P3
 owner: agent
 depends_on: []
 created: 2026-09-24
 started: 2026-12-04
+completed: 2026-12-04
 ---
 
 # T171 — An activity stranded on a superseded version has no way onto the current one

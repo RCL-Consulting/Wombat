@@ -19,7 +19,8 @@ editors (T420, `1bd18cf4`; T019's features), done 2026-12-03, design system vers
 
 - **The runbook** (`knowledge/scenario-paediatrics/`): **replayed whole on 2026-12-03** against master, PG 18 and a sink
   (`design/replays/2026-12-03-full/`): 342 steps, no regression; earlier: T403 (2026-11-29); acts 4, 5, A.1 and A.7.12 against flow 20 (T405); acts 1-3 fresh against flow 21 (T420, 12-03): no regression.
-- **Open: 4 queued (T146, T152, T153, T171); none in progress; 1 blocked (T128); 2 proposed (T437 production's mail, T440).**
+- **Open: queue empty; none in progress; 1 blocked (T128); 2 proposed (T437 production's mail, T440).** 2026-12-04: T146 (D62),
+  T153 (D63), T171 (D64) done; T152 dropped (the College). Not yet deployed: migration T153_MsfCampaignInstitution.
   From the College's answers: T429, T430, T431, T170 and T432 done 2026-12-03. T275 done: dev on PG 18.
   - **Two drains** (2026-12-01, 12-02): 79 closed; then T106 split, T421 (F1), T420 (flow 21). T406, T415 done.
 - **The College answered the follow-up (2026-12-04, § 3F):** built the same day: T139 (4 years plus leave), T438 (review date per institution), T439 (audit on EPA 10); with T433–T436; the logbook (self-assessment form) not yet received; T152 is the operator's to drop or keep.
@@ -32,7 +33,7 @@ editors (T420, `1bd18cf4`; T019's features), done 2026-12-03, design system vers
 
 - **T437:** the mail host (rs62.cphost.co.za) blocks production's IP; ticket raised 2026-12-04. When lifted: test 465
   from the box, then a password reset.
-- Decide T128; the logbook for T170's form; T152 drop or keep. The drain is deployed (2026-12-04 10:17, `5237bd69`).
+- Decide T128; the logbook for T170's form; T152 drop or keep. The drain is deployed (2026-12-04 10:17, `5237bd69`); T153's migration is not.
 
 ## Open questions
 
