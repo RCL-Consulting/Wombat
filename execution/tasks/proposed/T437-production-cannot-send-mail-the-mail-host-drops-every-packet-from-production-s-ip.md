@@ -27,7 +27,8 @@ created: 2026-12-04
 
 Observed 2026-12-04: `mail.rcl.co.za` (169.239.217.62, `rs62.cphost.co.za`, Exim on a shared cPanel host at cphost)
 answers nothing from 172.236.8.144: ping, 80, 465, 587 and 25 all time out. Production reaches other SMTP hosts on 465,
-and the dev machine reaches rs62 on 465 and 587, so the block is on rs62's side. Inferred: a server-level firewall
+and the dev machine reaches rs62 on 465 and 587, so the block is on rs62's side. The ClinicAssist Linode (172.239.127.48, same provider) reaches rs62 on 465, 587 and
+80, so neither Linode nor Wombat's lack of a Linode Cloud Firewall is the cause. Inferred: a server-level firewall
 (LFD/cPHulk) banned the IP after the failed SMTP logins; it does not show in the customer's Imunify360 list.
 
 ## What to build
