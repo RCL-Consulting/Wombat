@@ -163,6 +163,40 @@ public sealed class ActivityPageSeedShapesTests : TestContext
         model.Status(null).Body.Should().Be("Record the discussion, or return it with a note Sipho Ndlovu will read.");
     }
 
+    // ---- the type as a common noun (T434) ----
+
+    [Fact]
+    public void ASignedOffSelfAssessment_IsASelfAssessmentAndLearningPlan_OnTheCardAndInAbout()
+    {
+        // The seeded name, as the catalogue gives it, and the page as its registrar sees it once the mentor signed it off.
+        var name = Wombat.Infrastructure.Persistence.ActivityTypeSeedCatalogue.Entries
+            .Single(entry => entry.Key == "self_assessment_cpsa").Name;
+        var detail = Detail(
+            "self_assessment_cpsa", name, "signed_off", "Signed off",
+            new ActivityHolderDto(ActivityHolderKind.Done, null, null, false, Moved),
+            [CreateRow("draft", "Draft"),
+             Row(2, "draft", "submitted", "submit", "Draft", "Awaiting sign-off", Subject, "Sipho Ndlovu", Created),
+             Row(3, "submitted", "signed_off", "sign_off", "Awaiting sign-off", "Signed off", "mentor-1", "Mohammed Patel", Moved)],
+            [], "{}", nominee: "Mohammed Patel");
+        var cut = Render(new PageSender(detail));
+
+        cut.Markup.Should().Contain("A self-assessment and learning plan credits nothing. Nothing more happens to it.");
+        cut.Markup.Should().Contain("None: a self-assessment and learning plan credits nothing");
+        cut.Markup.Should().NotContain("Self-Assessment and learning plan", "never half lower-cased");
+    }
+
+    [Theory]
+    [InlineData("Self-Assessment and Learning Plan (Paediatrics)", "self-assessment and learning plan")]
+    [InlineData("Multi-Source Feedback (Paediatrics)", "multi-source feedback")]
+    [InlineData("Case-Based Discussion (Paediatrics)", "case-based discussion")]
+    [InlineData("Reflective Exercise (Paediatrics)", "reflective exercise")]
+    [InlineData("Mini-CEX (Paediatrics)", "Mini-CEX")]
+    [InlineData("DOPS (Paediatrics)", "DOPS")]
+    [InlineData("KGK Teaching Session Log", "KGK teaching session log")]
+    [InlineData("X-ray Review", "x-ray review")]
+    public void NounOf_LowersEachCapitalisedWord_PartByPart_AndKeepsAnAcronym(string typeName, string noun)
+        => ActivityPageModel.NounOf(typeName).Should().Be(noun);
+
     [Theory]
     [InlineData("complete", "complete it")]
     [InlineData("sign_off", "sign it off")]

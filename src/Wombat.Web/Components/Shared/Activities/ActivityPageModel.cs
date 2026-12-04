@@ -845,10 +845,15 @@ public sealed class ActivityPageModel
 
     public static string Possessive(string name) => $"{name}'s";
 
+    /// <summary>
+    /// Lower-cases each capitalised word, a hyphenated one part by part ("Self-Assessment" → "self-assessment",
+    /// "Case-Based" → "case-based", T434), and keeps a word with an acronym in it as it is ("DOPS", "KGK", "Mini-CEX").
+    /// </summary>
     private static string LowerFirstWords(string text)
         => string.Join(' ', text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(word =>
-            word.Length > 1 && char.IsUpper(word[0]) && word.Skip(1).All(character => !char.IsUpper(character))
-                ? char.ToLowerInvariant(word[0]) + word[1..]
+            word.Length > 1 && char.IsUpper(word[0])
+                && word.Split('-').All(part => part.Skip(1).All(character => !char.IsUpper(character)))
+                ? string.Join('-', word.Split('-').Select(part => part.Length == 0 ? part : char.ToLowerInvariant(part[0]) + part[1..]))
                 : word));
 
     private static string Capitalise(string text)

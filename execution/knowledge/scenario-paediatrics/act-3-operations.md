@@ -548,7 +548,8 @@ Expect: The picker lists it under Discussed or reviewed, not rated. Its form has
   waits for you.", with Dr du Plessis's portfolio review (Step 3.22, left with him) as the next row; the state is
   Signed off and read-only to both, and the Sign off row is credited "—". molefe@kgk.wombat.local is emailed "Your
   Self-Assessment and Learning Plan (Paediatrics) moved to Signed off" (R3-A02's shape). Dr Molefe's progress does not
-  change.
+  change. About's Credit reads "None: a self-assessment and learning plan credits nothing", and once signed off her
+  status card "A self-assessment and learning plan credits nothing. Nothing more happens to it." (T434).
 Actual (2026-12-03, full replay, wombat_scenario_r1203): Played last, after 3.57 (16:58 SAST). Self-Assessment and
   Learning Plan (Paediatrics) under "Discussed or reviewed, not rated". Its form: Self-assessment (Mentor, Period
   from, Period to, Self-reflection on the milestones achieved, Learning plan) and Mentor's sign-off, "Mohammed Patel
@@ -569,7 +570,8 @@ Actual (2026-12-03, full replay, wombat_scenario_r1203): Played last, after 3.57
 Gap: runbook-wrong (fixed 78f46bdc): the Expect read "Signed off. Nothing else waits for you.", but Dr Patel still
   holds the review of Step 3.22; new-defect: the noun reads "a Self-Assessment and learning plan" (status card and
   About's Credit): `ActivityPageModel.LowerFirstWords` keeps a hyphenated word with an inner capital, so T170's type
-  name is half lower-cased; not fixed (the rule also shapes Mini-CEX and Case-Based nouns)
+  name is half lower-cased; not fixed (the rule also shapes Mini-CEX and Case-Based nouns); fixed by T434: the rule now lowers
+  a hyphenated word part by part, and keeps one with an acronym in it (Mini-CEX)
 
 ## Phase 3.D — Logs, a DOPS and work left open
 
