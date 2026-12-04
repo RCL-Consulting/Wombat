@@ -1,13 +1,14 @@
 ---
 id: T435
 title: A re-admitted trainee's Home lists the ended programme's activities under Recent decisions
-status: in_progress
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-03
 promoted: 2026-12-04
 started: 2026-12-04
+completed: 2026-12-04
 ---
 
 # T435 — A re-admitted trainee's Home lists the ended programme's activities under Recent decisions
