@@ -58,7 +58,8 @@ public sealed class WbaToolAllowListPostgresTests : IAsyncLifetime
     /// <summary>
     /// Annexure A's tools column for EPA v11.1 as tool keys, sorted ordinally. The College's rulings are applied:
     /// "Case note review" is CCA (D4), "Directly observed clinical examination" is Mini-CEX (D12), and EPA 7 gains
-    /// Direct observation (D12). Mini-CEX is absent from PAED-005, 009, 010, 011, 014 and 015, which is the gap T122
+    /// Direct observation (D12), and EPA 10 gains the clinical audit (the College, 2026-12-04, T439: the lists read after
+    /// the latest migration and the seed). Mini-CEX is absent from PAED-005, 009, 010, 011, 014 and 015, which is the gap T122
     /// closes.
     /// </summary>
     private static readonly (string Code, string[] Tools)[] AnnexureA =
@@ -72,7 +73,7 @@ public sealed class WbaToolAllowListPostgresTests : IAsyncLifetime
         ("PAED-007", ["direct_observation", "dops", "mini_cex", "msf"]),
         ("PAED-008", ["cbd", "dops", "mini_cex", "msf", "reflective_exercise"]),
         ("PAED-009", ["cbd", "direct_observation", "msf"]),
-        ("PAED-010", ["direct_observation", "msf"]),
+        ("PAED-010", ["clinical_audit", "direct_observation", "msf"]),
         ("PAED-011", ["cbd", "direct_observation", "msf"]),
         ("PAED-012", ["cbd", "chart_stimulated_recall", "mini_cex", "msf"]),
         ("PAED-013", ["cbd", "direct_observation", "mini_cex", "msf"]),

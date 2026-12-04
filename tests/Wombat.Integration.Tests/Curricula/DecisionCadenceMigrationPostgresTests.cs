@@ -284,7 +284,10 @@ public sealed class DecisionCadenceMigrationPostgresTests : IAsyncLifetime
             """INSERT INTO "SubSpecialities" ("SpecialityId", "Name", "IsActive") VALUES ($1, 'Paediatrics', TRUE) RETURNING "Id" """, specialityId);
         var epaId = await InsertEpaAsync(connection, subSpecialityId, "PAED-001", owningInstitutionId: null);
         var curriculumId = await InsertCurriculumAsync(connection, subSpecialityId, CurriculumName, CatalogueVersion);
-        return await InsertCurriculumItemAsync(connection, curriculumId, epaId, owningInstitutionId: null);
+        // Inserted on the latest schema, where T139 has dropped "WindowMonths"; the pre-migration helper below still names it.
+        return await InsertAsync(connection,
+            """INSERT INTO "CurriculumItems" ("CurriculumId", "EpaId", "OwningInstitutionId", "RequiredCount", "QuotaPeriod", "MinimumLevelOrder") VALUES ($1, $2, NULL, 3, 1, 6) RETURNING "Id" """,
+            curriculumId, epaId);
     }
 
     private static Task<int> InsertEpaAsync(NpgsqlConnection connection, int subSpecialityId, string code, int? owningInstitutionId)

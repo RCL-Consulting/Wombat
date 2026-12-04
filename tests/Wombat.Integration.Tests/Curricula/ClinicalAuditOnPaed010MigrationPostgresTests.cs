@@ -200,8 +200,11 @@ public sealed class ClinicalAuditOnPaed010MigrationPostgresTests : IAsyncLifetim
             decoys["PAED-009's item in v11.1"] = await InsertCurriculumItemAsync(connection, v111, paed009, owningInstitutionId: null, Paed010List);
             // Pins c."SeedKey": a clone at another version is its author's.
             decoys["PAED-010's item in a clone at 11.2"] = await InsertCurriculumItemAsync(connection, clone, paed010, owningInstitutionId: null, Paed010List);
-            // Pins ci."OwningInstitutionId": an institution's local item is never the College's to change.
-            decoys["an institution's local PAED-010 item in v11.1"] = await InsertCurriculumItemAsync(connection, v111, paed010, hospital, Paed010List);
+            // No decoy pins ci."OwningInstitutionId": an institution's own item on PAED-010 in v11.1 cannot sit beside the
+            // national target, which T223's EX_CurriculumItems_EpaOncePerInstitution refuses. The migration's condition stays,
+            // as a guard on a database where the national item is gone. The institution row is kept for the other decoys'
+            // shape. (Fixed 2026-12-04 on the Integration run.)
+            _ = hospital;
         }
 
         return new PreT439Fixture(schema, target, decoys);
