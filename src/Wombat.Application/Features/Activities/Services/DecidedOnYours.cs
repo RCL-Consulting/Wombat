@@ -7,6 +7,7 @@ using Wombat.Application.Features.Curricula.Quota;
 using Wombat.Domain.Activities;
 using Wombat.Domain.Activities.Workflow;
 using Wombat.Domain.Epas;
+using Wombat.Domain.Identity;
 
 namespace Wombat.Application.Features.Activities.Services;
 
@@ -38,6 +39,12 @@ namespace Wombat.Application.Features.Activities.Services;
 /// <para>
 /// Her rows go through <c>WhereReadableBy</c>, whose subject arm admits them all: the same rows My activities lists.
 /// </para>
+/// <para>
+/// Only the running programme's decisions are listed (T435): for a registrar admitted again after an earlier programme
+/// ended (D61), an activity whose encounter date is before the running programme's start is the earlier programme's, and
+/// stays readable from its record and My activities, not on Home (<see cref="RunningProgrammeStartAsync" />). Naming
+/// (E7) still reads her whole list, so a row is named as My activities names it.
+/// </para>
 /// </remarks>
 public static class DecidedOnYours
 {
@@ -66,7 +73,14 @@ public static class DecidedOnYours
             .Where(activity => activity.SubjectUserId == callerUserId)
             .WhereReadableBy(principal);
 
-        var lastMovedByOthers = await hers
+        // T435: a re-admitted registrar's decisions are the running programme's, by encounter date.
+        var decisions = hers;
+        if (await RunningProgrammeStartAsync(dbContext, callerUserId, cancellationToken) is { } runningSince)
+        {
+            decisions = decisions.Where(activity => activity.ObservedOn >= runningSince);
+        }
+
+        var lastMovedByOthers = await decisions
             .Where(activity => !activity.ActivityType.SystemManaged)
             .Where(activity => activity.Transitions.Any(transition => transition.TransitionKey != Workflow.DraftSaveTransitionKey))
             .Where(activity => activity.Transitions
@@ -247,5 +261,28 @@ public static class DecidedOnYours
                 };
             })
             .ToList();
+    }
+
+    /// <summary>
+    /// The day the caller's running programme started, when it follows a programme of theirs that has ended (a
+    /// re-admission, D61); otherwise null, and nothing is held back (T435).
+    /// </summary>
+    /// <remarks>
+    /// Activities carry no profile, so the boundary is the encounter date against the running profile's
+    /// <c>ProgrammeStartDate</c>, as credit and the encounter-date bound read a programme (T160, T281). It applies only
+    /// after an ended profile: a registrar in her first programme has no earlier record, so a type that credits nothing and
+    /// may be dated before her start (a reflection, a research output) is hers on Home as on My activities. A graduate, who
+    /// has no running profile, reads her ended programme's decisions as before. An ended programme's activity observed
+    /// after its last day and before the new start (T281's kept-but-counts-nothing row) is the ended record's too.
+    /// </remarks>
+    internal static async Task<DateOnly?> RunningProgrammeStartAsync(
+        IApplicationDbContext dbContext, string userId, CancellationToken cancellationToken)
+    {
+        var profiles = dbContext.Set<TraineeProfile>().AsNoTracking();
+        return await profiles
+            .Where(profile => profile.UserId == userId && profile.IsActive)
+            .Where(profile => profiles.Any(other => other.UserId == userId && !other.IsActive && other.Id != profile.Id))
+            .Select(profile => (DateOnly?)profile.ProgrammeStartDate)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 }

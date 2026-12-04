@@ -37,3 +37,18 @@ the ended programme's stay readable from its record.
 ## Related
 
 `design/replays/2026-12-03-full/brief.md`.
+
+## Done (2026-12-04)
+
+- **Root cause:** Home's Recent decisions (`DecidedOnYours.ReadAsync`) read every activity whose subject is the caller.
+  Activities carry no profile, so after a re-admission (D61) the ended programme's decisions were hers too.
+- **Fix:** `DecidedOnYours.RunningProgrammeStartAsync`: when the caller has an active profile and an ended one, only
+  decisions whose encounter date is on or after the running profile's `ProgrammeStartDate` are listed. A first programme
+  holds nothing back (a reflection dated before the start is still hers), nor does a graduate's Home (no running
+  profile). E7 naming still reads her whole list. #25 of A.8.2 (encounter 2026-12-02, after the old last day 12-01 and
+  before the new start 12-03) is the ended record's. My activities and Needs you are unchanged (Needs you is My
+  activities' own section, T297; work still in hand is not hidden).
+- **Tests:** `TraineeDashboardQueryTests.AReAdmittedTrainee_RecentDecisions_AreTheRunningProgrammesOnly` (fails without the
+  fix: lists 1, 2, 3) and `WithNoEarlierProgramme_OrNoRunningOne_NoDecisionIsHeldBack` (two cases). No page logic
+  changed, so no bUnit test. Suites: Domain 1217, Application 5145, Infrastructure 1368 (+2 skipped), Architecture 58, Web
+  5624. A.8.2 not replayed live (lane rule: no app run); for the next replay.

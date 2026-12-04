@@ -113,6 +113,79 @@ public sealed class TraineeDashboardQueryTests
             .Should().Equal((1, true), (2, false), (3, true), (4, true), (5, true));
     }
 
+    /// <summary>
+    /// T435 (A.8.2): a registrar admitted again (D61) reads the running programme's decisions on Home. The ended programme's
+    /// (one inside it, and one observed after its last day and before the new start, T281's kept row) stay on its record.
+    /// </summary>
+    [Fact]
+    public async Task AReAdmittedTrainee_RecentDecisions_AreTheRunningProgrammesOnly()
+    {
+        await using var db = CreateDb();
+        SeedFinishingTypes(db);
+        SeedProfiles(db, ended: true, running: new DateOnly(2026, 12, 3));
+        AddDecided(db, 1, WbaTypeId, version: 1, "completed", hoursAgo: 1, observedOn: new DateOnly(2026, 11, 20));
+        AddDecided(db, 2, WbaTypeId, version: 1, "completed", hoursAgo: 2, observedOn: new DateOnly(2026, 12, 2));
+        AddDecided(db, 3, WbaTypeId, version: 1, "completed", hoursAgo: 3, observedOn: new DateOnly(2026, 12, 3));
+        await db.SaveChangesAsync();
+
+        var result = await HomeAsync(db);
+
+        result.RecentDecisions.Select(item => item.Id).Should().Equal(3);
+    }
+
+    /// <summary>
+    /// T435: with no earlier programme nothing is held back, so a decision on a reflection dated before her start is hers
+    /// on Home; and a graduate, with no running programme, reads the one she ended.
+    /// </summary>
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task WithNoEarlierProgramme_OrNoRunningOne_NoDecisionIsHeldBack(bool ended, bool running)
+    {
+        await using var db = CreateDb();
+        SeedFinishingTypes(db);
+        SeedProfiles(db, ended, running ? new DateOnly(2026, 12, 3) : null);
+        AddDecided(db, 1, ReflectiveTypeId, version: 1, "discussed", hoursAgo: 1, observedOn: new DateOnly(2026, 11, 20));
+        AddDecided(db, 2, WbaTypeId, version: 1, "completed", hoursAgo: 2, observedOn: new DateOnly(2026, 12, 2));
+        await db.SaveChangesAsync();
+
+        var result = await HomeAsync(db);
+
+        result.RecentDecisions.Select(item => item.Id).Should().Equal(1, 2);
+    }
+
+    private static Task<TraineeDashboardSummaryDto> HomeAsync(ApplicationDbContext db)
+        => new GetTraineeDashboardSummaryQueryHandler(db, new WorkflowEvaluator(), FakeUserDirectory.Empty).Handle(
+            new GetTraineeDashboardSummaryQuery(CreatePrincipal("trainee-1", ["Trainee"]), AsOf: new DateOnly(2026, 12, 3)),
+            CancellationToken.None);
+
+    /// <summary>
+    /// trainee-1's profiles: an ended programme (2023-01-15 to its last day, 2026-12-01) when <paramref name="ended" />, and
+    /// a running one from <paramref name="running" /> when given.
+    /// </summary>
+    private static void SeedProfiles(ApplicationDbContext db, bool ended, DateOnly? running)
+    {
+        if (ended)
+        {
+            var old = new TraineeProfile
+            {
+                Id = 1, UserId = "trainee-1", CurriculumId = 1, ProgrammeStartDate = new DateOnly(2023, 1, 15),
+                ExpectedCompletionDate = new DateOnly(2027, 1, 15), IsActive = true
+            };
+            old.Deactivate(new DateOnly(2026, 12, 1), today: new DateOnly(2026, 12, 3));
+            db.Set<TraineeProfile>().Add(old);
+        }
+
+        if (running is { } start)
+        {
+            db.Set<TraineeProfile>().Add(new TraineeProfile
+            {
+                Id = 2, UserId = "trainee-1", CurriculumId = 1, ProgrammeStartDate = start,
+                ExpectedCompletionDate = start.AddYears(1), IsActive = true
+            });
+        }
+    }
+
     [Fact]
     public async Task AWithdrawnTrainee_WhoKeepsTheTraineeRole_GetsTheProgrammeTheyEnded_MarkedAsEnded()
     {
@@ -321,7 +394,7 @@ public sealed class TraineeDashboardQueryTests
     /// </summary>
     private static void AddDecided(
         ApplicationDbContext db, int id, int typeId, int version, string state, int hoursAgo,
-        string dataJson = "{}", string subjectUserId = "trainee-1")
+        string dataJson = "{}", string subjectUserId = "trainee-1", DateOnly? observedOn = null)
     {
         var at = DateTime.UtcNow.AddHours(-hoursAgo);
         db.Activities.Add(new Activity
@@ -329,6 +402,7 @@ public sealed class TraineeDashboardQueryTests
             Id = id, ActivityTypeId = typeId, SchemaVersion = version,
             SubjectUserId = subjectUserId, CreatedByUserId = subjectUserId, CurrentState = state, DataJson = dataJson,
             CreatedOn = at.AddDays(-1), UpdatedOn = at,
+            ObservedOn = observedOn ?? default,
             Transitions =
             [
                 new ActivityTransition
