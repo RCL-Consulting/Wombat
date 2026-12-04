@@ -2106,7 +2106,7 @@ namespace Wombat.Infrastructure.Persistence.Migrations
 
                     b.ToTable("Institutions", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Institutions_SemesterOneReview", "(\"SemesterOneReviewMonth\" IS NULL AND \"SemesterOneReviewDay\" IS NULL) OR (\"SemesterOneReviewMonth\" BETWEEN 4 AND 9 AND \"SemesterOneReviewDay\" >= 1 AND \"SemesterOneReviewDay\" <= CASE WHEN \"SemesterOneReviewMonth\" IN (4, 6, 9) THEN 30 ELSE 31 END)");
+                            t.HasCheckConstraint("CK_Institutions_SemesterOneReview", "(\"SemesterOneReviewMonth\" IS NULL AND \"SemesterOneReviewDay\" IS NULL) OR (\"SemesterOneReviewMonth\" IS NOT NULL AND \"SemesterOneReviewDay\" IS NOT NULL AND \"SemesterOneReviewMonth\" BETWEEN 4 AND 9 AND \"SemesterOneReviewDay\" >= 1 AND \"SemesterOneReviewDay\" <= CASE WHEN \"SemesterOneReviewMonth\" IN (4, 6, 9) THEN 30 ELSE 31 END)");
                         });
                 });
 

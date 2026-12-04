@@ -25,7 +25,7 @@ namespace Wombat.Infrastructure.Persistence.Migrations
             migrationBuilder.AddCheckConstraint(
                 name: "CK_Institutions_SemesterOneReview",
                 table: "Institutions",
-                sql: "(\"SemesterOneReviewMonth\" IS NULL AND \"SemesterOneReviewDay\" IS NULL) OR (\"SemesterOneReviewMonth\" BETWEEN 4 AND 9 AND \"SemesterOneReviewDay\" >= 1 AND \"SemesterOneReviewDay\" <= CASE WHEN \"SemesterOneReviewMonth\" IN (4, 6, 9) THEN 30 ELSE 31 END)");
+                sql: "(\"SemesterOneReviewMonth\" IS NULL AND \"SemesterOneReviewDay\" IS NULL) OR (\"SemesterOneReviewMonth\" IS NOT NULL AND \"SemesterOneReviewDay\" IS NOT NULL AND \"SemesterOneReviewMonth\" BETWEEN 4 AND 9 AND \"SemesterOneReviewDay\" >= 1 AND \"SemesterOneReviewDay\" <= CASE WHEN \"SemesterOneReviewMonth\" IN (4, 6, 9) THEN 30 ELSE 31 END)");
         }
 
         /// <inheritdoc />

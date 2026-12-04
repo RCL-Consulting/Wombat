@@ -12,7 +12,7 @@ public sealed class InstitutionConfiguration : IEntityTypeConfiguration<Institut
         builder.ToTable("Institutions", table => table.HasCheckConstraint(
             "CK_Institutions_SemesterOneReview",
             "(\"SemesterOneReviewMonth\" IS NULL AND \"SemesterOneReviewDay\" IS NULL) OR " +
-            "(\"SemesterOneReviewMonth\" BETWEEN 4 AND 9 AND \"SemesterOneReviewDay\" >= 1 AND " +
+            "(\"SemesterOneReviewMonth\" IS NOT NULL AND \"SemesterOneReviewDay\" IS NOT NULL AND \"SemesterOneReviewMonth\" BETWEEN 4 AND 9 AND \"SemesterOneReviewDay\" >= 1 AND " +
             "\"SemesterOneReviewDay\" <= CASE WHEN \"SemesterOneReviewMonth\" IN (4, 6, 9) THEN 30 ELSE 31 END)"));
         builder.Ignore(entity => entity.ReviewDate);
         builder.Property(entity => entity.Name).HasMaxLength(200).IsRequired();
