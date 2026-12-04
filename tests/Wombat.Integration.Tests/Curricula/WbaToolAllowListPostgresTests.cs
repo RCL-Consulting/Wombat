@@ -569,7 +569,7 @@ public sealed class WbaToolAllowListPostgresTests : IAsyncLifetime
         {
             var schema = await SeededSchemaAsync();
 
-            (await SetListAsync(schema, "PAED-010", """[" MSF", "Direct_Observation ", "msf"]""")).Should().Be(1);
+            (await SetListAsync(schema, "PAED-010", """[" MSF", "Direct_Observation ", "msf", "Clinical_Audit"]""")).Should().Be(1);
             (await SetListAsync(schema, "PAED-005", """["msf", "cbd"]""")).Should().Be(1);
             (await SetToolKeyAsync(schema, "mini_cex_cpsa", " MINI_CEX ")).Should().Be(1);
             (await SetToolKeyAsync(schema, "dops_cpsa", "cbd")).Should().Be(1);
@@ -592,7 +592,7 @@ public sealed class WbaToolAllowListPostgresTests : IAsyncLifetime
 
             var lists = await CatalogueListsAsync(schema);
             lists["PAED-005"].Should().Be("cbd,msf", "the warning leaves the item alone");
-            lists["PAED-010"].Should().Be("direct_observation,msf", "the respelling reads as the catalogue's list");
+            lists["PAED-010"].Should().Be("clinical_audit,direct_observation,msf", "the respelling reads as the catalogue's list");
 
             var types = (await StoredTypesAsync(schema)).ToDictionary(type => type.Key, StringComparer.Ordinal);
             types["dops_cpsa"].WbaToolKey.Should().Be("cbd", "the warning leaves the type alone");
