@@ -98,7 +98,7 @@ public sealed class TraineeScopeGuardTests : IAsyncLifetime
     {
         var handler = new UpdateTraineeProfileCommandHandler(_db, _users.Object, new CreditApplier(_db), new TraineeCreditLock(_db));
         var act = () => handler.Handle(
-            new UpdateTraineeProfileCommand(_institutionBProfileId, 1, new DateOnly(2026, 2, 1), null, TestPrincipals.InstitutionalAdmin(_institutionAId)),
+            new UpdateTraineeProfileCommand(_institutionBProfileId, 1, new DateOnly(2026, 2, 1), TestPrincipals.InstitutionalAdmin(_institutionAId)),
             CancellationToken.None);
         await act.Should().ThrowAsync<UnauthorizedAccessException>();
     }

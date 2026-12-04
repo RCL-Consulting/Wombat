@@ -45,6 +45,7 @@ public sealed class GetTraineeProfileByIdQueryHandler : IRequestHandler<GetTrain
 
         var profile = await _dbContext.Set<TraineeProfile>()
             .AsNoTracking()
+            .Include(entity => entity.Leave)
             .Include(entity => entity.Curriculum)
                 .ThenInclude(entity => entity.SubSpeciality)
                     .ThenInclude(entity => entity.Speciality)
@@ -84,6 +85,10 @@ public sealed class GetTraineeProfileByIdQueryHandler : IRequestHandler<GetTrain
             MayExport = await TraineeScopeResolver.MayReadAsync(_dbContext, request.Principal, profile.UserId, cancellationToken),
             Ended = ended,
             IsErased = erased,
+
+            // T139: the leave the expected completion holds, which the profile lists and records more of.
+            Leave = TraineeLeaveDto.ListOf(profile),
+            LeaveDays = profile.Leave.Sum(leave => leave.Days)
         };
 
         if (profile.IsActive)

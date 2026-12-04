@@ -714,7 +714,7 @@ public sealed class GetEpaTrajectoryForTraineeTests
         });
         dbContext.Set<CurriculumItem>().Add(new CurriculumItem
         {
-            Id = 556, CurriculumId = 56, EpaId = 7, RequiredCount = 6, MinimumLevelOrder = 6, WindowMonths = 12, ScaleId = 42
+            Id = 556, CurriculumId = 56, EpaId = 7, RequiredCount = 6, MinimumLevelOrder = 6, ScaleId = 42
         });
         dbContext.Set<TraineeProfile>().Add(new TraineeProfile
         {
@@ -1358,7 +1358,7 @@ public sealed class GetEpaTrajectoryForTraineeTests
         dbContext.Set<CurriculumItem>().Add(new CurriculumItem
         {
             Id = 555, CurriculumId = 55, EpaId = 7, RequiredCount = 3, QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 6, MinimumLevelByStageJson = SteppedMap, WindowMonths = 12, ScaleId = 42
+            MinimumLevelOrder = 6, MinimumLevelByStageJson = SteppedMap, ScaleId = 42
         });
         dbContext.Set<TraineeProfile>().Add(new TraineeProfile
         {
@@ -1458,7 +1458,7 @@ public sealed class GetEpaTrajectoryForTraineeTests
         dbContext.Set<CurriculumItem>().Add(new CurriculumItem
         {
             Id = 555, CurriculumId = 55, EpaId = 7, RequiredCount = 6,
-            MinimumLevelOrder = 6, WindowMonths = 12, ScaleId = pin ? 42 : null,
+            MinimumLevelOrder = 6, ScaleId = pin ? 42 : null,
             OwningInstitutionId = owningInstitutionId
         });
         dbContext.Set<TraineeProfile>().Add(new TraineeProfile

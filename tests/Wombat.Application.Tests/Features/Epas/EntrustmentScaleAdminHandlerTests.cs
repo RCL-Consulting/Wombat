@@ -163,7 +163,6 @@ public sealed class EntrustmentScaleAdminHandlerTests
             EpaId = 5000,
             RequiredCount = 1,
             MinimumLevelOrder = 2,
-            WindowMonths = 12,
             ScaleId = seeded.Id
         });
         await db.SaveChangesAsync();
@@ -595,7 +594,6 @@ public sealed class EntrustmentScaleAdminHandlerTests
             EpaId = 5000,
             RequiredCount = 1,
             MinimumLevelOrder = 2,
-            WindowMonths = 12,
             ScaleId = seeded.Id
         });
         await db.SaveChangesAsync();
@@ -643,7 +641,6 @@ public sealed class EntrustmentScaleAdminHandlerTests
             EpaId = 5000,
             RequiredCount = 1,
             MinimumLevelOrder = 3,
-            WindowMonths = 12,
             ScaleId = seeded.Id
         });
         AddPublishedType(db, 9, "local_cbd", "Local CbD", (1, "Local Ladder"));

@@ -97,7 +97,7 @@ public sealed class EndedCurriculumListTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 109, CurriculumId = CurriculumId, EpaId = 9, OwningInstitutionId = Host, RequiredCount = 1,
-            QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12, ScaleId = Cpsa
+            QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, ScaleId = Cpsa
         });
         db.CurriculumItems.Single(item => item.Id == 101).RequiredCount = 5;
         await db.SaveChangesAsync();
@@ -129,7 +129,7 @@ public sealed class EndedCurriculumListTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 109, CurriculumId = CurriculumId, EpaId = 9, OwningInstitutionId = Host, RequiredCount = 1,
-            QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12
+            QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3
         });
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
@@ -469,7 +469,7 @@ public sealed class EndedCurriculumListTests
     private static Task<CurriculumDto> UpdateAsync(ApplicationDbContext db, int itemId, int epaId, int requiredCount)
         => new UpdateCurriculumItemCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateCurriculumItemCommand(CurriculumId, itemId, epaId, requiredCount, QuotaPeriod.Semester,
-                MinimumLevelOrder: 5, WindowMonths: 12, Weight: null, MinimumLevelByStageJson: null, PermittedToolKeys: null,
+                MinimumLevelOrder: 5, Weight: null, MinimumLevelByStageJson: null, PermittedToolKeys: null,
                 DecisionCadence: null, DecisionIsOpportunistic: false, TestPrincipals.Administrator(),
                 ScaleId: Cpsa),
             CancellationToken.None);
@@ -589,7 +589,7 @@ public sealed class EndedCurriculumListTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 109, CurriculumId = CurriculumId, EpaId = 9, OwningInstitutionId = Host, RequiredCount = 1,
-            QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12, ScaleId = Cpsa
+            QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, ScaleId = Cpsa
         });
     }
 
@@ -627,7 +627,7 @@ public sealed class EndedCurriculumListTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 108, CurriculumId = CurriculumId, EpaId = 8, OwningInstitutionId = Elsewhere, RequiredCount = 1,
-            QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12
+            QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3
         });
         // Paused on the last day, before the end was recorded: it was no target when the programme ended.
         db.Epas.Single(epa => epa.Id == 3).Deactivate(new DateTime(2026, 9, 26, 7, 0, 0, DateTimeKind.Utc));
@@ -799,7 +799,7 @@ public sealed class EndedCurriculumListTests
         => new()
         {
             Id = id, CurriculumId = CurriculumId, EpaId = epaId, RequiredCount = 3, QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = exitOrder, MinimumLevelByStageJson = stageMap, WindowMonths = 12, ScaleId = Cpsa,
+            MinimumLevelOrder = exitOrder, MinimumLevelByStageJson = stageMap, ScaleId = Cpsa,
             DecisionCadence = cadence
         };
 

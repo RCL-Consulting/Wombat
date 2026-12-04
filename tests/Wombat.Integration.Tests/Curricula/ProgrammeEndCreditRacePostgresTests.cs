@@ -316,7 +316,7 @@ public sealed class ProgrammeEndCreditRacePostgresTests : IAsyncLifetime
         return await new UpdateTraineeProfileCommandHandler(db, Users(), new CreditApplier(db), new TraineeCreditLock(db))
             .Handle(
                 new UpdateTraineeProfileCommand(
-                    fixture.ProfileId, move.NewCurriculumId, new DateOnly(2026, 1, 1), new DateOnly(2029, 12, 31), Administrator()),
+                    fixture.ProfileId, move.NewCurriculumId, new DateOnly(2026, 1, 1), Administrator()),
                 CancellationToken.None);
     }
 

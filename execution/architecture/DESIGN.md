@@ -827,6 +827,17 @@ Class order is **`.btn .btn-sm .btn-{variant} [spacing utilities]`**. The sizing
   confirms with the primary (a graduation is not a loss), Deactivate's with the filled danger button. Each dialog names
   the day, Mark complete's the address the email goes to, and what the end would take back for that day (a forecast, read
   when the dialog opens); the result is built from the count the command returns.
+- **A registrar's leave is a section of its own on the running programme** (2026-12-04, T139), between Profile details
+  and End this programme: `section.detail-card.user-section` "Leave", its result region first, a line saying leave moves
+  the expected completion, then the recorded leave as flow 12's role rows (`.role-rows`: the kind as `.role-row-label`,
+  "‹from› to ‹to›, ‹n› days" as `.role-row-note`, then an outline `.btn-sm` Remove named "Remove ‹kind› from ‹day›", no
+  dialog: recording it again undoes it) or "No leave recorded." (`.muted`), then an `EditForm` named by its h3 "Record
+  leave": First day of leave *, Last day of leave *, Kind of leave * (a select opening on "Choose a kind"), the primary
+  "Record leave". The page checks each field is given, beside it; the command's refusal (overlap, outside the programme,
+  archived) is the section's result. Profile details reads the expected completion out (`dl.form-group`,
+  `dd.readonly-value#expected-completion-date`, the rule under it as `.field-help`): nobody types it. Admit reads it out
+  as an `<output>` of the start, beside Training year's, and Current trainees' Expected completion cell is `.inv-when`,
+  "includes ‹n› days of leave" under a date that holds leave.
 - **A registrar's move to another curriculum version is asked first** (2026-11-02, T392, flow 15, Q8, Q20, decision 6):
   on the trainee profile, while the Curriculum picker differs from the pinned version, the submit reads "Save profile and
   move…" (`aria-haspopup="dialog"`) and the form's submit (the button, or Enter in any field) opens "Move ‹name› to
@@ -4347,7 +4358,7 @@ it was opened from (`back=`, rebuilt by `AuditLinks.SafeLogReturn`).
 item read by an Institutional admin) opens at its own address as its record, not a form: one `section.detail-card` holding
 a `dl.detail-list` with EPA (its label, "(inactive: not in force)" muted when its EPA is paused), Target and decision, Minimum level (the
 rung, the scale's name muted under it), Minimum by training year ("Year ‹n›: ‹rung›" a line, or "No year has its own
-minimum."), Completion window ("‹n› months"), Weight ("—" when none) and Tools; the subtitle "A national item on ‹version›.
+minimum."), Weight ("—" when none) and Tools (no Completion window since T139); the subtitle "A national item on ‹version›.
 The College sets it, so it is read only here."; no Save. Its one action is "Back to Items of ‹curriculum (version)›", an
 outline link carrying `?back=‹item›`, so the list focuses that row's View. The list's View is the row action that reaches
 it (§ Button system's row actions).

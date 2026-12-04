@@ -383,7 +383,6 @@ public sealed class CreditApplierScalePinningTests
             EpaId = 5000,
             RequiredCount = 3,
             MinimumLevelOrder = 4,
-            WindowMonths = 12,
             ScaleId = pinCurriculumItemToScaleId
         });
 

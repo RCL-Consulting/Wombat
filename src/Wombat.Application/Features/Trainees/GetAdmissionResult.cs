@@ -18,10 +18,9 @@ namespace Wombat.Application.Features.Trainees;
 public sealed record GetAdmissionResultQuery(int TraineeProfileId, ClaimsPrincipal Principal) : IRequest<AdmissionResultDto?>;
 
 /// <param name="TrainingYear">The training year today on the South African calendar; null when the programme has not started.</param>
-/// <param name="CompletionWasDerived">
-/// The expected completion is the one the curriculum window derives from the start: T04's " Expected completion …, derived
-/// from the curriculum window: change it under Edit." Nothing stores whether the field was left empty (no migration, T373),
-/// so a date typed equal to the derived one reads as derived too, which it is in value.
+/// <param name="ExpectedCompletion">
+/// The last day of 48 months of training from the start (T139): T04's " Expected completion …, after 48 months of
+/// training." No leave is recorded at admission, so it is always the start's.
 /// </param>
 public sealed record AdmissionResultDto(
     int TraineeProfileId,
@@ -31,8 +30,7 @@ public sealed record AdmissionResultDto(
     string CurriculumVersion,
     int? TrainingYear,
     DateOnly ProgrammeStart,
-    DateOnly ExpectedCompletion,
-    bool CompletionWasDerived);
+    DateOnly ExpectedCompletion);
 
 public sealed class GetAdmissionResultQueryHandler : IRequestHandler<GetAdmissionResultQuery, AdmissionResultDto?>
 {
@@ -62,8 +60,7 @@ public sealed class GetAdmissionResultQueryHandler : IRequestHandler<GetAdmissio
                 entity.ProgrammeStartDate,
                 entity.ExpectedCompletionDate,
                 entity.Curriculum.Name,
-                entity.Curriculum.Version,
-                Windows = entity.Curriculum.Items.Select(item => item.WindowMonths).ToList()
+                entity.Curriculum.Version
             })
             .SingleOrDefaultAsync(cancellationToken);
 
@@ -79,7 +76,6 @@ public sealed class GetAdmissionResultQueryHandler : IRequestHandler<GetAdmissio
             return null;
         }
 
-        var derived = AdmissionDates.DerivedCompletion(profile.ProgrammeStartDate, AdmissionDates.CompletionMonths(profile.Windows));
         return new AdmissionResultDto(
             profile.Id,
             profile.UserId,
@@ -88,7 +84,6 @@ public sealed class GetAdmissionResultQueryHandler : IRequestHandler<GetAdmissio
             profile.Version,
             TraineeProfile.StageOn(profile.ProgrammeStartDate, QuotaCalendar.Today(_clock)),
             profile.ProgrammeStartDate,
-            profile.ExpectedCompletionDate,
-            profile.ExpectedCompletionDate == derived);
+            profile.ExpectedCompletionDate);
     }
 }

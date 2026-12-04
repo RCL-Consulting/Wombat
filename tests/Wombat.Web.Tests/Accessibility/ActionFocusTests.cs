@@ -1758,7 +1758,7 @@ public sealed class ActionFocusTests : TestContext
     private static CurriculumDto ItemsCurriculum() => Curriculum() with { Items = [Item(21, 1, "PAED-001")], MayAddItem = true };
 
     private static CurriculumItemDto Item(int id, int epaId, string code) => new(
-        id, epaId, code, $"{code} title", 1, Wombat.Domain.Curricula.QuotaPeriod.AcademicYear, 3, 12, null, null, null, true,
+        id, epaId, code, $"{code} title", 1, Wombat.Domain.Curricula.QuotaPeriod.AcademicYear, 3, null, null, null, true,
         null, null, null, false)
     {
         CanEdit = true

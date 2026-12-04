@@ -385,6 +385,7 @@ and Assessor) appears under each role for the jobs done in it.
 | Give a consultant a second role | 2.13 | `/admin/users`, `/admin/users/{UserId}` |
 | Record each assessor's training status, on their page | 2.14, 2.15 | `/admin/assessors`, `/admin/users/{UserId}`, `/admin/assessors/edit` |
 | Admit registrars to the curriculum, with their programme dates | 2.28, 2.29, 2.30 | `/admin/trainees`, `/admin/trainees/admit`, `/admin/trainees/edit` |
+| Record a registrar's maternity or long sick leave, which moves the expected completion, and remove it | 2.30 | `/admin/trainees`, `/admin/trainees/edit` |
 | Form the review panel, which decides every EPA | 2.20, 2.21, 2.22, 2.24 | `/committee/panels`, `/committee/panels/new`, `/committee/panels/{PanelId:int}` |
 | See which reviews are open before the panel | 4.13 | `/committee/panels`, `/committee/panels/{PanelId:int}` |
 | Read my institution's audit trail | 3.55, 3.56, 4.38 | `/admin/audit`, `/admin/audit/{Id:guid}` |

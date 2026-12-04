@@ -26,7 +26,6 @@ public sealed class CurriculumCloneTests
                     RequiredCount = 3,
                     QuotaPeriod = QuotaPeriod.Semester,
                     MinimumLevelOrder = 4,
-                    WindowMonths = 12,
                     Weight = 1.5,
                     ScaleId = 7
                 }
@@ -49,7 +48,6 @@ public sealed class CurriculumCloneTests
         // for every trainee on the new version — and an AcademicYear source could not tell the two apart.
         clone.Items.Single().QuotaPeriod.Should().Be(QuotaPeriod.Semester);
         clone.Items.Single().MinimumLevelOrder.Should().Be(4);
-        clone.Items.Single().WindowMonths.Should().Be(12);
         clone.Items.Single().Weight.Should().Be(1.5);
         // T109: the cloned minima are the same numbers on the same ladder. Dropping the pin here would
         // silently unpin every item of every new curriculum version and regenerate the defect one version
@@ -75,7 +73,6 @@ public sealed class CurriculumCloneTests
                     EpaId = 100,
                     RequiredCount = 3,
                     MinimumLevelOrder = 4,
-                    WindowMonths = 12,
                     ScaleId = null
                 }
             ]
@@ -114,7 +111,6 @@ public sealed class CurriculumCloneTests
                     EpaId = 100,
                     RequiredCount = 3,
                     MinimumLevelOrder = 4,
-                    WindowMonths = 12,
                     PermittedToolsJson = "[\"cbd\",\"dops\",\"msf\"]"
                 },
                 new CurriculumItem
@@ -123,7 +119,6 @@ public sealed class CurriculumCloneTests
                     EpaId = 101,
                     RequiredCount = 2,
                     MinimumLevelOrder = 3,
-                    WindowMonths = 12,
                     PermittedToolsJson = "[\"cbd\",\"mini_cex\",\"msf\"]"
                 }
             ]
@@ -164,7 +159,6 @@ public sealed class CurriculumCloneTests
                     EpaId = 100,
                     RequiredCount = 3,
                     MinimumLevelOrder = 4,
-                    WindowMonths = 12,
                     PermittedToolsJson = null
                 }
             ]
@@ -192,9 +186,9 @@ public sealed class CurriculumCloneTests
             EffectiveFrom = new DateOnly(2026, 1, 1),
             Items =
             [
-                new CurriculumItem { Id = 21, EpaId = 104, RequiredCount = 3, MinimumLevelOrder = 6, WindowMonths = 12, DecisionCadence = QuotaPeriod.Semester },
-                new CurriculumItem { Id = 22, EpaId = 108, RequiredCount = 1, MinimumLevelOrder = 5, WindowMonths = 12, DecisionCadence = QuotaPeriod.AcademicYear, DecisionIsOpportunistic = true },
-                new CurriculumItem { Id = 23, EpaId = 199, RequiredCount = 1, MinimumLevelOrder = 5, WindowMonths = 12, DecisionCadence = null }
+                new CurriculumItem { Id = 21, EpaId = 104, RequiredCount = 3, MinimumLevelOrder = 6, DecisionCadence = QuotaPeriod.Semester },
+                new CurriculumItem { Id = 22, EpaId = 108, RequiredCount = 1, MinimumLevelOrder = 5, DecisionCadence = QuotaPeriod.AcademicYear, DecisionIsOpportunistic = true },
+                new CurriculumItem { Id = 23, EpaId = 199, RequiredCount = 1, MinimumLevelOrder = 5, DecisionCadence = null }
             ]
         };
 
@@ -229,7 +223,6 @@ public sealed class CurriculumCloneTests
                     EpaId = 100,
                     RequiredCount = 3,
                     MinimumLevelOrder = 4,
-                    WindowMonths = 12,
                     PermittedToolsJson = "[\"cbd\",\"dops\",\"msf\"]"
                 },
                 new CurriculumItem
@@ -239,7 +232,6 @@ public sealed class CurriculumCloneTests
                     OwningInstitutionId = 5,
                     RequiredCount = 1,
                     MinimumLevelOrder = 3,
-                    WindowMonths = 12,
                     PermittedToolsJson = "[\"mini_cex\"]"
                 },
                 new CurriculumItem
@@ -249,7 +241,6 @@ public sealed class CurriculumCloneTests
                     OwningInstitutionId = 6,
                     RequiredCount = 1,
                     MinimumLevelOrder = 3,
-                    WindowMonths = 12,
                     PermittedToolsJson = null
                 }
             ]

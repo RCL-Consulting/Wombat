@@ -33,7 +33,7 @@ public sealed class EntrustmentScaleUsesTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 9000, CurriculumId = 3000, EpaId = 500, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear,
-            MinimumLevelOrder = 2, WindowMonths = 12, ScaleId = 1
+            MinimumLevelOrder = 2, ScaleId = 1
         });
         await db.SaveChangesAsync();
 

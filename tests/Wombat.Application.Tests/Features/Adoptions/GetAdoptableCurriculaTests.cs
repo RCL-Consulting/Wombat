@@ -192,7 +192,7 @@ public sealed class GetAdoptableCurriculaTests
         => new()
         {
             Id = id, CurriculumId = curriculumId, EpaId = epaId, OwningInstitutionId = owner,
-            RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12
+            RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3
         };
 
     private static void AddProfile(ApplicationDbContext db, int id, int institutionId, int curriculumId, bool isActive)

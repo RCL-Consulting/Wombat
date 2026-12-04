@@ -136,7 +136,7 @@ public sealed class TraineeIdQueryScopeTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 1, CurriculumId = 1, EpaId = EpaId, RequiredCount = 3, QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 3, WindowMonths = 36
+            MinimumLevelOrder = 3
         });
         db.Set<TraineeProfile>().Add(new TraineeProfile
         {

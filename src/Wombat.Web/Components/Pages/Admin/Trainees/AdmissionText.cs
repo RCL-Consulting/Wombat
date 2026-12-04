@@ -98,12 +98,11 @@ public static class AdmissionText
     }
 
     /// <summary>
-    /// The result's second sentence, in plain weight, when the completion was derived: "Expected completion 2027-01-15,
-    /// derived from the curriculum window: change it under Edit."; else null.
+    /// The result's second sentence, in plain weight (T139): "Expected completion 2030-01-14, after 48 months of training."
+    /// Until T139 it said "derived from the curriculum window: change it under Edit." for a completion left empty.
     /// </summary>
-    public static string? AdmittedDerived(AdmissionResultDto result) => result.CompletionWasDerived
-        ? $"Expected completion {Iso(result.ExpectedCompletion)}, derived from the curriculum window: change it under Edit."
-        : null;
+    public static string AdmittedCompletion(AdmissionResultDto result)
+        => $"Expected completion {Iso(result.ExpectedCompletion)}, after 48 months of training.";
 
     // ── Admit ‹name› ───────────────────────────────────────────────────────────
 
@@ -144,7 +143,9 @@ public static class AdmissionText
 
     public const string StartRequired = "Enter the programme start.";
 
-    public const string CompletionHelp = "Leave this empty to derive it from the curriculum window.";
+    /// <summary>Under Admit's Expected completion output (T139): what it is, and what moves it.</summary>
+    public const string CompletionHelp =
+        "48 months of training from the programme start. Leave recorded on the programme afterwards moves it later.";
 
     public const string StartLongAgo = "This start is more than four years ago. Check the date before you admit.";
 
@@ -193,9 +194,6 @@ public static class AdmissionText
 
     public static string TrainingYearHelp(DateOnly today)
         => $"Training years turn every 365 days from the programme start, counted to {Iso(today)}. It follows the date when you change it.";
-
-    /// <summary>M03: "Left empty, it will be 2027-01-15."</summary>
-    public static string LeftEmpty(DateOnly derived) => $"Left empty, it will be {Iso(derived)}.";
 
     /// <summary>
     /// M04, check rule 3: none adopted for the invited sub-speciality while other curricula are adopted. The institution-wide

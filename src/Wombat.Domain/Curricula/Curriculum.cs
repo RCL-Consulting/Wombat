@@ -49,7 +49,6 @@ public sealed class Curriculum
                     // number without its window would silently turn a per-semester target into a per-year one.
                     QuotaPeriod = item.QuotaPeriod,
                     MinimumLevelOrder = item.MinimumLevelOrder,
-                    WindowMonths = item.WindowMonths,
                     Weight = item.Weight,
                     MinimumLevelByStageJson = item.MinimumLevelByStageJson,
                     // Carried deliberately: the cloned minima are the same numbers on the same ladder, so

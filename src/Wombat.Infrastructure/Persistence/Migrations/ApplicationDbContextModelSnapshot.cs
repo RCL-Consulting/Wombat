@@ -1188,9 +1188,6 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<double?>("Weight")
                         .HasColumnType("double precision");
 
-                    b.Property<int>("WindowMonths")
-                        .HasColumnType("integer");
-
                     b.HasKey("Id");
 
                     b.HasIndex("EpaId");
@@ -1878,6 +1875,38 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("SsoGroupRoleMappings", (string)null);
+                });
+
+            modelBuilder.Entity("Wombat.Domain.Identity.TraineeLeave", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("FromDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("ToDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("TraineeProfileId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TraineeProfileId", "FromDate");
+
+                    b.ToTable("TraineeLeaves", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TraineeLeaves_Kind", "\"Kind\" IN (0, 1)");
+
+                            t.HasCheckConstraint("CK_TraineeLeaves_ToNotBeforeFrom", "\"ToDate\" >= \"FromDate\"");
+                        });
                 });
 
             modelBuilder.Entity("Wombat.Domain.Identity.TraineeProfile", b =>
@@ -3287,6 +3316,15 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Navigation("Institution");
                 });
 
+            modelBuilder.Entity("Wombat.Domain.Identity.TraineeLeave", b =>
+                {
+                    b.HasOne("Wombat.Domain.Identity.TraineeProfile", null)
+                        .WithMany("Leave")
+                        .HasForeignKey("TraineeProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Wombat.Domain.Identity.TraineeProfile", b =>
                 {
                     b.HasOne("Wombat.Domain.Institutions.InstitutionCurriculumAdoption", null)
@@ -3549,6 +3587,11 @@ namespace Wombat.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Wombat.Domain.Epas.Epa", b =>
                 {
                     b.Navigation("CurriculumItems");
+                });
+
+            modelBuilder.Entity("Wombat.Domain.Identity.TraineeProfile", b =>
+                {
+                    b.Navigation("Leave");
                 });
 
             modelBuilder.Entity("Wombat.Domain.Institutions.College", b =>

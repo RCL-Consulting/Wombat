@@ -75,7 +75,7 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
                 db.Epas.Add(epa);
                 await db.SaveChangesAsync();
                 second = epa.Id;
-                curriculum.Items.Add(new CurriculumItem { EpaId = second, RequiredCount = 1, MinimumLevelOrder = 4, WindowMonths = 12 });
+                curriculum.Items.Add(new CurriculumItem { EpaId = second, RequiredCount = 1, MinimumLevelOrder = 4 });
 
                 db.TraineeProfiles.Add(new TraineeProfile
                 {
@@ -217,7 +217,7 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
                 db.Epas.Add(epa);
                 await db.SaveChangesAsync();
                 second = epa.Id;
-                curriculum.Items.Add(new CurriculumItem { EpaId = second, RequiredCount = 1, MinimumLevelOrder = 4, WindowMonths = 12 });
+                curriculum.Items.Add(new CurriculumItem { EpaId = second, RequiredCount = 1, MinimumLevelOrder = 4 });
 
                 // Three trainees here, one who has completed, and one at the other institution.
                 AddProfile(db, "t210-ada", host, curriculum.Id, new DateOnly(2025, 1, 1), isActive: true);

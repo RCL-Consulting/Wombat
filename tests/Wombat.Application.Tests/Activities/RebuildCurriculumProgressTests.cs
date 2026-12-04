@@ -1000,8 +1000,7 @@ public sealed class RebuildCurriculumProgressTests
             CurriculumId = CurriculumId,
             EpaId = CreditedEpaId,
             RequiredCount = 3,
-            MinimumLevelOrder = 3,
-            WindowMonths = 12
+            MinimumLevelOrder = 3
         });
 
         // Exists so an orphaned progress row has something to point at; no activity ever credits it.
@@ -1011,8 +1010,7 @@ public sealed class RebuildCurriculumProgressTests
             CurriculumId = CurriculumId,
             EpaId = UncreditedEpaId,
             RequiredCount = 1,
-            MinimumLevelOrder = 3,
-            WindowMonths = 12
+            MinimumLevelOrder = 3
         });
 
         foreach (var (id, userId) in new[] { (1, "trainee-1"), (2, "trainee-2") })

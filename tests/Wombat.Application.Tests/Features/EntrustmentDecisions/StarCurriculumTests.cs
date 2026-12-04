@@ -409,8 +409,7 @@ public sealed class StarCurriculumTests
         foreach (var profile in profiles)
         {
             profile.UserId = TraineeUserId;
-            profile.ProgrammeStartDate = new DateOnly(2025, 1, 15);
-            profile.ExpectedCompletionDate = new DateOnly(2029, 12, 31);
+            profile.ChangeProgrammeStart(new DateOnly(2025, 1, 15));
         }
 
         db.TraineeProfiles.AddRange(profiles);

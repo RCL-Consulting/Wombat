@@ -186,7 +186,7 @@ internal static class ProgrammeCast
         => db.CurriculumItems.Add(new CurriculumItem
         {
             Id = id, CurriculumId = curriculumId, EpaId = epaId, OwningInstitutionId = owningInstitutionId,
-            RequiredCount = target, QuotaPeriod = period, MinimumLevelOrder = 3, WindowMonths = 12
+            RequiredCount = target, QuotaPeriod = period, MinimumLevelOrder = 3
         });
 
     /// <summary>Credit in semester 2 of 2026, the window D falls in.</summary>

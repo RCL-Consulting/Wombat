@@ -1745,7 +1745,6 @@ public sealed class ToolPermissionGateTests
             RequiredCount = 3,
             QuotaPeriod = QuotaPeriod.Semester,
             MinimumLevelOrder = 3,
-            WindowMonths = 12,
             PermittedToolsJson = permittedToolsJson
         };
 

@@ -36,7 +36,7 @@ public sealed class CurriculumItemQuotaPeriodTests
             await SeedAsync(dbContext);
 
             var result = await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
-                new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, QuotaPeriod.Semester, 4, 12, null, null, null, null, false, TestPrincipals.Administrator()),
+                new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, QuotaPeriod.Semester, 4, null, null, null, null, false, TestPrincipals.Administrator()),
                 CancellationToken.None);
 
             result.Items.Single().QuotaPeriod.Should().Be(QuotaPeriod.Semester);
@@ -59,7 +59,7 @@ public sealed class CurriculumItemQuotaPeriodTests
         {
             await SeedAsync(dbContext);
             var added = await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
-                new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, QuotaPeriod.Semester, 4, 12, null, null, null, null, false, TestPrincipals.Administrator()),
+                new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, QuotaPeriod.Semester, 4, null, null, null, null, false, TestPrincipals.Administrator()),
                 CancellationToken.None);
             itemId = added.Items.Single().Id;
         }
@@ -67,7 +67,7 @@ public sealed class CurriculumItemQuotaPeriodTests
         await using (var dbContext = CreateDbContext(databaseName))
         {
             var updated = await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
-                new UpdateCurriculumItemCommand(CurriculumId, itemId, FirstEpaId, 6, QuotaPeriod.AcademicYear, 4, 12, null, null, null, null, false, TestPrincipals.Administrator()),
+                new UpdateCurriculumItemCommand(CurriculumId, itemId, FirstEpaId, 6, QuotaPeriod.AcademicYear, 4, null, null, null, null, false, TestPrincipals.Administrator()),
                 CancellationToken.None);
 
             updated.Items.Single().QuotaPeriod.Should().Be(QuotaPeriod.AcademicYear);
@@ -90,7 +90,7 @@ public sealed class CurriculumItemQuotaPeriodTests
         {
             await SeedAsync(dbContext);
             await new AddCurriculumItemCommandHandler(dbContext, new CurriculumLock(dbContext), new EntrustmentScaleLock(dbContext)).Handle(
-                new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, QuotaPeriod.Semester, 4, 12, 1.5, """{"1":2,"2":3}""", null, null, false, TestPrincipals.Administrator()),
+                new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, QuotaPeriod.Semester, 4, 1.5, """{"1":2,"2":3}""", null, null, false, TestPrincipals.Administrator()),
                 CancellationToken.None);
         }
 
@@ -113,7 +113,6 @@ public sealed class CurriculumItemQuotaPeriodTests
                     loaded.RequiredCount,
                     loaded.QuotaPeriod,
                     loaded.MinimumLevelOrder,
-                    loaded.WindowMonths,
                     loaded.Weight,
                     loaded.MinimumLevelByStageJson,
                     loaded.PermittedToolKeys,
@@ -129,7 +128,6 @@ public sealed class CurriculumItemQuotaPeriodTests
         stored.QuotaPeriod.Should().Be(QuotaPeriod.Semester);
         stored.RequiredCount.Should().Be(3);
         stored.MinimumLevelOrder.Should().Be(4);
-        stored.WindowMonths.Should().Be(12);
         stored.Weight.Should().Be(1.5);
         stored.MinimumLevelByStageJson.Should().Be("""{"1":2,"2":3}""");
     }
@@ -139,7 +137,7 @@ public sealed class CurriculumItemQuotaPeriodTests
     {
         // The read side tolerates an undeclared value (QuotaWindow reads anything but Semester as a year), so
         // the write side is the only place a stray integer from a form or an API call can be stopped.
-        var command = new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, (QuotaPeriod)99, 4, 12, null, null, null, null, false, TestPrincipals.Administrator());
+        var command = new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, (QuotaPeriod)99, 4, null, null, null, null, false, TestPrincipals.Administrator());
 
         var result = new AddCurriculumItemCommandValidator().Validate(command);
 
@@ -151,7 +149,7 @@ public sealed class CurriculumItemQuotaPeriodTests
     [Fact]
     public void UpdateCurriculumItemValidator_RefusesAQuotaPeriodTheEnumDoesNotDeclare()
     {
-        var command = new UpdateCurriculumItemCommand(CurriculumId, 7000, FirstEpaId, 3, (QuotaPeriod)99, 4, 12, null, null, null, null, false, TestPrincipals.Administrator());
+        var command = new UpdateCurriculumItemCommand(CurriculumId, 7000, FirstEpaId, 3, (QuotaPeriod)99, 4, null, null, null, null, false, TestPrincipals.Administrator());
 
         var result = new UpdateCurriculumItemCommandValidator().Validate(command);
 
@@ -167,8 +165,8 @@ public sealed class CurriculumItemQuotaPeriodTests
     {
         // The control for the two refusals above: the same commands with a declared value are valid, so the
         // refusal is the enum rule and not some other rule these fixtures happen to trip.
-        var add = new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, quotaPeriod, 4, 12, null, null, null, null, false, TestPrincipals.Administrator());
-        var update = new UpdateCurriculumItemCommand(CurriculumId, 7000, FirstEpaId, 3, quotaPeriod, 4, 12, null, null, null, null, false, TestPrincipals.Administrator());
+        var add = new AddCurriculumItemCommand(CurriculumId, FirstEpaId, 3, quotaPeriod, 4, null, null, null, null, false, TestPrincipals.Administrator());
+        var update = new UpdateCurriculumItemCommand(CurriculumId, 7000, FirstEpaId, 3, quotaPeriod, 4, null, null, null, null, false, TestPrincipals.Administrator());
 
         new AddCurriculumItemCommandValidator().Validate(add).IsValid.Should().BeTrue();
         new UpdateCurriculumItemCommandValidator().Validate(update).IsValid.Should().BeTrue();
@@ -283,8 +281,7 @@ public sealed class CurriculumItemQuotaPeriodTests
                 EpaId = FirstEpaId,
                 RequiredCount = 3,
                 QuotaPeriod = QuotaPeriod.Semester,
-                MinimumLevelOrder = 5,
-                WindowMonths = 12
+                MinimumLevelOrder = 5
             });
             curriculum.Items.Add(new CurriculumItem
             {
@@ -292,8 +289,7 @@ public sealed class CurriculumItemQuotaPeriodTests
                 EpaId = SecondEpaId,
                 RequiredCount = 1,
                 QuotaPeriod = QuotaPeriod.AcademicYear,
-                MinimumLevelOrder = 5,
-                WindowMonths = 12
+                MinimumLevelOrder = 5
             });
         }
 

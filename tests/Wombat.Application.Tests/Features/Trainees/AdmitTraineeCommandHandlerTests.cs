@@ -44,13 +44,12 @@ public sealed class AdmitTraineeCommandHandlerTests
                 "user-1",
                 3000,
                 new DateOnly(2026, 1, 15),
-                null,
                 TestPrincipals.Administrator()),
             CancellationToken.None);
 
         result.UserId.Should().Be("user-1");
         result.CurriculumId.Should().Be(3000);
-        result.ExpectedCompletionDate.Should().Be(new DateOnly(2028, 1, 15));
+        result.ExpectedCompletionDate.Should().Be(new DateOnly(2030, 1, 14), "T139: 48 months of training, never the curriculum's longest item window");
 
         var profile = await dbContext.TraineeProfiles.SingleAsync();
         profile.UserId.Should().Be("user-1");
@@ -93,7 +92,6 @@ public sealed class AdmitTraineeCommandHandlerTests
                 "user-2",
                 3000,
                 new DateOnly(2026, 1, 15),
-                null,
                 TestPrincipals.Administrator()),
             CancellationToken.None);
 
@@ -133,7 +131,7 @@ public sealed class AdmitTraineeCommandHandlerTests
         foreach (var caller in new[] { TestPrincipals.Administrator(), TestPrincipals.InstitutionalAdmin(10) })
         {
             var act = () => handler.Handle(
-                new AdmitTraineeCommand("user-3", 3000, new DateOnly(2026, 1, 15), null, caller),
+                new AdmitTraineeCommand("user-3", 3000, new DateOnly(2026, 1, 15), caller),
                 CancellationToken.None);
 
             await act.Should().ThrowAsync<InvalidOperationException>().WithMessage(
@@ -181,7 +179,6 @@ public sealed class AdmitTraineeCommandHandlerTests
                 new CurriculumItem
                 {
                     Id = 4000,
-                    WindowMonths = 24,
                     RequiredCount = 1,
                     MinimumLevelOrder = 3,
                     EpaId = 5000
@@ -222,7 +219,7 @@ public sealed class AdmitTraineeCommandHandlerTests
         var handler = new AdmitTraineeCommandHandler(dbContext, userAdministrationService.Object, TestNotices.None(userAdministrationService.Object));
 
         await handler.Handle(
-            new AdmitTraineeCommand("user-1", 3000, new DateOnly(2026, 1, 15), null, TestPrincipals.Administrator()),
+            new AdmitTraineeCommand("user-1", 3000, new DateOnly(2026, 1, 15), TestPrincipals.Administrator()),
             CancellationToken.None);
 
         var profile = await dbContext.TraineeProfiles.SingleAsync();
@@ -253,7 +250,7 @@ public sealed class AdmitTraineeCommandHandlerTests
         var handler = new AdmitTraineeCommandHandler(dbContext, userAdministrationService.Object, TestNotices.None(userAdministrationService.Object), clock);
 
         await handler.Handle(
-            new AdmitTraineeCommand("user-1", 3000, new DateOnly(2026, 1, 15), null, TestPrincipals.Administrator()),
+            new AdmitTraineeCommand("user-1", 3000, new DateOnly(2026, 1, 15), TestPrincipals.Administrator()),
             CancellationToken.None);
 
         var profile = await dbContext.TraineeProfiles.SingleAsync();
@@ -284,7 +281,7 @@ public sealed class AdmitTraineeCommandHandlerTests
         var handler = new AdmitTraineeCommandHandler(dbContext, userAdministrationService.Object, TestNotices.None(userAdministrationService.Object));
 
         var act = () => handler.Handle(
-            new AdmitTraineeCommand("user-1", 3000, new DateOnly(2026, 1, 15), null, TestPrincipals.Administrator()),
+            new AdmitTraineeCommand("user-1", 3000, new DateOnly(2026, 1, 15), TestPrincipals.Administrator()),
             CancellationToken.None);
 
         // T373 (S9, M04): a typed refusal. Until T373: "This institution has not adopted a curriculum for this discipline. …"

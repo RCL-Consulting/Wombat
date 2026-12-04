@@ -235,7 +235,6 @@ public sealed class EntrustmentScaleReorderGuardTests
             QuotaPeriod = QuotaPeriod.AcademicYear,
             MinimumLevelOrder = minimum,
             MinimumLevelByStageJson = stages,
-            WindowMonths = 12,
             ScaleId = scale.Id
         });
 

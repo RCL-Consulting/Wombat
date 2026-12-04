@@ -337,10 +337,10 @@ public sealed class CurriculumItemAdoptionTests
     }
 
     private static AddCurriculumItemCommand AddCommand(int curriculumId, int epaId, ClaimsPrincipal principal)
-        => new(curriculumId, epaId, 3, QuotaPeriod.Semester, 4, 12, null, null, null, null, false, principal);
+        => new(curriculumId, epaId, 3, QuotaPeriod.Semester, 4, null, null, null, null, false, principal);
 
     private static UpdateCurriculumItemCommand UpdateCommand(int itemId, int epaId, ClaimsPrincipal principal, int requiredCount)
-        => new(CurriculumId, itemId, epaId, requiredCount, QuotaPeriod.Semester, 4, 12, null, null, null, null, false, principal);
+        => new(CurriculumId, itemId, epaId, requiredCount, QuotaPeriod.Semester, 4, null, null, null, null, false, principal);
 
     private static ApplicationDbContext CreateDbContext(string databaseName)
         => new(new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -414,8 +414,7 @@ public sealed class CurriculumItemAdoptionTests
             OwningInstitutionId = owner,
             RequiredCount = 3,
             QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 4,
-            WindowMonths = 12
+            MinimumLevelOrder = 4
         };
 
     private static InstitutionCurriculumAdoption Adoption(int id, int institutionId, int curriculumId, bool isActive)

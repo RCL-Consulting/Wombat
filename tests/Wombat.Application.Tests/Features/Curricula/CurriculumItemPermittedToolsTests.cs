@@ -229,7 +229,6 @@ public sealed class CurriculumItemPermittedToolsTests
                     loaded.RequiredCount,
                     loaded.QuotaPeriod,
                     loaded.MinimumLevelOrder,
-                    loaded.WindowMonths,
                     loaded.Weight,
                     loaded.MinimumLevelByStageJson,
                     loaded.PermittedToolKeys,
@@ -280,7 +279,6 @@ public sealed class CurriculumItemPermittedToolsTests
                     loaded.RequiredCount,
                     loaded.QuotaPeriod,
                     loaded.MinimumLevelOrder,
-                    loaded.WindowMonths,
                     loaded.Weight,
                     loaded.MinimumLevelByStageJson,
                     loaded.PermittedToolKeys,
@@ -428,7 +426,7 @@ public sealed class CurriculumItemPermittedToolsTests
     }
 
     private static AddCurriculumItemCommand AddCommand(int epaId, IReadOnlyList<string>? permittedToolKeys, System.Security.Claims.ClaimsPrincipal principal)
-        => new(CurriculumId, epaId, 3, QuotaPeriod.Semester, 4, 12, null, null, permittedToolKeys, null, false, principal);
+        => new(CurriculumId, epaId, 3, QuotaPeriod.Semester, 4, null, null, permittedToolKeys, null, false, principal);
 
     private static UpdateCurriculumItemCommand UpdateCommand(
         int itemId,
@@ -436,7 +434,7 @@ public sealed class CurriculumItemPermittedToolsTests
         IReadOnlyList<string>? permittedToolKeys,
         System.Security.Claims.ClaimsPrincipal principal,
         int requiredCount = 3)
-        => new(CurriculumId, itemId, epaId, requiredCount, QuotaPeriod.Semester, 4, 12, null, """{"1":3,"4":5}""", permittedToolKeys, null, false, principal);
+        => new(CurriculumId, itemId, epaId, requiredCount, QuotaPeriod.Semester, 4, null, """{"1":3,"4":5}""", permittedToolKeys, null, false, principal);
 
     private static ApplicationDbContext CreateDbContext(string databaseName)
         => new(new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -487,7 +485,6 @@ public sealed class CurriculumItemPermittedToolsTests
             RequiredCount = 3,
             QuotaPeriod = QuotaPeriod.Semester,
             MinimumLevelOrder = 4,
-            WindowMonths = 12,
             MinimumLevelByStageJson = """{"1":3,"4":5}""",
             PermittedToolsJson = CurriculumItem.NormalizePermittedToolsJson(Paed005Tools)
         });
@@ -500,8 +497,7 @@ public sealed class CurriculumItemPermittedToolsTests
             OwningInstitutionId = InstitutionId,
             RequiredCount = 2,
             QuotaPeriod = QuotaPeriod.AcademicYear,
-            MinimumLevelOrder = 4,
-            WindowMonths = 12
+            MinimumLevelOrder = 4
         });
 
         dbContext.Curricula.Add(curriculum);

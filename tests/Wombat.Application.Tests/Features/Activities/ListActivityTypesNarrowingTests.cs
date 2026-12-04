@@ -146,7 +146,7 @@ public sealed class ListActivityTypesNarrowingTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 902, CurriculumId = 90, EpaId = 2, RequiredCount = 1,
-            MinimumLevelOrder = 3, WindowMonths = 12, ScaleId = LegacyScaleId
+            MinimumLevelOrder = 3, ScaleId = LegacyScaleId
         });
         await db.SaveChangesAsync();
 
@@ -170,7 +170,7 @@ public sealed class ListActivityTypesNarrowingTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 902, CurriculumId = 90, EpaId = 2, RequiredCount = 1,
-            MinimumLevelOrder = 3, WindowMonths = 12, ScaleId = LegacyScaleId
+            MinimumLevelOrder = 3, ScaleId = LegacyScaleId
         });
         await db.SaveChangesAsync();
 
@@ -204,8 +204,7 @@ public sealed class ListActivityTypesNarrowingTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 903, CurriculumId = 90, EpaId = 3, RequiredCount = 1,
-            MinimumLevelOrder = 3, WindowMonths = 12,
-            ScaleId = CpsaScaleId, OwningInstitutionId = 99
+            MinimumLevelOrder = 3, ScaleId = CpsaScaleId, OwningInstitutionId = 99
         });
         await db.SaveChangesAsync();
 
@@ -228,8 +227,7 @@ public sealed class ListActivityTypesNarrowingTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 904, CurriculumId = 90, EpaId = 3, RequiredCount = 1,
-            MinimumLevelOrder = 3, WindowMonths = 12,
-            ScaleId = CpsaScaleId, OwningInstitutionId = 2
+            MinimumLevelOrder = 3, ScaleId = CpsaScaleId, OwningInstitutionId = 2
         });
         await db.SaveChangesAsync();
 
@@ -283,7 +281,7 @@ public sealed class ListActivityTypesNarrowingTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 905, CurriculumId = 90, EpaId = 2, RequiredCount = 1,
-            MinimumLevelOrder = 3, WindowMonths = 12, ScaleId = pinnedTo
+            MinimumLevelOrder = 3, ScaleId = pinnedTo
         });
 
         if (withToolData)
@@ -330,8 +328,7 @@ public sealed class ListActivityTypesNarrowingTests
         });
         db.CurriculumItems.Add(new CurriculumItem
         {
-            Id = 951, CurriculumId = 95, EpaId = 1, RequiredCount = 6, MinimumLevelOrder = 6, WindowMonths = 12,
-            ScaleId = CpsaScaleId
+            Id = 951, CurriculumId = 95, EpaId = 1, RequiredCount = 6, MinimumLevelOrder = 6, ScaleId = CpsaScaleId
         });
         db.Set<TraineeProfile>().Add(new TraineeProfile
         {
@@ -454,7 +451,7 @@ public sealed class ListActivityTypesNarrowingTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 901, CurriculumId = 90, EpaId = 1, RequiredCount = 6,
-            MinimumLevelOrder = 6, WindowMonths = 12, ScaleId = pinnedTo
+            MinimumLevelOrder = 6, ScaleId = pinnedTo
         });
         db.Set<TraineeProfile>().Add(new TraineeProfile
         {

@@ -379,9 +379,129 @@ public sealed class TraineeProfilePageTests : TestContext
 
         var details = Section(cut, "Profile details");
         Text(details.QuerySelector("p")!).Should().Be("This programme has ended, so its record is archived and cannot be changed.");
-        details.QuerySelectorAll("dl.detail-list dt").Select(Text).Should().Equal("Curriculum", "Programme start date", "Expected completion date");
-        details.QuerySelectorAll("dl.detail-list dd").Select(Text).Should().Equal("Paediatric EPA Curriculum (11.1)", "2023-01-15", "2027-01-14");
+        details.QuerySelectorAll("dl.detail-list dt").Select(Text).Should().Equal("Curriculum", "Programme start date", "Expected completion date", "Leave");
+        details.QuerySelectorAll("dl.detail-list dd").Select(Text).Should().Equal(
+            "Paediatric EPA Curriculum (11.1)", "2023-01-15", "2027-01-14", "48 months of training from the programme start.",
+            "No leave recorded.");
+        cut.FindAll("section[aria-labelledby='leave-heading']").Should().BeEmpty("an archived record records no leave (T305, T139)");
         cut.FindAll("input, select, button[type=submit]").Should().BeEmpty();
+    }
+
+    // ── The expected completion and leave (T139) ─────────────────────────────
+
+    [Fact]
+    public void T139_TheExpectedCompletion_IsReadOut_NeverTyped_WithTheRuleUnderIt()
+    {
+        var cut = Render(new FakeSender());
+
+        var details = Section(cut, "Profile details");
+        details.QuerySelectorAll("input").Select(input => input.Id).Should().Equal("programme-start-date");
+        Text(details.QuerySelector("#expected-completion-date")!).Should().Be("2027-01-14");
+        details.QuerySelector("#expected-completion-date")!.ClassList.Should().Contain("readonly-value");
+        Text(details.QuerySelector("#expected-completion-date")!.NextElementSibling!).Should().Be("48 months of training from the programme start.");
+    }
+
+    [Fact]
+    public void T139_NoLeave_SaysSo_AndOffersRecordLeave()
+    {
+        var cut = Render(new FakeSender());
+
+        var leave = Section(cut, "Leave");
+        Text(leave.QuerySelector("#leave-none")!).Should().Be("No leave recorded.");
+        Text(leave.QuerySelector("h3")!).Should().Be("Record leave");
+        leave.QuerySelector("form")!.GetAttribute("aria-labelledby").Should().Be("record-leave-heading");
+        leave.QuerySelectorAll("label").Select(Text).Should().Equal("First day of leave* required", "Last day of leave* required", "Kind of leave* required");
+        leave.QuerySelectorAll("#leave-kind option").Select(Text).Should().Equal("Choose a kind", "Maternity leave", "Long sick leave");
+        Text(leave.QuerySelector("#leave-record")!).Should().Be("Record leave");
+        cut.FindAll("section.user-section h2").Select(Text).Should().Equal("Profile details", "Leave", "End this programme");
+    }
+
+    [Fact]
+    public void T139_RecordLeave_WithAFieldEmpty_IsRefusedBesideIt_AndNothingIsSent()
+    {
+        var sender = new FakeSender();
+        var cut = Render(sender);
+
+        cut.Find("#leave-to").Change("2027-06-30");
+        Section(cut, "Leave").QuerySelector("form")!.Submit();
+
+        sender.Commands.Should().BeEmpty();
+        Text(cut.Find("#leave-from-error")).Should().Be("Enter the first day of leave.");
+        Text(cut.Find("#leave-kind-error")).Should().Be("Choose the kind of leave.");
+        cut.FindAll("#leave-to-error").Should().BeEmpty();
+        cut.Find("#leave-from").GetAttribute("aria-invalid").Should().Be("true");
+        cut.Find("#leave-from").GetAttribute("aria-describedby").Should().Be("leave-from-error");
+        JSInterop.Invocations.Should().Contain(call => call.Identifier == "wombat.focusById" && Equals(call.Arguments[0], "leave-from"));
+    }
+
+    [Fact]
+    public void T139_RecordingLeave_SendsTheCommand_ListsIt_AndMovesTheCompletion()
+    {
+        var sender = new FakeSender();
+        var cut = Render(sender);
+
+        cut.Find("#leave-from").Change("2025-03-01");
+        cut.Find("#leave-to").Change("2025-06-30");
+        cut.Find("#leave-kind").Change(nameof(TraineeLeaveKind.Maternity));
+        Section(cut, "Leave").QuerySelector("form")!.Submit();
+
+        cut.WaitForAssertion(() => sender.Commands.OfType<RecordTraineeLeaveCommand>().Should().ContainSingle());
+        sender.Commands.OfType<RecordTraineeLeaveCommand>().Single().Should().BeEquivalentTo(new
+        {
+            TraineeProfileId = ProfileId,
+            FromDate = new DateOnly(2025, 3, 1),
+            ToDate = new DateOnly(2025, 6, 30),
+            Kind = TraineeLeaveKind.Maternity
+        });
+
+        var leave = Section(cut, "Leave");
+        var result = leave.QuerySelector(".action-result .alert-success")!;
+        Text(result).Should().Be("Leave recorded. Expected completion is now 2027-05-16.");
+        Text(result.QuerySelector("strong")!).Should().Be("Leave recorded.");
+        var row = leave.QuerySelector("ul.role-rows li.role-row")!;
+        Text(row.QuerySelector(".role-row-label")!).Should().Be("Maternity leave");
+        Text(row.QuerySelector(".role-row-note")!).Should().Be("2025-03-01 to 2025-06-30, 122 days");
+        row.QuerySelector("button")!.GetAttribute("aria-label").Should().Be("Remove maternity leave from 2025-03-01");
+        Text(cut.Find("#expected-completion-date")).Should().Be("2027-05-16", "122 days after 2027-01-14");
+        Text(cut.Find("#expected-completion-date").NextElementSibling!).Should().Be(
+            "48 months of training from the programme start, plus 122 days of leave.");
+        cut.Find("#leave-from").GetAttribute("value").Should().BeNullOrEmpty("the form is cleared for the next leave");
+    }
+
+    [Fact]
+    public void T139_RemovingLeave_SendsItsId_AndBringsTheCompletionBack()
+    {
+        var sender = new FakeSender();
+        sender.Leave.Add(new TraineeLeaveDto(10, new DateOnly(2025, 3, 1), new DateOnly(2025, 3, 31), TraineeLeaveKind.LongSick, 31));
+        var cut = Render(sender);
+
+        Text(cut.Find("#expected-completion-date")).Should().Be("2027-02-14");
+        Section(cut, "Leave").QuerySelector("ul.role-rows button")!.Click();
+
+        cut.WaitForAssertion(() => sender.Commands.OfType<RemoveTraineeLeaveCommand>().Single().LeaveId.Should().Be(10));
+        Text(Section(cut, "Leave").QuerySelector(".action-result")!).Should().Be("Leave removed. Expected completion is now 2027-01-14.");
+        Text(cut.Find("#leave-none")).Should().Be("No leave recorded.");
+        Text(cut.Find("#expected-completion-date")).Should().Be("2027-01-14");
+    }
+
+    [Fact]
+    public void T139_TheCommandsRefusal_IsTheSectionsResult_TheFieldsAsTyped()
+    {
+        var sender = new FakeSender
+        {
+            LeaveRefusal = new TraineeProfileRefusedException("Leave cannot start before the programme start date (2023-01-15).")
+        };
+        var cut = Render(sender);
+
+        cut.Find("#leave-from").Change("2022-03-01");
+        cut.Find("#leave-to").Change("2022-03-31");
+        cut.Find("#leave-kind").Change(nameof(TraineeLeaveKind.LongSick));
+        Section(cut, "Leave").QuerySelector("form")!.Submit();
+
+        cut.WaitForAssertion(() => Text(Section(cut, "Leave").QuerySelector(".action-result .alert-danger")!)
+            .Should().Be("Leave cannot start before the programme start date (2023-01-15)."));
+        cut.Find("#leave-from").GetAttribute("value").Should().Be("2022-03-01");
+        Text(cut.Find("#expected-completion-date")).Should().Be("2027-01-14");
     }
 
     // ── Unavailable, loading and the load error (P12–P15), and the Trainee note ──
@@ -489,7 +609,7 @@ public sealed class TraineeProfilePageTests : TestContext
         var cut = Render(sender);
 
         cut.Find("section[aria-labelledby='profile-details-heading'] form").Submit();
-        var save = cut.FindAll("button[type=submit]").Single();
+        var save = cut.Find("#profile-save");
         Text(save).Should().Be("Saving…");
         save.HasAttribute("disabled").Should().BeFalse();
         save.GetAttribute("aria-disabled").Should().Be("true");
@@ -799,6 +919,12 @@ public sealed class TraineeProfilePageTests : TestContext
         public Exception? SaveRefusal { get; init; }
         public TraineeCreditRecount? Recount { get; init; }
 
+        /// <summary>The profile's recorded leave (T139), which the leave commands change as the real ones do.</summary>
+        public List<TraineeLeaveDto> Leave { get; } = [];
+
+        /// <summary>A leave command's refusal, thrown in place of the change (T139).</summary>
+        public Exception? LeaveRefusal { get; init; }
+
         public List<object> Sent { get; } = [];
         public List<object> Commands { get; } = [];
         public int Saves { get; private set; }
@@ -850,6 +976,19 @@ public sealed class TraineeProfilePageTests : TestContext
 
                     _completedOn = complete.CompletedOn;
                     return Task.FromResult((TResponse)(object)new ProgrammeEndResult(TakenBack));
+                case RecordTraineeLeaveCommand record:
+                    Commands.Add(request);
+                    if (LeaveRefusal is not null)
+                    {
+                        return Task.FromException<TResponse>(LeaveRefusal);
+                    }
+
+                    Leave.Add(new TraineeLeaveDto(Leave.Count + 10, record.FromDate, record.ToDate, record.Kind, ProgrammeLength.LeaveDays(record.FromDate, record.ToDate)));
+                    return Task.FromResult((TResponse)(object)LeaveResult());
+                case RemoveTraineeLeaveCommand remove:
+                    Commands.Add(request);
+                    Leave.RemoveAll(leave => leave.Id == remove.LeaveId);
+                    return Task.FromResult((TResponse)(object)LeaveResult());
                 case DeactivateTraineeProfileCommand deactivate:
                     Commands.Add(request);
                     if (Refusal is not null)
@@ -886,6 +1025,14 @@ public sealed class TraineeProfilePageTests : TestContext
 
         public Task Send(IRequest request, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
+        private static readonly DateOnly Start = new(2023, 1, 15);
+
+        private TraineeLeaveResult LeaveResult()
+        {
+            var ordered = Leave.OrderBy(leave => leave.FromDate).ToList();
+            return new TraineeLeaveResult(ProgrammeLength.ExpectedCompletion(Start, ordered.Select(leave => (leave.FromDate, leave.ToDate))), ordered);
+        }
+
         private TraineeProfileDto Profile()
         {
             var completedOn = _completedOn ?? (Ended && _deactivatedOn is null ? new DateOnly(2026, 10, 26) : null);
@@ -898,7 +1045,7 @@ public sealed class TraineeProfilePageTests : TestContext
                 Erased ? "deleted_user_1a2b3c4d" : "Lerato",
                 Erased ? string.Empty : "Molefe",
                 1, "Paediatric EPA Curriculum", "11.1", 1, "Paediatrics", 1, "Paediatrics",
-                new DateOnly(2023, 1, 15), new DateOnly(2027, 1, 14),
+                Start, LeaveResult().ExpectedCompletionDate,
                 IsActive: active,
                 CompletedOn: completedOn,
                 DeactivatedOn: deactivatedOn)
@@ -908,7 +1055,9 @@ public sealed class TraineeProfilePageTests : TestContext
                 TrainingYear = TrainingYear,
                 Ended = active ? null : new EndedProgrammeDto((completedOn ?? deactivatedOn)!.Value, completedOn is not null) { TrainingYearAtEnd = 4 },
                 LastRatifiedDecision = active ? LastDecision : null,
-                Account = active || Erased ? null : Account ?? new TraineeAccountDto([], false, true)
+                Account = active || Erased ? null : Account ?? new TraineeAccountDto([], false, true),
+                Leave = LeaveResult().Leave,
+                LeaveDays = LeaveResult().LeaveDays
             };
         }
     }

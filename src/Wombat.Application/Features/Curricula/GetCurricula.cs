@@ -322,7 +322,7 @@ internal sealed record CurriculumRow(CurriculumDto Curriculum, int CollegeId)
                 .OrderBy(item => item.OwningInstitutionId == null ? 0 : 1)
                 .ThenBy(item => item.OwningInstitutionId)
                 .ThenBy(item => item.Epa.Code)
-                .Select(item => new CurriculumItemDto(item.Id, item.EpaId, item.Epa.Code, item.Epa.Title, item.RequiredCount, item.QuotaPeriod, item.MinimumLevelOrder, item.WindowMonths, item.Weight, item.MinimumLevelByStageJson, item.PermittedToolsJson, item.Epa.IsActive, item.OwningInstitutionId,
+                .Select(item => new CurriculumItemDto(item.Id, item.EpaId, item.Epa.Code, item.Epa.Title, item.RequiredCount, item.QuotaPeriod, item.MinimumLevelOrder, item.Weight, item.MinimumLevelByStageJson, item.PermittedToolsJson, item.Epa.IsActive, item.OwningInstitutionId,
                     institutions.Where(institution => institution.Id == item.OwningInstitutionId).Select(institution => (string?)institution.Name).FirstOrDefault(),
                     item.DecisionCadence, item.DecisionIsOpportunistic, item.ScaleId, item.Scale == null ? null : item.Scale.Name))
                 .ToList(),

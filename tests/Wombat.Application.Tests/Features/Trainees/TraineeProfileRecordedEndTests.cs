@@ -45,7 +45,7 @@ public sealed class TraineeProfileRecordedEndTests
         await db.SaveChangesAsync();
 
         var act = () => Handler(db).Handle(
-            new UpdateTraineeProfileCommand(1, 2, new DateOnly(2024, 2, 1), new DateOnly(2030, 1, 1), TestPrincipals.Administrator()),
+            new UpdateTraineeProfileCommand(1, 2, new DateOnly(2024, 2, 1), TestPrincipals.Administrator()),
             CancellationToken.None);
 
         await act.Should().ThrowAsync<InvalidOperationException>()
@@ -69,7 +69,7 @@ public sealed class TraineeProfileRecordedEndTests
         await using var db = SeededDb();
 
         await Handler(db).Handle(
-            new UpdateTraineeProfileCommand(1, 1, new DateOnly(2027, 1, 1), new DateOnly(2030, 1, 1), TestPrincipals.Administrator()),
+            new UpdateTraineeProfileCommand(1, 1, new DateOnly(2027, 1, 1), TestPrincipals.Administrator()),
             CancellationToken.None);
         db.ChangeTracker.Clear();
 

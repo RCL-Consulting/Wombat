@@ -15,7 +15,6 @@ public sealed record AdmitTraineeCommand(
     string UserId,
     int CurriculumId,
     DateOnly ProgrammeStartDate,
-    DateOnly? ExpectedCompletionDate,
     ClaimsPrincipal Principal) : IRequest<TraineeProfileDto>;
 
 public sealed class AdmitTraineeCommandValidator : AbstractValidator<AdmitTraineeCommand>
@@ -24,6 +23,10 @@ public sealed class AdmitTraineeCommandValidator : AbstractValidator<AdmitTraine
     {
         RuleFor(command => command.UserId).NotEmpty();
         RuleFor(command => command.CurriculumId).GreaterThan(0);
+
+        // A start the 48 months of training can be added to (T139), as a profile save bounds it.
+        RuleFor(command => command.ProgrammeStartDate)
+            .InclusiveBetween(UpdateTraineeProfileCommandValidator.EarliestDate, UpdateTraineeProfileCommandValidator.LatestDate);
     }
 }
 
@@ -72,8 +75,10 @@ public sealed class AdmitTraineeCommandHandler : IRequestHandler<AdmitTraineeCom
     /// audit row names nobody of another institution); an active profile (a second Admit from a stale tab, M09); an
     /// account that cannot be admitted (<see cref="AdmissionScope.IsAdmissible" />: since D61 (T374) an existing account
     /// with no Trainee role is admitted as a waiting registrar is, keeping its other roles); Trainee held already; a
-    /// deactivated account (S6); no institution (M04b); nothing adopted (M04); a curriculum not offered (F1); an empty
-    /// completion whose derived date has passed (F4).
+    /// deactivated account (S6); no institution (M04b); nothing adopted (M04); a curriculum not offered (F1). Since T139 the
+    /// expected completion is not asked for: it is 48 months of training from the start (<see cref="ProgrammeLength" />), and
+    /// one that has passed is admitted, as a start more than four years ago always was with a warning (M07): leave recorded
+    /// on the profile afterwards may push it out.
     /// </remarks>
     public async Task<TraineeProfileDto> Handle(AdmitTraineeCommand request, CancellationToken cancellationToken)
     {
@@ -137,7 +142,6 @@ public sealed class AdmitTraineeCommandHandler : IRequestHandler<AdmitTraineeCom
         var curriculum = await _dbContext.Set<Curriculum>()
             .Include(entity => entity.SubSpeciality)
                 .ThenInclude(entity => entity.Speciality)
-            .Include(entity => entity.Items)
             .SingleAsync(entity => entity.Id == request.CurriculumId, cancellationToken);
 
         // The trainee is pinned to the national curriculum version their institution has adopted for the discipline
@@ -145,15 +149,6 @@ public sealed class AdmitTraineeCommandHandler : IRequestHandler<AdmitTraineeCom
         var adoptionId = await TraineeAdoptionResolver.ResolveAdoptionIdAsync(_dbContext, institutionId, curriculum, cancellationToken);
 
         var today = QuotaCalendar.Today(_clock);
-
-        // F4: an empty completion is derived from the curriculum window; one that would already have passed is refused
-        // beside the field, in the words the form's hint uses (M15, check rule 7).
-        var expectedCompletionDate = request.ExpectedCompletionDate
-            ?? AdmissionDates.DerivedCompletion(request.ProgrammeStartDate, GetDefaultCompletionMonths(curriculum));
-        if (request.ExpectedCompletionDate is null && AdmissionDates.HasPassed(expectedCompletionDate, today))
-        {
-            throw new TraineeAdmissionRefusedException(TraineeAdmissionRefusal.CompletionPassed, expectedCompletionDate);
-        }
 
         var profile = new TraineeProfile
         {
@@ -166,7 +161,8 @@ public sealed class AdmitTraineeCommandHandler : IRequestHandler<AdmitTraineeCom
             // The day of the admission itself, on the South African calendar (T358, D1): what "Nothing filed in 30 days"
             // counts from when it is later than today - 30 (E5), never the programme's start.
             AdmittedOn = today,
-            ExpectedCompletionDate = expectedCompletionDate,
+            // T139: 48 months of training from the start; no leave is recorded yet.
+            ExpectedCompletionDate = TraineeProfile.ExpectedFor(request.ProgrammeStartDate),
             IsActive = true
         };
 
@@ -251,7 +247,4 @@ public sealed class AdmitTraineeCommandHandler : IRequestHandler<AdmitTraineeCom
             TrainingYear = trainingYear
         };
     }
-
-    internal static int GetDefaultCompletionMonths(Curriculum curriculum)
-        => AdmissionDates.CompletionMonths(curriculum.Items.Select(item => item.WindowMonths));
 }

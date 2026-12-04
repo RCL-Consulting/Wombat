@@ -540,7 +540,6 @@ public sealed class RemainingWbaToolsTests
                 EpaId = PermittingEpaId,
                 RequiredCount = 3,
                 MinimumLevelOrder = RungThreeA,
-                WindowMonths = 12,
                 ScaleId = CpsaScaleId
             });
             db.Set<TraineeProfile>().Add(new TraineeProfile
@@ -772,7 +771,6 @@ public sealed class RemainingWbaToolsTests
                 EpaId = PermittingEpaId,
                 RequiredCount = 3,
                 MinimumLevelOrder = RungThreeA,
-                WindowMonths = 12,
                 ScaleId = CpsaScaleId,
                 PermittedToolsJson = $$"""["cbd","{{toolKey}}"]"""
             },
@@ -783,7 +781,6 @@ public sealed class RemainingWbaToolsTests
                 EpaId = ForbiddingEpaId,
                 RequiredCount = 3,
                 MinimumLevelOrder = RungThreeA,
-                WindowMonths = 12,
                 ScaleId = CpsaScaleId,
                 // EPA 9's list, which names none of the instruments tested here. EPA 10's served until the College
                 // added the clinical audit to it (T439).

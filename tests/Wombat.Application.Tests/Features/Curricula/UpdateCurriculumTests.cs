@@ -175,7 +175,7 @@ public sealed class UpdateCurriculumTests : IAsyncLifetime
     private static CurriculumItem Item(int id, int epaId, int? owner) => new()
     {
         Id = id, CurriculumId = Version, EpaId = epaId, OwningInstitutionId = owner,
-        RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12
+        RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3
     };
 
     private static InstitutionCurriculumAdoption Adoption(int id, int institutionId, bool isActive) => new()

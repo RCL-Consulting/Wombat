@@ -329,8 +329,7 @@ public sealed class CurriculumItemEpaOwnershipTests
                 OwningInstitutionId = InstitutionA,
                 RequiredCount = 3,
                 QuotaPeriod = QuotaPeriod.Semester,
-                MinimumLevelOrder = 4,
-                WindowMonths = 12
+                MinimumLevelOrder = 4
             });
             await dbContext.SaveChangesAsync();
         }
@@ -522,8 +521,7 @@ public sealed class CurriculumItemEpaOwnershipTests
             OwningInstitutionId = InstitutionB,
             RequiredCount = 3,
             QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 4,
-            WindowMonths = 12
+            MinimumLevelOrder = 4
         });
         dbContext.Curricula.Add(otherCurriculum);
         await dbContext.SaveChangesAsync();
@@ -659,10 +657,10 @@ public sealed class CurriculumItemEpaOwnershipTests
     }
 
     private static AddCurriculumItemCommand AddCommand(int epaId, ClaimsPrincipal principal)
-        => new(CurriculumId, epaId, 3, QuotaPeriod.Semester, 4, 12, null, null, null, null, false, principal);
+        => new(CurriculumId, epaId, 3, QuotaPeriod.Semester, 4, null, null, null, null, false, principal);
 
     private static UpdateCurriculumItemCommand UpdateCommand(int itemId, int epaId, ClaimsPrincipal principal, int requiredCount = 3)
-        => new(CurriculumId, itemId, epaId, requiredCount, QuotaPeriod.Semester, 4, 12, null, null, null, null, false, principal);
+        => new(CurriculumId, itemId, epaId, requiredCount, QuotaPeriod.Semester, 4, null, null, null, null, false, principal);
 
     private static ApplicationDbContext CreateDbContext(string databaseName)
         => new(new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -710,8 +708,7 @@ public sealed class CurriculumItemEpaOwnershipTests
             EpaId = CoreEpaId,
             RequiredCount = 3,
             QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 4,
-            WindowMonths = 12
+            MinimumLevelOrder = 4
         });
 
         curriculum.Items.Add(new CurriculumItem
@@ -721,8 +718,7 @@ public sealed class CurriculumItemEpaOwnershipTests
             OwningInstitutionId = InstitutionA,
             RequiredCount = 3,
             QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 4,
-            WindowMonths = 12
+            MinimumLevelOrder = 4
         });
 
         dbContext.Curricula.Add(curriculum);

@@ -442,7 +442,7 @@ public sealed partial class PortfolioEpaProgressTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 20, CurriculumId = 2, EpaId = 9, RequiredCount = 2, QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 3, WindowMonths = 36, ScaleId = PinnedScaleId
+            MinimumLevelOrder = 3, ScaleId = PinnedScaleId
         });
         db.TraineeProfiles.Add(new TraineeProfile
         {
@@ -949,17 +949,17 @@ public sealed partial class PortfolioEpaProgressTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 1, CurriculumId = 1, EpaId = 1, RequiredCount = 3, QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 3, WindowMonths = 36, ScaleId = PinnedScaleId
+            MinimumLevelOrder = 3, ScaleId = PinnedScaleId
         });
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 2, CurriculumId = 1, EpaId = 2, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear,
-            MinimumLevelOrder = 3, WindowMonths = 36, ScaleId = PinnedScaleId
+            MinimumLevelOrder = 3, ScaleId = PinnedScaleId
         });
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 3, CurriculumId = 1, EpaId = 3, OwningInstitutionId = 2, RequiredCount = 1,
-            QuotaPeriod = QuotaPeriod.Semester, MinimumLevelOrder = 3, WindowMonths = 36
+            QuotaPeriod = QuotaPeriod.Semester, MinimumLevelOrder = 3
         });
 
         db.TraineeProfiles.Add(new TraineeProfile

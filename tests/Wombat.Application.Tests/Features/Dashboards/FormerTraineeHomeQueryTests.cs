@@ -205,7 +205,7 @@ public sealed class FormerTraineeHomeQueryTests
             db.CurriculumItems.Add(new CurriculumItem
             {
                 Id = id, CurriculumId = CurriculumId, EpaId = epaId, RequiredCount = 3, QuotaPeriod = QuotaPeriod.Semester,
-                MinimumLevelOrder = 6, WindowMonths = 12, ScaleId = Cpsa
+                MinimumLevelOrder = 6, ScaleId = Cpsa
             });
         }
 

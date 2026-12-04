@@ -236,7 +236,7 @@ public sealed class CatalogueLockRacePostgresTests : IAsyncLifetime
     private Task PinAsync(World world, Func<Task>? beforeSave = null)
         => RunAsync(world.Schema, "pin", beforeSave, db => new AddCurriculumItemCommandHandler(db, new CurriculumLock(db), new EntrustmentScaleLock(db))
             .Handle(
-                new AddCurriculumItemCommand(world.CurriculumId, world.EpaId, 1, QuotaPeriod.AcademicYear, 2, 12, null, null, null,
+                new AddCurriculumItemCommand(world.CurriculumId, world.EpaId, 1, QuotaPeriod.AcademicYear, 2, null, null, null,
                     null, false, Administrator(), world.ScaleId),
                 CancellationToken.None));
 

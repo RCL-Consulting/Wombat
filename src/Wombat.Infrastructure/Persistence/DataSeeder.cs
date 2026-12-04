@@ -372,8 +372,7 @@ public sealed class DataSeeder
         Epa = epa,
         Scale = scale,
         RequiredCount = 5,
-        MinimumLevelOrder = 4,
-        WindowMonths = 12
+        MinimumLevelOrder = 4
     };
 
     /// <summary>

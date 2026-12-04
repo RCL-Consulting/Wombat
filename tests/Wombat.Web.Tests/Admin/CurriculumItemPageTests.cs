@@ -146,8 +146,7 @@ public sealed class CurriculumItemPageTests : CurriculumItemsTestBase
 
     [Theory]
     [InlineData("#item-count", "item-count", "Enter a target of 1 or more.")]
-    [InlineData("#item-window", "item-window", "Enter a completion window of 1 month or more.")]
-    public void ATargetOrWindowBelowOne_IsRefusedUnderItsField_InPlainWords_AndNothingIsSent(string input, string id, string words)
+    public void ATargetBelowOne_IsRefusedUnderItsField_InPlainWords_AndNothingIsSent(string input, string id, string words)
     {
         // M1 (T392 build review): never FluentValidation's "'Required Count' must be greater than '0'.".
         var sender = new FakeSender { EpaList = FakeSender.MoreEpas };
@@ -162,18 +161,17 @@ public sealed class CurriculumItemPageTests : CurriculumItemsTestBase
         cut.Find(input).GetAttribute("aria-invalid").Should().Be("true");
         cut.Find(input).GetAttribute("aria-describedby")!.Split(' ')[0].Should().Be($"{id}-refusal");
         FocusedIds().Should().Contain(id);
-        cut.Markup.Should().NotContain("Required Count").And.NotContain("Window Months");
+        cut.Markup.Should().NotContain("Required Count");
     }
 
     [Fact]
     public void TheCommandsTargetRule_SaysTheSameWords()
     {
         // M1: the validators' words are the page's, so a refusal that reaches the command reads the same.
-        var add = new AddCurriculumItemCommand(5, 4, 0, QuotaPeriod.Semester, 3, 0, null, null, null, null, false, new System.Security.Claims.ClaimsPrincipal());
+        var add = new AddCurriculumItemCommand(5, 4, 0, QuotaPeriod.Semester, 3, null, null, null, null, false, new System.Security.Claims.ClaimsPrincipal());
         var errors = new AddCurriculumItemCommandValidator().Validate(add).Errors;
 
-        errors.Select(error => error.ErrorMessage).Should().BeEquivalentTo(
-            "Enter a target of 1 or more.", "Enter a completion window of 1 month or more.");
+        errors.Select(error => error.ErrorMessage).Should().BeEquivalentTo("Enter a target of 1 or more.");
     }
 
     [Fact]
@@ -317,13 +315,13 @@ public sealed class CurriculumItemPageTests : CurriculumItemsTestBase
         cut.FindAll("form").Should().BeEmpty();
         cut.FindAll("button[type=submit]").Should().BeEmpty();
         var record = cut.FindAll("dl.detail-list dt").Select(Text).ToList();
-        record.Should().Equal("EPA", "Target and decision", "Minimum level", "Minimum by training year", "Completion window", "Weight", "Tools");
+        // T139: no Completion window; an item holds no programme length.
+        record.Should().Equal("EPA", "Target and decision", "Minimum level", "Minimum by training year", "Weight", "Tools");
         var values = cut.FindAll("dl.detail-list dd").Select(Text).ToList();
         values[1].Should().Be("3 per semesterDecided each semester", "the decision is the target's second line");
         values[2].Should().Be("5CPSA Paediatric Entrustment Scale v11.1");
         cut.FindAll("dl.detail-list dd li").Select(Text).Should().Equal("Year 1: 3a", "Year 2: 3b");
-        values[4].Should().Be("12 months");
-        values[6].Should().Be("Case-based discussion, Mini-CEX");
+        values[5].Should().Be("Case-based discussion, Mini-CEX");
         var back = cut.Find(".form-actions a");
         Text(back).Should().Be("Back to Items of Paediatrics v11.1 (11.1)");
         back.GetAttribute("href").Should().Be("/admin/curricula/5/items?back=11");

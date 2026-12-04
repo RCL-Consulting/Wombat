@@ -475,7 +475,6 @@ public sealed class GetEntrustmentStandingForTraineeTests
             QuotaPeriod = QuotaPeriod.Semester,
             MinimumLevelOrder = exitOrder,
             MinimumLevelByStageJson = stageMap ?? (exitOrder == 6 ? StageMap : RungFourStageMap),
-            WindowMonths = 12,
             ScaleId = scaleId,
             OwningInstitutionId = owningInstitutionId
         };

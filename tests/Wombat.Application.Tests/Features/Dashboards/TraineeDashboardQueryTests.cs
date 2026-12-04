@@ -451,7 +451,7 @@ public sealed class TraineeDashboardQueryTests
         var item = new CurriculumItem
         {
             Id = 1, CurriculumId = 1, EpaId = 1, RequiredCount = 5,
-            MinimumLevelOrder = 1, WindowMonths = 36
+            MinimumLevelOrder = 1
         };
         db.CurriculumItems.Add(item);
 

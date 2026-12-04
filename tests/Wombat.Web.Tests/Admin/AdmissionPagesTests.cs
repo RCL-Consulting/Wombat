@@ -83,13 +83,15 @@ public sealed class AdmissionPagesTests : TestContext
         {
             Pending = FiveWaiting().Where(row => row.UserId != "molefe").ToArray(),
             Profiles = [Profile(7, "Lerato", "Molefe", new(2023, 1, 15), new(2027, 1, 14), 4)],
-            Result = new AdmissionResultDto(7, "molefe", "Lerato Molefe", "Paediatric EPA Curriculum", "11.1", 4, new(2023, 1, 15), new(2027, 1, 14), false)
+            Result = new AdmissionResultDto(7, "molefe", "Lerato Molefe", "Paediatric EPA Curriculum", "11.1", 4, new(2023, 1, 15), new(2027, 1, 14))
         };
         var cut = RenderTrainees(sender, "?admitted=7");
 
         var waiting = Section(cut, "trainees-waiting-heading");
         var result = waiting.QuerySelector(".action-result")!;
-        Text(result).Should().Be("Lerato Molefe admitted to the Paediatric EPA Curriculum (11.1), training year 4, from 2023-01-15.");
+        Text(result).Should().Be(
+            "Lerato Molefe admitted to the Paediatric EPA Curriculum (11.1), training year 4, from 2023-01-15. Expected completion " +
+            "2027-01-14, after 48 months of training.");
         result.NextElementSibling!.ClassList.Should().Contain("table-container", "directly above the Waiting table");
         result.HasAttribute("autofocus").Should().BeTrue();
         Text(waiting.QuerySelector("h2")!).Should().Be("Waiting to be admitted 4 waiting");
@@ -107,6 +109,30 @@ public sealed class AdmissionPagesTests : TestContext
         row.QuerySelector("a.btn")!.GetAttribute("aria-label").Should().Be("Edit Lerato Molefe's profile");
     }
 
+    /// <summary>T139: a completion that holds leave says so under it, as the start says its training year.</summary>
+    [Fact]
+    public void T139_CurrentTrainees_SayHowMuchLeaveACompletionHolds()
+    {
+        var sender = new Sender
+        {
+            Profiles =
+            [
+                Profile(7, "Lerato", "Molefe", new(2023, 1, 15), new(2027, 3, 14), 4) with { LeaveDays = 59 },
+                Profile(8, "Anele", "Dlamini", new(2024, 1, 15), new(2028, 1, 14), 3)
+            ]
+        };
+        var cut = RenderTrainees(sender, string.Empty);
+
+        var rows = Section(cut, "trainees-current-heading").QuerySelectorAll("tbody tr");
+        var dlamini = rows.Single(row => row.TextContent.Contains("Dlamini", StringComparison.Ordinal));
+        var molefe = rows.Single(row => row.TextContent.Contains("Molefe", StringComparison.Ordinal));
+        var completion = molefe.QuerySelector("td[data-label='Expected completion']")!;
+        completion.ClassList.Should().Contain("inv-when");
+        Text(completion).Should().Be("2027-03-14 includes 59 days of leave");
+        Text(completion.QuerySelector("span")!).Should().Be("includes 59 days of leave");
+        Text(dlamini.QuerySelector("td[data-label='Expected completion']")!).Should().Be("2028-01-14");
+    }
+
     /// <summary>
     /// T373 fix pass, P4: the router keeps the page when the address loses its ?admitted= (the menu's Trainees, the trail,
     /// Back), and the admission's result goes with it: the page reads the lists and the result again for the new address.
@@ -117,7 +143,7 @@ public sealed class AdmissionPagesTests : TestContext
         var sender = new Sender
         {
             Pending = FiveWaiting().Where(row => row.UserId != "molefe").ToArray(),
-            Result = new AdmissionResultDto(7, "molefe", "Lerato Molefe", "Paediatric EPA Curriculum", "11.1", 4, new(2023, 1, 15), new(2027, 1, 14), false)
+            Result = new AdmissionResultDto(7, "molefe", "Lerato Molefe", "Paediatric EPA Curriculum", "11.1", 4, new(2023, 1, 15), new(2027, 1, 14))
         };
         var cut = RenderTrainees(sender, "?admitted=7");
         cut.FindAll(".action-result").Should().NotBeEmpty("guard: the result is shown");
@@ -171,19 +197,19 @@ public sealed class AdmissionPagesTests : TestContext
     }
 
     [Fact]
-    public void T04_NobodyWaiting_AndTheDerivedCompletion()
+    public void T04_NobodyWaiting_AndTheExpectedCompletion()
     {
         var sender = new Sender
         {
-            Profiles = [Profile(9, "Sipho", "Ndlovu", new(2026, 1, 15), new(2027, 1, 15), 1)],
-            Result = new AdmissionResultDto(9, "ndlovu", "Sipho Ndlovu", "Paediatric EPA Curriculum", "11.1", 1, new(2026, 1, 15), new(2027, 1, 15), true)
+            Profiles = [Profile(9, "Sipho", "Ndlovu", new(2026, 1, 15), new(2030, 1, 14), 1)],
+            Result = new AdmissionResultDto(9, "ndlovu", "Sipho Ndlovu", "Paediatric EPA Curriculum", "11.1", 1, new(2026, 1, 15), new(2030, 1, 14))
         };
         var cut = RenderTrainees(sender, "?admitted=9");
 
         var waiting = Section(cut, "trainees-waiting-heading");
         Text(waiting.QuerySelector(".action-result")!).Should().Be(
             "Sipho Ndlovu admitted to the Paediatric EPA Curriculum (11.1), training year 1, from 2026-01-15. Expected completion " +
-            "2027-01-15, derived from the curriculum window: change it under Edit.");
+            "2030-01-14, after 48 months of training.");
         // Only the first sentence is bold, as the board draws it (T373 step 8).
         Text(waiting.QuerySelector(".action-result strong")!).Should().Be(
             "Sipho Ndlovu admitted to the Paediatric EPA Curriculum (11.1), training year 1, from 2026-01-15.");
@@ -300,9 +326,14 @@ public sealed class AdmissionPagesTests : TestContext
         Text(output.NextElementSibling!).Should().Be(
             "Training years turn every 365 days from the programme start, counted to 2026-10-19. It follows the date when you change it.");
 
-        var end = cut.Find("#admit-end");
-        end.HasAttribute("aria-required").Should().BeFalse("Expected completion has no mark");
-        Text(cut.Find("#admit-end-help")).Should().Be("Leave this empty to derive it from the curriculum window. Left empty, it will be 2027-10-19.");
+        // T139: an output of the start, as the training year is, never a field: 48 months of training, its last day.
+        var end = cut.Find("output#admit-end");
+        end.GetAttribute("for").Should().Be("admit-start");
+        Text(end).Should().Be("2030-10-18");
+        cut.Find("label[for=admit-end]").TextContent.Trim().Should().Be("Expected completion");
+        Text(end.NextElementSibling!).Should().Be(
+            "48 months of training from the programme start. Leave recorded on the programme afterwards moves it later.");
+        cut.FindAll("input#admit-end").Should().BeEmpty("nobody types the completion");
 
         var check = cut.Find(".submit-check");
         Text(check.QuerySelector("strong")!).Should().Be("When you admit:");
@@ -495,29 +526,16 @@ public sealed class AdmissionPagesTests : TestContext
         sender.Commands.Should().BeEmpty();
     }
 
+    /// <summary>T139: the completion follows the start, as the training year does; until T139 a date field took it.</summary>
     [Fact]
-    public void M15_AnEmptyCompletionWhoseDerivedDateHasPassed_IsRefusedBesideTheField_InOneSentence()
+    public void T139_AChangeOfStart_MovesTheExpectedCompletion()
     {
-        var sender = new Sender
-        {
-            Refusal = new TraineeAdmissionRefusedException(TraineeAdmissionRefusal.CompletionPassed, new DateOnly(2024, 1, 15))
-        };
+        var sender = new Sender();
         var cut = RenderAdmit(sender);
+
         cut.Find("#admit-start").Change("2023-01-15");
 
-        // Before Admit, the hint is the sentence (check rule 7).
-        cut.WaitForAssertion(() => Text(cut.Find("#admit-end-help")).Should().Be(
-            "Left empty, it would be 2024-01-15, which has passed. Enter the expected completion."));
-
-        cut.Find("form").Submit();
-
-        cut.WaitForAssertion(() => Text(cut.Find("#admit-end-error")).Should().Be(
-            "Left empty, it would be 2024-01-15, which has passed. Enter the expected completion."));
-        Text(cut.Find("#admit-end-help")).Should().Be("Leave this empty to derive it from the curriculum window.", "the sentence is shown once");
-        var end = cut.Find("#admit-end");
-        end.GetAttribute("aria-invalid").Should().Be("true");
-        end.GetAttribute("aria-describedby").Should().Be("admit-end-help admit-end-error");
-        JSInterop.Invocations.Should().Contain(call => call.Identifier == FocusById && Equals(call.Arguments[0], "admit-end"));
+        cut.WaitForAssertion(() => Text(cut.Find("output#admit-end")).Should().Be("2027-01-14"));
     }
 
     [Fact]
@@ -527,7 +545,6 @@ public sealed class AdmissionPagesTests : TestContext
         var cut = RenderAdmit(sender);
 
         cut.Find("#admit-start").Change("2023-01-15");
-        cut.Find("#admit-end").Change("2027-01-14");
         cut.Find("form").Submit();
 
         cut.WaitForAssertion(() => Services.GetRequiredService<NavigationManager>().Uri.Should().EndWith("/admin/trainees?admitted=7"));
@@ -536,8 +553,7 @@ public sealed class AdmissionPagesTests : TestContext
         {
             UserId = "molefe",
             CurriculumId = 3000,
-            ProgrammeStartDate = new DateOnly(2023, 1, 15),
-            ExpectedCompletionDate = (DateOnly?)new DateOnly(2027, 1, 14)
+            ProgrammeStartDate = new DateOnly(2023, 1, 15)
         });
     }
 
@@ -694,7 +710,7 @@ public sealed class AdmissionPagesTests : TestContext
                 Commands.Add(admit);
                 return Refusal is not null
                     ? Task.FromException<TResponse>(Refusal)
-                    : Task.FromResult((TResponse)(object)Profile(7, "Lerato", "Molefe", admit.ProgrammeStartDate, admit.ExpectedCompletionDate ?? Today, 4));
+                    : Task.FromResult((TResponse)(object)Profile(7, "Lerato", "Molefe", admit.ProgrammeStartDate, TraineeProfile.ExpectedFor(admit.ProgrammeStartDate), 4));
             }
 
             Asked.Add(request);
@@ -724,11 +740,8 @@ public sealed class AdmissionPagesTests : TestContext
 
         public Task Send(IRequest request, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        // A 12-month window, counted to 2026-10-19, as GetAdmissionDatesQuery answers it.
+        // 48 months of training (T139), counted to 2026-10-19, as GetAdmissionDatesQuery answers it.
         private static AdmissionDatesDto Dates(DateOnly start)
-        {
-            var derived = start.AddMonths(12);
-            return new AdmissionDatesDto(Today, TraineeProfile.StageOn(start, Today), derived, derived < Today, start < Today.AddYears(-4));
-        }
+            => new(Today, TraineeProfile.StageOn(start, Today), TraineeProfile.ExpectedFor(start), start < Today.AddYears(-4));
     }
 }

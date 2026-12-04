@@ -37,6 +37,7 @@ public sealed class ListTraineesForSpecialityQueryHandler : IRequestHandler<List
 
         var query = _dbContext.Set<TraineeProfile>()
             .AsNoTracking()
+            .Include(entity => entity.Leave)
             .Include(entity => entity.Curriculum)
                 .ThenInclude(entity => entity.SubSpeciality)
                     .ThenInclude(entity => entity.Speciality)
@@ -111,7 +112,10 @@ public sealed class ListTraineesForSpecialityQueryHandler : IRequestHandler<List
                     profile.DeactivatedOn)
                 {
                     TrainingYear = TraineeProfile.StageOn(profile.ProgrammeStartDate, today),
-                    InstitutionName = institutionNames.GetValueOrDefault(profile.InstitutionId)
+                    InstitutionName = institutionNames.GetValueOrDefault(profile.InstitutionId),
+
+                    // T139: what the completion holds beyond 48 months, which Current trainees says under it.
+                    LeaveDays = profile.Leave.Sum(leave => leave.Days)
                 };
             })
             .OrderBy(profile => profile.LastName)

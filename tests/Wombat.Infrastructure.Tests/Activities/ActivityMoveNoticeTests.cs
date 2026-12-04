@@ -503,7 +503,6 @@ public sealed partial class ActivityMoveNoticeTests
                     RequiredCount = 3,
                     QuotaPeriod = QuotaPeriod.Semester,
                     MinimumLevelOrder = 3,
-                    WindowMonths = 12,
                     PermittedToolsJson = """["cbd"]"""
                 });
                 NomineeSeed.AddCurrentProgramme(db, Trainee, InstitutionId, CurriculumId, new DateOnly(2025, 1, 6));

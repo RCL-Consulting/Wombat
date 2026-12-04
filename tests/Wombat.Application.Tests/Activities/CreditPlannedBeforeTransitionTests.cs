@@ -562,8 +562,7 @@ public sealed class CreditPlannedBeforeTransitionTests
             EpaId = CreditedEpaId,
             RequiredCount = 3,
             QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 3,
-            WindowMonths = 12
+            MinimumLevelOrder = 3
         });
 
         db.Set<TraineeProfile>().Add(new TraineeProfile

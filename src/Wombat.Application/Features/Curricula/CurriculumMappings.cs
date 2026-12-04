@@ -72,7 +72,7 @@ internal static class CurriculumMappings
                 // N-3: ordinal, so the order does not depend on the server's culture; the read's SQL orders by the
                 // database's collation, which agrees for the catalogue's upper-case codes.
                 .ThenBy(entity => entity.Epa.Code, StringComparer.Ordinal)
-                .Select(entity => new CurriculumItemDto(entity.Id, entity.EpaId, entity.Epa.Code, entity.Epa.Title, entity.RequiredCount, entity.QuotaPeriod, entity.MinimumLevelOrder, entity.WindowMonths, entity.Weight, entity.MinimumLevelByStageJson, entity.PermittedToolsJson, entity.Epa.IsActive, entity.OwningInstitutionId,
+                .Select(entity => new CurriculumItemDto(entity.Id, entity.EpaId, entity.Epa.Code, entity.Epa.Title, entity.RequiredCount, entity.QuotaPeriod, entity.MinimumLevelOrder, entity.Weight, entity.MinimumLevelByStageJson, entity.PermittedToolsJson, entity.Epa.IsActive, entity.OwningInstitutionId,
                     entity.OwningInstitutionId is int owner ? ownerNames.GetValueOrDefault(owner) : null,
                     entity.DecisionCadence, entity.DecisionIsOpportunistic, entity.ScaleId, entity.Scale == null ? null : entity.Scale.Name))
                 .ToList(),

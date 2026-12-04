@@ -108,7 +108,7 @@ public sealed class CurriculumItemsInForceAtTests
             curriculum.Items.Add(new CurriculumItem
             {
                 Id = itemId++, EpaId = epaId, RequiredCount = 3, QuotaPeriod = QuotaPeriod.Semester,
-                MinimumLevelOrder = 3, WindowMonths = 12
+                MinimumLevelOrder = 3
             });
         }
 

@@ -14,7 +14,9 @@
 
 @*
   A trainee's programme (T379, flow 13; boards P01–P25): "‹name›'s programme", in flow 12's column of sections (.user-page).
-  A running programme: the summary (Status, Training year, Email; T306), Profile details with Save profile, and End this programme, where the
+  A running programme: the summary (Status, Training year, Email; T306), Profile details with Save profile and the expected
+  completion read out (T139: 48 months of training plus leave), Leave (T139: what is recorded, each with Remove, then Record
+  leave), and End this programme, where the
   last day is checked when Mark complete… or Deactivate… is pressed, before any dialog (Q21, S19), and each dialog names the
   day, the address and what the end would take back (M2, F8). An ended one: the outcome first, the details read-only (T305)
   and the account it belongs to now (F5). Every action's result shows where its focus goes (A5), one at a time. Until T379
@@ -62,6 +64,7 @@ else
           @Details(profile)
           @if (profile.IsActive)
           {
+            @LeaveSection(profile)
             @EndSection(profile)
           }
           else
@@ -161,7 +164,7 @@ else
   private ConfirmDialog? _confirmComplete;
 
   // One result on the page at a time (A5): where it shows, and what it says.
-  private enum Place { None, Top, Details, End }
+  private enum Place { None, Top, Details, Leave, End }
   private Place _resultPlace;
   private string? _resultLead;
   private string? _resultRest;
@@ -179,7 +182,7 @@ else
   /// <summary>The old admission address has been sent on to Admit (T373).</summary>
   private bool _redirected;
 
-  private bool Busy => _saving || _ending;
+  private bool Busy => _saving || _ending || _leaveSending;
 
   private string Title => _traineeNote is not null || _loading || _loadError is not null
     ? TraineeProfileWords.Heading
@@ -273,8 +276,7 @@ else
       : new TraineeProfileFormModel
       {
         CurriculumId = profile.CurriculumId,
-        ProgrammeStartDate = profile.ProgrammeStartDate,
-        ExpectedCompletionDate = profile.ExpectedCompletionDate
+        ProgrammeStartDate = profile.ProgrammeStartDate
       };
   }
 
@@ -412,8 +414,22 @@ else
           <dd class="readonly-value">@($"{profile.CurriculumName} ({profile.CurriculumVersion})")</dd>
           <dt>Programme start date</dt>
           <dd class="readonly-value">@TraineeProfileWords.Iso(profile.ProgrammeStartDate)</dd>
-          <dt>Expected completion date</dt>
+          <dt>@TraineeProfileWords.CompletionLabel</dt>
           <dd class="readonly-value">@TraineeProfileWords.Iso(profile.ExpectedCompletionDate)</dd>
+          <dd class="field-help">@TraineeProfileWords.CompletionRule(profile.LeaveDays)</dd>
+          @* T139: the leave it held, read as the record keeps it. *@
+          <dt>@TraineeProfileWords.LeaveHeading</dt>
+          @if (profile.Leave.Count == 0)
+          {
+            <dd class="readonly-value">@TraineeProfileWords.NoLeave</dd>
+          }
+          else
+          {
+            @foreach (var leave in profile.Leave)
+            {
+              <dd class="readonly-value">@($"{TraineeLeaveWords.KindLabel(leave.Kind)}: {TraineeProfileWords.LeaveSpan(leave)}")</dd>
+            }
+          }
         </dl>
       }
       else
@@ -466,10 +482,12 @@ else
               <ValidationContent>@FieldError(StartId)</ValidationContent>
             </FormField>
 
-            <FormField Label="Expected completion date" InputId="expected-completion-date" HelpText="@TraineeProfileWords.CompletionHelp">
-              <input id="expected-completion-date" type="date" class="form-control" aria-describedby="@FieldHelp.Id("expected-completion-date")"
-                     @bind="_model.ExpectedCompletionDate" @bind:format="yyyy-MM-dd" />
-            </FormField>
+            @* T139: read out, never typed: 48 months of training from the saved start, plus the leave recorded below. *@
+            <dl class="form-group">
+              <dt>@TraineeProfileWords.CompletionLabel</dt>
+              <dd class="readonly-value" id="@CompletionId">@TraineeProfileWords.Iso(profile.ExpectedCompletionDate)</dd>
+              <dd class="field-help">@TraineeProfileWords.CompletionRule(profile.LeaveDays)</dd>
+            </dl>
           </div>
 
           <FormActions>
@@ -631,15 +649,14 @@ else
         _profile.Id,
         _model.CurriculumId!.Value,
         _model.ProgrammeStartDate!.Value,
-        _model.ExpectedCompletionDate,
         authState.User));
 
       // A move, or a change of programme start, says what its replay checked (T304). Its first sentence bold.
       var (lead, rest) = FirstSentence(saved.Message);
       ShowResult(Place.Details, lead, rest);
 
-      // The form reads the profile as saved: an expected completion left empty is the one the server derived. After a
-      // move the pinned version has changed, and with it what the picker may offer, so it is asked again.
+      // The form reads the profile as saved: the expected completion follows the saved start (T139). After a move the
+      // pinned version has changed, and with it what the picker may offer, so it is asked again.
       _profile = _profile with
       {
         CurriculumId = saved.Profile.CurriculumId,
@@ -650,7 +667,6 @@ else
       };
       _model.CurriculumId = saved.Profile.CurriculumId;
       _model.ProgrammeStartDate = saved.Profile.ProgrammeStartDate;
-      _model.ExpectedCompletionDate = saved.Profile.ExpectedCompletionDate;
       // P2: read apart from the save, so a failed read never turns a saved move into "could not be saved"; a failure
       // keeps the choices the page had and is logged.
       await RereadChoicesAsync();
@@ -708,6 +724,9 @@ else
   private const string CurriculumId = "curriculum-id";
   private const string StartId = "programme-start-date";
 
+  /// <summary>The expected completion's read-out (T139), which a save or a leave change updates.</summary>
+  internal const string CompletionId = "expected-completion-date";
+
   /// <summary>The details form's refusals by field id (P4); the first one takes the focus.</summary>
   private readonly Dictionary<string, string> _fieldErrors = new(StringComparer.Ordinal);
   private string? _focusField;
@@ -735,6 +754,189 @@ else
   {
     var stop = message.IndexOf(". ", StringComparison.Ordinal);
     return stop < 0 ? (message, null) : (message[..(stop + 1)], message[(stop + 2)..]);
+  }
+
+  // ─── Leave (T139) ──────────────────────────────────────────────────────
+
+  internal const string LeaveFromId = "leave-from";
+  internal const string LeaveToId = "leave-to";
+  internal const string LeaveKindId = "leave-kind";
+  internal const string RecordLeaveId = "leave-record";
+
+  private LeaveFormModel _leaveForm = new();
+
+  /// <summary>A leave has been sent, recorded or removed, and has not yet answered.</summary>
+  private bool _leaveSending;
+
+  /// <summary>
+  /// T139: what is recorded, each with its Remove, then Record leave: the first and last day and the kind. The page checks
+  /// that each is given, beside its field; the command judges the rest (inside the programme, apart from other leave), and its
+  /// refusal is the section's result, in its words. Each change says the expected completion it leaves.
+  /// </summary>
+  private RenderFragment LeaveSection(TraineeProfileDto profile) => __builder =>
+  {
+    <section class="detail-card user-section" aria-labelledby="leave-heading">
+      <h2 id="leave-heading">@TraineeProfileWords.LeaveHeading</h2>
+      @Result(Place.Leave)
+      <p>@TraineeProfileWords.LeaveIntro</p>
+      @if (profile.Leave.Count == 0)
+      {
+        <p class="muted" id="leave-none">@TraineeProfileWords.NoLeave</p>
+      }
+      else
+      {
+        <ul class="role-rows" aria-label="@TraineeProfileWords.LeaveHeading">
+          @foreach (var leave in profile.Leave)
+          {
+            <li class="role-row" @key="leave.Id">
+              <span><span class="role-row-label">@TraineeLeaveWords.KindLabel(leave.Kind)</span>@(" ")<span class="role-row-note">@TraineeProfileWords.LeaveSpan(leave)</span></span>
+              <button type="button" class="btn btn-outline btn-sm" aria-label="@TraineeProfileWords.RemoveLeaveName(leave)"
+                      aria-disabled="@InFlight.AriaDisabled(Busy)" @onclick="() => RemoveLeaveAsync(leave.Id)">Remove</button>
+            </li>
+          }
+        </ul>
+      }
+
+      <EditForm Model="_leaveForm" OnSubmit="RecordLeaveAsync" FormName="trainee-leave" novalidate aria-labelledby="record-leave-heading">
+        <h3 id="record-leave-heading">@TraineeProfileWords.RecordLeaveHeading</h3>
+        <div class="form-grid">
+          <FormField Label="@TraineeProfileWords.LeaveFromLabel" InputId="@LeaveFromId" Required="true">
+            <ChildContent>
+              <input id="@LeaveFromId" type="date" class="@InputClass(LeaveFromId, "form-control")" aria-required="true"
+                     aria-invalid="@Invalid(LeaveFromId)" aria-describedby="@RefusalIdIf(LeaveFromId)"
+                     @bind="_leaveForm.FromDate" @bind:format="yyyy-MM-dd" @bind:after="() => ClearField(LeaveFromId)" />
+            </ChildContent>
+            <ValidationContent>@FieldError(LeaveFromId)</ValidationContent>
+          </FormField>
+
+          <FormField Label="@TraineeProfileWords.LeaveToLabel" InputId="@LeaveToId" Required="true">
+            <ChildContent>
+              <input id="@LeaveToId" type="date" class="@InputClass(LeaveToId, "form-control")" aria-required="true"
+                     aria-invalid="@Invalid(LeaveToId)" aria-describedby="@RefusalIdIf(LeaveToId)"
+                     @bind="_leaveForm.ToDate" @bind:format="yyyy-MM-dd" @bind:after="() => ClearField(LeaveToId)" />
+            </ChildContent>
+            <ValidationContent>@FieldError(LeaveToId)</ValidationContent>
+          </FormField>
+
+          <FormField Label="@TraineeProfileWords.LeaveKindLabel" InputId="@LeaveKindId" Required="true">
+            <ChildContent>
+              <select id="@LeaveKindId" class="@InputClass(LeaveKindId, "form-select")" aria-required="true"
+                      aria-invalid="@Invalid(LeaveKindId)" aria-describedby="@RefusalIdIf(LeaveKindId)"
+                      @bind="_leaveForm.Kind" @bind:after="() => ClearField(LeaveKindId)">
+                <option value="">@TraineeProfileWords.ChooseLeaveKind</option>
+                @foreach (var kind in Enum.GetValues<TraineeLeaveKind>())
+                {
+                  <option value="@kind">@TraineeLeaveWords.KindLabel(kind)</option>
+                }
+              </select>
+            </ChildContent>
+            <ValidationContent>@FieldError(LeaveKindId)</ValidationContent>
+          </FormField>
+        </div>
+
+        <FormActions>
+          @* Never natively disabled (T234): a second press while one runs sends nothing. *@
+          <button type="submit" id="@RecordLeaveId" class="btn btn-primary"
+                  aria-disabled="@InFlight.AriaDisabled(Busy)">@(_leaveSending ? "Recording…" : TraineeProfileWords.RecordLeaveButton)</button>
+        </FormActions>
+      </EditForm>
+    </section>
+  };
+
+  /// <summary>Record leave's submit: the page's own checks beside each field, then the command (T139).</summary>
+  private async Task RecordLeaveAsync()
+  {
+    if (_profile is null || Busy)
+    {
+      return;
+    }
+
+    ClearResult();
+    _fieldErrors.Clear();
+    if (_leaveForm.FromDate is null)
+    {
+      _fieldErrors[LeaveFromId] = TraineeProfileWords.LeaveFromRequired;
+    }
+
+    if (_leaveForm.ToDate is null)
+    {
+      _fieldErrors[LeaveToId] = TraineeProfileWords.LeaveToRequired;
+    }
+
+    if (_leaveForm.Kind is null)
+    {
+      _fieldErrors[LeaveKindId] = TraineeLeaveWords.KindRequired;
+    }
+
+    if (_fieldErrors.Count > 0)
+    {
+      _focusField = new[] { LeaveFromId, LeaveToId, LeaveKindId }.First(_fieldErrors.ContainsKey);
+      return;
+    }
+
+    var profileId = _profile.Id;
+    await SendLeaveAsync(
+      principal => new RecordTraineeLeaveCommand(profileId, _leaveForm.FromDate!.Value, _leaveForm.ToDate!.Value, _leaveForm.Kind!.Value, principal),
+      TraineeProfileWords.LeaveRecorded,
+      recorded: true);
+  }
+
+  private Task RemoveLeaveAsync(int leaveId)
+  {
+    if (_profile is null || Busy)
+    {
+      return Task.CompletedTask;
+    }
+
+    ClearResult();
+    _fieldErrors.Clear();
+    var profileId = _profile.Id;
+    return SendLeaveAsync(principal => new RemoveTraineeLeaveCommand(profileId, leaveId, principal), TraineeProfileWords.LeaveRemoved, recorded: false);
+  }
+
+  /// <remarks>
+  /// Done, the section's result says what changed and the completion it leaves, and the page reads the profile's leave and
+  /// completion from the answer; refused (the command's own words: overlapping, outside the programme, archived), the result
+  /// says why with the fields as typed; failed otherwise, fixed words, logged (T329).
+  /// </remarks>
+  private async Task SendLeaveAsync(Func<ClaimsPrincipal, IRequest<TraineeLeaveResult>> command, string lead, bool recorded)
+  {
+    if (_profile is null || Busy)
+    {
+      return;
+    }
+
+    _leaveSending = true;
+    try
+    {
+      var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+      var result = await Sender.Send(command(authState.User));
+      _profile = _profile with
+      {
+        ExpectedCompletionDate = result.ExpectedCompletionDate,
+        Leave = result.Leave,
+        LeaveDays = result.LeaveDays
+      };
+      if (recorded)
+      {
+        _leaveForm = new LeaveFormModel();
+      }
+
+      ShowResult(Place.Leave, lead, TraineeProfileWords.CompletionNow(result.ExpectedCompletionDate));
+    }
+    catch (Exception exception) when (exception is FluentValidation.ValidationException or UnauthorizedAccessException or Wombat.Domain.Identity.TraineeProfileRefusedException)
+    {
+      ShowResult(Place.Leave, RefusalText.WordsOf(exception), refused: true);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+      Logger.LogError(exception, "The leave of trainee profile {ProfileId} could not be saved.", _profile.Id);
+      ShowResult(Place.Leave, TraineeProfileWords.LeaveFailedLead, TraineeProfileWords.SaveFailedRest, refused: true);
+    }
+    finally
+    {
+      _leaveSending = false;
+    }
   }
 
   // ─── End this programme ────────────────────────────────────────────────
@@ -972,7 +1174,15 @@ else
     public int? CurriculumId { get; set; }
 
     public DateOnly? ProgrammeStartDate { get; set; }
+  }
 
-    public DateOnly? ExpectedCompletionDate { get; set; }
+  private sealed class LeaveFormModel
+  {
+    // Nullable, so an empty field reaches the page's own check rather than the browser's.
+    public DateOnly? FromDate { get; set; }
+
+    public DateOnly? ToDate { get; set; }
+
+    public TraineeLeaveKind? Kind { get; set; }
   }
 }

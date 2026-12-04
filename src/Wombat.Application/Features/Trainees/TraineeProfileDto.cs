@@ -73,6 +73,19 @@ public sealed record TraineeProfileDto(
     /// </summary>
     public bool IsErased { get; init; }
 
+    /// <summary>
+    /// The recorded leave (T139), in date order: each pushes out <see cref="ExpectedCompletionDate" /> by its days. Filled by
+    /// <c>GetTraineeProfileByIdQuery</c>, which the profile page reads; empty from the list reads, which carry
+    /// <see cref="LeaveDays" /> alone.
+    /// </summary>
+    public IReadOnlyList<TraineeLeaveDto> Leave { get; init; } = [];
+
+    /// <summary>
+    /// The days of leave recorded in all (T139): what <see cref="ExpectedCompletionDate" /> holds beyond 48 months of training,
+    /// so a list can say why a completion is later than four years from the start. Filled by every read that shows the date.
+    /// </summary>
+    public int LeaveDays { get; init; }
+
     /// <summary>The trainee's name as the pages print it: "Lerato Molefe", or an erased person's pseudonym.</summary>
     public string FullName => $"{FirstName} {LastName}".Trim();
 }

@@ -249,7 +249,7 @@ public sealed class DevUserSeeder
                 CurriculumId = curriculumId,
                 ProgrammeStartDate = programmeStart,
                 AdmittedOn = today,
-                ExpectedCompletionDate = programmeStart.AddYears(4),
+                ExpectedCompletionDate = TraineeProfile.ExpectedFor(programmeStart),
                 IsActive = true
                 // AdoptionId left null: this dev seed bypasses the AdmitTrainee adoption gate (T091); the
                 // CreditApplier scopes by CurriculumId + InstitutionId, so credit still resolves correctly.

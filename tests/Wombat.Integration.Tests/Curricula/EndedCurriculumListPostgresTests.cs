@@ -160,7 +160,7 @@ public sealed class EndedCurriculumListPostgresTests : IAsyncLifetime
     private static Wombat.Domain.Curricula.CurriculumItem LocalItem(int curriculumId, int epaId, int institutionId) => new()
     {
         CurriculumId = curriculumId, EpaId = epaId, OwningInstitutionId = institutionId, RequiredCount = 1,
-        QuotaPeriod = Wombat.Domain.Curricula.QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12
+        QuotaPeriod = Wombat.Domain.Curricula.QuotaPeriod.AcademicYear, MinimumLevelOrder = 3
     };
 
     private static TraineeProfile Profile(string userId, int institutionId, int curriculumId) => new()

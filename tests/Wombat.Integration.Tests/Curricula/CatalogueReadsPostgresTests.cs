@@ -355,7 +355,7 @@ public sealed class CatalogueReadsPostgresTests : IAsyncLifetime
         db.CurriculumItems.Add(new CurriculumItem
         {
             CurriculumId = curriculum.Id, EpaId = ownEpa.Id, OwningInstitutionId = adopter.Id, RequiredCount = 1,
-            QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12
+            QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3
         });
         await db.SaveChangesAsync();
 

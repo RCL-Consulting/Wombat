@@ -541,7 +541,6 @@ public sealed class GetMsfProgrammeCoverageTests
             RequiredCount = 3,
             QuotaPeriod = QuotaPeriod.Semester,
             MinimumLevelOrder = 6,
-            WindowMonths = 12,
             OwningInstitutionId = owningInstitutionId
         };
 

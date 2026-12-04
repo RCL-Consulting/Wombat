@@ -707,7 +707,6 @@ public sealed class ToolPermissionGateRuleShapeTests
             OwningInstitutionId = owningInstitutionId,
             RequiredCount = 3,
             MinimumLevelOrder = 3,
-            WindowMonths = 12,
             PermittedToolsJson = permittedToolsJson
         };
 

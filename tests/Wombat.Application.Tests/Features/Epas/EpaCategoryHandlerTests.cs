@@ -73,7 +73,6 @@ public sealed class EpaCategoryHandlerTests
                 RequiredCount: 6,
                 QuotaPeriod: QuotaPeriod.AcademicYear,
                 MinimumLevelOrder: 5,
-                WindowMonths: 36,
                 Weight: null,
                 MinimumLevelByStageJson: "{\"1\":2,\"2\":3,\"3\":4}",
                 PermittedToolKeys: null,
@@ -90,7 +89,7 @@ public sealed class EpaCategoryHandlerTests
     public async Task AddCurriculumItem_RejectsInvalidStageOverridesJson()
     {
         var validator = new AddCurriculumItemCommandValidator();
-        var command = new AddCurriculumItemCommand(1, 7, 6, QuotaPeriod.AcademicYear, 5, 36, null, "not json", null, null, false, TestPrincipals.Administrator());
+        var command = new AddCurriculumItemCommand(1, 7, 6, QuotaPeriod.AcademicYear, 5, null, "not json", null, null, false, TestPrincipals.Administrator());
 
         var result = await validator.ValidateAsync(command);
 

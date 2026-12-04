@@ -97,7 +97,7 @@ public sealed class EntrustmentStandingReaderTests
             Id = 101, CurriculumId = 10, EpaId = 1,
             Epa = new Epa { Id = 1, SubSpecialityId = 1, Code = "PAED-001", Title = "PAED-001 title", IsActive = true },
             RequiredCount = 3, QuotaPeriod = QuotaPeriod.Semester, MinimumLevelOrder = 6,
-            MinimumLevelByStageJson = """{"1": 3, "2": 4, "3": 5, "4": 6}""", WindowMonths = 12, ScaleId = Cpsa
+            MinimumLevelByStageJson = """{"1": 3, "2": 4, "3": 5, "4": 6}""", ScaleId = Cpsa
         });
         db.Set<TraineeProfile>().Add(new TraineeProfile
         {

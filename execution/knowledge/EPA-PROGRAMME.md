@@ -94,7 +94,7 @@ The P3 remainder is platform polish, listed in `DASHBOARD.md`, and none of it bl
 | Task | What it is | Verdict | Depends on |
 |---|---|---|---|
 | **Waiting on the College or the operator** | | | |
-| [T139] · P3 | `WindowMonths` and the completion date for a four-year registrar | NEEDS A DECISION: § 3F question 10 | College |
+| [T139] · P3 | `WindowMonths` and the completion date for a four-year registrar | BUILT (q29, the College's 2026-12-04 answer): the expected completion is 48 months of training from the start plus every day of recorded leave (maternity, long sick), never typed; leave is recorded and removed on the trainee's programme page; `WindowMonths` deleted (migration `T139_FourYearsOfTrainingPlusLeave`). Whether leave also pauses targets, the finishing exemption or T430's six months: Proposed no | operator |
 | [T170] · P3 | The candidate's milestone self-assessment (page 8's fourth source) has no instrument | BUILT (q28): `self_assessment_cpsa`, six-monthly, signed off by a named mentor; a committee slot and a portfolio line. Whether the College has a set form: follow-up | College |
 | [T146] · P3 | A crediting type from another discipline can credit a trainee's curriculum | NEEDS A DECISION (D43) | operator |
 | [T152] · P3 | A supervisor at another institution cannot be named | Deferred: D23's documented limit | operator |
@@ -369,6 +369,10 @@ find a period-shaped column already there and assume currency is enforced.
 *Options:* use it as the period length · leave it and name the new concept differently · delete it.
 **Recommendation: leave it, and say so in the phase-3 task.** It is per-item currency, a different question
 from the quota period, and quietly repurposing it would give one column two meanings.
+**Superseded 2026-12-04 ([T139]): `WindowMonths` is deleted.** The College fixed the programme at four years of training
+plus leave (§ 3F, the follow-up's question 3), so its one reader, the admission's completion default, no longer needs it,
+and seeding the expiry into it would leave a column nothing reads beside `DecisionCadence`, which already holds Annexure
+B's semester-or-annual split. Migration `T139_FourYearsOfTrainingPlusLeave` drops the column.
 
 **D20 — Where is the EPA→tool allow-list enforced? — CLOSED 2026-09-23 ([T122]), as recommended: (d).**
 One predicate, `ToolPermission.Evaluate`, behind the EPA picker and the write path, applied **per credit directive**.
@@ -616,7 +620,7 @@ operator; numbers are that message's):
 |---|---|---|
 | 1 Semester 1 review date | "Each university will set their own review date for the CCC but it would always be 6 monthly" | Not national: each institution sets its own review date, six months apart. Today both boundaries are fixed (30 June, 31 December). Proposed as [T438] |
 | 2 Finishing part-way | "I think so" | The interim (one who finishes before the semester's last month is exempt from it) stands, now with the College's tentative yes |
-| 3 Programme length | "Yes - fixed 4 years. However when they go on maternity leave or long sick leave this time gets added. For them to have a full 4 years training in months" | Settles [T139]: the expected completion date is 48 months of training from the programme start, pushed out by recorded leave (maternity, long sick leave). Wombat records no leave yet |
+| 3 Programme length | "Yes - fixed 4 years. However when they go on maternity leave or long sick leave this time gets added. For them to have a full 4 years training in months" | Settles [T139]: the expected completion date is 48 months of training from the programme start, pushed out by recorded leave (maternity, long sick leave). **Built in [T139]** (migration `T139_FourYearsOfTrainingPlusLeave`): the last day of 48 months from the start, plus every day of leave, which an administrator of the trainee records on their programme page; `WindowMonths` deleted. Leave moves only the completion (Proposed; the operator may decide it also pauses targets or T430's six months) |
 | 4 Audit on EPA 10 | "Add audit form" | The clinical audit joins PAED-010's tool list (D45 revised): a catalogue edit plus a migration. Built in [T439] (migration `T439_ClinicalAuditOnPaed010`) |
 | 5 Self-assessment form | "I think the logbook has one. See current logbook attached" | The logbook was not in the paste; [T170]'s free-text form stands until it is read |
 | 6 Other-institution assessors | "Leave as decided for now" | The interim stands: only assessors at the registrar's own institution. [T152] waits for the operator: drop or keep |
@@ -686,7 +690,8 @@ hard arrows are the "Depends on" column in § 2A.
    last, once D38 is decided and its design pass is done. College question 6 informs its routing but does not block it.
 3. **Then the decision-gated instruments.** [T154] on D34 and the portfolio-review shape; [T164] (learner feedback) on
    D35; [T170] on the College's answer to question 11.
-4. **[T139] with the currency question** (§ 3F question 10), decided alongside [T131]'s cadence. It edits the same page
+4. **[T139] with the currency question** (§ 3F question 10), decided alongside [T131]'s cadence (built 2026-12-04 on the
+   College's programme-length answer instead; the currency question no longer bears on it). It edits the same page
    as [T125], so it follows it.
 5. **Decide or defer; none is needed for v11.1:** [T146] (D43), [T152], [T153], [T171].
 6. **Then [T157] deploys**, with a `pg_dump` first.

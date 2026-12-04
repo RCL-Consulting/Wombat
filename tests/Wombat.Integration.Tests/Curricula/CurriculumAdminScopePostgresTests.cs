@@ -252,8 +252,7 @@ public sealed class CurriculumAdminScopePostgresTests : IAsyncLifetime
                     .Should().OnlyContain(item => item.OwningInstitutionName == null, "every local item the adopter reads is its own");
 
                 var saved = await new UpdateCurriculumItemCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
-                    new UpdateCurriculumItemCommand(world.CurriculumId, world.AdopterItem, world.AdopterEpa, 2, QuotaPeriod.AcademicYear, 3, 12,
-                        null, null, null, null, false, Administrator()),
+                    new UpdateCurriculumItemCommand(world.CurriculumId, world.AdopterItem, world.AdopterEpa, 2, QuotaPeriod.AcademicYear, 3, null, null, null, null, false, Administrator()),
                     CancellationToken.None);
                 saved.Items.Single(item => item.Id == world.AdopterItem).OwningInstitutionName
                     .Should().Be("Adopting Academic", "a command's returned curriculum names the owners as the read does");
@@ -329,8 +328,7 @@ public sealed class CurriculumAdminScopePostgresTests : IAsyncLifetime
             OwningInstitutionId = institutionId,
             RequiredCount = 1,
             QuotaPeriod = QuotaPeriod.AcademicYear,
-            MinimumLevelOrder = 3,
-            WindowMonths = 12
+            MinimumLevelOrder = 3
         };
 
     private static Task<CurriculumDto?> ReadAsync(ApplicationDbContext db, int curriculumId, ClaimsPrincipal principal)

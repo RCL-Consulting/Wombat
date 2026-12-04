@@ -74,8 +74,8 @@ public sealed class CreateAndCloneCurriculumTests
             new Domain.Epas.Epa { Id = 600, Code = "KGK-001", Title = "Own", SubSpecialityId = 1000, OwningInstitutionId = 10 });
         db.Curricula.Add(new Curriculum { Id = 3, SubSpecialityId = 1000, Name = "Paediatric EPA Curriculum", Version = "11.1", EffectiveFrom = new DateOnly(2026, 1, 1), IsActive = true });
         db.CurriculumItems.AddRange(
-            new CurriculumItem { Id = 1, CurriculumId = 3, EpaId = 500, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12 },
-            new CurriculumItem { Id = 2, CurriculumId = 3, EpaId = 600, OwningInstitutionId = 10, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12 });
+            new CurriculumItem { Id = 1, CurriculumId = 3, EpaId = 500, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3 },
+            new CurriculumItem { Id = 2, CurriculumId = 3, EpaId = 600, OwningInstitutionId = 10, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3 });
         await db.SaveChangesAsync();
 
         var clone = await new CloneCurriculumAsNewVersionCommandHandler(db).Handle(

@@ -215,7 +215,7 @@ public sealed class CatalogueReachTests
         => new()
         {
             Id = id, CurriculumId = curriculumId, EpaId = epaId, OwningInstitutionId = owner,
-            RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12
+            RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3
         };
 
     private static TraineeProfile Profile(int id, int institutionId, int curriculumId, bool isActive)

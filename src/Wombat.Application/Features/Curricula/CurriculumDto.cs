@@ -126,7 +126,6 @@ public sealed record CurriculumItemDto(
     int RequiredCount,
     Wombat.Domain.Curricula.QuotaPeriod QuotaPeriod,
     int MinimumLevelOrder,
-    int WindowMonths,
     double? Weight,
     string? MinimumLevelByStageJson,
     /// <summary>

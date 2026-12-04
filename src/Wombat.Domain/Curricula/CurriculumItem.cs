@@ -37,16 +37,6 @@ public sealed class CurriculumItem
 
     public int MinimumLevelOrder { get; set; }
 
-    /// <summary>
-    /// Months, as authored. Its only reader is <c>AdmitTrainee</c>, which uses the largest value in the
-    /// curriculum to default a trainee's expected completion date.
-    /// </summary>
-    /// <remarks>
-    /// <b>This is not the quota period, and credit does not enforce it (D19).</b> It looks like a period, and
-    /// the College's "expiry period if not practised" is the concept it was probably meant to hold. But nothing
-    /// in the credit path reads it. <see cref="QuotaPeriod" /> is the window a target is counted over.
-    /// </remarks>
-    public int WindowMonths { get; set; }
     public double? Weight { get; set; }
     public string? MinimumLevelByStageJson { get; set; }
 

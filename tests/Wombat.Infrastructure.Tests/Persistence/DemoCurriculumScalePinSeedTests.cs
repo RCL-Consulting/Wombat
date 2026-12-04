@@ -161,7 +161,6 @@ public sealed class DemoCurriculumScalePinSeedTests
                 EpaId = ownEpa.Id,
                 RequiredCount = 2,
                 MinimumLevelOrder = 12,
-                WindowMonths = 12,
                 ScaleId = null
             };
             dbContext.CurriculumItems.Add(ownItem);

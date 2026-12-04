@@ -511,8 +511,7 @@ public sealed class ActivityFieldPermissionTests
             CurriculumId = 3000,
             EpaId = 5000,
             RequiredCount = 3,
-            MinimumLevelOrder = 4,
-            WindowMonths = 12
+            MinimumLevelOrder = 4
         });
 
         dbContext.Set<TraineeProfile>().Add(new TraineeProfile

@@ -209,7 +209,7 @@ public sealed class AdoptCurriculumTests
                 "pending-1", "pending@example.test", "Pending", "Registrar", 10, [100], [1000], [WombatRoles.PendingTrainee]));
 
         var admitted = await new AdmitTraineeCommandHandler(dbContext, users.Object, TestNotices.None(users.Object)).Handle(
-            new AdmitTraineeCommand("pending-1", 3000, new DateOnly(2026, 1, 15), new DateOnly(2030, 1, 15), TestPrincipals.InstitutionalAdmin(10)),
+            new AdmitTraineeCommand("pending-1", 3000, new DateOnly(2026, 1, 15), TestPrincipals.InstitutionalAdmin(10)),
             CancellationToken.None);
 
         admitted.CurriculumId.Should().Be(3000);

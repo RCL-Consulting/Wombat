@@ -703,7 +703,6 @@ public sealed class FilingServiceTests
             RequiredCount = 3,
             QuotaPeriod = QuotaPeriod.Semester,
             MinimumLevelOrder = 3,
-            WindowMonths = 12,
             PermittedToolsJson = permittedToolsJson
         };
 

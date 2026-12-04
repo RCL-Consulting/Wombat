@@ -165,8 +165,7 @@ public sealed class CreditApplierTests
             EpaId = 5000,
             RequiredCount = 30,
             MinimumLevelOrder = 4,
-            MinimumLevelByStageJson = """{"1":2,"2":3,"3":4,"4":4}""",
-            WindowMonths = 36
+            MinimumLevelByStageJson = """{"1":2,"2":3,"3":4,"4":4}"""
         });
         dbContext.Set<TraineeProfile>().Add(new TraineeProfile
         {
@@ -206,8 +205,7 @@ public sealed class CreditApplierTests
             EpaId = 5000,
             RequiredCount = 30,
             MinimumLevelOrder = 4,
-            MinimumLevelByStageJson = """{"1":2,"2":3,"3":4,"4":4}""",
-            WindowMonths = 36
+            MinimumLevelByStageJson = """{"1":2,"2":3,"3":4,"4":4}"""
         });
         var programmeStart = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-800); // trainee is now ~year 3
         dbContext.Set<TraineeProfile>().Add(new TraineeProfile
@@ -249,8 +247,7 @@ public sealed class CreditApplierTests
             CurriculumId = 3000,
             EpaId = 5000,
             RequiredCount = 30,
-            MinimumLevelOrder = 2,
-            WindowMonths = 36
+            MinimumLevelOrder = 2
         });
         dbContext.Set<TraineeProfile>().Add(new TraineeProfile
         {
@@ -304,8 +301,7 @@ public sealed class CreditApplierTests
             CurriculumId = 3000,
             EpaId = 5000,
             RequiredCount = 3,
-            MinimumLevelOrder = 3,
-            WindowMonths = 12
+            MinimumLevelOrder = 3
         });
 
         // Credit accrues only against the trainee's own (active) profile, which pins the adopted
@@ -334,10 +330,10 @@ public sealed class CreditApplierTests
         dbContext.Epas.Add(new Epa { Id = 5000, Code = "EPA-1", Title = "Take a history" });
 
         dbContext.CurriculumItems.AddRange(
-            new CurriculumItem { Id = 4000, CurriculumId = 3000, EpaId = 5000, OwningInstitutionId = null, RequiredCount = 3, MinimumLevelOrder = 3, WindowMonths = 12 },
-            new CurriculumItem { Id = 4001, CurriculumId = 3000, EpaId = 5000, OwningInstitutionId = 10, RequiredCount = 3, MinimumLevelOrder = 3, WindowMonths = 12 },
-            new CurriculumItem { Id = 4002, CurriculumId = 3000, EpaId = 5000, OwningInstitutionId = 99, RequiredCount = 3, MinimumLevelOrder = 3, WindowMonths = 12 },
-            new CurriculumItem { Id = 4003, CurriculumId = 3001, EpaId = 5000, OwningInstitutionId = null, RequiredCount = 3, MinimumLevelOrder = 3, WindowMonths = 12 });
+            new CurriculumItem { Id = 4000, CurriculumId = 3000, EpaId = 5000, OwningInstitutionId = null, RequiredCount = 3, MinimumLevelOrder = 3 },
+            new CurriculumItem { Id = 4001, CurriculumId = 3000, EpaId = 5000, OwningInstitutionId = 10, RequiredCount = 3, MinimumLevelOrder = 3 },
+            new CurriculumItem { Id = 4002, CurriculumId = 3000, EpaId = 5000, OwningInstitutionId = 99, RequiredCount = 3, MinimumLevelOrder = 3 },
+            new CurriculumItem { Id = 4003, CurriculumId = 3001, EpaId = 5000, OwningInstitutionId = null, RequiredCount = 3, MinimumLevelOrder = 3 });
 
         dbContext.Set<TraineeProfile>().Add(new TraineeProfile
         {
@@ -369,7 +365,7 @@ public sealed class CreditApplierTests
         // Without an active trainee profile there is no adopted curriculum to credit against.
         await using var dbContext = CreateDbContext();
         dbContext.Epas.Add(new Epa { Id = 5000, Code = "EPA-1", Title = "Take a history" });
-        dbContext.CurriculumItems.Add(new CurriculumItem { Id = 4000, CurriculumId = 3000, EpaId = 5000, RequiredCount = 3, MinimumLevelOrder = 3, WindowMonths = 12 });
+        dbContext.CurriculumItems.Add(new CurriculumItem { Id = 4000, CurriculumId = 3000, EpaId = 5000, RequiredCount = 3, MinimumLevelOrder = 3 });
         dbContext.SaveChanges();
 
         var activity = CreateCompletedActivity("""{ "epa_id": 5000, "score": 4 }""");
@@ -744,7 +740,7 @@ public sealed class CreditApplierTests
         {
             SeedCurriculum(seed, programmeStart: new DateOnly(2025, 4, 14));
             seed.Epas.Add(new Epa { Id = 5009, Code = "EPA-9", Title = "Not this EPA" });
-            seed.CurriculumItems.Add(new CurriculumItem { Id = 4009, CurriculumId = 3000, EpaId = 5009, RequiredCount = 1, MinimumLevelOrder = 3, WindowMonths = 12 });
+            seed.CurriculumItems.Add(new CurriculumItem { Id = 4009, CurriculumId = 3000, EpaId = 5009, RequiredCount = 1, MinimumLevelOrder = 3 });
             seed.CurriculumItemProgresses.AddRange(
                 StoredRow(2025, 2, 1, """["90:complete"]"""),
                 StoredRow(2026, 1, 2, """["91:complete","92:complete"]"""),

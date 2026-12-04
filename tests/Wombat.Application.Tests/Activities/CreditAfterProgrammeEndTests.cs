@@ -740,8 +740,7 @@ public sealed class CreditAfterProgrammeEndTests
             EpaId = EpaId,
             RequiredCount = 3,
             QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 3,
-            WindowMonths = 12
+            MinimumLevelOrder = 3
         });
 
         db.Set<TraineeProfile>().Add(new TraineeProfile

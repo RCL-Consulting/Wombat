@@ -582,7 +582,7 @@ public sealed class CurriculaAdoptionPageTests : TestContext
         => new(id, 2, 9, "Paediatrics", "Paediatrics", "College of Paediatricians of South Africa", "Paediatric EPA Curriculum", version,
             new DateOnly(2026, 1, 1), null, isOpen,
             Enumerable.Range(1, items).Select(item => new CurriculumItemDto(item, item, $"PAED-{item:000}", "EPA", 1,
-                Wombat.Domain.Curricula.QuotaPeriod.AcademicYear, 3, 12, null, null, null, true, null, null, null, false)).ToList(),
+                Wombat.Domain.Curricula.QuotaPeriod.AcademicYear, 3, null, null, null, true, null, null, null, false)).ToList(),
             null);
 
     private static CurriculumDto College(int id, string version, bool isOpen, int items = 0)

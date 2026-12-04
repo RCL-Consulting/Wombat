@@ -14,7 +14,9 @@ using Wombat.Domain.Identity;
 namespace Wombat.Application.Features.Trainees;
 
 /// <summary>
-/// Saves a running trainee profile's curriculum, programme start and expected completion.
+/// Saves a running trainee profile's curriculum and programme start. The expected completion follows the start (T139): 48
+/// months of training plus recorded leave (<see cref="ProgrammeLength" />), so it is no longer typed here; leave is recorded
+/// by <see cref="RecordTraineeLeaveCommand" />.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -40,7 +42,6 @@ public sealed record UpdateTraineeProfileCommand(
     int Id,
     int CurriculumId,
     DateOnly ProgrammeStartDate,
-    DateOnly? ExpectedCompletionDate,
     ClaimsPrincipal Principal) : IRequest<UpdateTraineeProfileResult>;
 
 /// <summary>What a profile save did: the profile as saved, and the recount its replay made, if it replayed (T304).</summary>
@@ -89,18 +90,14 @@ public sealed class UpdateTraineeProfileCommandValidator : AbstractValidator<Upd
         RuleFor(command => command.Id).GreaterThan(0);
         RuleFor(command => command.CurriculumId).GreaterThan(0);
 
-        // Dates a curriculum's window can be added to: the expected completion is derived from the start (fix pass).
+        // Dates the 48 months of training, and any leave, can be added to: the expected completion follows the start (T139).
         RuleFor(command => command.ProgrammeStartDate).InclusiveBetween(EarliestDate, LatestDate);
-        RuleFor(command => command.ExpectedCompletionDate!.Value)
-            .InclusiveBetween(EarliestDate, LatestDate)
-            .OverridePropertyName(nameof(UpdateTraineeProfileCommand.ExpectedCompletionDate))
-            .When(command => command.ExpectedCompletionDate.HasValue);
     }
 
-    /// <summary>The earliest programme or completion date a save accepts.</summary>
+    /// <summary>The earliest programme start, or day of leave, a save accepts.</summary>
     public static readonly DateOnly EarliestDate = new(1900, 1, 1);
 
-    /// <summary>The latest: far enough from <see cref="DateOnly.MaxValue" /> for any curriculum window to be added to it.</summary>
+    /// <summary>The latest: far enough from <see cref="DateOnly.MaxValue" /> for 48 months and any leave to be added to it.</summary>
     public static readonly DateOnly LatestDate = new(2199, 12, 31);
 }
 
@@ -144,6 +141,7 @@ public sealed class UpdateTraineeProfileCommandHandler : IRequestHandler<UpdateT
         await using var hold = await _traineeCreditLock.HoldForMoveAsync(request.Id, cancellationToken);
 
         var profile = await _dbContext.Set<TraineeProfile>()
+            .Include(entity => entity.Leave)
             .Include(entity => entity.Curriculum)
                 .ThenInclude(entity => entity.SubSpeciality)
                     .ThenInclude(entity => entity.Speciality)
@@ -166,7 +164,6 @@ public sealed class UpdateTraineeProfileCommandHandler : IRequestHandler<UpdateT
         var curriculum = await _dbContext.Set<Curriculum>()
             .Include(entity => entity.SubSpeciality)
                 .ThenInclude(entity => entity.Speciality)
-            .Include(entity => entity.Items)
             .SingleOrDefaultAsync(entity => entity.Id == request.CurriculumId, cancellationToken)
             ?? throw new InvalidOperationException("The selected curriculum could not be found.");
 
@@ -184,15 +181,11 @@ public sealed class UpdateTraineeProfileCommandHandler : IRequestHandler<UpdateT
 
         var replays = moves || request.ProgrammeStartDate != profile.ProgrammeStartDate;
 
-        // Computed before the first change, as the admission computes it: AddMonths can throw, and the audit pipeline's save
-        // would then commit a profile moved without its replay.
-        var expectedCompletionDate = request.ExpectedCompletionDate
-            ?? request.ProgrammeStartDate.AddMonths(AdmitTraineeCommandHandler.GetDefaultCompletionMonths(curriculum));
-
+        // T139: the start moves the expected completion with it, and is refused, before anything changes (the audit trap),
+        // when recorded leave would then fall outside the programme. First, so a refusal leaves the curriculum unchanged too.
+        profile.ChangeProgrammeStart(request.ProgrammeStartDate);
         profile.AdoptionId = adoptionId;
         profile.CurriculumId = curriculum.Id;
-        profile.ProgrammeStartDate = request.ProgrammeStartDate;
-        profile.ExpectedCompletionDate = expectedCompletionDate;
 
         TraineeCreditRecount? recount = null;
         if (replays)

@@ -100,7 +100,7 @@ else
       {
         @* S8: what Admit did, read again in scope, directly above the Waiting table, focused as the page loads. *@
         <ActionResult Id="trainees-admitted" FocusOnLoad="true">
-          <Alert Kind="success" Role="status"><strong>@AdmissionText.Admitted(_result)</strong>@(AdmissionText.AdmittedDerived(_result) is { } derived ? " " + derived : null)</Alert>
+          <Alert Kind="success" Role="status"><strong>@AdmissionText.Admitted(_result)</strong>@(" " + AdmissionText.AdmittedCompletion(_result))</Alert>
         </ActionResult>
       }
       @if (_pendingTrainees.Count == 0)
@@ -204,7 +204,14 @@ else
                   @(" ")<span>@AdmissionText.TrainingYear(year)</span>
                 }
               </td>
-              <td role="cell" data-label="Expected completion">@AdmissionText.Iso(trainee.ExpectedCompletionDate)</td>
+              <td role="cell" data-label="Expected completion" class="inv-when">
+                @AdmissionText.Iso(trainee.ExpectedCompletionDate)
+                @if (trainee.LeaveDays > 0)
+                {
+                  @* T139: why it is later than four years from the start. *@
+                  @(" ")<span>@TraineeProfileWords.IncludesLeave(trainee.LeaveDays)</span>
+                }
+              </td>
               <td role="cell" class="col-actions col-actions--single">
                 <a class="btn btn-outline btn-sm" href="@($"/admin/trainees/edit?id={trainee.Id}")"
                    aria-label="@($"Edit {names[trainee.Id]}'s profile")">Edit</a>

@@ -102,7 +102,7 @@ public sealed class GetEpaProgressForTraineeQueryTests
         Seed(db);
         db.Epas.Add(new Epa { Id = 9, SubSpecialityId = 1, Code = "PAED-009", Title = "On no curriculum of hers" });
         db.Epas.Add(new Epa { Id = 3, SubSpecialityId = 1, OwningInstitutionId = 2, Code = "LOCAL-2", Title = "Someone else's extra" });
-        db.CurriculumItems.Add(new CurriculumItem { Id = 3, CurriculumId = 1, EpaId = 3, OwningInstitutionId = 2, RequiredCount = 1, MinimumLevelOrder = 3, WindowMonths = 12 });
+        db.CurriculumItems.Add(new CurriculumItem { Id = 3, CurriculumId = 1, EpaId = 3, OwningInstitutionId = 2, RequiredCount = 1, MinimumLevelOrder = 3 });
         db.SaveChanges();
 
         (await Read(db, 9)).Should().BeNull("PAED-009 is no item of her curriculum");
@@ -116,7 +116,7 @@ public sealed class GetEpaProgressForTraineeQueryTests
         await using var db = CreateDb();
         Seed(db);
         db.Epas.Add(new Epa { Id = 4, SubSpecialityId = 1, OwningInstitutionId = 1, Code = "KGK-001", Title = "Running a paediatric outreach clinic" });
-        db.CurriculumItems.Add(new CurriculumItem { Id = 4, CurriculumId = 1, EpaId = 4, OwningInstitutionId = 1, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12 });
+        db.CurriculumItems.Add(new CurriculumItem { Id = 4, CurriculumId = 1, EpaId = 4, OwningInstitutionId = 1, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3 });
         db.SaveChanges();
 
         var page = await Read(db, 4);
@@ -215,12 +215,12 @@ public sealed class GetEpaProgressForTraineeQueryTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 1, CurriculumId = 1, EpaId = SemesterEpaId, RequiredCount = 3, QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 4, WindowMonths = 36
+            MinimumLevelOrder = 4
         });
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 2, CurriculumId = 1, EpaId = YearEpaId, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear,
-            MinimumLevelOrder = 3, WindowMonths = 36
+            MinimumLevelOrder = 3
         });
 
         db.Set<TraineeProfile>().Add(new TraineeProfile

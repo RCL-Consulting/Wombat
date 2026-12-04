@@ -219,8 +219,7 @@ public sealed class InstitutionCatalogueQueriesPostgresTests : IAsyncLifetime
             OwningInstitutionId = owner,
             RequiredCount = 1,
             QuotaPeriod = QuotaPeriod.AcademicYear,
-            MinimumLevelOrder = 3,
-            WindowMonths = 12
+            MinimumLevelOrder = 3
         };
 
     private static TraineeProfile Profile(string userId, int institutionId, int curriculumId, bool isActive)

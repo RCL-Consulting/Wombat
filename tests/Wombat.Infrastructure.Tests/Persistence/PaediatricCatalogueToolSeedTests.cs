@@ -1054,7 +1054,6 @@ public sealed class PaediatricCatalogueToolSeedTests
                 RequiredCount = 1,
                 QuotaPeriod = QuotaPeriod.AcademicYear,
                 MinimumLevelOrder = 3,
-                WindowMonths = 12,
                 PermittedToolsJson = null
             };
             dbContext.CurriculumItems.Add(item);

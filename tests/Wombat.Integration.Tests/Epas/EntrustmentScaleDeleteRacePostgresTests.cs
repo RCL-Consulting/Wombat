@@ -361,8 +361,7 @@ public sealed class EntrustmentScaleDeleteRacePostgresTests : IAsyncLifetime
             Curriculum = curriculum,
             Epa = epa,
             RequiredCount = 1,
-            MinimumLevelOrder = 1,
-            WindowMonths = 12
+            MinimumLevelOrder = 1
         };
         var institution = new Institution { Name = "T254 Hospital", ShortCode = "T254-H" };
 

@@ -31,13 +31,7 @@ public enum TraineeAdmissionRefusal
     /// The curriculum asked for is not one the admission offers: not the one adopted for the invited sub-speciality (F1),
     /// or, for a registrar invited to none, not one of the institution's active adoptions.
     /// </summary>
-    CurriculumNotOffered,
-
-    /// <summary>
-    /// The expected completion was left empty, and the date it would be derived as has passed (F4, M15): the field must be
-    /// filled. <see cref="TraineeAdmissionRefusedException.DerivedCompletion" /> holds the date.
-    /// </summary>
-    CompletionPassed
+    CurriculumNotOffered
 }
 
 /// <summary>
@@ -53,17 +47,13 @@ public enum TraineeAdmissionRefusal
 /// </remarks>
 public sealed class TraineeAdmissionRefusedException : InvalidOperationException
 {
-    public TraineeAdmissionRefusedException(TraineeAdmissionRefusal reason, DateOnly? derivedCompletion = null)
-        : base(TraineeAdmissionRefusals.MessageFor(reason, derivedCompletion))
+    public TraineeAdmissionRefusedException(TraineeAdmissionRefusal reason)
+        : base(TraineeAdmissionRefusals.MessageFor(reason))
     {
         Reason = reason;
-        DerivedCompletion = derivedCompletion;
     }
 
     public TraineeAdmissionRefusal Reason { get; }
-
-    /// <summary>The date an empty expected completion would have been derived as: set for <see cref="TraineeAdmissionRefusal.CompletionPassed" />.</summary>
-    public DateOnly? DerivedCompletion { get; }
 }
 
 /// <summary>The admission's refusals and their fixed words (T373, flow 11, S9).</summary>
@@ -84,14 +74,7 @@ public static class TraineeAdmissionRefusals
     public const string CurriculumNotOffered =
         "A registrar is admitted into the curriculum their institution has adopted for the sub-speciality they were invited to.";
 
-    /// <summary>
-    /// F4 and check rule 7: one sentence for the hint and the refusal, beside Expected completion (M15), "Left empty, it would
-    /// be 2024-01-15, which has passed. Enter the expected completion."
-    /// </summary>
-    public static string CompletionPassed(DateOnly derived) =>
-        $"Left empty, it would be {derived.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)}, which has passed. Enter the expected completion.";
-
-    internal static string MessageFor(TraineeAdmissionRefusal reason, DateOnly? derivedCompletion) => reason switch
+    internal static string MessageFor(TraineeAdmissionRefusal reason) => reason switch
     {
         TraineeAdmissionRefusal.NotPending => NotPending,
         TraineeAdmissionRefusal.AlreadyAdmitted => AlreadyAdmitted,
@@ -100,8 +83,6 @@ public static class TraineeAdmissionRefusals
         TraineeAdmissionRefusal.NoInstitution => NoInstitution,
         TraineeAdmissionRefusal.NothingAdopted => NothingAdopted,
         TraineeAdmissionRefusal.CurriculumNotOffered => CurriculumNotOffered,
-        TraineeAdmissionRefusal.CompletionPassed when derivedCompletion is { } derived => CompletionPassed(derived),
-        TraineeAdmissionRefusal.CompletionPassed => "Enter the expected completion.",
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, null)
     };
 

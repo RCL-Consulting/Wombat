@@ -215,7 +215,6 @@ public sealed class EvidenceEpaStampTests
             EpaId = CurriculumEpaId,
             RequiredCount = 3,
             MinimumLevelOrder = RungThreeA,
-            WindowMonths = 12,
             ScaleId = CpsaScaleId,
             PermittedToolsJson = """["mini_cex"]"""
         });

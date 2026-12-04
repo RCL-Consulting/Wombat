@@ -88,8 +88,7 @@ public sealed class ActivityHandlersTests
             CurriculumId = 3000,
             EpaId = 5000,
             RequiredCount = 1,
-            MinimumLevelOrder = 3,
-            WindowMonths = 12
+            MinimumLevelOrder = 3
         });
 
         // The activity subject is an active trainee following curriculum 3000 at institution 10; credit

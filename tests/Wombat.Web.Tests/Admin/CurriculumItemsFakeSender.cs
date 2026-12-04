@@ -169,7 +169,7 @@ internal sealed class CurriculumItemsFakeSender : IScopedSender
         string? owningInstitutionName = null)
     {
         var epa = Epas.Concat(MoreEpas).Single(candidate => candidate.Id == epaId);
-        return new CurriculumItemDto(id, epaId, epa.Code, epa.Title, requiredCount, period, minimumLevelOrder, 12, null,
+        return new CurriculumItemDto(id, epaId, epa.Code, epa.Title, requiredCount, period, minimumLevelOrder, null,
             stageMinimaJson, permittedToolsJson, epaIsActive, owningInstitutionId, owningInstitutionName, decisionCadence,
             decisionIsOpportunistic, scale?.Id, scale?.Name)
         {

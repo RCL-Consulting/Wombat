@@ -306,9 +306,6 @@ internal static class CurriculumItemsWords
     /// <summary>"Not pinned", the scale of an item on no ladder (built).</summary>
     public const string NotPinned = "Not pinned";
 
-    /// <summary>"12 months" (P2's record; decision 1 took it off the table).</summary>
-    public static string WindowText(CurriculumItemDto item) => string.Create(CultureInfo.InvariantCulture, $"{item.WindowMonths} months");
-
     /// <summary>The weight, or the em dash for none.</summary>
     public static string WeightText(CurriculumItemDto item) => item.Weight?.ToString("0.##", CultureInfo.InvariantCulture) ?? "—";
 

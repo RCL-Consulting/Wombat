@@ -93,6 +93,6 @@ internal static class TraineeCounts
         => new()
         {
             Id = 100 + epaId, CurriculumId = CurriculumId, EpaId = epaId, RequiredCount = target, QuotaPeriod = period,
-            MinimumLevelOrder = 1, WindowMonths = 12, OwningInstitutionId = owningInstitutionId
+            MinimumLevelOrder = 1, OwningInstitutionId = owningInstitutionId
         };
 }

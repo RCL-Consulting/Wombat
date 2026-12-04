@@ -812,9 +812,9 @@ Gap: none
 ### Step 2.29 — Mbatha admits four registrars
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/admit → /admin/trainees
-Do: Admit each from its Admit…, with its programme start and expected completion. Molefe starts `J−3y` and completes
-  `J+1y−1d`. Dlamini starts `J−2y` and completes `J+2y−1d`. Du Plessis starts `J−1y` and completes `J+3y−1d`.
-  Mahlangu starts `J` and completes `J+4y−1d`.
+Do: Admit each from its Admit…, with its programme start. Molefe starts `J−3y`, Dlamini `J−2y`, du Plessis `J−1y` and
+  Mahlangu `J`. Nobody types a completion (T139): it is four years of training from the start, so Molefe completes
+  `J+1y−1d`, Dlamini `J+2y−1d`, du Plessis `J+3y−1d` and Mahlangu `J+4y−1d`.
 Expect:
   - **Admit ‹name›** is a page of its own: "Admit Lerato Molefe" (its tab too), under Home › Trainees › Admit Lerato
     Molefe with Trainees lit, and "Admit a registrar who is waiting into the institution's curriculum.". "Who is being
@@ -825,26 +825,26 @@ Expect:
     sub-speciality." (KGK's adopted version, T091). Programme start is starred and pre-filled with today. Beside it,
     Training year is an output of the start, not a field (S18, T306): "Training year 1" for today, "Training year 4"
     once `J−3y` is entered, with "Training years turn every 365 days from the programme start, counted to `D`. It
-    follows the date when you change it." Expected completion's help is "Leave this empty to derive it from the
-    curriculum window."; once a start is typed, while the field is empty, the help says what it would be. Where that
-    date has passed the help is replaced by "Left empty, it would be ‹`J−2y`›, which has passed. Enter the expected
-    completion." (Molefe's start; Dlamini's and du Plessis's too); otherwise it adds "Left empty, it will be ‹date›." to the first
-    sentence.
+    follows the date when you change it." Below them, Expected completion is an output of the start too, not a field
+    (T139): the last day of 48 months of training, `J+1y−1d` once `J−3y` is entered, with "48 months of training from
+    the programme start. Leave recorded on the programme afterwards moves it later." under it.
   - **"When you admit:"** "Lerato Molefe becomes a Trainee on the Paediatric EPA Curriculum (11.1), in training year
     4.", "Any session Lerato Molefe has open ends once, and Lerato Molefe signs in again as a Trainee." and "An email
     tells Lerato Molefe so."; then Cancel and "Admit Lerato Molefe".
   - **The result:** each admission lands on Trainees with, focused, directly above the Waiting table, "**Lerato Molefe
-    admitted to the Paediatric EPA Curriculum (11.1), training year 4, from `J−3y`.**" (S8); Waiting then reads "4
+    admitted to the Paediatric EPA Curriculum (11.1), training year 4, from `J−3y`.** Expected completion `J+1y−1d`,
+    after 48 months of training." (S8; only the first sentence bold); Waiting then reads "4
     waiting", Dlamini's Admit… first. After the four, Waiting reads "1 waiting", and "Current trainees" "4 current",
     captioned "Admitted to a curriculum, by surname. Training years turn every 365 days from the programme start.",
     lists each with "Paediatric EPA Curriculum (11.1)" over "Paediatrics", the programme start over "Training year N"
-    (Dlamini 3, du Plessis 2, Mahlangu 1, Molefe 4), the completion entered, and Edit named "Edit ‹name›'s profile".
+    (Dlamini 3, du Plessis 2, Mahlangu 1, Molefe 4), the expected completion, and Edit named "Edit ‹name›'s profile".
   - **The mail** (R3-D01): each registrar is emailed "You are admitted: Paediatric EPA Curriculum (11.1)", tagged
     `trainee, admitted`, headed "You are admitted": "You have been admitted to the Paediatric EPA Curriculum (11.1), in
     training year 4." (Molefe's) and "If you were signed in to Wombat, you have been signed out once: sign in again to
     log activities and follow your progress.", with Sign in to Wombat and the sign-in link (`/account/login`).
 Note: Admission into a version KGK has not adopted is refused (T091); the page offers none. One admission from
-  Trainees is 2 presses and 2 fields: Admit… and Admit ‹name›; the start and the completion.
+  Trainees is 2 presses and 1 field: Admit… and Admit ‹name›; the start. The Actual below predates T139: it typed each
+  completion, and the help derived one from the curriculum's 12-month item window.
 Actual (2026-12-03, full replay, wombat_scenario_r1203): "Admit Lerato Molefe" (its tab too), Home › Trainees › Admit
   Lerato Molefe, Trainees lit, the subtitle as quoted; Who is being admitted: Email, Institution Kgosi Kgari Teaching
   Hospital, Invited as "Paediatrics / Paediatrics", Registered 2026-12-03. Programme: "* marks a field you must fill
@@ -867,21 +867,35 @@ Actual (2026-12-03, full replay, wombat_scenario_r1203): "Admit Lerato Molefe" (
   lands on Home.
 Gap: none
 
-### Step 2.30 — Dr Ndlovu's completion date is derived, then corrected
+### Step 2.30 — Dr Ndlovu is admitted, and leave pushes his completion out until it is removed
 Role: InstitutionalAdmin — Prof Nolwazi Mbatha
 Route: /admin/trainees → /admin/trainees/admit → /admin/trainees → /admin/trainees/edit → /admin/trainees
-Do: Admit Ndlovu with start `J` and the completion date left empty. Then open his profile from Current trainees (Edit),
-  set completion to `J+4y−1d` and save the profile.
-Expect: With start `J` and the completion empty, its help reads "Leave this empty to derive it from the curriculum
-  window. Left empty, it will be `J+1y`.": `J` + 12 months, the longest item window on v11.1. The result reads
-  "**Sipho Ndlovu admitted to the Paediatric EPA Curriculum (11.1), training year 1, from `J`.** Expected completion
-  `J+1y`, derived from the curriculum window: change it under Edit." (only the first sentence bold), and Waiting to be admitted reads "Nobody is
-  waiting to be admitted." / "A registrar appears here after registering from a Trainee invitation." His profile is
-  "Sipho Ndlovu's programme" (h1, tab and crumb under Trainees), with "Export Sipho Ndlovu's portfolio" in its header,
-  End this programme below Profile details, and no Back to trainees (T379). The save reads "Trainee profile saved.",
-  and Current trainees shows `J+4y−1d`.
-Note: A 12-month window for a four-year programme is T139's open College question. Admitting with the completion empty
-  is 2 presses and 1 field.
+Do: Admit Ndlovu with start `J`. Then open his profile from Current trainees (Edit). Under Leave, record long sick leave
+  from `J+1y` to `J+1y+13d` (14 days). Then remove it: it was meant for another registrar.
+Expect: With start `J`, Expected completion reads `J+4y−1d`. The result reads "**Sipho Ndlovu admitted to the Paediatric
+  EPA Curriculum (11.1), training year 1, from `J`.** Expected completion `J+4y−1d`, after 48 months of training." (only
+  the first sentence bold), and Waiting to be admitted reads "Nobody is waiting to be admitted." / "A registrar appears
+  here after registering from a Trainee invitation." His profile is "Sipho Ndlovu's programme" (h1, tab and crumb under
+  Trainees), with "Export Sipho Ndlovu's portfolio" in its header, and no Back to trainees (T379).
+  - **Profile details** offers Curriculum and Programme start date; Expected completion date is read out, not typed:
+    `J+4y−1d`, with "48 months of training from the programme start." under it (T139).
+  - **Leave** (T139), between Profile details and End this programme: "Maternity leave and long sick leave interrupt
+    training: every day recorded here moves the expected completion later.", "No leave recorded.", then "Record leave"
+    (h3) with First day of leave *, Last day of leave * and Kind of leave * ("Choose a kind", Maternity leave, Long sick
+    leave) and the primary "Record leave". Pressed with a field empty, each empty field says so beside it ("Enter the
+    first day of leave.", "Choose the kind of leave."), the first focused, and nothing is sent.
+  - **Recorded:** the section's result, focused, "**Leave recorded.** Expected completion is now `J+4y+13d`."; the leave
+    lists as "Long sick leave" with "`J+1y` to `J+1y+13d`, 14 days" and an outline Remove named "Remove long sick leave
+    from `J+1y`"; Profile details reads `J+4y+13d` with "48 months of training from the programme start, plus 14 days of
+    leave."; Current trainees shows `J+4y+13d` over "includes 14 days of leave". Leave that overlaps it, starts before `J`
+    or ends before it starts is refused in the section's result in the command's words, the fields as typed.
+  - **Removed:** "**Leave removed.** Expected completion is now `J+4y−1d`."; "No leave recorded." again, and Current
+    trainees shows `J+4y−1d` with no leave line. Both changes are audit rows (`RecordTraineeLeaveCommand`,
+    `RemoveTraineeLeaveCommand`).
+Note: Recording and removing the leave leaves Act 2's end state as before T139 (`J+4y−1d`), which later acts read. Leave
+  moves only the completion: it pauses no semester target and no committee count (T139, Proposed). Admitting is 2 presses
+  and 1 field. The Actual below predates T139: Ndlovu's completion was derived as `J+1y` (the 12-month item window) and
+  corrected by hand to `J+4y−1d`, and there was no Leave section.
 Actual (2026-12-03, full replay, wombat_scenario_r1203): Start 2026-01-15, completion empty: "Leave this empty to
   derive it from the curriculum window. Left empty, it will be 2027-01-15.". Admitted (16:12:45): "Sipho Ndlovu
   admitted to the Paediatric EPA Curriculum (11.1), training year 1, from 2026-01-15. Expected completion 2027-01-15,
@@ -1289,6 +1303,8 @@ SELECT u."Email", p."ProgrammeStartDate", p."ExpectedCompletionDate", p."IsActiv
  ORDER BY 2, 1;
   -- 5 rows, all active and pinned: molefe J−3y / J+1y−1d; dlamini J−2y / J+2y−1d; duplessis J−1y / J+3y−1d;
   -- mahlangu and ndlovu J / J+4y−1d
+SELECT count(*) FROM "TraineeLeaves";
+  -- 0: Step 2.30 removed the leave it recorded (T139)
 
 -- Assessor training (TrainingStatus 1 = In training, 2 = Provisional, 3 = Trained). Since T376 a profile records
 -- training only: its speciality and sub-speciality columns are gone, and the scope is the person's (the query above).

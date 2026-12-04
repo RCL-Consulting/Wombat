@@ -57,7 +57,7 @@ public sealed class CurriculumItemEpaIsActiveTests
 
         var curriculum = await new UpdateCurriculumItemCommandHandler(db, new EntrustmentScaleLock(db)).Handle(
             new UpdateCurriculumItemCommand(
-                CurriculumId, ActiveItemId, ActiveEpaId, 3, QuotaPeriod.Semester, 3, 12, null, null, null, null, false,
+                CurriculumId, ActiveItemId, ActiveEpaId, 3, QuotaPeriod.Semester, 3, null, null, null, null, false,
                 TestPrincipals.Administrator()),
             CancellationToken.None);
 
@@ -101,12 +101,12 @@ public sealed class CurriculumItemEpaIsActiveTests
         curriculum.Items.Add(new CurriculumItem
         {
             Id = ActiveItemId, EpaId = ActiveEpaId, RequiredCount = 3, QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 3, WindowMonths = 12
+            MinimumLevelOrder = 3
         });
         curriculum.Items.Add(new CurriculumItem
         {
             Id = RetiredItemId, EpaId = RetiredEpaId, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear,
-            MinimumLevelOrder = 3, WindowMonths = 12
+            MinimumLevelOrder = 3
         });
         db.Curricula.Add(curriculum);
         await db.SaveChangesAsync();

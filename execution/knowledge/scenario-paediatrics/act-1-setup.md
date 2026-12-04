@@ -503,9 +503,9 @@ Expect: The page is "Items of Paediatric EPA Curriculum (11.1)" (its h1 and tab)
     and never takes back credit already earned.
   - Under "Items (15)", the table, captioned "Paediatric EPA Curriculum (11.1)'s items, in EPA order", has 15 rows,
     which match the table below. Its columns are EPA, Target and decision, Minimum level, Minimum by training year and
-    Tools: an item's completion window and weight are on its own page (T392, decision 1). Every row's Minimum level
-    reads its rung over `CPSA Paediatric Entrustment Scale v11.1`, and every row offers Edit and Remove…, each named for
-    its EPA ("Edit PAED-001").
+    Tools: an item's weight is on its own page (T392, decision 1; the completion window went with T139). Every row's
+    Minimum level reads its rung over `CPSA Paediatric Entrustment Scale v11.1`, and every row offers Edit and Remove…,
+    each named for its EPA ("Edit PAED-001").
   - Target and decision holds the target above the decision, for example "3 per semester" above "Decided each semester".
   - There is no Add item: in its place, "Every national EPA of Paediatrics is already on this curriculum, …", which
     explains how an EPA would be freed (T392, F3).
@@ -619,9 +619,9 @@ Expect: Each page now shows the adopted catalogue:
     the item's record, read only (T392, P2).
   - **PAED-001's record** is titled "PAED-001 — Providing paediatric emergency care to children" and subtitled "A
     national item on Paediatric EPA Curriculum (11.1). The College sets it, so it is read only here." It lists EPA,
-    Target and decision, Minimum level, Minimum by training year, Completion window, Weight and Tools, with no form and
-    no Save. "Back to Items of Paediatric EPA Curriculum (11.1)" returns to the list with PAED-001's View focused
-    (T392, P2; build review N12).
+    Target and decision, Minimum level, Minimum by training year, Weight and Tools, with no form and no Save (no
+    Completion window since T139: an item holds no programme length). "Back to Items of Paediatric EPA Curriculum
+    (11.1)" returns to the list with PAED-001's View focused (T392, P2; build review N12).
   - "Items (15)" offers no add. In its place: every EPA KGK could add is already on the curriculum, so to add an item of
     its own, KGK must first create a local EPA of Paediatrics.
   - Home's Curriculum card reads "1" over "speciality adopted" and "1" over "sub-speciality adopted", with "Paediatrics

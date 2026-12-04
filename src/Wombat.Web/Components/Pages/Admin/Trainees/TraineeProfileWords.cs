@@ -44,7 +44,64 @@ public static class TraineeProfileWords
 
     public const string DetailsHeading = "Profile details";
 
-    public const string CompletionHelp = "Leave this empty to derive it from the curriculum window.";
+    // ── The expected completion and leave (T139) ───────────────────────────────
+
+    /// <summary>The expected completion's label, in Profile details and the ended record.</summary>
+    public const string CompletionLabel = "Expected completion date";
+
+    /// <summary>
+    /// Under the expected completion: "48 months of training from the programme start." or "… start, plus 122 days of leave."
+    /// It follows the saved start, so a changed start says so once saved.
+    /// </summary>
+    public static string CompletionRule(int leaveDays) => leaveDays switch
+    {
+        0 => "48 months of training from the programme start.",
+        1 => "48 months of training from the programme start, plus 1 day of leave.",
+        _ => $"48 months of training from the programme start, plus {leaveDays} days of leave."
+    };
+
+    /// <summary>Current trainees' line under a completion that holds leave: "includes 122 days of leave".</summary>
+    public static string IncludesLeave(int leaveDays) => leaveDays == 1 ? "includes 1 day of leave" : $"includes {leaveDays} days of leave";
+
+    public const string LeaveHeading = "Leave";
+
+    public const string LeaveIntro =
+        "Maternity leave and long sick leave interrupt training: every day recorded here moves the expected completion later.";
+
+    public const string NoLeave = "No leave recorded.";
+
+    /// <summary>A leave's line: "2027-03-01 to 2027-06-30, 122 days".</summary>
+    public static string LeaveSpan(TraineeLeaveDto leave)
+        => $"{Iso(leave.FromDate)} to {Iso(leave.ToDate)}, {(leave.Days == 1 ? "1 day" : $"{leave.Days} days")}";
+
+    /// <summary>A leave's Remove, named for a screen reader: "Remove maternity leave from 2027-03-01".</summary>
+    public static string RemoveLeaveName(TraineeLeaveDto leave)
+        => $"Remove {ProgrammeLength.KindWords(leave.Kind)} from {Iso(leave.FromDate)}";
+
+    public const string RecordLeaveHeading = "Record leave";
+
+    public const string LeaveFromLabel = "First day of leave";
+
+    public const string LeaveToLabel = "Last day of leave";
+
+    public const string LeaveKindLabel = "Kind of leave";
+
+    public const string ChooseLeaveKind = "Choose a kind";
+
+    public const string LeaveFromRequired = "Enter the first day of leave.";
+
+    public const string LeaveToRequired = "Enter the last day of leave.";
+
+    public const string RecordLeaveButton = "Record leave";
+
+    /// <summary>A recorded or removed leave's result: "Leave recorded." then "Expected completion is now 2030-05-14."</summary>
+    public static string CompletionNow(DateOnly completion) => $"Expected completion is now {Iso(completion)}.";
+
+    public const string LeaveRecorded = "Leave recorded.";
+
+    public const string LeaveRemoved = "Leave removed.";
+
+    public const string LeaveFailedLead = "The leave could not be saved just now.";
 
     public const string NotSet = "Not set";
 

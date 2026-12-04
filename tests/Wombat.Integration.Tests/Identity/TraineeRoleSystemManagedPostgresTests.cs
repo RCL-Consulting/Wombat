@@ -186,7 +186,7 @@ public sealed class TraineeRoleSystemManagedPostgresTests : IAsyncLifetime
 
             foreach (var caller in callers)
             {
-                (await AdmitAsync(root, new AdmitTraineeCommand(MappedRegistrar, curriculumId, new DateOnly(2026, 1, 15), null, caller)))
+                (await AdmitAsync(root, new AdmitTraineeCommand(MappedRegistrar, curriculumId, new DateOnly(2026, 1, 15), caller)))
                     .Should().Be(AdmitTraineeCommandHandler.AlreadyHoldsTrainee);
             }
 
@@ -207,7 +207,7 @@ public sealed class TraineeRoleSystemManagedPostgresTests : IAsyncLifetime
             // the same real store and pipeline. Its completion is given: an empty one derived from 2026-01-15 passes on
             // 2027-01-15, and is then refused (T373, F4).
             var mail = new List<Wombat.Application.Common.Email.EmailMessage>();
-            (await AdmitAsync(root, new AdmitTraineeCommand(PendingRegistrar, curriculumId, new DateOnly(2026, 1, 15), new DateOnly(2029, 1, 14), callers[1]), mail))
+            (await AdmitAsync(root, new AdmitTraineeCommand(PendingRegistrar, curriculumId, new DateOnly(2026, 1, 15), callers[1]), mail))
                 .Should().BeNull();
 
             // T373 (Q7): one mail, after the commit, to the registrar's address, in the admission's words.
@@ -281,7 +281,7 @@ public sealed class TraineeRoleSystemManagedPostgresTests : IAsyncLifetime
             }
 
             var caller = Caller(InstitutionalAdmin, institutionId, WombatRoles.InstitutionalAdmin);
-            var command = new AdmitTraineeCommand(PendingRegistrar, curriculumId, new DateOnly(2026, 1, 15), new DateOnly(2029, 1, 14), caller);
+            var command = new AdmitTraineeCommand(PendingRegistrar, curriculumId, new DateOnly(2026, 1, 15), caller);
             var mail = new List<Wombat.Application.Common.Email.EmailMessage>();
 
             (await AdmitAsync(root, command, mail)).Should().NotBeNull("guard: the role swap failed");

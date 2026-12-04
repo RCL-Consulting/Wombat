@@ -196,8 +196,7 @@ public sealed class CreditOutcomeSignalTests
             CurriculumId = 3000,
             EpaId = CreditedEpaId,
             RequiredCount = 1,
-            MinimumLevelOrder = 3,
-            WindowMonths = 12
+            MinimumLevelOrder = 3
         });
 
         db.Set<TraineeProfile>().Add(new TraineeProfile

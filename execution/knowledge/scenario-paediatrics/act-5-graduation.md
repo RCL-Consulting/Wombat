@@ -727,9 +727,10 @@ Expect: The dialog, "Mark Lerato Molefe's programme complete?", opens on Cancel 
   - The page keeps its h1, "Lerato Molefe's programme", and its header action; its subtitle reads "The record of a
     programme that has ended.". The summary has one Status row, the badge Completed and `D`, then Training year
     "Training year 4 when it ended" (T306), then Email; no "Name:" row and no "Trainee summary" heading (T6).
-  - End this programme is gone. Profile details read as a list under "This programme has ended, so its record is
-    archived and cannot be changed.": Curriculum Paediatric EPA Curriculum (11.1), Programme start date `J−3y`,
-    Expected completion date `J+1y−1d`. There are no inputs, no Save profile and no Back to trainees (T305).
+  - End this programme and Leave are gone. Profile details read as a list under "This programme has ended, so its
+    record is archived and cannot be changed.": Curriculum Paediatric EPA Curriculum (11.1), Programme start date
+    `J−3y`, Expected completion date `J+1y−1d` with "48 months of training from the programme start.", and Leave "No
+    leave recorded." (T139). There are no inputs, no Save profile and no Back to trainees (T305).
   - "The account" reads "Lerato Molefe holds no role now, and can still sign in to read the record, export the
     portfolio and download the STAR certificates.", with "Open Lerato Molefe's user page".
   - On Trainees she is no longer under Current trainees ("4 current"). "Completed and closed", "1 ended", under

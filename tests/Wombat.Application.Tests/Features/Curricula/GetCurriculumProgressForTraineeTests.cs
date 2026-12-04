@@ -173,9 +173,9 @@ public sealed class GetCurriculumProgressForTraineeTests
         await using var db = CreateDb();
         SeedCurriculum(db);
         db.Epas.Add(new Epa { Id = 3, SubSpecialityId = 1, OwningInstitutionId = 2, Code = "LOCAL-2", Title = "Someone else's extra" });
-        db.CurriculumItems.Add(new CurriculumItem { Id = 3, CurriculumId = 1, EpaId = 3, OwningInstitutionId = 2, RequiredCount = 1, MinimumLevelOrder = 3, WindowMonths = 12 });
+        db.CurriculumItems.Add(new CurriculumItem { Id = 3, CurriculumId = 1, EpaId = 3, OwningInstitutionId = 2, RequiredCount = 1, MinimumLevelOrder = 3 });
         db.Epas.Add(new Epa { Id = 4, SubSpecialityId = 1, OwningInstitutionId = 1, Code = "LOCAL-1", Title = "Our own extra" });
-        db.CurriculumItems.Add(new CurriculumItem { Id = 4, CurriculumId = 1, EpaId = 4, OwningInstitutionId = 1, RequiredCount = 1, MinimumLevelOrder = 3, WindowMonths = 12 });
+        db.CurriculumItems.Add(new CurriculumItem { Id = 4, CurriculumId = 1, EpaId = 4, OwningInstitutionId = 1, RequiredCount = 1, MinimumLevelOrder = 3 });
         db.SaveChanges();
 
         (await Read(db)).Items.Select(entry => entry.EpaCode).Should().Equal("LOCAL-1", "PAED-001", "PAED-002");
@@ -712,7 +712,7 @@ public sealed class GetCurriculumProgressForTraineeTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = 20, CurriculumId = 2, EpaId = 2, RequiredCount = 2, QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 3, WindowMonths = 36
+            MinimumLevelOrder = 3
         });
         db.Set<TraineeProfile>().Add(new TraineeProfile
         {
@@ -747,7 +747,7 @@ public sealed class GetCurriculumProgressForTraineeTests
         year.DecisionCadence = QuotaPeriod.AcademicYear;
         year.DecisionIsOpportunistic = true;
         db.Epas.Add(new Epa { Id = 4, SubSpecialityId = 1, OwningInstitutionId = 1, Code = "KGK-001", Title = "Our own extra" });
-        db.CurriculumItems.Add(new CurriculumItem { Id = 4, CurriculumId = 1, EpaId = 4, OwningInstitutionId = 1, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12 });
+        db.CurriculumItems.Add(new CurriculumItem { Id = 4, CurriculumId = 1, EpaId = 4, OwningInstitutionId = 1, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3 });
         db.SaveChanges();
 
         var items = (await Read(db)).Items.ToDictionary(item => item.EpaCode);
@@ -777,7 +777,7 @@ public sealed class GetCurriculumProgressForTraineeTests
         SeedCurriculum(db);
         AddRow(db, SemesterItemId, 2026, 2, counts: 3, reached: 3, lastObservedOn: new DateOnly(2026, 8, 12));
         db.Epas.Add(new Epa { Id = 3, SubSpecialityId = 1, OwningInstitutionId = 2, Code = "LOCAL-2", Title = "Someone else's extra" });
-        db.CurriculumItems.Add(new CurriculumItem { Id = 3, CurriculumId = 1, EpaId = 3, OwningInstitutionId = 2, RequiredCount = 1, MinimumLevelOrder = 3, WindowMonths = 12 });
+        db.CurriculumItems.Add(new CurriculumItem { Id = 3, CurriculumId = 1, EpaId = 3, OwningInstitutionId = 2, RequiredCount = 1, MinimumLevelOrder = 3 });
         db.SaveChanges();
         db.Epas.Single(epa => epa.Id == 1).Deactivate(DateTime.MinValue);
         db.Epas.Single(epa => epa.Id == 3).Deactivate(DateTime.MinValue);
@@ -886,12 +886,12 @@ public sealed class GetCurriculumProgressForTraineeTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = SemesterItemId, CurriculumId = 1, EpaId = 1, RequiredCount = 3, QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 4, WindowMonths = 36
+            MinimumLevelOrder = 4
         });
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = YearItemId, CurriculumId = 1, EpaId = 2, RequiredCount = 1, QuotaPeriod = QuotaPeriod.AcademicYear,
-            MinimumLevelOrder = 3, WindowMonths = 36
+            MinimumLevelOrder = 3
         });
 
         db.Set<TraineeProfile>().Add(new TraineeProfile

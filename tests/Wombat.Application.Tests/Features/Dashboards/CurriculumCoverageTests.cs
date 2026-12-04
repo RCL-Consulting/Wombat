@@ -884,7 +884,7 @@ public sealed class CurriculumCoverageTests
         => db.CurriculumItems.Add(new CurriculumItem
         {
             Id = id, CurriculumId = curriculumId, EpaId = epaId, OwningInstitutionId = owningInstitutionId,
-            RequiredCount = target, QuotaPeriod = quotaPeriod, MinimumLevelOrder = 3, WindowMonths = 12
+            RequiredCount = target, QuotaPeriod = quotaPeriod, MinimumLevelOrder = 3
         });
 
     private static void AddTrainee(

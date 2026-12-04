@@ -138,7 +138,6 @@
   private const string ScaleInputId = "item-scale";
   private const string ScaleReasonId = "item-scale-reason";
   private const string MinimumInputId = "item-minimum";
-  private const string WindowInputId = "item-window";
   private const string WeightInputId = "item-weight";
   private const string MinimaStatusId = "item-minima-status";
   private const string NotOfferedId = "item-epa-not-offered";
@@ -148,7 +147,6 @@
   private const string TargetHelp = "Credited encounters required in each period below. This is the published frequency, not a total for the whole programme.";
   private const string PeriodHelp = "A semester target applies to each semester on its own. A surplus in one semester does not carry into the next.";
   private const string ScaleHelp = "The ladder the minima are picked on. Changing it clears them, because the same number is a different rung on another ladder; changing back brings back what was picked on this one. Leave unpinned if you are not certain: a wrong scale makes assessments on another ladder stop counting toward the minimum.";
-  private const string WindowHelp = "Only used to suggest a trainee's expected completion date. It is not the target period, and credit does not check it.";
   private const string DecisionCadenceHelp = "How often a committee takes the entrustment decision on this EPA (Annexure B). Separate from the target: an EPA observed each semester may be decided once a year. With no cadence the EPA is never due, but a committee can still decide it.";
   private const string DecisionOpportunisticHelp = "For an EPA the College has decided as rotation or opportunity allows, such as paediatric EPAs 8, 9 and 13: its decision is never overdue. Needs a decision cadence.";
   private const string ToolsHelp = "The instruments that may be used as evidence for this EPA. None ticked means any instrument. Checked when an activity is filed and submitted; it never takes back credit already earned.";
@@ -159,7 +157,6 @@
     [nameof(AddCurriculumItemCommand.EpaId)] = EpaInputId,
     [nameof(AddCurriculumItemCommand.RequiredCount)] = CountInputId,
     [nameof(AddCurriculumItemCommand.MinimumLevelOrder)] = MinimumInputId,
-    [nameof(AddCurriculumItemCommand.WindowMonths)] = WindowInputId,
     [nameof(AddCurriculumItemCommand.DecisionIsOpportunistic)] = OpportunisticInputId
   };
 
@@ -351,7 +348,6 @@
       _model.DecisionCadence = item.DecisionCadence;
       _model.DecisionIsOpportunistic = item.DecisionIsOpportunistic;
       _model.MinimumLevelOrder = item.MinimumLevelOrder;
-      _model.WindowMonths = item.WindowMonths;
       _model.Weight = item.Weight;
       // Anything the editor cannot render is kept verbatim, so an unchanged save writes back what is stored (T125).
       _model.StageMinima = StageMinimaDraft.Parse(item.MinimumLevelByStageJson);
@@ -375,7 +371,6 @@
     _model.DecisionCadence = null;
     _model.DecisionIsOpportunistic = false;
     _model.MinimumLevelOrder = null;
-    _model.WindowMonths = 12;
     _model.Weight = null;
     _model.StageMinima = StageMinimaDraft.Parse(null);
     _model.StartOn(SuggestedScale().ScaleId);
@@ -412,8 +407,6 @@
             @Words.NoYearMinimum
           }
         </dd>
-        <dt>Completion window</dt>
-        <dd>@Words.WindowText(item)</dd>
         <dt>Weight</dt>
         <dd>@Words.WeightText(item)</dd>
         <dt>Tools</dt>
@@ -433,7 +426,6 @@
     var epaRefused = Refused(EpaInputId);
     var countRefused = Refused(CountInputId);
     var opportunisticRefused = Refused(OpportunisticInputId);
-    var windowRefused = Refused(WindowInputId);
     <ActionResult @ref="_result">@if (_failure is { } failure)
       {<Alert Kind="danger" Role="alert">@failure</Alert>}</ActionResult>
 
@@ -528,14 +520,6 @@
 
         @* Decision 5: the year rows as StageMinimaEditor renders them. *@
         <StageMinimaEditor Draft="_model.StageMinima" IdPrefix="item" Scale="ScaleOf(_model.ScaleId)" OnChanged="StateHasChanged" />
-
-        <FormField Label="Completion window (months)" InputId="@WindowInputId" HelpText="@WindowHelp">
-          <ChildContent>
-            <InputNumber id="@WindowInputId" class="form-control" @bind-Value="_model.WindowMonths"
-                         aria-describedby="@FieldRefusal.DescribedBy(WindowInputId, windowRefused, WindowHelp)" />
-            @RefusalUnder(WindowInputId)
-          </ChildContent>
-        </FormField>
 
         <FormField Label="Weight" InputId="@WeightInputId">
           <InputNumber id="@WeightInputId" class="form-control" @bind-Value="_model.Weight" />
@@ -645,14 +629,14 @@
       if (ItemId is int itemId)
       {
         await Sender.Send(new UpdateCurriculumItemCommand(Id, itemId, _model.EpaId, _model.RequiredCount, _model.QuotaPeriod,
-          _model.MinimumLevelOrder!.Value, _model.WindowMonths, _model.Weight, _model.StageMinima.ToJson(),
+          _model.MinimumLevelOrder!.Value, _model.Weight, _model.StageMinima.ToJson(),
           _model.PermittedToolKeys.ToList(), _model.DecisionCadence, _model.DecisionIsOpportunistic, user, _model.ScaleId));
         Navigation.NavigateTo(CatalogueLinks.ItemSaved(Id, itemId));
         return;
       }
 
       var after = await Sender.Send(new AddCurriculumItemCommand(Id, _model.EpaId, _model.RequiredCount, _model.QuotaPeriod,
-        _model.MinimumLevelOrder!.Value, _model.WindowMonths, _model.Weight, _model.StageMinima.ToJson(),
+        _model.MinimumLevelOrder!.Value, _model.Weight, _model.StageMinima.ToJson(),
         _model.PermittedToolKeys.ToList(), _model.DecisionCadence, _model.DecisionIsOpportunistic, user, _model.ScaleId));
 
       // The returned curriculum names the new item: the one on the EPA sent that the page did not read before. Found,
@@ -681,7 +665,6 @@
   /// <summary>The first field the commands' validators would refuse, in their words (M1), or null.</summary>
   private FieldRefusal? PageRefusal()
     => _model.RequiredCount < 1 ? new FieldRefusal(nameof(AddCurriculumItemCommand.RequiredCount), CurriculumItemFieldMessages.TargetTooLow)
-      : _model.WindowMonths < 1 ? new FieldRefusal(nameof(AddCurriculumItemCommand.WindowMonths), CurriculumItemFieldMessages.WindowTooShort)
       : null;
 
   /// <summary>

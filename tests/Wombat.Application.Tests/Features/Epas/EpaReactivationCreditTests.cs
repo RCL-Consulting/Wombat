@@ -632,8 +632,7 @@ public sealed class EpaReactivationCreditTests
             EpaId = epaId,
             OwningInstitutionId = owningInstitutionId,
             RequiredCount = 3,
-            MinimumLevelOrder = 3,
-            WindowMonths = 12
+            MinimumLevelOrder = 3
         };
 
     /// <summary>A planner that fails, as a dropped connection would while the reactivation is reading.</summary>

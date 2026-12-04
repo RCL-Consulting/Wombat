@@ -121,7 +121,7 @@ public sealed class ActivityTypeEditorPostgresTests : IAsyncLifetime
     private static CurriculumItem Item(int curriculumId, int epaId, int? owningInstitutionId) => new()
     {
         CurriculumId = curriculumId, EpaId = epaId, OwningInstitutionId = owningInstitutionId, RequiredCount = 1,
-        QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3, WindowMonths = 12
+        QuotaPeriod = QuotaPeriod.AcademicYear, MinimumLevelOrder = 3
     };
 
     private static int AddType(ApplicationDbContext db, string key, ActivityScope scope, int scopeId, string publisher)

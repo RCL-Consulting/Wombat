@@ -14,7 +14,7 @@
   admission branch it replaces. Under Trainees for the Institutional admin (the owner table); the Administrator, whose menu
   has no Trainees, gets the trail Home › Trainees › Admit ‹name› explicitly, nothing lit (M04b). Who is being admitted,
   then Programme: the curriculum adopted for the invited sub-speciality read out (F1; a select only for a registrar
-  invited to none, M14), Programme start with its Training year output (S18, T306), Expected completion, what admitting
+  invited to none, M14), Programme start with its Training year and Expected completion outputs (S18, T306, T139), what admitting
   does, and the actions. Admitted, the page goes to Trainees with ?admitted=‹profileId› (S8). Each refusal is the
   admission's own, typed (S9): beside its field, or a result at the top, focused; an unknown, foreign or no longer waiting
   registrar is the not-found panel (M08); anything else is logged and said in fixed words (T329).
@@ -162,10 +162,6 @@ else
   {
     var chosen = Chosen;
     var curriculumLabel = chosen is null ? null : $"{chosen.Name} ({chosen.Version})";
-    var completionEmpty = _form.ExpectedCompletion is null;
-    var derived = _dates?.DerivedCompletion;
-    var passed = completionEmpty && _dates is { DerivedHasPassed: true };
-    var endRefused = _fieldErrors.ContainsKey(EndField);
     <EditForm Model="_form" OnSubmit="AdmitAsync" FormName="admit-registrar" class="form-container" novalidate
               aria-labelledby="admit-programme-heading">
       <h2 id="admit-programme-heading">@AdmissionText.ProgrammeHeading</h2>
@@ -227,18 +223,11 @@ else
 
       <div class="form-grid">
         <div class="form-group">
+          @* T139: an output of the start, as the training year is, never a field: 48 months of training, and leave recorded on
+             the programme afterwards moves it. Until T139 a date field, derived from the curriculum window when left empty. *@
           <label for="@EndField">Expected completion</label>
-          <input id="@EndField" type="date" class="@InputClass(EndField, "form-control")"
-                 aria-invalid="@Invalid(EndField)" aria-describedby="@DescribedBy(EndField, $"{EndField}-help")"
-                 @bind="_form.ExpectedCompletion" @bind:format="yyyy-MM-dd" @bind:after="OnCompletionChanged" />
-          @* F4, check rule 7: one sentence for the hint and the refusal, shown once: the hint until Admit is refused, then
-             the field's message, the help back to its first words. *@
-          <p id="@($"{EndField}-help")" class="field-help">@(passed && !endRefused && derived is { } gone
-            ? TraineeAdmissionRefusals.CompletionPassed(gone)
-            : completionEmpty && derived is { } date && !passed
-              ? $"{AdmissionText.CompletionHelp} {AdmissionText.LeftEmpty(date)}"
-              : AdmissionText.CompletionHelp)</p>
-          @FieldMessage(EndField)
+          <output id="@EndField" for="@StartField" class="ty-output" aria-live="polite">@CompletionText</output>
+          <p class="field-help">@AdmissionText.CompletionHelp</p>
         </div>
       </div>
 
@@ -268,6 +257,11 @@ else
 
   private string TrainingYearText => _form.ProgrammeStart is { } start
     ? AdmissionText.TrainingYearOutput(_dates?.TrainingYear, start)
+    : string.Empty;
+
+  /// <summary>T139: the expected completion the start gives, as the read answered it; nothing while there is none.</summary>
+  private string CompletionText => _form.ProgrammeStart is not null && _dates?.ExpectedCompletion is { } completion
+    ? AdmissionText.Iso(completion)
     : string.Empty;
 
   private RenderFragment Standing(AdmissionCandidateDto candidate) => __builder =>
@@ -347,7 +341,7 @@ else
       {
         _form.CurriculumId = ReadsOut ? candidate.Curricula[0].Id : null;
         _form.ProgrammeStart ??= candidate.Today;
-        _dates = await Sender.Send(new GetAdmissionDatesQuery(candidate.UserId, _form.CurriculumId, _form.ProgrammeStart.Value, user));
+        _dates = await Sender.Send(new GetAdmissionDatesQuery(_form.ProgrammeStart.Value, user));
       }
     }
     catch (Exception exception) when (exception is not OperationCanceledException)
@@ -374,10 +368,9 @@ else
 
   private ValueTask FocusWhoAsync() => PageFocus.FocusByIdAsync(JS, "admit-who-heading");
 
-  /// <summary>The training year and the derived completion follow the start and the curriculum as they change (M02, M03).</summary>
+  /// <summary>The training year and the expected completion follow the start as it changes (M02, M03, T139).</summary>
   private async Task OnDatesChangedAsync()
   {
-    _fieldErrors.Remove(EndField);
     if (_form.ProgrammeStart is not { } start)
     {
       _dates = null;
@@ -387,7 +380,7 @@ else
     try
     {
       var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-      _dates = await Sender.Send(new GetAdmissionDatesQuery(_candidate?.UserId ?? string.Empty, _form.CurriculumId, start, authState.User));
+      _dates = await Sender.Send(new GetAdmissionDatesQuery(start, authState.User));
     }
     catch (Exception exception) when (exception is not OperationCanceledException)
     {
@@ -396,8 +389,6 @@ else
       _dates = null;
     }
   }
-
-  private void OnCompletionChanged() => _fieldErrors.Remove(EndField);
 
   private async Task AdmitAsync()
   {
@@ -434,7 +425,6 @@ else
         _candidate.UserId,
         _form.CurriculumId!.Value,
         _form.ProgrammeStart!.Value,
-        _form.ExpectedCompletion,
         authState.User));
 
       // S8: the result is Trainees', read again there in scope; the address carries the id alone.
@@ -476,11 +466,6 @@ else
         _candidate = null;
         _notFound = true;
         _focusHeading = true;
-        return;
-      case TraineeAdmissionRefusal.CompletionPassed:
-        // F4, M15: beside Expected completion, the focus on it.
-        _fieldErrors[EndField] = refusal.Message;
-        _focusField = EndField;
         return;
       case TraineeAdmissionRefusal.AlreadyAdmitted:
         // M09: a second Admit from a stale tab.
@@ -528,6 +513,5 @@ else
   {
     public int? CurriculumId { get; set; }
     public DateOnly? ProgrammeStart { get; set; }
-    public DateOnly? ExpectedCompletion { get; set; }
   }
 }

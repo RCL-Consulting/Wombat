@@ -37,7 +37,101 @@ public sealed class TraineeProfile
     /// </remarks>
     public DateOnly AdmittedOn { get; set; }
 
-    public DateOnly ExpectedCompletionDate { get; set; }
+    private DateOnly _expectedCompletionDate;
+    private readonly List<TraineeLeave> _leave = [];
+
+    /// <summary>
+    /// The last day the registrar is expected to train (T139): 48 months of training from <see cref="ProgrammeStartDate" />,
+    /// pushed out by every day of <see cref="Leave" /> (<see cref="ProgrammeLength.ExpectedCompletion" />). A plan, never an
+    /// end: <see cref="EndedOn" /> is the day the programme ended.
+    /// </summary>
+    /// <remarks>
+    /// Stored, so the lists read it in their query, and written only by the rule: by admission (<see cref="ExpectedFor" />),
+    /// and again whenever the start or the leave changes (<see cref="ChangeProgrammeStart" />, <see cref="RecordLeave" />,
+    /// <see cref="RemoveLeave" />). Nobody types it: until T139 admission and the profile page took a date, and an empty one
+    /// was the start plus the curriculum's longest item window. Init-only so a fixture can still state it.
+    /// </remarks>
+    public DateOnly ExpectedCompletionDate
+    {
+        get => _expectedCompletionDate;
+        init => _expectedCompletionDate = value;
+    }
+
+    /// <summary>The recorded interruptions of training (T139), each pushing out <see cref="ExpectedCompletionDate" />.</summary>
+    public IReadOnlyCollection<TraineeLeave> Leave => _leave;
+
+    /// <summary>The expected completion of a programme starting on <paramref name="programmeStart" /> with no leave yet.</summary>
+    public static DateOnly ExpectedFor(DateOnly programmeStart) => ProgrammeLength.ExpectedCompletion(programmeStart, []);
+
+    /// <summary>
+    /// Records leave from <paramref name="from" /> to <paramref name="to" />, both included, and pushes the expected completion
+    /// out by its days (T139). Refused, before anything changes, on an ended profile (archived, T305), and for leave that
+    /// <see cref="ProgrammeLength.Refusal" /> refuses beside the leave already recorded: ending before it starts, starting
+    /// before the programme or after the training it would interrupt, or sharing a day with other leave.
+    /// </summary>
+    public TraineeLeave RecordLeave(DateOnly from, DateOnly to, TraineeLeaveKind kind)
+    {
+        EnsureRunning();
+        if (!Enum.IsDefined(kind))
+        {
+            throw new TraineeProfileRefusedException("Choose the kind of leave.");
+        }
+
+        var leave = new TraineeLeave(from, to, kind);
+        EnsureLeaveFits(ProgrammeStartDate, _leave.Append(leave));
+
+        _leave.Add(leave);
+        RefreshExpectedCompletion();
+        return leave;
+    }
+
+    /// <summary>
+    /// Removes recorded leave (T139), and brings the expected completion back by its days. Refused on an ended profile, for
+    /// an id the profile does not hold, and when a later leave would then start after the training it interrupts.
+    /// </summary>
+    public void RemoveLeave(int leaveId)
+    {
+        EnsureRunning();
+        var leave = _leave.SingleOrDefault(entry => entry.Id == leaveId)
+            ?? throw new TraineeProfileRefusedException("That leave is not recorded on this programme.");
+
+        EnsureLeaveFits(ProgrammeStartDate, _leave.Where(entry => !ReferenceEquals(entry, leave)));
+
+        _leave.Remove(leave);
+        RefreshExpectedCompletion();
+    }
+
+    /// <summary>
+    /// Moves the programme start, and the expected completion with it (T139). Refused when recorded leave would then fall
+    /// outside the programme (<see cref="ProgrammeLength.Refusal" />): before the new start, or after its training ends.
+    /// </summary>
+    public void ChangeProgrammeStart(DateOnly programmeStart)
+    {
+        EnsureLeaveFits(programmeStart, _leave);
+        ProgrammeStartDate = programmeStart;
+        RefreshExpectedCompletion();
+    }
+
+    private void RefreshExpectedCompletion()
+        => _expectedCompletionDate = ProgrammeLength.ExpectedCompletion(
+            ProgrammeStartDate,
+            _leave.Select(entry => (entry.FromDate, entry.ToDate)));
+
+    private static void EnsureLeaveFits(DateOnly programmeStart, IEnumerable<TraineeLeave> leave)
+    {
+        if (ProgrammeLength.Refusal(programmeStart, leave.Select(entry => (entry.FromDate, entry.ToDate, entry.Kind))) is { } refusal)
+        {
+            throw new TraineeProfileRefusedException(refusal);
+        }
+    }
+
+    private void EnsureRunning()
+    {
+        if (!IsActive)
+        {
+            throw new TraineeProfileRefusedException("This programme has ended; its record is archived and cannot be changed.");
+        }
+    }
     public bool IsActive { get; set; } = true;
 
     /// <summary>

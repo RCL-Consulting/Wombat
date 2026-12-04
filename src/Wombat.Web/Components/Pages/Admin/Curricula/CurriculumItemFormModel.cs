@@ -26,8 +26,6 @@ internal sealed class CurriculumItemFormModel
     /// <summary>The flat minimum's ordinal; null until one is picked, and again after a scale change (T125).</summary>
     public int? MinimumLevelOrder { get; set; }
 
-    public int WindowMonths { get; set; }
-
     public double? Weight { get; set; }
 
     /// <summary>The minimum by training year, as rows (T125). Serialised to the JSON the command takes on save.</summary>

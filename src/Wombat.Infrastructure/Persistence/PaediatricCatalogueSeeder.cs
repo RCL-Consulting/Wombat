@@ -923,8 +923,6 @@ public sealed class PaediatricCatalogueSeeder
             MinimumLevelOrder = seed.MinimumLevelOrder,
             // The Y1-Y4 curve from Annexure A, as scale ORDERS (so 3a is 3, 3b is 4, 4 is 5, 5 is 6).
             MinimumLevelByStageJson = JsonSerializer.Serialize(seed.StageLevels),
-            // Not the quota window and not enforced by credit (D19); see CurriculumItem.WindowMonths.
-            WindowMonths = 12,
             // Annexure A's tools cell, as instrument keys with the College's aliases applied (T122, D4, D12). Checked
             // when an activity is filed and submitted, never at credit (D20).
             PermittedToolsJson = CurriculumItem.NormalizePermittedToolsJson(seed.WbaTools),

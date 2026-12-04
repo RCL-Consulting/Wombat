@@ -104,7 +104,6 @@ public sealed class TraineeStageOverrideTests
             EpaId = 7,
             RequiredCount = 6,
             MinimumLevelOrder = 5,
-            WindowMonths = 36,
             MinimumLevelByStageJson = "{\"1\":2,\"2\":3,\"3\":4}"
         });
         db.Set<TraineeProfile>().Add(new TraineeProfile

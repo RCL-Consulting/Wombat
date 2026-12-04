@@ -117,7 +117,7 @@ public sealed class CurriculumItemDecisionTests
             await new UpdateCurriculumItemCommandHandler(dbContext, new EntrustmentScaleLock(dbContext)).Handle(
                 new UpdateCurriculumItemCommand(
                     CurriculumId, item.Id, item.EpaId, item.RequiredCount, item.QuotaPeriod, item.MinimumLevelOrder,
-                    item.WindowMonths, item.Weight, item.MinimumLevelByStageJson, item.PermittedToolKeys,
+                    item.Weight, item.MinimumLevelByStageJson, item.PermittedToolKeys,
                     item.DecisionCadence, item.DecisionIsOpportunistic,
                     TestPrincipals.Administrator(), item.ScaleId),
                 CancellationToken.None);
@@ -289,7 +289,7 @@ public sealed class CurriculumItemDecisionTests
 
     private static AddCurriculumItemCommand AddCommand(
         int epaId, QuotaPeriod? cadence, bool opportunistic, System.Security.Claims.ClaimsPrincipal principal)
-        => new(CurriculumId, epaId, 3, QuotaPeriod.Semester, 4, 12, null, null, null, cadence, opportunistic, principal);
+        => new(CurriculumId, epaId, 3, QuotaPeriod.Semester, 4, null, null, null, cadence, opportunistic, principal);
 
     private static UpdateCurriculumItemCommand UpdateCommand(
         int itemId,
@@ -297,7 +297,7 @@ public sealed class CurriculumItemDecisionTests
         QuotaPeriod? cadence,
         bool opportunistic,
         System.Security.Claims.ClaimsPrincipal principal)
-        => new(CurriculumId, itemId, epaId, 3, QuotaPeriod.Semester, 4, 12, null, null, null, cadence, opportunistic, principal);
+        => new(CurriculumId, itemId, epaId, 3, QuotaPeriod.Semester, 4, null, null, null, cadence, opportunistic, principal);
 
     /// <summary>
     /// The audit trap (the audit pipeline saves the request's context from its catch): a refused command must leave
@@ -359,7 +359,6 @@ public sealed class CurriculumItemDecisionTests
             RequiredCount = 3,
             QuotaPeriod = QuotaPeriod.Semester,
             MinimumLevelOrder = 4,
-            WindowMonths = 12,
             DecisionCadence = QuotaPeriod.Semester
         });
 
@@ -371,8 +370,7 @@ public sealed class CurriculumItemDecisionTests
             OwningInstitutionId = InstitutionId,
             RequiredCount = 2,
             QuotaPeriod = QuotaPeriod.AcademicYear,
-            MinimumLevelOrder = 4,
-            WindowMonths = 12
+            MinimumLevelOrder = 4
         });
 
         dbContext.Curricula.Add(curriculum);

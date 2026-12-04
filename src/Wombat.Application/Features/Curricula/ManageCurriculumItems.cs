@@ -31,7 +31,6 @@ public sealed record AddCurriculumItemCommand(
     int RequiredCount,
     QuotaPeriod QuotaPeriod,
     int MinimumLevelOrder,
-    int WindowMonths,
     double? Weight,
     string? MinimumLevelByStageJson,
     IReadOnlyList<string>? PermittedToolKeys,
@@ -51,7 +50,6 @@ public sealed record UpdateCurriculumItemCommand(
     int RequiredCount,
     QuotaPeriod QuotaPeriod,
     int MinimumLevelOrder,
-    int WindowMonths,
     double? Weight,
     string? MinimumLevelByStageJson,
     IReadOnlyList<string>? PermittedToolKeys,
@@ -71,7 +69,6 @@ public static class CurriculumItemFieldMessages
     public const string EpaRequired = "Choose an EPA.";
     public const string TargetTooLow = "Enter a target of 1 or more.";
     public const string MinimumLevelOutOfRange = "Choose a minimum level on the scale.";
-    public const string WindowTooShort = "Enter a completion window of 1 month or more.";
 }
 
 public sealed class AddCurriculumItemCommandValidator : AbstractValidator<AddCurriculumItemCommand>
@@ -83,7 +80,6 @@ public sealed class AddCurriculumItemCommandValidator : AbstractValidator<AddCur
         RuleFor(command => command.RequiredCount).GreaterThan(0).WithMessage(CurriculumItemFieldMessages.TargetTooLow);
         RuleFor(command => command.QuotaPeriod).IsInEnum();
         RuleFor(command => command.MinimumLevelOrder).InclusiveBetween(1, 20).WithMessage(CurriculumItemFieldMessages.MinimumLevelOutOfRange);
-        RuleFor(command => command.WindowMonths).GreaterThan(0).WithMessage(CurriculumItemFieldMessages.WindowTooShort);
         RuleFor(command => command.MinimumLevelByStageJson)
             .Must(StageOverridesValidation.BeValidStageOverridesJson)
             .WithMessage("Stage overrides must be a JSON object keyed by training year, with integer levels 1-20.");
@@ -106,7 +102,6 @@ public sealed class UpdateCurriculumItemCommandValidator : AbstractValidator<Upd
         RuleFor(command => command.RequiredCount).GreaterThan(0).WithMessage(CurriculumItemFieldMessages.TargetTooLow);
         RuleFor(command => command.QuotaPeriod).IsInEnum();
         RuleFor(command => command.MinimumLevelOrder).InclusiveBetween(1, 20).WithMessage(CurriculumItemFieldMessages.MinimumLevelOutOfRange);
-        RuleFor(command => command.WindowMonths).GreaterThan(0).WithMessage(CurriculumItemFieldMessages.WindowTooShort);
         RuleFor(command => command.MinimumLevelByStageJson)
             .Must(StageOverridesValidation.BeValidStageOverridesJson)
             .WithMessage("Stage overrides must be a JSON object keyed by training year, with integer levels 1-20.");
@@ -231,7 +226,6 @@ public sealed class AddCurriculumItemCommandHandler : IRequestHandler<AddCurricu
             RequiredCount = request.RequiredCount,
             QuotaPeriod = request.QuotaPeriod,
             MinimumLevelOrder = request.MinimumLevelOrder,
-            WindowMonths = request.WindowMonths,
             Weight = request.Weight,
             MinimumLevelByStageJson = CurriculumItem.NormalizeStageOverridesJson(request.MinimumLevelByStageJson),
             ScaleId = request.ScaleId,
@@ -343,7 +337,6 @@ public sealed class UpdateCurriculumItemCommandHandler : IRequestHandler<UpdateC
         item.RequiredCount = request.RequiredCount;
         item.QuotaPeriod = request.QuotaPeriod;
         item.MinimumLevelOrder = request.MinimumLevelOrder;
-        item.WindowMonths = request.WindowMonths;
         item.Weight = request.Weight;
         item.MinimumLevelByStageJson = CurriculumItem.NormalizeStageOverridesJson(request.MinimumLevelByStageJson);
         item.ScaleId = request.ScaleId;

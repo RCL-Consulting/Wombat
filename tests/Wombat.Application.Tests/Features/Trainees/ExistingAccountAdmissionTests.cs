@@ -109,7 +109,7 @@ public sealed class ExistingAccountAdmissionTests
         var users = Directory(DuPlessis());
 
         var act = () => Handler(db, users).Handle(
-            new AdmitTraineeCommand("duplessis", NeoCurriculum, new DateOnly(2026, 12, 2), null, TestPrincipals.InstitutionalAdmin(Other)),
+            new AdmitTraineeCommand("duplessis", NeoCurriculum, new DateOnly(2026, 12, 2), TestPrincipals.InstitutionalAdmin(Other)),
             CancellationToken.None);
 
         (await act.Should().ThrowAsync<TraineeAdmissionRefusedException>()).Which.Reason.Should().Be(TraineeAdmissionRefusal.NotPending);
@@ -203,7 +203,7 @@ public sealed class ExistingAccountAdmissionTests
 
         // An Administrator may admit the waiting Administrator account.
         await Handler(db, users).Handle(
-            new AdmitTraineeCommand("root", PaedCurriculum, new DateOnly(2026, 12, 2), null, TestPrincipals.Administrator()),
+            new AdmitTraineeCommand("root", PaedCurriculum, new DateOnly(2026, 12, 2), TestPrincipals.Administrator()),
             CancellationToken.None);
         db.TraineeProfiles.Should().ContainSingle(profile => profile.UserId == "root");
     }
@@ -249,7 +249,7 @@ public sealed class ExistingAccountAdmissionTests
         => new(db, users.Object, new TestNotices(users.Object).Notices, Today);
 
     private static AdmitTraineeCommand Admit(string userId, int curriculumId)
-        => new(userId, curriculumId, new DateOnly(2026, 12, 2), null, TestPrincipals.InstitutionalAdmin(Kgk));
+        => new(userId, curriculumId, new DateOnly(2026, 12, 2), TestPrincipals.InstitutionalAdmin(Kgk));
 
     /// <summary>A former trainee (D54): no role, the old programme's scope.</summary>
     private static UserIdentityDetails DuPlessis() => new(
@@ -299,7 +299,7 @@ public sealed class ExistingAccountAdmissionTests
             new Curriculum
             {
                 Id = PaedCurriculum, SubSpecialityId = GeneralPaediatrics, Name = "Paediatric EPA Curriculum", Version = "11.1",
-                Items = [new CurriculumItem { Id = 4000, WindowMonths = 12, RequiredCount = 1, MinimumLevelOrder = 3, EpaId = 5000 }]
+                Items = [new CurriculumItem { Id = 4000, RequiredCount = 1, MinimumLevelOrder = 3, EpaId = 5000 }]
             },
             new Curriculum { Id = NeoCurriculum, SubSpecialityId = Neonatology, Name = "Neonatal Curriculum", Version = "1.0" });
         db.Set<InstitutionCurriculumAdoption>().AddRange(

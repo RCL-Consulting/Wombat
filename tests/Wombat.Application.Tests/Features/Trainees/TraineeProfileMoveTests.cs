@@ -53,7 +53,7 @@ public sealed class TraineeProfileMoveTests
     // ---- an unchanged curriculum keeps its pin ---------------------------------------------------------------------
 
     [Fact]
-    public async Task AfterAReAdoption_SavingAProfilePinnedToTheSupersededVersion_WithOnlyTheExpectedCompletionChanged_Succeeds()
+    public async Task AfterAReAdoption_SavingAProfilePinnedToTheSupersededVersion_WithNothingChanged_Succeeds()
     {
         // Step 6.34: Dr Dlamini stays on 11.1 after KGK re-adopted 11.2. The save was refused as an admission into a
         // version the institution no longer admits into. The credit applier throws if asked: nothing is replayed.
@@ -64,7 +64,7 @@ public sealed class TraineeProfileMoveTests
         await using (var db = new ApplicationDbContext(options))
         {
             result = await Handler(db, new ThrowingCreditApplier()).Handle(
-                new UpdateTraineeProfileCommand(ProfileId, V111, Start, new DateOnly(2028, 7, 14), TestPrincipals.InstitutionalAdmin(InstitutionId)),
+                new UpdateTraineeProfileCommand(ProfileId, V111, Start, TestPrincipals.InstitutionalAdmin(InstitutionId)),
                 CancellationToken.None);
         }
 
@@ -75,7 +75,7 @@ public sealed class TraineeProfileMoveTests
         var stored = await verify.Set<TraineeProfile>().SingleAsync();
         stored.CurriculumId.Should().Be(V111);
         stored.AdoptionId.Should().Be(Superseded, "an unchanged curriculum keeps the adoption it is pinned to");
-        stored.ExpectedCompletionDate.Should().Be(new DateOnly(2028, 7, 14));
+        stored.ExpectedCompletionDate.Should().Be(new DateOnly(2028, 12, 31), "T139: the save writes the start's 48 months");
         await AssertCountsOnAsync(verify, ItemOn111);
     }
 
@@ -89,7 +89,7 @@ public sealed class TraineeProfileMoveTests
         await using (var db = new ApplicationDbContext(options))
         {
             var act = () => Handler(db).Handle(
-                new UpdateTraineeProfileCommand(ProfileId, V111, Start, Expected, TestPrincipals.Administrator()),
+                new UpdateTraineeProfileCommand(ProfileId, V111, Start, TestPrincipals.Administrator()),
                 CancellationToken.None);
 
             // T392 (D06): a refusal about the Curriculum field, which the page shows under its picker.
@@ -114,7 +114,7 @@ public sealed class TraineeProfileMoveTests
         await using (var db = new ApplicationDbContext(options))
         {
             var act = () => Handler(db).Handle(
-                new UpdateTraineeProfileCommand(ProfileId, OtherDiscipline, Start, Expected, TestPrincipals.Administrator()),
+                new UpdateTraineeProfileCommand(ProfileId, OtherDiscipline, Start, TestPrincipals.Administrator()),
                 CancellationToken.None);
 
             // T392 (D06): a refusal about the Curriculum field, which the page shows under its picker.
@@ -141,7 +141,7 @@ public sealed class TraineeProfileMoveTests
         {
             saves.Reset();
             result = await Handler(db).Handle(
-                new UpdateTraineeProfileCommand(ProfileId, V112, Start, Expected, TestPrincipals.InstitutionalAdmin(InstitutionId)),
+                new UpdateTraineeProfileCommand(ProfileId, V112, Start, TestPrincipals.InstitutionalAdmin(InstitutionId)),
                 CancellationToken.None);
         }
 
@@ -165,7 +165,7 @@ public sealed class TraineeProfileMoveTests
         await using (var db = new ApplicationDbContext(options))
         {
             var act = () => Handler(db, new ThrowingCreditApplier()).Handle(
-                new UpdateTraineeProfileCommand(ProfileId, V112, Start, new DateOnly(2028, 7, 14), TestPrincipals.Administrator()),
+                new UpdateTraineeProfileCommand(ProfileId, V112, Start, TestPrincipals.Administrator()),
                 CancellationToken.None);
 
             await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*induced*");
@@ -190,7 +190,7 @@ public sealed class TraineeProfileMoveTests
         {
             failingSave.Arm();
             var act = () => Handler(db).Handle(
-                new UpdateTraineeProfileCommand(ProfileId, V112, Start, Expected, TestPrincipals.Administrator()),
+                new UpdateTraineeProfileCommand(ProfileId, V112, Start, TestPrincipals.Administrator()),
                 CancellationToken.None);
 
             await act.Should().ThrowAsync<DbUpdateException>();
@@ -220,7 +220,7 @@ public sealed class TraineeProfileMoveTests
         await using (var db = new ApplicationDbContext(options))
         {
             result = await Handler(db).Handle(
-                new UpdateTraineeProfileCommand(ProfileId, V111, new DateOnly(2026, 1, 1), Expected, TestPrincipals.Administrator()),
+                new UpdateTraineeProfileCommand(ProfileId, V111, new DateOnly(2026, 1, 1), TestPrincipals.Administrator()),
                 CancellationToken.None);
         }
 
@@ -267,7 +267,7 @@ public sealed class TraineeProfileMoveTests
         await using (var db = new ApplicationDbContext(options))
         {
             result = await Handler(db).Handle(
-                new UpdateTraineeProfileCommand(ProfileId, V112, Start, Expected, TestPrincipals.Administrator()),
+                new UpdateTraineeProfileCommand(ProfileId, V112, Start, TestPrincipals.Administrator()),
                 CancellationToken.None);
         }
 
@@ -295,7 +295,7 @@ public sealed class TraineeProfileMoveTests
 
         await using var db = new ApplicationDbContext(options);
         var act = () => Handler(db).Handle(
-            new UpdateTraineeProfileCommand(ProfileId, V111, Start, Expected, TestPrincipals.InstitutionalAdmin(InstitutionId + 1)),
+            new UpdateTraineeProfileCommand(ProfileId, V111, Start, TestPrincipals.InstitutionalAdmin(InstitutionId + 1)),
             CancellationToken.None);
 
         await act.Should().ThrowAsync<UnauthorizedAccessException>();
@@ -304,14 +304,14 @@ public sealed class TraineeProfileMoveTests
     [Fact]
     public async Task AStartWhoseDerivedCompletionCannotBeComputed_IsRefusedBeforeAnyWrite()
     {
-        // The derived expected completion is the start plus the curriculum window. Computed after the profile was changed,
-        // its overflow left a moved profile for the audit pipeline's save to commit, without its replay.
+        // The expected completion is the start plus 48 months (T139). Computed after the profile was changed, its overflow
+        // would leave a moved profile for the audit pipeline's save to commit, without its replay.
         var options = await SeededAsync();
 
         await using (var db = new ApplicationDbContext(options))
         {
             var act = () => Handler(db).Handle(
-                new UpdateTraineeProfileCommand(ProfileId, V112, DateOnly.MaxValue, ExpectedCompletionDate: null, TestPrincipals.Administrator()),
+                new UpdateTraineeProfileCommand(ProfileId, V112, DateOnly.MaxValue, TestPrincipals.Administrator()),
                 CancellationToken.None);
 
             await act.Should().ThrowAsync<ArgumentOutOfRangeException>();
@@ -328,14 +328,12 @@ public sealed class TraineeProfileMoveTests
     [InlineData(1900, 1, 1, true)]
     [InlineData(2199, 12, 31, true)]
     [InlineData(2200, 1, 1, false)]
-    public void TheValidator_KeepsTheDatesInARangeTheWindowCanBeAddedTo(int year, int month, int day, bool valid)
+    public void TheValidator_KeepsTheStartInARangeFourYearsCanBeAddedTo(int year, int month, int day, bool valid)
     {
         var date = new DateOnly(year, month, day);
         var validator = new UpdateTraineeProfileCommandValidator();
 
-        validator.Validate(new UpdateTraineeProfileCommand(ProfileId, V111, date, null, TestPrincipals.Administrator()))
-            .IsValid.Should().Be(valid);
-        validator.Validate(new UpdateTraineeProfileCommand(ProfileId, V111, Start, date, TestPrincipals.Administrator()))
+        validator.Validate(new UpdateTraineeProfileCommand(ProfileId, V111, date, TestPrincipals.Administrator()))
             .IsValid.Should().Be(valid);
     }
 
@@ -394,7 +392,7 @@ public sealed class TraineeProfileMoveTests
                 .Returns(Task.CompletedTask);
 
             await new UpdateTraineeProfileCommandHandler(db, users.Object, new CreditApplier(db), new RecordingMoveLock(db, events))
-                .Handle(new UpdateTraineeProfileCommand(ProfileId, V112, Start, Expected, TestPrincipals.Administrator()), CancellationToken.None);
+                .Handle(new UpdateTraineeProfileCommand(ProfileId, V112, Start, TestPrincipals.Administrator()), CancellationToken.None);
         }
 
         events.Should().Equal($"hold move {ProfileId} (anything read: False)", "commit (saved: True)", "scope");
@@ -409,7 +407,7 @@ public sealed class TraineeProfileMoveTests
         await using (var db = new ApplicationDbContext(options))
         {
             var act = () => new UpdateTraineeProfileCommandHandler(db, Users().Object, new CreditApplier(db), new FailingMoveLock())
-                .Handle(new UpdateTraineeProfileCommand(ProfileId, V112, Start, Expected, TestPrincipals.Administrator()), CancellationToken.None);
+                .Handle(new UpdateTraineeProfileCommand(ProfileId, V112, Start, TestPrincipals.Administrator()), CancellationToken.None);
 
             await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*induced*");
             db.ChangeTracker.Entries().Should().BeEmpty("the hold is taken before the profile is read");
@@ -493,12 +491,12 @@ public sealed class TraineeProfileMoveTests
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = ItemOn111, CurriculumId = V111, EpaId = EpaId, RequiredCount = 3, QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 3, MinimumLevelByStageJson = """{ "1": 4 }""", WindowMonths = 12
+            MinimumLevelOrder = 3, MinimumLevelByStageJson = """{ "1": 4 }"""
         });
         db.CurriculumItems.Add(new CurriculumItem
         {
             Id = ItemOn112, CurriculumId = V112, EpaId = EpaId, RequiredCount = 3, QuotaPeriod = QuotaPeriod.Semester,
-            MinimumLevelOrder = 3, WindowMonths = 12
+            MinimumLevelOrder = 3
         });
 
         db.Set<TraineeProfile>().Add(new TraineeProfile

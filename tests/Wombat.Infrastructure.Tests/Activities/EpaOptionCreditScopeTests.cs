@@ -645,14 +645,14 @@ public sealed class EpaOptionCreditScopeTests
         // The subject's curriculum: one national core item plus their institution's local extra. The core item
         // carries a T122 tool allow-list that leaves Mini-CEX off, as PAED-005 does in Annexure A; the local extra
         // carries none, so it is unrestricted (D21). No T108 fact passes a tool key, so none of them sees the list.
-        db.CurriculumItems.Add(new CurriculumItem { Id = 1, CurriculumId = SubjectCurriculumId, EpaId = AdoptedEpaId, RequiredCount = 5, MinimumLevelOrder = 3, WindowMonths = 12, PermittedToolsJson = AdoptedItemTools });
-        db.CurriculumItems.Add(new CurriculumItem { Id = 2, CurriculumId = SubjectCurriculumId, EpaId = LocalExtraEpaId, OwningInstitutionId = SubjectInstitutionId, RequiredCount = 2, MinimumLevelOrder = 3, WindowMonths = 12 });
+        db.CurriculumItems.Add(new CurriculumItem { Id = 1, CurriculumId = SubjectCurriculumId, EpaId = AdoptedEpaId, RequiredCount = 5, MinimumLevelOrder = 3, PermittedToolsJson = AdoptedItemTools });
+        db.CurriculumItems.Add(new CurriculumItem { Id = 2, CurriculumId = SubjectCurriculumId, EpaId = LocalExtraEpaId, OwningInstitutionId = SubjectInstitutionId, RequiredCount = 2, MinimumLevelOrder = 3 });
 
         // Another institution's local extra, on the SAME curriculum — credit must not leak onto it.
-        db.CurriculumItems.Add(new CurriculumItem { Id = 3, CurriculumId = SubjectCurriculumId, EpaId = OtherInstitutionLocalEpaId, OwningInstitutionId = OtherInstitutionId, RequiredCount = 2, MinimumLevelOrder = 3, WindowMonths = 12 });
+        db.CurriculumItems.Add(new CurriculumItem { Id = 3, CurriculumId = SubjectCurriculumId, EpaId = OtherInstitutionLocalEpaId, OwningInstitutionId = OtherInstitutionId, RequiredCount = 2, MinimumLevelOrder = 3 });
 
         // The unadopted curriculum version. Visible and selectable today; creditable for nobody here.
-        db.CurriculumItems.Add(new CurriculumItem { Id = 4, CurriculumId = OtherCurriculumId, EpaId = OtherCurriculumEpaId, RequiredCount = 5, MinimumLevelOrder = 3, WindowMonths = 12 });
+        db.CurriculumItems.Add(new CurriculumItem { Id = 4, CurriculumId = OtherCurriculumId, EpaId = OtherCurriculumEpaId, RequiredCount = 5, MinimumLevelOrder = 3 });
     }
 
     private static TraineeProfile SeedTrainee(ApplicationDbContext db, string userId)

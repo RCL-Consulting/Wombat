@@ -46,7 +46,7 @@ public sealed class AdmissionFlow11Tests
         var notices = new TestNotices(users.Object);
 
         var result = await Handler(db, users, notices).Handle(
-            Admit(PaedCurriculum, new DateOnly(2023, 1, 15), new DateOnly(2027, 1, 14)), CancellationToken.None);
+            Admit(PaedCurriculum, new DateOnly(2023, 1, 15)), CancellationToken.None);
 
         result.CurriculumId.Should().Be(PaedCurriculum);
         result.TrainingYear.Should().Be(4);
@@ -64,7 +64,7 @@ public sealed class AdmissionFlow11Tests
         var users = Directory(Molefe());
 
         var act = () => Handler(db, users).Handle(
-            Admit(NeoCurriculum, new DateOnly(2026, 1, 15), null), CancellationToken.None);
+            Admit(NeoCurriculum, new DateOnly(2026, 1, 15)), CancellationToken.None);
 
         (await act.Should().ThrowAsync<TraineeAdmissionRefusedException>())
             .Which.Reason.Should().Be(TraineeAdmissionRefusal.CurriculumNotOffered);
@@ -78,7 +78,7 @@ public sealed class AdmissionFlow11Tests
         await using var db = Seeded();
         var users = Directory(Molefe() with { SpecialityIds = [], SubSpecialityIds = [] });
 
-        await Handler(db, users).Handle(Admit(NeoCurriculum, new DateOnly(2026, 1, 15), null), CancellationToken.None);
+        await Handler(db, users).Handle(Admit(NeoCurriculum, new DateOnly(2026, 1, 15)), CancellationToken.None);
 
         users.Verify(service => service.UpdateScopeAsync(
             "molefe",
@@ -94,35 +94,31 @@ public sealed class AdmissionFlow11Tests
         await using var db = Seeded(adoptPaediatrics: false);
         var users = Directory(Molefe());
 
-        var act = () => Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15), null), CancellationToken.None);
+        var act = () => Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15)), CancellationToken.None);
 
         (await act.Should().ThrowAsync<TraineeAdmissionRefusedException>())
             .Which.Reason.Should().Be(TraineeAdmissionRefusal.NothingAdopted);
     }
 
+    /// <summary>
+    /// T139: the expected completion is 48 months of training from the start, the day before its date four years on, never
+    /// typed and never from the curriculum's items. One that has passed is admitted (M07 warns; leave recorded afterwards may
+    /// push it out); until T139 an empty completion derived as the start plus 12 months was refused once it had passed (F4).
+    /// </summary>
     [Theory]
-    [InlineData(2023, 1, 15, true)]    // 12 months on: 2024-01-15, passed on 2026-10-19.
-    [InlineData(2026, 1, 15, false)]   // 2027-01-15, still to come.
-    public async Task F4_AnEmptyCompletion_WhoseDerivedDateHasPassed_IsRefused(int year, int month, int day, bool refused)
+    [InlineData(2023, 1, 15, 2027, 1, 14)]
+    [InlineData(2026, 1, 15, 2030, 1, 14)]
+    [InlineData(2022, 1, 15, 2026, 1, 14)]
+    public async Task T139_TheExpectedCompletion_IsFourYearsOfTraining_PassedOrNot(int year, int month, int day, int endYear, int endMonth, int endDay)
     {
         await using var db = Seeded();
         var users = Directory(Molefe());
 
-        var act = () => Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(year, month, day), null), CancellationToken.None);
+        await Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(year, month, day)), CancellationToken.None);
 
-        if (refused)
-        {
-            var refusal = (await act.Should().ThrowAsync<TraineeAdmissionRefusedException>()).Which;
-            refusal.Reason.Should().Be(TraineeAdmissionRefusal.CompletionPassed);
-            refusal.DerivedCompletion.Should().Be(new DateOnly(2024, 1, 15));
-            refusal.Message.Should().Be("Left empty, it would be 2024-01-15, which has passed. Enter the expected completion.");
-            db.TraineeProfiles.Should().BeEmpty();
-        }
-        else
-        {
-            await act.Should().NotThrowAsync();
-            (await db.TraineeProfiles.SingleAsync()).ExpectedCompletionDate.Should().Be(new DateOnly(2027, 1, 15));
-        }
+        var profile = await db.TraineeProfiles.Include(entity => entity.Leave).SingleAsync();
+        profile.ExpectedCompletionDate.Should().Be(new DateOnly(endYear, endMonth, endDay));
+        profile.Leave.Should().BeEmpty();
     }
 
     [Fact]
@@ -131,7 +127,7 @@ public sealed class AdmissionFlow11Tests
         await using var db = Seeded();
         var users = Directory(Molefe());
 
-        await Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2023, 1, 15), new DateOnly(2027, 1, 14)), CancellationToken.None);
+        await Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2023, 1, 15)), CancellationToken.None);
 
         db.TraineeProfiles.Should().ContainSingle();
     }
@@ -142,7 +138,7 @@ public sealed class AdmissionFlow11Tests
         await using var db = Seeded();
         var users = Directory(Molefe() with { IsDeactivated = true });
 
-        var act = () => Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15), null), CancellationToken.None);
+        var act = () => Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15)), CancellationToken.None);
 
         (await act.Should().ThrowAsync<TraineeAdmissionRefusedException>())
             .Which.Reason.Should().Be(TraineeAdmissionRefusal.Deactivated);
@@ -168,7 +164,7 @@ public sealed class AdmissionFlow11Tests
             new UserIdentityDetails("other-registrar", "x@other", "Nandi", "Other", Other, [Paediatrics], [GeneralPaediatrics], [WombatRoles.PendingTrainee]));
 
         var act = () => Handler(db, users).Handle(
-            new AdmitTraineeCommand(userId, PaedCurriculum, new DateOnly(2026, 1, 15), null, TestPrincipals.InstitutionalAdmin(Kgk)),
+            new AdmitTraineeCommand(userId, PaedCurriculum, new DateOnly(2026, 1, 15), TestPrincipals.InstitutionalAdmin(Kgk)),
             CancellationToken.None);
 
         var refusal = (await act.Should().ThrowAsync<TraineeAdmissionRefusedException>()).Which;
@@ -181,12 +177,12 @@ public sealed class AdmissionFlow11Tests
     {
         await using var db = Seeded();
         var users = Directory(Molefe());
-        await Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15), null), CancellationToken.None);
+        await Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15)), CancellationToken.None);
 
         // Promoted: the account no longer holds PendingTrainee.
         users.Setup(service => service.GetByIdAsync("molefe", It.IsAny<CancellationToken>()))
             .ReturnsAsync(Molefe() with { Roles = [WombatRoles.Trainee] });
-        var act = () => Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15), null), CancellationToken.None);
+        var act = () => Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15)), CancellationToken.None);
 
         (await act.Should().ThrowAsync<TraineeAdmissionRefusedException>())
             .Which.Reason.Should().Be(TraineeAdmissionRefusal.AlreadyAdmitted);
@@ -199,9 +195,9 @@ public sealed class AdmissionFlow11Tests
         var users = Directory(Molefe() with { InstitutionId = null });
 
         var asAdministrator = () => Handler(db, users).Handle(
-            new AdmitTraineeCommand("molefe", PaedCurriculum, new DateOnly(2026, 1, 15), null, TestPrincipals.Administrator()),
+            new AdmitTraineeCommand("molefe", PaedCurriculum, new DateOnly(2026, 1, 15), TestPrincipals.Administrator()),
             CancellationToken.None);
-        var asInstitutionalAdmin = () => Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15), null), CancellationToken.None);
+        var asInstitutionalAdmin = () => Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15)), CancellationToken.None);
 
         (await asAdministrator.Should().ThrowAsync<TraineeAdmissionRefusedException>()).Which.Reason.Should().Be(TraineeAdmissionRefusal.NoInstitution);
         (await asInstitutionalAdmin.Should().ThrowAsync<TraineeAdmissionRefusedException>()).Which.Reason.Should().Be(TraineeAdmissionRefusal.NotPending);
@@ -226,7 +222,7 @@ public sealed class AdmissionFlow11Tests
         var notices = new TestNotices(users.Object);
 
         await Handler(db, users, notices).Handle(
-            Admit(PaedCurriculum, new DateOnly(2023, 1, 15), new DateOnly(2027, 1, 14)), CancellationToken.None);
+            Admit(PaedCurriculum, new DateOnly(2023, 1, 15)), CancellationToken.None);
 
         var mail = notices.Sender.Sent.Should().ContainSingle().Subject;
         mail.To.Should().Be("molefe@kgk.wombat.local");
@@ -244,7 +240,7 @@ public sealed class AdmissionFlow11Tests
         var users = Directory(Molefe());
         var notices = new TestNotices(users.Object);
 
-        await Handler(db, users, notices).Handle(Admit(PaedCurriculum, new DateOnly(2027, 1, 15), null), CancellationToken.None);
+        await Handler(db, users, notices).Handle(Admit(PaedCurriculum, new DateOnly(2027, 1, 15)), CancellationToken.None);
 
         notices.Sender.Sent.Single().TextBody.Should().Contain("Your programme starts on 2027-01-15.");
     }
@@ -256,7 +252,7 @@ public sealed class AdmissionFlow11Tests
         var users = Directory(Molefe());
         var notices = new TestNotices(users.Object, failSendWith: new InvalidOperationException("SMTP down"));
 
-        var act = () => Handler(db, users, notices).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15), null), CancellationToken.None);
+        var act = () => Handler(db, users, notices).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15)), CancellationToken.None);
 
         await act.Should().NotThrowAsync();
         db.TraineeProfiles.Should().ContainSingle();
@@ -269,7 +265,7 @@ public sealed class AdmissionFlow11Tests
         var users = Directory(Molefe());
         var notices = new TestNotices(users.Object);
 
-        var act = () => Handler(db, users, notices).Handle(Admit(NeoCurriculum, new DateOnly(2026, 1, 15), null), CancellationToken.None);
+        var act = () => Handler(db, users, notices).Handle(Admit(NeoCurriculum, new DateOnly(2026, 1, 15)), CancellationToken.None);
 
         await act.Should().ThrowAsync<TraineeAdmissionRefusedException>();
         notices.Sender.Sent.Should().BeEmpty();
@@ -349,59 +345,47 @@ public sealed class AdmissionFlow11Tests
     }
 
     [Theory]
-    [InlineData(2026, 10, 19, 1, false)]
-    [InlineData(2023, 1, 15, 4, true)]
-    [InlineData(2022, 1, 15, 5, true)]
-    public async Task TheDates_TheTrainingYearAndTheDerivedCompletion(int year, int month, int day, int trainingYear, bool passed)
+    [InlineData(2026, 10, 19, 1)]
+    [InlineData(2023, 1, 15, 4)]
+    [InlineData(2022, 1, 15, 5)]
+    public async Task TheDates_TheTrainingYearAndTheExpectedCompletion(int year, int month, int day, int trainingYear)
     {
-        await using var db = Seeded();
-
-        var dates = await new GetAdmissionDatesQueryHandler(db, Directory(Molefe()).Object, Today).Handle(
-            new GetAdmissionDatesQuery("molefe", PaedCurriculum, new DateOnly(year, month, day), TestPrincipals.InstitutionalAdmin(Kgk)),
-            CancellationToken.None);
+        var start = new DateOnly(year, month, day);
+        var dates = await new GetAdmissionDatesQueryHandler(Today).Handle(
+            new GetAdmissionDatesQuery(start, TestPrincipals.InstitutionalAdmin(Kgk)), CancellationToken.None);
 
         dates.Today.Should().Be(new DateOnly(2026, 10, 19));
         dates.TrainingYear.Should().Be(trainingYear);
-        dates.DerivedCompletion.Should().Be(new DateOnly(year, month, day).AddMonths(12));
-        dates.DerivedHasPassed.Should().Be(passed);
+        dates.ExpectedCompletion.Should().Be(start.AddMonths(48).AddDays(-1), "T139: 48 months of training, its last day");
         dates.StartsMoreThanFourYearsAgo.Should().Be(year == 2022, "M07: more than four years back");
     }
 
     [Fact]
-    public async Task TheDates_AFutureStart_HasNoTrainingYear_AndNoCurriculum_DerivesNothing()
+    public async Task TheDates_AFutureStart_HasNoTrainingYear_ButAnExpectedCompletion()
     {
-        await using var db = Seeded();
-
-        var dates = await new GetAdmissionDatesQueryHandler(db, Directory(Molefe()).Object, Today).Handle(
-            new GetAdmissionDatesQuery("molefe", null, new DateOnly(2027, 1, 15), TestPrincipals.InstitutionalAdmin(Kgk)), CancellationToken.None);
+        var dates = await new GetAdmissionDatesQueryHandler(Today).Handle(
+            new GetAdmissionDatesQuery(new DateOnly(2027, 1, 15), TestPrincipals.InstitutionalAdmin(Kgk)), CancellationToken.None);
 
         dates.TrainingYear.Should().BeNull();
-        dates.DerivedCompletion.Should().BeNull();
-        dates.DerivedHasPassed.Should().BeFalse();
+        dates.ExpectedCompletion.Should().Be(new DateOnly(2031, 1, 14));
     }
 
-    /// <summary>
-    /// T373 fix pass, B12: the derived completion is answered only for a curriculum the registrar is offered (F1), and only
-    /// for a registrar waiting in the caller's scope; any other id derives nothing, as the command refuses it.
-    /// </summary>
-    [Theory]
-    [InlineData("molefe", NeoCurriculum)]
-    [InlineData("other-registrar", PaedCurriculum)]
-    [InlineData("nobody", PaedCurriculum)]
-    public async Task TheDates_DeriveNothing_ForACurriculumNotOffered_OrARegistrarOutOfScope(string userId, int curriculumId)
+    [Fact]
+    public async Task TheDates_AStartAdmissionRefuses_HasNoExpectedCompletion_RatherThanThrow()
     {
-        await using var db = Seeded();
-        var users = Directory(
-            Molefe(),
-            new UserIdentityDetails("other-registrar", "x@other", "Nandi", "Other", Other, [Paediatrics], [GeneralPaediatrics], [WombatRoles.PendingTrainee]));
+        var dates = await new GetAdmissionDatesQueryHandler(Today).Handle(
+            new GetAdmissionDatesQuery(DateOnly.MaxValue, TestPrincipals.InstitutionalAdmin(Kgk)), CancellationToken.None);
 
-        var dates = await new GetAdmissionDatesQueryHandler(db, users.Object, Today).Handle(
-            new GetAdmissionDatesQuery(userId, curriculumId, new DateOnly(2026, 1, 15), TestPrincipals.InstitutionalAdmin(Kgk)),
-            CancellationToken.None);
+        dates.ExpectedCompletion.Should().BeNull();
+    }
 
-        dates.DerivedCompletion.Should().BeNull();
-        dates.DerivedHasPassed.Should().BeFalse();
-        dates.TrainingYear.Should().Be(1, "the training year is the start's alone");
+    [Fact]
+    public async Task TheDates_AreRefusedToACallerWhoDoesNotAdministerTrainees()
+    {
+        var act = () => new GetAdmissionDatesQueryHandler(Today).Handle(
+            new GetAdmissionDatesQuery(new DateOnly(2026, 1, 15), TestPrincipals.Trainee("molefe", Kgk)), CancellationToken.None);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
     }
 
     /// <summary>The training year is counted to the South African day: 22:30 UTC on 2027-01-14 is already 2027-01-15 there.</summary>
@@ -411,19 +395,19 @@ public sealed class AdmissionFlow11Tests
         await using var db = Seeded();
         var lateEvening = new FixedClock(new DateTimeOffset(2027, 1, 14, 22, 30, 0, TimeSpan.Zero));
 
-        var dates = await new GetAdmissionDatesQueryHandler(db, Directory(Molefe()).Object, lateEvening).Handle(
-            new GetAdmissionDatesQuery("molefe", PaedCurriculum, new DateOnly(2026, 1, 15), TestPrincipals.InstitutionalAdmin(Kgk)), CancellationToken.None);
+        var dates = await new GetAdmissionDatesQueryHandler(lateEvening).Handle(
+            new GetAdmissionDatesQuery(new DateOnly(2026, 1, 15), TestPrincipals.InstitutionalAdmin(Kgk)), CancellationToken.None);
 
         dates.Today.Should().Be(new DateOnly(2027, 1, 15));
         dates.TrainingYear.Should().Be(2);
     }
 
     [Fact]
-    public async Task TheResult_IsReadAgainInScope_AndSaysWhetherTheCompletionWasDerived()
+    public async Task TheResult_IsReadAgainInScope_WithTheExpectedCompletion()
     {
         await using var db = Seeded();
         var users = Directory(Molefe());
-        var admitted = await Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15), null), CancellationToken.None);
+        var admitted = await Handler(db, users).Handle(Admit(PaedCurriculum, new DateOnly(2026, 1, 15)), CancellationToken.None);
         var names = new FakeUserDirectory(("molefe", "Lerato Molefe"));
 
         var result = await new GetAdmissionResultQueryHandler(db, names, Today)
@@ -440,8 +424,7 @@ public sealed class AdmissionFlow11Tests
             CurriculumVersion = "11.1",
             TrainingYear = (int?)1,
             ProgrammeStart = new DateOnly(2026, 1, 15),
-            ExpectedCompletion = new DateOnly(2027, 1, 15),
-            CompletionWasDerived = true
+            ExpectedCompletion = new DateOnly(2030, 1, 14)
         });
         outOfScope.Should().BeNull();
         unknown.Should().BeNull();
@@ -591,8 +574,8 @@ public sealed class AdmissionFlow11Tests
     private static AdmitTraineeCommandHandler Handler(ApplicationDbContext db, Mock<IUserAdministrationService> users, TestNotices? notices = null)
         => new(db, users.Object, (notices ?? new TestNotices(users.Object)).Notices, Today);
 
-    private static AdmitTraineeCommand Admit(int curriculumId, DateOnly start, DateOnly? completion)
-        => new("molefe", curriculumId, start, completion, TestPrincipals.InstitutionalAdmin(Kgk));
+    private static AdmitTraineeCommand Admit(int curriculumId, DateOnly start)
+        => new("molefe", curriculumId, start, TestPrincipals.InstitutionalAdmin(Kgk));
 
     private static UserIdentityDetails Molefe() => new(
         "molefe", "molefe@kgk.wombat.local", "Lerato", "Molefe", Kgk, [Paediatrics], [GeneralPaediatrics], [WombatRoles.PendingTrainee]);
@@ -643,7 +626,7 @@ public sealed class AdmissionFlow11Tests
             new Curriculum
             {
                 Id = PaedCurriculum, SubSpecialityId = GeneralPaediatrics, Name = "Paediatric EPA Curriculum", Version = "11.1",
-                Items = [new CurriculumItem { Id = 4000, WindowMonths = 12, RequiredCount = 1, MinimumLevelOrder = 3, EpaId = 5000 }]
+                Items = [new CurriculumItem { Id = 4000, RequiredCount = 1, MinimumLevelOrder = 3, EpaId = 5000 }]
             },
             new Curriculum { Id = NeoCurriculum, SubSpecialityId = Neonatology, Name = "Neonatal Curriculum", Version = "1.0" });
         if (adoptPaediatrics)
