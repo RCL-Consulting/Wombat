@@ -377,6 +377,7 @@ public sealed class RemoveMsfInvitationTests
         var campaign = new MsfCampaign
         {
             SubjectUserId = SubjectUserId,
+            InstitutionId = HostInstitution,
             CreatedByUserId = "coordinator-user",
             CreatedOn = DateTime.UtcNow,
             OpensOn = today,

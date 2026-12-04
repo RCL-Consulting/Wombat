@@ -385,10 +385,11 @@ public sealed class ActivityReferenceDataService : IActivityReferenceDataService
         if (!string.IsNullOrEmpty(subjectUserId))
         {
             // An existing activity is judged against its stamp, null included; the create page against the stamp the
-            // create is about to write. Either way the same institution the write path will use.
+            // create is about to write. Either way the same institution the write path will use. A subject the create
+            // refuses (no running programme, D55) is offered nobody (T153, D63).
             var institutionId = scope.ForExistingActivity
                 ? scope.ActivityInstitutionId
-                : (await SubjectScopeResolver.ResolveAsync(_dbContext, subjectUserId, cancellationToken)).InstitutionId;
+                : (await SubjectScopeResolver.ResolveForFilingAsync(_dbContext, subjectUserId, cancellationToken))?.InstitutionId;
 
             options = await NomineeDirectory.ListAsync(
                 _dbContext, institutionId, scope.RequiredRoles, subjectUserId, cancellationToken);

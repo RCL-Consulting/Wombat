@@ -252,6 +252,7 @@ public sealed class MsfCampaignPageDataTests
         var campaign = new MsfCampaign
         {
             SubjectUserId = SubjectUserId,
+            InstitutionId = HostInstitution,
             CreatedByUserId = "coordinator-user",
             CreatedOn = DateTime.UtcNow,
             OpensOn = new DateOnly(2026, 10, 14),

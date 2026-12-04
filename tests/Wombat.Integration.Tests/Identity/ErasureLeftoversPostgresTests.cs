@@ -323,6 +323,7 @@ public sealed class ErasureLeftoversPostgresTests : IAsyncLifetime
         var controlCampaign = new MsfCampaign
         {
             SubjectUserId = ControlUserId,
+            InstitutionId = await MsfCampaignStamp.InstitutionOfAsync(db, ControlUserId),
             TemplateId = template.Id,
             CreatedByUserId = CoordinatorUserId,
             CreatedOn = now,

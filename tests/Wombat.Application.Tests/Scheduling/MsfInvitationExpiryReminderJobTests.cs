@@ -473,6 +473,7 @@ public sealed class MsfInvitationExpiryReminderJobTests
             var campaign = new MsfCampaign
             {
                 SubjectUserId = TraineeId,
+                InstitutionId = 1,
                 CreatedByUserId = "coordinator-user",
                 CreatedOn = DateTime.UtcNow,
                 OpensOn = Today,

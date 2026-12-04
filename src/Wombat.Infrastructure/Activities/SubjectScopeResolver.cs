@@ -13,6 +13,42 @@ namespace Wombat.Infrastructure.Activities;
 internal static class SubjectScopeResolver
 {
     /// <summary>
+    /// Where a new activity about this subject would be stamped, or null when they may file none: the subject's scope
+    /// (<see cref="ResolveAsync" />) if their programme is running (an active trainee profile, D55), and null otherwise.
+    /// The one answer the create (<see cref="ActivityService.CreateDraftAsync" />) and the create page's nominee picker
+    /// (<c>ActivityReferenceDataService.GetNomineeOptionsAsync</c>) both read. (T153, D63)
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// For a subject with an active profile, the active profile is the preferred one, so this is that profile's scope:
+    /// the identity-row fallback and the newest-inactive-profile answer of <see cref="ResolveAsync" /> are never reached.
+    /// </para>
+    /// <para>
+    /// Until T153 the picker read <see cref="ResolveAsync" /> itself. A registrar whose only profile was an ended one at
+    /// institution A, and whose account now said B, was offered A's assessors, by name and email, on a page whose create
+    /// D55 then refused. Now the picker offers nobody to anyone the create refuses, as T102 asked of the two.
+    /// </para>
+    /// </remarks>
+    public static async Task<(int? InstitutionId, int? SpecialityId, int? SubSpecialityId)?> ResolveForFilingAsync(
+        IApplicationDbContext dbContext,
+        string subjectUserId,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(subjectUserId))
+        {
+            return null;
+        }
+
+        var subject = subjectUserId.Trim();
+        if (!await TraineeScopeResolver.ActiveProfiles(dbContext).AnyAsync(profile => profile.UserId == subject, cancellationToken))
+        {
+            return null;
+        }
+
+        return await ResolveAsync(dbContext, subject, cancellationToken);
+    }
+
+    /// <summary>
     /// Where the subject trains, read once at creation and stamped onto the activity. (T101)
     /// </summary>
     /// <remarks>

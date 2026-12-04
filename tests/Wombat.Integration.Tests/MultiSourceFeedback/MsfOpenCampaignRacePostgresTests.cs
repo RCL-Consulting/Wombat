@@ -146,6 +146,7 @@ public sealed class MsfOpenCampaignRacePostgresTests : IAsyncLifetime
         var campaign = new MsfCampaign
         {
             SubjectUserId = "trainee-1",
+            InstitutionId = await MsfCampaignStamp.InstitutionOfAsync(db, "trainee-1"),
             CreatedByUserId = "coordinator-1",
             CreatedOn = DateTime.UtcNow,
             OpensOn = DateOnly.FromDateTime(DateTime.UtcNow),

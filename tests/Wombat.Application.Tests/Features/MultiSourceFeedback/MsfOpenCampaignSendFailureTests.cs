@@ -202,6 +202,7 @@ public sealed class MsfOpenCampaignSendFailureTests
         var campaign = new MsfCampaign
         {
             SubjectUserId = "trainee-1",
+            InstitutionId = 1,
             CreatedByUserId = "coordinator-user",
             CreatedOn = DateTime.UtcNow,
             OpensOn = DateOnly.FromDateTime(DateTime.UtcNow),

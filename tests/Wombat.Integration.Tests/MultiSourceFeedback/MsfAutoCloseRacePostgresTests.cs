@@ -286,8 +286,9 @@ public sealed class MsfAutoCloseRacePostgresTests : IAsyncLifetime
     {
         await using var db = NewContext(schema);
         var template = new MsfTemplate { Name = "T267 MSF" };
+        var institutionId = await MsfCampaignStamp.InstitutionOfAsync(db, "trainee-1");
         var campaigns = new[] { WindowEnded, WindowEnded, WindowEnded, WindowEnded.AddDays(7) }
-            .Select((closesOn, index) => OpenCampaign(template, $"trainee-{index + 1}", closesOn))
+            .Select((closesOn, index) => OpenCampaign(template, $"trainee-{index + 1}", closesOn, institutionId))
             .ToList();
 
         // One save per campaign, so the ids run in the order above.
@@ -300,7 +301,7 @@ public sealed class MsfAutoCloseRacePostgresTests : IAsyncLifetime
         return (campaigns[0].Id, campaigns[1].Id, campaigns[2].Id, campaigns[3].Id);
     }
 
-    private MsfCampaign OpenCampaign(MsfTemplate template, string subjectUserId, DateOnly closesOn)
+    private MsfCampaign OpenCampaign(MsfTemplate template, string subjectUserId, DateOnly closesOn, int institutionId)
     {
         var opensOn = closesOn.AddDays(-14);
         var openedOn = opensOn.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc);
@@ -308,6 +309,7 @@ public sealed class MsfAutoCloseRacePostgresTests : IAsyncLifetime
         return new MsfCampaign
         {
             SubjectUserId = subjectUserId,
+            InstitutionId = institutionId,
             CreatedByUserId = "coordinator-1",
             CreatedOn = openedOn.AddDays(-1),
             OpensOn = opensOn,

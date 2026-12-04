@@ -36,7 +36,7 @@ public sealed class ListMsfCampaignsForCoordinatorQueryHandler : IRequestHandler
 
         var campaigns = await _dbContext.Set<MsfCampaign>()
             .AsNoTracking()
-            .WhereRunBy(_dbContext, request.Principal)
+            .WhereRunBy(request.Principal)
             .OrderByDescending(campaign => campaign.CreatedOn)
             .Select(campaign => new MsfCampaignSummaryDto(
                 campaign.Id,

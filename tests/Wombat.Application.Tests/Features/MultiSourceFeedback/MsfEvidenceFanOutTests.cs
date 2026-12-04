@@ -662,6 +662,7 @@ public sealed partial class MsfEvidenceFanOutTests
         var campaign = new MsfCampaign
         {
             SubjectUserId = TraineeUserId,
+            InstitutionId = InstitutionId,
             CreatedByUserId = CoordinatorUserId,
             CreatedOn = DateTime.UtcNow,
             OpensOn = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-30),

@@ -294,6 +294,7 @@ public sealed class MsfWithdrawAnonymisationTests
         var campaign = new MsfCampaign
         {
             SubjectUserId = "trainee-1",
+            InstitutionId = traineeInstitutionId ?? 999,
             CreatedByUserId = "coordinator-user",
             CreatedOn = DateTime.UtcNow.AddDays(-7),
             OpensOn = DateOnly.FromDateTime(DateTime.UtcNow),

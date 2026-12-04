@@ -17,7 +17,7 @@ namespace Wombat.Application.Features.MultiSourceFeedback;
 /// </summary>
 /// <remarks>
 /// Null for both, as <see cref="GetCampaignAggregateReportQuery" /> answers (T113): the page is reached by a campaign id
-/// in the address bar. Who runs it is <see cref="MsfCampaignRules.IsSubjectInScopeAsync" />, so never the trainee it is
+/// in the address bar. Who runs it is <see cref="MsfCampaignRules.RunsCampaign" />, so never the trainee it is
 /// about, whose own role would otherwise show them each group's responses coming in before release, and never anyone
 /// who holds Trainee (T224). Once the campaign has opened, nothing that names a respondent is read: no address, and no
 /// row per invitee (see <see cref="MsfCampaignSetupDto.Invitees" />). A draft's addresses are read, so that one added by
@@ -90,7 +90,7 @@ public sealed record MsfCampaignSetupDto(
     /// nothing about anyone's answers.
     /// </para>
     /// <para>
-    /// It does show the addresses to whoever runs the campaign (<see cref="MsfCampaignRules.IsSubjectInScopeAsync" />),
+    /// It does show the addresses to whoever runs the campaign (<see cref="MsfCampaignRules.RunsCampaign" />),
     /// which is any coordinator at the trainee's institution and any Administrator, not only the one who typed them. That
     /// is accepted (T247 review): whoever runs a campaign may add to it, open it and read its report, and knowing who was
     /// invited is part of running it. It is not nothing: a second coordinator who saw the draft knows, as the one who
@@ -217,7 +217,7 @@ public sealed class GetMsfCampaignSetupQueryHandler : IRequestHandler<GetMsfCamp
             .FirstOrDefaultAsync(cancellationToken);
 
         if (campaign is null ||
-            !await MsfCampaignRules.IsSubjectInScopeAsync(_dbContext, request.Principal, campaign.SubjectUserId, cancellationToken))
+            !MsfCampaignRules.RunsCampaign(request.Principal, campaign.SubjectUserId, campaign.InstitutionId))
         {
             return null;
         }

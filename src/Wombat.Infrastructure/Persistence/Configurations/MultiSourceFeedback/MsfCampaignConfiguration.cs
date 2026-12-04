@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Wombat.Domain.Institutions;
 using Wombat.Domain.MultiSourceFeedback;
 
 namespace Wombat.Infrastructure.Persistence.Configurations.MultiSourceFeedback;
@@ -30,6 +31,14 @@ public sealed class MsfCampaignConfiguration : IEntityTypeConfiguration<MsfCampa
 
         builder.HasIndex(entity => new { entity.SubjectUserId, entity.State });
         builder.HasIndex(entity => new { entity.TemplateId, entity.ClosesOn });
+
+        // The institution that runs the campaign, stamped at create (T153, D63). Required, and an institution with
+        // campaigns cannot be deleted from under them.
+        builder.HasOne<Institution>()
+            .WithMany()
+            .HasForeignKey(entity => entity.InstitutionId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(entity => new { entity.InstitutionId, entity.State });
 
         builder.HasOne(entity => entity.Template)
             .WithMany()

@@ -221,6 +221,7 @@ public sealed class MsfInvitationAddressOnceTests
         var campaign = new MsfCampaign
         {
             SubjectUserId = "trainee-1",
+            InstitutionId = institutionId,
             CreatedByUserId = "coordinator-user",
             CreatedOn = DateTime.UtcNow,
             OpensOn = today,

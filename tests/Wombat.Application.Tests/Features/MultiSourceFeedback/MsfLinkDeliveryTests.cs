@@ -461,6 +461,7 @@ public sealed class MsfLinkDeliveryTests
         var campaign = new MsfCampaign
         {
             SubjectUserId = TraineeId,
+            InstitutionId = 1,
             CreatedByUserId = "coordinator-user",
             CreatedOn = DateTime.UtcNow,
             OpensOn = today,

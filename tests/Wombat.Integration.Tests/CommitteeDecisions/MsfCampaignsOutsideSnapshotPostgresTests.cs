@@ -165,6 +165,7 @@ public sealed class MsfCampaignsOutsideSnapshotPostgresTests : IAsyncLifetime
         var campaign = new MsfCampaign
         {
             SubjectUserId = subjectUserId,
+            InstitutionId = await MsfCampaignStamp.InstitutionOfAsync(db, subjectUserId),
             TemplateId = templateId,
             CreatedByUserId = "coordinator-t173",
             CreatedOn = new DateTime(2025, 12, 1, 8, 0, 0, DateTimeKind.Utc),

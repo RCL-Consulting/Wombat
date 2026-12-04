@@ -280,6 +280,29 @@ public sealed class WeeklyCoordinatorDigestJobTests
     }
 
     [Fact]
+    public async Task ACampaignRaisedBeforeItsTraineeMoved_IsInTheDigestOfTheInstitutionThatRaisedIt_NotTheNewOnes()
+    {
+        // T153, D63: Thabo's campaign was raised at A; he has since left A for B. A still runs it (its campaign list shows
+        // it), so A's digest lists it, named from the directory; B did not raise it, so B's does not.
+        var (provider, emailSender) = BuildServices();
+        await SeedAsync(provider, db =>
+        {
+            AddCoordinators(db);
+            AddTrainee(db, "a-idle", "Aisha", "Idle", InstitutionA);
+            AddTrainee(db, "b-idle", "Bongani", "Idle", InstitutionB);
+            AddTrainee(db, "moved", "Thabo", "Moved", InstitutionA, isActive: false);
+            AddProfile(db, "moved", InstitutionB, PaediatricsCurriculum, isActive: true);
+
+            AddCampaign(db, 101, "moved", raisedAt: InstitutionA);
+        });
+
+        await RunAsync(provider);
+
+        Names(emailSender.To(CoordinatorA), MsfCampaigns).Should().Equal("Thabo Moved’s Annual MSF");
+        Section(emailSender.To(CoordinatorB), MsfCampaigns).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task AnAdministratorWhoAlsoCoordinates_IsSentOnlyTheirInstitutionsDigest()
     {
         // The Administrator role reads every trainee, campaign and review in the country. The digest is an institution's,
@@ -959,11 +982,19 @@ public sealed class WeeklyCoordinatorDigestJobTests
         ApplicationDbContext db,
         int id,
         string subjectUserId,
-        MsfCampaignState state = MsfCampaignState.UnderReview)
+        MsfCampaignState state = MsfCampaignState.UnderReview,
+        int? raisedAt = null)
         => db.MsfCampaigns.Add(new MsfCampaign
         {
             Id = id,
             SubjectUserId = subjectUserId,
+
+            // Raised where the trainee trains, as create stamps it (T153), unless the test says where it was raised.
+            InstitutionId = raisedAt ?? db.TraineeProfiles.Local
+                .Where(profile => profile.UserId == subjectUserId)
+                .OrderByDescending(profile => profile.IsActive)
+                .Select(profile => profile.InstitutionId)
+                .FirstOrDefault(),
             TemplateId = 1,
             CreatedByUserId = "someone",
             CreatedOn = Now.AddDays(-40),

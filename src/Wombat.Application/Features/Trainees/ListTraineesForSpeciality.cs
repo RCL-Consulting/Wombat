@@ -3,12 +3,25 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Extensions;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Security;
 using Wombat.Application.Features.Curricula.Quota;
 using Wombat.Domain.Identity;
 using Wombat.Domain.Institutions;
 
 namespace Wombat.Application.Features.Trainees;
 
+/// <summary>
+/// The caller's current trainees: each trainee's active profile at the caller's institution (every institution for an
+/// Administrator), optionally in one speciality. What Trainees' "Current trainees" lists.
+/// </summary>
+/// <remarks>
+/// Only active profiles (<see cref="TraineeScopeResolver.ActiveProfiles" />), the profile half of a current trainee, which
+/// every row's action (leave, Mark complete, Withdraw) and the MSF create (<c>MsfCampaignRules.MayStartCampaignAbout</c>)
+/// ask for. Until T153 it listed every profile at the institution, ended ones included, so a trainee who had left the
+/// institution, or whose programme there had ended, was still returned under it, and a trainee re-admitted elsewhere
+/// was returned twice; the page filtered them out itself. The ended ones are "Completed and closed"'s
+/// (<see cref="ListEndedProfilesQuery" />). (T153, D63)
+/// </remarks>
 public sealed record ListTraineesForSpecialityQuery(int? SpecialityId, ClaimsPrincipal Principal) : IRequest<IReadOnlyList<TraineeProfileDto>>
 {
     public ListTraineesForSpecialityQuery(ClaimsPrincipal principal) : this(null, principal) { }
@@ -35,7 +48,7 @@ public sealed class ListTraineesForSpecialityQueryHandler : IRequestHandler<List
     {
         TraineeAdministrationRules.DemandTraineeAdministration(request.Principal);
 
-        var query = _dbContext.Set<TraineeProfile>()
+        var query = TraineeScopeResolver.ActiveProfiles(_dbContext)
             .AsNoTracking()
             .Include(entity => entity.Leave)
             .Include(entity => entity.Curriculum)

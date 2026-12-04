@@ -187,8 +187,10 @@ public sealed class MsfRespondentHashPostgresTests : IAsyncLifetime
         return (schema, predecessor);
     }
 
-    private static Task<int> InsertCampaignAsync(NpgsqlConnection connection, int templateId, MsfCampaignState state)
-        => InsertAsync(connection,
+    private static async Task<int> InsertCampaignAsync(NpgsqlConnection connection, int templateId, MsfCampaignState state)
+    {
+        await MsfCampaignStamp.EnsureLegacyProfileAsync(connection, "trainee-1");
+        return await InsertAsync(connection,
             """
             INSERT INTO "MsfCampaigns"
                 ("SubjectUserId", "TemplateId", "CreatedByUserId", "CreatedOn", "OpensOn", "ClosesOn", "State",
@@ -198,6 +200,7 @@ public sealed class MsfRespondentHashPostgresTests : IAsyncLifetime
             RETURNING "Id"
             """,
             templateId, (int)state);
+    }
 
     private static Task<int> InsertInvitationAsync(
         NpgsqlConnection connection, int campaignId, string? email, string? emailHash, bool anonymisedOn)

@@ -61,7 +61,7 @@ public static class MsfCampaignRules
     /// Close, withdraw, release, resend and removing an invitee run this first; invite and open run it through
     /// <see cref="EnsureCampaignTakesNewWorkAsync" />, which then asks for a current trainee (T284); create runs
     /// <see cref="EnsureSubjectIsInScopeAsync" /> on the subject it is given. The rule is
-    /// <see cref="IsSubjectInScopeAsync" />, asked of the campaign's subject.
+    /// <see cref="RunsCampaign" />, asked of the campaign's subject.
     /// </para>
     /// <para>
     /// The two refusals are one because the campaign editor prints the refusal: "could not be found" for a missing id
@@ -115,13 +115,31 @@ public static class MsfCampaignRules
     {
         ArgumentNullException.ThrowIfNull(users);
 
-        var subjectUserId = await SubjectOfCampaignInScopeAsync(dbContext, principal, campaignId, cancellationToken);
+        var (subjectUserId, institutionId) =
+            await SubjectOfCampaignInScopeAsync(dbContext, principal, campaignId, cancellationToken);
 
-        if (await TraineeScopeResolver.ResolveCurrentAsync(dbContext, users, subjectUserId.Trim(), cancellationToken) is null)
+        var trainee = await TraineeScopeResolver.ResolveCurrentAsync(dbContext, users, subjectUserId.Trim(), cancellationToken);
+        if (trainee is null)
         {
             throw new UnauthorizedAccessException(SubjectNotCurrentTrainee);
         }
+
+        // T153, D63: a trainee who has moved to another institution since the campaign was raised is a current trainee,
+        // but not this institution's. Opening the draft would mail every respondent about someone the coordinators who
+        // run it no longer train; the institution that trains them now raises its own campaign.
+        if (trainee.InstitutionId != institutionId)
+        {
+            throw new UnauthorizedAccessException(SubjectTrainsElsewhereNow);
+        }
     }
+
+    /// <summary>
+    /// The refusal of new work (an invitee, the open) on a campaign whose trainee now trains at another institution than
+    /// the one that runs it (<see cref="EnsureCampaignTakesNewWorkAsync" />). (T153, D63)
+    /// </summary>
+    public const string SubjectTrainsElsewhereNow =
+        "This campaign's trainee now trains at another institution, so it can take no new invitees and cannot be " +
+        "opened. Withdraw it; their new institution runs their feedback from now on.";
 
     /// <summary>
     /// The campaign's registrar as the campaign page, the report and the release read them (T369, flow 10, build-contracts
@@ -166,9 +184,10 @@ public static class MsfCampaignRules
     }
 
     /// <summary>
-    /// <see cref="EnsureCampaignIsInScopeAsync" />'s rule, answering the campaign's subject once the caller is admitted.
+    /// <see cref="EnsureCampaignIsInScopeAsync" />'s rule, answering the campaign's subject and the institution that runs
+    /// it once the caller is admitted.
     /// </summary>
-    private static async Task<string> SubjectOfCampaignInScopeAsync(
+    private static async Task<(string SubjectUserId, int InstitutionId)> SubjectOfCampaignInScopeAsync(
         IApplicationDbContext dbContext,
         ClaimsPrincipal principal,
         int campaignId,
@@ -176,24 +195,23 @@ public static class MsfCampaignRules
     {
         ArgumentNullException.ThrowIfNull(principal);
 
-        var subjectUserId = await dbContext.Set<MsfCampaign>()
+        var campaign = await dbContext.Set<MsfCampaign>()
             .AsNoTracking()
-            .Where(campaign => campaign.Id == campaignId)
-            .Select(campaign => campaign.SubjectUserId)
+            .Where(candidate => candidate.Id == campaignId)
+            .Select(candidate => new { candidate.SubjectUserId, candidate.InstitutionId })
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (subjectUserId is null && principal.IsAdministrator() && !RunsNoCampaigns(principal))
+        if (campaign is null && principal.IsAdministrator() && !RunsNoCampaigns(principal))
         {
             throw new MsfRefusedException("The MSF campaign could not be found.");
         }
 
-        if (subjectUserId is null ||
-            !await IsSubjectInScopeAsync(dbContext, principal, subjectUserId, cancellationToken))
+        if (campaign is null || !RunsCampaign(principal, campaign.SubjectUserId, campaign.InstitutionId))
         {
             throw new UnauthorizedAccessException(CampaignNotRunByCaller);
         }
 
-        return subjectUserId;
+        return (campaign.SubjectUserId, campaign.InstitutionId);
     }
 
     /// <summary>The one refusal for a campaign id the caller may not act on, whether or not it exists. (T113)</summary>
@@ -232,7 +250,10 @@ public static class MsfCampaignRules
     /// Administrator runs campaigns at every institution, so the one reason left is said plainly. (T238)
     /// </para>
     /// </remarks>
-    public static async Task EnsureSubjectIsInScopeAsync(
+    /// <returns>
+    /// Where the trainee trains now, the institution the new campaign is stamped with and run by from then on (T153, D63).
+    /// </returns>
+    public static async Task<TraineeScope> EnsureSubjectIsInScopeAsync(
         IApplicationDbContext dbContext,
         IUserAdministrationService users,
         ClaimsPrincipal principal,
@@ -249,11 +270,18 @@ public static class MsfCampaignRules
 
         EnsureRunsCampaigns(principal);
 
-        if (!await MayStartCampaignAboutAsync(dbContext, users, principal, subjectUserId, cancellationToken))
+        // MayStartCampaignAboutAsync's two halves, from its one resolve, so the scope the check accepted is the one
+        // stamped.
+        var trainee = await TraineeScopeResolver.ResolveCurrentAsync(
+            dbContext, users, subjectUserId.Trim(), cancellationToken);
+
+        if (trainee is null || !MayStartCampaignAbout(principal, subjectUserId, trainee))
         {
             throw new UnauthorizedAccessException(
                 principal.IsAdministrator() ? SubjectNotCurrentTrainee : SubjectNotRunByCaller);
         }
+
+        return trainee;
     }
 
     /// <summary>The refusal, at create, of a subject the caller may not start a campaign about, whoever it names. (T238)</summary>
@@ -272,7 +300,7 @@ public static class MsfCampaignRules
 
     /// <summary>
     /// Whether this caller may start a campaign about this trainee: they run campaigns for the trainee
-    /// (<see cref="IsSubjectInScopeAsync" />), and the trainee is a current trainee
+    /// (<see cref="RunsCampaign" />), and the trainee is a current trainee
     /// (<see cref="TraineeScopeResolver.ResolveCurrentAsync" />): an active profile, on an account that exists, still
     /// holds Trainee and has not been locked out by an administrator (T268). What create asks, and what the campaign
     /// form's picker offers by (<see cref="CampaignSubjectsAsync" />). (T238)
@@ -286,16 +314,17 @@ public static class MsfCampaignRules
     /// programme's coverage page (<see cref="GetMsfProgrammeCoverageQuery" />) counts none of them.
     /// </para>
     /// <para>
-    /// A campaign already open is acted on by <see cref="IsSubjectInScopeAsync" /> alone, which reads the trainee's
-    /// preferred profile, active or not: a trainee who completes while their feedback is being collected leaves a
-    /// campaign their coordinator can still resend, close, release or withdraw, and whose respondents are still reminded,
-    /// as a review already scheduled stays one its panel can finish (<c>CommitteeTraineeScope</c>). A draft about them can
-    /// be withdrawn, or have an invitee removed, but not opened (T284).
+    /// A campaign already raised is acted on by <see cref="RunsCampaign" /> alone, which reads the institution stamped on
+    /// it (T153, D63), whatever has become of the trainee: one who completes, or moves institution, while their feedback is
+    /// being collected leaves a campaign its coordinators can still resend, close, release or withdraw, and whose
+    /// respondents are still reminded, as a review already scheduled stays one its panel can finish
+    /// (<c>CommitteeTraineeScope</c>). A draft about them can be withdrawn, or have an invitee removed, but not opened
+    /// (T284, D63).
     /// </para>
     /// <para>
-    /// A current trainee's active profile is their preferred one, so this is <see cref="IsSubjectInScopeAsync" />'s answer
-    /// with the current-trainee half added, from one resolve. The answer is <see cref="MayStartCampaignAbout" />'s, the
-    /// predicate the picker filters by too (T248).
+    /// The trainee's current institution is the one a new campaign is stamped with, so this is
+    /// <see cref="RunsCampaign" />'s answer at that institution with the current-trainee half added, from one resolve.
+    /// The answer is <see cref="MayStartCampaignAbout" />'s, the predicate the picker filters by too (T248).
     /// </para>
     /// </remarks>
     public static async Task<bool> MayStartCampaignAboutAsync(
@@ -452,14 +481,14 @@ public static class MsfCampaignRules
         "You hold the Trainee role, so you cannot run multi-source feedback campaigns, whatever other role you hold.";
 
     /// <summary>
-    /// Whether this caller runs multi-source feedback for this trainee: a global Administrator, or a Coordinator whose
-    /// institution is the one the trainee trains at; never the trainee themselves, and never anyone who holds Trainee.
-    /// (T121, T113, T224)
+    /// Whether this caller runs a campaign about this trainee, raised at this institution: a global Administrator, or a
+    /// Coordinator whose institution is the one that runs the campaign (<see cref="MsfCampaign.InstitutionId" />); never
+    /// the trainee themselves, and never anyone who holds Trainee. Reads nothing. (T121, T113, T224, T153)
     /// </summary>
     /// <remarks>
     /// <para>
     /// The exclusions come first (<see cref="IsKeptFromCampaignsAbout" />), before the Administrator arm, as the subject
-    /// arm comes first in <see cref="CanReadReportAsync" />. Whoever runs a campaign adds its invitees, opens it, watches
+    /// arm comes first in <see cref="CanReadReport" />. Whoever runs a campaign adds its invitees, opens it, watches
     /// its per-group counts come in before release, closes it, and writes the narrative the trainee is released, so the
     /// trainee running their own would defeat the review step. Until T224 only the report refused them; the campaign
     /// page's counts, the list's totals and every command admitted a subject who also coordinates.
@@ -472,24 +501,20 @@ public static class MsfCampaignRules
     /// </para>
     /// <para>
     /// The Coordinator role is required, not only a matching institution claim (T113). Every user carries an
-    /// institution claim, trainees included, and <see cref="CanReadReportAsync" /> is reached from a page trainees
+    /// institution claim, trainees included, and <see cref="CanReadReport" /> is reached from a page trainees
     /// open: without the role, a trainee could read a classmate's unreleased feedback by putting its campaign id in
     /// the address bar. The campaign pages admit Coordinators and Administrators only, so this is the page gate
     /// restated where the data is, not a narrowing anyone was relying on.
     /// </para>
     /// <para>
-    /// Where the trainee trains is <see cref="TraineeScopeResolver" />'s answer, the same one stamped on every
-    /// activity a release writes. Until T113 this read its own copy that broke ties by programme start date, so a
-    /// trainee with no current profile and two past ones could resolve to one institution for their campaigns and
-    /// another for the evidence those campaigns recorded. A trainee with no profile is in nobody's scope but an
-    /// Administrator's.
+    /// The institution is the campaign's own, stamped at create from where its trainee trained then (T153, D63). Until
+    /// T153 it was where the trainee trains now (<see cref="TraineeScopeResolver.ResolveAsync" />), so a campaign moved
+    /// with a trainee who changed institution: the coordinators who raised it lost it, respondents' answers and all, and
+    /// the new institution's coordinators gained a campaign they had not raised, about feedback on training it had not
+    /// given. Where the trainee trains now still decides new work (<see cref="EnsureCampaignTakesNewWorkAsync" />).
     /// </para>
     /// </remarks>
-    public static async Task<bool> IsSubjectInScopeAsync(
-        IApplicationDbContext dbContext,
-        ClaimsPrincipal principal,
-        string subjectUserId,
-        CancellationToken cancellationToken)
+    public static bool RunsCampaign(ClaimsPrincipal principal, string subjectUserId, int campaignInstitutionId)
     {
         ArgumentNullException.ThrowIfNull(principal);
         ArgumentNullException.ThrowIfNull(subjectUserId);
@@ -499,33 +524,20 @@ public static class MsfCampaignRules
             return false;
         }
 
-        if (principal.IsAdministrator())
-        {
-            return true;
-        }
-
-        if (CampaignInstitutionOf(principal) is not int callerInstitutionId)
-        {
-            return false;
-        }
-
-        var scope = await TraineeScopeResolver.ResolveAsync(dbContext, subjectUserId.Trim(), cancellationToken);
-        return scope is not null && scope.InstitutionId == callerInstitutionId;
+        return principal.IsAdministrator() || CampaignInstitutionOf(principal) == campaignInstitutionId;
     }
 
     /// <summary>
     /// Confines a set of campaigns to the ones this caller runs: every campaign for an Administrator, the campaigns
     /// about trainees at their own institution for a Coordinator, and none for anyone else; never one about the caller,
-    /// and none at all for a caller who holds Trainee. The list-shaped half of <see cref="IsSubjectInScopeAsync" />, as a
+    /// and none at all for a caller who holds Trainee. The list-shaped half of <see cref="RunsCampaign" />, as a
     /// SQL-translatable predicate. (T113, T224)
     /// </summary>
     /// <remarks>
     /// <para>
-    /// A campaign carries no institution of its own; its subject's preferred profile does. Resolving each campaign's
-    /// subject one by one would mean materialising every campaign in the country to decide which few a coordinator
-    /// may see, so the resolver's preferred-profile set is joined here instead. It is the same definition
-    /// <see cref="TraineeScopeResolver.ResolveAsync" /> reads, which is what keeps this list and the single-campaign
-    /// check from disagreeing about a trainee who holds more than one profile.
+    /// The institution is the campaign's own (<see cref="MsfCampaign.InstitutionId" />), the one
+    /// <see cref="RunsCampaign" /> reads, so this list and the single-campaign check cannot disagree. Until T153 both
+    /// joined the subject's preferred profile instead, so a campaign followed its trainee to another institution (D63).
     /// </para>
     /// <para>
     /// The exclusions are <see cref="IsKeptFromCampaignsAbout" />'s, applied first here as they are there: the list shows
@@ -534,7 +546,6 @@ public static class MsfCampaignRules
     /// </remarks>
     public static IQueryable<MsfCampaign> WhereRunBy(
         this IQueryable<MsfCampaign> campaigns,
-        IApplicationDbContext dbContext,
         ClaimsPrincipal principal)
     {
         ArgumentNullException.ThrowIfNull(campaigns);
@@ -560,11 +571,7 @@ public static class MsfCampaignRules
             return campaigns.Where(_ => false);
         }
 
-        var preferredProfiles = TraineeScopeResolver.PreferredProfiles(dbContext);
-
-        return campaigns.Where(campaign => preferredProfiles.Any(profile =>
-            profile.UserId == campaign.SubjectUserId &&
-            profile.InstitutionId == institutionId));
+        return campaigns.Where(campaign => campaign.InstitutionId == institutionId);
     }
 
     /// <summary>
@@ -578,19 +585,18 @@ public static class MsfCampaignRules
     /// <c>CommitteeDecisionAuthorization.DemandReviewAccessAsync</c> puts its trainee arm first.
     /// </para>
     /// <para>
-    /// Everyone else reads it only if they run campaigns for the trainee (<see cref="IsSubjectInScopeAsync" />), which
+    /// Everyone else reads it only if they run campaigns for the trainee (<see cref="RunsCampaign" />), which
     /// nobody who holds Trainee does (T224): a registrar who also coordinates reads their own released report here and no
     /// peer's, as <see cref="TraineeScopeResolver.MayReadAsync" /> answers for the rest of a trainee's record (T185).
     /// Before T113 the trainee's page authorised the read itself, after the handler had already handed the whole
     /// report back, and the coordinator's page did not authorise it at all.
     /// </para>
     /// </remarks>
-    public static async Task<bool> CanReadReportAsync(
-        IApplicationDbContext dbContext,
+    public static bool CanReadReport(
         ClaimsPrincipal principal,
         string subjectUserId,
-        MsfCampaignState state,
-        CancellationToken cancellationToken)
+        int campaignInstitutionId,
+        MsfCampaignState state)
     {
         ArgumentNullException.ThrowIfNull(principal);
 
@@ -599,7 +605,7 @@ public static class MsfCampaignRules
             return state == MsfCampaignState.Released;
         }
 
-        return await IsSubjectInScopeAsync(dbContext, principal, subjectUserId, cancellationToken);
+        return RunsCampaign(principal, subjectUserId, campaignInstitutionId);
     }
 
     /// <summary>
@@ -609,7 +615,7 @@ public static class MsfCampaignRules
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <see cref="IsSubjectInScopeAsync" /> and <see cref="WhereRunBy" /> apply it first, and through them every campaign
+    /// <see cref="RunsCampaign" /> and <see cref="WhereRunBy" /> apply it first, and through them every campaign
     /// command, the campaign page and the campaign list. The campaign form's trainee picker applies it too, so it never
     /// offers the caller, and offers nobody to a caller who holds Trainee. Since T238 the picker offers exactly whom the
     /// create accepts (<see cref="CampaignSubjectsAsync" />, <see cref="MayStartCampaignAboutAsync" />). Until then it
@@ -618,7 +624,7 @@ public static class MsfCampaignRules
     /// </para>
     /// <para>
     /// The trainee is kept out whatever other roles they hold, the Administrator role included, for the reason
-    /// <see cref="CanReadReportAsync" /> keeps them from the report before release. Holding Trainee keeps a caller out of
+    /// <see cref="CanReadReport" /> keeps them from the report before release. Holding Trainee keeps a caller out of
     /// every campaign (<see cref="RunsNoCampaigns" />), T185's rung: a registrar who also coordinates runs no peer's
     /// feedback, as they read no peer's progress, committee review or entrustment standing.
     /// </para>

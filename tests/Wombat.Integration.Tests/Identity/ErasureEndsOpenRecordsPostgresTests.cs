@@ -626,16 +626,16 @@ public sealed class ErasureEndsOpenRecordsPostgresTests : IAsyncLifetime
         var controlReview = Review(ControlUserId, panel.Id, 2026, 2);
         db.CommitteeReviews.AddRange(scheduled, inProgress, decided, ratified, underAppeal, controlReview);
 
-        var draft = Campaign(ErasedUserId, template.Id, MsfCampaignState.Draft, now, "draft.nurse@host.test");
-        var open = Campaign(ErasedUserId, template.Id, MsfCampaignState.Open, now, "open.nurse@host.test");
+        var draft = Campaign(ErasedUserId, hostId, template.Id, MsfCampaignState.Draft, now, "draft.nurse@host.test");
+        var open = Campaign(ErasedUserId, hostId, template.Id, MsfCampaignState.Open, now, "open.nurse@host.test");
         // Nothing produces Closed today, and Withdraw accepts it: the erasure asks exactly what Withdraw accepts (T258 review).
-        var closed = Campaign(ErasedUserId, template.Id, MsfCampaignState.Closed, now, respondent: null);
-        var underReview = Campaign(ErasedUserId, template.Id, MsfCampaignState.UnderReview, now, respondent: null);
-        var released = Campaign(ErasedUserId, template.Id, MsfCampaignState.Released, now, respondent: null);
-        var controlCampaign = Campaign(ControlUserId, template.Id, MsfCampaignState.Open, now, "control.nurse@host.test");
+        var closed = Campaign(ErasedUserId, hostId, template.Id, MsfCampaignState.Closed, now, respondent: null);
+        var underReview = Campaign(ErasedUserId, hostId, template.Id, MsfCampaignState.UnderReview, now, respondent: null);
+        var released = Campaign(ErasedUserId, hostId, template.Id, MsfCampaignState.Released, now, respondent: null);
+        var controlCampaign = Campaign(ControlUserId, hostId, template.Id, MsfCampaignState.Open, now, "control.nurse@host.test");
         // Another trainee's campaign that the erased person closed by hand (T369, F5): the closer is pseudonymised, as the
         // releaser is, and the campaign is otherwise left as it was.
-        var closedByErased = Campaign(ControlUserId, template.Id, MsfCampaignState.UnderReview, now, respondent: null);
+        var closedByErased = Campaign(ControlUserId, hostId, template.Id, MsfCampaignState.UnderReview, now, respondent: null);
         closedByErased.ClosedByUserId = ErasedUserId;
         db.MsfCampaigns.AddRange(draft, open, closed, underReview, released, controlCampaign, closedByErased);
         await db.SaveChangesAsync();
@@ -752,12 +752,13 @@ public sealed class ErasureEndsOpenRecordsPostgresTests : IAsyncLifetime
     /// A campaign in the state named, as that state leaves it: a draft's and an open campaign's invitee still has an
     /// address; closing anonymised the invitee of one under review or released.
     /// </summary>
-    private static MsfCampaign Campaign(string subjectUserId, int templateId, MsfCampaignState state, DateTime now, string? respondent)
+    private static MsfCampaign Campaign(string subjectUserId, int institutionId, int templateId, MsfCampaignState state, DateTime now, string? respondent)
     {
         var closed = state is MsfCampaignState.Closed or MsfCampaignState.UnderReview or MsfCampaignState.Released;
         return new MsfCampaign
         {
             SubjectUserId = subjectUserId,
+            InstitutionId = institutionId,
             TemplateId = templateId,
             CreatedByUserId = CoordinatorUserId,
             CreatedOn = now,

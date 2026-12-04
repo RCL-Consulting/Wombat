@@ -87,7 +87,8 @@ public sealed class CreateMsfCampaignCommandHandler : IRequestHandler<CreateMsfC
         // T276: held before the check that the subject is a current trainee, until the save commits, against an erasure.
         await using var erasureHold = await _erasureLock.HoldAgainstErasureAsync(subjectUserId, cancellationToken);
 
-        await MsfCampaignRules.EnsureSubjectIsInScopeAsync(
+        // The institution the trainee trains at now runs the campaign from here on, wherever they go next (T153, D63).
+        var trainee = await MsfCampaignRules.EnsureSubjectIsInScopeAsync(
             _dbContext, _users, request.Principal, subjectUserId, cancellationToken);
 
         var template = await _dbContext.Set<MsfTemplate>()
@@ -125,6 +126,7 @@ public sealed class CreateMsfCampaignCommandHandler : IRequestHandler<CreateMsfC
         var campaign = new MsfCampaign
         {
             SubjectUserId = subjectUserId,
+            InstitutionId = trainee.InstitutionId,
             TemplateId = request.TemplateId,
             CreatedByUserId = request.CreatedByUserId.Trim(),
             CreatedOn = DateTime.UtcNow,

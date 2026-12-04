@@ -80,7 +80,7 @@ public sealed class MsfLinkSelectorPostgresTests : IAsyncLifetime
             int named;
             await using (var arrange = NewContext(schema))
             {
-                var campaign = OpenCampaign();
+                var campaign = OpenCampaign(await MsfCampaignStamp.InstitutionOfAsync(arrange, "trainee-1"));
                 var invitation = Invitation(campaign, "named@example.test", link.Selector, link.Hash);
                 arrange.MsfInvitations.Add(invitation);
                 await arrange.SaveChangesAsync();
@@ -137,7 +137,7 @@ public sealed class MsfLinkSelectorPostgresTests : IAsyncLifetime
             var link = _tokens.GenerateSelectorToken();
             await using (var arrange = NewContext(schema))
             {
-                arrange.MsfInvitations.Add(Invitation(OpenCampaign(), "named@example.test", link.Selector, link.Hash));
+                arrange.MsfInvitations.Add(Invitation(OpenCampaign(await MsfCampaignStamp.InstitutionOfAsync(arrange, "trainee-1")), "named@example.test", link.Selector, link.Hash));
                 await arrange.SaveChangesAsync();
             }
 
@@ -172,7 +172,7 @@ public sealed class MsfLinkSelectorPostgresTests : IAsyncLifetime
             int campaignId;
             await using (var arrange = NewContext(schema))
             {
-                var campaign = OpenCampaign();
+                var campaign = OpenCampaign(await MsfCampaignStamp.InstitutionOfAsync(arrange, "trainee-1"));
                 arrange.MsfCampaigns.Add(campaign);
                 await arrange.SaveChangesAsync();
                 campaignId = campaign.Id;
@@ -252,6 +252,7 @@ public sealed class MsfLinkSelectorPostgresTests : IAsyncLifetime
                     INSERT INTO "MsfTemplates" ("Name", "IsActive", "AllowPatientResponses", "Kind")
                     VALUES ('T163 MSF', TRUE, FALSE, 0) RETURNING "Id"
                     """);
+                await MsfCampaignStamp.EnsureLegacyProfileAsync(connection, "trainee-1");
                 var campaign = await InsertAsync(connection,
                     """
                     INSERT INTO "MsfCampaigns"
@@ -328,7 +329,7 @@ public sealed class MsfLinkSelectorPostgresTests : IAsyncLifetime
             int questionId;
             await using (var arrange = NewContext(schema))
             {
-                var campaign = OpenCampaign(closesInDays: 2);
+                var campaign = OpenCampaign(await MsfCampaignStamp.InstitutionOfAsync(arrange, "trainee-1"), closesInDays: 2);
                 var invitation = Invitation(campaign, "nurse@example.test", opening.Selector, opening.Hash);
                 invitation.IssuedOn = DateTime.UtcNow.AddDays(-3);
                 arrange.MsfInvitations.Add(invitation);
@@ -407,7 +408,7 @@ public sealed class MsfLinkSelectorPostgresTests : IAsyncLifetime
             int questionId;
             await using (var arrange = NewContext(schema))
             {
-                var campaign = OpenCampaign(closesInDays: 2);
+                var campaign = OpenCampaign(await MsfCampaignStamp.InstitutionOfAsync(arrange, "trainee-1"), closesInDays: 2);
                 var invitation = Invitation(campaign, "nurse@example.test", opening.Selector, opening.Hash);
                 invitation.ReplaceLink(reminder.Selector, reminder.Hash, DateTime.UtcNow.AddHours(-1));
                 arrange.MsfInvitations.Add(invitation);
@@ -684,7 +685,7 @@ public sealed class MsfLinkSelectorPostgresTests : IAsyncLifetime
             int campaignId;
             await using (var arrange = NewContext(schema))
             {
-                var campaign = OpenCampaign();
+                var campaign = OpenCampaign(await MsfCampaignStamp.InstitutionOfAsync(arrange, "trainee-1"));
                 arrange.MsfCampaigns.Add(campaign);
                 await arrange.SaveChangesAsync();
                 campaignId = campaign.Id;
@@ -777,12 +778,13 @@ public sealed class MsfLinkSelectorPostgresTests : IAsyncLifetime
 
     // ---- the data ----------------------------------------------------------------------------------------------------
 
-    private static MsfCampaign OpenCampaign(int closesInDays = 3)
+    private static MsfCampaign OpenCampaign(int institutionId, int closesInDays = 3)
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         return new MsfCampaign
         {
             SubjectUserId = "trainee-1",
+            InstitutionId = institutionId,
             CreatedByUserId = "coordinator-1",
             CreatedOn = DateTime.UtcNow,
             OpensOn = today.AddDays(-1),
@@ -824,7 +826,7 @@ public sealed class MsfLinkSelectorPostgresTests : IAsyncLifetime
         var links = addresses.ToDictionary(address => address, _ => _tokens.GenerateSelectorToken(), StringComparer.Ordinal);
 
         await using var arrange = NewContext(schema);
-        var campaign = OpenCampaign(closesInDays: 2);
+        var campaign = OpenCampaign(await MsfCampaignStamp.InstitutionOfAsync(arrange, "trainee-1"), closesInDays: 2);
         foreach (var (address, link) in links)
         {
             var invitation = Invitation(campaign, address, link.Selector, link.Hash);

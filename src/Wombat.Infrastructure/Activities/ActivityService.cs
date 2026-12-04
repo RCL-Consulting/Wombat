@@ -101,7 +101,9 @@ public sealed partial class ActivityService : IActivityService
 
         // D55. Only a registrar whose programme is running files: one with an active trainee profile, which the Trainee
         // role travels with (D54). Before anything is built, so the refusal leaves nothing for the audit pipeline to commit.
-        if (!await HasCurrentProgrammeAsync(subjectUserId, cancellationToken))
+        // The scope is read with the check, from the one answer the create page's nominee picker reads too (T153, D63).
+        if (await SubjectScopeResolver.ResolveForFilingAsync(_dbContext, subjectUserId, cancellationToken)
+            is not { } subjectScope)
         {
             throw new InvalidOperationException(ActivityFilingRules.NoCurrentProgramme);
         }
@@ -113,8 +115,6 @@ public sealed partial class ActivityService : IActivityService
         // rules ARE the pinned version's. Before anything is built, like D55's check; the menu asks the same predicate.
         await ActivityTypeCreditScope.EnsureAdmitsAsync(
             _dbContext, activityType, activityType.CreditRulesJson, subjectUserId, cancellationToken);
-
-        var subjectScope = await SubjectScopeResolver.ResolveAsync(_dbContext, subjectUserId, cancellationToken);
 
         var utcNow = UtcNow();
         var activity = await BuildDraftActivityAsync(

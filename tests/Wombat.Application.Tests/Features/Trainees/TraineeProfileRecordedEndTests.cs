@@ -77,7 +77,7 @@ public sealed class TraineeProfileRecordedEndTests
     }
 
     [Fact]
-    public async Task TheProfilePageAndTheList_CarryTheDayAWithdrawnTraineeLeft()
+    public async Task TheProfilePage_CarriesTheDayAWithdrawnTraineeLeft_AndCurrentTraineesDropsThem()
     {
         await using var db = SeededDb();
         var left = new DateOnly(2026, 8, 20);
@@ -87,10 +87,12 @@ public sealed class TraineeProfileRecordedEndTests
 
         var page = await new GetTraineeProfileByIdQueryHandler(db, Users().Object).Handle(
             new GetTraineeProfileByIdQuery(1, TestPrincipals.Administrator()), CancellationToken.None);
-        var listed = (await new ListTraineesForSpecialityQueryHandler(db, Users().Object).Handle(
-            new ListTraineesForSpecialityQuery(TestPrincipals.Administrator()), CancellationToken.None)).Single();
+        var listed = await new ListTraineesForSpecialityQueryHandler(db, Users().Object).Handle(
+            new ListTraineesForSpecialityQuery(TestPrincipals.Administrator()), CancellationToken.None);
 
-        foreach (var dto in new[] { page!, listed })
+        // Current trainees lists running programmes only (T153, D63); an ended one is Completed and closed's.
+        listed.Should().BeEmpty();
+        foreach (var dto in new[] { page! })
         {
             dto.IsActive.Should().BeFalse();
             dto.DeactivatedOn.Should().Be(left);
@@ -99,7 +101,7 @@ public sealed class TraineeProfileRecordedEndTests
     }
 
     [Fact]
-    public async Task TheProfilePageAndTheList_CarryTheGraduationDay_AndNoWithdrawal()
+    public async Task TheProfilePage_CarriesTheGraduationDay_AndNoWithdrawal_AndCurrentTraineesDropsThem()
     {
         await using var db = SeededDb();
         var graduated = new DateOnly(2026, 11, 20);
@@ -109,14 +111,51 @@ public sealed class TraineeProfileRecordedEndTests
 
         var page = await new GetTraineeProfileByIdQueryHandler(db, Users().Object).Handle(
             new GetTraineeProfileByIdQuery(1, TestPrincipals.Administrator()), CancellationToken.None);
-        var listed = (await new ListTraineesForSpecialityQueryHandler(db, Users().Object).Handle(
-            new ListTraineesForSpecialityQuery(TestPrincipals.Administrator()), CancellationToken.None)).Single();
+        var listed = await new ListTraineesForSpecialityQueryHandler(db, Users().Object).Handle(
+            new ListTraineesForSpecialityQuery(TestPrincipals.Administrator()), CancellationToken.None);
 
-        foreach (var dto in new[] { page!, listed })
+        // Current trainees lists running programmes only (T153, D63); an ended one is Completed and closed's.
+        listed.Should().BeEmpty();
+        foreach (var dto in new[] { page! })
         {
             dto.CompletedOn.Should().Be(graduated);
             dto.DeactivatedOn.Should().BeNull();
         }
+    }
+
+    [Fact]
+    public async Task CurrentTrainees_ListsATraineeWhoMoved_OnlyWhereTheirProgrammeRunsNow_AndOnce()
+    {
+        // T153, D63: Thabo left A (his profile there ended) and was admitted at B. Until T153 A's list still returned his
+        // ended profile under A, and an Administrator's returned him twice; the gate on every row's action is his active
+        // profile, so the list now reads the same one.
+        const int institutionB = 2;
+        await using var db = SeededDb();
+        db.Set<Institution>().Add(new Institution { Id = institutionB, Name = "CHB", ShortCode = "CHB", IsActive = true, CreatedOn = DateTime.UtcNow });
+        var left = new DateOnly(2026, 6, 30);
+        (await db.Set<TraineeProfile>().SingleAsync(p => p.Id == 1)).Deactivate(left, today: left);
+        await db.SaveChangesAsync();
+        db.Set<TraineeProfile>().Add(new TraineeProfile
+        {
+            Id = 2,
+            UserId = "trainee-1",
+            InstitutionId = institutionB,
+            CurriculumId = 1,
+            ProgrammeStartDate = new DateOnly(2026, 7, 1),
+            ExpectedCompletionDate = new DateOnly(2030, 6, 30),
+            IsActive = true
+        });
+        await db.SaveChangesAsync();
+
+        async Task<IReadOnlyList<TraineeProfileDto>> ListAsync(System.Security.Claims.ClaimsPrincipal caller)
+            => await new ListTraineesForSpecialityQueryHandler(db, Users().Object)
+                .Handle(new ListTraineesForSpecialityQuery(caller), CancellationToken.None);
+
+        (await ListAsync(TestPrincipals.InstitutionalAdmin(InstitutionA))).Should().BeEmpty();
+        (await ListAsync(TestPrincipals.InstitutionalAdmin(institutionB))).Should().ContainSingle()
+            .Which.Id.Should().Be(2);
+        (await ListAsync(TestPrincipals.Administrator())).Should().ContainSingle()
+            .Which.Id.Should().Be(2);
     }
 
     private static UpdateTraineeProfileCommandHandler Handler(ApplicationDbContext db)

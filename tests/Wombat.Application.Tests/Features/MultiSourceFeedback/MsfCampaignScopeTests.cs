@@ -145,19 +145,61 @@ public sealed class MsfCampaignScopeTests
     }
 
     [Fact]
-    public async Task TheCommands_FollowTheSharedTieBreak_ForATraineeWithTwoPastProfiles()
+    public async Task ACampaign_StaysWithTheInstitutionThatRaisedIt_WhenItsTraineeMoves()
     {
-        // A trainee with two past profiles and no current one resolves, for MSF, where their activities are stamped:
-        // the highest-id profile. The MSF copy of the resolver used to pick the later programme start, i.e. the OTHER
-        // institution.
+        // T153, D63. Raised at the host; the trainee then left the host and was admitted at the other institution. Until
+        // T153 the campaign was judged by where the trainee trains now, so it moved with them: the host's coordinators lost
+        // it and the other institution's gained it. Now it is the stamped institution's.
         await using var db = CreateDb();
-        var campaignId = await SeedCampaignAsync(db, MsfCampaignState.Open, secondProfileAt: OtherInstitution);
+        var campaignId = await SeedCampaignAsync(db, MsfCampaignState.Open);
+        await MoveTraineeAsync(db, SubjectUserId, OtherInstitution);
 
-        var host = () => RunAsync("Close", db, campaignId, TestPrincipals.Coordinator(HostInstitution));
-        await host.Should().ThrowAsync<UnauthorizedAccessException>();
+        var other = () => RunAsync("Close", db, campaignId, TestPrincipals.Coordinator(OtherInstitution));
+        (await other.Should().ThrowAsync<UnauthorizedAccessException>()).Which.Message
+            .Should().Be("The MSF campaign could not be found among the campaigns you run.");
+        (await SnapshotAsync(campaignId)).State.Should().Be(MsfCampaignState.Open);
 
-        await RunAsync("Close", db, campaignId, TestPrincipals.Coordinator(OtherInstitution));
+        await RunAsync("Close", db, campaignId, TestPrincipals.Coordinator(HostInstitution));
         (await SnapshotAsync(campaignId)).State.Should().Be(MsfCampaignState.UnderReview);
+    }
+
+    [Theory]
+    [InlineData("Open")]
+    [InlineData("AddInvitation")]
+    public async Task ADraft_WhoseTraineeHasMovedInstitution_TakesNoNewWork_ButCanBeWithdrawn(string command)
+    {
+        // T153, D63: new work asks what create asks (T284), and the trainee is no longer a trainee of the institution
+        // that runs the draft. Withdrawing it is not new work.
+        await using var db = CreateDb();
+        var campaignId = await SeedCampaignAsync(db, MsfCampaignState.Draft);
+        await MoveTraineeAsync(db, SubjectUserId, OtherInstitution);
+        var before = await SnapshotAsync(campaignId);
+
+        var act = () => RunAsync(command, db, campaignId, TestPrincipals.Coordinator(HostInstitution));
+        (await act.Should().ThrowAsync<UnauthorizedAccessException>()).Which.Message
+            .Should().Be(MsfCampaignRules.SubjectTrainsElsewhereNow);
+        await db.SaveChangesAsync();
+        (await SnapshotAsync(campaignId)).Should().BeEquivalentTo(before);
+        _emailSender.Sent.Should().BeEmpty();
+
+        await RunAsync("Withdraw", db, campaignId, TestPrincipals.Coordinator(HostInstitution));
+        (await SnapshotAsync(campaignId)).State.Should().Be(MsfCampaignState.Withdrawn);
+    }
+
+    [Fact]
+    public async Task TheCreate_StampsTheInstitutionTheTraineeTrainsAtNow()
+    {
+        await using var db = CreateDb();
+        var seeded = await SeedCampaignAsync(db, MsfCampaignState.Released);
+        await MoveTraineeAsync(db, SubjectUserId, OtherInstitution);
+
+        var created = await CreateAsync(db, await TemplateOfAsync(seeded), SubjectUserId, TestPrincipals.Coordinator(OtherInstitution));
+
+        await using var read = CreateDb();
+        (await read.MsfCampaigns.AsNoTracking().SingleAsync(entity => entity.Id == created.Id)).InstitutionId
+            .Should().Be(OtherInstitution);
+        (await ListAsync(read, TestPrincipals.Coordinator(OtherInstitution))).Should().Equal(created.Id);
+        (await ListAsync(read, TestPrincipals.Coordinator(HostInstitution))).Should().Equal(seeded);
     }
 
     // ─── The report ──────────────────────────────────────────────────────────
@@ -240,16 +282,20 @@ public sealed class MsfCampaignScopeTests
     }
 
     [Fact]
-    public async Task TheCoordinatorList_AndTheSingleCampaignCheck_AgreeAboutATraineeWithTwoProfiles()
+    public async Task TheCoordinatorList_TheReport_AndThePage_AgreeAboutACampaignWhoseTraineeHasMoved()
     {
+        // T153, D63: all three read the stamped institution, so none follows the trainee to the other institution.
         await using var db = CreateDb();
-        var campaignId = await SeedCampaignAsync(db, MsfCampaignState.UnderReview, secondProfileAt: OtherInstitution);
+        var campaignId = await SeedCampaignAsync(db, MsfCampaignState.UnderReview);
+        await MoveTraineeAsync(db, SubjectUserId, OtherInstitution);
 
-        (await ListAsync(db, TestPrincipals.Coordinator(OtherInstitution))).Should().Equal(campaignId);
-        (await ReportAsync(db, campaignId, TestPrincipals.Coordinator(OtherInstitution))).Should().NotBeNull();
+        (await ListAsync(db, TestPrincipals.Coordinator(HostInstitution))).Should().Equal(campaignId);
+        (await ReportAsync(db, campaignId, TestPrincipals.Coordinator(HostInstitution))).Should().NotBeNull();
+        (await SetupAsync(db, campaignId, TestPrincipals.Coordinator(HostInstitution))).Should().NotBeNull();
 
-        (await ListAsync(db, TestPrincipals.Coordinator(HostInstitution))).Should().BeEmpty();
-        (await ReportAsync(db, campaignId, TestPrincipals.Coordinator(HostInstitution))).Should().BeNull();
+        (await ListAsync(db, TestPrincipals.Coordinator(OtherInstitution))).Should().BeEmpty();
+        (await ReportAsync(db, campaignId, TestPrincipals.Coordinator(OtherInstitution))).Should().BeNull();
+        (await SetupAsync(db, campaignId, TestPrincipals.Coordinator(OtherInstitution))).Should().BeNull();
     }
 
     // ─── The subject, and anyone who holds Trainee (T224) ────────────────────
@@ -624,16 +670,14 @@ public sealed class MsfCampaignScopeTests
 
     /// <summary>
     /// A campaign about <paramref name="subjectUserId" />, admitted at <paramref name="subjectInstitution" /> (null: no
-    /// profile at all). <paramref name="secondProfileAt" /> gives the subject a second profile there, created later (a
-    /// higher id) but with an EARLIER programme start, and makes neither profile current - the case the MSF resolver
-    /// used to disagree about. (The database allows one ACTIVE profile per trainee, so two tie only when both are past.)
+    /// profile at all), raised at that institution, as create stamps it (T153). A campaign about someone with no profile
+    /// is stamped with an institution nobody here coordinates.
     /// </summary>
     private async Task<int> SeedCampaignAsync(
         ApplicationDbContext db,
         MsfCampaignState state,
         string subjectUserId = SubjectUserId,
-        int? subjectInstitution = HostInstitution,
-        int? secondProfileAt = null)
+        int? subjectInstitution = HostInstitution)
     {
         if (subjectInstitution is int institutionId)
         {
@@ -641,18 +685,7 @@ public sealed class MsfCampaignScopeTests
             {
                 UserId = subjectUserId, InstitutionId = institutionId, CurriculumId = 1,
                 ProgrammeStartDate = new DateOnly(2025, 1, 1), ExpectedCompletionDate = new DateOnly(2029, 1, 1),
-                IsActive = secondProfileAt is null
-            });
-            await db.SaveChangesAsync();
-        }
-
-        if (secondProfileAt is int secondInstitutionId)
-        {
-            db.Set<TraineeProfile>().Add(new TraineeProfile
-            {
-                UserId = subjectUserId, InstitutionId = secondInstitutionId, CurriculumId = 1,
-                ProgrammeStartDate = new DateOnly(2023, 1, 1), ExpectedCompletionDate = new DateOnly(2027, 1, 1),
-                IsActive = false
+                IsActive = true
             });
             await db.SaveChangesAsync();
         }
@@ -661,6 +694,7 @@ public sealed class MsfCampaignScopeTests
         var campaign = new MsfCampaign
         {
             SubjectUserId = subjectUserId,
+            InstitutionId = subjectInstitution ?? 99,
             CreatedByUserId = "coordinator-user",
             CreatedOn = DateTime.UtcNow,
             OpensOn = DateOnly.FromDateTime(DateTime.UtcNow),
@@ -694,6 +728,25 @@ public sealed class MsfCampaignScopeTests
         db.MsfCampaigns.Add(campaign);
         await db.SaveChangesAsync();
         return campaign.Id;
+    }
+
+    /// <summary>
+    /// The trainee leaves the institution they trained at (their profile there ends) and is admitted at
+    /// <paramref name="institutionId" />, with a new, active profile: a trainee who changed institution.
+    /// </summary>
+    private static async Task MoveTraineeAsync(ApplicationDbContext db, string subjectUserId, int institutionId)
+    {
+        var current = await db.Set<TraineeProfile>().SingleAsync(profile => profile.UserId == subjectUserId && profile.IsActive);
+        current.Deactivate(new DateOnly(2026, 6, 30), today: new DateOnly(2026, 6, 30));
+        await db.SaveChangesAsync();
+
+        db.Set<TraineeProfile>().Add(new TraineeProfile
+        {
+            UserId = subjectUserId, InstitutionId = institutionId, CurriculumId = 1,
+            ProgrammeStartDate = new DateOnly(2026, 7, 1), ExpectedCompletionDate = new DateOnly(2030, 6, 30),
+            IsActive = true
+        });
+        await db.SaveChangesAsync();
     }
 
     private ApplicationDbContext CreateDb()

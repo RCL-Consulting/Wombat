@@ -288,6 +288,7 @@ public sealed class MsfInvitationAddressOncePostgresTests : IAsyncLifetime
         var campaign = new MsfCampaign
         {
             SubjectUserId = "trainee-1",
+            InstitutionId = await MsfCampaignStamp.InstitutionOfAsync(db, "trainee-1"),
             CreatedByUserId = "coordinator-1",
             CreatedOn = DateTime.UtcNow,
             OpensOn = today,
@@ -309,6 +310,7 @@ public sealed class MsfInvitationAddressOncePostgresTests : IAsyncLifetime
             INSERT INTO "MsfTemplates" ("Name", "IsActive", "AllowPatientResponses", "Kind")
             VALUES ('T228 MSF', TRUE, FALSE, 0) RETURNING "Id"
             """);
+        await MsfCampaignStamp.EnsureLegacyProfileAsync(connection, "trainee-1");
         return await InsertAsync(connection,
             """
             INSERT INTO "MsfCampaigns"

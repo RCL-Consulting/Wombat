@@ -346,6 +346,7 @@ public sealed class MsfInvitationEmailTests
         var campaign = new MsfCampaign
         {
             SubjectUserId = subjectUserId,
+            InstitutionId = 1,
             CreatedByUserId = "coordinator-user",
             CreatedOn = DateTime.UtcNow,
             OpensOn = opensOn,

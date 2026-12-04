@@ -258,6 +258,7 @@ public sealed class MsfNewWorkNeedsCurrentTraineeTests
         var campaign = new MsfCampaign
         {
             SubjectUserId = SubjectUserId,
+            InstitutionId = HostInstitution,
             CreatedByUserId = "coordinator-user",
             CreatedOn = DateTime.UtcNow,
             OpensOn = DateOnly.FromDateTime(DateTime.UtcNow),

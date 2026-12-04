@@ -664,6 +664,7 @@ public sealed class LearnerFeedbackCampaignTests
         var campaign = new MsfCampaign
         {
             SubjectUserId = TraineeUserId,
+            InstitutionId = InstitutionId,
             TemplateId = templateId,
             CreatedByUserId = CoordinatorUserId,
             CreatedOn = DateTime.UtcNow.AddDays(-30),

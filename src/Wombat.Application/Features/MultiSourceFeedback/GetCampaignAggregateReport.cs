@@ -15,7 +15,7 @@ namespace Wombat.Application.Features.MultiSourceFeedback;
 /// <remarks>
 /// Null for both, per the T056 convention for a read by id: a refusal that differed from "not found" would let a
 /// campaign id in the address bar be incremented into a census of other institutions' campaigns. Who may read it is
-/// <see cref="MsfCampaignRules.CanReadReportAsync" />: the trainee it is about once it is released, and whoever runs
+/// <see cref="MsfCampaignRules.CanReadReport" />: the trainee it is about once it is released, and whoever runs
 /// campaigns for that trainee.
 /// <para>
 /// The trainee's copy counts a learner-feedback campaign's teaching contexts and does not name them; whoever runs the
@@ -62,12 +62,12 @@ public sealed class GetCampaignAggregateReportQueryHandler
         var header = await _dbContext.Set<MsfCampaign>()
             .AsNoTracking()
             .Where(campaign => campaign.Id == request.CampaignId)
-            .Select(campaign => new { campaign.SubjectUserId, campaign.State })
+            .Select(campaign => new { campaign.SubjectUserId, campaign.InstitutionId, campaign.State })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (header is null ||
-            !await MsfCampaignRules.CanReadReportAsync(
-                _dbContext, request.Principal, header.SubjectUserId, header.State, cancellationToken))
+            !MsfCampaignRules.CanReadReport(
+                request.Principal, header.SubjectUserId, header.InstitutionId, header.State))
         {
             return null;
         }
@@ -83,8 +83,8 @@ public sealed class GetCampaignAggregateReportQueryHandler
             [(campaign.Id, campaign.State, campaign.Template.Kind)],
             cancellationToken);
 
-        // Only the trainee reads the report about themselves; anyone else CanReadReportAsync admitted runs the campaign.
-        // Asked as CanReadReportAsync asks it (MsfCampaignRules.IsCaller), so the two cannot disagree about who the
+        // Only the trainee reads the report about themselves; anyone else CanReadReport admitted runs the campaign.
+        // Asked as CanReadReport asks it (MsfCampaignRules.IsCaller), so the two cannot disagree about who the
         // subject is (T224 review). The same answer marks the copy as theirs, which the coordinator's report page reads
         // to send them to their own (T269).
         var callerIsSubject = MsfCampaignRules.IsCaller(request.Principal, campaign.SubjectUserId);

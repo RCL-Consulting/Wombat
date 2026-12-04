@@ -277,6 +277,7 @@ public sealed class MsfWithdrawRacePostgresTests : IAsyncLifetime
         var campaign = new MsfCampaign
         {
             SubjectUserId = "trainee-1",
+            InstitutionId = await MsfCampaignStamp.InstitutionOfAsync(db, "trainee-1"),
             CreatedByUserId = "coordinator-1",
             CreatedOn = DateTime.UtcNow,
             OpensOn = DateOnly.FromDateTime(DateTime.UtcNow),
@@ -346,6 +347,7 @@ public sealed class MsfWithdrawRacePostgresTests : IAsyncLifetime
         var campaign = new MsfCampaign
         {
             SubjectUserId = ReleasedTraineeUserId,
+            InstitutionId = await MsfCampaignStamp.InstitutionOfAsync(db, ReleasedTraineeUserId),
             CreatedByUserId = ReleasingCoordinatorId,
             CreatedOn = DateTime.UtcNow.AddDays(-30),
             OpensOn = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-30),

@@ -2371,6 +2371,9 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("EvidenceRecordedOn")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("MinimumCategoryResponses")
                         .HasColumnType("integer");
 
@@ -2417,6 +2420,8 @@ namespace Wombat.Infrastructure.Persistence.Migrations
                         .HasColumnName("xmin");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "State");
 
                     b.HasIndex("SubjectUserId", "State");
 
@@ -3423,6 +3428,12 @@ namespace Wombat.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Wombat.Domain.MultiSourceFeedback.MsfCampaign", b =>
                 {
+                    b.HasOne("Wombat.Domain.Institutions.Institution", null)
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Wombat.Domain.MultiSourceFeedback.MsfTemplate", "Template")
                         .WithMany()
                         .HasForeignKey("TemplateId")

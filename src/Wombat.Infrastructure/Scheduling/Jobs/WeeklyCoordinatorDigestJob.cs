@@ -347,8 +347,10 @@ public sealed class WeeklyCoordinatorDigestJob : IScheduledJob
         var campaignRows = await dbContext.Set<MsfCampaign>()
             .AsNoTracking()
             .Where(campaign => campaign.State == MsfCampaignState.UnderReview)
-            .WhereRunBy(dbContext, recipient)
-            .Where(campaign => roster.Contains(campaign.SubjectUserId))
+            .WhereRunBy(recipient)
+            // T153, D63: the campaigns raised at this institution, by the stamp the campaign list reads too, not by where
+            // their trainees train now: one whose trainee has moved on stays in the digest of the institution that runs it.
+            .Where(campaign => campaign.InstitutionId == institutionId)
             .OrderBy(campaign => campaign.Id)
             .Select(campaign => new
             {

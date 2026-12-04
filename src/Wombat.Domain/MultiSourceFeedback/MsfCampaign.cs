@@ -4,6 +4,13 @@ public sealed class MsfCampaign
 {
     public int Id { get; set; }
     public string SubjectUserId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The institution that runs this campaign: the one its trainee trained at when it was raised, stamped at create and
+    /// never changed (T153, D63). Who runs the campaign is judged against this, not against where the trainee trains
+    /// now, so a campaign stays with the coordinators who raised it when its trainee moves institution.
+    /// </summary>
+    public int InstitutionId { get; set; }
     public int TemplateId { get; set; }
     public string CreatedByUserId { get; set; } = string.Empty;
     public DateTime CreatedOn { get; set; }

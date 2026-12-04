@@ -132,7 +132,7 @@ public sealed record MsfCoveredEpaDto(int EpaId, string Code, string Title, bool
 /// <param name="IsSubjectsCopy">
 /// Whether the trainee the campaign is about read this copy: <c>MsfCampaignRules.IsCaller</c>'s answer, the one that
 /// also leaves the teaching contexts unnamed, so the two cannot disagree. Such a copy is always a released report
-/// (<see cref="MsfCampaignRules.CanReadReportAsync" />). The coordinator's report page (<c>/msf/reports/{id}</c>) does
+/// (<see cref="MsfCampaignRules.CanReadReport" />). The coordinator's report page (<c>/msf/reports/{id}</c>) does
 /// not show it and sends its reader to their own copy (<c>/msf/my-reports/{id}</c>), whatever other role brought them
 /// there: the subject reads the report as a trainee, never beside the coordinator's actions card and the per-group
 /// detail. False in every report built for anyone else, and in the ones that are printed or frozen. (T269)

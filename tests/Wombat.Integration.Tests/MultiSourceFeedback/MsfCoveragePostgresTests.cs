@@ -474,6 +474,7 @@ public sealed class MsfCoveragePostgresTests : IAsyncLifetime
         var campaign = new MsfCampaign
         {
             SubjectUserId = subjectUserId,
+            InstitutionId = await MsfCampaignStamp.InstitutionOfAsync(db, subjectUserId),
             TemplateId = templateId,
             CreatedByUserId = "coordinator-t168",
             CreatedOn = new DateTime(2025, 11, 1, 8, 0, 0, DateTimeKind.Utc),

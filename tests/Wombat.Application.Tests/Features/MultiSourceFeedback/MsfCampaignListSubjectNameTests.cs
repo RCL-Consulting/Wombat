@@ -55,6 +55,7 @@ public sealed class MsfCampaignListSubjectNameTests
         db.MsfCampaigns.Add(new MsfCampaign
         {
             SubjectUserId = subjectUserId,
+            InstitutionId = institutionId,
             CreatedByUserId = "coordinator-user",
             CreatedOn = DateTime.UtcNow,
             OpensOn = new DateOnly(2026, 9, 1),

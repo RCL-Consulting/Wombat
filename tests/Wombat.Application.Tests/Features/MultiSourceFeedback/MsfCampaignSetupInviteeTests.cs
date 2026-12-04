@@ -190,6 +190,7 @@ public sealed class MsfCampaignSetupInviteeTests
         var campaign = new MsfCampaign
         {
             SubjectUserId = SubjectUserId,
+            InstitutionId = HostInstitution,
             CreatedByUserId = "coordinator-user",
             CreatedOn = DateTime.UtcNow,
             OpensOn = new DateOnly(2026, 9, 1),

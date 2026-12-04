@@ -61,7 +61,7 @@ namespace Wombat.Application.Features.MultiSourceFeedback;
 /// id, no <c>DataJson</c> and no rating reaches a caller, which is why this does not
 /// go through <c>ActivityReadScope.WhereReadableBy</c>: the facts returned are the campaign's, and each caller has
 /// already authorised reading the trainee's campaigns (a panel's access to its review; <c>TraineeScopeResolver</c>;
-/// <see cref="MsfCampaignRules.CanReadReportAsync" />; the portfolio export's own authorisation).
+/// <see cref="MsfCampaignRules.CanReadReport" />; the portfolio export's own authorisation).
 /// </para>
 /// </remarks>
 public static class MsfCampaignCoverage

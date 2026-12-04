@@ -15,8 +15,9 @@ using Wombat.Tests.Shared;
 namespace Wombat.Integration.Tests.MultiSourceFeedback;
 
 /// <summary>
-/// T113 on a real PostgreSQL server: the coordinator's campaign list, confined through
-/// <see cref="TraineeScopeResolver.PreferredProfiles" /> in SQL.
+/// T113 on a real PostgreSQL server: the coordinator's campaign list, confined in SQL. Since T153 (D63) it is confined by
+/// the institution each campaign was raised at, stamped on the campaign, where until then it joined the subject's
+/// preferred profile (<see cref="TraineeScopeResolver.PreferredProfiles" />).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -87,8 +88,8 @@ public sealed class MsfCampaignScopePostgresTests : IAsyncLifetime
             }
 
             var listing = commands.Texts.Should().ContainSingle("one round trip: nothing is fetched and filtered on the client").Subject;
-            listing.Should().Contain("\"TraineeProfiles\"");
-            listing.Should().Contain("NOT EXISTS", "the preferred-profile predicate runs in SQL");
+            // T153, D63: a campaign carries the institution it was raised at, so the list reads that column and no profile.
+            listing.Should().Contain("\"InstitutionId\"").And.NotContain("\"TraineeProfiles\"");
 
             await using (var db = NewContext(schema))
             {
@@ -224,6 +225,7 @@ public sealed class MsfCampaignScopePostgresTests : IAsyncLifetime
         var campaign = new MsfCampaign
         {
             SubjectUserId = subjectUserId,
+            InstitutionId = await MsfCampaignStamp.InstitutionOfAsync(db, subjectUserId),
             TemplateId = templateId,
             CreatedByUserId = "coordinator-1",
             CreatedOn = DateTime.UtcNow,

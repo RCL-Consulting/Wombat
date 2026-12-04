@@ -203,6 +203,54 @@ public sealed class SubjectScopeResolverTests
         await refused.Should().ThrowAsync<InvalidOperationException>().WithMessage("*be named as*");
     }
 
+    [Theory]
+    [MemberData(nameof(RefusedCases))]
+    public async Task TheCreatePagePicker_OffersNobody_ToASubjectTheCreateRefuses(string @case)
+    {
+        // T153, D63. The verification: a subject whose only profiles are ended ones (at 10 and 20), and whose identity row
+        // now says 30, is refused at create (above), and the picker lists nobody: not institution 20's assessors, as it did
+        // until T153 by following the newest ended profile, nor 30's by the identity row. A subject with no profile is
+        // refused and offered nobody alike.
+        await using var db = CreateDb();
+        await SeedAsync(db, @case);
+        var identity = db.Users.SingleOrDefault(user => user.Id == SubjectId);
+        if (identity is null)
+        {
+            AddIdentity(db, institutionId: 30);
+        }
+        else
+        {
+            identity.InstitutionId ??= 30;
+        }
+
+        NomineeSeed.AddUser(db, "assessor-at-10", 10, WombatRoles.Assessor);
+        NomineeSeed.AddUser(db, "assessor-at-20", 20, WombatRoles.Assessor);
+        NomineeSeed.AddUser(db, "assessor-at-30", 30, WombatRoles.Assessor);
+        await db.SaveChangesAsync();
+
+        var offered = await new ActivityReferenceDataService(db).GetNomineeOptionsAsync(
+            new NomineeOptionScope(SubjectId, [WombatRoles.Assessor], ForExistingActivity: false, ActivityInstitutionId: null, StoredValue: null));
+
+        offered.Should().BeEmpty(@case);
+        (await SubjectScopeResolver.ResolveForFilingAsync(db, SubjectId, CancellationToken.None)).Should().BeNull(@case);
+
+        var create = () => Service(db).CreateDraftAsync(new CreateActivityInput(
+            NomineeTypeId, SubjectId, SubjectId, """{ "assessor_user_id": "assessor-at-20" }""", Principal(SubjectId)));
+        await create.Should().ThrowAsync<InvalidOperationException>().WithMessage(ActivityFilingRules.NoCurrentProgramme);
+    }
+
+    [Theory]
+    [MemberData(nameof(CreatableCases))]
+    public async Task TheFilingScope_OfASubjectWhoseProgrammeRuns_IsTheResolversAnswer(
+        string @case, int? institutionId, int? specialityId, int? subSpecialityId)
+    {
+        await using var db = CreateDb();
+        await SeedAsync(db, @case);
+
+        (await SubjectScopeResolver.ResolveForFilingAsync(db, SubjectId, CancellationToken.None))
+            .Should().Be((institutionId, specialityId, subSpecialityId), @case);
+    }
+
     // ---- fixture --------------------------------------------------------------------------------------------------
 
     private const int NomineeTypeId = 901;
