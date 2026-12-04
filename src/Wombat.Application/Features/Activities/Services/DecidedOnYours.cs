@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Common.Security;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Queries;
 using Wombat.Application.Features.Curricula.Quota;
@@ -278,8 +279,11 @@ public static class DecidedOnYours
     internal static async Task<DateOnly?> RunningProgrammeStartAsync(
         IApplicationDbContext dbContext, string userId, CancellationToken cancellationToken)
     {
+        // The preferred profile (TraineeScopeResolver.PreferredProfiles), the one the portfolio and credit read: one row per
+        // trainee, so the read is deterministic whatever the rows hold.
         var profiles = dbContext.Set<TraineeProfile>().AsNoTracking();
-        return await profiles
+        return await TraineeScopeResolver.PreferredProfiles(dbContext)
+            .AsNoTracking()
             .Where(profile => profile.UserId == userId && profile.IsActive)
             .Where(profile => profiles.Any(other => other.UserId == userId && !other.IsActive && other.Id != profile.Id))
             .Select(profile => (DateOnly?)profile.ProgrammeStartDate)
