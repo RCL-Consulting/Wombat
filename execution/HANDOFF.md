@@ -71,5 +71,9 @@ BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
   T438 semesters fixed, the date moves the sitting, April–September, Missed on the review day; T436 certificate frozen
   and a re-admitted trainee's old record reads live; T433 a half-filled form resets on its own menu item. T440 proposed.
 
+- **The drain deployed (operator, 2026-12-04 10:17):** `5237bd69`; dump `/var/backups/wombat/pre-drain-20261204-1016.dump`;
+  migrations T439, T139, T438 applied (no trainee profiles on production, so T139 rewrote nothing); PAED-010 lists
+  `clinical_audit`; 23 types unchanged; health, smoke (12/12) and cookie checks pass. Mail still blocked (465/587/25 silent).
+
 **Next:** T437 when the host replies (test 465 from the box, then a reset); the logbook for T170's form; T152 drop or
 keep; a replay of 2.30 (leave), A.8.2 and act 6's retitle against these changes.

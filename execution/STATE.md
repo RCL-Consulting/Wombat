@@ -32,7 +32,7 @@ editors (T420, `1bd18cf4`; T019's features), done 2026-12-03, design system vers
 
 - **T437:** the mail host (rs62.cphost.co.za) blocks production's IP; ticket raised 2026-12-04. When lifted: test 465
   from the box, then a password reset.
-- Decide T128; the logbook for T170's form; T152 drop or keep. Deploy the drain (migrations T439, T139, T438).
+- Decide T128; the logbook for T170's form; T152 drop or keep. The drain is deployed (2026-12-04 10:17, `5237bd69`).
 
 ## Open questions
 
