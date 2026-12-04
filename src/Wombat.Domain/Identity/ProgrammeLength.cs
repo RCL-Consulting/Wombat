@@ -25,6 +25,15 @@ public static class ProgrammeLength
     /// <summary>The months of training a programme holds, leave aside: four years.</summary>
     public const int TrainingMonths = 48;
 
+    /// <summary>
+    /// The longest one leave may be: 730 days, two years (T139 review, Proposed). A sanity bound against a mistyped year,
+    /// not a College rule: a leave of 2072 days moves a completion by more than the programme itself.
+    /// </summary>
+    public const int MaxLeaveDays = 730;
+
+    /// <summary>The refusal of a leave longer than <see cref="MaxLeaveDays" />, in the words the command's validator gives.</summary>
+    public static readonly string TooLong = $"A leave can be at most {MaxLeaveDays} days (two years). Check the dates.";
+
     /// <summary>The days from <paramref name="from" /> to <paramref name="to" />, both included.</summary>
     public static int LeaveDays(DateOnly from, DateOnly to) => to.DayNumber - from.DayNumber + 1;
 
@@ -63,6 +72,11 @@ public static class ProgrammeLength
             if (interval.To < interval.From)
             {
                 return $"Leave cannot end before it starts ({Iso(interval.From)}).";
+            }
+
+            if (LeaveDays(interval.From, interval.To) > MaxLeaveDays)
+            {
+                return TooLong;
             }
 
             if (interval.From < programmeStart)

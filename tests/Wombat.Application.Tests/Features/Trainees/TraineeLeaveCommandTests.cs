@@ -303,10 +303,26 @@ public sealed class TraineeLeaveCommandTests : IAsyncLifetime
         var date = new DateOnly(year, month, day);
         var validator = new RecordTraineeLeaveCommandValidator();
 
-        validator.Validate(new RecordTraineeLeaveCommand(1, date, new DateOnly(2027, 1, 1), TraineeLeaveKind.Maternity, TestPrincipals.Administrator()))
-            .IsValid.Should().Be(valid);
-        validator.Validate(new RecordTraineeLeaveCommand(1, new DateOnly(2027, 1, 1), date, TraineeLeaveKind.Maternity, TestPrincipals.Administrator()))
-            .IsValid.Should().Be(valid);
+        // A one-day leave on the date, so the two-year bound (T139 review) plays no part; each end judged on its own.
+        validator.Validate(new RecordTraineeLeaveCommand(1, date, date, TraineeLeaveKind.Maternity, TestPrincipals.Administrator()))
+            .Errors.Select(error => error.PropertyName).Should().BeEquivalentTo(valid ? [] : new[] { "FromDate", "ToDate" });
+    }
+
+    [Theory]
+    [InlineData(730, true)]
+    [InlineData(731, false)]
+    public void TheValidator_BoundsALeaveAtTwoYears(int days, bool valid)
+    {
+        var from = new DateOnly(2027, 1, 1);
+        var result = new RecordTraineeLeaveCommandValidator().Validate(
+            new RecordTraineeLeaveCommand(1, from, from.AddDays(days - 1), TraineeLeaveKind.LongSick, TestPrincipals.Administrator()));
+
+        result.IsValid.Should().Be(valid);
+        if (!valid)
+        {
+            result.Errors.Should().ContainSingle().Which.ErrorMessage.Should().Be("A leave can be at most 730 days (two years). Check the dates.");
+            result.Errors.Single().PropertyName.Should().Be(nameof(RecordTraineeLeaveCommand.ToDate));
+        }
     }
 
     [Fact]

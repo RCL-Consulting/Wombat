@@ -68,6 +68,12 @@ public sealed class RecordTraineeLeaveCommandValidator : AbstractValidator<Recor
             .InclusiveBetween(UpdateTraineeProfileCommandValidator.EarliestDate, UpdateTraineeProfileCommandValidator.LatestDate);
         RuleFor(command => command.ToDate)
             .InclusiveBetween(UpdateTraineeProfileCommandValidator.EarliestDate, UpdateTraineeProfileCommandValidator.LatestDate);
+
+        // T139 review (Proposed): one leave is at most two years, a bound against a mistyped year. The domain refuses it too.
+        RuleFor(command => command)
+            .Must(command => ProgrammeLength.LeaveDays(command.FromDate, command.ToDate) <= ProgrammeLength.MaxLeaveDays)
+            .WithMessage(ProgrammeLength.TooLong)
+            .OverridePropertyName(nameof(RecordTraineeLeaveCommand.ToDate));
     }
 }
 

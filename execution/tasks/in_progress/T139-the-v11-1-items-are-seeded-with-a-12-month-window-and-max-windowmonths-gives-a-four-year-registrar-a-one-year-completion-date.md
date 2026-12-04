@@ -111,6 +111,11 @@ also pauses semester targets and the six-months-before-a-sitting count (T430). I
    another length would make it a curriculum value. *Rejected for now:* a per-curriculum length (editor, clone and DTO
    work for a value no one has asked to vary).
 
+**Proposed (the operator's; may overrule), T139 review: one leave is at most 730 days (two years).** A sanity bound
+against a mistyped year, not a College rule (`ProgrammeLength.MaxLeaveDays`); the command's validator refuses a longer
+one beside Last day of leave, "A leave can be at most 730 days (two years). Check the dates.", and the domain refuses it
+too. A longer absence can still be recorded as two leaves end to end. Change the constant to move it.
+
 **Proposed (the operator's; may overrule): leave only pushes out the expected completion.** It does **not** pause
 semester or year targets (D39, D41), the finishing exemption (D49, which reads the actual end, not the expected one), or
 the six full months before a committee sitting (T430, which counts from the programme start). If it should:
@@ -148,3 +153,23 @@ Built on branch `q29` (worktree `C:\dev\Wombat-q29`), on top of T439's `f59a6c45
   `FourYearsOfTrainingMigrationPostgresTests` written for the migration's data move and the table's checks.
 - **Not done here:** the live replay of Step 2.30; the leave records are not in the data-rights export or touched by
   erasure (pseudonymised with the profile) — for the operator.
+
+### Review fixes (2026-12-04, branch `q32`)
+
+1. **Erasure** (`88db519e`): `ErasureExecutor` loads each trainee profile with its leave and deletes the rows directly
+   (`ErasureExecutor.ForgetLeave`), never through `RemoveLeave`, which refuses on an ended profile; the stored expected
+   completion is kept. Tests: `ErasureLeaveTests` (Infrastructure, InMemory: the erased person's leave on an ended and a
+   running profile goes, another's stays, the completion stays); `ErasureEndsOpenRecordsPostgresTests` extended (not run).
+2. **Access export** (`2f01cfc3`): `data-export.json` version 5 adds `traineeProfiles` (id, institution, curriculum,
+   start, expected completion, isActive, completedOn and deactivatedOn when ended, and each leave: fromDate, toDate, kind,
+   days). `data-export.schema.json` (a description on every field), the reference `data-export-schema.md` (regenerated
+   with `WOMBAT_WRITE_SCHEMA_REFERENCE=1`) and `CurrentSchemaVersion` moved together; the schema tests check the leave kind
+   enum against `TraineeLeaveKind`. Test: `AccessReportProfileTests.TheTraineeProfiles_CarryTheirDates_TheirEnd_AndEachLeave`.
+3. **Concurrency** (`993fb110`): both leave handlers take `ITraineeCreditLock.HoldForMoveAsync` before reading the
+   profile (after the who-may check) and commit it with the save. `ProgrammeEndWritePathTests` now requires the hold of
+   any caller of `RecordLeave`/`RemoveLeave`, with a guard that sees both handlers, and counts `ChangeProgrammeStart` as a
+   move. `TraineeLeaveCommandTests` checks the order (hold before any read, commit after the save; no commit on a refusal;
+   no hold for a caller refused outright).
+4. **A leave's length** (this commit): at most 730 days, Proposed above; validator and domain tests.
+
+Suites after the fixes (no `--no-build`): Domain 1249/1249, Application 5172/5172, Infrastructure 1373 passed and 2 skipped (1375), Architecture 60/60, Web 5630/5630. Integration not run.

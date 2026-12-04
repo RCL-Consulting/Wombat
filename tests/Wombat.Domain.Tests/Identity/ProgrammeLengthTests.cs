@@ -104,6 +104,17 @@ public sealed class ProgrammeLengthTests
     }
 
     [Fact]
+    public void Refusal_ALeaveLongerThanTwoYears()
+    {
+        var from = new DateOnly(2027, 1, 1);
+
+        Assert.Null(ProgrammeLength.Refusal(Start, [(from, from.AddDays(729), TraineeLeaveKind.LongSick)]));
+        Assert.Equal(
+            "A leave can be at most 730 days (two years). Check the dates.",
+            ProgrammeLength.Refusal(Start, [(from, from.AddDays(730), TraineeLeaveKind.LongSick)]));
+    }
+
+    [Fact]
     public void Refusal_LeaveStartingBeforeTheProgramme()
     {
         Assert.Equal(
