@@ -1,11 +1,14 @@
 ---
 id: T440
 title: An activity noun that starts with a capital vowel takes 'a', not 'an' ('a ACAT credits nothing')
-status: proposed
-priority:
+status: done
+priority: P3
 owner: agent
 depends_on: []
 created: 2026-12-04
+promoted: 2026-12-04
+started: 2026-12-04
+completed: 2026-12-04
 ---
 
 # T440 — An activity noun that starts with a capital vowel takes "a", not "an" ("a ACAT credits nothing")
@@ -31,8 +34,15 @@ lowered first letter. A theory in `ActivityPageSeedShapesTests` over ACAT, OSCE,
 
 ## Verification
 
-- [ ] "an ACAT", "an MSF", "an OSCE", "a DOPS", "a KGK" — the Web test theory.
+- [x] "an ACAT", "an MSF", "an OSCE", "a DOPS", "a KGK" — the Web test theory. `ActivityPageSeedShapesTests.Article_ReadsAnInitialismByItsLetterName`
+  (9 cases, also "an x-ray review", "an audit", "a Mini-CEX"); Web 5662, Application 5236, Architecture 60 green.
 
 ## Related
 
 T434 (the noun's lowering), `ActivityPageModel.NounOf`.
+
+## Outcome
+
+One rule, `Wombat.Application.Common.IndefiniteArticle`, now serves the activity page and the emails
+(`ActivityMovedEmail.Article` delegates to it). It also reads a lone letter before a hyphen by its name ("an x-ray review"),
+which the email rule had missed; two cases added to `ActivityMovedEmailTests`.

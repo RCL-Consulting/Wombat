@@ -197,6 +197,20 @@ public sealed class ActivityPageSeedShapesTests : TestContext
     public void NounOf_LowersEachCapitalisedWord_PartByPart_AndKeepsAnAcronym(string typeName, string noun)
         => ActivityPageModel.NounOf(typeName).Should().Be(noun);
 
+    // T440: an initialism, or a lone letter before a hyphen, goes by its letter's name; the noun is what NounOf gives.
+    [Theory]
+    [InlineData("ACAT (Paediatrics)", "an ACAT")]
+    [InlineData("MSF", "an MSF")]
+    [InlineData("OSCE", "an OSCE")]
+    [InlineData("DOPS (Paediatrics)", "a DOPS")]
+    [InlineData("KGK Teaching Session Log", "a KGK teaching session log")]
+    [InlineData("X-ray Review", "an x-ray review")]
+    [InlineData("Audit", "an audit")]
+    [InlineData("Reflective Exercise (Paediatrics)", "a reflective exercise")]
+    [InlineData("Mini-CEX (Paediatrics)", "a Mini-CEX")]
+    public void Article_ReadsAnInitialismByItsLetterName(string typeName, string phrase)
+        => ActivityPageModel.Article(ActivityPageModel.NounOf(typeName)).Should().Be(phrase);
+
     [Theory]
     [InlineData("complete", "complete it")]
     [InlineData("sign_off", "sign it off")]

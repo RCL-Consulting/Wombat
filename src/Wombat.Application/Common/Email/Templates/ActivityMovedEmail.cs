@@ -220,27 +220,8 @@ public static class ActivityMovedEmail
             ? content.ActivityTypeName
             : $"{content.ActivityTypeName} · {content.EpaCode.Trim()}";
 
-    /// <summary>"a Mini-CEX", "an ACAT": by the name's first letter, as a reader says most type names.</summary>
-    /// <summary>
-    /// "a" or "an" before a type's name, by how it is said (build review pages N4). A word by its first letter ("an
-    /// ACAT"'s A, "a Mini-CEX", "a Case-Based Discussion"); an initialism, its first word in capitals, by its first
-    /// letter's name: "an MRI review", "an SBA", "an FY review", but "a DOPS", "a UKCAT". A word such as "Unit" or "Hour"
-    /// that a vowel letter misleads is not caught; no seeded type is one.
-    /// </summary>
-    internal static string Article(string name)
-    {
-        var trimmed = (name ?? string.Empty).TrimStart();
-        if (trimmed.Length == 0)
-        {
-            return "a";
-        }
-
-        var firstWord = new string(trimmed.TakeWhile(char.IsLetter).ToArray());
-        var initialism = firstWord.Length >= 2 && firstWord.All(char.IsUpper);
-        var first = char.ToUpperInvariant(trimmed[0]);
-        var vowelSound = initialism ? "AEFHILMNORSX".Contains(first, StringComparison.Ordinal) : "AEIOU".Contains(first, StringComparison.Ordinal);
-        return vowelSound ? "an" : "a";
-    }
+    /// <summary>"a" or "an" before a type's name, by how it is said: <see cref="IndefiniteArticle.For"/> (build review N4, T440).</summary>
+    internal static string Article(string name) => IndefiniteArticle.For(name);
 
     private static EmailMessage Message(string toEmail, EmailDocument document, IReadOnlyList<string> tags)
     {

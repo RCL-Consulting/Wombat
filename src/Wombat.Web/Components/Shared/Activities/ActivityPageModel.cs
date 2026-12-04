@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Wombat.Application.Common;
 using Wombat.Application.Features.Activities.Dtos;
 using Wombat.Application.Features.Activities.Queries.ListActivityTypes;
 using Wombat.Application.Features.Activities.Services;
@@ -839,9 +840,11 @@ public sealed class ActivityPageModel
         return LowerFirstWords(name.Trim());
     }
 
-    /// <summary>"a reflective exercise", "an audit", "a KGK teaching session log".</summary>
-    public static string Article(string noun)
-        => noun.Length > 0 && "aeiou".Contains(noun[0]) ? $"an {noun}" : $"a {noun}";
+    /// <summary>
+    /// "a reflective exercise", "an audit", "a KGK teaching session log", "an ACAT", "an MSF": an initialism by its first
+    /// letter's name (T440), by the one rule the emails use (<see cref="IndefiniteArticle"/>).
+    /// </summary>
+    public static string Article(string noun) => IndefiniteArticle.With(noun);
 
     public static string Possessive(string name) => $"{name}'s";
 

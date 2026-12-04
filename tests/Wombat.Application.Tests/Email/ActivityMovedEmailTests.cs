@@ -177,6 +177,8 @@ public sealed class ActivityMovedEmailTests
     [InlineData("UKCAT practice", "a")]
     [InlineData("Observed procedure", "an")]
     [InlineData("Reflective Exercise (Paediatrics)", "a")]
+    [InlineData("X-ray review", "an")]
+    [InlineData("MSF", "an")]
     public void TheArticle_FollowsHowTheNameIsSaid(string typeName, string article)
         => ActivityMovedEmail.Article(typeName).Should().Be(article);
 
