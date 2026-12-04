@@ -47,5 +47,12 @@ BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
   with its sink and dumps), one Opus per act: 342 steps, no regression; runbook counts fixed; T433–T436 proposed. Tools
   now use PG 18's client (`4e84d943`). Result: `design/replays/2026-12-03-full/brief.md` § Result.
 
-**Next:** T157, the deploy (operator); the College follow-up (`knowledge/college-message-2026-12-followup.md`) to send;
+- **T157 done (2026-12-04): production runs master.** Deployed from here, operator approving. Dump
+  `/var/backups/wombat/pre-T157-20261204-0518.dump`; Caddyfile installed (old kept `.pre-T157`), token redaction seen;
+  95 migrations to T431, 23 types, PAED-001..015, six-level v11.1 scale, 0 warnings; smoke and cookie checks pass
+  (`smoke-test.sh` now asks `/account/profile`). The admin's password was set on the box from the env's
+  `Wombat__SeedAdminPassword` (no audit row). **Mail on production is down:** the mail host rs62.cphost.co.za drops all
+  traffic from 172.236.8.144 (after failed SMTP logins on a stale password, now fixed); ticket with the host; T437 proposed.
+
+**Next:** T437 when the host replies (test 465 from the box, then a reset); the College follow-up (`knowledge/college-message-2026-12-followup.md`) to send;
 T433–T436 for the operator to rank.

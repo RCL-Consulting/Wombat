@@ -9,7 +9,8 @@
 # Run on the server, as root. Optional first argument overrides the base URL:
 #   Get-Content -Raw deploy/verify/smoke-test.sh | ssh root@<host> "tr -d '\r' | bash -s"
 #
-# Good looks like: every row HTTP 200 and AUTHED YES. An AUTHED NO means the login
+# Good looks like: every row HTTP 200 and AUTHED YES, but /admin/adoptions, which answers 302 titled Curricula: adoption
+# moved onto Curricula in T392 and the old address forwards there. An AUTHED NO means the login
 # silently failed and the page fell back to the sign-in screen. The last row is the
 # anonymous MSF respondent page, whose good answer is printed under it (T205).
 #
@@ -29,7 +30,7 @@ curl -sS -o /dev/null -b "$JAR" -c "$JAR" \
 
 pages=( "/" "/admin/users" "/admin/colleges" "/admin/curricula" "/admin/epas" \
         "/admin/adoptions" "/admin/invitations" "/admin/audit" "/admin/jobs" \
-        "/admin/institutions" "/account/manage" )
+        "/admin/institutions" "/account/profile" )
 
 printf '%-24s %-6s %-7s %s\n' PAGE HTTP AUTHED TITLE
 printf '%-24s %-6s %-7s %s\n' "------------------------" "----" "------" "-----"

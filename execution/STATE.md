@@ -13,13 +13,13 @@ and appeals (T366, with T367), 10 the MSF campaign (T369), 11 onboarding (T373),
 and exit (T379), 14 data rights (T387), 15 an institution adopts the catalogue (T392), 16 the College keeps the
 national catalogue (T394), 17 the activity-type builder (T398), 18 platform operations (T400), 19 the emails (T403
 with T320), 20 the PDFs (T405 with T310, `9eb68678`), each designed, replayed and in the design system; and **flow 21, the builder's
-editors (T420, `1bd18cf4`; T019's features), done 2026-12-03, design system version 67**. Left: the deploy, the College's. On GitHub (RCL-Consulting/Wombat, public).
+editors (T420, `1bd18cf4`; T019's features), done 2026-12-03, design system version 67**. **Deployed to production 2026-12-04 (T157)**; left: the College's, and mail on production (T437). On GitHub (RCL-Consulting/Wombat, public).
 
 ## Now
 
 - **The runbook** (`knowledge/scenario-paediatrics/`): **replayed whole on 2026-12-03** against master, PG 18 and a sink
   (`design/replays/2026-12-03-full/`): 342 steps, no regression; earlier: T403 (2026-11-29); acts 4, 5, A.1 and A.7.12 against flow 20 (T405); acts 1-3 fresh against flow 21 (T420, 12-03): no regression.
-- **Open: 6 queued (T157; T139, T146, T152, T153, T171 gated); none in progress; 1 blocked (T128); 4 proposed (T433–T436, from the full replay).**
+- **Open: 5 queued (T139, T146, T152, T153, T171, gated); none in progress; 1 blocked (T128); 5 proposed (T433–T436 from the full replay; T437, production's mail).**
   From the College's answers: T429, T430, T431, T170 and T432 done 2026-12-03. T275 done: dev on PG 18.
   - **Two drains** (2026-12-01, 12-02): 79 closed; then T106 split, T421 (F1), T420 (flow 21). T406, T415 done.
 - **Gated on the College or the operator:** T139, T170, T146, T152, T153, T171 (answered 2026-12-03, § 3F; follow-up `college-message-2026-12-followup.md` ready).
@@ -30,11 +30,9 @@ editors (T420, `1bd18cf4`; T019's features), done 2026-12-03, design system vers
 
 ## Next
 
-- **T157, the deploy (operator).**
-  - Take a `pg_dump` first. The migrations since the 16 September build are many, and T130, T219 and T281 empty the
-    progress table for the bootstrapper to refill.
-  - Check that production sets `Email__SmtpHost`; `caddy validate` the new log filter; the new cookie signs all out.
-- Send the College the § 3F questions; decide T128 and T275 (dev to PG 18). Then the proposals, the operator's pick.
+- **T437:** the mail host (rs62.cphost.co.za) blocks production's IP; ticket raised 2026-12-04. When lifted: test 465
+  from the box, then a password reset.
+- Send the College the follow-up; decide T128. Then the proposals (T433–T437), the operator's pick.
 
 ## Open questions
 
