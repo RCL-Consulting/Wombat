@@ -33,8 +33,25 @@ menu link, or the page, must ask for a fresh read). Check every list page reache
 
 ## Verification
 
-- [ ] Pressing the open page's own menu item shows changes made since it loaded — bUnit, for Invitations and one other list
+- [x] Pressing the open page's own menu item shows changes made since it loaded — bUnit, for Invitations and one other list
 
 ## Related
 
 `design/replays/2026-12-03-full/brief.md`.
+
+## Done (2026-12-04)
+
+**Root cause.** A link to the address already open (its own menu item) is a navigation blazor.web.js still reports
+(`pushState` + `LocationChanged`), and the router answers it by handing the page it already has the same parameters:
+the component is kept, `OnInitialized` does not run again, and every list that reads there (Invitations, Institutions,
+and most of the menu's lists) kept what it read when it opened.
+
+**Fix, once, in the shell.** `MainLayout` keys `<main>`'s `<article>` by a count of navigations whose absolute address
+equals the one already shown (no `#`). Such a navigation draws the page afresh, so it reads again; any page, no
+per-page code. A change of query (a filter, a tab) is left to the page, as before. Pages that read in
+`OnParametersSetAsync` (Users, Programme trainees) read twice on such a press (the router's parameter set, then the
+new instance): accepted. DESIGN.md § the shell carries the rule.
+
+**Evidence.** `tests/Wombat.Web.Tests/Navigation/SameAddressNavigationTests.cs`: Invitations and Institutions, pressed
+again, show the rows changed since they opened (2 reads); a navigation to another address (a query) does not redraw
+(1 read). Both re-read tests fail with the layout change stashed. Web suite 5627/5627.

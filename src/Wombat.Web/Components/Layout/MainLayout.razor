@@ -87,7 +87,10 @@
         </header>
 
         <main>
-          <article>
+          @* Keyed by how often the page shown has been asked for again (T433): a link to the address already open, its own
+             menu item above all, is a navigation the router answers by handing the same page the same parameters, so a
+             page that reads in OnInitialized kept what it read. A new key draws it afresh, and it reads again. *@
+          <article @key="_pageReads">
             @Body
           </article>
         </main>
@@ -109,7 +112,7 @@
       </header>
 
       <main>
-        <article>
+        <article @key="_pageReads">
           @Body
         </article>
       </main>
@@ -145,12 +148,33 @@
 
   private bool OnTheErrorPage => Route?.PageType == typeof(Pages.Error);
 
-  protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+  /// <summary>How many navigations went to the address already shown: the page's key, so each one draws it afresh (T433).</summary>
+  private int _pageReads;
 
-  /// <summary>Every navigation replaces the phone toggle, unchecked: the menu closes, whatever the page.</summary>
+  /// <summary>The address shown, absolute, as the last navigation left it.</summary>
+  private string _location = "";
+
+  protected override void OnInitialized()
+  {
+    _location = Navigation.Uri;
+    Navigation.LocationChanged += OnLocationChanged;
+  }
+
+  /// <summary>
+  /// Every navigation replaces the phone toggle, unchecked: the menu closes, whatever the page. One to the address already
+  /// shown also replaces the page (T433): the router gives the page it has the same parameters, and a page reads in
+  /// OnInitialized, so pressing its own menu item showed what it read when it opened. Only the same address, whole: a
+  /// change of query (a filter, a tab) is the page's own to answer, and a same-page #anchor never reaches the circuit.
+  /// </summary>
   private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
   {
     _navigations++;
+    if (string.Equals(e.Location, _location, StringComparison.Ordinal) && !e.Location.Contains('#'))
+    {
+      _pageReads++;
+    }
+
+    _location = e.Location;
     _ = InvokeAsync(StateHasChanged);
   }
 

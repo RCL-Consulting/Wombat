@@ -533,6 +533,11 @@ from 641px                                          below 641px, folded        b
     accessible name and its title; the bar cuts it at 28 characters (`max-width: 28ch`) with an ellipsis. An account
     with no name shows its email, cut the same way. On My account the name is the current page: `aria-current="page"`
     and a 3px `--secondary-color` underline (R2-Rules § 3).
+- **The page is drawn afresh by a navigation to the address shown** (T433). `<main>`'s `<article>` is keyed (`@key`) by a
+  count of the circuit's navigations whose address, whole, is the one already shown: the router answers such a navigation
+  by handing the page it has the same parameters, so a list read in `OnInitialized` kept what it read when its own menu
+  item was pressed. A change of query is not one of them (a filter, a tab: the page answers it), and a same-page `#anchor`
+  never reaches the circuit. No page needs code of its own for it.
 - **Below 641px** the header is a grid of its own: the bar's row (brand, role, toggle), the panel's and the foot's.
   - **The phone bar**, on `--sidebar-gradient-start`, solid (the header's ground): the brand, "Acting as" over the role's
     label (right-aligned, at most 120px wide, two lines at most, never cut: the bar grows), and the Menu toggle.
