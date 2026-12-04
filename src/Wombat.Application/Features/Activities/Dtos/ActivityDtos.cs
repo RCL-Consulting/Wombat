@@ -544,7 +544,19 @@ public sealed record ActivityDetailDto(
 
     /// <inheritdoc cref="EpaCode" />
     public bool? EpaInForce { get; init; }
+
+    /// <summary>
+    /// The move to the current version of the form this caller may ask for (T171, D64): the version the activity was
+    /// filed on and the type's current one. Set by <c>ActivityService.GetDetailAsync</c> only when every rule that does not
+    /// read the data allows it (a superseded version, a state that is not final in either, the same credit, and the
+    /// author before anyone else has acted, or an Administrator); null otherwise. Whether the data fits is judged when it
+    /// is asked for.
+    /// </summary>
+    public ActivityVersionMoveDto? CurrentVersionMove { get; init; }
 }
+
+/// <summary>An activity's move from the version it was filed on to its type's current one (T171, D64).</summary>
+public sealed record ActivityVersionMoveDto(int FromVersion, int ToVersion);
 
 /// <summary>
 /// Who has an activity now, as the status card and My activities' "Who has it now" column read it (T342, B7). Told from

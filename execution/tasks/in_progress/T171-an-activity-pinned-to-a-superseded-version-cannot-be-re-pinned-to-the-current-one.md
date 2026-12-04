@@ -51,12 +51,34 @@ An explicit, audited "move to the current version" for an activity whose pinned 
 
 ## Verification
 
-- [ ] An activity pinned to a superseded version whose data fits the current version can be re-pinned, and can then be
-      completed. Application test, and in the browser on dev after a republish.
-- [ ] A re-pin whose data or state does not fit is refused with a reason and changes nothing. Application test.
-- [ ] A re-pin across differing credit rules behaves as decided. Test.
-- [ ] The re-pin is recorded with both versions and the actor. Test.
-- [ ] Full suite green, no `--no-build`.
+- [x] An activity pinned to a superseded version whose data fits the current version can be re-pinned, and can then be
+      completed. Application test `MoveToCurrentVersionTests.TheAuthor_MovesTheStrandedRequestToTheCurrentVersion_AndItsAssessorCanThenCompleteIt`
+      (T107's stranded form: Complete unavailable on v1, moved by the author, completed by the assessor on v2). **The
+      browser check on dev after a republish was not done here; it is left to the next replay.**
+- [x] A re-pin whose data or state does not fit is refused with a reason and changes nothing. `MoveToCurrentVersionTests`:
+      a field the current form lacks, a value its options refuse, a state its workflow lacks, a finished activity, a
+      nominee whose rule changed (T102), the nominee and the author after someone else acted, a stale read; each asserts
+      the version, `UpdatedOn` and the audit log unchanged, and that the words carry no id.
+- [x] A re-pin across differing credit rules behaves as decided (refused, D64). `AcrossDifferingCreditRules_TheMoveIsRefused_AndNotOffered`;
+      the canonical compare by `CreditRulesWrittenDifferently_ButAlike_AreTheSameCredit_SoTheMoveIsAllowed`.
+- [x] The re-pin is recorded with both versions and the actor. `TheMove_IsAudited_WithBothVersionsAndTheActor_AndAnAdministratorMayMakeItAfterOthersHaveActed`
+      (audit row `ActivityMovedToCurrentVersion`). The button's visibility: bUnit `ActivityPageTests.TheMoveToTheCurrentVersion_*`
+      and `ARefusedMoveToTheCurrentVersion_SaysWhatDoesNotFit`.
+- [x] Full suite green, no `--no-build`: Domain 1274, Application 5209, Infrastructure 1375 (+2 skipped), Architecture 60,
+      Web 5653. Integration not run (to run once on master); no migration.
+
+## Outcome
+
+Built on branch `q35-t171` as D64 (Proposed, `EPA-PROGRAMME.md` § 3; D33 part 2 addressed). `MoveActivityToCurrentVersionCommand`
+→ `ActivityService.MoveToCurrentVersionAsync` (`ActivityService.CurrentVersion.cs`): the author before anyone else has
+acted, or an Administrator; a state final in neither version and present in the current workflow; refused when the
+versions credit differently (canonical credit rules, instrument, scale of each rating credit reads); the data checked
+against the current form (no lost or hidden value, Draft formats, self-nomination, the nominee gate on changed rules, the
+date and tool gates on what the form reads differently), all before the first mutation. Writes the version, the two
+stamps and an audit row; no history row (every move reader would take it for a move), no data change, no credit. The
+page shows `CurrentVersionCard` ("Move to version n") only when `ActivityDetailDto.CurrentVersionMove` is set. Limit: a
+field the current version newly requires of the author is not checked. Documented in CUSTOMIZATION.md, DESIGN.md and
+CLAUDE.md's seed-folder note.
 
 ## Related
 

@@ -867,6 +867,29 @@ So a republish that renames a field or a state, or stops rating, changes nothing
 and `ARowPinnedToAVersionThatRatesNothing_IsNotCharted_ThoughItsTypeRatesNow` hold it. A new reader of an existing
 activity reads the pin.
 
+### Moving an activity to the current version (T171, D64)
+
+A pin is for life unless someone asks to move it. `MoveActivityToCurrentVersionCommand` (`ActivityService.MoveToCurrentVersionAsync`,
+`ActivityService.CurrentVersion.cs`) moves an activity filed on a superseded version onto its type's current one, and the
+activity page offers it as a card, "Move to version n" (`CurrentVersionCard`), only where `ActivityDetailDto.CurrentVersionMove`
+says the rules allow it. The rules are D64 (`knowledge/EPA-PROGRAMME.md` § 3):
+
+- **Who:** the author (subject or creator) while nobody else has acted, or an Administrator.
+- **When:** the activity's state is final in neither version and exists in the current workflow.
+- **Credit:** refused unless both versions credit alike: credit rules compared canonically (parsed and serialised, never
+  the stored jsonb against serializer output), the same instrument, and the same `scale_key` on each rating credit reads.
+  So D8's premise holds: what an activity counts for is the version it was filed on.
+- **Fit:** the stored data, unchanged, against the current form: no value in a field it lacks or hides, formats as
+  `validation: draft` checks them, no `field:` field naming the subject, the nominee gate on each nominee whose rule
+  changed, and the encounter-date and EPA→tool gates only where the current form reads the date or evidence EPA from
+  another field. All before the first mutation; a refusal is answered in words, by label.
+- **Writes:** `Activity.MoveToVersion` (the version and the moment), the encounter date and EPA re-stamped from the current
+  form, and an audit row `ActivityMovedToCurrentVersion` with both versions and the actor. Never the data, never credit,
+  and no history row: every reader of an activity's last move would read one as a move.
+
+The motivating case is a request whose old version left the assessor's fields to the author (T107 lists its Complete as
+unavailable): the author moves it, and the assessor completes it on the current form.
+
 ## Trade-offs, honestly
 
 **What this buys you**

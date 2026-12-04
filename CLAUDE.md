@@ -260,7 +260,8 @@ Three things follow:
   round-trips Parse+Serialize, so a property with no `Serialize` half is dropped at publish with no error:
   the JSON parses, the builder shows the setting, the feature silently dies. `SeedRoundTripTests` guards
   this; add to it when you add a property.
-- **In-flight activities stay pinned to their old version** and are not unblocked by a republish.
+- **In-flight activities stay pinned to their old version** and are not unblocked by a republish; their author (before
+  anyone else acts) or an Administrator may move one to the current version when it fits and credits alike (T171, D64).
 - `Wombat__RefreshSeededActivityTypes=false` disables the republish while still logging what differs.
 - **`WbaToolKey` is not in a seed folder.** It is declared on the type's
   `ActivityTypeSeedCatalogue` entry (required, so a new seed must say which instrument it is), written on create, and

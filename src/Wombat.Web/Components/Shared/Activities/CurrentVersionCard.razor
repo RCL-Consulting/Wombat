@@ -1,0 +1,79 @@
+@using Wombat.Application.Features.Activities.Commands.MoveActivityToCurrentVersion
+@using Wombat.Application.Features.Activities.Dtos
+@inject IScopedSender Sender
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ILogger<CurrentVersionCard> Logger
+
+@*
+  Move to the current version of the form (T171, D64; CUSTOMIZATION.md § Moving an activity to the current version): on
+  the activity page, under the status card, only when the server offers it (ActivityDetailDto.CurrentVersionMove: the
+  author before anyone else has acted, or an Administrator, on an activity not finished whose type has published a later
+  version that credits alike). One detail card: the sentence and the button. Every answer, a refusal included, is handed
+  to the page (OnResult), which reads the activity again and shows it in its result region; a refusal says what does not
+  fit.
+*@
+<section class="detail-card" aria-labelledby="current-version-title">
+  <h2 id="current-version-title" class="activity-card-title">@CurrentVersionWords.Title</h2>
+  <p id="current-version-body">@CurrentVersionWords.Body(Move.FromVersion, Move.ToVersion)</p>
+  <FormActions>
+    <button type="button" class="btn btn-primary" aria-describedby="current-version-body"
+            aria-disabled="@InFlight.AriaDisabled(_sending)" @onclick="MoveAsync">
+      @(_sending ? CurrentVersionWords.Moving : CurrentVersionWords.Button(Move.ToVersion))
+    </button>
+  </FormActions>
+</section>
+
+@code {
+  private bool _sending;
+
+  /// <summary>The activity's id.</summary>
+  [Parameter, EditorRequired] public int ActivityId { get; set; }
+
+  /// <summary>The move the server offers this reader.</summary>
+  [Parameter, EditorRequired] public ActivityVersionMoveDto Move { get; set; } = default!;
+
+  /// <summary>The state the page read, which the command carries back.</summary>
+  [Parameter, EditorRequired] public string State { get; set; } = string.Empty;
+
+  /// <summary>The last write the page read, which the command carries back.</summary>
+  [Parameter] public DateTime UpdatedOn { get; set; }
+
+  /// <summary>The answer, a refusal too: the page reads the activity again and shows it.</summary>
+  [Parameter] public EventCallback<MoveToCurrentVersionResult> OnResult { get; set; }
+
+  /// <summary>The send failed (not a refusal): the page shows <see cref="CurrentVersionWords.Failed" />.</summary>
+  [Parameter] public EventCallback OnFailed { get; set; }
+
+  private async Task MoveAsync()
+  {
+    if (_sending)
+    {
+      return;
+    }
+
+    _sending = true;
+    MoveToCurrentVersionResult? result = null;
+    try
+    {
+      var principal = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+      result = await Sender.Send(new MoveActivityToCurrentVersionCommand(principal, ActivityId, State, UpdatedOn));
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+      Logger.LogError(exception, "Activity {ActivityId} could not be moved to the current version of its form.", ActivityId);
+    }
+    finally
+    {
+      _sending = false;
+    }
+
+    if (result is null)
+    {
+      await OnFailed.InvokeAsync();
+    }
+    else
+    {
+      await OnResult.InvokeAsync(result);
+    }
+  }
+}

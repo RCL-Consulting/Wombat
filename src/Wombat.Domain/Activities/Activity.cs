@@ -196,6 +196,28 @@ public sealed class Activity
     }
 
     /// <summary>
+    /// Pins the activity to a later published version of its type (T171, D64): the version, and the moment of the write.
+    /// Nothing else: not the data, not the state, and no history row. Which version, who may, and what must fit first are
+    /// <c>ActivityService.MoveToCurrentVersionAsync</c>'s to decide; it re-stamps the encounter date and EPA itself.
+    /// </summary>
+    public void MoveToVersion(int version, DateTime occurredOn)
+    {
+        if (version <= SchemaVersion)
+        {
+            throw new InvalidOperationException(
+                $"An activity moves only to a later version of its form; it is on version {SchemaVersion}.");
+        }
+
+        if (occurredOn.Kind != DateTimeKind.Utc)
+        {
+            throw new ArgumentException("A move's moment is UTC.", nameof(occurredOn));
+        }
+
+        SchemaVersion = version;
+        UpdatedOn = occurredOn;
+    }
+
+    /// <summary>
     /// Records a draft save that dropped a hidden field's value (T425 review): a history row with the reserved key
     /// <see cref="Workflow.Workflow.DraftSaveTransitionKey" /> from the current state to itself, its snapshot the saved data
     /// and <see cref="ActivityTransition.DroppedJson" /> what the save removed. No move: the state does not change, and every

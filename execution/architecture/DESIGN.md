@@ -4730,6 +4730,15 @@ snapshot line (`/committee/reviews/{id}#snap-{itemId}`); the page takes `.activi
 hides the trail's back crumb, so there is one back link, never two, a 44px row there. A forged, unknown or unreadable
 id leaves the page as it is and names nobody.
 
+**Move to the current version of the form** (T171, D64): under the status card, beside Name another assessor's card and
+built as it is, a `section.detail-card` (`aria-labelledby="current-version-title"`, `CurrentVersionCard`) with the
+`h2.activity-card-title` "A newer version of this form", one sentence (`#current-version-body`: "This activity was filed
+on version 1 of the form; the current version is 2. Moving it keeps what it holds and its history, and from then on it
+follows the current form.") and one `.btn-primary`, "Move to version 2", described by that sentence. Drawn only when the
+server offers it (`ActivityDetailDto.CurrentVersionMove`). Every answer, a refusal too, reads the page again and goes to
+the result region: "Moved to version 2 of the form." in bold, or "Not moved." and the refusal's words, which name fields
+and states by their labels (`CurrentVersionWords`).
+
 ### Form page
 
 ```

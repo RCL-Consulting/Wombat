@@ -7,6 +7,7 @@ using FluentAssertions;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Wombat.Application.Features.Activities.Commands.MoveActivityToCurrentVersion;
 using Wombat.Application.Features.Activities.Commands.SaveActivityDraft;
 using Wombat.Application.Features.Activities.Commands.TransitionActivity;
 using Wombat.Application.Features.Activities.Dtos;
@@ -111,6 +112,71 @@ public sealed class ActivityPageTests : TestContext
 
         Text(cut.Find(".activity-status"), ".activity-status-headline").Should().Be(
             $"Your move. Pieter Smit reassigned it to you on {ActivityMoments.When(reassignedAt)}.");
+    }
+
+    // ---- T171, D64: the move to the current version of the form ----
+
+    [Fact]
+    public void TheMoveToTheCurrentVersion_IsShown_WhenTheServerOffersIt()
+    {
+        var offered = Requested() with { CurrentVersionMove = new ActivityVersionMoveDto(1, 2) };
+
+        var cut = Render(new PageSender(offered));
+
+        var card = cut.Find("section[aria-labelledby='current-version-title']");
+        card.ClassList.Should().Contain("detail-card");
+        card.QuerySelector("h2")!.TextContent.Trim().Should().Be("A newer version of this form");
+        Text(card, "#current-version-body").Should().Be(
+            "This activity was filed on version 1 of the form; the current version is 2. Moving it keeps what it holds " +
+            "and its history, and from then on it follows the current form.");
+        var button = card.QuerySelector("button")!;
+        button.TextContent.Trim().Should().Be("Move to version 2");
+        button.ClassList.Should().Contain(["btn", "btn-primary"]);
+    }
+
+    [Fact]
+    public void TheMoveToTheCurrentVersion_IsNotShown_WhenTheServerDoesNotOfferIt()
+    {
+        var cut = Render(new PageSender(Requested()));
+
+        cut.FindAll("#current-version-title").Should().BeEmpty("the server did not offer it to this reader");
+    }
+
+    [Fact]
+    public void TheMoveToTheCurrentVersion_SendsTheStateRead_AndSaysWhatHappened_InTheResult()
+    {
+        var offered = Requested() with { CurrentVersionMove = new ActivityVersionMoveDto(1, 2) };
+        var sender = new PageSender(offered, Requested())
+        {
+            VersionMoveResult = new MoveToCurrentVersionResult(MoveToCurrentVersionOutcome.Moved, null, 1, 2)
+        };
+        var cut = Render(sender);
+
+        cut.Find("section[aria-labelledby='current-version-title'] button").Click();
+
+        cut.WaitForState(() => cut.FindAll("#current-version-title").Count == 0);
+        var move = sender.VersionMoves.Should().ContainSingle().Which;
+        move.ActivityId.Should().Be(7);
+        move.ExpectedState.Should().Be("requested");
+        move.ExpectedUpdatedOn.Should().Be(offered.Activity.UpdatedOn);
+        cut.Find("#activity-result").TextContent.Should().Contain("Moved to version 2 of the form.");
+    }
+
+    [Fact]
+    public void ARefusedMoveToTheCurrentVersion_SaysWhatDoesNotFit()
+    {
+        var offered = Requested() with { CurrentVersionMove = new ActivityVersionMoveDto(1, 2) };
+        var sender = new PageSender(offered)
+        {
+            VersionMoveResult = MoveToCurrentVersionResult.Refused(
+                "The current version of the form has no Ward round note, so moving would lose what this activity holds there.", 1, 2)
+        };
+        var cut = Render(sender);
+
+        cut.Find("section[aria-labelledby='current-version-title'] button").Click();
+
+        cut.WaitForState(() => cut.Find("#activity-result").TextContent.Contains("Not moved."));
+        cut.Find("#activity-result [role='alert']").TextContent.Should().Contain("has no Ward round note");
     }
 
     [Fact]
@@ -1341,6 +1407,11 @@ public sealed class ActivityPageTests : TestContext
 
         public List<SaveActivityDraftCommand> Saves { get; } = [];
 
+        /// <summary>What <see cref="MoveActivityToCurrentVersionCommand" /> answers (T171).</summary>
+        public MoveToCurrentVersionResult? VersionMoveResult { get; set; }
+
+        public List<MoveActivityToCurrentVersionCommand> VersionMoves { get; } = [];
+
         public Exception? TransitionFailure { get; set; }
 
         public Exception? SaveFailure { get; set; }
@@ -1420,6 +1491,9 @@ public sealed class ActivityPageTests : TestContext
                     }
 
                     return Task.FromResult((TResponse)(object)_details[^1]!.Activity);
+                case MoveActivityToCurrentVersionCommand versionMove:
+                    VersionMoves.Add(versionMove);
+                    return Task.FromResult((TResponse)(object)VersionMoveResult!);
                 case GetActivityCountLineQuery countLine:
                     CountLineReads.Add(countLine);
                     if (CountLineFailure is not null)

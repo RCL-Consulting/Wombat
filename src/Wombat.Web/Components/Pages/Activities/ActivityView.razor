@@ -131,6 +131,18 @@ else
     <RenominateCard @key="renominate.UpdatedOn" Options="renominate" OnResult="RenominatedAsync" OnFailed="RenominateFailed" />
   }
 
+  @if (model.Detail.CurrentVersionMove is { } versionMove)
+  {
+    @* T171, D64: offered only where the server allows the move; whether the data fits is judged when it is asked for. *@
+    <CurrentVersionCard @key="model.Activity.UpdatedOn"
+                        ActivityId="@model.Activity.Id"
+                        Move="versionMove"
+                        State="@model.Activity.CurrentState"
+                        UpdatedOn="@model.Activity.UpdatedOn"
+                        OnResult="MovedToCurrentVersionAsync"
+                        OnFailed="MoveToCurrentVersionFailed" />
+  }
+
   var fills = FillsASection;
   <div class="details-grid activity-grid">
     @* A reader with a section to fill has About under the bar on a phone: drawn twice, one each side of 641px, the
@@ -592,6 +604,26 @@ else
     _resultKind = ReassignWords.IsRefusal(result) ? "warning" : "success";
     _resultTitle = ReassignWords.Lead(result);
     _resultText = ReassignWords.Detail(result);
+    _result?.FocusAfterRender();
+  }
+
+  // T171, D64: every answer, a refusal too, reads the activity again, so the card goes once the move is made or no longer
+  // offered, and the result region says what happened.
+  private async Task MovedToCurrentVersionAsync(Wombat.Application.Features.Activities.Commands.MoveActivityToCurrentVersion.MoveToCurrentVersionResult result)
+  {
+    var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+    await LoadAsync(user);
+    _resultKind = CurrentVersionWords.IsRefusal(result) ? "warning" : "success";
+    _resultTitle = CurrentVersionWords.Lead(result);
+    _resultText = CurrentVersionWords.Detail(result);
+    _result?.FocusAfterRender();
+  }
+
+  private void MoveToCurrentVersionFailed()
+  {
+    _resultKind = "warning";
+    _resultTitle = CurrentVersionWords.Failed;
+    _resultText = null;
     _result?.FocusAfterRender();
   }
 

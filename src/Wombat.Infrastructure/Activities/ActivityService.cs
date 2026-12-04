@@ -1184,7 +1184,11 @@ public sealed partial class ActivityService : IActivityService
         return new ActivityDetailDto(
             Map(activity),
             OrderBySchema(schema, writableFieldKeys),
-            availableActions);
+            availableActions)
+        {
+            // T171, D64: offered only where the rules that do not read the data allow it; the data is judged when asked.
+            CurrentVersionMove = CurrentVersionMoveFor(activity, principal)
+        };
     }
 
     /// <summary>

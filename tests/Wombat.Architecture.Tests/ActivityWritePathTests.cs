@@ -53,7 +53,8 @@ public class ActivityWritePathTests
         ["StageCompletedAsync"] = "Write: BuildDraftActivity per row, the encounter-date future check (T160), the nominee gate, the actor gate and validation per row, and AddRange only after the whole batch has passed.",
         ["GetDetailAsync"] = "Read: behind the T101 read gate. Writes nothing.",
         ["ReassignAsync"] = "Write (T359, T412): the T101 read gate, the caller as staff (reach settled by the handler) or as the author while the nominee can no longer be named, a state waiting on one named person, the expected state and last write, the nominee gate on every field written, before RecordReassignment; no credit.",
-        ["GetReassignOptionsAsync"] = "Read: behind the T101 read gate and the reassignment's own conditions. Writes nothing."
+        ["GetReassignOptionsAsync"] = "Read: behind the T101 read gate and the reassignment's own conditions. Writes nothing.",
+        ["MoveToCurrentVersionAsync"] = "Write (T171, D64): the T101 read gate, the expected state and last write, the caller (the author before anyone else has acted, or an Administrator), a state final in neither version, the same credit in both, then the stored data against the current form (no field it lacks, nothing it hides, Draft validation), the self-nomination guard, the nominee gate on every nominee whose rule changed, and the encounter-date and EPA→tool gates on what the current form reads differently, before MoveToVersion; never the data, no history row, no credit."
     };
 
     /// <summary>

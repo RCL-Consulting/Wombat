@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Wombat.Application.Features.Activities.Commands.MoveActivityToCurrentVersion;
 using Wombat.Application.Features.Activities.Commands.ReassignActivity;
 using Wombat.Application.Features.Activities.Dtos;
 
@@ -102,5 +103,18 @@ public interface IActivityService
         int activityId,
         ReassignAs @as,
         ClaimsPrincipal principal,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Moves an activity filed on a superseded version of its type onto the current one (T171, D64): the T101 read gate,
+    /// the caller (the author before anyone else has acted, or an Administrator), a state final in neither version, the
+    /// same credit in both, the expected state and last write, the data against the current form (formats, no field it
+    /// lacks, nothing it hides), the self-nomination guard, the nominee gate on every nominee whose rule changed, and the
+    /// encounter-date and EPA-to-tool gates on what the current form reads differently; all before the first mutation.
+    /// Writes the version, the two stamps and an audit row; never the data, never a history row, never credit. Answers
+    /// every refusal; throws only for a failure.
+    /// </summary>
+    Task<MoveToCurrentVersionResult> MoveToCurrentVersionAsync(
+        MoveToCurrentVersionInput input,
         CancellationToken cancellationToken = default);
 }
