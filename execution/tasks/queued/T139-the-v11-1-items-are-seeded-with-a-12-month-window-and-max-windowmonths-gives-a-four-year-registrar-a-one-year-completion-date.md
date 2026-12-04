@@ -48,3 +48,12 @@ Nothing is live, so a re-seed is fine.
 ## Related
 
 [T130] (D19, left alone there); `AdmitTrainee.cs:81-82,126`; `PaediatricCatalogueSeeder.BuildCurriculumItem`.
+
+## The College's answer, 2026-12-04 (EPA-PROGRAMME § 3F, the follow-up's question 3)
+
+"Yes - fixed 4 years. However when they go on maternity leave or long sick leave this time gets added. For them to have
+a full 4 years training in months." So the expected completion date is **48 months of training** from the programme
+start, pushed out by the length of recorded leave. Not a `max(WindowMonths)` and not a per-item value. Wombat records
+no leave today, so this task needs a way to record an interruption (from, to, kind: maternity, long sick leave) on the
+trainee's profile, and the completion date reads start + 48 months + the leave. Open for the operator: whether leave
+also pauses semester targets and the six-months-before-a-sitting count (T430). It is no longer gated on the College.

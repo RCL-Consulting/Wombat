@@ -54,5 +54,10 @@ BRIEF § 11 lessons `a2120eee`. Worktrees t420* and scratch DBs removed.
   `Wombat__SeedAdminPassword` (no audit row). **Mail on production is down:** the mail host rs62.cphost.co.za drops all
   traffic from 172.236.8.144 (after failed SMTP logins on a stale password, now fixed); ticket with the host; T437 proposed.
 
+- **The College answered the follow-up (2026-12-04, pasted):** § 3F's second table. Review dates are each university's,
+  six-monthly (T438 proposed); 4 years plus leave (T139 notes; needs leave recording); audit on EPA 10 (T439 proposed);
+  the self-assessment form is in the logbook, attachment not received; other-institution assessors stay out (T152:
+  operator's drop or keep); D36 closed (MSF evidence only). Linode firewall `wombat` attached (deploy/README).
+
 **Next:** T437 when the host replies (test 465 from the box, then a reset); the College follow-up (`knowledge/college-message-2026-12-followup.md`) to send;
 T433–T436 for the operator to rank.
