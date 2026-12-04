@@ -2671,7 +2671,8 @@ count line and the portfolio's per-EPA section all read it, never the catalogue 
 the catalogue does after the end rewrites the record: an item added since (an institution's own KGK-001) gets no card
 and no shortfall, a changed target is not read, and an EPA paused since keeps its card and its periods, headed "PAED-012
 (no longer in use)" (the code a link, the mark a muted `span.paused-mark` after it, as `EpaLabel` marks it, T255) and
-counted in the standing and the exit rule as it stood. Codes and titles are read live, so a correction still shows.
+counted in the standing and the exit rule as it stood. Codes and titles are the ones the list ended with (T436), so a
+retitle after the end, as Step 6.14's, does not reach the record or its portfolio; a running programme reads them live.
 T158's rule, that a paused EPA leaves the progress pages, is a running programme's. On the EPA page of an ended record,
 such an EPA has no "credited if it is restored" alert (`ProgressWords.PausedRow` is a running programme's: nothing
 after the last day credits), lists its periods in the ended lines, and its Entrustment panel is the standing's, as for

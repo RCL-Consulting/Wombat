@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Wombat.Application.Common.Interfaces;
+using Wombat.Application.Features.Curricula;
 using Wombat.Application.Features.Epas;
 using Wombat.Application.Features.MultiSourceFeedback;
 using Wombat.Domain.Activities;
@@ -110,12 +111,17 @@ internal sealed record PortfolioFieldReferences(
     /// </summary>
     /// <param name="schemas">Each pin's schema, or no entry where it has none that parses; those activities print raw.</param>
     /// <param name="subjectUserId">The trainee the export is about. A campaign is looked up only among theirs.</param>
+    /// <param name="epaNames">
+    /// An ended programme's EPA names (T436, <see cref="ProgrammeItems.EndedEpaNames" />): an EPA on the list it ended with
+    /// is named as the programme left it. Null or empty, every EPA by its live name.
+    /// </param>
     public static async Task<PortfolioFieldReferences> LoadAsync(
         IApplicationDbContext dbContext,
         IEnumerable<Activity> activities,
         IReadOnlyDictionary<(int ActivityTypeId, int Version), FormSchema> schemas,
         string subjectUserId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IReadOnlyDictionary<int, EndedEpaName>? epaNames = null)
     {
         var epaIds = new HashSet<int>();
         var evidenceEpaIds = new HashSet<int>();
@@ -171,11 +177,15 @@ internal sealed record PortfolioFieldReferences(
         var wantedEpaIds = epaIds.Union(evidenceEpaIds).ToArray();
         var epas = wantedEpaIds.Length == 0
             ? []
-            : await dbContext.Set<Epa>()
+            : (await dbContext.Set<Epa>()
                 .AsNoTracking()
                 .Where(epa => wantedEpaIds.Contains(epa.Id))
                 .Select(epa => new { epa.Id, epa.Code, epa.Title, epa.IsActive })
-                .ToListAsync(cancellationToken);
+                .ToListAsync(cancellationToken))
+                .Select(epa => epaNames?.GetValueOrDefault(epa.Id) is { } ended
+                    ? epa with { Code = ended.Code, Title = ended.Title }
+                    : epa)
+                .ToList();
         var epaLabels = epas
             .Where(epa => epaIds.Contains(epa.Id))
             .ToDictionary(epa => epa.Id, epa => EpaLabel(epa.Code, epa.Title, epa.IsActive));

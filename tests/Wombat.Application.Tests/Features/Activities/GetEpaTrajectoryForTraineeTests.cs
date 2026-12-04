@@ -1028,6 +1028,34 @@ public sealed class GetEpaTrajectoryForTraineeTests
     }
 
     /// <summary>
+    /// T436: an ended programme's chart is headed by the EPA's name as the programme left it, as its card is; a retitle
+    /// after the end does not reach it.
+    /// </summary>
+    [Fact]
+    public async Task AnEndedProgrammesChart_IsHeadedByTheNameItEndedWith()
+    {
+        await using var dbContext = CreateDbContext();
+        await SeedCoreAsync(dbContext);
+        await SeedSteppedCurriculumAsync(dbContext, SteppedStart);
+        var cpsa = await SeedCpsaRatedTypeAsync(dbContext);
+        AddRatedActivity(dbContext, cpsa, "trainee-1", "assessor-a", 7, 5, new DateTime(2026, 9, 21, 9, 0, 0, DateTimeKind.Utc));
+        await dbContext.SaveChangesAsync();
+        var before = (await ReadYear2026Async(dbContext)).Single();
+        await EndWithTheListAsync(dbContext);
+
+        var epa = await dbContext.Epas.SingleAsync(entity => entity.Id == 7);
+        epa.Code = "RENAMED-7";
+        epa.Title = "Retitled after the end";
+        await dbContext.SaveChangesAsync();
+        dbContext.ChangeTracker.Clear();
+
+        var trajectory = (await ReadYear2026Async(dbContext)).Single();
+
+        (trajectory.EpaCode, trajectory.EpaTitle).Should().Be((before.EpaCode, before.EpaTitle));
+        trajectory.EpaTitle.Should().NotBe("Retitled after the end");
+    }
+
+    /// <summary>
     /// T312 (review B3): an EPA paused before the programme ended is on no card of the record, and still charts what was
     /// recorded against it (T255), against its item's minimum, the only one the catalogue keeps.
     /// </summary>
@@ -1055,7 +1083,7 @@ public sealed class GetEpaTrajectoryForTraineeTests
     private static async Task EndWithTheListAsync(ApplicationDbContext dbContext, IReadOnlyList<EndedCurriculumItem>? list = null)
     {
         var profile = await dbContext.Set<TraineeProfile>().SingleAsync(entity => entity.Id == 5555);
-        var item = await dbContext.Set<CurriculumItem>().AsNoTracking().SingleAsync(entity => entity.Id == 555);
+        var item = await dbContext.Set<CurriculumItem>().AsNoTracking().Include(entity => entity.Epa).SingleAsync(entity => entity.Id == 555);
         profile.Complete(new DateOnly(2026, 9, 26), new DateOnly(2026, 9, 26));
         profile.RecordEndedCurriculum(list ?? [EndedCurriculumItem.Of(item)]);
         await dbContext.SaveChangesAsync();

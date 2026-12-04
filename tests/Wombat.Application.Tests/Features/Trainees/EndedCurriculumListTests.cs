@@ -154,19 +154,50 @@ public sealed class EndedCurriculumListTests
     }
 
     [Fact]
-    public async Task CodesAndTitlesStayLive_OnTheRecord()
+    public async Task ARetitleAfterTheEnd_DoesNotReachTheRecord_WhileARunningProgrammeReadsIt()
     {
-        // Step 6.14: a corrected title still shows on a closed record; only the list and the targets are frozen.
+        // T436 (reversing T312's live names): Step 6.14 retitles PAED-006 after Dr Molefe graduated, and her record (and
+        // its portfolio) keeps the name it ended with. A registrar still in the programme reads the new one.
         await using var db = CreateDb();
         await SeedAsync(db);
         await CompleteAsync(db);
 
-        db.Epas.Single(epa => epa.Id == 3).Title = "Corrected title";
+        var epa = db.Epas.Single(entity => entity.Id == 3);
+        epa.Code = "PAED-003A";
+        epa.Title = "Corrected title";
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
         var record = (await TraineeQuotaProgressReader.ReadAsync(db, Graduate, Later, CancellationToken.None))!;
-        record.Items.Single(item => item.EpaCode == "PAED-003").EpaTitle.Should().Be("Corrected title");
+        var ended = record.Items.Single(item => item.EpaId == 3);
+        (ended.EpaCode, ended.EpaTitle).Should().Be(("PAED-003", "Manage a ward"));
+        var graduate = await db.TraineeProfiles.AsNoTracking().SingleAsync(entity => entity.Id == 1);
+        ProgrammeItems.EndedEpaNames(graduate)[3].Should().Be(new EndedEpaName("PAED-003", "Manage a ward"));
+
+        var running = (await TraineeQuotaProgressReader.ReadAsync(db, Registrar, Later, CancellationToken.None))!;
+        var live = running.Items.Single(item => item.EpaId == 3);
+        (live.EpaCode, live.EpaTitle).Should().Be(("PAED-003A", "Corrected title"));
+        ProgrammeItems.EndedEpaNames(await db.TraineeProfiles.AsNoTracking().SingleAsync(entity => entity.Id == 2))
+            .Should().BeEmpty("a running programme reads the catalogue");
+    }
+
+    [Fact]
+    public async Task AListStoredBeforeT436_HoldsNoNames_AndItsRecordReadsTheLiveOnes()
+    {
+        await using var db = CreateDb();
+        await SeedAsync(db);
+        var profile = await db.TraineeProfiles.SingleAsync(entity => entity.Id == 1);
+        profile.Complete(LastDay, LastDay);
+        profile.RecordEndedCurriculum(
+            [new EndedCurriculumItem(103, 3, false, 3, QuotaPeriod.Semester, 5, null, Cpsa, null, false)]);
+        db.Epas.Single(entity => entity.Id == 3).Title = "Corrected title";
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var record = (await TraineeQuotaProgressReader.ReadAsync(db, Graduate, Later, CancellationToken.None))!;
+        record.Items.Single().EpaTitle.Should().Be("Corrected title");
+        ProgrammeItems.EndedEpaNames(await db.TraineeProfiles.AsNoTracking().SingleAsync(entity => entity.Id == 1))
+            .Should().BeEmpty();
     }
 
     [Fact]
@@ -555,9 +586,12 @@ public sealed class EndedCurriculumListTests
         var profile = await db.TraineeProfiles.AsNoTracking().SingleAsync(entity => entity.Id == 1);
         profile.ReadEndedCurriculum()!.Should().BeEquivalentTo(
         [
-            new EndedCurriculumItem(101, 1, false, 3, QuotaPeriod.Semester, 6, StageMap, Cpsa, QuotaPeriod.Semester, false),
-            new EndedCurriculumItem(102, 2, false, 3, QuotaPeriod.Semester, 6, StageMap, Cpsa, QuotaPeriod.Semester, false),
-            new EndedCurriculumItem(103, 3, false, 3, QuotaPeriod.Semester, 5, null, Cpsa, null, false)
+            new EndedCurriculumItem(101, 1, false, 3, QuotaPeriod.Semester, 6, StageMap, Cpsa, QuotaPeriod.Semester, false,
+                "PAED-001", "Clerk an acute admission"),
+            new EndedCurriculumItem(102, 2, false, 3, QuotaPeriod.Semester, 6, StageMap, Cpsa, QuotaPeriod.Semester, false,
+                "PAED-002", "Counsel a family"),
+            new EndedCurriculumItem(103, 3, false, 3, QuotaPeriod.Semester, 5, null, Cpsa, null, false,
+                "PAED-003", "Manage a ward")
         ]);
     }
 

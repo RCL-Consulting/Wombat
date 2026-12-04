@@ -35,6 +35,38 @@ public sealed class EndedCurriculumItemTests
     }
 
     [Fact]
+    public void AnItemKeepsItsEpasCodeAndTitle_AsTheyStandAtTheEnd_AndReadsThemBack()
+    {
+        // T436: the name the EPA had on the last day goes with the list, so a later retitle does not reach the record.
+        var item = new CurriculumItem
+        {
+            Id = 106, EpaId = 6, RequiredCount = 2, QuotaPeriod = QuotaPeriod.Semester, MinimumLevelOrder = 5,
+            Epa = new Wombat.Domain.Epas.Epa { Id = 6, Code = "PAED-006", Title = "Managing long-term health conditions (LTHCs)" }
+        };
+
+        var kept = EndedCurriculumItem.Of(item);
+        item.Epa.Title = "Managing long-term health conditions (LTHCs) in children";
+
+        Assert.Equal(("PAED-006", "Managing long-term health conditions (LTHCs)"), (kept.EpaCode, kept.EpaTitle));
+        Assert.Equal([kept], EndedCurriculumItem.Parse(EndedCurriculumItem.Serialize([kept]))!);
+    }
+
+    [Fact]
+    public void AnItemWhoseEpaIsNotLoaded_CannotBeKept()
+    {
+        var item = new CurriculumItem { Id = 106, EpaId = 6, Epa = null! };
+
+        Assert.Throws<InvalidOperationException>(() => EndedCurriculumItem.Of(item));
+    }
+
+    [Fact]
+    public void AListStoredBeforeT436_HoldsNoNames()
+    {
+        // The rendered list of the test above has no epaCode or epaTitle, as every list stored before T436.
+        Assert.Equal((null, null), (National.EpaCode, National.EpaTitle));
+    }
+
+    [Fact]
     public void NothingStored_IsNoList_AndAnEmptyListIsAList()
     {
         Assert.Null(EndedCurriculumItem.Parse(null));

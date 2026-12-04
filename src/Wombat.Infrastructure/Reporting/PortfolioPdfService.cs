@@ -9,6 +9,7 @@ using Wombat.Application.Common.Options;
 using Wombat.Application.Common.Security;
 using Wombat.Application.Features.Activities.Queries;
 using Wombat.Application.Features.Activities.Services;
+using Wombat.Application.Features.Curricula;
 using Wombat.Application.Features.Epas;
 using Wombat.Application.Features.MultiSourceFeedback;
 using Wombat.Application.Features.Reporting;
@@ -138,11 +139,15 @@ internal sealed partial class PortfolioPdfService : IPortfolioPdfService
         var read = await ReadActivitiesAsync(request, cancellationToken);
 
         var frame = await LoadFrameAsync(request, traineeProfile, cancellationToken);
-        var stars = await LoadStarsAsync(request, frame, cancellationToken);
+
+        // T436: an ended programme's record reads as it left. The progress section's items carry the names its list
+        // ended with (ProgrammeItems); every other place the file names one of those EPAs reads the same names.
+        var epaNames = ProgrammeItems.EndedEpaNames(traineeProfile);
+        var stars = await LoadStarsAsync(request, frame, epaNames, cancellationToken);
         var committee = await LoadCommitteeAsync(request, frame, cancellationToken);
         var progress = await LoadEpaProgressAsync(request, traineeProfile, cancellationToken);
-        var activities = await LoadActivitiesAsync(request, read, cancellationToken);
-        var msf = await LoadMsfAsync(request, frame, cancellationToken);
+        var activities = await LoadActivitiesAsync(request, read, epaNames, cancellationToken);
+        var msf = await LoadMsfAsync(request, frame, epaNames, cancellationToken);
         var audit = await LoadAuditAsync(request, read, activities.Groups, cancellationToken);
 
         return new PortfolioData(frame, stars, committee, progress, activities, msf, audit);

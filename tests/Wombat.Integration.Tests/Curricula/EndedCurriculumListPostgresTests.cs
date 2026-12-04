@@ -114,6 +114,7 @@ public sealed class EndedCurriculumListPostgresTests : IAsyncLifetime
             await using (var db = NewContext(schema))
             {
                 var expected = await db.CurriculumItems.AsNoTracking()
+                    .Include(item => item.Epa)
                     .Where(item => item.CurriculumId == curriculumId &&
                                    (item.OwningInstitutionId == null || item.OwningInstitutionId == institutionId) &&
                                    item.EpaId != pausedBeforeEpaId &&
@@ -132,7 +133,8 @@ public sealed class EndedCurriculumListPostgresTests : IAsyncLifetime
 
                 var list = profiles[graduate].ReadEndedCurriculum()!;
                 list.Should().BeEquivalentTo(
-                    expected.Select(EndedCurriculumItem.Of),
+                    // The migration's SQL keeps no EPA code or title (they came with T436), so its lists read them live.
+                    expected.Select(item => EndedCurriculumItem.Of(item) with { EpaCode = null, EpaTitle = null }),
                     options => options.WithStrictOrdering(),
                     "every item in force on the last day, with its target, as the commands keep it");
                 list.Select(item => item.EpaId).Should().Contain(pausedAfterEpaId).And.NotContain(pausedBeforeEpaId);

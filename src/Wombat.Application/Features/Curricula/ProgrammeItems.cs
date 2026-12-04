@@ -6,9 +6,15 @@ using Wombat.Domain.Identity;
 
 namespace Wombat.Application.Features.Curricula;
 
-/// <summary>One item of a trainee's programme, as a record reads it: the EPA live, the target as the programme holds it.</summary>
-/// <param name="EpaCode">The EPA's code now: a correction shows on a closed record too (T312).</param>
-/// <param name="EpaTitle">The EPA's title now.</param>
+/// <summary>An EPA's code and title as an ended programme's list keeps them (T436).</summary>
+public sealed record EndedEpaName(string Code, string Title);
+
+/// <summary>
+/// One item of a trainee's programme, as a record reads it: the EPA's name and target as the programme holds them (live
+/// while it runs, as it ended once it has, T312, T436), whether the EPA is in force always live.
+/// </summary>
+/// <param name="EpaCode">The EPA's code: now on a running programme, on the last day on an ended one (T436).</param>
+/// <param name="EpaTitle">The EPA's title: now on a running programme, on the last day on an ended one (T436).</param>
 /// <param name="EpaInForce">
 /// Whether the EPA is in force now (<see cref="CurriculumItemsInForce" />). On a running programme's list it always is. On
 /// the list a programme ended with it may not be: an EPA paused after the end stays on the record, headed "(no longer in
@@ -44,9 +50,10 @@ public sealed record ProgrammeItem(
 /// <b>An ended programme</b> reads the list it ended with (<see cref="TraineeProfile.EndedCurriculumJson" />), recorded
 /// with the end (<see cref="ReadEndedWithAsync" />): every item in force for the trainee on the last day, with its target
 /// then. Nothing the catalogue does after the end changes it: an EPA paused since stays, marked as no longer in use; an
-/// item added since, or a target changed since, is not read. The EPA's code and title are read live, so a correction still
-/// shows. Before T312 a closed record read the live catalogue, and a graduate's record lost an EPA she was entrusted with
-/// when it was paused, and gained a shortfall in every closed year when her institution added an item (F-6.21a, F-6.40a).
+/// item added since, or a target changed since, is not read. Nor is a retitle since: the EPA's code and title are the ones
+/// it ended with (T436), read live only from a list stored before T436, which holds none. Before T312 a closed record
+/// read the live catalogue, and a graduate's record lost an EPA she was entrusted with when it was paused, and gained a
+/// shortfall in every closed year when her institution added an item (F-6.21a, F-6.40a).
 /// </para>
 /// <para>
 /// An ended profile with no list recorded (one a test fixture ended without the command) is read as a running one.
@@ -132,8 +139,8 @@ public static class ProgrammeItems
                 return new ProgrammeItem(
                     item.CurriculumItemId,
                     item.EpaId,
-                    epa.Code,
-                    epa.Title,
+                    item.EpaCode ?? epa.Code,
+                    item.EpaTitle ?? epa.Title,
                     epa.IsActive,
                     item.RequiredCount,
                     item.QuotaPeriod,
@@ -178,11 +185,38 @@ public static class ProgrammeItems
         var endOfLastDay = ProgrammeCalendar.EndOf(lastDay);
         var moment = endOfLastDay < utcNow ? endOfLastDay : utcNow;
 
+        // With each EPA, whose code and title the list keeps (T436).
         var items = await OfCurriculum(dbContext, profile)
             .InForceAt(moment)
+            .Include(item => item.Epa)
             .ToListAsync(cancellationToken);
 
         return items.Select(EndedCurriculumItem.Of).ToArray();
+    }
+
+    /// <summary>
+    /// The EPA names an ended programme's record reads (T436): each EPA on the list it ended with, by id, with the code and
+    /// title it had on the last day. Empty for a running programme, for no profile, and for a list stored before T436 (whose
+    /// readers read the EPA's live names). For a reader that names an EPA outside <see cref="ReadAsync" />, such as the
+    /// portfolio's STARs and activity fields, so the whole record reads as the programme left it.
+    /// </summary>
+    public static IReadOnlyDictionary<int, EndedEpaName> EndedEpaNames(TraineeProfile? profile)
+    {
+        if (profile is null || !ReadsEndedList(profile))
+        {
+            return new Dictionary<int, EndedEpaName>();
+        }
+
+        var names = new Dictionary<int, EndedEpaName>();
+        foreach (var item in profile.ReadEndedCurriculum()!.OrderBy(item => item.CurriculumItemId))
+        {
+            if (item.EpaCode is { } code && item.EpaTitle is { } title)
+            {
+                names.TryAdd(item.EpaId, new EndedEpaName(code, title));
+            }
+        }
+
+        return names;
     }
 
     /// <summary>

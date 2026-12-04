@@ -11,9 +11,10 @@ namespace Wombat.Domain.Identity;
 /// catalogue does after.
 /// </summary>
 /// <remarks>
-/// Only the item's identity and its target are kept. The EPA's code and title stay live (read from the EPA), so a
-/// correction to a title still shows on the record, and so does a pause: an EPA paused after the end is still on the list,
-/// headed "(no longer in use)" (T255), not dropped.
+/// The item's identity, its target and the EPA's code and title as they stood on the last day (T436) are kept, so a closed
+/// record, its portfolio included, reads as the programme left it: a retitle after the end does not reach it. Whether the
+/// EPA is in force is still read live: an EPA paused after the end is still on the list, headed "(no longer in use)"
+/// (T255), not dropped. A list stored before T436 has no code or title, and its readers read the EPA's live ones.
 /// </remarks>
 /// <param name="CurriculumItemId">The item: the key its progress rows carry.</param>
 /// <param name="EpaId">The item's EPA, whose code and title the record reads live.</param>
@@ -25,6 +26,8 @@ namespace Wombat.Domain.Identity;
 /// <param name="ScaleId">The ladder the levels are on (<see cref="CurriculumItem.ScaleId" />), or null when unpinned.</param>
 /// <param name="DecisionCadence">How often a committee decided the EPA (<see cref="CurriculumItem.DecisionCadence" />).</param>
 /// <param name="DecisionIsOpportunistic">Decided as opportunity allowed (<see cref="CurriculumItem.DecisionIsOpportunistic" />).</param>
+/// <param name="EpaCode">The EPA's code on the last day (T436); null on a list stored before T436.</param>
+/// <param name="EpaTitle">The EPA's title on the last day (T436); null on a list stored before T436.</param>
 public sealed record EndedCurriculumItem(
     int CurriculumItemId,
     int EpaId,
@@ -35,7 +38,9 @@ public sealed record EndedCurriculumItem(
     string? MinimumLevelByStageJson,
     int? ScaleId,
     QuotaPeriod? DecisionCadence,
-    bool DecisionIsOpportunistic)
+    bool DecisionIsOpportunistic,
+    string? EpaCode = null,
+    string? EpaTitle = null)
 {
     /// <summary>
     /// The stored form: a JSON array, camelCase, enums as their integers (as the catalogue stores them). The T312 migration
@@ -47,10 +52,18 @@ public sealed record EndedCurriculumItem(
         DefaultIgnoreCondition = JsonIgnoreCondition.Never
     };
 
-    /// <summary>The item as the catalogue holds it now: what <see cref="TraineeProfile.RecordEndedCurriculum" /> keeps.</summary>
+    /// <summary>
+    /// The item as the catalogue holds it now, with its EPA's code and title: what
+    /// <see cref="TraineeProfile.RecordEndedCurriculum" /> keeps. The item's <see cref="CurriculumItem.Epa" /> must be loaded.
+    /// </summary>
     public static EndedCurriculumItem Of(CurriculumItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
+        if (item.Epa is null)
+        {
+            throw new InvalidOperationException(
+                $"Curriculum item {item.Id}'s EPA must be loaded to keep the name it ended with.");
+        }
 
         return new EndedCurriculumItem(
             item.Id,
@@ -62,7 +75,9 @@ public sealed record EndedCurriculumItem(
             item.MinimumLevelByStageJson,
             item.ScaleId,
             item.DecisionCadence,
-            item.DecisionIsOpportunistic);
+            item.DecisionIsOpportunistic,
+            item.Epa.Code,
+            item.Epa.Title);
     }
 
     /// <summary>The list as stored, in item order so the same list always reads the same.</summary>

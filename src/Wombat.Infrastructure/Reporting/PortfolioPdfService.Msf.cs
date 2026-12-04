@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Wombat.Application.Features.Curricula;
 using Wombat.Application.Features.MultiSourceFeedback;
 using Wombat.Application.Features.Reporting;
 using Wombat.Domain.MultiSourceFeedback;
@@ -14,6 +15,7 @@ internal sealed partial class PortfolioPdfService
     private async Task<MsfSectionData> LoadMsfAsync(
         PortfolioExportRequest request,
         PortfolioFrameData frame,
+        IReadOnlyDictionary<int, EndedEpaName> epaNames,
         CancellationToken cancellationToken)
     {
         _ = frame;
@@ -64,7 +66,13 @@ internal sealed partial class PortfolioPdfService
         return new MsfSectionData(MsfSectionData.PrintOrder(msfReports
             .Select(report => report with
             {
-                ReleasedByName = report.ReleasedByUserId is { } releaser ? names.GetValueOrDefault(releaser, releaser) : null
+                ReleasedByName = report.ReleasedByUserId is { } releaser ? names.GetValueOrDefault(releaser, releaser) : null,
+                // T436: an EPA on the list an ended programme ended with, as the programme left it.
+                CoveredEpas = report.CoveredEpas
+                    .Select(epa => epaNames.GetValueOrDefault(epa.EpaId) is { } ended
+                        ? epa with { Code = ended.Code, Title = ended.Title }
+                        : epa)
+                    .ToList()
             })));
     }
 }

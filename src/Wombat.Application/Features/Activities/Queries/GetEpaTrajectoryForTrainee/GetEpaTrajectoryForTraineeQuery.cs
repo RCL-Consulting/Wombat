@@ -381,10 +381,12 @@ public sealed class GetEpaTrajectoryForTraineeQueryHandler
                     .Select(rung => new TrajectoryRungDto(rung.Order, rung.Label))
                     .ToArray();
 
+                // An ended programme's EPA reads the name it ended with (T436), as its card does.
+                var endedName = ladders.EpaNames.GetValueOrDefault(epa.Id);
                 return new EpaTrajectoryDto(
                     epa.Id,
-                    epa.Code,
-                    epa.Title,
+                    endedName?.Code ?? epa.Code,
+                    endedName?.Title ?? epa.Title,
                     // T255. In force now, by the rule the activity's own picker labels by (EpaOptionLabel).
                     epa.IsActive,
                     scaleId,
@@ -700,7 +702,14 @@ public sealed class GetEpaTrajectoryForTraineeQueryHandler
         Dictionary<int, CurriculumItem> ItemByEpa,
         DateOnly? ProgrammeStart,
         Dictionary<int, string> ScaleNameById,
-        EntrustmentRungLookup Rungs);
+        EntrustmentRungLookup Rungs)
+    {
+        /// <summary>
+        /// The EPA names an ended programme's record reads (T436, <see cref="ProgrammeItems.EndedEpaNames" />): a chart of
+        /// an EPA on the list it ended with is headed as its card is. Empty for a running programme.
+        /// </summary>
+        public IReadOnlyDictionary<int, EndedEpaName> EpaNames { get; init; } = new Dictionary<int, EndedEpaName>();
+    }
 
     /// <summary>
     /// The entrustment ladder each EPA's ratings should be read against, for this trainee.
@@ -798,9 +807,10 @@ public sealed class GetEpaTrajectoryForTraineeQueryHandler
                 .ToList();
         }
 
+        var epaNames = ProgrammeItems.EndedEpaNames(profile);
         if (pins.Count == 0)
         {
-            return none with { ProgrammeStart = profile.ProgrammeStartDate };
+            return none with { ProgrammeStart = profile.ProgrammeStartDate, EpaNames = epaNames };
         }
 
         var itemByEpa = new Dictionary<int, CurriculumItem>(pins.Count);
@@ -836,6 +846,6 @@ public sealed class GetEpaTrajectoryForTraineeQueryHandler
                 .Where(scale => scaleIds.Contains(scale.Id))
                 .ToDictionaryAsync(scale => scale.Id, scale => scale.Name, cancellationToken);
 
-        return new PinnedLadders(itemByEpa, profile.ProgrammeStartDate, scaleNameById, rungs);
+        return new PinnedLadders(itemByEpa, profile.ProgrammeStartDate, scaleNameById, rungs) { EpaNames = epaNames };
     }
 }

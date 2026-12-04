@@ -1,4 +1,5 @@
 using Wombat.Application.Features.Activities;
+using Wombat.Application.Features.Curricula;
 using Wombat.Application.Features.Reporting;
 using Wombat.Domain.Activities.Schema;
 
@@ -10,6 +11,7 @@ internal sealed partial class PortfolioPdfService
     private async Task<ActivitiesSectionData> LoadActivitiesAsync(
         PortfolioExportRequest request,
         PortfolioActivityRead read,
+        IReadOnlyDictionary<int, EndedEpaName> epaNames,
         CancellationToken cancellationToken)
     {
         // By activity type, never by its name (T423): two types sharing a name print as two headings, each saying whose
@@ -27,7 +29,7 @@ internal sealed partial class PortfolioPdfService
         // T199: an EPA, person or campaign field stores an id, which the export printed ("EPA: 3"). Each is named here,
         // once per kind, and handed to the composer, which has no database.
         var fieldReferences = await PortfolioFieldReferences.LoadAsync(
-            _dbContext, activities, read.ParsedSchemas, request.TraineeUserId, cancellationToken);
+            _dbContext, activities, read.ParsedSchemas, request.TraineeUserId, cancellationToken, epaNames);
 
         // The order the activities section prints the same groups in.
         var typeSummaries = groups
