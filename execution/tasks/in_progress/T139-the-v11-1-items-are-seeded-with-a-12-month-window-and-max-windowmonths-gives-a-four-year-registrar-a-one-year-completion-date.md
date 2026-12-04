@@ -1,12 +1,13 @@
 ---
 id: T139
 title: The v11.1 items are seeded with a 12-month window, and max(WindowMonths) gives a four-year registrar a one-year completion date
-status: queued
+status: in_progress
 priority: P3
 owner: agent
 model: sonnet
 depends_on: []
 created: 2026-09-23
+started: 2026-12-04
 ---
 
 # T139 — The v11.1 items are seeded with a 12-month window, and max(WindowMonths) gives a four-year registrar a one-year completion date
