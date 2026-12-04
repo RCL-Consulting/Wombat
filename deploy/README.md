@@ -22,6 +22,12 @@ adduser --system --group --no-create-home --shell /usr/sbin/nologin wombat
 ufw allow 22 && ufw allow 80 && ufw allow 443 && ufw --force enable
 ```
 
+**Linode Cloud Firewall `wombat`** (added 2026-12-04, in the Linode console, not on the box): inbound TCP 22 from the
+operator's own address(es) only, TCP 80 and 443 from all IPv4 and IPv6, everything else dropped; outbound accepts all.
+It sits in front of `ufw`. When the operator's address changes, SSH (so `deploy.ps1` and every check here) times out
+while the site still answers: add the new address to the firewall's `TCP22` rule. Build a new firewall's rules before
+attaching it to the Linode; attached with no rules, it drops the site too.
+
 ### 2. Install .NET 10 runtime
 
 On **Ubuntu 26.04** the ASP.NET Core 10 runtime is in the default repo:
