@@ -114,6 +114,18 @@ public sealed class ErasureExecutor : IErasureExecutor
     }
 
     /// <summary>
+    /// Deletes every recorded leave (T139, <see cref="TraineeLeave" />) of <paramref name="profiles" />, loaded with their leave,
+    /// directly as rows, and leaves each profile's stored expected completion as it is. The erasure's step for the leave, apart
+    /// so a test can run it on a context with no transactions.
+    /// </summary>
+    public static void ForgetLeave(ApplicationDbContext dbContext, IEnumerable<TraineeProfile> profiles)
+    {
+        ArgumentNullException.ThrowIfNull(dbContext);
+        ArgumentNullException.ThrowIfNull(profiles);
+        dbContext.Set<TraineeLeave>().RemoveRange(profiles.SelectMany(profile => profile.Leave).ToList());
+    }
+
+    /// <summary>
     /// The refusal when something about the person changed while they were being erased: nothing is erased, and the
     /// request stays as it was, to be approved again (T258 review).
     /// </summary>
@@ -404,8 +416,14 @@ public sealed class ErasureExecutor : IErasureExecutor
         // A trainee holds one active profile and any number that have ended. Until T258 only the first moved, and it stayed
         // active. A profile that had already ended keeps its recorded end (TraineeProfile.Erase).
         var traineeProfiles = await _dbContext.Set<TraineeProfile>()
+            .Include(p => p.Leave)
             .Where(p => p.UserId == userId)
             .ToListAsync(cancellationToken);
+
+        // T139 review: dated maternity and long sick leave is health-adjacent, and nothing about a pseudonymised record needs
+        // it. Deleted outright, never through RemoveLeave, which refuses on an ended profile: an erasure is never refused.
+        // The expected completion the leave pushed out stays as it was stored.
+        ForgetLeave(_dbContext, traineeProfiles);
         var profilesEnded = traineeProfiles.Count(profile => profile.IsActive);
         foreach (var traineeProfile in traineeProfiles)
         {

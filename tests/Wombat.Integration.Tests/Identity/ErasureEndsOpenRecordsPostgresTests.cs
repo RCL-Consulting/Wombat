@@ -151,6 +151,14 @@ public sealed class ErasureEndsOpenRecordsPostgresTests : IAsyncLifetime
             profiles[1].DeactivatedOn.Should().Be(ErasureDay, "the current profile ends on the erasure day, on the South African calendar");
             profiles[1].CompletedOn.Should().BeNull();
 
+            // T139 review: the erased person's dated leave is gone; the completion it pushed out stays as stored; another
+            // trainee's leave is kept.
+            var leaveByProfile = await db.Set<TraineeLeave>().GroupBy(leave => leave.TraineeProfileId)
+                .Select(group => new { group.Key, Count = group.Count() }).ToListAsync();
+            var controlProfileId = await db.TraineeProfiles.Where(profile => profile.UserId == ControlUserId).Select(profile => profile.Id).SingleAsync();
+            leaveByProfile.Should().ContainSingle().Which.Key.Should().Be(controlProfileId);
+            profiles[1].ExpectedCompletionDate.Should().Be(new DateOnly(2029, 1, 14).AddDays(92));
+
             // T312 review (R3): the profile the erasure ends keeps the list it ended with, its curriculum's items in force
             // for it; the one that had already ended keeps the list its own end recorded.
             var inForce = await db.CurriculumItems
@@ -552,10 +560,12 @@ public sealed class ErasureEndsOpenRecordsPostgresTests : IAsyncLifetime
         earlier.Complete(new DateOnly(2024, 1, 10), ErasureDay);
         // T312: the list its completion recorded, empty here so an erasure that rewrote it would show.
         earlier.RecordEndedCurriculum([]);
-        db.TraineeProfiles.AddRange(
-            earlier,
-            Profile(ErasedUserId, hostId, curriculumId, new DateOnly(2025, 1, 15)),
-            Profile(ControlUserId, hostId, curriculumId, new DateOnly(2025, 1, 15)));
+        var current = Profile(ErasedUserId, hostId, curriculumId, new DateOnly(2025, 1, 15));
+        var control = Profile(ControlUserId, hostId, curriculumId, new DateOnly(2025, 1, 15));
+        // T139 review: dated leave the erasure deletes from the erased person's profile, and keeps on another's.
+        current.RecordLeave(new DateOnly(2025, 6, 1), new DateOnly(2025, 8, 31), TraineeLeaveKind.Maternity);
+        control.RecordLeave(new DateOnly(2025, 6, 1), new DateOnly(2025, 6, 30), TraineeLeaveKind.LongSick);
+        db.TraineeProfiles.AddRange(earlier, current, control);
         db.AssessorProfiles.Add(new AssessorProfile { UserId = ErasedUserId, InstitutionId = hostId, Qualifications = "MBChB" });
 
         var panel = new DecisionPanel
