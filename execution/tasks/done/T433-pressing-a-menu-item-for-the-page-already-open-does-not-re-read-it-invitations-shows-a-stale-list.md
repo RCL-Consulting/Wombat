@@ -1,13 +1,14 @@
 ---
 id: T433
 title: Pressing a menu item for the page already open does not re-read it (Invitations shows a stale list)
-status: in_progress
+status: done
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-03
 promoted: 2026-12-04
 started: 2026-12-04
+completed: 2026-12-04
 ---
 
 # T433 — Pressing a menu item for the page already open does not re-read it (Invitations shows a stale list)
