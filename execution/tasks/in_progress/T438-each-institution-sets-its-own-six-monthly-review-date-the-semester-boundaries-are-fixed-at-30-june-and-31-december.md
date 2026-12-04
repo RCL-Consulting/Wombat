@@ -1,12 +1,13 @@
 ---
 id: T438
 title: Each institution sets its own six-monthly review date; the semester boundaries are fixed at 30 June and 31 December
-status: queued
+status: in_progress
 priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-04
 promoted: 2026-12-04
+started: 2026-12-04
 ---
 
 # T438 — Each institution sets its own six-monthly review date; the semester boundaries are fixed at 30 June and 31 December
