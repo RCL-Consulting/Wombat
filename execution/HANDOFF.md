@@ -73,4 +73,8 @@ Flow 21 (T420), the third drain and T428 are in `log/_handoff_history.md`.
 - **Pushed and deployed** (operator, 2026-12-04 12:24): `cec585b7`; dump `pre-T153-20261204-1223.dump`; migration T153 applied
   (no campaigns on production); health, smoke 12/12, cookie pass.
 
-**Next:** T437 when the host replies (test 465 from the box, then a reset); the logbook for T170's form; a replay of 2.30 (leave), A.8.2 and act 6's retitle against these changes.
+- **T437 (2026-12-07):** the host lifted the `csf.deny` ban (lfd, 5 failed SMTP AUTH in an hour); production connects
+  to rs62 on 465 and 587. Left: the operator's password reset (one only: the app retries 3 times per mail, so a still-wrong
+  password re-bans after two).
+
+**Next:** T437's password reset; the logbook for T170's form; a replay of 2.30 (leave), A.8.2 and act 6's retitle against these changes.

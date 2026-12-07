@@ -38,7 +38,9 @@ a mail check that does not need a person to request a reset (Home's Mail line re
 
 ## Verification
 
-- [ ] From production, `mail.rcl.co.za` answers on 465 — checked by a `/dev/tcp` connect on the box.
+- [x] From production, `mail.rcl.co.za` answers on 465 — checked by a `/dev/tcp` connect on the box. 2026-12-07: the
+  host (coolideas, upstream) removed the `csf.deny` entry (`lfd: (smtpauth) Failed SMTP AUTH login ... 5 in the last
+  3600 secs`, confirming the inferred cause); 465 and 587 connect, and TLS on 465 returns rs62's Exim banner.
 - [ ] A password reset to the admin arrives, and the journal shows the mail sent, not dropped.
 
 ## Related
