@@ -1,11 +1,14 @@
 ---
 id: T437
 title: Production cannot send mail: the mail host drops every packet from production's IP
-status: proposed
-priority:
+status: done
+priority: P2
 owner: agent
 depends_on: []
 created: 2026-12-04
+promoted: 2026-12-07
+started: 2026-12-07
+completed: 2026-12-07
 ---
 
 # T437 — Production cannot send mail: the mail host drops every packet from production's IP
@@ -41,7 +44,8 @@ a mail check that does not need a person to request a reset (Home's Mail line re
 - [x] From production, `mail.rcl.co.za` answers on 465 — checked by a `/dev/tcp` connect on the box. 2026-12-07: the
   host (coolideas, upstream) removed the `csf.deny` entry (`lfd: (smtpauth) Failed SMTP AUTH login ... 5 in the last
   3600 secs`, confirming the inferred cause); 465 and 587 connect, and TLS on 465 returns rs62's Exim banner.
-- [ ] A password reset to the admin arrives, and the journal shows the mail sent, not dropped.
+- [x] A password reset to the admin arrives, and the journal shows the mail sent, not dropped. 2026-12-07: the operator
+  received it, reset and signed in; journal `EmailWorker ... Email 0206f6e5742d (tags: password-reset) sent on attempt 1`.
 
 ## Related
 
