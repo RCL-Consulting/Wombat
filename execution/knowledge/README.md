@@ -33,6 +33,7 @@ the project *knows*: the domain, the programme, the runbooks, the closed plans.
 | `WORKFLOW.md` | Git branching and verification levels. **Its session-handoff protocol is superseded** by the harness — see the banner at the top of that file. |
 | `PLAN.md` | The original rewrite plan. T001–T027, complete June 2026. Historical. |
 | `scenario-paediatrics/` | The replay runbook: the scenario test corpus, and the journey catalogue a GUI change is briefed from (T293). `tools/scenario-replay.ps1` runs it beside dev. |
+| `security-testing.md` | Testing with ARTEX (an LLM-driven pentest platform) against a local scenario instance; findings go to private security advisories, never into this public repo. |
 | `practical-plan.md`, `gui-review-plan.md` | Closed post-rewrite plans, kept as record. |
 | `book-fidelity-plan.md` | Superseded by `practical-plan.md`; kept only because `EPA Book/critique.md` cites it. **Do not execute tasks from it.** |
 
